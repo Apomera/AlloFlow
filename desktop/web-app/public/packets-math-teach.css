@@ -57,7 +57,7 @@
   border-inline-start: 4px solid var(--accent, #3730a3);
   background: var(--accent-soft, #eef0fb);
   color: var(--ink, #0f172a);
-  text-align: left;
+  text-align: start;
   font-size: 1rem;
 }
 .mt-wait-wrap {
@@ -88,11 +88,11 @@
   border: 2px solid var(--accent, #3730a3);
   background: var(--accent-soft, #eef0fb);
   color: var(--ink, #0f172a);
-  text-align: left;
+  text-align: start;
 }
 .mt-correction ol {
   margin: 0.45rem 0 0;
-  padding-left: 1.35rem;
+  padding-inline-start: 1.35rem;
 }
 .mt-kbd-hint {
   margin-top: 0.85rem;
@@ -139,7 +139,7 @@
 .mt-group-table td {
   border: 1px solid var(--line, #c6d6d0);
   padding: 0.5rem 0.65rem;
-  text-align: left;
+  text-align: start;
   vertical-align: middle;
 }
 .mt-group-table th {
@@ -181,18 +181,18 @@
   border-color: #991b1b;
   color: #991b1b;
 }
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .mt-student-chip[aria-pressed="mixed"] {
+@media screen and (prefers-color-scheme: dark) {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .mt-student-chip[aria-pressed="mixed"] {
     background: #3b2606;
     border-color: #fbbf24;
     color: #fef3c7;
   }
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .mt-student-chip[aria-pressed="false"] {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .mt-student-chip[aria-pressed="false"] {
     background: #450a0a;
     border-color: #fca5a5;
     color: #fecaca;
   }
-  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .mt-cross {
+  :root:where(:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) :is(.mt-cross, .mt-nl-arc-sub) {
     stroke: #fca5a5;
   }
 }
@@ -208,21 +208,28 @@ html[data-reading-theme="dark"] .mt-student-chip[aria-pressed="false"] {
   border-color: #fca5a5;
   color: #fecaca;
 }
-html[data-theme="dark"] .mt-cross,
-html[data-reading-theme="dark"] .mt-cross {
+html[data-theme="dark"] :is(.mt-cross, .mt-nl-arc-sub),
+html[data-reading-theme="dark"] :is(.mt-cross, .mt-nl-arc-sub) {
   stroke: #fca5a5;
 }
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mt-student-chip[aria-pressed="mixed"] {
+:root[data-udl-warm="1"] :is(.mt-stage-card, .mt-stat, .mt-student-chip) { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+:root[data-udl-warm="1"] :is(.mt-badge-firmup, .mt-answer-cover, .mt-cue, .mt-correction, .mt-firmup-box, .mt-bilingual-bar, .mt-group-table th) { background: var(--note); color: var(--ink); border-color: var(--accent); }
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.mt-stage-card, .mt-cue, .mt-correction, .mt-firmup-box, .mt-stat, .mt-bilingual-bar, .mt-badge-firmup, .mt-answer-cover, .mt-group-table th) {
+  background: #000000;
+  color: #ffffff;
+  border-color: #fbbf24;
+}
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mt-student-chip[aria-pressed="mixed"] {
   background: #000000;
   border-color: #ffff00;
   color: #ffff00;
 }
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mt-student-chip[aria-pressed="false"] {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mt-student-chip[aria-pressed="false"] {
   background: #000000;
   border-color: #ff8080;
   color: #ff8080;
 }
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mt-cross {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.mt-cross, .mt-nl-arc-sub) {
   stroke: #ff8080;
 }
 .mt-bilingual-bar {
@@ -236,7 +243,7 @@ html[data-reading-theme="dark"] .mt-cross {
   font-size: 0.98rem;
 }
 .mt-bilingual-bar[dir="rtl"] {
-  text-align: right;
+  text-align: start;
 }
 .mt-visual {
   margin: 0.45rem auto 0.65rem;
@@ -402,5 +409,14 @@ body.mt-text-lg .mt-bilingual-bar {
     border-color: #000000 !important;
     background: #ffffff !important;
     color: #000000 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

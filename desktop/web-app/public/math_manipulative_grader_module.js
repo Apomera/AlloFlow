@@ -202,7 +202,10 @@ const graders = {
     }
     actualValues.sort((a, b) => a - b);
     expectedValues.sort((a, b) => a - b);
-    return sameOrdered(actualValues, expectedValues, (value, expected) => tight(value, expected, 0.01));
+    // Keep the placement margin for existing estimation tasks. A lesson that
+    // asks for an exact point must distinguish a fraction from its rounding.
+    const exact = target.match === 'exact';
+    return sameOrdered(actualValues, expectedValues, (value, expected) => exact ? value === expected : tight(value, expected, 0.01));
   },
   fractions(actual, target) {
     return isRecord(actual) && isRecord(target) && finite(actual.numerator) && finite(actual.denominator) && actual.denominator > 0 &&
@@ -326,8 +329,17 @@ const validators = {
     actual: (actual, target) => target.mode && target.mode !== 'blocks' ? validHubActual(actual, target) : isRecord(actual) && optionalNonNegativeInteger(actual, 'thousands') && ['hundreds', 'tens', 'ones'].every(key => nonNegativeInteger(actual[key]))
   },
   numberline: {
-    target: target => isRecord(target) && denseEvery(target.markers, marker => finite(markerValue(marker)), false),
-    actual: actual => denseEvery(actual, marker => finite(markerValue(marker)))
+    target: target => {
+      if (!isRecord(target) || (hasOwn(target, 'match') && !['exact', 'estimate'].includes(target.match))) return false;
+      const bounded = hasOwn(target, 'range');
+      const range = bounded ? target.range : null;
+      if (bounded && (!isRecord(range) || !finite(range.min) || !finite(range.max) || range.max <= range.min)) return false;
+      return denseEvery(target.markers, marker => {
+        const value = markerValue(marker);
+        return finite(value) && (!bounded || (value >= range.min && value <= range.max));
+      }, false);
+    },
+    actual: actual => denseEvery(actual, marker => finite(markerValue(marker)), false)
   },
   fractions: {
     target: target => isRecord(target) && (!hasOwn(target, 'match') || ['exact', 'equivalent'].includes(target.match)) && hasOwn(target, 'denominator') &&

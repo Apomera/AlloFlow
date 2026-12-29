@@ -1138,14 +1138,35 @@
       else { node.appendChild(doc.createTextNode(template + ' ')); passage(node, text, value); }
     }
     const button = (text, callback, parent, cls) => { const node = make('button', text, cls, parent); node.type = 'button'; node.addEventListener('click', callback); return node; };
-    const decorateBtn = (btn, svgInner, hint) => {
+    const ICON_SVG_NS = 'http://www.w3.org/2000/svg';
+    const buildSvgIcon = (size, strokeWidth, shapes) => {
+      const svg = doc.createElementNS(ICON_SVG_NS, 'svg');
+      svg.setAttribute('width', String(size));
+      svg.setAttribute('height', String(size));
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', String(strokeWidth));
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      (shapes || []).forEach(spec => {
+        const shape = doc.createElementNS(ICON_SVG_NS, spec[0]);
+        const attrs = spec[1] || {};
+        Object.keys(attrs).forEach(k => shape.setAttribute(k, String(attrs[k])));
+        svg.appendChild(shape);
+      });
+      return svg;
+    };
+    const decorateBtn = (btn, svgShapes, hint) => {
       if (hint) btn.title = hint;
       const text = btn.textContent;
       btn.textContent = '';
       const icon = doc.createElement('span');
       icon.className = 'awp-btn-ico';
       icon.setAttribute('aria-hidden', 'true');
-      icon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + svgInner + '</svg>';
+      icon.appendChild(buildSvgIcon(15, 2.1, svgShapes));
       const lbl = doc.createElement('span');
       lbl.className = 'awp-btn-text';
       lbl.textContent = text;
@@ -1168,27 +1189,27 @@
     zoomUpBtn.setAttribute('data-awp-zoom', 'up');
     zoomUpBtn.setAttribute('aria-label', L('zoom_larger', 'Larger card text'));
     zoomUpBtn.title = L('zoom_larger', 'Larger card text') + ' (+)';
-    const overviewBtn = decorateBtn(button(L('all_slides', 'Slides'), () => toggleOverview(), headerActions, 'awp-overview-toggle'), '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', L('all_slides', 'Slides') + ' (G)');
+    const overviewBtn = decorateBtn(button(L('all_slides', 'Slides'), () => toggleOverview(), headerActions, 'awp-overview-toggle'), [['rect', { x: 3, y: 3, width: 7, height: 7, rx: 1.5 }], ['rect', { x: 14, y: 3, width: 7, height: 7, rx: 1.5 }], ['rect', { x: 3, y: 14, width: 7, height: 7, rx: 1.5 }], ['rect', { x: 14, y: 14, width: 7, height: 7, rx: 1.5 }]], L('all_slides', 'Slides') + ' (G)');
     overviewBtn.setAttribute('aria-pressed', 'false');
     overviewBtn.setAttribute('data-awp-overview-toggle', '1');
     overviewBtn.hidden = sequence.length < 2;
-    const boardBtn = decorateBtn(button(L('whiteboard_btn', 'Whiteboard'), () => toggleWhiteboard(), headerActions, 'awp-board-toggle'), '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M8 11l3-3 3 3 3-3"/>', L('whiteboard_hint', 'Whiteboard scratchpad') + ' (K)');
+    const boardBtn = decorateBtn(button(L('whiteboard_btn', 'Whiteboard'), () => toggleWhiteboard(), headerActions, 'awp-board-toggle'), [['rect', { x: 3, y: 4, width: 18, height: 13, rx: 2 }], ['path', { d: 'M8 21h8M12 17v4' }], ['path', { d: 'M8 11l3-3 3 3 3-3' }]], L('whiteboard_hint', 'Whiteboard scratchpad') + ' (K)');
     boardBtn.setAttribute('aria-pressed', 'false');
     boardBtn.setAttribute('data-awp-board-toggle', '1');
-    const diQuickBtn = decorateBtn(button(L('di_quick_btn', 'DI'), () => toggleDiRibbon(), headerActions, 'awp-di-toggle'), '<circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/>', L('di_phase_label', 'Direct Instruction phase') + ' — I Do / We Do / You Do, 3-2-1 Signal & Pick # (I)');
+    const diQuickBtn = decorateBtn(button(L('di_quick_btn', 'DI'), () => toggleDiRibbon(), headerActions, 'awp-di-toggle'), [['circle', { cx: 6, cy: 12, r: 2.2 }], ['circle', { cx: 12, cy: 12, r: 2.2 }], ['circle', { cx: 18, cy: 12, r: 2.2 }]], L('di_phase_label', 'Direct Instruction phase') + ' — I Do / We Do / You Do, 3-2-1 Signal & Pick # (I)');
     diQuickBtn.setAttribute('aria-pressed', 'false');
     diQuickBtn.setAttribute('data-awp-di-quick', '1');
-    const toolsToggleBtn = decorateBtn(button(L('classroom_tools_btn', 'Tools'), () => toggleToolsTray(), headerActions, 'awp-tools-toggle'), '<line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2"/>', L('classroom_tools_hint', 'Classroom tools (Pointer, Guide, Vowels, Boxes, DI phase, Think timer, 16:9, Random)'));
+    const toolsToggleBtn = decorateBtn(button(L('classroom_tools_btn', 'Tools'), () => toggleToolsTray(), headerActions, 'awp-tools-toggle'), [['line', { x1: 4, y1: 6, x2: 20, y2: 6 }], ['circle', { cx: 9, cy: 6, r: 2 }], ['line', { x1: 4, y1: 12, x2: 20, y2: 12 }], ['circle', { cx: 15, cy: 12, r: 2 }], ['line', { x1: 4, y1: 18, x2: 20, y2: 18 }], ['circle', { cx: 10, cy: 18, r: 2 }]], L('classroom_tools_hint', 'Classroom tools (Pointer, Guide, Vowels, Boxes, DI phase, Think timer, 16:9, Random)'));
     toolsToggleBtn.setAttribute('aria-pressed', 'false');
     toolsToggleBtn.setAttribute('aria-expanded', 'false');
     toolsToggleBtn.setAttribute('data-awp-tools-toggle', '1');
-    const blankScreenBtn = decorateBtn(button(L('pause_screen', 'Pause screen'), () => toggleBlankScreen(), headerActions, 'awp-blank-toggle'), '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>', L('pause_screen', 'Pause screen') + ' (.)');
+    const blankScreenBtn = decorateBtn(button(L('pause_screen', 'Pause screen'), () => toggleBlankScreen(), headerActions, 'awp-blank-toggle'), [['rect', { x: 6, y: 4, width: 4, height: 16, rx: 1 }], ['rect', { x: 14, y: 4, width: 4, height: 16, rx: 1 }]], L('pause_screen', 'Pause screen') + ' (.)');
     blankScreenBtn.setAttribute('aria-pressed', 'false');
     blankScreenBtn.setAttribute('data-awp-blank-toggle', '1');
-    const focusStageBtn = decorateBtn(button(L('focus_stage', 'Focus stage'), () => toggleFocusStage(), headerActions, 'awp-focus-toggle'), '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>', L('focus_stage', 'Focus stage') + ' (Z)');
+    const focusStageBtn = decorateBtn(button(L('focus_stage', 'Focus stage'), () => toggleFocusStage(), headerActions, 'awp-focus-toggle'), [['path', { d: 'M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3' }]], L('focus_stage', 'Focus stage') + ' (Z)');
     focusStageBtn.setAttribute('aria-pressed', 'false');
     focusStageBtn.setAttribute('data-awp-focus-toggle', '1');
-    const fullscreen = decorateBtn(button(L('full_screen', 'Full screen'), async () => { try { if (doc.fullscreenElement) await doc.exitFullscreen(); else if (host.requestFullscreen) await host.requestFullscreen(); else setLabel(status, 'full_screen_unavailable', 'Full screen is unavailable in this browser.'); } catch (_) { setLabel(status, 'full_screen_unavailable', 'Full screen is unavailable in this browser.'); } }, headerActions), '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>', L('full_screen', 'Full screen') + ' (F)');
+    const fullscreen = decorateBtn(button(L('full_screen', 'Full screen'), async () => { try { if (doc.fullscreenElement) await doc.exitFullscreen(); else if (host.requestFullscreen) await host.requestFullscreen(); else setLabel(status, 'full_screen_unavailable', 'Full screen is unavailable in this browser.'); } catch (_) { setLabel(status, 'full_screen_unavailable', 'Full screen is unavailable in this browser.'); } }, headerActions), [['polyline', { points: '15 3 21 3 21 9' }], ['polyline', { points: '9 21 3 21 3 15' }], ['line', { x1: 21, y1: 3, x2: 14, y2: 10 }], ['line', { x1: 3, y1: 21, x2: 10, y2: 14 }]], L('full_screen', 'Full screen') + ' (F)');
     if (typeof hooks.openReadingSettings === 'function') { const reading = button('Aa', event => hooks.openReadingSettings(event.currentTarget), headerActions, 'awp-aa'); reading.setAttribute('aria-label', L('reading_settings', 'Reading settings')); reading.setAttribute('aria-haspopup', 'dialog'); }
     const toolsTray = make('div', null, 'awp-tools-tray');
     toolsTray.setAttribute('data-awp-tools-tray', '1');
@@ -1196,44 +1217,44 @@
     toolsTray.setAttribute('aria-label', L('classroom_tools_label', 'Classroom tools'));
     toolsTray.hidden = true;
     make('span', L('classroom_tools_btn', 'Tools'), 'awp-tools-tray-label', toolsTray);
-    const pointerBtn = decorateBtn(button(L('pointer_tool', 'Pointer'), () => togglePointer(), toolsTray, 'awp-pointer-toggle'), '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>', L('pointer_tool', 'Pointer') + ' (P)');
+    const pointerBtn = decorateBtn(button(L('pointer_tool', 'Pointer'), () => togglePointer(), toolsTray, 'awp-pointer-toggle'), [['circle', { cx: 12, cy: 12, r: 3 }], ['path', { d: 'M12 2v4M12 18v4M2 12h4M18 12h4' }]], L('pointer_tool', 'Pointer') + ' (P)');
     pointerBtn.setAttribute('aria-pressed', 'false');
     pointerBtn.setAttribute('data-awp-pointer-toggle', '1');
-    const spotBtn = decorateBtn(button(L('spotlight_tool', 'Spotlight'), () => toggleSpotlight(), toolsTray, 'awp-spotlight-toggle'), '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', L('spotlight_tool_hint', 'Spotlight focus circle') + ' (Shift+P; [ / ] resize)');
+    const spotBtn = decorateBtn(button(L('spotlight_tool', 'Spotlight'), () => toggleSpotlight(), toolsTray, 'awp-spotlight-toggle'), [['circle', { cx: 12, cy: 12, r: 5 }], ['path', { d: 'M12 2v3M12 19v3M2 12h3M19 12h3' }]], L('spotlight_tool_hint', 'Spotlight focus circle') + ' (Shift+P; [ / ] resize)');
     spotBtn.setAttribute('aria-pressed', 'false');
     spotBtn.setAttribute('data-awp-spotlight-toggle', '1');
-    const guideBtn = decorateBtn(button(L('reading_guide', 'Reading guide'), () => toggleReadingGuide(), toolsTray, 'awp-guide-toggle'), '<line x1="3" y1="7" x2="21" y2="7"/><rect x="3" y="10" width="18" height="4" rx="1.5"/><line x1="3" y1="17" x2="21" y2="17"/>', L('reading_guide', 'Reading guide') + ' (U)');
+    const guideBtn = decorateBtn(button(L('reading_guide', 'Reading guide'), () => toggleReadingGuide(), toolsTray, 'awp-guide-toggle'), [['line', { x1: 3, y1: 7, x2: 21, y2: 7 }], ['rect', { x: 3, y: 10, width: 18, height: 4, rx: 1.5 }], ['line', { x1: 3, y1: 17, x2: 21, y2: 17 }]], L('reading_guide', 'Reading guide') + ' (U)');
     guideBtn.setAttribute('aria-pressed', 'false');
     guideBtn.setAttribute('data-awp-guide-toggle', '1');
-    const vowelBtn = decorateBtn(button(L('vowel_spotlight', 'Vowels'), () => toggleVowelHighlight(), toolsTray, 'awp-vowel-toggle'), '<path d="M6 19 12 5l6 14"/><line x1="8.5" y1="14" x2="15.5" y2="14"/>', L('vowel_spotlight_hint', 'Highlight vowels') + ' (Y)');
+    const vowelBtn = decorateBtn(button(L('vowel_spotlight', 'Vowels'), () => toggleVowelHighlight(), toolsTray, 'awp-vowel-toggle'), [['path', { d: 'M6 19 12 5l6 14' }], ['line', { x1: 8.5, y1: 14, x2: 15.5, y2: 14 }]], L('vowel_spotlight_hint', 'Highlight vowels') + ' (Y)');
     vowelBtn.setAttribute('aria-pressed', 'false');
     vowelBtn.setAttribute('data-awp-vowel-toggle', '1');
-    const syllableBtn = decorateBtn(button(L('syllable_split_btn', 'Syllables'), () => toggleSyllables(), toolsTray, 'awp-syllable-toggle'), '<path d="M3 16c2.5 3 5.5 3 8 0"/><path d="M13 16c2.5 3 5.5 3 8 0"/><circle cx="12" cy="11" r="1.4"/>', L('syllable_split_hint', 'Show syllable scoops & dots') + ' (Q)');
+    const syllableBtn = decorateBtn(button(L('syllable_split_btn', 'Syllables'), () => toggleSyllables(), toolsTray, 'awp-syllable-toggle'), [['path', { d: 'M3 16c2.5 3 5.5 3 8 0' }], ['path', { d: 'M13 16c2.5 3 5.5 3 8 0' }], ['circle', { cx: 12, cy: 11, r: 1.4 }]], L('syllable_split_hint', 'Show syllable scoops & dots') + ' (Q)');
     syllableBtn.setAttribute('aria-pressed', 'false');
     syllableBtn.setAttribute('data-awp-syllable-toggle', '1');
-    const morphemeBtn = decorateBtn(button(L('morpheme_parts_btn', 'Parts'), () => toggleMorphemes(), toolsTray, 'awp-morpheme-toggle'), '<rect x="3" y="7" width="4.5" height="10" rx="1"/><rect x="9.25" y="5" width="5.5" height="14" rx="1"/><rect x="16.5" y="7" width="4.5" height="10" rx="1"/>', L('morpheme_parts_hint', 'Highlight prefix, base, and suffix parts') + ' (Shift+Q)');
+    const morphemeBtn = decorateBtn(button(L('morpheme_parts_btn', 'Parts'), () => toggleMorphemes(), toolsTray, 'awp-morpheme-toggle'), [['rect', { x: 3, y: 7, width: 4.5, height: 10, rx: 1 }], ['rect', { x: 9.25, y: 5, width: 5.5, height: 14, rx: 1 }], ['rect', { x: 16.5, y: 7, width: 4.5, height: 10, rx: 1 }]], L('morpheme_parts_hint', 'Highlight prefix, base, and suffix parts') + ' (Shift+Q)');
     morphemeBtn.setAttribute('aria-pressed', 'false');
     morphemeBtn.setAttribute('data-awp-morpheme-toggle', '1');
-    const heartBtn = decorateBtn(button(L('heart_words_btn', 'Hearts'), () => toggleHeartMode(), toolsTray, 'awp-heart-toggle'), '<path d="M12 20s-7-4.4-9-8.6C1.5 8.1 3.7 5 6.8 5c1.9 0 3.4 1.1 5.2 3 1.8-1.9 3.3-3 5.2-3 3.1 0 5.3 3.1 3.8 6.4C19 15.6 12 20 12 20z"/>', L('heart_words_hint', 'Mark tricky Heart Word letters by clicking them') + ' (Shift+H)');
+    const heartBtn = decorateBtn(button(L('heart_words_btn', 'Hearts'), () => toggleHeartMode(), toolsTray, 'awp-heart-toggle'), [['path', { d: 'M12 20s-7-4.4-9-8.6C1.5 8.1 3.7 5 6.8 5c1.9 0 3.4 1.1 5.2 3 1.8-1.9 3.3-3 5.2-3 3.1 0 5.3 3.1 3.8 6.4C19 15.6 12 20 12 20z' }]], L('heart_words_hint', 'Mark tricky Heart Word letters by clicking them') + ' (Shift+H)');
     heartBtn.setAttribute('aria-pressed', 'false');
     heartBtn.setAttribute('data-awp-heart-toggle', '1');
-    const elkoninBtn = decorateBtn(button(L('sound_boxes_btn', 'Boxes'), () => toggleElkoninBoxes(), toolsTray, 'awp-elkonin-toggle'), '<rect x="3" y="6" width="5" height="12" rx="1"/><rect x="9.5" y="6" width="5" height="12" rx="1"/><rect x="16" y="6" width="5" height="12" rx="1"/>', L('sound_boxes_hint', 'Blank sound / letter boxes') + ' (E)');
+    const elkoninBtn = decorateBtn(button(L('sound_boxes_btn', 'Boxes'), () => toggleElkoninBoxes(), toolsTray, 'awp-elkonin-toggle'), [['rect', { x: 3, y: 6, width: 5, height: 12, rx: 1 }], ['rect', { x: 9.5, y: 6, width: 5, height: 12, rx: 1 }], ['rect', { x: 16, y: 6, width: 5, height: 12, rx: 1 }]], L('sound_boxes_hint', 'Blank sound / letter boxes') + ' (E)');
     elkoninBtn.setAttribute('aria-pressed', 'false');
     elkoninBtn.setAttribute('data-awp-elkonin-toggle', '1');
-    const diToggleBtn = decorateBtn(button(L('di_phase_btn', 'DI phase'), () => toggleDiRibbon(), toolsTray, 'awp-di-toggle'), '<circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="18" cy="12" r="2.2"/>', L('di_phase_label', 'Direct Instruction phase') + ' (I / Shift+I)');
+    const diToggleBtn = decorateBtn(button(L('di_phase_btn', 'DI phase'), () => toggleDiRibbon(), toolsTray, 'awp-di-toggle'), [['circle', { cx: 6, cy: 12, r: 2.2 }], ['circle', { cx: 12, cy: 12, r: 2.2 }], ['circle', { cx: 18, cy: 12, r: 2.2 }]], L('di_phase_label', 'Direct Instruction phase') + ' (I / Shift+I)');
     diToggleBtn.setAttribute('aria-pressed', 'false');
     diToggleBtn.setAttribute('data-awp-di-toggle', '1');
-    const thinkToggleBtn = decorateBtn(button(L('think_timer_btn', 'Think timer'), () => toggleThinkBar(), toolsTray, 'awp-think-toggle'), '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/>', L('think_timer_btn', 'Think timer') + ' (W)');
+    const thinkToggleBtn = decorateBtn(button(L('think_timer_btn', 'Think timer'), () => toggleThinkBar(), toolsTray, 'awp-think-toggle'), [['circle', { cx: 12, cy: 13, r: 8 }], ['path', { d: 'M12 9v4l2.5 2' }], ['path', { d: 'M9 2h6' }]], L('think_timer_btn', 'Think timer') + ' (W)');
     thinkToggleBtn.setAttribute('aria-pressed', 'false');
     thinkToggleBtn.setAttribute('data-awp-think-toggle', '1');
-    const aspectBtn = decorateBtn(button('16:9', () => toggleWidescreen(), toolsTray, 'awp-aspect-toggle'), '<rect x="2" y="5" width="20" height="14" rx="2"/>', L('widescreen_stage', 'Widescreen 16:9 stage') + ' (X)');
+    const aspectBtn = decorateBtn(button('16:9', () => toggleWidescreen(), toolsTray, 'awp-aspect-toggle'), [['rect', { x: 2, y: 5, width: 20, height: 14, rx: 2 }]], L('widescreen_stage', 'Widescreen 16:9 stage') + ' (X)');
     aspectBtn.setAttribute('aria-pressed', 'false');
     aspectBtn.setAttribute('data-awp-aspect-toggle', '1');
     aspectBtn.setAttribute('aria-label', L('widescreen_stage', 'Widescreen 16:9 stage'));
-    const shadeBtn = decorateBtn(button(L('reveal_shade_btn', 'Shade'), () => toggleShade(), toolsTray, 'awp-shade-toggle'), '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 15v3"/>', L('reveal_shade_hint', 'Draggable reveal shade curtain') + ' (O)');
+    const shadeBtn = decorateBtn(button(L('reveal_shade_btn', 'Shade'), () => toggleShade(), toolsTray, 'awp-shade-toggle'), [['rect', { x: 3, y: 4, width: 18, height: 16, rx: 2 }], ['line', { x1: 3, y1: 12, x2: 21, y2: 12 }], ['path', { d: 'M12 15v3' }]], L('reveal_shade_hint', 'Draggable reveal shade curtain') + ' (O)');
     shadeBtn.setAttribute('aria-pressed', 'false');
     shadeBtn.setAttribute('data-awp-shade-toggle', '1');
-    const randomCardBtn = decorateBtn(button(L('random_card_btn', 'Random'), () => jumpRandomCard(), toolsTray, 'awp-random-btn'), '<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>', L('random_card_hint', 'Jump to a random card') + ' (J)');
+    const randomCardBtn = decorateBtn(button(L('random_card_btn', 'Random'), () => jumpRandomCard(), toolsTray, 'awp-random-btn'), [['polyline', { points: '16 3 21 3 21 8' }], ['line', { x1: 4, y1: 20, x2: 21, y2: 3 }], ['polyline', { points: '21 16 21 21 16 21' }], ['line', { x1: 15, y1: 15, x2: 21, y2: 21 }]], L('random_card_hint', 'Jump to a random card') + ' (J)');
     randomCardBtn.setAttribute('data-awp-random-card', '1');
     randomCardBtn.hidden = sequence.length < 2;
     const clearToolsBtn = button(L('clear_tools_btn', 'Clear tools'), () => resetClassroomTools(), toolsTray, 'awp-tools-reset');
@@ -1369,7 +1390,7 @@
     stageEdgePrev.className = 'awp-stage-edge-btn awp-stage-edge-prev';
     stageEdgePrev.setAttribute('data-awp-edge-nav', 'prev');
     stageEdgePrev.setAttribute('aria-label', L('prev_slide_edge', 'Previous slide'));
-    stageEdgePrev.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"/></svg>';
+    stageEdgePrev.appendChild(buildSvgIcon(20, 2.4, [['polyline', { points: '15 18 9 12 15 6' }]]));
     stageEdgePrev.addEventListener('click', event => { event.stopPropagation(); move(-1); });
     const stageEdgeNext = doc.createElement('button');
     stageEdgeNext.type = 'button';
@@ -1377,7 +1398,7 @@
     stageEdgeNext.className = 'awp-stage-edge-btn awp-stage-edge-next';
     stageEdgeNext.setAttribute('data-awp-edge-nav', 'next');
     stageEdgeNext.setAttribute('aria-label', L('next_slide_edge', 'Next slide'));
-    stageEdgeNext.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg>';
+    stageEdgeNext.appendChild(buildSvgIcon(20, 2.4, [['polyline', { points: '9 18 15 12 9 6' }]]));
     stageEdgeNext.addEventListener('click', event => { event.stopPropagation(); move(1); });
     stage.append(stageEdgePrev, stageEdgeNext);
     const blankCurtain = make('div', null, 'awp-blank-curtain', stage);
@@ -2238,32 +2259,32 @@
     const toolbar = make('div', null, 'awp-row awp-controls');
     const previous = button(L('previous', 'Previous'), () => move(-1), toolbar, 'awp-prev');
     previous.title = L('previous', 'Previous') + ' (\u2190)';
-    const reveal = decorateBtn(button(L('reveal_answer', 'Reveal answer'), () => { revealed = true; navDirection = 'reveal'; renderCard(); playCardTransition('reveal'); schedule(); }, toolbar, 'awp-reveal'), '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>', L('reveal_answer', 'Reveal answer') + ' (R)');
+    const reveal = decorateBtn(button(L('reveal_answer', 'Reveal answer'), () => { revealed = true; navDirection = 'reveal'; renderCard(); playCardTransition('reveal'); schedule(); }, toolbar, 'awp-reveal'), [['path', { d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z' }], ['circle', { cx: 12, cy: 12, r: 3 }]], L('reveal_answer', 'Reveal answer') + ' (R)');
     const next = button(L('next', 'Next'), () => move(1), toolbar, 'awp-next');
     next.title = L('next', 'Next') + ' (\u2192)';
-    const wordButton = decorateBtn(button(L('hear_word', 'Hear word'), () => playClips([current().wordAudio]), toolbar, 'awp-audio'), '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/>', L('hear_word', 'Hear word') + ' (H)');
+    const wordButton = decorateBtn(button(L('hear_word', 'Hear word'), () => playClips([current().wordAudio]), toolbar, 'awp-audio'), [['polygon', { points: '11 5 6 9 2 9 2 15 6 15 11 19 11 5' }], ['path', { d: 'M15.5 8.5a5 5 0 0 1 0 7' }], ['path', { d: 'M18.8 5.2a9.5 9.5 0 0 1 0 13.6' }]], L('hear_word', 'Hear word') + ' (H)');
     const soundsButton = decorateBtn(button(L('hear_sounds', 'Hear sounds'), () => {
       const it = current();
       if (!it) return;
       it.phonemes.forEach((_, i) => tappedPhonemes.add(i));
       syncPhonemeTapState(it);
       playClips(it.phonemes.map(sound => sound.audio), { sequence: true });
-    }, toolbar, 'awp-audio'), '<line x1="4" y1="15" x2="4" y2="9"/><line x1="9" y1="19" x2="9" y2="5"/><line x1="14" y1="16" x2="14" y2="8"/><line x1="19" y1="14" x2="19" y2="10"/>', L('hear_sounds', 'Hear sounds') + ' (S)');
+    }, toolbar, 'awp-audio'), [['line', { x1: 4, y1: 15, x2: 4, y2: 9 }], ['line', { x1: 9, y1: 19, x2: 9, y2: 5 }], ['line', { x1: 14, y1: 16, x2: 14, y2: 8 }], ['line', { x1: 19, y1: 14, x2: 19, y2: 10 }]], L('hear_sounds', 'Hear sounds') + ' (S)');
     const blendButton = decorateBtn(button(L('blend_to_word', 'Blend → word'), () => {
       const it = current();
       if (!it) return;
       it.phonemes.forEach((_, i) => tappedPhonemes.add(i));
       syncPhonemeTapState(it);
       playClips(it.phonemes.map(sound => sound.audio).concat([it.wordAudio]), { sequence: true, blendEnd: true, trigger: blendButton });
-    }, toolbar, 'awp-audio'), '<path d="M3 12h15"/><polyline points="14 7 19 12 14 17"/>', L('blend_to_word', 'Blend \u2192 word') + ' (B)');
+    }, toolbar, 'awp-audio'), [['path', { d: 'M3 12h15' }], ['polyline', { points: '14 7 19 12 14 17' }]], L('blend_to_word', 'Blend \u2192 word') + ' (B)');
     const slowButton = decorateBtn(button(L('slow_audio', '0.75× slow'), () => {
       const nextSlow = host.getAttribute('data-awp-slow') !== 'true';
       host.setAttribute('data-awp-slow', nextSlow ? 'true' : 'false');
       slowButton.setAttribute('aria-pressed', nextSlow ? 'true' : 'false');
       status.textContent = nextSlow ? L('slow_audio_on', 'Slow playback (0.75×) on.') : L('slow_audio_off', 'Standard playback (1.0×).');
-    }, toolbar, 'awp-slow'), '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', L('slow_audio', '0.75\u00d7 slow') + ' (L)');
+    }, toolbar, 'awp-slow'), [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 7v5l3 2' }]], L('slow_audio', '0.75\u00d7 slow') + ' (L)');
     slowButton.setAttribute('aria-pressed', host.getAttribute('data-awp-slow') === 'true' ? 'true' : 'false');
-    const timerButton = decorateBtn(button(L('start_timer', 'Start timer'), () => { running = !running; updateTimer(); schedule(); }, toolbar), '<polygon points="6 4 20 12 6 20 6 4"/>', L('start_timer', 'Start timer') + ' (Space)');
+    const timerButton = decorateBtn(button(L('start_timer', 'Start timer'), () => { running = !running; updateTimer(); schedule(); }, toolbar), [['polygon', { points: '6 4 20 12 6 20 6 4' }]], L('start_timer', 'Start timer') + ' (Space)');
     timerButton.className = 'awp-timer';
     timerButton.hidden = !options.autoAdvance;
     const reviewButton = button(L('add_to_review', 'Add to review'), () => { const id = current().id; if (review.has(id)) review.delete(id); else review.add(id); updateReview(); }, toolbar, 'awp-review');
@@ -3904,7 +3925,7 @@
         zoomBtn.className = 'awp-pic-zoom';
         zoomBtn.setAttribute('data-awp-pic-zoom', '1');
         zoomBtn.setAttribute('aria-label', L('enlarge_picture', 'Enlarge picture'));
-        zoomBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
+        zoomBtn.appendChild(buildSvgIcon(16, 2.2, [['circle', { cx: 11, cy: 11, r: 7 }], ['line', { x1: 21, y1: 21, x2: 16.65, y2: 16.65 }], ['line', { x1: 11, y1: 8, x2: 11, y2: 14 }], ['line', { x1: 8, y1: 11, x2: 14, y2: 11 }]]));
         zoomBtn.addEventListener('click', event => { event.stopPropagation(); openLightbox(picture); });
         figure.appendChild(zoomBtn);
         image.onerror = () => {
@@ -4759,7 +4780,9 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       }
     };
     syncShellTheme();
-    const style = doc.createElement('style'); style.textContent = CSS + ((root.AlloWordPracticeAnnotationAssets || {}).css || ''); overlay.appendChild(style);
+    if (!(doc.querySelector && doc.querySelector('link[data-awp-external-css="1"]'))) {
+      const style = doc.createElement('style'); style.textContent = CSS + ((root.AlloWordPracticeAnnotationAssets || {}).css || ''); overlay.appendChild(style);
+    }
     const dialog = doc.createElement('section'); dialog.className = inlineHost ? 'awp-dialog awp-inline-dialog' : 'awp-dialog';
     if (!inlineHost) { dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); }
     dialog.setAttribute('aria-label', tx('word_practice.title', 'Present & Export')); overlay.appendChild(dialog);

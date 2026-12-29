@@ -291,5 +291,5 @@ describe('Sprint 52: Offline Quiz Check Mode, Local Read-Aloud, Aiken/CSV Export
     } finally {
       rmSync(work, { recursive: true, force: true });
     }
-  });
+  }, 90000); // Includes both school builds and the full rollout smoke check.
 });

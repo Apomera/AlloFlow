@@ -5274,6 +5274,59 @@ window.StemLab = window.StemLab || {
         : regFit.ok && regR2 < 0.3 ? t('stem.dataplot.tip_weak', '🤔 A weak straight-line fit. Look at the residual plot: is there a curve the line is missing?')
         : t('stem.dataplot.tip_default', '💡 Try the histogram with the normal curve, or the Statistics tab to predict the shape first.');
 
+      var exportDataPlotSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var xs = points.map(function(p) { return p.x; });
+        var ys = points.map(function(p) { return p.y; });
+        var meanX = xs.length ? fmtFixed(meanOf(xs), 3) : '—';
+        var meanY = ys.length ? fmtFixed(meanOf(ys), 3) : '—';
+        var medY = ys.length ? fmtFixed(medianOf(ys), 3) : '—';
+        var r2Label = (n >= 2 && regFit && regFit.ok) ? fmtFixed(regR2, 3) : 'Need 2+ non-vertical points';
+        var eqLabel = (n >= 2 && regFit && regFit.ok) ? equationText(regFit) : '—';
+        var metaRows = [
+          ['Active Chart Type', chartNameText(t, chartType)],
+          ['Active Lab Section', String(activeTab || 'chart')],
+          ['Grade Level Band', levelName(level)],
+          ['Plotted Points (n)', String(n)],
+          ['Mean (x, y)', meanX + ', ' + meanY],
+          ['Median y', medY],
+          ['Linear Fit Equation', eqLabel],
+          ['Coefficient of Determination (R\u00B2)', r2Label]
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var ptRows = points.slice(0, 25).map(function(p, idx) {
+          return '<tr><td>' + (idx + 1) + '</td><td>' + esc(fmtFixed(p.x, 3)) + '</td><td>' + esc(fmtFixed(p.y, 3)) + '</td></tr>';
+        }).join('') || '<tr><td colspan="3">No data points plotted yet.</td></tr>';
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Data Plotter &amp; Regression Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f4c5c;margin:0 0 6px;}h2{color:#0e7490;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfeff;}.box{border:1.5px solid #0891b2;border-radius:8px;padding:12px;background:#ecfeff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+          '<h1>AlloFlow Data Plotter &amp; Regression Lab Sheet</h1><p>Zero-PII printable offline statistics lab sheet \u00B7 Distribution summary, regression line, and residual evidence.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Plotted Coordinates (up to 25 points)</h2><table><thead><tr><th>#</th><th>x</th><th>y</th></tr></thead><tbody>' + ptRows + '</tbody></table>' +
+          '<div class="box"><strong>Student Statistical Reflection</strong>' +
+          '<p>1. What do the residual plot and R\u00B2 value tell you about whether a linear model fits this dataset?<br>________________________________________________________________________</p>' +
+          '<p>2. Are there any outliers or high-leverage points that pull the mean or regression slope?<br>________________________________________________________________________</p></div>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-dataplot-lab-sheet.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          if (typeof announceToSR === 'function') announceToSR(t('stem.dataplot.sr_sheet_exported', 'Exported printable zero-PII Data Plotter Lab Sheet HTML.'));
+          else say(t('stem.dataplot.sr_sheet_exported', 'Exported printable zero-PII Data Plotter Lab Sheet HTML.'));
+        } catch (_) {}
+      };
+
       return h('div', { className: 'max-w-4xl mx-auto space-y-3', onKeyDown: handleKey, 'data-dataplot-level': level, 'data-dataplot-root': true, 'data-dp-theme': isDarkUI ? 'dark' : undefined,
           style: isContrast ? { backgroundColor: '#000000', color: '#ffffff', borderRadius: 14, padding: 10 } : isDarkUI ? { background: '#0f172a', color: '#e2e8f0', colorScheme: 'dark', borderRadius: 14, padding: 10 } : undefined },
         isDarkUI && h('style', null, dataPlotDarkCss()),
@@ -5312,7 +5365,9 @@ window.StemLab = window.StemLab || {
               h('button', { type: 'button', style: chipStyle, 'aria-expanded': showBadges, 'aria-label': fillT(t('stem.dataplot.badges_button', 'Badges: {k} of {n} earned'), { k: Object.keys(earnedBadges).length, n: badgeDefs.length }), onClick: function() { upd('showBadges', !showBadges); }, className: 'text-xs font-bold px-2 py-0.5 rounded-full border ' + (showBadges ? 'bg-amber-100 border-amber-700 text-amber-900' : 'bg-slate-100 border-slate-400 text-slate-800') }, '🏅 ' + Object.keys(earnedBadges).length + '/' + badgeDefs.length),
               h('button', { type: 'button', style: chipStyle, 'aria-expanded': showShortcuts, 'aria-label': showShortcuts ? t('stem.dataplot.hide_keyboard_shortcuts', 'Hide keyboard shortcuts') : t('stem.dataplot.show_keyboard_shortcuts', 'Show keyboard shortcuts'), onClick: function() { upd('showShortcuts', !showShortcuts); }, className: 'text-xs font-bold px-2 py-0.5 rounded-full border ' + (showShortcuts ? 'bg-sky-100 border-sky-700 text-sky-900' : 'bg-slate-100 border-slate-400 text-slate-800') }, '⌨️'),
               h('button', { type: 'button', style: chipStyle, 'aria-pressed': soundEnabled, 'aria-label': t('stem.dataplot.sound_effects', 'Sound effects'), onClick: function() { upd('soundEnabled', !soundEnabled); }, className: 'text-sm px-2 rounded-full border border-slate-400 bg-slate-100 text-slate-900' }, soundEnabled ? '🔊' : '🔇'),
-              typeof setToolSnapshots === 'function' && h('button', { type: 'button', style: chipStyle, 'aria-label': t('stem.dataplot.take_snapshot', 'Take a snapshot of this data'), onClick: function() { setToolSnapshots(function(prev) { return (prev || []).concat([{ id: 'dp-' + Date.now(), tool: 'dataPlot', label: r2Known ? fillT(t('stem.dataplot.snapshot_label', '{n} points, R² {r}'), { n: n, r: fmtFixed(regR2Shown, 2) }) : fillT(t('stem.dataplot.n_points', '{n} points'), { n: n }), data: { points: points.slice() }, timestamp: Date.now() }]); }); say(t('stem.dataplot.sr_snapshot', 'Snapshot saved.')); }, className: 'text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-400 text-slate-900 rounded-full px-2 py-0.5' }, '📸'))
+              typeof setToolSnapshots === 'function' && h('button', { type: 'button', style: chipStyle, 'aria-label': t('stem.dataplot.take_snapshot', 'Take a snapshot of this data'), onClick: function() { setToolSnapshots(function(prev) { return (prev || []).concat([{ id: 'dp-' + Date.now(), tool: 'dataPlot', label: r2Known ? fillT(t('stem.dataplot.snapshot_label', '{n} points, R² {r}'), { n: n, r: fmtFixed(regR2Shown, 2) }) : fillT(t('stem.dataplot.n_points', '{n} points'), { n: n }), data: { points: points.slice() }, timestamp: Date.now() }]); }); say(t('stem.dataplot.sr_snapshot', 'Snapshot saved.')); }, className: 'text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-400 text-slate-900 rounded-full px-2 py-0.5' }, '📸'),
+              h('button', { type: 'button', style: chipStyle, 'data-dataplot-export': 'sheet', 'aria-label': t('stem.dataplot.export_lab_sheet_aria', 'Export printable zero-PII Data Plotter Lab Sheet HTML'), onClick: exportDataPlotSheetHtml, className: 'text-xs font-bold bg-cyan-50 hover:bg-cyan-100 border border-cyan-700 text-cyan-950 rounded-full px-2.5 py-0.5' }, '\uD83D\uDDA8\uFE0F ' + t('stem.dataplot.export_lab_sheet', 'Lab Sheet'))
+            )
           )
         ),
         renderTeacherPanel(),

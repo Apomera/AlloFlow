@@ -1954,7 +1954,7 @@
 
   var HS_READING_PLACEMENT = {
     id: 'oer_hs_reading_placement',
-    title: 'HS Reading 3-Strand Placement Check',
+    title: 'Reading 3-Strand Practice Check',
     subject: 'Literacy',
     gradeBand: '9-12',
     hsTrack: 'placement',
@@ -1991,6 +1991,7 @@
       buildKind: 'playlist',
       buildConfig: {
         title: cfg.packetTitle,
+        weeklyPackId: cfg.id,
         adaptiveScaffold: true,
         stages: [
           { activity: 'morph_peel', starterId: cfg.morphSet, label: 'Word Study: ' + cfg.morphLabel, wordCount: 6, maxItems: 3 },
@@ -2478,6 +2479,7 @@
       buildKind: 'playlist',
       buildConfig: {
         title: cfg.packetTitle,
+        weeklyPackId: cfg.id,
         adaptiveScaffold: true,
         stages: [
           { activity: 'morph_peel', starterId: cfg.morphSet, label: 'Word Study: ' + cfg.morphLabel, wordCount: 6, maxItems: 3 },
@@ -3202,6 +3204,7 @@
       res = deps.mathPractice.buildMathPracticePacket({
         loader: deps.loader,
         lesson: mpLesson,
+        deviceVoice: cfg.deviceVoice === true ? true : undefined,
         homeLanguages: Array.isArray(cfg.homeLanguages) && cfg.homeLanguages.length ? cfg.homeLanguages : undefined,
         bilingualGlossary: !isCheckCfg && cfg.bilingualGlossary && Object.keys(cfg.bilingualGlossary).length ? cfg.bilingualGlossary : undefined,
         stationBilingual: deps.stationBilingual,
@@ -3301,6 +3304,7 @@
       res = deps.hsPlacement.buildHtml(Object.assign({}, cfg, {
         loader: deps.loader,
         stationBilingual: deps.stationBilingual,
+        deviceVoice: cfg.deviceVoice === true ? true : undefined,
       }));
     } else if (kind === 'playlist') {
       if (!deps.playlist) throw new Error('Unit Playlist builder is not loaded.');
@@ -3361,8 +3365,9 @@
       '- Zero AI, zero accounts, zero cookies, and zero internet connections inside every file.',
       '',
       'HOW TO RUN YOUR WEEKLY ROUTINE (3 to 4 sessions per week, 15-20 minutes each):',
-      '1. Start with 00-HS-Reading-Placement-Check.html (about 10-15 minutes).',
-      '   At the end, read your independent track suggestion for each of the 3 strands:',
+      '1. Try 00-HS-Reading-Placement-Check.html if your teacher chooses it. Take the time you need.',
+      '   This folder has Form ' + (sem === 2 ? 'B' : 'A') + '. If you have seen it, tell your teacher and ask for fresh work.',
+      '   Ask your teacher to check a different example in each strand before choosing practice.',
       '   - Word Study (multisyllabic decoding & morphology)',
       '   - Grammar & Academic Syntax',
       '   - Guided Reading Comprehension',
@@ -3373,17 +3378,18 @@
       '   Stage 1: Word Study & Morphology (peel word parts, build meanings, sort syllables)',
       '   Stage 2: Grammar & Academic Syntax (spot clauses, build sentences, paragraph editing & clause tagging)',
       '   Stage 3: Guided Reading Comprehension (numbered paragraphs, click-a-sentence evidence, graphic organizers)',
-      '   Stage 4: Maze Reading Fluency Practice (context meaning checks)',
+      '   Stage 4 uses context to choose words. For oral fluency, read new text to a listener.',
       '3. Save your results file (.csv) at the end of each week using "Save my work".',
-      '   Drop your saved CSV files on packets-my-progress.html ("My Reading Progress")',
+      '   Give the file to your teacher. Confirm they received it. If you have the full site,',
+      '   open your own saved CSV files on packets-my-progress.html ("My Reading Progress")',
       '   to view your own 3-strand progress bars, weekly goal ring, and next steps locally, or on',
       '   packets-results.html ("Add up results") to share progress with a teacher or family.',
-      '4. When to move up a track:',
-      '   - 85%+ first-try accuracy with few hints -> ready to advance to the next week or track.',
-      '   - 65%-84% or frequent look-back/rule hints -> build extra parallel practice in',
-      '     packets-morphology.html, packets-grammar.html, or packets-comprehension.html.',
-      '   - Under 65% -> slow down, use Read Aloud and the rule/look-back hints, and pair',
-      '     with a teacher or study partner on live lessons when available.',
+      '4. Choose next steps with a teacher. A practice score alone cannot move you to another track.',
+      '   - Use Read Aloud, examples and hints during practice. Tell your teacher which helped.',
+      '   - Explain a new example without clues. Try a different one on a later day.',
+      '   - You can work on different skills at different levels. A teacher can make a mixed plan',
+      '     in Teacher reading plans. On the full Packets site, open packets-reading-plan.html.',
+      '   - Without the site, ask a teacher to choose a new word, sentence or short text on paper.',
       '',
       'FILES INCLUDED IN THIS 6-WEEK BUNDLE (' + semLabel + '):',
     ];
@@ -3392,7 +3398,7 @@
     });
     lines.push('');
     lines.push('Tip: Open any .html file directly in Chrome, Edge, Safari, or Firefox (no Wi-Fi needed).');
-    lines.push('On a phone or tablet, load the file using packets-open.html.');
+    lines.push('If the device cannot open the activity, ask your teacher for an accessible copy or paper.');
     return lines.join('\r\n') + '\r\n';
   }
 
@@ -3412,7 +3418,9 @@
     var zip = zApi.create();
     var fileList = [];
 
-    var placeBuilt = buildPackFile(HS_READING_PLACEMENT, depsInput);
+    var placeBuilt = buildPackFile(Object.assign({}, HS_READING_PLACEMENT, {
+      buildConfig: Object.assign({}, HS_READING_PLACEMENT.buildConfig, { placementForm: sem === 2 ? 'B' : 'A' })
+    }), depsInput);
     var placeName = '00-HS-Reading-Placement-Check.html';
     zip.add(placeName, placeBuilt.html);
     fileList.push({ fileName: placeName, packId: HS_READING_PLACEMENT.id, title: HS_READING_PLACEMENT.title });
@@ -3469,8 +3477,9 @@
       '- Zero AI, zero accounts, zero cookies, and zero internet connections inside every file.',
       '',
       'HOW TO RUN YOUR WEEKLY ROUTINE (3 to 4 sessions per week, 15-20 minutes each):',
-      '1. Start with 00-Reading-Placement-Check.html (about 10-15 minutes).',
-      '   At the end, read your independent track suggestion for each of the 3 strands:',
+      '1. Try 00-Reading-Placement-Check.html if your teacher chooses it. Take the time you need.',
+      '   This folder has Form ' + (sem === 2 ? 'B' : 'A') + '. If you have seen it, tell your teacher and ask for fresh work.',
+      '   Ask your teacher to check a different example in each strand before choosing practice.',
       '   - Word Study (multisyllabic decoding & morphology)',
       '   - Grammar & Academic Syntax',
       '   - Guided Reading Comprehension',
@@ -3481,17 +3490,18 @@
       '   Stage 1: Word Study & Morphology (peel word parts, build meanings, sort syllables)',
       '   Stage 2: Grammar & Academic Syntax (spot clauses, build sentences, paragraph editing & clause tagging)',
       '   Stage 3: Guided Reading Comprehension (numbered paragraphs, click-a-sentence evidence, graphic organizers)',
-      '   Stage 4: Maze Reading Fluency Practice (context meaning checks)',
+      '   Stage 4 uses context to choose words. For oral fluency, read new text to a listener.',
       '3. Save your results file (.csv) at the end of each week using "Save my work".',
-      '   Drop your saved CSV files on packets-my-progress.html ("My Reading Progress")',
+      '   Give the file to your teacher. Confirm they received it. If you have the full site,',
+      '   open your own saved CSV files on packets-my-progress.html ("My Reading Progress")',
       '   to view your own 3-strand progress bars, weekly goal ring, and next steps locally, or on',
       '   packets-results.html ("Add up results") to share progress with a teacher or family.',
-      '4. When to move up a track:',
-      '   - 85%+ first-try accuracy with few hints -> ready to advance to the next week or track.',
-      '   - 65%-84% or frequent look-back/rule hints -> build extra parallel practice in',
-      '     packets-morphology.html, packets-grammar.html, or packets-comprehension.html.',
-      '   - Under 65% -> slow down, use Read Aloud and the rule/look-back hints, and pair',
-      '     with a teacher or study partner on live lessons when available.',
+      '4. Choose next steps with a teacher. A practice score alone cannot move you to another track.',
+      '   - Use Read Aloud, examples and hints during practice. Tell your teacher which helped.',
+      '   - Explain a new example without clues. Try a different one on a later day.',
+      '   - You can work on different skills at different levels. A teacher can make a mixed plan',
+      '     in Teacher reading plans. On the full Packets site, open packets-reading-plan.html.',
+      '   - Without the site, ask a teacher to choose a new word, sentence or short text on paper.',
       '',
       'FILES INCLUDED IN THIS 6-WEEK BUNDLE (' + semLabel + '):',
     ];
@@ -3500,7 +3510,7 @@
     });
     lines.push('');
     lines.push('Tip: Open any .html file directly in Chrome, Edge, Safari, or Firefox (no Wi-Fi needed).');
-    lines.push('On a phone or tablet, load the file using packets-open.html.');
+    lines.push('If the device cannot open the activity, ask your teacher for an accessible copy or paper.');
     return lines.join('\r\n') + '\r\n';
   }
 
@@ -3520,7 +3530,9 @@
     var zip = zApi.create();
     var fileList = [];
 
-    var placeBuilt = buildPackFile(HS_READING_PLACEMENT, depsInput);
+    var placeBuilt = buildPackFile(Object.assign({}, HS_READING_PLACEMENT, {
+      buildConfig: Object.assign({}, HS_READING_PLACEMENT.buildConfig, { placementForm: sem === 2 ? 'B' : 'A' })
+    }), depsInput);
     var placeName = '00-Reading-Placement-Check.html';
     zip.add(placeName, placeBuilt.html);
     fileList.push({ fileName: placeName, packId: HS_READING_PLACEMENT.id, title: HS_READING_PLACEMENT.title });

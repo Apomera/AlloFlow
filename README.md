@@ -15,7 +15,7 @@
 
 ## 🚀 What is AlloFlow?
 
-AlloFlow is an **open-source, privacy-first AI classroom assistant and instructional differentiation engine** built for educators, special education teams, and school psychologists. Use the keyless Google-managed Gemini Canvas path with no installation, or run AlloFlow Desktop for a local-first teacher-laptop workflow.
+AlloFlow is an **open-source, privacy-first AI classroom assistant and instructional differentiation engine** built for educators, special education teams, and school psychologists. [Launch the browser app or Gemini Canvas](https://apomera.github.io/AlloFlow/launch.html) without installing software. **AlloFlow Desktop is available from source. A public desktop installer has not yet been released.** See [desktop release status](./desktop/RELEASE.md).
 
 For reading, start with the selected original text and add optional supports. Create an adapted companion when it serves the learning goal, keeping the original available alongside it. AlloFlow also creates learning activities and other differentiated resources.
 
@@ -29,7 +29,7 @@ For reading, start with the selected original text and add optional supports. Cr
 
 **Search identity:** AlloFlow is a free open-source AI classroom assistant for differentiated instruction, UDL, accessibility, AAC communication, STEM/SEL tools, RTI, and local-first school deployments.
 
-**Current inventory (verified November 29, 2026):** the repository registry check reports 154 STEM tool registrations and 72 SEL tool registrations; the STEM directory contains 152 plugin files. The broader July 3 codebase review remains the dated source for architecture and size estimates. AlloFlow Desktop is the everyday local-first path, while the Docker School Box stack is optional server/appliance infrastructure. See [docs/codebase_review_2026-07-03.md](./docs/codebase_review_2026-07-03.md), [docs/code_size_inventory_2026-07-03.csv](./docs/code_size_inventory_2026-07-03.csv), [docs/competitive_positioning_review_2026-07-03.md](./docs/competitive_positioning_review_2026-07-03.md), and [desktop/README.md](./desktop/README.md).
+**Current inventory (verified November 29, 2026):** the repository registry check reports 154 STEM tool registrations and 72 SEL tool registrations; the STEM directory contains 152 plugin files. The broader July 3 codebase review remains the dated source for architecture and size estimates. See [docs/codebase_review_2026-07-03.md](./docs/codebase_review_2026-07-03.md), [docs/code_size_inventory_2026-07-03.csv](./docs/code_size_inventory_2026-07-03.csv), [docs/competitive_positioning_review_2026-07-03.md](./docs/competitive_positioning_review_2026-07-03.md), and [desktop/README.md](./desktop/README.md).
 
 🔗 **[Launch AlloFlow](https://apomera.github.io/AlloFlow/launch.html)**
 
@@ -53,7 +53,7 @@ Start with whichever door fits your setup today:
 
 **Need several resources at once?** Inside Lesson Map, use **Build a Pack**, **AI Blueprint & Shared Focus**, or the **AlloBot planner bar** (which also previews plans offline when AI is not connected), and review every resource before sharing.
 
-> 💡 For local-first use on a teacher laptop, see [desktop/README.md](./desktop/README.md). For school-owned server/appliance experiments, see [School Box](#-local-first-desktop-and-school-box) below.
+> 💡 Developers can [run Desktop from source](./desktop/README.md). For school-owned server experiments, see [School Box](#-local-first-desktop-and-school-box) below.
 >
 > 🏫 **District decision-maker?** See the 2-page [Admin Brief](./AdminBrief.md) — cost comparison, privacy/compliance, and pilot-path summary.
 
@@ -130,7 +130,7 @@ An agent can author the same portable resource-pack structure without opening th
 | Feature | Description |
 |---------|-------------|
 | **Report Writer Wizard** | 10-step guided wizard for synthesizing standardized assessment data into bilingual psychoeducational reports with triangulated generation (N parallel passes, best-of-N by evidence coverage), self-healing dual-pass accuracy audit, score-text verification, and cross-section consistency checking |
-| **Fact-Chunk Pipeline** | Immutable PII-scrubbing layer prevents AI hallucination or statistical misinterpretation during report generation; developmental norms cross-referencing (attention span, tantrum frequency, social play, vocabulary by age) |
+| **Fact-Chunk Pipeline** | Organizes source facts for draft reports. When AI text requests are enabled, you can [review and edit the outgoing copy](./SECURITY.md#2-sensitive-ai-text-review). Automatic removal can miss identifying details. Check the text before sending and verify generated facts, scores and interpretations against the original records. |
 | **17 Assessment Presets** | WISC-V, WIAT-4, BASC-3 (Parent & Teacher), Vineland-3, BRIEF-2, Conners-4, WJ-IV COG & ACH, KABC-II, DAS-II, CELF-5, KTEA-3, SRS-2, GARS-3, BOT-2 |
 | **Student Analytics (RTI)** | Automated Tier 1/2/3 classification with aimline monitoring (4-week warning, 6-week critical alerts); ORF, Math Fluency, and Literacy CBM probes; Pearson correlation analysis; anomaly flagging; CSV export |
 | **Math Fluency Probes** | K–8 DCPM arithmetic checks (addition, subtraction, multiplication, division) with error analysis and frustration detection |
@@ -279,7 +279,7 @@ AlloFlow is designed so schools can keep student data inside the browser, teache
 |-----------|----------------|
 | **No PII Required** | The tool does not require names, IDs, or identifying information |
 | **On-Device Storage** | Most ordinary work persists in browser local storage or downloaded project files; live-session cloud paths are designed to avoid durable student records |
-| **TeacherGate** | Clinical tools, grading rubrics, and answer keys are isolated behind educator verification |
+| **TeacherGate** | Limits access to educator controls in the interface. Deployments still need [identity and access controls](./SECURITY.md#3-teachergate-authentication). |
 | **Local Voice/ASR Options** | Desktop can run local voice and transcription paths; web deployments can fall back to browser/local options when available |
 | **Local-First Options** | AlloFlow Desktop supports no-Docker local use and same-room LAN sessions; the Docker School Box stack is optional server/appliance infrastructure |
 
@@ -289,9 +289,9 @@ AlloFlow is designed so schools can keep student data inside the browser, teache
 
 ## 🏫 Local-First: Desktop and School Box
 
-> **Status as of August 1, 2026:** AlloFlow Desktop is the recommended local-first path for a teacher laptop or personal workstation. It serves the bundled app locally, manages keys and local AI settings, supports the built-in local engine, and can run same-room Desktop LAN sessions without Docker. The Docker School Box stack remains an optional server/appliance path for school-owned boxes, district/server experiments, and heavier air-gapped infrastructure.
+> **Desktop is in development.** There is no public installer yet. The [release notes](./desktop/RELEASE.md) track validation and signing. The source build serves the bundled app locally, manages keys and local AI settings, and supports same-room LAN sessions without Docker. School Box is an optional server setup.
 
-For everyday local use:
+After completing the [Desktop development setup](./desktop/README.md), run these commands from the repository root.
 
 ```powershell
 npm.cmd run desktop:check
@@ -343,7 +343,7 @@ AlloFlow is built toward **WCAG 2.2 AA** with keyboard-first interaction pattern
 | **Gemini Canvas** | No AlloFlow license fee | Subject to Google's current terms and quotas | A Google account; uses the host-provided keyless path |
 | **Firebase Hosting (Spark — free tier)** | No AlloFlow license fee | Hosting and AI-provider usage are subject to current free-tier limits | A Firebase project plus a securely configured AI-provider path |
 | **Firebase Hosting (Blaze — pay-as-you-go)** | No AlloFlow license fee | Provider and hosting charges vary by usage | Relevant for heavier workflows; see [DEPLOY_YOUR_OWN.md](./DEPLOY_YOUR_OWN.md) and verify current provider pricing |
-| **AlloFlow Desktop** | Free | $0 for local engine use; cloud providers optional | Teacher laptop/workstation; no Docker required |
+| **AlloFlow Desktop (source build)** | Free | $0 for local engine use; cloud providers optional | Teacher laptop/workstation; no Docker required |
 | **School Box Server (optional Docker)** | Hardware cost only | $0 for local model paths; cloud providers optional | School-owned server/appliance stack |
 
 ---
@@ -376,33 +376,25 @@ Every feature maps to [CAST's UDL Guidelines](https://udlguidelines.cast.org/):
 | 🚀 Firebase Deployment | [DEPLOY_YOUR_OWN.md](./DEPLOY_YOUR_OWN.md) |
 | 🔒 Security Policy | [SECURITY.md](./SECURITY.md) |
 | 🤝 Contributing | [CONTRIBUTING.md](./CONTRIBUTING.md) |
-| 🐛 Report Issues | [GitHub Issues](https://github.com/Apomera/AlloFlow/issues) |
+| 🐛 Report a bug, accessibility barrier or idea | [Public issue forms](https://github.com/Apomera/AlloFlow/issues/new/choose) · Use fictional examples. [Report security concerns privately](./SECURITY.md#reporting-a-vulnerability). |
 
 ---
 
 ## 🔧 For Developers
 
-AlloFlow uses a **Hub-and-Spoke architecture** — a single orchestrator component (`App.jsx` / `AlloFlowANTI.txt`, ~31K lines in the current deploy copy) dynamically loads a large set of modules and plugin families on demand: STEM Lab (152 plugin files / 154 registered IDs), SEL Hub (72 tools), BehaviorLens, Report Writer, Symbol Studio, Word Sounds, Student Analytics, StoryForge, Cinematic Studio (doc→video), AlloStudio, Open Groove Studio, Professional Development, Doc Pipeline, Games, AI Backend, and more. Modules are served from the selected deployment's static asset host; `build.js` handles URL resolution. See [CONTRIBUTING.md](./CONTRIBUTING.md) for architecture rules and [architecture.md](./architecture.md) for a full technical overview.
+AlloFlow uses a **Hub-and-Spoke architecture** — a single orchestrator (`AlloFlowANTI.txt` for Gemini Canvas, `App.jsx` for the web app) dynamically loads a large set of modules and plugin families on demand: STEM Lab (152 plugin files / 154 registered IDs), SEL Hub (72 tools), BehaviorLens, Report Writer, Symbol Studio, Word Sounds, Student Analytics, StoryForge, Cinematic Studio (doc→video), AlloStudio, Open Groove Studio, Professional Development, Doc Pipeline, Games, AI Backend, and more. Modules are served from the selected deployment's static asset host; `build.js` handles URL resolution. See [CONTRIBUTING.md](./CONTRIBUTING.md) for architecture rules and [architecture.md](./architecture.md) for a full technical overview.
+
+See [Start with a small checkout](./CONTRIBUTING.md#start-with-a-small-checkout) to explore one tool without fetching the media library. For a first local check, include `tests/clinical_tests.js` and `tests/extracted_logic/clinical_logic.js` and run this from the repository root with Node.js.
 
 ```bash
-# Cloud deployment (Firebase)
-cd desktop/web-app
-npm install
-npm run build
-firebase deploy
-
-# Desktop local runtime
-npm.cmd run desktop:check
-npm.cmd run desktop:smoke
-npm.cmd run desktop
-
-# Run clinical logic test suite (no dependencies)
 node tests/clinical_tests.js
 ```
 
+For a full development setup, follow [the contribution guide](./CONTRIBUTING.md#make-and-test-a-change) or [Desktop setup](./desktop/README.md). Deployment is a separate maintainer task.
+
 ### 🧪 Test Suite
 
-AlloFlow includes **117 automated tests** covering clinical decision-making logic — the scoring algorithms, classification lookups, and data transformations that affect real student services. Tests are organized in three tiers:
+The **standalone clinical logic suite** exercises scoring, classification and data transformations with synthetic inputs. It prints the current test count on each run. The checks cover three tiers.
 
 - **Tier 1 (Clinical Decisions):** Score classification (standard + T-score), percentile calculation, PII scrubbing, RTI tier classification, developmental norms
 - **Tier 2 (Learning Tracking):** Familiarity scoring, word growth levels, codename validation, Pearson correlation, aimline monitoring

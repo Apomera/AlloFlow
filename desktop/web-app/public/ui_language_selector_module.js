@@ -402,13 +402,27 @@ const UiLanguageSelector = (props = {}) => {
   const displayedEntry = commonLanguages.find((l) => l.value === displayedLanguage);
   const notice = unavailableLanguage ? languageCopy("language_selector.status_no_ai_custom", "No prebuilt language pack for {lang}, and AI translation is not set up.").replace("{lang}", () => unavailableLanguage) : statusMessage;
   const canRetry = !unavailableLanguage && !isTranslating && (languageLoadState === "error" || languageLoadState == null);
+  const handlePackActionsKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== "undefined" && (document.documentElement && document.documentElement.dir === "rtl" || event.currentTarget && typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(event.currentTarget).direction === "rtl");
+    const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+    const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== "Home" && event.key !== "End") return;
+    const items = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])"));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === "Home") items[0].focus();
+    else if (event.key === "End") items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
   return /* @__PURE__ */ React.createElement("div", { "data-ui-language-selector": "true", className: "relative group z-50 pointer-events-auto flex flex-col gap-1.5 items-end" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-xl shadow-sm p-1 flex flex-wrap items-center gap-1 min-w-0 max-w-full transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-1 min-w-0 items-center gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-1.5 rounded-lg text-indigo-700 shrink-0", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Globe, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(
     "select",
     {
       value: dropdownLanguages.some((l) => l.value === currentUiLanguage) ? currentUiLanguage : "Custom",
       onChange: handleChange,
       title: activeLanguageTitle,
-      className: "bg-transparent min-h-11 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer py-1 pr-1 w-24 min-w-0 flex-1 truncate rounded",
+      className: "bg-transparent min-h-11 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer py-1 pe-1 w-24 min-w-0 flex-1 truncate rounded",
       "aria-label": languageCopy("language_selector.select_label", "Select UI Language"),
       "data-help-key": "ui_language_select"
     },
@@ -427,7 +441,7 @@ const UiLanguageSelector = (props = {}) => {
       "data-help-key": "ui_lang_regenerate_btn"
     },
     /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, "aria-hidden": "true" })
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 min-w-0 max-w-full" }, /* @__PURE__ */ React.createElement("div", { className: "flex gap-1 bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-lg p-1 shadow-sm transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 min-w-0 max-w-full" }, /* @__PURE__ */ React.createElement("div", { "data-ui-lang-pack-actions": "true", onKeyDown: handlePackActionsKeyDown, className: "flex gap-1 bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-lg p-1 shadow-sm transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "file",
@@ -505,7 +519,7 @@ const UiLanguageSelector = (props = {}) => {
       "aria-label": languageCopy("language_selector.set_custom_label", "Set Custom Language"),
       "data-help-key": "ui_lang_manual_submit"
     },
-    /* @__PURE__ */ React.createElement(ArrowRight, { size: 10, "aria-hidden": "true" })
+    /* @__PURE__ */ React.createElement(ArrowRight, { size: 10, className: "rtl:rotate-180", "aria-hidden": "true" })
   ))), notice && /* @__PURE__ */ React.createElement("div", { "data-ui-lang-status-notice": "", role: "status", "aria-live": "polite", className: "flex items-center flex-wrap gap-2 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-2.5 py-1.5 text-start max-w-[20rem] leading-snug shadow-sm" }, /* @__PURE__ */ React.createElement("span", { style: { overflowWrap: "anywhere" } }, notice, !unavailableLanguage && displayedLanguage !== currentUiLanguage && /* @__PURE__ */ React.createElement(React.Fragment, null, " ", languageCopy("language_selector.current_language", "Current Language"), " ", /* @__PURE__ */ React.createElement("bdi", { lang: languageTag(displayedLanguage) }, displayedEntry?.endonym || displayedLanguage))), canRetry && typeof regenerateLanguage === "function" && /* @__PURE__ */ React.createElement(
     "button",
     {

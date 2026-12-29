@@ -6877,6 +6877,53 @@
         ? { background: '#000000', color: '#fbbf24', border: '1px solid #fbbf24', borderRadius: 999, padding: '3px 9px', fontSize: 11, fontWeight: 800, fontVariantNumeric: 'tabular-nums' }
         : { background: 'rgba(15,23,42,0.42)', color: '#f8fafc', border: '1px solid rgba(255,255,255,0.28)', borderRadius: 999, padding: '3px 9px', fontSize: 11, fontWeight: 800, fontVariantNumeric: 'tabular-nums' };
 
+      var exportArithmeticSheetHtml = function () {
+        var esc = function (s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var metaRows = [
+          ['Active Studio Section', String(tab || 'learn')],
+          ['Active Operation', String((opMeta && opMeta.label) || operation || 'add')],
+          ['Grade Band', String(bandLabel(tr, homeBand))],
+          ['Problems Solved', String(totalSolved || 0)],
+          ['Operations Practiced', String(opsMastered || 0) + ' / 4'],
+          ['Mistake Analyses Fixed', String(errorsMastered || 0)]
+        ].map(function (r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Arithmetic Strategy Studio Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#1e3a8a;margin:0 0 6px;}h2{color:#1d4ed8;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eff6ff;}.box{border:1.5px solid #2563eb;border-radius:8px;padding:12px;background:#eff6ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+          '<h1>AlloFlow Arithmetic Strategy Studio Lab Sheet</h1><p>Zero-PII printable offline mathematics lab sheet \u00B7 Place-value models, visual strategies, estimation checks, and error analysis.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Visual Strategy Reference</h2><table><thead><tr><th>Operation</th><th>Place-Value / Visual Strategy</th></tr></thead><tbody>' +
+          '<tr><td><strong>Addition</strong></td><td>Decompose by place value (hundreds, tens, ones) or make friendly tens on an open number line.</td></tr>' +
+          '<tr><td><strong>Subtraction</strong></td><td>Count up to find distance or regroup one ten into ten ones using base-ten blocks.</td></tr>' +
+          '<tr><td><strong>Multiplication</strong></td><td>Break factors into partial products using an area model or distributive decomposition.</td></tr>' +
+          '<tr><td><strong>Division</strong></td><td>Subtract friendly partial quotients in chunks and verify with quotient \u00D7 divisor + remainder.</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Strategy Reflection</strong>' +
+          '<p>1. Estimate first, then solve one problem using a place-value model and explain why your answer is reasonable:<br>________________________________________________________________________</p>' +
+          '<p>2. Describe a common place-value mistake (such as misaligned regrouping) and how you catch it:<br>________________________________________________________________________</p></div>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-arithmetic-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          if (ctx && typeof ctx.announceToSR === 'function') ctx.announceToSR(tr('stem.arithmetic.sr_sheet_exported', 'Exported printable zero-PII Arithmetic Strategy Studio Lab Sheet (.html).'));
+          if (ctx && typeof ctx.addToast === 'function') ctx.addToast(tr('stem.arithmetic.toast_sheet_exported', 'Arithmetic Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+
       return h('section', { className: 'space-y-4 w-full max-w-6xl mx-auto p-2 sm:p-4', style: { background: bg, color: text, minWidth: 0 }, 'data-arithmetic-studio': 'true' },
         SpeechGuard && h(SpeechGuard, { stopTTS: ctx.stopTTS }),
         CrisisFx && h(CrisisFx, { active: crisisRes.action !== 'continue', field: crisisRes.field, profile: xpProfile, payload: crisisRes.payload, onFlag: ctx.onSafetyFlag }),
@@ -6901,7 +6948,14 @@
             h('div', { className: 'flex flex-wrap items-center gap-1.5', style: { minWidth: 0 } },
               h('span', { style: heroPillStyle }, fill(t('stem.arithmetic.telemetry_solved', '{n} solved'), { n: totalSolved })),
               h('span', { style: heroPillStyle }, fill(t('stem.arithmetic.telemetry_ops', '{n}/4 ops'), { n: opsMastered })),
-              errorsMastered > 0 && h('span', { style: heroPillStyle }, fill(t('stem.arithmetic.telemetry_errors', '{n} errors fixed'), { n: errorsMastered })))
+              errorsMastered > 0 && h('span', { style: heroPillStyle }, fill(t('stem.arithmetic.telemetry_errors', '{n} errors fixed'), { n: errorsMastered })),
+              h('button', {
+                type: 'button',
+                'data-arithmetic-export': 'sheet',
+                onClick: exportArithmeticSheetHtml,
+                'aria-label': tr('stem.arithmetic.export_lab_sheet_aria', 'Export printable zero-PII Arithmetic Strategy Studio Lab Sheet HTML'),
+                style: Object.assign({}, heroPillStyle, { minHeight: 44, padding: '6px 12px', cursor: 'pointer', background: isContrast ? '#000000' : 'rgba(15,23,42,0.56)', color: isContrast ? '#fbbf24' : '#ffffff', border: isContrast ? '2px solid #fbbf24' : '1px solid rgba(255,255,255,0.48)' })
+              }, '\uD83D\uDDA8\uFE0F ' + tr('stem.arithmetic.export_lab_sheet', 'Lab Sheet (.html)')))
           )
         ),
         renderTeacher(),

@@ -560,7 +560,7 @@ function OpenSourceTab({ t, onReportProblem }) {
                 className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               {libQuery && (
-                <button type="button" onClick={() => setLibQuery('')} className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                <button type="button" data-oss-library-clear="true" onClick={() => { setLibQuery(''); try { document.getElementById('oss-library-filter')?.focus(); } catch (_) {} }} className="min-h-11 shrink-0 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                   {t('about.fg_clear') || 'Clear'}
                 </button>
               )}
@@ -594,7 +594,7 @@ function OpenSourceTab({ t, onReportProblem }) {
           {libShown === 0 && (
             <div className="rounded-lg border border-dashed border-slate-300 bg-white p-4 text-center">
               <p className="text-sm font-bold text-slate-700">{fmtInfo(t('about.oss_filter_empty') || 'No libraries match “{query}”.', { query: libQuery.trim() })}</p>
-              <button type="button" onClick={() => setLibQuery('')} className="min-h-11 mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
+              <button type="button" data-oss-library-empty-clear="true" onClick={() => { setLibQuery(''); try { document.getElementById('oss-library-filter')?.focus(); } catch (_) {} }} className="min-h-11 mt-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
                 {t('about.clear_search') || 'Clear search'}
               </button>
             </div>
@@ -2516,7 +2516,19 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
         </p>
       </div>
 
-      <div role="group" aria-label={t('about.atlas_view_aria') || 'Atlas view'} className="grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1">
+      <div data-info-atlas-view-toggle="true" role="group" aria-label={t('about.atlas_view_aria') || 'Atlas view'} onKeyDown={(event) => {
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        const key = event.key;
+        if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+        const btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+        const idx = btns.indexOf(document.activeElement);
+        if (btns.length < 2 || idx === -1) return;
+        const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl') || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+        const nextIdx = key === 'Home' ? 0 : key === 'End' ? btns.length - 1 : key === 'ArrowRight' ? (isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length) : (isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length);
+        event.preventDefault();
+        event.stopPropagation();
+        try { btns[nextIdx].focus(); } catch (_) {}
+      }} className="grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1">
         <button
           type="button"
           aria-pressed={atlasView === 'overview'}
@@ -2600,7 +2612,19 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
             <h5 id="atlas-directory-title" className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-600">{t('about.atlas_directory_title') || 'Catalog directory'}</h5>
-            <div role="group" aria-label={t('about.atlas_visibility_aria') || 'Atlas hub visibility'} className="flex flex-wrap gap-1.5">
+            <div data-info-atlas-visibility="true" role="group" aria-label={t('about.atlas_visibility_aria') || 'Atlas hub visibility'} onKeyDown={(event) => {
+              if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+              const key = event.key;
+              if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+              const btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+              const idx = btns.indexOf(document.activeElement);
+              if (btns.length < 2 || idx === -1) return;
+              const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl') || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+              const nextIdx = key === 'Home' ? 0 : key === 'End' ? btns.length - 1 : key === 'ArrowRight' ? (isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length) : (isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length);
+              event.preventDefault();
+              event.stopPropagation();
+              try { btns[nextIdx].focus(); } catch (_) {}
+            }} className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 onClick={expandVisibleHubs}
@@ -3037,6 +3061,7 @@ function InfoModal({
 
   const closeHandlerRef = React.useRef(handleSetShowInfoModalToFalse);
   closeHandlerRef.current = handleSetShowInfoModalToFalse;
+  const infoDragFromInsideRef = React.useRef(false);
 
   React.useEffect(() => {
     const dialog = dialogRef.current;
@@ -3053,7 +3078,7 @@ function InfoModal({
     while (cursor && body && cursor.parentElement) {
       const parent = cursor.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]'))) return;
+        if (!sibling || sibling === cursor || seenSiblings.has(sibling) || !sibling.tagName || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || (typeof sibling.matches === 'function' && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]'))) return;
         seenSiblings.add(sibling);
         const hadInert = sibling.hasAttribute('inert');
         const prevInert = sibling.inert;
@@ -3093,13 +3118,27 @@ function InfoModal({
     (getFocusable()[0] || dialog).focus();
 
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!dialog.isConnected || event.defaultPrevented) return;
       const topTrap = trapStack && trapStack[trapStack.length - 1];
       if (topTrap && topTrap !== trap && !(topTrap.root && typeof topTrap.root.contains === 'function' && topTrap.root.contains(dialog))) return;
       if (event.key === 'Escape') {
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        const activeEl = document.activeElement;
+        try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
         const escapeClearTarget = event.target?.closest?.('[data-info-modal-escape-clears="true"]');
         if (escapeClearTarget?.value) return;
+        const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+          || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+        if (openDetails && dialog.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+          openDetails.open = false;
+          try { openDetails.dispatchEvent(new Event('toggle')); } catch (_) {}
+          try { openDetails.querySelector(':scope > summary')?.focus(); } catch (_) {}
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         closeHandlerRef.current?.();
@@ -3175,10 +3214,14 @@ function InfoModal({
     if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const tabs = Array.from(event.currentTarget.parentElement.querySelectorAll('[role="tab"]'));
+    const tablist = event.currentTarget.parentElement;
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
     const current = tabs.indexOf(event.currentTarget);
     if (!tabs.length || current < 0) return;
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(tablist).direction === 'rtl')
+      || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+    const step = event.key === 'ArrowRight' ? (isRtl ? -1 : 1) : (isRtl ? 1 : -1);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + step + tabs.length) % tabs.length;
     tabs[next].focus();
     tabs[next].click();
   };
@@ -3190,13 +3233,13 @@ function InfoModal({
     orange: 'bg-orange-50 border-orange-200 text-orange-700',
     pink: 'bg-pink-50 border-pink-200 text-pink-700',
     blue: 'bg-blue-50 border-blue-200 text-blue-700',
-    green: 'bg-green-50 border-green-200 text-green-700',
+    green: 'bg-green-50 border-green-200 text-green-900',
     rose: 'bg-rose-50 border-rose-200 text-rose-700',
     cyan: 'bg-cyan-50 border-cyan-200 text-cyan-700',
     emerald: 'bg-emerald-50 border-emerald-200 text-emerald-700',
     fuchsia: 'bg-fuchsia-50 border-fuchsia-200 text-fuchsia-700',
     yellow: 'bg-yellow-50 border-yellow-200 text-yellow-800',
-    amber: 'bg-amber-50 border-amber-200 text-amber-700',
+    amber: 'bg-amber-50 border-amber-200 text-amber-900',
     violet: 'bg-violet-50 border-violet-200 text-violet-700',
     slate: 'bg-slate-50 border-slate-200 text-slate-700',
   };
@@ -3287,7 +3330,9 @@ function InfoModal({
   ].filter((item) => item.value > 0);
 
   return (
-    <div role="presentation" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200" onClick={handleSetShowInfoModalToFalse}>
+    <div role="presentation" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200"
+      onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) { infoDragFromInsideRef.current = true; return; } infoDragFromInsideRef.current = (e.target !== e.currentTarget); }}
+      onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const dragged = infoDragFromInsideRef.current; infoDragFromInsideRef.current = false; if (!dragged && e.target === e.currentTarget) handleSetShowInfoModalToFalse(); }}>
       <div ref={dialogRef} data-info-modal="true" tabIndex={-1} className="allo-docsuite bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-4xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" aria-describedby="info-modal-description" onClick={e => e.stopPropagation()}>
         <p id="info-modal-description" className="sr-only">{t('about.modal_description') || 'About AlloFlow, a map of its tools, guides to major features, privacy information, and open-source credits.'}</p>
         <div className="bg-indigo-700 px-4 py-3 sm:p-4 text-white flex justify-between items-center gap-3 shrink-0">
@@ -3755,11 +3800,18 @@ function InfoModal({
                       value={featureQuery}
                       onChange={(event) => setFeatureQuery(event.target.value)}
                       onKeyDown={(event) => {
+                        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                         if (event.key === 'Escape' && featureQuery) {
-                          if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
                           event.preventDefault();
                           event.stopPropagation();
                           setFeatureQuery('');
+                        } else if (event.key === 'ArrowDown') {
+                          const firstGuide = panelRef.current?.querySelector('button[data-feature-guide-key]:not([disabled])');
+                          if (firstGuide && typeof firstGuide.focus === 'function') {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            try { firstGuide.focus(); } catch (_) {}
+                          }
                         }
                       }}
                       placeholder={t('about.fg_search_placeholder') || 'Search by tool, category, or purpose…'}
@@ -3767,13 +3819,25 @@ function InfoModal({
                     />
                   </div>
                   {featureQuery && (
-                    <button type="button" onClick={() => setFeatureQuery('')} className="min-h-11 rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                    <button type="button" data-feature-guide-clear="true" onClick={() => { setFeatureQuery(''); try { document.getElementById('feature-guide-search')?.focus(); } catch (_) {} }} className="min-h-11 rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                       {t('about.fg_clear') || 'Clear'}
                     </button>
                   )}
                 </div>
                 {availableFeatureCategories.length >= 2 && (
-                  <div role="group" aria-label={t('about.fg_filter_aria') || 'Filter the guides by category'} className="mt-2.5 flex flex-wrap gap-1.5">
+                  <div data-info-feature-categories="true" role="group" aria-label={t('about.fg_filter_aria') || 'Filter the guides by category'} onKeyDown={(event) => {
+                    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+                    const key = event.key;
+                    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+                    const btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+                    const idx = btns.indexOf(document.activeElement);
+                    if (btns.length < 2 || idx === -1) return;
+                    const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl') || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+                    const nextIdx = key === 'Home' ? 0 : key === 'End' ? btns.length - 1 : key === 'ArrowRight' ? (isRtl ? (idx - 1 + btns.length) % btns.length : (idx + 1) % btns.length) : (isRtl ? (idx + 1) % btns.length : (idx - 1 + btns.length) % btns.length);
+                    event.preventDefault();
+                    event.stopPropagation();
+                    try { btns[nextIdx].focus(); } catch (_) {}
+                  }} className="mt-2.5 flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       data-feature-category="all"

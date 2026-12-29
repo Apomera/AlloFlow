@@ -267,6 +267,28 @@ function _ensureMiscPanelsA11yCss() {
 }
 try { _ensureMiscPanelsA11yCss(); } catch (_) {}
 
+function _miscGroupArrowNav(event, itemSelector = 'button:not([disabled])') {
+  if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+  const key = event.key;
+  if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+  const container = event.currentTarget;
+  if (!container) return;
+  const items = Array.from(container.querySelectorAll(itemSelector)).filter((el) => !el.disabled && !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+  if (items.length < 2) return;
+  const idx = items.indexOf(document.activeElement);
+  if (idx === -1) return;
+  const isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(container).direction === 'rtl')
+    || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+  let nextIdx = idx;
+  if (key === 'Home') nextIdx = 0;
+  else if (key === 'End') nextIdx = items.length - 1;
+  else if (key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + items.length) % items.length : (idx + 1) % items.length;
+  else if (key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
+  event.preventDefault();
+  event.stopPropagation();
+  try { items[nextIdx].focus(); } catch (_) {}
+}
+
 function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   React.useEffect(() => { _ensureMiscPanelsA11yCss(); }, []);
   // `t` is the host's i18n translator. It was missing from this destructure
@@ -385,13 +407,24 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
     const stack = typeof window !== 'undefined' ? window.__alloFocusTrapStack : null;
     if (Array.isArray(stack) && stack.length > 0 && diffTrapRef.current && container === diffDialogRef.current && stack[stack.length - 1] !== diffTrapRef.current) return;
     if (event.key === 'Escape') {
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const activeEl = document.activeElement;
+      try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+      const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+        || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+      if (openDetails && container.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openDetails.open = false;
+        try { openDetails.querySelector(':scope > summary')?.focus(); } catch (_) {}
+        return;
+      }
       event.preventDefault();
       if (typeof onEscape === 'function') onEscape();
       return;
     }
     if (event.key !== 'Tab') return;
-    const focusable = Array.from(container.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => {
+    const focusable = Array.from(container.querySelectorAll('button:not([disabled]), summary, input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => {
       if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
       for (let node = el; node && node !== container; node = node.parentElement) {
         const s = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(node) : null;
@@ -818,12 +851,12 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
         return (
           <div
             ref={diffDialogRef}
-            role="dialog"
-            aria-modal="true"
             aria-labelledby="allo-diff-title"
             data-misc-panel="true"
             tabIndex={-1}
             onKeyDown={(event) => containDiffFocus(event, diffDialogRef.current, _closeDiff)}
+            role="dialog"
+            aria-modal="true"
             className={`fixed inset-0 z-[300] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 theme-${theme}`}
             onMouseDown={(e) => { diffBackdropDownRef.current = (e.target === e.currentTarget); }}
             onClick={(e) => { const allow = diffBackdropDownRef.current !== false; diffBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) _closeDiff(); }}
@@ -844,12 +877,12 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                 >✕</button>
               </div>
               <div className="flex items-center gap-2 px-4 py-2 border-b border-slate-200 bg-white flex-wrap">
-                <div className="inline-flex rounded-lg border border-slate-400 overflow-hidden text-xs">
+                <div data-diff-granularity-group="true" role="group" aria-label={t('diff_view.granularity_aria') || 'Diff granularity'} onKeyDown={_miscGroupArrowNav} className="inline-flex rounded-lg border border-slate-400 overflow-hidden text-xs">
                   {['words', 'sentences', 'chars'].map(g => (
                     <button type="button"
                       key={g}
                       onClick={() => _onTryGranularityChange(g)}
-                      className={`min-h-11 px-3 py-1 font-bold transition-colors ${diffGranularity === g ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
+                      className={`min-h-11 px-3 py-1 font-bold transition-colors motion-reduce:transition-none ${diffGranularity === g ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
                       aria-pressed={diffGranularity === g}
                     >{g.charAt(0).toUpperCase() + g.slice(1)}</button>
                   ))}
@@ -1122,7 +1155,27 @@ function GroupSessionModal(props) { if (props && typeof props.t === 'function') 
   };
   const containGroupFocus = (event) => {
     if (!event || !groupDialogRef.current) return;
-    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+    if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+    if (event.key === 'Escape' && (event.ctrlKey || event.metaKey || event.altKey)) return;
+    if (event.key === 'Escape') {
+      const activeEl = document.activeElement;
+      try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+      const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+        || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+      if (openDetails && groupDialogRef.current.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openDetails.open = false;
+        try { openDetails.querySelector(':scope > summary')?.focus(); } catch (_) {}
+        return;
+      }
+      if (confirmDeleteGroupId) {
+        event.preventDefault();
+        event.stopPropagation();
+        setConfirmDeleteGroupId('');
+        return;
+      }
+    }
     if (event.key === 'Escape') { event.preventDefault(); handleSetShowGroupModalToFalse(); return; }
     if (event.key !== 'Tab') return;
     const focusable = Array.from(groupDialogRef.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter((el) => {
@@ -2145,7 +2198,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                     ) : (
                         <div className="max-w-2xl w-full">
                              {recordingAvailable && fluencyStatus === 'idle' && partnerPhase === 'setup' && (
-                                <div role="group" aria-label={t('fluency.tool_label') || 'Reading Fluency Check'} className="flex flex-wrap justify-center gap-2 mb-6">
+                                <div data-fluency-method-group="true" role="group" aria-label={t('fluency.tool_label') || 'Reading Fluency Check'} onKeyDown={_miscGroupArrowNav} className="flex flex-wrap justify-center gap-2 mb-6">
                                     <button type="button" aria-pressed={!partnerMode} onClick={() => setFluencyMethod('record')} className={`min-h-11 inline-flex items-center gap-2 rounded-xl border-2 px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${!partnerMode ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
                                         <Mic size={16} aria-hidden="true" /> {flText('mic_check', 'Mic check')}
                                     </button>
@@ -2176,7 +2229,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                                             ? flText('partner_mark_last', 'Tap the last word read.')
                                             : flText('partner_tap_errors', 'Partner: tap any word that is misread or skipped. Tap it again to undo.')}
                                     </p>
-                                    <div role="group" aria-label={flText('partner_check', 'Partner check')} className="flex flex-wrap justify-center gap-1 text-xl md:text-2xl font-serif leading-relaxed">
+                                    <div data-fluency-word-grid="true" role="group" aria-label={flText('partner_check', 'Partner check')} onKeyDown={_miscGroupArrowNav} className="flex flex-wrap justify-center gap-1 text-xl md:text-2xl font-serif leading-relaxed">
                                         {partnerWords.map((word, i) => {
                                             const isError = partnerErrors.includes(i);
                                             const isLast = i === partnerLastIndex;
@@ -2230,7 +2283,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                             </button>
                         )}
                         {partnerPhase === 'marking' && (<>
-                            <div role="group" aria-label={flText('partner_check', 'Partner check')} className="flex gap-1 rounded-xl bg-slate-100 p-1">
+                            <div data-fluency-tool-group="true" role="group" aria-label={flText('partner_check', 'Partner check')} onKeyDown={_miscGroupArrowNav} className="flex gap-1 rounded-xl bg-slate-100 p-1">
                                 {[['last', flText('partner_tool_last', 'Last word read')], ['error', flText('partner_tool_error', 'Misread or skipped')]].map(([tool, label]) => (
                                     <button key={tool} type="button" aria-pressed={partnerTool === tool} onClick={() => setPartnerTool(tool)}
                                         className={`min-h-11 px-3 py-2 rounded-lg text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 ${partnerTool === tool ? 'bg-white text-indigo-900 shadow border border-indigo-300' : 'text-slate-700 hover:bg-white'}`}>
@@ -2737,7 +2790,21 @@ function SourceResearchDialog({ title, onClose, children, sourceText, busy, scro
   const containFocus = event => {
     const trapStack = window.__alloFocusTrapStack;
     if (Array.isArray(trapStack) && trapStack.length > 0 && trapRef.current && trapStack[trapStack.length - 1] !== trapRef.current) return;
-    if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return; event.preventDefault(); event.stopPropagation(); if (!busy) onClose(); return; }
+    if (event.key === 'Escape') {
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const activeEl = document.activeElement;
+      try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+      const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+        || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+      if (openDetails && ref.current && ref.current.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openDetails.open = false;
+        try { openDetails.querySelector(':scope > summary')?.focus(); } catch (_) {}
+        return;
+      }
+      event.preventDefault(); event.stopPropagation(); if (!busy) onClose(); return;
+    }
     if (event.key !== 'Tab') return;
     const controls = Array.from(ref.current.querySelectorAll('button, input, select, textarea, a[href], summary, [tabindex="0"]'))
       .filter(el => {

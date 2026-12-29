@@ -69,15 +69,35 @@
     const n = Number(value);
     return Number.isFinite(n) && n >= 0 ? n : null;
   }
+  function saActivityCount(stats) {
+    const n = saReadingNumber(stats?.totalActivities);
+    return Number.isSafeInteger(n) ? n : null;
+  }
+  function saActivityTotal(students) {
+    let total = 0;
+    for (const row of students) {
+      const count = saActivityCount(row?.stats);
+      if (count === null || !Number.isSafeInteger(total + count)) return null;
+      total += count;
+    }
+    return total;
+  }
   function saFluencyScore(stats) {
     const score = saReadingNumber(stats?.fluencyWCPM);
     return score === 0 && !(Number(stats?.fluencyCount ?? stats?.fluencyAssessments) > 0) ? null : score;
+  }
+  function saExcludedScore(record, isRate) {
+    if (_acCkIsHome(record) || record.source === 'take_home_file' || record.source === 'home') return 'home';
+    if (record.invalid || record.valid === false || record.invalidReason || record.validForComparison === false) return 'invalid';
+    if (record._goalDuplicate) return 'duplicate';
+    if (isRate && (record.untimed || record.timed === false || record.timing === 'untimed' || record.noScore === 'untimed')) return 'untimed';
+    return record.noScore ? 'missing' : '';
   }
   function saReadingRows(rows) {
     const measured = [];
     for (const row of Array.isArray(rows) ? rows : []) {
       const wcpm = saReadingNumber(row?.wcpm);
-      if (wcpm !== null && !row.noScore) measured.push({ ...row, wcpm });
+      if (wcpm !== null && !saExcludedScore(row, true)) measured.push({ ...row, wcpm });
     }
     // Legacy entries without a date keep their original order.
     const when = row => new Date(row.timestamp || row.date || NaN).getTime();
@@ -303,6 +323,7 @@ try {
   _saiC.quizScores = saQuizScores;
   _saiC.learnerSnapshots = saLearnerSnapshots;
   _saiC.importMailboxSurveySummary = _saiImportMailboxSurveySummary;
+  Object.assign(_saiC, { calculateAimline, reviewGoal: saGoalReview, goalRecords: saGoalRecords });
 } catch (e) {}
 
   // WCAG 2.1 AA: Accessibility CSS injection
@@ -490,7 +511,8 @@ try {
       { key: 'benchmark_50th_value', label: 'Benchmark 50th percentile', type: 'number' },
       { key: 'grade_level', label: 'Grade level', type: 'category' },
       { key: 'form_code', label: 'Form code', type: 'category' },
-      { key: 'source_type', label: 'Source type', type: 'category' }
+      { key: 'source_type', label: 'Source type', type: 'category' },
+      { key: 'goal_relation', label: 'Relation to current goal', type: 'category' }
     ],
     intervention_summary: [
       { key: 'learner_code', label: 'Learner code', type: 'category' },
@@ -513,7 +535,16 @@ try {
       { key: 'expected_at_latest', label: 'Aimline expected at latest', type: 'number' },
       { key: 'difference_from_aimline', label: 'Difference from aimline', type: 'number' },
       { key: 'weekly_growth_target', label: 'Weekly growth target', type: 'number' },
-      { key: 'measurement_count', label: 'Measurements in window', type: 'number' }
+      { key: 'measurement_count', label: 'Eligible readings in goal period', type: 'number' },
+      { key: 'score_unit', label: 'Score unit', type: 'category' },
+      { key: 'period_status', label: 'Period status', type: 'category' },
+      { key: 'excluded_count', label: 'Excluded observations', type: 'number' },
+      { key: 'rule_method', label: 'Selected rule', type: 'category' },
+      { key: 'minimum_readings', label: 'Minimum readings', type: 'number' },
+      { key: 'support_days', label: 'Days with support recorded', type: 'number' },
+      { key: 'support_variation_days', label: 'Days with changed or unavailable support', type: 'number' },
+      { key: 'review_date', label: 'Review date', type: 'date' },
+      { key: 'next_check_date', label: 'Next check date', type: 'date' }
     ],
     group_tier_counts: [
       { key: 'tier_group', label: 'Practice-data review group', type: 'category' },
@@ -565,7 +596,7 @@ try {
   }
 
   function saAlloSheetNumber(value) {
-    if (value === '' || value === null || value === undefined) return null;
+    if (typeof value !== 'number' && !(typeof value === 'string' && value.trim())) return null;
     var parsed = typeof value === 'number' ? value : Number(value);
     return Number.isFinite(parsed) ? parsed : null;
   }
@@ -577,7 +608,10 @@ try {
 
   function saAlloSheetMeasure(rawValue) {
     var normalized = String(rawValue == null ? '' : rawValue).trim().toLowerCase().replace(/[\s-]+/g, '_');
-    return SA_ALLOSHEET_MEASURES[normalized] || {
+    if (normalized === 'wcpm' || normalized === 'fluency') return SA_ALLOSHEET_MEASURES.orf;
+    if (normalized === 'math_items') return SA_ALLOSHEET_MEASURES.math;
+    if (Object.prototype.hasOwnProperty.call(SA_ALLOSHEET_MEASURES, normalized)) return SA_ALLOSHEET_MEASURES[normalized];
+    return {
       code: 'other_measure',
       probeType: null,
       unit: 'score',
@@ -589,6 +623,12 @@ try {
     var measure = saAlloSheetMeasure(record && (record.activity || record.type || record.metric));
     if (!record) return measure;
     if (measure.code === 'math_items' && saAlloSheetNumber(record.dcpm) !== null) return SA_ALLOSHEET_MEASURES.math_dcpm;
+    if (measure.code === 'math_items' && saAlloSheetNumber(record.correct) === null && saAlloSheetNumber(record.itemsPerMin) !== null) {
+      return { code: 'math_rate', probeType: null, unit: 'items_per_minute', scores: ['itemsPerMin'] };
+    }
+    if ((measure.code === 'missing_number' || measure.code === 'quantity_discrimination') && saAlloSheetNumber(record.correct) !== null) {
+      return { code: measure.code, probeType: null, unit: 'items_correct', scores: ['correct'] };
+    }
     if (measure.code === 'math_dcpm' && saAlloSheetNumber(record.dcpm) === null && saAlloSheetNumber(record.itemsPerMin) === null) {
       return { code: 'math_items', probeType: null, unit: 'items_correct', scores: ['correct'] };
     }
@@ -605,6 +645,1054 @@ try {
       if (value !== null) return value;
     }
     return null;
+  }
+
+  // Progress belongs to a specific plan, measure and school day. Keep excluded
+  // readings available for inspection without ever giving them a numeric vote.
+  const SA_GOAL_METRICS = {
+    wcpm: ['Oral reading fluency', 'WCPM'],
+    orf_decodable: ['Decodable passage', 'WCPM on decodable text'],
+    nwf: ['Nonsense word fluency', 'correct letter sounds'],
+    lnf: ['Letter naming fluency', 'letters correct'],
+    math_dcpm: ['Math computation', 'DCPM'],
+    math: ['Math computation', 'items correct'],
+    segmentation: ['Segmentation', 'correct responses'],
+    blending: ['Blending', 'correct responses'],
+    isolation: ['Isolation', 'correct responses'],
+    rhyming: ['Rhyming', 'correct responses'],
+    items_per_min: ['Timed items', 'items per minute']
+  };
+  const SA_GOAL_EXCLUSIONS = {
+    home: 'Completed at home without teacher supervision',
+    invalid: 'Marked invalid',
+    missing: 'No measured score',
+    untimed: 'Untimed work cannot establish a rate',
+    unit: 'Different or unconfirmed unit',
+    measure: 'Different measure',
+    date: 'Missing or invalid date',
+    before: 'Before this plan began',
+    after: 'After this plan ended',
+    future: 'Dated in the future',
+    support: 'Held out of this plan by the teacher',
+    unconfirmed: 'Confirm the plan dates and measure first',
+    duplicate: 'Same observation in another record'
+  };
+  const SA_SUPPORT_STATUS = { same: 'Available as planned', changed: 'Support changed', missing: 'Support unavailable' };
+  const SA_GOAL_CONFLICT = 'This plan changed elsewhere. Your draft is still here. Copy any edits you want to keep before loading the latest plan.';
+  function saReadGoalStore() {
+    try {
+      const raw = localStorage.getItem('alloflow_rti_goals');
+      const stored = raw == null ? {} : _saSafeJsonParse(raw, null);
+      if (_saIsPlainObj(stored)) return { stored };
+    } catch (_) {}
+    return { error: 'Stored plans could not be read. No changes were saved.' };
+  }
+  const SA_GOAL_TASKS = {
+    check: { field: 'nextCheckDate', label: 'Check', choices: { complete: 'Link a reading', missed: 'Check missed' } },
+    review: { field: 'reviewDate', label: 'Review', choices: { continue: 'Continue this plan', collect: 'Collect more evidence', change: 'Plan a change' } }
+  };
+  function saGoalNumber(value) {
+    // Do not interpret imported hexadecimal, binary or other JS literals as scores.
+    if (typeof value === 'string' && !/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value.trim())) return null;
+    const score = saReadingNumber(value);
+    return score !== null && score <= Number.MAX_SAFE_INTEGER ? score : null;
+  }
+  function saGoalMetric(raw) {
+    const code = saAlloSheetMeasure(raw || 'wcpm').code;
+    return Object.keys(SA_GOAL_METRICS).find(k => saAlloSheetMeasure(k).code === code) || '';
+  }
+  function saSchoolDate(value) {
+    if (typeof value === 'string') {
+      const s = value.trim();
+      if (/^\d{12,13}$/.test(s)) return saSchoolDate(Number(s));
+      const m = /^(\d{4}-\d{2}-\d{2})(?:[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/i.exec(s);
+      if (!m || m[1].startsWith('0000-')) return null;
+      const day = Date.parse(m[1]);
+      if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== m[1]) return null;
+      if (s === m[1]) {
+        // Bare dates are local calendar labels, even west of UTC.
+        return { date: s, day, time: Date.parse(s + 'T00:00:00') };
+      }
+      value = Date.parse(s);
+    }
+    const time = value instanceof Date ? value.getTime() : value;
+    if (!Number.isFinite(time)) return null;
+    const date = _acLocalDate(time);
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) ? { date, day: Date.parse(date), time } : null;
+  }
+  function saGoalRule(method, threshold) {
+    const rule = method === 'median_3' || method === 'median_last_3' ? 'median_3'
+      : method === 'trend_line' ? 'trend_line' : 'four_point';
+    const warnAt = Number.isInteger(threshold) && threshold > 0 && threshold <= 100 ? threshold : 4;
+    return { rule, warnAt, minPoints: rule === 'trend_line' ? 6 : rule === 'median_3' ? 3 : warnAt };
+  }
+  function saGoalPeriod(goal) {
+    goal = goal || {};
+    const baseline = saGoalNumber(goal.baseline);
+    const target = saGoalNumber(goal.target);
+    const metric = saGoalMetric(goal.metric);
+    const start = saSchoolDate(goal.baselineDate);
+    const end = saSchoolDate(goal.targetDate);
+    const saved = saSchoolDate(goal.updatedAt);
+    const closed = saSchoolDate(goal.endedBefore);
+    const measure = saAlloSheetMeasure(metric);
+    // The old form rewrote the start timestamp on every save. A matching
+    // save timestamp is a suggestion for a teacher to check, never a decision.
+    const autoStart = goal.startConfirmed !== true && typeof goal.baselineDate === 'string' &&
+      goal.baselineDate.includes('T') && start && saved && Math.abs(saved.time - start.time) < 2000;
+    let error = '';
+    if (!metric || (goal.unit && goal.unit !== measure.unit)) error = 'Choose a measure and confirm its unit.';
+    else if (baseline === null || target === null) error = 'Enter a measured baseline and a target. Zero is valid.';
+    else if (!start || autoStart || goal.startConfirmed === false) error = 'Confirm when this plan started before interpreting progress.';
+    else if (!end || end.day <= start.day || (closed && closed.day <= start.day)) error = 'The target date must come after the start date.';
+    const [label, unit] = SA_GOAL_METRICS[metric] || ['Unconfirmed measure', ''];
+    const support = _saIsPlainObj(goal.supportChecks) ? goal.supportChecks : {};
+    return { baseline, target, start, end, closed, measure, metric, label, unit, error, support };
+  }
+  // Schedule entries are calendar days. A review can follow the target date.
+  // A reading check must fall inside the measuring window. Archived dates never
+  // re-enter the active agenda, even when their original target was later.
+  function saGoalSchedule(goal, period, now) {
+    const today = _acLocalDate(now);
+    const schedule = {};
+    for (const [kind, task] of Object.entries(SA_GOAL_TASKS)) {
+      const raw = goal?.[task.field];
+      if (raw == null || raw === '') continue;
+      const day = saSchoolDate(raw);
+      const valid = !period.error && day && day.day >= period.start.day && (kind === 'review' || day.day <= period.end.day);
+      const date = valid ? day.date : '';
+      const state = period.closed ? 'Archived' : !valid ? 'Confirm date' : date < today ? 'Past due' : date === today ? 'Today' : 'Upcoming';
+      schedule[kind] = { kind, date, state, label: task.label };
+    }
+    return schedule;
+  }
+  function saGoalRecordId(record) {
+    const key = record.recordId ?? record.probeId ?? record.assessmentId ?? record.id;
+    return typeof key === 'string' ? key.trim() : Number.isSafeInteger(key) ? String(key) : '';
+  }
+  function saGoalRecords(student, probes) {
+    const records = [];
+    const seen = new Map();
+    const add = (rows, origin) => {
+      for (const item of Array.isArray(rows) ? rows : []) {
+        if (!item || typeof item !== 'object' || _acCkIsHome(item)) continue;
+        const record = { ...item, _goalOrigin: origin };
+        if (origin === 'reading' && !record.activity && !record.type) record.activity = 'orf';
+        const measure = saAlloSheetRecordMeasure(record);
+        const stamp = record.timestamp ?? record.date ?? record.at;
+        const time = saSchoolDate(stamp);
+        const id = saGoalRecordId(record);
+        // A day label and a matching score alone do not establish identity.
+        const key = id ? JSON.stringify([measure.code, id])
+          : time && (typeof stamp === 'number' || String(stamp).length > 10)
+            ? JSON.stringify([measure.code, time.time, saAlloSheetScore(record, measure), record.form || '']) : null;
+        if (key && seen.has(key) && seen.get(key) !== origin) record._goalDuplicate = true;
+        else if (key) seen.set(key, origin);
+        records.push(record);
+      }
+    };
+    add(probes, 'probe');
+    add(student?.screeningHistory, 'screening');
+    add(student?.data?.fluencyAssessments, 'reading');
+    return records;
+  }
+  function saGoalStudent(students, name) {
+    const matches = (Array.isArray(students) ? students : []).filter(s => s && (s.name === name || s.nickname === name));
+    return matches.length === 1 ? matches[0] : null;
+  }
+  function saGoalObservation(raw, period, now) {
+    const r = raw || {};
+    const when = saSchoolDate(r.timestamp ?? r.date ?? r.at);
+    const typed = !!(r.activity || r.type || r.metric);
+    const measure = typed || r._goalOrigin ? saAlloSheetRecordMeasure(r) : period.measure;
+    const code = measure.code;
+    const unit = String(r.unit || r.scoreUnit || r.score_unit || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+    const fields = code === 'orf' || code === 'orf_decodable' ? ['wcpm', 'itemsPerMin']
+      : code === 'math_dcpm' ? ['dcpm', 'itemsPerMin']
+      : code === 'nwf_cls' ? ['cls', 'itemsPerMin']
+      : code === 'lnf' ? ['correct']
+      : measure.unit === 'items_per_minute' ? ['itemsPerMin']
+      : measure.unit === 'correct_count' || code === 'math_items' ? ['correct'] : measure.scores;
+    const field = fields.find(k => r[k] !== null && r[k] !== undefined);
+    const value = saGoalNumber(field ? r[field] : r._goalOrigin ? undefined : r.value);
+    const isRate = /wcpm|per_minute/.test(measure.unit);
+    const metric = saGoalMetric(code);
+    const check = when && period.support[when.date];
+    const support = typeof check?.status === 'string' && Object.prototype.hasOwnProperty.call(SA_SUPPORT_STATUS, check.status) ? check.status : 'unknown';
+    const unitAlias = { digits_correct_per_minute: 'dcpm', correct_letter_sounds: 'cls', wcpm: 'words_correct_per_minute' }[measure.unit];
+    let reason = saExcludedScore(r, isRate);
+    if (!reason) {
+      if (value === null) reason = 'missing';
+      else if (!when) reason = 'date';
+      else if (unit && unit !== measure.unit && unit !== unitAlias) reason = 'unit';
+      else if (when.time > now) reason = 'future';
+      else if (period.error) reason = 'unconfirmed';
+      else if (code !== period.measure.code) reason = 'measure';
+      else if (measure.unit !== period.measure.unit) reason = 'unit';
+      else if (when.day < period.start.day) reason = 'before';
+      else if (when.day > period.end.day || (period.closed && when.day >= period.closed.day)) reason = 'after';
+      else if (support !== 'unknown' && check.comparison === 'hold') reason = 'support';
+    }
+    return {
+      date: when?.date || '', day: when?.day ?? null, time: when?.time ?? null,
+      origin: r._goalOrigin || 'probe', code, unit: unit && reason === 'unit' ? unit : SA_GOAL_METRICS[metric]?.[1] || measure.unit.replace(/_/g, ' '),
+      value, reason, why: SA_GOAL_EXCLUSIONS[reason] || '', form: saAlloSheetForm(r.form),
+      support, recordId: saGoalRecordId(r),
+      calendarDay: when?.date === String(r.timestamp ?? r.date ?? r.at ?? '').trim()
+    };
+  }
+  function saGoalCompare(a, b) {
+    return (a.time ?? Infinity) - (b.time ?? Infinity) || a.code.localeCompare(b.code) ||
+      a.form.localeCompare(b.form) || a.origin.localeCompare(b.origin) || (a.value ?? -1) - (b.value ?? -1);
+  }
+  function saMeasuredRows(records, goal, keepUndated = false) {
+    const period = saGoalPeriod(goal);
+    const now = Date.now();
+    return records.map(record => ({ record, row: saGoalObservation(record, period, now) }))
+      .filter(entry => {
+        const row = entry.row;
+        if (goal && !period.error && row.code === period.measure.code) return !row.reason;
+        return ['measure', 'unconfirmed', 'before', 'after', ''].includes(row.reason) || (keepUndated && row.reason === 'date');
+      }).sort((a, b) => saGoalCompare(a.row, b.row));
+  }
+  function saGoalReview(goal, records, now = Date.now(), method, threshold) {
+    const period = saGoalPeriod(goal);
+    const rule = saGoalRule(method ?? goal?.method, threshold ?? goal?.threshold);
+    const rows = (Array.isArray(records) ? records : []).map(r => saGoalObservation(r, period, now)).sort(saGoalCompare);
+    const eligible = rows.filter(r => !r.reason);
+    const excluded = rows.filter(r => r.reason);
+    const counts = {};
+    for (const row of excluded) counts[row.reason] = (counts[row.reason] || 0) + 1;
+    const aimline = period.error ? null : saGoalAimline(period, eligible, rule);
+    const latest = eligible[eligible.length - 1] || null;
+    const schedule = saGoalSchedule(goal, period, now);
+    const checks = Object.keys(period.support).sort().filter(date => {
+      const check = period.support[date];
+      return Object.prototype.hasOwnProperty.call(SA_SUPPORT_STATUS, check?.status) &&
+        saSchoolDate(date)?.date === date && period.start && period.end && date >= period.start.date && date <= period.end.date &&
+        (!period.closed || date < period.closed.date) && date <= _acLocalDate(now);
+    }).map(date => ({ ...period.support[date], date }));
+    const context = { same: [], changed: [], missing: [], unknown: [] };
+    for (const row of eligible) context[row.support].push(row);
+    // A support change recorded under the old plan can be the reason for
+    // starting a new period. Keep that observation visible at the boundary,
+    // without counting it as a fidelity check on the new plan.
+    const prior = _saOwnArr(goal, 'periodHistory').slice(-1)[0];
+    const boundary = period.start && prior?.supportChecks?.[period.start.date];
+    const transition = boundary && ['changed', 'missing'].includes(boundary.status)
+      ? { date: period.start.date, text: 'Previous plan · ' + SA_SUPPORT_STATUS[boundary.status], note: String(boundary.note || '') } : null;
+    const countsText = eligible.length < rule.minPoints
+      ? eligible.length + ' of ' + rule.minPoints + ' current readings'
+      : eligible.length + ' current readings · minimum ' + rule.minPoints;
+    const status = period.error || (aimline.alert === 'insufficient' ? 'No decision yet' :
+      aimline.alert === 'critical' ? 'Priority team review' : aimline.alert === 'warning' ? 'Review supports' : 'No alert from this rule');
+    const summary = period.error || [
+      period.label + ' · ' + period.baseline + ' → ' + period.target + ' ' + period.unit,
+      period.start.date + ' to ' + period.end.date + (period.closed ? ' · superseded ' + period.closed.date : ''),
+      countsText + ' · ' + excluded.length + ' excluded',
+      latest && 'Latest ' + latest.value + ' ' + period.unit + ' on ' + latest.date,
+      status + '. ' + aimline.detail + '.',
+      checks.length ? 'Support recorded on ' + checks.length + (checks.length === 1 ? ' day.' : ' days.') + ' Changed or unavailable on ' + checks.filter(c => c.status !== 'same').length + '.' : 'Support availability unrecorded.',
+      transition && transition.date + ' · ' + transition.text,
+      schedule.review?.date && 'Review ' + schedule.review.date,
+      schedule.check?.date && 'Next check ' + schedule.check.date
+    ].filter(Boolean).join('\n');
+    return { period, rows, eligible, excluded, counts, aimline, latest, rule, checks, transition, countsText, status, summary, schedule, context };
+  }
+  function calculateAimline(goal, dataPoints, warnThreshold, method) {
+    return saGoalReview(goal, dataPoints, Date.now(), method, warnThreshold).aimline;
+  }
+  function saGoalAimline(period, points, { rule, warnAt }) {
+    const changeAt = warnAt + 2;
+    const WEEK_MS = 7 * 86400000;
+    const totalWeeks = (period.end.day - period.start.day) / WEEK_MS;
+    const slope = (period.target - period.baseline) / totalWeeks;
+    const expectedAt = weeks => period.baseline + slope * weeks;
+    const aimlinePoints = [];
+    for (let w = 0; w < Math.min(totalWeeks, 520); w++) aimlinePoints.push({ week: w, expected: Math.round(expectedAt(w)) });
+    aimlinePoints.push({ week: totalWeeks, expected: period.target });
+    for (const p of points) {
+      p.weeks = (p.day - period.start.day) / WEEK_MS;
+      p.expected = expectedAt(p.weeks);
+    }
+    let alert = 'ok';
+    let detail = '';
+    let minPoints = 0;
+    let consecutiveBelow = 0;
+    let trendSlope = null;
+    let medianLast3 = null;
+
+    if (rule === 'four_point') {
+      // N consecutive points below the aimline. Needs at least N points before
+      // it can say anything; below that it used to report "on track".
+      minPoints = warnAt;
+      for (const p of points) {
+        if (p.value < expectedAt(p.weeks)) consecutiveBelow++; else consecutiveBelow = 0;
+      }
+      if (points.length < minPoints) {
+        alert = 'insufficient';
+        detail = points.length + ' of ' + minPoints + ' points needed for the ' + warnAt + '-point rule';
+      } else {
+        alert = consecutiveBelow >= changeAt ? 'critical' : consecutiveBelow >= warnAt ? 'warning' : 'ok';
+        detail = consecutiveBelow > 0
+          ? consecutiveBelow + ' consecutive point' + (consecutiveBelow === 1 ? '' : 's') + ' below the aimline'
+          : 'Most recent point is at or above the aimline';
+      }
+    } else if (rule === 'median_3') {
+      // Median of the three most recent points against the aimline at the most
+      // recent point's week. More robust to one bad administration than
+      // reading the last point alone.
+      minPoints = 3;
+      if (points.length < minPoints) {
+        alert = 'insufficient';
+        detail = points.length + ' of 3 points needed for the median rule';
+      } else {
+        const last3 = points.slice(-3);
+        const sorted = last3.map((p) => p.value).slice().sort((a, b) => a - b);
+        medianLast3 = sorted[1];
+        const expected = expectedAt(last3[last3.length - 1].weeks);
+        const belowCount = last3.filter((p) => p.value < expected).length;
+        if (medianLast3 >= expected) {
+          alert = 'ok';
+          detail = 'Median of last 3 (' + medianLast3 + ') is at or above the aimline (' + Number(expected.toFixed(1)) + ')';
+        } else {
+          // All three below is a stronger signal than the median alone.
+          alert = belowCount === 3 ? 'critical' : 'warning';
+          detail = 'Median of last 3 (' + medianLast3 + ') is below the aimline (' + Number(expected.toFixed(1)) + '), '
+            + belowCount + ' of 3 points below';
+        }
+      }
+    } else {
+      // Ordinary least-squares slope of the observed data vs the aimline slope.
+      // Six points is the minimum here; slope estimates from fewer are too
+      // unstable to act on, and the message carries n so the reader can judge.
+      minPoints = 6;
+      if (points.length < minPoints) {
+        alert = 'insufficient';
+        detail = points.length + ' of 6 points needed for a trend line';
+      } else {
+        const n = points.length;
+        const mx = points.reduce((s, p) => s + p.weeks, 0) / n;
+        const my = points.reduce((s, p) => s + p.value, 0) / n;
+        const den = points.reduce((s, p) => s + (p.weeks - mx) * (p.weeks - mx), 0);
+        if (den === 0) {
+          // Every point on the same date: no slope is defined.
+          alert = 'insufficient';
+          detail = 'All points fall on the same school day, so no trend can be estimated';
+        } else {
+          trendSlope = points.reduce((s, p) => s + (p.weeks - mx) * (p.value - my), 0) / den;
+          const aimSlope = slope;
+          if (trendSlope <= 0) {
+            alert = 'critical';
+          } else if (aimSlope <= 0 || trendSlope >= aimSlope) {
+            alert = 'ok';
+          } else {
+            alert = 'warning';
+          }
+          detail = 'Trend ' + (trendSlope >= 0 ? '+' : '') + trendSlope.toFixed(1) + '/wk vs aimline ' + (aimSlope >= 0 ? '+' : '')
+            + aimSlope.toFixed(1) + '/wk (n=' + n + ')';
+        }
+      }
+    }
+
+    return {
+      aimlinePoints,
+      slope,
+      totalWeeks,
+      consecutiveBelow,
+      warnThreshold: warnAt,
+      changeThreshold: changeAt,
+      method: rule,
+      pointCount: points.length,
+      minPoints,
+      trendSlope,
+      medianLast3,
+      detail,
+      alert
+    };
+  }
+
+  function saGoalDraft(active, newPeriod) {
+    const previous = active || {};
+    const rule = saGoalRule(previous.method, previous.threshold);
+    const old = newPeriod ? {} : previous;
+    return {
+      metric: saGoalMetric(previous.metric),
+      baseline: saGoalNumber(old.baseline) ?? '',
+      target: saGoalNumber(old.target) ?? '',
+      baselineDate: old.baselineDate ? saSchoolDate(old.baselineDate)?.date || '' : active && !newPeriod ? '' : _acLocalDate(Date.now()),
+      targetDate: saSchoolDate(old.targetDate)?.date || '',
+      reviewDate: saSchoolDate(old.reviewDate)?.date || '',
+      nextCheckDate: saSchoolDate(old.nextCheckDate)?.date || '',
+      support: typeof old.support === 'string' ? old.support : '',
+      method: rule.rule, threshold: rule.warnAt
+    };
+  }
+  function saGoalChange(active, draft, newPeriod, date = new Date(Date.now()).toISOString()) {
+    if (!draft.metric) return { error: 'Choose a measure and confirm the scores in its unit.' };
+    const next = { ...draft, startConfirmed: true, updatedAt: date };
+    const period = saGoalPeriod(next);
+    if (period.error) return { error: period.error };
+    next.baseline = period.baseline;
+    next.target = period.target;
+    next.metric = period.metric;
+    next.unit = period.measure.unit;
+    next.baselineDate = period.start.date;
+    next.targetDate = period.end.date;
+    next.support = String(draft.support || '').trim().slice(0, 240);
+    const rule = saGoalRule(draft.method, draft.threshold);
+    next.method = rule.rule;
+    next.threshold = rule.warnAt;
+    for (const field of ['reviewDate', 'nextCheckDate']) {
+      const day = saSchoolDate(draft[field]);
+      if (draft[field] && (!day || day.day < period.start.day)) return { error: 'Review and check dates must be on or after the start.' };
+      if (field === 'nextCheckDate' && day && day.day > period.end.day) return { error: 'Choose a check within this period or extend the target date.' };
+      next[field] = day?.date || '';
+    }
+    const previous = saGoalPeriod(active);
+    const history = _saOwnArr(active, 'periodHistory').slice();
+    const revisions = _saOwnArr(active, 'revisions').slice();
+    if (newPeriod && active) {
+      if (previous.error) return { error: 'Confirm the current plan before starting another period.' };
+      if (period.start.day <= previous.start.day) return { error: 'Start the new period after the previous start date.' };
+      const { periodHistory, ...archive } = active;
+      history.push({ ...archive, endedBefore: period.start.date });
+      return { goal: { ...next, periodHistory: history, revisions: [], supportChecks: {} } };
+    }
+    if (active && !previous.error && previous.metric !== period.metric) return { error: 'Start a new period to change measures.' };
+    if (history.length) {
+      const last = history[history.length - 1];
+      const earlier = saSchoolDate(last?.baselineDate);
+      if (earlier && period.start.day <= earlier.day) return { error: 'This period must start after the previous period started.' };
+      history[history.length - 1] = { ...last, endedBefore: period.start.date };
+    }
+    if (active) {
+      const prior = saGoalDraft(active, false);
+      if (Object.keys(prior).some(key => prior[key] !== next[key])) {
+        revisions.push({ ...prior, updatedAt: active.updatedAt, replacedAt: date });
+      }
+    }
+    return { goal: { ...active, ...next, periodHistory: history, revisions } };
+  }
+  function saSupportRecord(goal, day) {
+    const saved = goal?.supportChecks?.[day];
+    return {
+      status: String(saved?.status || ''),
+      comparison: saved?.comparison === 'hold' ? 'hold' : 'include',
+      note: String(saved?.note || '')
+    };
+  }
+  function saGoalSupportChange(active, day, draft, now = Date.now()) {
+    const period = saGoalPeriod(active);
+    const when = saSchoolDate(day);
+    if (period.error || period.closed || !when || when.day < period.start.day || when.day > period.end.day || when.time > now) {
+      return { error: 'Choose a date within this plan, up to today.' };
+    }
+    const { status, comparison } = draft;
+    if (!Object.prototype.hasOwnProperty.call(SA_SUPPORT_STATUS, status)) return { error: 'Select how the planned support was provided.' };
+    if (!['hold', 'include'].includes(comparison)) return { error: 'Choose whether to count readings from this date.' };
+    const next = { status, comparison, note: String(draft.note || '').trim().slice(0, 240) };
+    const previous = saSupportRecord(active, day);
+    const supportHistory = _saOwnArr(active, 'supportHistory').slice();
+    const updatedAt = new Date(now).toISOString();
+    if (previous.status && JSON.stringify(previous) !== JSON.stringify(next)) {
+      supportHistory.push({ ...previous, date: day, replacedAt: updatedAt });
+    }
+    return { goal: { ...active, supportChecks: { ...period.support, [when.date]: next }, supportHistory, updatedAt } };
+  }
+  function saGoalSupportText(check) {
+    return (SA_SUPPORT_STATUS[check.status] || 'Support unrecorded') +
+      (check.comparison === 'hold' ? ' · held out of progress' : '') + (check.note ? ' · ' + String(check.note) : '');
+  }
+  function saGoalReadingRef(row) {
+    // Recheck the selection at save time. Never link by a position in a live list.
+    if (row.recordId) return JSON.stringify([row.code, row.recordId]);
+    return JSON.stringify([row.code, row.date, row.origin, row.form, row.value, row.calendarDay ? null : row.time]);
+  }
+  // A date-only school record has no observed time. A timed pair of
+  // readings can otherwise look identical in the picker and plan history.
+  function saGoalReadingDate(row) {
+    const time = row.calendarDay ? null : row.time;
+    if (!Number.isFinite(time) || !saSchoolDate(time)) return row.date;
+    return row.date + ' · ' + new Date(time).toLocaleTimeString();
+  }
+  function saGoalReadingContext(row) {
+    return [row.origin, row.form && row.form !== 'unknown' && 'form ' + row.form,
+      SA_SUPPORT_STATUS[row.support] || 'Support unrecorded'].filter(Boolean).join(' · ');
+  }
+  function saLinkedReading(row) {
+    return {
+      reference: saGoalReadingRef(row), date: row.date, time: row.calendarDay ? null : row.time,
+      value: row.value, unit: row.unit,
+      support: row.support, origin: row.origin, form: row.form
+    };
+  }
+  function saLinkMatches(row, link) {
+    return !!row && !!link && saGoalReadingRef(row) === link.reference && row.date === link.date &&
+      row.value === link.value && row.unit === link.unit && row.support === link.support && row.origin === link.origin && row.form === link.form &&
+      (!Object.prototype.hasOwnProperty.call(link, 'time') || link.time === (row.calendarDay ? null : row.time));
+  }
+  function saGoalCheckOptions(goal, review) {
+    const planned = review.schedule.check;
+    if (!planned?.date || review.period.closed) return [];
+    const used = new Set(_saOwnArr(goal, 'followUps').map(event => event?.reading?.reference));
+    return review.eligible.filter(row => {
+      if (row.date < planned.date) return false;
+      const ref = saGoalReadingRef(row);
+      if (used.has(ref)) return false;
+      used.add(ref);
+      return true;
+    });
+  }
+  function saGoalFollowUpChange(active, records, draft, now = Date.now()) {
+    const review = saGoalReview(active, records, now);
+    const { kind, decision, scheduledDate, nextDate } = draft;
+    const task = SA_GOAL_TASKS[kind];
+    const item = review.schedule[kind];
+    if (review.period.error || review.period.closed || !item?.date || item.date !== scheduledDate) {
+      return { error: 'Check the saved dates before recording this follow-up.' };
+    }
+    const today = _acLocalDate(now);
+    const reschedule = decision === 'reschedule';
+    if (!reschedule && !Object.prototype.hasOwnProperty.call(task.choices, decision)) return { error: 'Select an outcome.' };
+    if (!reschedule && item.date > today) return { error: 'This date is still ahead. You can reschedule it.' };
+    const note = String(draft.note || '').trim().slice(0, 240);
+    if (decision === 'missed' && !note) return { error: 'Add a brief reason for the missed check.' };
+    const day = saSchoolDate(nextDate);
+    if (reschedule && (!day || day.date === item.date)) return { error: 'Choose a different date.' };
+    if (nextDate && (!day || day.date !== nextDate || day.date < today || (!reschedule && day.date === today))) {
+      return { error: reschedule ? 'Choose today or a future date.' : 'Choose a future date or leave the next date blank.' };
+    }
+    if (day && (day.day < review.period.start.day || (kind === 'check' && day.day > review.period.end.day))) {
+      return { error: 'Choose a date within this plan or update the plan dates.' };
+    }
+    const recordedAt = new Date(now).toISOString();
+    const event = {
+      kind, scheduledDate, recordedAt, decision, nextDate: day?.date || '', note,
+      counted: review.eligible.length, asPlanned: review.context.same.length, held: review.counts.support || 0
+    };
+    if (decision === 'complete') {
+      const row = saGoalCheckOptions(active, review).find(r => saLinkMatches(r, draft.reading));
+      if (!row) {
+        return { error: 'Choose an available reading on or after the scheduled date.' };
+      }
+      event.reading = saLinkedReading(row);
+    }
+    const followUps = [..._saOwnArr(active, 'followUps'), event];
+    return { goal: { ...active, [task.field]: event.nextDate, followUps, updatedAt: recordedAt } };
+  }
+  function saGoalFollowUpText(event) {
+    const task = SA_GOAL_TASKS[event?.kind];
+    const outcome = { ...task?.choices, complete: 'Reading linked', reschedule: 'Rescheduled' }[event?.decision];
+    if (!task?.label || !outcome) return '';
+    const row = event.reading;
+    return [
+      task.label + ' due ' + event.scheduledDate, outcome,
+      row && saGoalReadingDate(row) + ' · ' + row.value + ' ' + row.unit + ' · ' + saGoalReadingContext(row),
+      saSchoolDate(event.recordedAt) && 'Recorded ' + saSchoolDate(event.recordedAt).date,
+      event.nextDate && 'Next ' + task.label.toLowerCase() + ' ' + event.nextDate, event.note && String(event.note)
+    ].filter(Boolean).join(' · ');
+  }
+  function saGoalPlanText(goal, review) {
+    if (!review || review.period.error) return review?.summary || '';
+    const lines = [review.summary];
+    if (goal.support) lines.push('Planned support · ' + String(goal.support));
+    if (review.transition?.note) lines.push('Previous support record · ' + review.transition.note);
+    for (const check of review.checks) {
+      lines.push(check.date + ' · ' + saGoalSupportText(check));
+    }
+    if (review.excluded.length) lines.push(Object.entries(review.counts).map(([key, count]) => count + ' ' + SA_GOAL_EXCLUSIONS[key].toLowerCase()).join(' · '));
+    lines.push('Review with the team. These readings alone cannot show what caused a change.');
+    return lines.join('\n');
+  }
+
+  const SA_GOAL_CONTROL = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-400 bg-white px-2 py-1 text-sm text-slate-800';
+  const SA_GOAL_BUTTON = 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-semibold text-indigo-800 disabled:opacity-60';
+  function SaGoalTimeline({ review, logs }) {
+    const React = window.React, h = React.createElement;
+    const { period, eligible, checks } = review;
+    const [selection, setSelection] = React.useState('');
+    const start = period.start.day;
+    const end = period.end.day;
+    const actualEnd = Math.min(end, period.closed ? period.closed.day - 86400000 : end);
+    const events = [];
+    const occurrences = new Map();
+    const add = (when, text, kind, row) => {
+      if (when && when.day >= start && when.day <= actualEnd) {
+        const key = kind + '-' + when.time;
+        const ordinal = occurrences.get(key) || 0;
+        occurrences.set(key, ordinal + 1);
+        events.push({ ...when, text, kind, row, id: key + '-' + ordinal });
+      }
+    };
+    for (const log of Array.isArray(logs) ? logs : []) {
+      const when = saSchoolDate(log?.startDate || log?.createdAt);
+      add(when, (log?.startDate ? 'Intervention started' : 'Intervention recorded') + ' · ' + String(log?.program || 'No label'), 'instruction');
+    }
+    for (const check of checks) {
+      add(saSchoolDate(check.date), saGoalSupportText(check), 'support');
+    }
+    if (review.transition) {
+      const { date, text, note } = review.transition;
+      add(saSchoolDate(date), text + (note ? ' · ' + note : ''), 'support');
+    }
+    for (const row of eligible) {
+      const source = { probe: 'Probe', screening: 'Screening', reading: 'Reading record' }[row.origin] || 'Observation';
+      add(row, source + ' · ' + row.value + ' ' + period.unit + ' · expected ' + Number(row.expected.toFixed(1))
+        + (row.form !== 'unknown' ? ' · form ' + row.form : ''), 'point', row);
+    }
+    events.sort((a, b) => a.time - b.time);
+    const selected = events.find(event => event.id === selection) || events[events.length - 1];
+    const selectedIndex = events.indexOf(selected);
+    const max = eligible.reduce((v, row) => Math.max(v, row.value), Math.max(1, period.baseline, period.target));
+    const x = day => 12 + 392 * (day - start) / (end - start);
+    const y = value => 135 - 108 * (value / max);
+    const expectedEnd = period.baseline + (period.target - period.baseline) * ((actualEnd - start) / (end - start));
+    const choose = i => { if (events[i]) setSelection(events[i].id); };
+    const count = events.length;
+    const instructions = events.filter(event => event.kind !== 'point');
+    return h('section', { 'aria-label': 'Progress and support timeline', 'data-goal-timeline': 'true', className: 'min-w-0 rounded-lg bg-white p-3 border border-slate-300 space-y-2' },
+      h('div', { className: 'flex flex-wrap justify-between gap-1' },
+        h('h5', { className: 'font-bold text-slate-800' }, 'Progress and supports'),
+        h('span', { className: 'text-xs text-slate-700' }, period.unit)),
+      h('div', { className: 'mx-auto text-xs text-slate-700', dir: 'ltr', style: { maxWidth: '540px' }, 'aria-hidden': 'true' },
+        h('div', { className: 'flex gap-1' },
+          h('div', { className: 'flex flex-col justify-between text-right', style: { paddingBlock: '4% 1%' } }, h('span', null, max), h('span', null, 0)),
+          h('svg', { viewBox: '0 0 416 148', className: 'min-w-0 flex-1', focusable: 'false' },
+        [0, max].map(value => h('path', { key: value, d: 'M12 ' + y(value) + 'H404', stroke: '#cbd5e1' })),
+        h('line', { x1: x(start), x2: x(actualEnd), y1: y(period.baseline), y2: y(expectedEnd), strokeDasharray: '7 4', stroke: '#475569', strokeWidth: 2 }),
+        instructions.map(event => h('path', { key: event.id, stroke: '#b45309', strokeWidth: 2, d: 'M' + x(event.day) + ' 16V135', strokeDasharray: '3 3' })),
+        h('polyline', { fill: 'none', stroke: '#4338ca', strokeWidth: 2.5, points: eligible.map(r => x(r.day) + ',' + y(r.value)).join(' ') }),
+        eligible.map((r, i) => h('circle', { key: i, cx: x(r.day), cy: y(r.value), r: 4, fill: '#4338ca' })),
+        selected && h('circle', { cx: x(selected.day), cy: selected.row ? y(selected.row.value) : 16, r: 8, fill: 'none', stroke: '#0f172a', strokeWidth: 2 }))),
+        h('div', { className: 'flex justify-between gap-1' }, h('span', null, period.start.date), h('span', null, period.end.date))),
+      h('p', { className: 'text-xs text-slate-700' }, 'Dots show scores. The dashed line follows the target.' + (instructions.length ? ' Vertical marks show support and intervention records.' : '')),
+      count ? h('div', { className: 'space-y-2' },
+        h('label', { className: 'block' }, 'Inspect a date',
+          h('select', { value: selected.id, className: SA_GOAL_CONTROL, onChange: e => setSelection(e.target.value) },
+            events.map(event => h('option', { key: event.id, value: event.id }, event.date + ' · ' + (event.row ? event.row.value : event.kind === 'support' ? 'Support' : 'Intervention'))))),
+        h('div', { className: 'flex flex-wrap items-center gap-2' },
+          h('button', { type: 'button', className: SA_GOAL_BUTTON, disabled: selectedIndex === 0, onClick: () => choose(selectedIndex - 1) }, 'Previous'),
+          h('span', null, (selectedIndex + 1) + ' of ' + count),
+          h('button', { type: 'button', className: SA_GOAL_BUTTON, disabled: selectedIndex === count - 1, onClick: () => choose(selectedIndex + 1) }, 'Next')),
+        h('p', { role: 'status', 'aria-atomic': 'true', className: 'break-words text-sm font-medium text-slate-800' }, selected.date + ' · ' + selected.text),
+        events.filter(event => event !== selected && event.date === selected.date && event.kind !== 'point')
+          .map(event => h('p', { key: event.id, className: 'break-words text-xs text-amber-900' }, event.text))
+      ) : h('p', { className: 'text-sm text-slate-700' }, 'No comparable readings or support records in this period yet.'),
+      h('p', { className: 'text-xs text-slate-700' }, 'Timing alone cannot show what caused a change.'));
+  }
+
+  function SaGoalAgenda({ students, goals, onOpen }) {
+    const React = window.React, h = React.createElement;
+    const back = React.useRef(null);
+    const [filter, setFilter] = React.useState('all');
+    const items = [];
+    const now = Date.now();
+    const roster = new Map();
+    for (const student of students || []) {
+      for (const key of new Set([student?.name, student?.nickname])) {
+        if (typeof key === 'string' && key && !_saUnsafeKey(key)) roster.set(key, roster.has(key) ? null : student);
+      }
+    }
+    let plans = 0, ambiguous = 0;
+    for (const [name, student] of roster) {
+      const goal = Object.prototype.hasOwnProperty.call(goals || {}, name) && goals[name];
+      if (!_saIsPlainObj(goal) || goal.endedBefore) continue;
+      if (!student) { ambiguous++; continue; }
+      if (student.name !== name) continue;
+      plans++;
+      const period = saGoalPeriod(goal);
+      for (const task of Object.values(saGoalSchedule(goal, period, now))) items.push({ ...task, student });
+    }
+    if (!plans && !ambiguous) return null;
+    items.sort((a, b) => a.date.localeCompare(b.date) || a.student.name.localeCompare(b.student.name));
+    const due = item => item.state !== 'Upcoming';
+    const count = items.filter(due).length;
+    const visible = filter === 'all' ? items : items.filter(item => due(item) === (filter === 'due'));
+    return h('details', { 'data-goal-agenda': '', className: 'mb-3 border border-slate-300 rounded-xl bg-white p-3 text-sm text-slate-800' },
+      h('summary', { ref: back, className: 'min-h-11 py-2 cursor-pointer font-bold break-words' },
+        'Checks and reviews · ' + (items.length ? 'Needs attention (' + count + ') · Upcoming (' + (items.length - count) + ')' : 'No dates scheduled')),
+      ambiguous > 0 && h('p', { className: 'text-amber-900' }, 'Some names match more than one learner. Resolve duplicate names to see those dates.'),
+      !items.length && h('p', null, 'Add a check or review date in a learner’s progress plan.'),
+      items.length > 0 && h('label', { className: 'block font-semibold' }, 'Show scheduled work',
+        h('select', { className: SA_GOAL_CONTROL, value: filter, onChange: e => setFilter(e.target.value) },
+          h('option', { value: 'all' }, 'All dates (' + items.length + ')'),
+          h('option', { value: 'due' }, 'Needs attention (' + count + ')'),
+          h('option', { value: 'upcoming' }, 'Upcoming (' + (items.length - count) + ')'))),
+      items.length > 0 && !visible.length && h('p', { role: 'status' }, 'No dates in this view.'),
+      h('ul', { className: 'mt-2 divide-y divide-slate-200' }, visible.map(item => h('li', {
+        key: item.kind + '-' + item.student.name, className: 'py-2 flex flex-wrap items-center justify-between gap-2'
+      },
+        h('div', { className: 'min-w-0 break-words' }, h('strong', { dir: 'auto' }, item.student.name),
+          h('p', null, [item.state, item.label, item.date].filter(Boolean).join(' · '))),
+        h('button', {
+          type: 'button', className: SA_GOAL_BUTTON,
+          'aria-label': 'Open ' + item.kind + ' for ' + item.student.name + (item.date ? ' on ' + item.date : ''),
+          onClick: e => onOpen(item.student, { kind: item.kind, button: e.currentTarget, back: back.current })
+        }, item.date ? 'Open ' + item.kind : 'Open plan')))));
+  }
+  function SaGoalEvidence({ review }) {
+    const h = window.React.createElement;
+    const { context, counts, period } = review;
+    const held = counts.support || 0;
+    if (!held && !review.checks.length) return null;
+    return h('details', { 'data-goal-context': '', className: 'rounded-lg bg-white border border-slate-300 p-2' },
+      h('summary', { className: 'cursor-pointer min-h-11 py-2 font-semibold' },
+        'Readings by support · ' + context.same.length + ' as planned · ' + held + ' held out'),
+      h('ul', { className: 'space-y-2' }, Object.entries(context).map(([key, readings]) => {
+        const last = readings[readings.length - 1];
+        return h('li', { key, className: 'border-t border-slate-200 pt-1' },
+          h('strong', null, (SA_SUPPORT_STATUS[key] || 'Support unrecorded') + ' · ' + readings.length + ' counted'),
+          last && h('p', null, 'Latest ' + last.value + ' ' + period.unit + ' on ' + last.date));
+      })),
+      h('p', { className: 'mt-2 text-xs text-slate-700' }, 'Only dates marked available as planned are in that group. Scores alone cannot explain a difference.'));
+  }
+  function SaGoalHistory({ goal, review }) {
+    const h = window.React.createElement;
+    const events = _saOwnArr(goal, 'followUps').filter(event => saGoalFollowUpText(event));
+    const edits = _saOwnArr(goal, 'supportHistory').filter(entry => entry && saSchoolDate(entry.date));
+    if (!events.length && !edits.length) return null;
+    const readings = new Map(review.eligible.map(row => [saGoalReadingRef(row), row]));
+    return h('details', { 'data-goal-follow-history': '', className: 'rounded-lg bg-white border border-slate-300 p-2' },
+      h('summary', { className: 'cursor-pointer min-h-11 py-2 font-semibold' }, 'Follow-ups and support edits (' + (events.length + edits.length) + ')'),
+      h('ol', { className: 'space-y-2' }, events.slice().reverse().map((event, index) => {
+        const row = event.reading;
+        const current = row && readings.get(row.reference);
+        return h('li', { key: index, className: 'border-t border-slate-200 pt-1 break-words' },
+          h('p', null, saGoalFollowUpText(event)),
+          h('p', { className: 'text-xs' }, 'At the time · ' + event.counted + ' counted · ' + event.asPlanned + ' as planned · ' + event.held + ' held out'),
+          row && !saLinkMatches(current, row) &&
+            h('p', { className: 'text-amber-900' }, 'This reading has changed or is no longer counted in this period.'));
+      })),
+      edits.slice().reverse().map((entry, index) => h('p', { key: index, className: 'mt-2 break-words' },
+        'Corrected ' + (saSchoolDate(entry.replacedAt)?.date || '') + ' · ' + entry.date + ' was ' + saGoalSupportText(entry))));
+  }
+  function SaGoalReview({ review, goal, logs }) {
+    const h = window.React.createElement;
+    if (!review) return null;
+    if (review.period.error) return h('p', { className: 'rounded-lg bg-amber-50 p-3 text-sm font-semibold text-amber-900', role: 'status' }, review.period.error);
+    const { period, rule, aimline, eligible, excluded, latest, checks } = review;
+    const changed = checks.filter(check => check.status !== 'same');
+    const needed = Math.max(0, rule.minPoints - eligible.length);
+    const today = _acLocalDate(Date.now());
+    const expired = period.end.date < today || !!period.closed;
+    const ruleName = rule.rule === 'trend_line' ? 'Trend line' : rule.rule === 'median_3' ? 'Median of last three' : rule.warnAt + '-point rule';
+    const next = expired ? 'Period ended. Review the recorded evidence with the team.'
+      : needed ? 'Collect ' + needed + ' more comparable ' + (needed === 1 ? 'reading' : 'readings') + ' with the planned support.'
+        : aimline.alert === 'insufficient' ? 'Collect a reading on a different school day.'
+          : aimline.alert === 'ok' ? 'Continue monitoring under comparable conditions.' : 'Check how the support was provided before deciding what to change.';
+    const due = (label, item) => label + ' · ' + (!item ? 'Unscheduled' : [item.date, item.state].filter(Boolean).join(' · '));
+    return h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-800' },
+      h('section', { role: 'status', 'aria-atomic': 'true', 'data-goal-summary': aimline.alert, className: 'min-w-0 rounded-lg bg-white border border-slate-300 p-3 space-y-2' },
+        h('h5', { className: 'font-bold' }, period.label + ' · ' + period.baseline + ' → ' + period.target + ' ' + period.unit),
+        h('p', null, period.start.date + ' to ' + period.end.date + (period.closed ? ' · superseded ' + period.closed.date : '')),
+        goal.support && h('p', { className: 'break-words' }, 'Planned support · ' + String(goal.support)),
+        review.transition && h('p', { className: 'text-xs font-semibold text-amber-900' }, review.transition.date + ' · ' + review.transition.text),
+        h('p', { className: 'font-semibold' }, ruleName + ' · ' + review.countsText + ' · ' + excluded.length + ' excluded'),
+        latest && h('p', null, 'Latest ' + latest.value + ' ' + period.unit + ' on ' + latest.date + ' · expected ' + Number(latest.expected.toFixed(1))),
+        h('p', { className: (['critical', 'warning'].includes(aimline.alert) ? 'text-amber-900 bg-amber-50' : 'text-indigo-900 bg-indigo-50') + ' rounded-md p-2' },
+          h('strong', null, review.status + '. '), !needed && aimline.detail + '. ', next),
+        h('p', null, checks.length ? 'Support recorded on ' + checks.length + (checks.length === 1 ? ' day.' : ' days.') : 'Support availability unrecorded.'),
+        changed.length > 0 && h('p', { className: 'font-semibold text-amber-900' }, 'Changed or unavailable on ' + changed.map(check => check.date).join(', ') + '. Review conditions before comparing scores.'),
+        h('p', null, due('Review', review.schedule.review)), h('p', null, due('Next check', review.schedule.check)),
+        h('p', { className: 'text-xs text-slate-700' }, 'Decision aid only. Interpret alongside instructional context and other data.')),
+      h(SaGoalTimeline, { review, logs }),
+      eligible.length > 0 && h('details', { 'data-goal-readings': 'true', className: 'rounded-lg bg-white border border-slate-300 p-2' },
+        h('summary', { className: 'cursor-pointer min-h-11 py-2 font-semibold' }, 'Readings counted (' + eligible.length + ')'),
+        h('ol', { className: 'space-y-2' }, eligible.map((row, index) => h('li', { key: index, className: 'text-xs border-t border-slate-200 pt-1' },
+          h('strong', null, row.date + ' · ' + row.value + ' ' + period.unit),
+          h('p', null, 'Expected ' + Number(row.expected.toFixed(1)) + ' · ' + row.origin + (row.form !== 'unknown' ? ' · form ' + row.form : '') +
+            ' · ' + (SA_SUPPORT_STATUS[row.support] || 'Support unrecorded')))))),
+      excluded.length > 0 && h('details', { 'data-goal-exclusions': 'true', className: 'rounded-lg bg-white border border-slate-300 p-2' },
+        h('summary', { className: 'cursor-pointer min-h-11 py-2 font-semibold' }, 'Why ' + excluded.length + (excluded.length === 1 ? ' observation was' : ' observations were') + ' excluded'),
+        h('ul', { className: 'space-y-2' }, excluded.map((row, index) => h('li', { key: index, className: 'text-xs border-t border-slate-200 pt-1 break-words' },
+          h('strong', null, (row.date || 'Undated') + ' · ' + row.why),
+          h('p', null, (SA_GOAL_METRICS[saGoalMetric(row.code)]?.[0] || row.code.replace(/_/g, ' ')) + ' · '
+            + (row.value === null ? 'No score' : row.value + ' ' + row.unit) + ' · ' + row.origin))))),
+      h(SaGoalEvidence, { review }),
+      h(SaGoalHistory, { goal, review }),
+      h('p', { className: 'md:col-span-2 text-xs text-slate-700' }, 'Results marked as completed at home stay in their separate history and never count toward a plan.'));
+  }
+
+  function saGoalFollowDraft(item) {
+    return item?.date ? { kind: item.kind, scheduledDate: item.date, decision: '', nextDate: '', note: '', reading: null } : null;
+  }
+  function SaGoalFollowUp({ goal, review, draft, change, blocked, onSave, problem }) {
+    const React = window.React, h = React.createElement;
+    const focus = React.useRef(null);
+    const returnTo = React.useRef('');
+    const triggers = React.useRef({});
+    const items = Object.values(review.schedule).filter(item => item.date);
+    React.useEffect(() => {
+      if (draft?.kind) focus.current?.focus();
+      else if (returnTo.current) {
+        triggers.current[returnTo.current]?.focus();
+        returnTo.current = '';
+      }
+    }, [draft?.kind]);
+    if (!draft && !items.length) return null;
+    if (!draft) return h('div', { className: 'flex flex-wrap gap-2 items-center' },
+      items.map(item => h('button', {
+        key: item.kind, type: 'button', className: SA_GOAL_BUTTON, disabled: blocked,
+        ref: node => { triggers.current[item.kind] = node; },
+        onClick: () => change(saGoalFollowDraft(item))
+      }, 'Open ' + item.kind + ' · ' + item.date)),
+      blocked && h('p', { className: 'text-sm' }, 'Save or discard your edits before recording a follow-up.'));
+    const task = SA_GOAL_TASKS[draft.kind];
+    const isCheck = draft.kind === 'check';
+    const options = isCheck ? saGoalCheckOptions(goal, review) : [];
+    const today = _acLocalDate(Date.now());
+    const due = draft.scheduledDate <= today;
+    const choices = due ? Object.entries(task.choices) : [];
+    const reschedule = draft.decision === 'reschedule';
+    const nextDay = new Date(Date.parse(today) + 86400000).toISOString().slice(0, 10);
+    const min = [review.period.start.date, reschedule ? today : nextDay].sort()[1];
+    const max = isCheck ? review.period.end.date : undefined;
+    const canSchedule = !max || max > min || (max === min && min !== draft.scheduledDate);
+    const selected = draft.reading && options.findIndex(row => saLinkMatches(row, draft.reading));
+    const reading = selected != null && selected >= 0 ? options[selected] : null;
+    const edit = patch => change({ ...draft, ...patch });
+    return h('section', { 'data-goal-follow': draft.kind, className: 'p-3 space-y-2 border border-indigo-300 rounded-lg bg-indigo-50 text-sm text-slate-900' },
+      h('h5', { className: 'font-bold' }, task.label + ' · ' + draft.scheduledDate),
+      h('p', null, review.eligible.length + ' readings counted · ' + review.context.same.length + ' with the planned support · ' + (review.counts.support || 0) + ' held out'),
+      isCheck && due && h('p', null, options.length
+        ? 'Choose a counted reading on or after this date. Linking it leaves the score unchanged.'
+        : 'No unused reading qualifies yet. Collect a supervised reading or record what happened.'),
+      !due && h('p', null, 'This date is still ahead. You can reschedule it.'),
+      h('label', { className: 'block font-semibold' }, 'Outcome',
+        h('select', {
+          ref: focus, className: SA_GOAL_CONTROL, value: draft.decision, required: true,
+          onChange: e => edit({ decision: e.target.value, reading: null, nextDate: '' })
+        }, h('option', { value: '' }, 'Select an outcome'),
+        choices.map(([key, label]) => h('option', { key, value: key, disabled: key === 'complete' && !options.length }, label)),
+        h('option', { value: 'reschedule' }, 'Reschedule'))),
+      draft.decision === 'complete' && h('label', { className: 'block font-semibold' }, 'Reading to link',
+        h('select', {
+          className: SA_GOAL_CONTROL, value: selected == null || selected < 0 ? '' : String(selected), required: true,
+          onChange: e => {
+            const row = options[e.target.value];
+            edit({ reading: row ? saLinkedReading(row) : null });
+          }
+        }, h('option', { value: '' }, 'Choose a reading'), options.map((row, i) => h('option', { key: i, value: String(i) },
+          (i + 1) + '. ' + row.value + ' ' + row.unit + ' · ' + saGoalReadingDate(row) + ' · ' + saGoalReadingContext(row))))),
+      draft.decision === 'complete' && h('div', { role: 'status', 'aria-atomic': 'true', 'data-goal-reading-preview': '' },
+        reading ? h('div', { className: 'rounded-lg bg-white border border-indigo-200 p-2 break-words', style: { overflowWrap: 'anywhere' } },
+          h('strong', { className: 'block text-indigo-950' }, reading.value + ' ' + reading.unit + ' · ' + saGoalReadingDate(reading)),
+          h('span', null, saGoalReadingContext(reading)))
+          : draft.reading ? 'The reading changed. Choose it again after reviewing the new details.' : null),
+      draft.decision === 'change' && h('p', null, 'This records your decision. Use “Start new period” to set new dates, support or a different measure.'),
+      draft.decision && (canSchedule ? h('label', { className: 'block font-semibold' }, (reschedule ? 'New date' : 'Next ' + draft.kind + ' date (optional)'),
+        h('input', { type: 'date', className: SA_GOAL_CONTROL, required: reschedule, value: draft.nextDate, min, max, onChange: e => edit({ nextDate: e.target.value }) }))
+        : h('p', null, 'The check window ends ' + max + '. Update the plan to schedule a later check.')),
+      h('label', { className: 'block font-semibold' }, draft.decision === 'missed' ? 'Reason for missing the check' : 'Staff note (optional)',
+        h('textarea', { className: SA_GOAL_CONTROL, rows: 3, maxLength: 240, required: draft.decision === 'missed', value: draft.note, onChange: e => edit({ note: e.target.value }) })),
+      draft.decision && !reschedule && !draft.nextDate && h('p', null, 'Saving closes this ' + draft.kind + ' without scheduling another.'),
+      problem,
+      h('div', { className: 'flex flex-wrap gap-2' },
+        h('button', { type: 'button', className: SA_GOAL_BUTTON, disabled: (reschedule && !canSchedule) || (draft.decision === 'complete' && !!draft.reading && !reading), onClick: onSave }, 'Save ' + draft.kind),
+        h('button', { type: 'button', className: SA_GOAL_BUTTON, onClick: () => { returnTo.current = draft.kind; change(null); } }, 'Cancel follow-up')));
+  }
+
+  function SaGoalPanel({ studentName, goal, review, records, logs, save, reload, t, openTask }) {
+    const React = window.React, h = React.createElement;
+    const [draft, setDraft] = React.useState(() => saGoalDraft(goal, false));
+    const [newPeriod, setNewPeriod] = React.useState(false);
+    const [notice, setNotice] = React.useState('');
+    const [problem, setProblem] = React.useState('');
+    const [supportProblem, setSupportProblem] = React.useState(false);
+    const [historyIndex, setHistoryIndex] = React.useState('');
+    const [supportDay, setSupportDay] = React.useState('');
+    const [check, setCheck] = React.useState(() => saSupportRecord(null, ''));
+    const [follow, setFollow] = React.useState(() => saGoalFollowDraft(review?.schedule[openTask]));
+    const formRef = React.useRef(null);
+    const followResult = React.useRef(null);
+    React.useEffect(() => {
+      if (openTask && !review?.schedule[openTask]?.date) formRef.current?.focus();
+    }, []);
+    React.useEffect(() => {
+      if (notice && !follow) followResult.current?.focus();
+    }, [notice, follow]);
+    const id = field => 'rti-' + field + '-' + studentName;
+    const unit = SA_GOAL_METRICS[draft.metric]?.[1] || 'confirm unit';
+    const field = (title, key, name, props = {}) => h('label', { className: 'block min-w-0 text-sm font-semibold text-slate-800' }, title,
+      h('input', {
+        id: id(name), type: 'text', value: draft[key], className: SA_GOAL_CONTROL, ...props,
+        onChange: e => change({ [key]: e.target.value })
+      }));
+    const change = patch => { setDraft(prev => ({ ...prev, ...patch })); setProblem(''); setNotice(''); };
+    const reset = (fresh, when) => {
+      const fields = saGoalDraft(goal, fresh);
+      if (fresh && when) fields.baselineDate = when;
+      setNewPeriod(fresh);
+      setDraft(fields);
+      setProblem('');
+      setNotice('');
+      setHistoryIndex('');
+      if (formRef.current) formRef.current.focus();
+    };
+    const dirty = newPeriod || JSON.stringify(draft) !== JSON.stringify(saGoalDraft(goal, false));
+    const supportDirty = JSON.stringify(check) !== JSON.stringify(saSupportRecord(goal, supportDay));
+    const submit = (result, kind) => {
+      setNotice('');
+      const error = result.error || (kind === 'reload' ? '' : save(result.goal));
+      setSupportProblem(kind === 'support');
+      setProblem(error || '');
+      if (error) return;
+      if (kind === 'support') {
+        setCheck(saSupportRecord(result.goal, supportDay));
+        setNotice('Support record saved.');
+      } else {
+        setDraft(saGoalDraft(result.goal, false));
+        setNewPeriod(false);
+        setHistoryIndex('');
+        setSupportDay('');
+        setCheck(saSupportRecord(null, ''));
+        setFollow(null);
+        setNotice(kind === 'reload' ? 'Latest plan loaded.' : kind === 'follow' ? 'Follow-up saved. ' + (follow.nextDate ? 'Next ' + follow.kind + ' · ' + follow.nextDate : 'No next ' + follow.kind + ' scheduled.')
+          : 'Goal saved. Progress uses the saved dates and rule.');
+      }
+    };
+    const canReview = !!review && !review.period.error;
+    const history = _saOwnArr(goal, 'periodHistory');
+    const revisions = _saOwnArr(goal, 'revisions');
+    const prior = historyIndex === '' ? null : history[Number(historyIndex)];
+    const priorLabel = entry => {
+      const p = saGoalPeriod(entry);
+      return [p.start?.date || 'Start unconfirmed', p.label, (p.baseline ?? '?') + ' → ' + (p.target ?? '?') + ' ' + p.unit,
+        'target ' + (p.end?.date || 'unconfirmed'), String(entry?.support || ''),
+        entry?.nextCheckDate && 'check ' + entry.nextCheckDate, entry?.reviewDate && 'review ' + entry.reviewDate].filter(Boolean).join(' · ');
+    };
+    const updateSupportDay = day => {
+      setSupportDay(day);
+      setCheck(saSupportRecord(goal, day));
+      setProblem('');
+      setNotice('');
+    };
+    const editSupport = patch => {
+      setCheck({ ...check, ...patch });
+      setNotice('');
+      setProblem('');
+    };
+    const feedback = problem && h('div', null,
+      h('p', { role: 'alert', className: 'rounded-lg bg-amber-50 p-2 text-sm font-semibold text-amber-900' }, problem),
+      problem === SA_GOAL_CONFLICT && h('button', { type: 'button', className: SA_GOAL_BUTTON, onClick: () => submit(reload(), 'reload') },
+        'Discard my draft and load the latest plan'));
+    return h('section', { 'aria-label': 'Progress monitoring plan', className: 'space-y-3 text-sm text-slate-800' },
+      h(SaGoalReview, { goal, review, logs }),
+      canReview && !newPeriod && h(SaGoalFollowUp, {
+        goal, review, draft: follow, problem: feedback, blocked: dirty || supportDirty,
+        change: next => {
+          setFollow(next); setNotice(''); setProblem('');
+        },
+        onSave: () => submit(saGoalFollowUpChange(goal, records, follow), 'follow')
+      }),
+      notice && h('p', { role: 'status', ref: followResult, tabIndex: -1, className: 'text-sm font-semibold text-indigo-900' }, notice),
+      canReview && !newPeriod && !follow && h('details', { 'data-goal-support': '', className: 'rounded-lg border border-slate-300 bg-white p-2' },
+        h('summary', { className: 'cursor-pointer min-h-11 py-2 font-bold' }, 'Record or correct support availability'),
+        h('div', { className: 'space-y-2' },
+          h('p', null, 'Record the conditions for this school day. A change in instruction can start a separate period.'),
+          h('label', { className: 'block' }, 'Support date',
+            h('input', { type: 'date', className: SA_GOAL_CONTROL, min: review.period.start.date, max: [review.period.end.date, _acLocalDate(Date.now())].sort()[0], value: supportDay,
+              onChange: e => {
+                const day = e.target.value;
+                if (!supportDirty) return updateSupportDay(day);
+                setSupportProblem(true);
+                if (goal.supportChecks?.[day]) return setProblem('Save or discard the current edits before opening a different support record.');
+                setSupportDay(day);
+                setProblem('');
+              } })),
+          h('label', { className: 'block' }, 'Was the same support available?',
+            h('select', { value: check.status, className: SA_GOAL_CONTROL, onChange: e => editSupport({ status: e.target.value }) },
+              h('option', { value: '' }, 'Select conditions'), Object.entries(SA_SUPPORT_STATUS).map(([k, text]) => h('option', { key: k, value: k }, text)))),
+          h('label', { className: 'block' }, 'Readings from this date',
+            h('select', { value: check.comparison, className: SA_GOAL_CONTROL, onChange: e => editSupport({ comparison: e.target.value }) },
+              h('option', { value: 'include' }, 'Count eligible readings'),
+              h('option', { value: 'hold' }, 'Hold out of this plan'))),
+          h('p', { className: 'text-xs' }, 'Applies to all readings on this date. The original records stay available.'),
+          h('label', { className: 'block' }, 'What differed? (optional)',
+            h('input', { type: 'text', className: SA_GOAL_CONTROL, maxLength: 240, value: check.note, onChange: e => editSupport({ note: e.target.value }) })),
+          supportProblem && feedback,
+          h('button', { type: 'button', className: SA_GOAL_BUTTON, onClick: () => submit(saGoalSupportChange(goal, supportDay, check), 'support') }, 'Save support record'),
+          supportDirty && h('button', { type: 'button', className: SA_GOAL_BUTTON, onClick: () => updateSupportDay(supportDay) }, 'Discard support edits'),
+          review.checks.length > 0 && h('ul', { className: 'space-y-1' }, review.checks.map(entry => h('li', { key: entry.date },
+            h('button', { type: 'button', disabled: supportDirty, className: 'min-h-11 text-start text-sm text-indigo-800 underline break-words', onClick: () => updateSupportDay(entry.date) },
+              entry.date + ' · ' + saGoalSupportText(entry))))))),
+      supportDirty && h('p', { className: 'text-amber-900' }, 'Save or discard the support edits before updating this plan.'),
+      !follow && h('div', { className: 'rounded-lg border border-slate-300 bg-white p-3 space-y-3' },
+        h('div', { className: 'flex flex-wrap gap-2 items-center justify-between' },
+          h('h5', { ref: formRef, tabIndex: -1, className: 'font-bold text-slate-900' }, newPeriod ? 'New intervention period' : goal ? 'Edit this plan' : 'Set a goal'),
+          canReview && h('button', {
+            type: 'button', className: SA_GOAL_BUTTON, disabled: !newPeriod && (dirty || supportDirty),
+            onClick: () => reset(!newPeriod, check.status === 'changed' && supportDay > review.period.start.date ? supportDay : '')
+          }, newPeriod ? 'Cancel new period' : 'Start new period')),
+        newPeriod && h('p', { className: 'text-sm' }, 'Saving starts a separate period. Earlier readings stay with the previous plan.'),
+        !newPeriod && dirty && goal && h('p', { className: 'text-sm font-semibold text-amber-900' }, 'Unsaved changes. Reports and progress still use the saved plan.'),
+        h('label', { className: 'block font-semibold' }, 'Measure',
+          h('select', { id: id('metric'), 'aria-label': 'Progress-monitoring measure', className: SA_GOAL_CONTROL, value: draft.metric,
+            disabled: canReview && !newPeriod, onChange: e => change({ metric: e.target.value, baseline: '', target: '' }) },
+          !draft.metric && h('option', { value: '' }, 'Select a measure'),
+          Object.entries(SA_GOAL_METRICS).map(([key, parts]) => h('option', { key, value: key }, parts.join(' · '))))),
+        canReview && !newPeriod && h('p', { className: 'text-xs text-slate-700' }, 'Start a new period to change the measure.'),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 145px), 1fr))', gap: '10px' } },
+          field('Baseline (' + unit + ')', 'baseline', 'baseline', { type: 'number', min: 0, step: 'any', required: true }),
+          field('Target (' + unit + ')', 'target', 'target', { type: 'number', min: 0, step: 'any', required: true }),
+          field('Start date', 'baselineDate', 'start', { type: 'date', required: true }),
+          field(_acWsText(t, 'probes.target_date', 'Target date'), 'targetDate', 'date', { type: 'date', required: true }),
+          field('Review date (optional)', 'reviewDate', 'review', { type: 'date' }),
+          field('Next check (optional)', 'nextCheckDate', 'check', { type: 'date' })),
+        h('label', { className: 'block font-semibold' }, 'Planned support (optional)',
+          h('textarea', { id: id('support'), className: SA_GOAL_CONTROL, rows: 2, value: draft.support, maxLength: 240, placeholder: 'For example, model the first step together', onChange: e => change({ support: e.target.value }) })),
+        h('label', { className: 'block font-semibold' }, 'Decision rule',
+          h('select', { value: draft.method, id: id('rule'), className: SA_GOAL_CONTROL, onChange: e => change({ method: e.target.value }) },
+            h('option', { value: 'four_point' }, 'Consecutive points'),
+            h('option', { value: 'median_3' }, _acWsText(t, 'rti.median_of_last_3', 'Median of last 3')),
+            h('option', { value: 'trend_line' }, _acWsText(t, 'rti.trend_line_comparison', 'Trend-line comparison')))),
+        draft.method === 'four_point' && h('label', { className: 'block font-semibold' }, 'Consecutive readings for review',
+          h('select', { id: id('threshold'), className: SA_GOAL_CONTROL, value: draft.threshold, onChange: e => change({ threshold: Number(e.target.value) }) },
+            Array.from(new Set([3, 4, 5, 6, draft.threshold])).map(value => h('option', { key: value, value }, value + ' readings')))),
+        h('p', { className: 'text-xs text-slate-700' }, draft.method === 'four_point'
+          ? 'Review after ' + draft.threshold + ' consecutive readings below the line. Prioritize team review after ' + (draft.threshold + 2) + '.'
+          : draft.method === 'median_3' ? 'Compares the middle of the last three scores with the target line on the latest date.'
+            : 'Compares weekly growth with the target line after six readings on more than one day.'),
+        h('div', { className: 'flex flex-wrap gap-2' },
+          h('button', { type: 'button', disabled: supportDirty, onClick: () => submit(saGoalChange(goal, draft, newPeriod)), className: 'min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white' }, newPeriod ? 'Save new period' : 'Save Goal'),
+          !newPeriod && dirty && h('button', { type: 'button', onClick: () => reset(false), className: SA_GOAL_BUTTON }, 'Discard edits'))),
+      !follow && !supportProblem && feedback,
+      (history.length > 0 || revisions.length > 0) && h('details', { className: 'rounded-lg border border-slate-300 bg-white p-2' },
+        h('summary', { className: 'cursor-pointer min-h-11 py-2 font-bold' }, 'Plan history'),
+        revisions.length > 0 && h('ul', null, revisions.map((entry, index) => h('li', { key: index, className: 'text-sm break-words' },
+          'Edited ' + (saSchoolDate(entry.replacedAt)?.date || '') + ' · was ' + priorLabel(entry)))),
+        history.length > 0 && h('label', { className: 'block font-semibold' }, 'Earlier intervention period',
+          h('select', { className: SA_GOAL_CONTROL, value: historyIndex, onChange: e => setHistoryIndex(e.target.value) },
+            h('option', { value: '' }, 'Choose an earlier period'), history.map((entry, index) => h('option', { key: index, value: String(index) }, priorLabel(entry))))),
+        prior && h('div', { className: 'mt-2' }, h('h5', { className: 'font-bold' }, 'Earlier plan · read only'),
+          h(SaGoalReview, { key: historyIndex, goal: prior, review: saGoalReview(prior, records), logs }),
+          _saOwnArr(prior, 'revisions').map((entry, index) => h('p', { key: index, className: 'text-sm break-words' }, 'Previous version · ' + priorLabel(entry))))));
+  }
+
+  function saGoalReportBlock(goal, records, team = false) {
+    if (!goal) return '';
+    const review = saGoalReview(goal, records);
+    const text = team ? saGoalPlanText(goal, review) : review.summary;
+    return '<section style="margin:16px 0;break-inside:avoid"><h2 style="font-size:15px">Progress in this plan</h2><p style="font-size:12px;overflow-wrap:anywhere">' +
+      saEscapeReportText(text).replace(/\n/g, '<br>') + '</p></section>';
+  }
+  // DA returns read-only projections under its own workspace access rules.
+  function saDAResult(session) {
+    const tier = session.modifiabilityTier || {};
+    const status = session.interpretationStatus || tier.id;
+    if (status === 'insufficient') return { index: 'Unavailable', text: 'Incomplete evidence. Review the scored items.' };
+    const pre = saReadingNumber(session.pretestSum);
+    const post = saReadingNumber(session.posttestSum);
+    const max = saReadingNumber(session.maxScore);
+    const raw = pre !== null && post !== null ? pre + ' → ' + post + (max > 0 ? ' out of ' + max : '') : '';
+    if (status === 'ceiling' || (max > 0 && pre === max)) {
+      return { index: 'Unavailable', text: ['Starting score at maximum', raw, post !== null && pre > post ? 'Review the decline of ' + (pre - post) : ''].filter(Boolean).join(' · ') };
+    }
+    return {
+      index: Number.isFinite(session.modifiabilityIndex) ? session.modifiabilityIndex.toFixed(2) : 'Unavailable',
+      text: [tier.label || 'Review the item evidence', raw].filter(Boolean).join(' · ')
+    };
   }
 
   function saAlloSheetGrade(value) {
@@ -814,12 +1902,15 @@ try {
         var records = saAlloSheetPlainObject(data.probeHistory) && Array.isArray(data.probeHistory[name])
           ? data.probeHistory[name].filter(function(r) { return !_acCkIsHome(r); })
           : [];
-        records.forEach(function(record) {
-          if (!record || typeof record !== 'object') return;
-          var time = saAlloSheetRecordTime(record);
-          if (time === null || !adapter.withinDateRange(time, dateRange, createdTime)) return;
+        var current = datasets.goalProgress !== false && saAlloSheetPlainObject(data.rtiGoals) && saAlloSheetPlainObject(data.rtiGoals[name]) ? data.rtiGoals[name] : null;
+        var period = saGoalPeriod(current);
+        saGoalRecords(saGoalStudent(data.importedStudents, name), records).forEach(function(record) {
+          var observation = saGoalObservation(record, period, createdTime);
+          var time = observation.time;
+          if (['home', 'invalid', 'date', 'missing', 'duplicate', 'untimed', 'unit'].includes(observation.reason)
+              || time === null || !adapter.withinDateRange(time, dateRange, createdTime)) return;
           var measure = saAlloSheetRecordMeasure(record);
-          var score = saAlloSheetScore(record, measure);
+          var score = observation.value;
           if (score === null) return;
           var correct = saAlloSheetCount(record.correct != null ? record.correct : record.correctWords);
           var attempted = saAlloSheetCount(
@@ -835,7 +1926,7 @@ try {
             values: {
               learner_code: learnerCodes[name],
               measure_code: measure.code,
-              measurement_date: adapter.toIsoDate(time),
+              measurement_date: observation.date,
               score_value: score,
               score_unit: measure.unit,
               accuracy_percent: accuracy,
@@ -844,7 +1935,8 @@ try {
               benchmark_50th_value: saAlloSheetBenchmark(record, measure, score, benchmarkResolver),
               grade_level: saAlloSheetGrade(record.grade),
               form_code: saAlloSheetForm(record.form),
-              source_type: saAlloSheetSource(record.source)
+              source_type: record._goalOrigin === 'reading' ? 'imported_reading' : saAlloSheetSource(record.source),
+              goal_relation: current ? observation.reason || 'included' : ''
             }
           });
         });
@@ -916,50 +2008,36 @@ try {
           ? data.rtiGoals[name]
           : null;
         if (!goal) return;
-        var measure = saAlloSheetMeasure(goal.metric);
-        var baseline = saAlloSheetNumber(goal.baseline);
-        var target = saAlloSheetNumber(goal.target);
-        if (baseline === null || target === null) return;
-        // Nor of progress toward a goal.
         var records = saAlloSheetPlainObject(data.probeHistory) && Array.isArray(data.probeHistory[name])
           ? data.probeHistory[name].filter(function(r) { return !_acCkIsHome(r); })
           : [];
-        var matching = records.map(function(record) {
-          if (!record || typeof record !== 'object') return null;
-          var recordMeasure = saAlloSheetRecordMeasure(record);
-          var time = saAlloSheetRecordTime(record);
-          var value = saAlloSheetScore(record, recordMeasure);
-          if (recordMeasure.code !== measure.code || time === null || value === null
-            || !adapter.withinDateRange(time, dateRange, createdTime)) return null;
-          return { time: time, value: value };
-        }).filter(Boolean).sort(function(a, b) { return a.time - b.time; });
-        var latest = matching.length ? matching[matching.length - 1] : null;
-        var baselineTime = saAlloSheetTimestamp(goal.baselineDate);
-        var targetTime = saAlloSheetTimestamp(goal.targetDate);
-        var weeklyGrowth = null;
-        var expected = null;
-        if (baselineTime !== null && targetTime !== null && targetTime > baselineTime) {
-          var totalWeeks = (targetTime - baselineTime) / (7 * 24 * 60 * 60 * 1000);
-          weeklyGrowth = (target - baseline) / totalWeeks;
-          var comparisonTime = latest ? latest.time : createdTime;
-          var elapsedWeeks = Math.max(0, Math.min(totalWeeks, (comparisonTime - baselineTime) / (7 * 24 * 60 * 60 * 1000)));
-          expected = baseline + weeklyGrowth * elapsedWeeks;
-        }
+        var review = saGoalReview(goal, saGoalRecords(saGoalStudent(data.importedStudents, name), records), createdTime);
+        var period = review.period;
+        var latest = review.latest;
         goalCandidates.push({
           sortTime: saAlloSheetTimestamp(goal.updatedAt || goal.baselineDate) || 0,
           values: {
             learner_code: learnerCodes[name],
-            measure_code: measure.code,
-            baseline_value: baseline,
-            baseline_date: adapter.toIsoDate(goal.baselineDate),
-            target_value: target,
-            target_date: adapter.toIsoDate(goal.targetDate),
-            latest_value: latest ? latest.value : null,
-            latest_measurement_date: latest ? adapter.toIsoDate(latest.time) : '',
-            expected_at_latest: expected,
-            difference_from_aimline: latest && expected !== null ? latest.value - expected : null,
-            weekly_growth_target: weeklyGrowth,
-            measurement_count: matching.length
+            measure_code: period.measure.code,
+            baseline_value: period.baseline,
+            baseline_date: period.start?.date || '',
+            target_value: period.target,
+            target_date: period.end?.date || '',
+            latest_value: latest?.value ?? null,
+            latest_measurement_date: latest?.date || '',
+            expected_at_latest: latest?.expected ?? null,
+            difference_from_aimline: latest ? latest.value - latest.expected : null,
+            weekly_growth_target: review.aimline?.slope ?? null,
+            measurement_count: review.eligible.length,
+            score_unit: period.measure.unit,
+            period_status: period.error ? 'needs_confirmation' : 'confirmed',
+            excluded_count: review.excluded.length,
+            rule_method: review.rule.rule,
+            minimum_readings: review.rule.minPoints,
+            support_days: review.checks.length,
+            support_variation_days: review.checks.filter(check => check.status !== 'same').length,
+            review_date: review.schedule.review?.date || '',
+            next_check_date: review.schedule.check?.date || ''
           }
         });
       });
@@ -2387,11 +3465,14 @@ try {
   }
   function _acThItem(raw) {
     var activity = _acThActivityId(raw.activity);
-    var responses = (Array.isArray(raw.responses) ? raw.responses : []).slice(0, 8).map(function(r) { return _acThText(r, 40); }).filter(Boolean);
+    var writing = activity === 'comp_reflect' || activity === 'pathway_cer_write';
+    var responses = (Array.isArray(raw.responses) ? raw.responses : []).slice(0, writing ? 1 : 8).map(function(r) {
+      return writing ? (typeof r === 'string' ? r.slice(0, activity === 'comp_reflect' ? 1400 : 400) : '') : _acThText(r, 40);
+    }).filter(Boolean);
     var tries = Math.max(0, Math.min(99, Math.floor(Number(raw.tries)) || 0));
     var correct = raw.correct === true;
     var item = { activity: activity, word: _acThText(raw.word, 40), target: _acThText(raw.target, 40), responses: responses, correct: correct,
-      firstTry: correct && raw.firstTry === true, practice: raw.scored === false || activity === 'letter_tracing' || String(raw.part || '').toLowerCase() === 'teaching',
+      firstTry: correct && raw.firstTry === true, practice: writing || activity === 'pathway_oral_wcpm' || raw.scored === false || activity === 'letter_tracing' || String(raw.part || '').toLowerCase() === 'teaching',
       attempted: raw.done === true || tries > 0 || responses.length > 0 || correct };
     // An item id ending in -new or -known (math_rehearsal): a new fact, or one the learner knows.
     var itemId = _acThText(raw.itemId, 80).toLowerCase();
@@ -2468,6 +3549,7 @@ try {
     var lastScore = null;
     var titles = {};
     var lastTitle = '';
+    var qrSummaries = Object.create(null);
     var actives = {};
     var lastActive = null;
     rows.slice(headerAt + 1).forEach(function(row) {
@@ -2480,6 +3562,7 @@ try {
         else if (first.toLowerCase() === '#summary') {
           var sumKey = 'k' + _acThText(_acThUnguard(row[1]), 80);
           lastTitle = _acThTitleFromCells(row.slice(2)); titles[sumKey] = lastTitle;
+          if (row.indexOf('source=sealed_qr') >= 0) qrSummaries[sumKey] = true;
           lastActive = _acThActiveFromCells(row.slice(2)); actives[sumKey] = lastActive;
         }
         return;
@@ -2504,7 +3587,11 @@ try {
         .map(function(text) { return '"' + text.replace(/"/g, '""') + '"'; }).join(','));
       var scored = _acThText(get('scored'), 8);
       var cellAt = function(i) { return i >= 0 && row[i] != null ? _acThUnguard(String(row[i])) : ''; };
-      group.items.push(_acThItem({ itemId: get('item_id'), activity: get('activity'), word: get('word'), target: get('target'), responses: get('responses').split(' | '),
+      var activityId = _acThActivityId(get('activity'));
+      var writing = activityId === 'comp_reflect' || activityId === 'pathway_cer_write';
+      var escaped = (activityId === 'comp_reflect' && /(?:^|;)csv_quote_v1(?:;|$)/.test(get('supports'))) || (activityId === 'pathway_cer_write' && get('writing_support'));
+      var answerText = escaped && rawCell('responses').slice(0, 2) === "''" ? rawCell('responses').slice(1) : get('responses');
+      group.items.push(_acThItem({ itemId: get('item_id'), activity: get('activity'), word: get('word'), target: get('target'), responses: writing ? [answerText] : answerText.split(' | '),
         correct: _acThYes(get('correct')), firstTry: _acThYes(get('first_try')), tries: get('tries'), scored: scored === '' ? true : _acThYes(scored),
         digits: group.mode === 'probe' ? [cellAt(digitsAt.digits_correct), cellAt(digitsAt.digits_possible)] : null }));
     });
@@ -2515,6 +3602,7 @@ try {
       var g = groups[key];
       g.score = _acWsOwn(scores, 'k' + g.sid) ? scores['k' + g.sid] : order.length === 1 ? lastScore : null;
       g.title = _acWsOwn(titles, 'k' + g.sid) ? titles['k' + g.sid] : order.length === 1 ? lastTitle : '';
+      g.qrSummary = !!qrSummaries['k' + g.sid];
       g.activeSeconds = _acWsOwn(actives, 'k' + g.sid) ? actives['k' + g.sid] : order.length === 1 ? lastActive : null;
     });
     return { ok: true, sessions: order.map(function(key) { return groups[key]; }) };
@@ -2585,6 +3673,7 @@ try {
           lines: null,
           integrity: null,
           bundleIntegrity: bInteg,
+          qrSummary: !!(s.qrShort || s.collectedQr),
           mode: bProbe ? 'probe' : 'practice',
           form: _acThText(s.form, 20),
           score: bProbe ? _acCkScoreFromJson(s.stated || s.score) : null
@@ -2704,6 +3793,11 @@ try {
     var session = { id: 'th:' + sid.slice(0, 64), learner: raw.learner, title: raw.title || raw.packetId, start: start, date: _acLocalDate(start), dateFromFile: dateFromFile,
       given: counted.length, done: done, firstTryItems: graded, firstTryCorrect: firstTry, percent: graded ? Math.round(firstTry / graded * 100) : null,
       acts: stored, wrong: wrong, integrity: check };
+    // Preview only. The stored session summary omits private writing.
+    var writing = counted.filter(function(it) {
+      return (it.activity === 'comp_reflect' || it.activity === 'pathway_cer_write') && it.responses.length;
+    }).map(function(it) { return it.responses[0]; });
+    if (writing.length) { session.writingPreview = writing; session.qrSummary = !!raw.qrSummary; }
     // The time on the items (files saved from 2026-11-13), shown in the preview. Not kept: nothing reads it later.
     if (raw.activeSeconds !== null && raw.activeSeconds !== undefined) session.activeSeconds = raw.activeSeconds;
     // A check is a math result, never a Word Sounds session. Vocabulary and Symbol Runner checks are not math
@@ -3065,7 +4159,14 @@ try {
             h('th', { scope: 'row', className: td + ' font-semibold text-left break-all' }, row.file),
             h('td', { className: td }, s.learner || _acWsText(t, 'class_analytics.th_no_name', '(no name)')),
             c ? h('td', { className: td, 'data-th-ck-measure': c.measure }, _acCkGroupName(t, c), h('span', { className: small }, _acCkFormText(t, c)))
-              : h('td', { className: td }, s.title || '–'),
+              : h('td', { className: td }, s.title || '–',
+                s.writingPreview && !preview.done ? h('details', { className: 'mt-1 text-sm print:hidden', 'data-writing-preview': '1' },
+                  h('summary', { className: 'cursor-pointer font-medium' }, _acWsText(t, 'class_analytics.th_review_private_writing', 'Review writing privately')),
+                  h('p', { className: small }, s.qrSummary
+                    ? _acWsText(t, 'class_analytics.th_qr_writing_preview', 'QR summary. Open the complete results file to check the full response.')
+                    : _acWsText(t, 'class_analytics.th_writing_preview', 'Keep the original file. Only the activity summary is added to the dashboard.')),
+                  s.writingPreview.map(function(answer, i) { return h('p', { key: i, dir: 'auto', className: 'my-2 whitespace-pre-wrap break-words' }, answer); })
+                ) : null),
             h('td', { className: td + ' whitespace-nowrap' }, s.date,
               s.dateFromFile ? h('span', { 'data-th-date-from-file': 'true', className: small + ' whitespace-normal' }, '⚠ ' + _acWsText(t, 'class_analytics.th_date_from_file', 'Date from the file, not from the results')) : null,
               // The time on the items, for practice saved from 2026-11-13 (a check's own clock is its time).
@@ -4215,25 +5316,29 @@ try {
       } catch (e) {}
     }, [importedStudents]);
     const [selectedStudent, setSelectedStudent] = React.useState(null);
+    const goalRequest = React.useRef(null);
+    // Leave the list in place so filters, agenda state and scroll survive a profile visit.
+    const openStudentDetail = (student, button) => {
+      goalRequest.current = { button };
+      setSelectedStudent(student);
+    };
+    const detailBack = React.useRef(null);
+    React.useEffect(() => {
+      if (!isOpen) return;
+      const request = goalRequest.current;
+      if (selectedStudent) {
+        if (!request?.kind) detailBack.current?.focus();
+        return;
+      }
+      if (!request) return;
+      goalRequest.current = null;
+      const target = request.button?.isConnected ? request.button : request.back;
+      (target?.isConnected ? target : dialogRef.current)?.focus();
+    }, [selectedStudent, isOpen]);
     // Controlled draft for the intervention-log add form (was read/cleared via
     // document.getElementById, which is fragile under re-render/odd student names).
     const [interventionDraft, setInterventionDraft] = React.useState({ program: '', frequency: 'daily', minutes: '', groupSize: '', startDate: '', notes: '' });
     const [isProcessing, setIsProcessing] = React.useState(false);
-    // RTI decision-rule picker state. `rtiDecisionRuleThreshold` is now WIRED into
-    // calculateAimline (warn at threshold consecutive points below the aimline,
-    // critical at threshold+2). Default 4 reproduces the prior fixed 4-warn/6-change
-    // rule EXACTLY. Moving the picker off default changes WHEN warning/critical fires
-    // on real student data — an RTI-fidelity change for the clinician to confirm.
-    // `rtiDecisionRuleMethod` is WIRED as of 2026-08-17: four_point, median_3 and
-    // trend_line are all computed in calculateAimline. The threshold picker below
-    // applies to four_point only, which is why it is shown only for that rule.
-    // Each rule declares a minimum number of points and returns 'insufficient'
-    // rather than a verdict below it — the previous code reported "On track"
-    // from as little as one data point. ★ The three rules can disagree on the
-    // same series; that is expected, and the choice between them is a team
-    // decision, so the UI labels all three as decision aids.
-    const [rtiDecisionRuleMethod, setRtiDecisionRuleMethod] = React.useState('four_point');
-    const [rtiDecisionRuleThreshold, setRtiDecisionRuleThreshold] = React.useState(4);
     const [isMinimized, setIsMinimized] = React.useState(false);
     const [assessmentCenterTab, setAssessmentCenterTab] = React.useState("assessments");
     // researchSuiteOnly pins the panel to the research view without touching
@@ -4578,7 +5683,13 @@ try {
     const flagsChartRef = React.useRef(null);
     const trendChartRef = React.useRef(null);
     const [chartReady, setChartReady] = React.useState(() => typeof Chart === 'function');
-    const selectedReadings = React.useMemo(() => saReadingRows(selectedStudent?.data?.fluencyAssessments), [selectedStudent]);
+    const selectedReadings = React.useMemo(() => {
+      const goal = selectedStudent && rtiGoals?.[selectedStudent.name];
+      if (!goal || saGoalMetric(goal.metric) !== 'wcpm' || saGoalPeriod(goal).error) return saReadingRows(selectedStudent?.data?.fluencyAssessments);
+      return saMeasuredRows(saGoalRecords(selectedStudent, _saOwnArr(probeHistory, selectedStudent.name)), goal)
+        .filter(({ row }) => row.code === 'orf')
+        .map(({ row, record }) => ({ ...record, wcpm: row.value, timestamp: row.time }));
+    }, [selectedStudent, probeHistory, rtiGoals]);
     const selectedLabels = React.useMemo(() => saLabelRows(selectedStudent?.data?.labelChallengeResults), [selectedStudent]);
     React.useEffect(() => {
       if (!isOpen) return;
@@ -5104,7 +6215,8 @@ try {
           recs.push('Practice with word families; use the fill-in-blank label mode for vocabulary building');
         }
       }
-      if (stats.totalActivities < t3.engagementMin) {
+      const activityCount = saActivityCount(stats);
+      if (activityCount !== null && activityCount < t3.engagementMin) {
         tier = Math.max(tier, 2);
         reasons.push(`Very low engagement (fewer than ${t3.engagementMin} activities)`);
         recs.push('Check for access barriers; consider student interest inventory to personalize content');
@@ -5135,7 +6247,7 @@ try {
         if (stats.wsAccuracy >= t3.wsTier2) strengths.push('Solid phonemic accuracy');
         if (stats.fluencyWCPM >= 100) strengths.push('Fluency meets the practice review threshold');
         reasons.push(...strengths);
-        if (stats.totalActivities >= 5) reasons.push('Good engagement level');
+        if (activityCount !== null && activityCount >= 5) reasons.push('Good engagement level');
         // Taking part is not mastery: without a score, do not suggest removing supports.
         recs.push(strengths.length > 0
           ? 'Ready for increased challenge, reduced scaffolding, or peer tutoring roles'
@@ -5312,9 +6424,16 @@ try {
 
     // ── Progress Monitoring Summary ──
     var renderProbeProgressSummary = function(studentName) {
-      var probes = (probeHistory && probeHistory[studentName]) || [];
+      const records = saGoalRecords(saGoalStudent(importedStudents, studentName), _saOwnArr(probeHistory, studentName));
+      const goal = rtiGoals?.[studentName];
+      if (goal) return React.createElement(SaGoalReview, {
+        goal, review: saGoalReview(goal, records), logs: _saOwnArr(interventionLogs, studentName)
+      });
+      var probes = saMeasuredRows(records).map(function(entry) {
+        return { type: entry.row.code, date: entry.row.date, score: entry.row.value };
+      });
       if (probes.length < 2) return null;
-      var byType = {}; probes.forEach(function(p) { var type = p.type || p.activity || 'unknown'; if (!byType[type]) byType[type] = []; byType[type].push(p); });
+      var byType = Object.create(null); probes.forEach(function(p) { var type = p.type || p.activity || 'unknown'; if (!byType[type]) byType[type] = []; byType[type].push(p); });
       var expectedRates = { orf: 1.5, nwf: 1.0, lnf: 0.8, math: 0.5, fluency: 1.5, missing_number: 0.5, quantity_discrimination: 0.5 };
       var typeLabels = { orf: 'Oral Reading Fluency', nwf: 'Nonsense Word Fluency', lnf: 'Letter Naming Fluency', math: 'Math Computation', fluency: 'Reading Fluency', missing_number: 'Missing Number', quantity_discrimination: 'Quantity Discrimination' };
       var getScore = function(item) { return saReadingNumber(item.wcpm ?? item.cls ?? item.correct ?? item.dcpm ?? item.itemsPerMin ?? item.score); };
@@ -5369,8 +6488,10 @@ try {
     // ── RTI Meeting Summary Generator ──
     var printMeetingSummary = function(studentName) {
       var insights = generateStudentInsights(studentName);
-      var probes = (probeHistory && probeHistory[studentName]) || [];
-      var interventions = (interventionLogs && interventionLogs[studentName]) || [];
+      var meetingRecords = saGoalRecords(saGoalStudent(importedStudents, studentName), _saOwnArr(probeHistory, studentName));
+      var meetingGoal = rtiGoals?.[studentName];
+      var probes = saMeasuredRows(meetingRecords, meetingGoal);
+      var interventions = _saOwnArr(interventionLogs, studentName);
       var dateStr = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'long', day: 'numeric' });
       var season = getSeason(); var seasonLabel = season.charAt(0).toUpperCase() + season.slice(1);
       var student = importedStudents.find(function(s) { return (s.nickname || s.name) === studentName; });
@@ -5388,30 +6509,31 @@ try {
       var daRows = '';
       daSessions.forEach(function(sess) {
         if (!sess) return;
-        var d = '--';
-        try { d = new Date(sess.dateStarted || sess.dateFinalized || Date.now()).toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'short', day: 'numeric' }); } catch (_) {}
+        var d = saSchoolDate(sess.dateStarted || sess.dateFinalized)?.date || '--';
         var domain = sess.isCustomBank ? 'custom probe' : (sess.domain || '--');
         var diffLabel = sess.difficulty ? ' / ' + sess.difficulty : '';
-        var mi = typeof sess.modifiabilityIndex === 'number' ? sess.modifiabilityIndex.toFixed(2) : '--';
-        var tier = sess.modifiabilityTier || {};
+        var result = saDAResult(sess);
         daRows += '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">'+saEscapeReportText(d)+'</td>'+
           '<td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">'+saEscapeReportText(domain)+saEscapeReportText(diffLabel)+'</td>'+
-          '<td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center;font-weight:700">'+saEscapeReportText(mi)+'</td>'+
-          '<td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px"><span style="color:'+(saEscapeReportText(tier.color||'#334155'))+';font-weight:700">'+(saEscapeReportText(tier.label||'--'))+'</span></td></tr>';
+          '<td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center;font-weight:700">'+saEscapeReportText(result.index)+'</td>'+
+          '<td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">'+saEscapeReportText(result.text)+'</td></tr>';
       });
       var benchmarkRows = '', growthRows = '', interventionRows = '';
-      var probesByType = {}; probes.forEach(function(p) { var t = p.type || p.activity || 'unknown'; if (!probesByType[t] || new Date(p.date) > new Date(probesByType[t].date)) probesByType[t] = p; });
+      var probesByType = Object.create(null);
+      probes.forEach(function(entry) { probesByType[entry.row.code] = entry.record; });
       var typeLabels = { orf: 'ORF (WCPM)', nwf: 'NWF (CLS)', lnf: 'LNF', math: 'Math (items)', math_dcpm: 'Math (DCPM)', fluency: 'ORF (WCPM)', missing_number: 'Missing Number', quantity_discrimination: 'Quantity Disc.' };
       Object.keys(probesByType).forEach(function(type) { var p = probesByType[type]; var score = saAlloSheetScore(p, saAlloSheetRecordMeasure(p)); var normType = normTypeFor(type); var interp = interpretProbeResult(normType, score, p.grade, _seasonFromDate(p.timestamp), p); benchmarkRows += '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">'+(saEscapeReportText(typeLabels[type]||type))+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center;font-weight:700;color:'+saEscapeReportText(interp.statusColor)+'">'+saEscapeReportText(score)+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center">'+(saEscapeReportText(interp.benchmark50!==null?interp.benchmark50:'--'))+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px"><span style="color:'+saEscapeReportText(interp.statusColor)+';font-weight:700">'+saEscapeReportText(interp.status)+'</span></td></tr>'; });
       interventions.forEach(function(intv) { interventionRows += '<tr><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;font-weight:600">'+(saEscapeReportText(intv.program||'--'))+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">'+(saEscapeReportText(intv.frequency||'--'))+'</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px;text-align:center">'+(saEscapeReportText(intv.minutes||'--'))+' min</td><td style="padding:5px 10px;border:1px solid #e2e8f0;font-size:12px">'+(saEscapeReportText(intv.startDate||'--'))+'</td></tr>'; });
       var recommendation = 'Educator review required. Consider task demands, access needs, repeated observations and independent assessment evidence before changing instruction or services. Practice-data review groups do not assign an intervention tier.';
+      const meetingGoalHtml = saGoalReportBlock(meetingGoal, meetingRecords, true);
       var _rtiTextInk = function(c) { return c === '#16a34a' ? '#166534' : c === '#d97706' ? '#92400e' : c === '#dc2626' ? '#991b1b' : (c || '#334155'); };
       var _ldMeet = _saReportLangDir();
       var html = '<!DOCTYPE html><html lang="' + _ldMeet.lang + '" dir="' + _ldMeet.dir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="' + SA_REPORT_CSP + '"><meta name="referrer" content="no-referrer"><title>RTI Meeting Summary - ' + saEscapeReportText(studentName) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,sans-serif;max-width:750px;margin:0 auto;padding:1.5rem;color:#1e293b;background:#ffffff;line-height:1.5;font-size:12px}h1{font-size:16px;color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:6px;margin:0 0 4px}h2{font-size:13px;color:#1e3a5f;margin:14px 0 6px;border-inline-start:4px solid #2563eb;padding-inline-start:8px}.tier-badge{display:inline-block;padding:4px 14px;border-radius:20px;font-weight:800;font-size:13px}table{width:100%;border-collapse:collapse;margin:6px 0}th{background:#f1f5f9;padding:5px 10px;border:1px solid #e2e8f0;font-size:10px;text-transform:uppercase;color:#475569;text-align:start}.rec-box{padding:10px 14px;border-radius:8px;margin:10px 0;font-size:12px}.sig-line{display:flex;gap:20px;margin-top:16px}.sig-line div{flex:1;border-top:1px solid #cbd5e1;padding-top:3px;font-size:10px;color:#475569}.footer{margin-top:16px;padding-top:8px;border-top:2px solid #e2e8f0;font-size:9px;color:#475569;text-align:center}@media print{body{padding:0.4in}}</style></head><body><main>' +
         '<h1>RTI Data Team Meeting Summary</h1><div style="color:#475569;font-size:11px;margin-bottom:8px"><strong>Student:</strong> ' + saEscapeReportText(studentName) + ' &bull; <strong>Date:</strong> ' + saEscapeReportText(dateStr) + ' &bull; <strong>Season:</strong> ' + saEscapeReportText(seasonLabel) + '</div>' +
         '<div style="margin:8px 0 12px"><span class="tier-badge" style="background:' + (saEscapeReportText(tierResult.bg||'#f1f5f9')) + ';color:' + (saEscapeReportText(_rtiTextInk(tierResult.color))) + ';border:2px solid ' + (saEscapeReportText(tierResult.border||'#cbd5e1')) + '">' + (saEscapeReportText(tierResult.emoji||'')) + ' ' + (saEscapeReportText(tierResult.label||'Not Classified')) + '</span></div>' +
         (benchmarkRows ? '<h2>Current Benchmark Status</h2><table><thead><tr><th scope="col">Measure</th><th scope="col">Score</th><th scope="col">50th %ile</th><th scope="col">Status</th></tr></thead><tbody>' + benchmarkRows + '</tbody></table>' : '') +
-        (daRows ? '<h2>Dynamic Assessment Findings</h2><table><thead><tr><th scope="col">Date</th><th scope="col">Probe</th><th scope="col">Modifiability Index</th><th scope="col">Tier</th></tr></thead><tbody>' + daRows + '</tbody></table><div style="margin-top:4px;font-size:9px;color:#475569;font-style:italic">Vygotsky/Feuerstein/Lidz dynamic assessment — measures growth in response to scaffolding rather than static ability. High modifiability with low static benchmarks is a strong intervention-responder signal.</div>' : '') +
+        meetingGoalHtml +
+        (daRows ? '<h2>Dynamic Assessment Findings</h2><table><thead><tr><th scope="col">Date</th><th scope="col">Probe</th><th scope="col">Modifiability Index</th><th scope="col">Observation</th></tr></thead><tbody>' + daRows + '</tbody></table>' : '') +
         (interventionRows ? '<h2>Intervention History</h2><table><thead><tr><th scope="col">Program</th><th scope="col">Frequency</th><th scope="col">Duration</th><th scope="col">Start Date</th></tr></thead><tbody>' + interventionRows + '</tbody></table>' : '<h2>Intervention History</h2><p style="color:#475569;font-style:italic">No interventions logged.</p>') +
         '<h2>Recommendation</h2><div class="rec-box" style="background:' + (saEscapeReportText(tierResult.bg||'#f1f5f9')) + ';border-inline-start:4px solid ' + (saEscapeReportText(_rtiTextInk(tierResult.color||'#475569'))) + '">' + saEscapeReportText(recommendation) + '</div>' +
         '<h2>Team Decision</h2><div style="font-size:11px;line-height:2"><label><input type="checkbox" style="margin-inline-end:4px"> Continue current intervention</label><br><label><input type="checkbox" style="margin-inline-end:4px"> Modify intervention</label><br><label><input type="checkbox" style="margin-inline-end:4px"> Move to higher tier</label><br><label><input type="checkbox" style="margin-inline-end:4px"> Refer for comprehensive evaluation</label><br><label><input type="checkbox" style="margin-inline-end:4px"> Other: _______________</label></div>' +
@@ -7786,160 +8908,24 @@ try {
       }, '\u{1F4DD} Export Survey Data')));
     };
     const saveRtiGoal = (studentName, goal) => {
-      const updated = {
-        ...rtiGoals,
-        [studentName]: {
-          ...goal,
-          updatedAt: new Date().toISOString()
-        }
-      };
-      setRtiGoals(updated);
+      if (isParentMode || isIndependentMode || !studentName || _saUnsafeKey(studentName) || typeof setRtiGoals !== 'function') return 'This learner record is unavailable for editing.';
+      let updated;
       try {
+        // This object is shared by all learners and tabs. Preserve newer edits
+        // to other learners, and keep the draft open if this record changed.
+        const { stored, error } = saReadGoalStore();
+        if (error) return error;
+        if (JSON.stringify(stored[studentName]) !== JSON.stringify(rtiGoals[studentName])) {
+          return SA_GOAL_CONFLICT;
+        }
+        updated = { ...stored, [studentName]: goal };
         localStorage.setItem('alloflow_rti_goals', JSON.stringify(updated));
-      } catch {}
-    };
-    const calculateAimline = (goal, dataPoints, warnThreshold, method) => {
-      if (!goal || !goal.baseline || !goal.target || !goal.targetDate) return null;
-      // RTI decision rule: `warnAt` consecutive points below the aimline raises a
-      // WARNING, `changeAt` (= warnAt + 2) raises CRITICAL. Defaults 4/6 exactly
-      // reproduce the prior hardcoded rule; the picker (rtiDecisionRuleThreshold)
-      // shifts it. NOTE: non-default thresholds change WHEN alerts fire on real
-      // student data — a clinical (RTI-fidelity) change to confirm before relying on.
-      const warnAt = (typeof warnThreshold === 'number' && warnThreshold > 0) ? warnThreshold : 4;
-      const changeAt = warnAt + 2;
-      const baseDate = new Date(goal.baselineDate || Date.now());
-      const targetDate = new Date(goal.targetDate);
-      if (!Number.isFinite(baseDate.getTime()) || !Number.isFinite(targetDate.getTime())) return null;
-      const totalWeeks = Math.min(520, Math.max(1, Math.round((targetDate - baseDate) / (7 * 24 * 60 * 60 * 1000))));
-      const slope = (goal.target - goal.baseline) / totalWeeks;
-      const aimlinePoints = [];
-      for (let w = 0; w <= totalWeeks; w++) {
-        aimlinePoints.push({
-          week: w,
-          expected: Math.round(goal.baseline + slope * w)
-        });
+      } catch {
+        return 'The plan could not be saved on this device. Check local storage space and try again.';
       }
-      // ── Progress-monitoring decision rules ────────────────────────────────
-      // Three rules, selected by rtiDecisionRuleMethod. All three answer the
-      // same question — "is this intervention working?" — and all three are
-      // DECISION AIDS, not determinations; the UI labels them that way. Slope
-      // and level estimates from short CBM series are unstable, which is why
-      // each rule declares a minimum and returns 'insufficient' rather than a
-      // verdict when it is not met. Reporting "on track" from two data points
-      // is the failure this guards against.
-      const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-      const weeksOf = (dp) => Math.max(0, Math.round((new Date(dp.date || Date.now()) - baseDate) / WEEK_MS));
-      const expectedAt = (weeks) => goal.baseline + slope * weeks;
-      const points = (dataPoints || [])
-        .map((dp) => ({ value: Number(dp.value), weeks: weeksOf(dp) }))
-        .filter((p) => Number.isFinite(p.value));
-
-      // 'median_3' is the value the picker has always carried; accept the
-      // spelled-out form too so a caller cannot silently fall back to
-      // four_point by naming it the obvious way.
-      const rule = (method === 'median_3' || method === 'median_last_3') ? 'median_3'
-        : method === 'trend_line' ? 'trend_line'
-        : 'four_point';
-      let alert = 'ok';
-      let detail = '';
-      let minPoints = 0;
-      let consecutiveBelow = 0;
-      let trendSlope = null;
-      let medianLast3 = null;
-
-      if (rule === 'four_point') {
-        // N consecutive points below the aimline. Needs at least N points before
-        // it can say anything; below that it used to report "on track".
-        minPoints = warnAt;
-        const recent = points.slice(-Math.max(6, changeAt));
-        for (const p of recent) {
-          if (p.value < expectedAt(p.weeks)) consecutiveBelow++; else consecutiveBelow = 0;
-        }
-        if (points.length < minPoints) {
-          alert = 'insufficient';
-          detail = points.length + ' of ' + minPoints + ' points needed for the ' + warnAt + '-point rule';
-        } else {
-          alert = consecutiveBelow >= changeAt ? 'critical' : consecutiveBelow >= warnAt ? 'warning' : 'ok';
-          detail = consecutiveBelow > 0
-            ? consecutiveBelow + ' consecutive point' + (consecutiveBelow === 1 ? '' : 's') + ' below the aimline'
-            : 'Most recent point is at or above the aimline';
-        }
-      } else if (rule === 'median_3') {
-        // Median of the three most recent points against the aimline at the most
-        // recent point's week. More robust to one bad administration than
-        // reading the last point alone.
-        minPoints = 3;
-        if (points.length < minPoints) {
-          alert = 'insufficient';
-          detail = points.length + ' of 3 points needed for the median rule';
-        } else {
-          const last3 = points.slice(-3);
-          const sorted = last3.map((p) => p.value).slice().sort((a, b) => a - b);
-          medianLast3 = sorted[1];
-          const expected = expectedAt(last3[last3.length - 1].weeks);
-          const belowCount = last3.filter((p) => p.value < expected).length;
-          if (medianLast3 >= expected) {
-            alert = 'ok';
-            detail = 'Median of last 3 (' + medianLast3 + ') is at or above the aimline (' + Math.round(expected) + ')';
-          } else {
-            // All three below is a stronger signal than the median alone.
-            alert = belowCount === 3 ? 'critical' : 'warning';
-            detail = 'Median of last 3 (' + medianLast3 + ') is below the aimline (' + Math.round(expected) + '), '
-              + belowCount + ' of 3 points below';
-          }
-        }
-      } else {
-        // Ordinary least-squares slope of the observed data vs the aimline slope.
-        // Six points is the minimum here; slope estimates from fewer are too
-        // unstable to act on, and the message carries n so the reader can judge.
-        minPoints = 6;
-        if (points.length < minPoints) {
-          alert = 'insufficient';
-          detail = points.length + ' of 6 points needed for a trend line';
-        } else {
-          const n = points.length;
-          const mx = points.reduce((s, p) => s + p.weeks, 0) / n;
-          const my = points.reduce((s, p) => s + p.value, 0) / n;
-          const den = points.reduce((s, p) => s + (p.weeks - mx) * (p.weeks - mx), 0);
-          if (den === 0) {
-            // Every point on the same week: no slope is defined.
-            alert = 'insufficient';
-            detail = 'All points fall in the same week, so no trend can be estimated';
-          } else {
-            trendSlope = points.reduce((s, p) => s + (p.weeks - mx) * (p.value - my), 0) / den;
-            const aimSlope = slope;
-            if (trendSlope <= 0) {
-              alert = 'critical';
-            } else if (aimSlope <= 0 || trendSlope >= aimSlope) {
-              alert = 'ok';
-            } else {
-              alert = 'warning';
-            }
-            detail = 'Trend ' + (trendSlope >= 0 ? '+' : '') + trendSlope.toFixed(1) + '/wk vs aimline +'
-              + aimSlope.toFixed(1) + '/wk (n=' + n + ')';
-          }
-        }
-      }
-
-      return {
-        aimlinePoints,
-        slope,
-        totalWeeks,
-        consecutiveBelow,
-        warnThreshold: warnAt,
-        changeThreshold: changeAt,
-        method: rule,
-        pointCount: points.length,
-        minPoints,
-        trendSlope,
-        medianLast3,
-        detail,
-        alert
-      };
+      setRtiGoals(updated);
+      return '';
     };
-    // Extend the test seam with calculateAimline (defined after the primary seam at
-    // the interpretation engine) for the RTI decision-rule regression test.
-    try { var _saiC = window.AlloModules && window.AlloModules.StudentAnalyticsInternals; if (_saiC && !_saiC.calculateAimline) _saiC.calculateAimline = calculateAimline; } catch (e) {}
     const computeCorrelation = (xValues, yValues) => {
       const n = Math.min(xValues.length, yValues.length);
       if (n < 3) return {
@@ -8364,6 +9350,7 @@ try {
         month: 'long',
         day: 'numeric'
       });
+      const parentGoalHtml = saGoalReportBlock(rtiGoals?.[student.name], saGoalRecords(student, _saOwnArr(probeHistory, student.name)));
       const tierColors = {
         1: {
           bg: '#dcfce7',
@@ -8526,9 +9513,10 @@ try {
             ${metricBar('Word Sounds Accuracy', s.wsAccuracy, 100, '%', '🔊')}
             ${metricBar('Fluency', saFluencyScore(s), 150, ' WCPM', '📖')}
             ${metricBar('Label Challenge', saLabelScore(s), 100, '%', '🏷️')}
-            ${metricBar('Total Activities', s.totalActivities, 20, '', '📊')}
+            ${metricBar('Total Activities', saActivityCount(s), 20, '', '📊')}
             ${metricBar('Games Played', s.gamesPlayed, 10, '', '🎮')}
             ${selSummaryHtml}
+            ${parentGoalHtml}
             <div class="section-title">📋 Assessment Basis</div>
             <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;">
                 ${rti.reasons.map(r => `<span style="font-size: 12px; padding: 4px 10px; border-radius: 20px; background: ${tc.bg}; color: ${tc.color}; font-weight: 600; border: 1px solid ${tc.border};">${saEscapeReportText(r)}</span>`).join('')}
@@ -8685,7 +9673,7 @@ try {
         avgQuizScore: totalQuizScores.length > 0 ? Math.round(totalQuizScores.reduce((a, b) => a + b, 0) / totalQuizScores.length) : null,
         studentsWithFlags: importedStudents.filter(s => s.safetyFlags.length > 0).length,
         totalFlags: importedStudents.reduce((acc, s) => acc + s.safetyFlags.length, 0),
-        totalActivities: importedStudents.reduce((acc, s) => acc + s.stats.totalActivities, 0),
+        totalActivities: saActivityTotal(importedStudents),
         flagBreakdown: (() => {
           const bd = {};
           importedStudents.forEach(s => s.safetyFlags.forEach(f => {
@@ -9015,7 +10003,7 @@ try {
               e('option', { value: 'all' }, 'All available dates')
             ),
             e('p', { className: 'mt-1 text-xs text-slate-700' },
-              'The window filters probe measurements and intervention records. Current goal and group-screening snapshots remain current as of transfer.'
+              'The window filters probe measurements and intervention records. Goal progress includes the whole current plan through today, even if it started earlier. Group screening shows the current snapshot.'
             )
           ),
           e('fieldset', { className: 'space-y-2' },
@@ -9427,6 +10415,7 @@ try {
       if (node && typeof node.focus === 'function') { try { node.focus(); } catch (e) {} }
       var isFocusableVisible = function(el, stopRoot) {
         if (!el || el.hidden || el.getAttribute('aria-hidden') === 'true' || el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+        if (el.closest('details:not([open])') && !el.matches('details:not([open]) > summary')) return false;
         if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
           for (var cur = el; cur && cur !== stopRoot; cur = cur.parentElement) {
             var cs = window.getComputedStyle(cur);
@@ -9440,12 +10429,13 @@ try {
         if (e.key === 'Escape') {
           if (subModalOpenRef.current) return;
           e.stopPropagation();
+          if (detailBack.current) { e.preventDefault(); setSelectedStudent(null); return; }
           if (typeof onClose === 'function') onClose();
           return;
         }
         if (e.key === 'Tab' && node) {
           var f = Array.prototype.filter.call(
-            node.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+            node.querySelectorAll('a[href], summary, button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'),
             function(el) { return isFocusableVisible(el, node); }
           );
           if (!f.length) return;
@@ -9563,6 +10553,7 @@ try {
       tabIndex: -1,
       className: "allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col"
     }, /*#__PURE__*/React.createElement("div", {
+      inert: selectedStudent ? '' : undefined,
       className: "p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between shrink-0"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex items-center gap-3"
@@ -9589,7 +10580,8 @@ try {
       size: 20,
       className: "text-slate-600"
     }))), !isIndependentMode && !researchSuiteOnly && /*#__PURE__*/React.createElement("div", {
-      className: "flex border-b border-slate-200 bg-slate-50/50 px-4 shrink-0"
+      inert: selectedStudent ? '' : undefined,
+      className: "flex flex-wrap border-b border-slate-200 bg-slate-50/50 px-1 sm:px-4 shrink-0"
     }, [{
       id: 'assessments',
       label: '🎯 Administer',
@@ -9604,6 +10596,7 @@ try {
       desc: 'Insights & growth'
     }].filter(tab => !isParentMode || tab.id === 'assessments').map(tab => /*#__PURE__*/React.createElement("button", { type: 'button',
       key: tab.id,
+      "aria-pressed": effectiveTab === tab.id,
       onClick: () => {
         setAssessmentCenterTab(tab.id);
         if (tab.id === 'research' && researchFirstVisit) {
@@ -9611,10 +10604,11 @@ try {
           if (typeof renderResearchSetupModal === 'function') setShowResearchSetup(true);
         }
       },
-      className: `flex items-center gap-2 px-4 py-2.5 text-sm font-bold border-b-2 transition-all ${effectiveTab === tab.id ? 'border-indigo-600 text-indigo-700 bg-white' : 'border-transparent text-slate-600 hover:text-slate-700 hover:bg-slate-100'}`
+      className: `flex flex-1 sm:flex-none min-h-11 min-w-0 justify-center items-center gap-2 px-1 sm:px-4 py-2 text-xs sm:text-sm font-bold border-b-2 transition-all ${effectiveTab === tab.id ? 'border-indigo-600 text-indigo-700 bg-white' : 'border-transparent text-slate-600 hover:text-slate-700 hover:bg-slate-100'}`
     }, /*#__PURE__*/React.createElement("span", null, tab.label), /*#__PURE__*/React.createElement("span", {
-      className: `text-xs font-normal ${effectiveTab === tab.id ? 'text-indigo-700' : 'text-slate-600'}`
+      className: `hidden md:inline text-xs font-normal ${effectiveTab === tab.id ? 'text-indigo-700' : 'text-slate-600'}`
     }, tab.desc)))), /*#__PURE__*/React.createElement("div", {
+      inert: selectedStudent ? '' : undefined,
       className: "flex-1 overflow-y-auto p-4",
       style: {
         display: !isIndependentMode && (effectiveTab === 'research' || effectiveTab === 'students') ? 'none' : undefined
@@ -9885,7 +10879,7 @@ try {
       className: "bg-purple-50 border border-purple-200 rounded-xl p-3 text-center"
     }, /*#__PURE__*/React.createElement("div", {
       className: "text-2xl font-bold text-purple-600"
-    }, importedStudents.reduce((acc, s) => acc + s.stats.totalActivities, 0)), /*#__PURE__*/React.createElement("div", {
+    }, saActivityTotal(importedStudents) ?? '—'), /*#__PURE__*/React.createElement("div", {
       className: "text-xs text-slate-600"
     }, t('class_analytics.total_activities')))), classSummary?.rtiDistribution && /*#__PURE__*/React.createElement("div", {
       "data-help-key": "dashboard_rti_summary",
@@ -11922,7 +12916,7 @@ try {
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-help-key": "dashboard_student_row",
-      onClick: () => setSelectedStudent(student),
+      onClick: e => openStudentDetail(student, e.currentTarget),
       className: "min-h-11 w-full inline-flex items-center text-left font-medium text-indigo-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 rounded",
       "aria-label": "View details for " + student.name
     }, student.isLive && /*#__PURE__*/React.createElement("span", {
@@ -11991,7 +12985,7 @@ try {
       }, "\u2014");
     })()), /*#__PURE__*/React.createElement("td", {
       className: "p-2 text-center"
-    }, student.stats.totalActivities), /*#__PURE__*/React.createElement("td", {
+    }, saActivityCount(student.stats) ?? '—'), /*#__PURE__*/React.createElement("td", {
       className: "p-2 text-center"
     }, (() => {
       const af = computeAnomalyFlags(student);
@@ -12010,6 +13004,7 @@ try {
     // W3: the tab itself is filtered out in family mode; this second test means a
     // stale or restored assessmentCenterTab cannot render roster import anyway.
     !isIndependentMode && !isParentMode && effectiveTab === 'students' && React.createElement("div", {
+      inert: selectedStudent ? '' : undefined,
       className: "flex-1 overflow-y-auto p-4 animate-in fade-in duration-200"
     },
       renderTakeHomePreview(true),
@@ -12053,6 +13048,13 @@ try {
           className: "min-h-11 bg-indigo-700 hover:bg-indigo-800 text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 transition-colors"
         }, "📊 Open in AlloSheet")
       ),
+      React.createElement(SaGoalAgenda, {
+        students: importedStudents, goals: rtiGoals,
+        onOpen: (student, request) => {
+          goalRequest.current = { ...request, name: student.name };
+          setSelectedStudent(student);
+        }
+      }),
       // Summary + student search
       importedStudents.length > 0 && React.createElement("div", { className: "mb-3" },
         React.createElement("input", {
@@ -12077,7 +13079,7 @@ try {
           React.createElement("div", { className: "text-xs text-slate-600" }, t('class_analytics.students_with_flags'))
         ),
         React.createElement("div", { className: "bg-purple-50 border border-purple-200 rounded-xl p-3 text-center" },
-          React.createElement("div", { className: "text-2xl font-bold text-purple-600" }, importedStudents.reduce(function(acc, s) { return acc + s.stats.totalActivities; }, 0)),
+          React.createElement("div", { className: "text-2xl font-bold text-purple-600" }, saActivityTotal(importedStudents) ?? '—'),
           React.createElement("div", { className: "text-xs text-slate-600" }, t('class_analytics.total_activities'))
         )
       ),
@@ -12162,14 +13164,14 @@ try {
                 },
                   React.createElement("td", { className: "p-2" }, React.createElement("button", {
                     type: "button",
-                    onClick: () => { setSelectedStudent(student); setAssessmentCenterTab('assessments'); },
+                    onClick: e => openStudentDetail(student, e.currentTarget),
                     className: "min-h-11 w-full inline-flex items-center text-left font-medium text-indigo-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 rounded",
                     "aria-label": 'View detail profile for ' + student.name
                   }, student.name)),
                   React.createElement("td", { className: "p-2 text-center", title: rti.label, "aria-label": rti.label }, rti.emoji + ' ' + (typeof rti.tier === 'number' ? rti.tier : '')),
                   React.createElement("td", { className: "p-2 text-center" }, saQuizPercent(student.stats, '—')),
                   React.createElement("td", { className: "p-2 text-center" }, saFluencyScore(student.stats) ?? '—'),
-                  React.createElement("td", { className: "p-2 text-center" }, student.stats.totalActivities || 0),
+                  React.createElement("td", { className: "p-2 text-center" }, saActivityCount(student.stats) ?? '—'),
                   React.createElement("td", { className: "p-2 text-center" },
                     student.isLive ? React.createElement("span", { className: "text-xs text-slate-400" }, '\u2014')
                     : (rosterKey && rosterKey.students && Object.keys(rosterKey.students).length > 0)
@@ -12531,22 +13533,28 @@ try {
       )
     )
     ))), selectedStudent && /*#__PURE__*/React.createElement("div", {
+      role: "region", "aria-labelledby": "sa-selected-student",
       className: "absolute inset-0 bg-white flex flex-col"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "p-4 border-b border-slate-200 flex items-center justify-between shrink-0"
+      className: "p-4 border-b border-slate-200 flex flex-wrap gap-2 items-center justify-between shrink-0",
+      style: { maxHeight: "46vh", overflowY: "auto" }
     }, /*#__PURE__*/React.createElement("div", {
-      className: "flex items-center gap-2"
+      className: "flex items-center gap-2 min-w-0",
+      style: { maxWidth: "100%" }
     }, /*#__PURE__*/React.createElement("button", { type: 'button',
       "aria-label": t('common.previous'),
-      "data-help-key": "dashboard_detail_back",
+      "data-help-key": "dashboard_detail_back", ref: detailBack,
       onClick: () => setSelectedStudent(null),
       className: "p-1 hover:bg-slate-100 rounded"
     }, /*#__PURE__*/React.createElement(ChevronLeft, {
       size: 20
     })), /*#__PURE__*/React.createElement("h3", {
-      className: "font-bold text-lg"
+      id: "sa-selected-student", className: "font-bold text-lg min-w-0",
+      dir: "auto",
+      style: { overflowWrap: "anywhere" }
     }, selectedStudent.name)), /*#__PURE__*/React.createElement("div", {
-      className: "flex items-center gap-2"
+      className: "flex items-center gap-2 min-w-0",
+      style: { maxWidth: "100%", overflowWrap: "anywhere" }
     }, /*#__PURE__*/React.createElement("button", { type: 'button',
       onClick: () => generateStudentProgressReport(selectedStudent),
       className: "flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-700 to-purple-700 text-white rounded-lg font-bold text-sm hover:from-indigo-800 hover:to-purple-800 transition-all shadow-md",
@@ -12603,8 +13611,8 @@ try {
         icon: '🎮'
       }, {
         label: 'Activities',
-        value: s.totalActivities,
-        color: s.totalActivities >= 5 ? '#16a34a' : s.totalActivities >= 2 ? '#d97706' : '#dc2626',
+        value: saActivityCount(s) ?? 'N/A',
+        color: saActivityCount(s) === null ? '#64748b' : s.totalActivities >= 5 ? '#16a34a' : s.totalActivities >= 2 ? '#d97706' : '#dc2626',
         icon: '📊'
       }, {
         label: 'SEL Tools',
@@ -12630,26 +13638,14 @@ try {
       // shown under whichever student happened to be open. That never surfaced
       // only because the engine feeding it had no UI left and so could never
       // record anything.
-      const mathDcpmData = _saOwnArr(probeHistory, selectedStudent.name)
-        .filter(p => {
-          const a = String((p && (p.activity || p.type)) || '').toLowerCase();
-          return a === 'math_dcpm' || a === 'math' || a === 'math_fluency';
-        })
-        .slice()
-        .sort((a, b) => new Date(a.date || a.timestamp || 0) - new Date(b.date || b.timestamp || 0))
-        .map(p => Number(p.dcpm != null ? p.dcpm : p.itemsPerMin))
-        .filter(v => Number.isFinite(v));
-      const renderSparkline = (data, color, aimlineData) => {
+      const mathDcpmData = saMeasuredRows(saGoalRecords(selectedStudent, _saOwnArr(probeHistory, selectedStudent.name)), rtiGoals?.[selectedStudent.name])
+        .filter(({ row }) => row.code === 'math_dcpm').map(({ row }) => row.value);
+      // Only the dated timeline can place a goal line correctly. These small
+      // summaries are ordered by session, with no implied interval.
+      const renderSparkline = (data, color) => {
         if (data.length < 2) return null;
-        const allValues = [...data];
-        const aimBase = aimlineData ? Number(aimlineData.baseline) : NaN;
-        const aimTarget = aimlineData ? Number(aimlineData.target) : NaN;
-        const hasFiniteAim = Number.isFinite(aimBase) && Number.isFinite(aimTarget);
-        if (hasFiniteAim) {
-          allValues.push(aimBase, aimTarget);
-        }
-        const max = Math.max(...allValues, 1);
-        const min = Math.min(...allValues, 0);
+        const max = Math.max(...data, 1);
+        const min = Math.min(...data, 0);
         const range = max - min || 1;
         const w = 100,
           h = 30;
@@ -12659,17 +13655,6 @@ try {
         const _trivial = Math.abs(_lastV - _firstV) < (range || 1) * 0.08;
         const trend = _trivial ? '→' : (_lastV >= _firstV ? '↑' : '↓');
         const trendLabel = (_trivial ? 'roughly flat' : (trend === '↑' ? 'up' : 'down')) + ' from first to latest (n=' + data.length + ') — direction only, not a fitted trend';
-        let aimlineCoords = null;
-        if (hasFiniteAim) {
-          const y1 = h - (aimBase - min) / range * (h - 4) - 2;
-          const y2 = h - (aimTarget - min) / range * (h - 4) - 2;
-          aimlineCoords = {
-            x1: 0,
-            y1,
-            x2: w,
-            y2
-          };
-        }
         return /*#__PURE__*/React.createElement("div", {
           style: {
             display: 'flex',
@@ -12681,16 +13666,7 @@ try {
           height: h,
           viewBox: `0 0 ${w} ${h}`,
           "aria-hidden": "true"
-        }, aimlineCoords && /*#__PURE__*/React.createElement("line", {
-          x1: aimlineCoords.x1,
-          y1: aimlineCoords.y1,
-          x2: aimlineCoords.x2,
-          y2: aimlineCoords.y2,
-          stroke: "#f59e0b",
-          strokeWidth: "1.5",
-          strokeDasharray: "4 3",
-          opacity: "0.7"
-        }), /*#__PURE__*/React.createElement("polyline", {
+        }, /*#__PURE__*/React.createElement("polyline", {
           points: points,
           fill: "none",
           stroke: color,
@@ -12710,13 +13686,7 @@ try {
             fontWeight: 700,
             color: trend === '→' ? '#64748b' : (trend === '↑' ? '#16a34a' : '#dc2626')
           }
-        }, trend), aimlineCoords && /*#__PURE__*/React.createElement("span", {
-          style: {
-            fontSize: '9px',
-            fontWeight: 600,
-            color: '#f59e0b'
-          }
-        }, "\u23AF\u23AF"));
+        }, trend));
       };
       return /*#__PURE__*/React.createElement("div", {
         "data-help-key": "dashboard_rti_monitor",
@@ -12775,7 +13745,7 @@ try {
           color: '#64748b',
           fontWeight: 600
         }
-      }, m.label)))), (fluencyData.length >= 2 || gameScores.length >= 2) && /*#__PURE__*/React.createElement("div", {
+      }, m.label)))), (fluencyData.length >= 2 || gameScores.length >= 2 || mathDcpmData.length >= 2) && /*#__PURE__*/React.createElement("div", {
         className: "grid grid-cols-2 gap-2 mb-3"
       }, fluencyData.length >= 2 && /*#__PURE__*/React.createElement("div", {
         className: "bg-white rounded-lg p-2 border border-slate-100"
@@ -12786,10 +13756,7 @@ try {
           color: '#64748b',
           marginBottom: '4px'
         }
-      }, "\uD83D\uDCD6 Fluency Trend"), renderSparkline(fluencyData, '#6366f1', rtiGoals[selectedStudent.name] ? {
-        baseline: rtiGoals[selectedStudent.name].baseline,
-        target: rtiGoals[selectedStudent.name].target
-      } : null)), gameScores.length >= 2 && /*#__PURE__*/React.createElement("div", {
+      }, "\uD83D\uDCD6 Fluency Trend"), renderSparkline(fluencyData, '#6366f1')), gameScores.length >= 2 && /*#__PURE__*/React.createElement("div", {
         className: "bg-white rounded-lg p-2 border border-slate-100"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
@@ -12861,10 +13828,7 @@ try {
             color: "#64748b",
             marginBottom: "4px"
           }
-        }, "📖 Fluency WCPM"), renderSparkline(fluencyTrend, "#0ea5e9", rtiGoals[codename] ? {
-          baseline: rtiGoals[codename].baseline,
-          target: rtiGoals[codename].target
-        } : null)) : null), React.createElement("div", {
+        }, "📖 Fluency WCPM"), renderSparkline(fluencyTrend, "#0ea5e9")) : null), React.createElement("div", {
           style: {
             fontSize: "9px",
             color: "#475569",
@@ -12909,7 +13873,7 @@ try {
         }
       }, rti.recommendations.map((r, i) => /*#__PURE__*/React.createElement("li", {
         key: i
-      }, r)))), /*#__PURE__*/React.createElement("div", {
+      }, r)))), !isParentMode && !isIndependentMode && /*#__PURE__*/React.createElement("div", {
         className: "mt-3 p-3 bg-white rounded-lg border border-slate-400"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
@@ -12922,270 +13886,25 @@ try {
           gap: '4px'
         }
       }, "\uD83C\uDFAF Progress Goal Setting"), (() => {
+        if (_saUnsafeKey(selectedStudent.name)) return null;
+        if (!saGoalStudent(importedStudents, selectedStudent.name)) return React.createElement('p', { role: 'status' }, 'Confirm a unique learner name before opening a progress plan.');
         const studentGoal = rtiGoals[selectedStudent.name];
-        const goalMetric = (studentGoal && studentGoal.metric) || 'wcpm';
-        const METRIC_LABELS = { wcpm: 'WCPM (ORF)', nwf: 'NWF (CLS)', lnf: 'LNF', segmentation: 'Segmentation', blending: 'Blending', isolation: 'Isolation', rhyming: 'Rhyming', items_per_min: 'Items / min' };
-        const metricLabel = METRIC_LABELS[goalMetric] || goalMetric;
-        // Build the progress series for the chosen measure: WCPM from
-        // fluencyAssessments, every other measure from probeHistory (where Word
-        // Sounds / NWF / LNF probes land). The aimline + 4/6 decision rule below
-        // then work for ANY measure, so K-2 students monitored on NWF/segmentation
-        // (who can't do ORF yet) finally get a goal-line, not just ORF readers.
-        const fluencyData = (goalMetric === 'wcpm')
-          ? selectedReadings.map(a => ({ value: a.wcpm, date: a.timestamp || a.date }))
-          : (((probeHistory && probeHistory[selectedStudent.name]) || [])
-              .filter(p => (p.type || p.activity) === goalMetric)
-              .map(p => ({ value: (goalMetric === 'nwf' ? (p.cls || 0) : (p.correct != null ? p.correct : (p.itemsPerMin || p.dcpm || 0))), date: p.date || p.timestamp })));
-        const latestWCPM = fluencyData.length > 0 ? fluencyData[fluencyData.length - 1].value : null;
-        const aimline = studentGoal ? calculateAimline(studentGoal, fluencyData, rtiDecisionRuleThreshold, rtiDecisionRuleMethod) : null;
-        return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-          style: { marginBottom: '6px' }
-        }, /*#__PURE__*/React.createElement("label", {
-          style: { fontSize: '10px', fontWeight: 700, color: '#64748b', display: 'block', marginBottom: '2px' }
-        }, "Measure"), /*#__PURE__*/React.createElement("select", {
-          id: `rti-metric-${selectedStudent.name}`,
-          defaultValue: goalMetric,
-          "aria-label": "Progress-monitoring measure",
-          style: { width: '100%', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '4px 8px', fontSize: '12px', fontWeight: 600 }
-        }, Object.keys(METRIC_LABELS).map(function(mk) { return /*#__PURE__*/React.createElement("option", { key: mk, value: mk }, METRIC_LABELS[mk]); }))), /*#__PURE__*/React.createElement("div", {
-          style: {
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr 1fr',
-            gap: '6px',
-            marginBottom: '8px'
-          }
-        }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-          style: {
-            fontSize: '10px',
-            fontWeight: 700,
-            color: '#64748b',
-            display: 'block',
-            marginBottom: '2px'
-          }
-        }, "Baseline"), /*#__PURE__*/React.createElement("input", {
-          type: "number",
-          placeholder: latestWCPM ?? '—',
-          "aria-label": "Baseline score",
-          defaultValue: studentGoal?.baseline || '',
-          id: `rti-baseline-${selectedStudent.name}`,
-          style: {
-            width: '100%',
-            border: '1px solid #e2e8f0',
-            borderRadius: '6px',
-            padding: '4px 8px',
-            fontSize: '13px',
-            fontWeight: 600
-          }
-        })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-          style: {
-            fontSize: '10px',
-            fontWeight: 700,
-            color: '#64748b',
-            display: 'block',
-            marginBottom: '2px'
-          }
-        }, t('probes.target_wcpm')), /*#__PURE__*/React.createElement("input", {
-          type: "number",
-          placeholder: "e.g. 72",
-          "aria-label": "Target WCPM",
-          defaultValue: studentGoal?.target || '',
-          id: `rti-target-${selectedStudent.name}`,
-          style: {
-            width: '100%',
-            border: '1px solid #e2e8f0',
-            borderRadius: '6px',
-            padding: '4px 8px',
-            fontSize: '13px',
-            fontWeight: 600
-          }
-        })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("label", {
-          style: {
-            fontSize: '10px',
-            fontWeight: 700,
-            color: '#64748b',
-            display: 'block',
-            marginBottom: '2px'
-          }
-        }, t('probes.target_date')), /*#__PURE__*/React.createElement("input", {
-          type: "date",
-          "aria-label": "Target date",
-          defaultValue: studentGoal?.targetDate || '',
-          id: `rti-date-${selectedStudent.name}`,
-          style: {
-            width: '100%',
-            border: '1px solid #e2e8f0',
-            borderRadius: '6px',
-            padding: '4px 8px',
-            fontSize: '12px',
-            fontWeight: 600
-          }
-        }))), /*#__PURE__*/React.createElement("button", { type: 'button',
-          onClick: () => {
-            const b = document.getElementById(`rti-baseline-${selectedStudent.name}`)?.value;
-            const t2 = document.getElementById(`rti-target-${selectedStudent.name}`)?.value;
-            const d = document.getElementById(`rti-date-${selectedStudent.name}`)?.value;
-            const m = document.getElementById(`rti-metric-${selectedStudent.name}`)?.value || 'wcpm';
-            if (b && t2 && d) {
-              saveRtiGoal(selectedStudent.name, {
-                baseline: parseInt(b),
-                target: parseInt(t2),
-                targetDate: d,
-                metric: m,
-                baselineDate: new Date().toISOString()
-              });
-              addToast(t('toasts.rti_goal_saved') + selectedStudent.name, 'success');
-            } else {
-              addToast(t('toasts.fill_all_three_fields'), 'warning');
-            }
+        const records = saGoalRecords(selectedStudent, _saOwnArr(probeHistory, selectedStudent.name));
+        const aimline = studentGoal ? saGoalReview(studentGoal, records) : null;
+        return React.createElement(SaGoalPanel, {
+          key: selectedStudent.id || selectedStudent.name, t,
+          openTask: goalRequest.current?.name === selectedStudent.name ? goalRequest.current.kind : '',
+          studentName: selectedStudent.name, goal: studentGoal, records, review: aimline,
+          logs: _saOwnArr(interventionLogs, selectedStudent.name),
+          reload: () => {
+            const { stored, error } = saReadGoalStore();
+            if (error) return { error };
+            setRtiGoals(stored);
+            return { goal: stored[selectedStudent.name] };
           },
-          style: {
-            fontSize: '11px',
-            fontWeight: 700,
-            color: 'white',
-            background: '#4f46e5',
-            border: 'none',
-            borderRadius: '6px',
-            padding: '5px 12px',
-            cursor: 'pointer',
-            marginBottom: '6px'
-          }
-        }, "Save Goal"), aimline && /*#__PURE__*/React.createElement("div", {
-          style: {
-            marginTop: '6px'
-          }
-        }, /*#__PURE__*/React.createElement("div", {
-          style: {
-            fontSize: '10px',
-            fontWeight: 700,
-            color: '#475569',
-            marginBottom: '4px'
-          }
-        }, "\uD83D\uDCC8 Aimline: ", studentGoal.baseline, " \u2192 ", studentGoal.target, " ", metricLabel, " over ", aimline.totalWeeks, " weeks", aimline.slope > 0 && /*#__PURE__*/React.createElement("span", {
-          style: {
-            color: '#16a34a'
-          }
-        }, " (+", aimline.slope.toFixed(1), "/wk)")), aimline.alert === 'critical' && /*#__PURE__*/React.createElement("div", {
-          style: {
-            fontSize: '11px',
-            fontWeight: 700,
-            color: '#991b1b',
-            background: '#fee2e2',
-            padding: '6px 10px',
-            borderRadius: '6px',
-            border: '1px solid #fca5a5'
-          }
-        }, "\uD83D\uDD34 ", aimline.detail, " \u2014 Educator team review of progress and supports"), aimline.alert === 'warning' && /*#__PURE__*/React.createElement("div", {
-          style: {
-            fontSize: '11px',
-            fontWeight: 700,
-            color: '#92400e',
-            background: '#fef9c3',
-            padding: '6px 10px',
-            borderRadius: '6px',
-            border: '1px solid #fcd34d'
-          }
-        }, "\uD83D\uDFE1 ", aimline.detail, " \u2014 Review the intervention"), aimline.alert === 'insufficient' && /*#__PURE__*/React.createElement("div", {
-          style: {
-            fontSize: '11px',
-            fontWeight: 700,
-            color: '#475569',
-            background: '#f1f5f9',
-            padding: '6px 10px',
-            borderRadius: '6px',
-            border: '1px solid #cbd5e1'
-          }
-        }, "\u26AA ", aimline.detail, " \u2014 No decision yet"), aimline.alert === 'ok' && studentGoal && /*#__PURE__*/React.createElement("div", {
-          style: {
-            fontSize: '11px',
-            fontWeight: 700,
-            color: '#166534',
-            background: '#dcfce7',
-            padding: '6px 10px',
-            borderRadius: '6px',
-            border: '1px solid #86efac'
-          }
-        }, "\uD83D\uDFE2 On track toward goal \u2014 ", aimline.detail), /*#__PURE__*/React.createElement("div", {
-          // These rules are decision AIDS. Slope and level estimates from short
-          // CBM series are unstable, and the rules disagree with one another on
-          // real data; the choice between them is a team judgement.
-          style: { fontSize: '9px', color: '#64748b', marginTop: '4px', fontStyle: 'italic' }
-        }, "Decision aid only. Interpret alongside instructional context and other data.")));
+          save: goal => saveRtiGoal(selectedStudent.name, goal)
+        });
       })()), /*#__PURE__*/React.createElement("div", {
-        className: "mt-3 p-3 bg-white rounded-lg border border-slate-400"
-      }, /*#__PURE__*/React.createElement("div", {
-        style: {
-          fontSize: "11px",
-          fontWeight: 700,
-          color: "#7c3aed",
-          marginBottom: "6px",
-          display: "flex",
-          alignItems: "center",
-          gap: "4px"
-        }
-      }, "\u2699\uFE0F Decision Rule Settings"), /*#__PURE__*/React.createElement("div", {
-        style: { fontSize: "10px", color: "#64748b", marginBottom: "6px", fontStyle: "italic" }
-      }, "Display reference. The progress-monitoring alert uses a fixed rule \u2014 4 consecutive points below the aimline (review supports) / 6 (priority team review) \u2014 and does not change with this selection."), /*#__PURE__*/React.createElement("div", {
-        style: {
-          display: "flex",
-          gap: "8px",
-          alignItems: "center",
-          flexWrap: "wrap"
-        }
-      }, /*#__PURE__*/React.createElement("select", {
-        "aria-label": t('common.decision_rule_method'),
-        value: rtiDecisionRuleMethod,
-        onChange: e => setRtiDecisionRuleMethod(e.target.value),
-        style: {
-          fontSize: "10px",
-          padding: "3px 6px",
-          borderRadius: "6px",
-          border: "1px solid #e2e8f0",
-          fontWeight: 600
-        }
-      }, /*#__PURE__*/React.createElement("option", {
-        value: "four_point"
-      }, t('rti.four_point_analysis') || 'Four-Point Analysis'), /*#__PURE__*/React.createElement("option", {
-        value: "trend_line"
-      }, t('rti.trend_line_comparison') || 'Trend-line comparison'), /*#__PURE__*/React.createElement("option", {
-        value: "median_3"
-      }, t('rti.median_of_last_3') || 'Median of Last 3')), rtiDecisionRuleMethod === "four_point" && /*#__PURE__*/React.createElement("div", {
-        style: {
-          display: "flex",
-          alignItems: "center",
-          gap: "4px"
-        }
-      }, /*#__PURE__*/React.createElement("span", {
-        style: {
-          fontSize: "10px",
-          color: "#64748b",
-          fontWeight: 600
-        }
-      }, "Threshold:"), /*#__PURE__*/React.createElement("select", {
-        "aria-label": t('common.decision_threshold'),
-        value: rtiDecisionRuleThreshold,
-        onChange: e => setRtiDecisionRuleThreshold(parseInt(e.target.value)),
-        style: {
-          fontSize: "10px",
-          padding: "2px 4px",
-          borderRadius: "4px",
-          border: "1px solid #e2e8f0",
-          fontWeight: 600
-        }
-      }, /*#__PURE__*/React.createElement("option", {
-        value: 3
-      }, "3 points"), /*#__PURE__*/React.createElement("option", {
-        value: 4
-      }, "4 points"), /*#__PURE__*/React.createElement("option", {
-        value: 5
-      }, "5 points"), /*#__PURE__*/React.createElement("option", {
-        value: 6
-      }, "6 points"))), /*#__PURE__*/React.createElement("span", {
-        style: {
-          fontSize: "9px",
-          color: "#475569",
-          fontStyle: "italic"
-        }
-      }, t('rti.ncii_recommended')))), /*#__PURE__*/React.createElement("div", {
         className: "mt-3 p-3 bg-white rounded-lg border border-slate-400"
       }, /*#__PURE__*/React.createElement("div", {
         style: {
@@ -13816,6 +14535,13 @@ try {
       return (g && typeof g === 'object') ? g : null;
     } catch (e) { return null; }
   };
+  function saStoredGoalRecords(nickname, probes) {
+    let student = null;
+    if (nickname && !_saUnsafeKey(nickname)) {
+      try { student = saGoalStudent(_acRestoreImportedStudents(safeGetItem(AC_ROSTER_STORE_KEY)), nickname); } catch (_) {}
+    }
+    return saGoalRecords(student, probes);
+  }
   var _seasonFromDate = function(ts) {
     try {
       if (ts == null || ts === '') return null;
@@ -13853,11 +14579,11 @@ try {
     },
     getScreeningSummary: function(nickname) {
       var arr = _saMeta.getStudentProbeHistory(nickname);
-      var byActivity = {};
+      var byActivity = Object.create(null);
       for (var i = 0; i < arr.length; i++) {
-        var r = arr[i]; if (!r || !r.activity) continue;
+        var r = arr[i]; if (!r || !r.activity || r.noScore || r.invalid || r.valid === false || r.untimed) continue;
         var prev = byActivity[r.activity];
-        if (!prev || (r.timestamp || 0) >= (prev.timestamp || 0)) byActivity[r.activity] = r;
+        if (!prev || (saSchoolDate(r.timestamp ?? r.date)?.time ?? 0) >= (saSchoolDate(prev.timestamp ?? prev.date)?.time ?? 0)) byActivity[r.activity] = r;
       }
       return { student: nickname, probeCount: arr.length, activities: Object.keys(byActivity), byActivity: byActivity };
     },
@@ -13884,45 +14610,43 @@ try {
     // Per-measure chronological score series + 50th-%ile benchmark (from the latest
     // probe's grade/season) for the IEP progress-monitoring trendline.
     getTrendSeries: function(nickname) {
-      var arr = _saMeta.getStudentProbeHistory(nickname);
-      var interp = _internals().interpretProbeResult;
-      var goal = _readRtiGoal(nickname);
-      var byActivity = {};
-      arr.forEach(function(r) { if (r && r.activity) (byActivity[r.activity] = byActivity[r.activity] || []).push(r); });
-      var series = [];
-      Object.keys(byActivity).forEach(function(a) {
-        var recs = byActivity[a].slice().sort(function(x, y) { return (x.timestamp || 0) - (y.timestamp || 0); });
-        var points = recs.map(function(r) {
-          var v = saAlloSheetScore(r, saAlloSheetRecordMeasure(r));
-          return { t: r.timestamp || 0, value: (typeof v === 'number' ? v : null) };
-        }).filter(function(p) { return p.value != null; });
-        if (!points.length) return;
-        // Cap to the most recent 12 points (~a 12-week weekly-probe window).
-        if (points.length > 12) points = points.slice(-12);
-        var latest = recs[recs.length - 1];
-        var ps = _probeTypeAndScore(latest);
-        var benchmark = null;
-        if (ps && ps.score != null && latest.grade != null && typeof interp === 'function') {
-          try { var out = interp(ps.probeType, ps.score, latest.grade, _seasonFromDate(latest.timestamp), latest); if (out && typeof out.benchmark50 === 'number') benchmark = out.benchmark50; } catch (e) {}
-        }
-        // Aimline overlay: the student's individualized goal trajectory (baseline→
-        // target). The RTI goal is a single per-student fluency goal, so it maps to
-        // the ORF series; other measures show the benchmark only.
-        var aimline = null, goalOut = null;
-        if (a === 'orf' && goal && typeof goal.baseline === 'number' && typeof goal.target === 'number' && goal.targetDate) {
+      const probes = _saMeta.getStudentProbeHistory(nickname);
+      const goal = _readRtiGoal(nickname);
+      const records = goal ? saStoredGoalRecords(nickname, probes) : saGoalRecords(null, probes);
+      const review = goal && saGoalReview(goal, records);
+      const interp = _internals().interpretProbeResult;
+      const grouped = new Map();
+      // Keep measure order stable, and order samples within each measure by date.
+      for (const record of records) grouped.set(saAlloSheetRecordMeasure(record).code, []);
+      for (const entry of saMeasuredRows(records, goal, true)) grouped.get(entry.row.code)?.push(entry);
+      const series = [];
+      grouped.forEach((entries, code) => {
+        if (!entries.length) return;
+        const latest = entries[entries.length - 1].record;
+        const measure = saAlloSheetRecordMeasure(latest);
+        const active = review?.aimline && code === review.period.measure.code;
+        const samples = (active ? review.eligible : entries.map(entry => entry.row)).slice(-12);
+        if (!samples.length) return;
+        const points = samples.map(row => ({ t: row.time ?? 0, value: row.value }));
+        const aimline = active ? samples.map(row => ({ t: row.time, value: row.expected })) : null;
+        const goalOut = active ? {
+          baseline: review.period.baseline, target: review.period.target,
+          baselineDate: review.period.start.date, targetDate: review.period.end.date,
+          measurementCount: review.eligible.length, excludedCount: review.excluded.length,
+          unit: measure.unit, method: review.rule.rule, minPoints: review.rule.minPoints
+        } : null;
+        let benchmark = null, reference = null;
+        if (measure.probeType && latest.grade != null && typeof interp === 'function') {
           try {
-            var baseMs = new Date(goal.baselineDate || (points[0] ? points[0].t : Date.now())).getTime();
-            var targMs = new Date(goal.targetDate).getTime();
-            var totalWeeks = Math.max(1, Math.round((targMs - baseMs) / (7 * 24 * 3600 * 1000)));
-            var slope = (goal.target - goal.baseline) / totalWeeks;
-            aimline = points.map(function(p) {
-              var wk = Math.max(0, Math.round(((p.t || Date.now()) - baseMs) / (7 * 24 * 3600 * 1000)));
-              return { t: p.t, value: Math.round(goal.baseline + slope * wk) };
-            });
-            goalOut = { baseline: goal.baseline, target: goal.target, targetDate: goal.targetDate };
-          } catch (e) { aimline = null; goalOut = null; }
+            const result = interp(measure.probeType, samples[samples.length - 1].value, latest.grade, _seasonFromDate(latest.timestamp), latest);
+            if (Number.isFinite(result?.benchmark50)) { benchmark = result.benchmark50; reference = result.reference; }
+          } catch (_) {}
         }
-        series.push({ activity: a, label: String(a).toUpperCase(), grade: latest.grade != null ? latest.grade : null, benchmark: benchmark, reference: benchmark === null ? null : out.reference, reviewRequired: true, aimline: aimline, goal: goalOut, points: points });
+        series.push({
+          activity: code, label: code.toUpperCase() + ' · ' + samples[0].unit,
+          grade: latest.grade ?? null, benchmark, reference, reviewRequired: true,
+          aimline, goal: goalOut, points
+        });
       });
       return series;
     },
@@ -13970,14 +14694,22 @@ try {
         if (!lines.length) lines.push('No CBM screening probes on file.');
         prePopulatedSections['RTI / CBM Screening & Benchmark Summary'] = lines.join('\n') + '\n\nDescriptive practice data, not an eligibility determination. Reference comparisons require matching measure, form, unit and educator-reviewed administration metadata. A reference median does not assign an intervention tier.';
       })();
-      prePopulatedSections['Progress Monitoring & Goal Progress'] = probeHistory.length
+      const activeGoal = _readRtiGoal(nickname);
+      const goalReview = activeGoal && saGoalReview(activeGoal, saStoredGoalRecords(nickname, probeHistory));
+      if (goalReview) factChunks.push(goalReview.summary);
+      prePopulatedSections['Progress Monitoring & Goal Progress'] = goalReview
+        ? saGoalPlanText(activeGoal, goalReview)
+        : probeHistory.length
         ? (probeHistory.length + ' progress-monitoring data point' + (probeHistory.length === 1 ? '' : 's') + ' on file across ' + (_uniq(probeHistory.map(function(p) { return p.activity; })).join(', ') || 'multiple measures') + '. Interpret the trend against the student’s aimline; a change decision follows the team’s data-based decision rule.')
         : 'No progress-monitoring data points on file yet.';
       prePopulatedSections['Intervention Summary'] = interventionLogs.length
         ? interventionLogs.map(function(l) { return '• ' + (l.program || 'Intervention') + ' — ' + (l.frequency || '') + ', ' + (l.minutes || '?') + ' min, group of ' + (l.groupSize || '?') + (l.startDate ? ', started ' + l.startDate : '') + (l.notes ? ' (' + l.notes + ')' : ''); }).join('\n')
         : 'No interventions logged.';
       prePopulatedSections['Dynamic Assessment Findings'] = daSessions.length
-        ? (daSessions.map(function(s) { return '• ' + (s.domain || 'session') + (s.modifiabilityTier && s.modifiabilityTier.label ? ' — ' + s.modifiabilityTier.label : (typeof s.modifiabilityIndex === 'number' ? ' — modifiability index ' + s.modifiabilityIndex : '')); }).join('\n') + '\n\nDynamic Assessment results are clinical observations of learning behavior, not test scores.')
+        ? (daSessions.map(function(s) {
+            const interpretation = saDAResult(s || {});
+            return '• ' + (s?.domain || 'session') + ' · ' + interpretation.text + ' · Index ' + interpretation.index;
+          }).join('\n') + '\n\nReview the support provided and the form of each item alongside these observations.')
         : 'No Dynamic Assessment sessions on file.';
       var payload = {
         source: 'AssessmentCenter',

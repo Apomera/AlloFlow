@@ -20,7 +20,7 @@ const contrastPlanner=(()=>{
    const info=lessons.build(original,target,{count,variation,focus:focus.value,review:f('review').value,
     keep:keep(),story:f('story').checked,steps:f('steps').checked,mat:f('mat').checked,display:f('display').value});
    const plan=sheets.plan(info.setup),cards=plan.cards;
-   f('model').innerHTML=SheetView.teachingExample(cards[0].demo,0);
+   setSafeDom(f('model'),SheetView.teachingExample(cards[0].demo,0));
    f('question').textContent=info.question;
    for(const [i,c] of cards.entries()){
     const item=document.createElement('li'),step=document.createElement('strong'),text=document.createElement('span');

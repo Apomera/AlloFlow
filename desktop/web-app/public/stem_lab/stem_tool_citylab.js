@@ -49,6 +49,16 @@
     }
   })();
   // end tool-owned contrast rules
+
+  // ── Wave 22: Reduced motion parity (WCAG 2.3.3, 0 SSR bytes) ──
+  function __alloEnsureCityLabW22A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-citylab-w22-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-citylab-w22-a11y-css';
+    st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    document.head.appendChild(st);
+  }
+  __alloEnsureCityLabW22A11yCss();
   // Fallback-aware translator reachable from every call site in this tool.
   var __alloCtx_citylab = null;
   // Module-scope strings (town briefs, requirement labels, discussion, history,
@@ -5851,6 +5861,7 @@
     ],
 
     render: function (ctx) {
+      try { __alloEnsureCityLabW22A11yCss(); } catch (e) {}
       try { __alloCtx_citylab = ctx; } catch (e) {}
       var React = ctx.React;
       var h = React.createElement;
@@ -11372,7 +11383,7 @@
       // the decorative icon steps aside on a phone so the row stays one line).
       var narrowHead = typeof window !== 'undefined' && window.innerWidth < 480;
       var t1Head = sc && sc.tier1 ? sc.tier1 : {};
-      return h('div', { className: 'w-full', onPointerDownCapture: cueGesture, onKeyDownCapture: cueGesture },
+      return h('div', { className: 'w-full', style: { backgroundColor: onDark ? '#000000' : '#f8fafc', color: ink, borderRadius: '16px', padding: '8px' }, onPointerDownCapture: cueGesture, onKeyDownCapture: cueGesture },
         h('section', {
           'data-citylab-hero': 'true',
           className: 'rounded-2xl border mb-2 px-3 py-2.5 shadow-sm',

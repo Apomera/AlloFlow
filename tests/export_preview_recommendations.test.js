@@ -1056,13 +1056,18 @@ describe('Document Builder export recommendations', () => {
     expect(source).toContain("add('warning', 'epub-media'");
     // 585a61ba2 (2026-10-10) localized the name; the English fallback is unchanged.
     expect(source).toContain('aria-label={t("export_preview.accessibility.quiz_to_export_as_qti") || "Quiz to export as QTI"}');
-    // 2026-11-17: the chosen activity now travels with the preview's export settings and builder selection.
-    expect(source).toContain('await handler({ generatedContent: selected.item, exportConfig, builderResourceIds })');
+    // The saved activity and the effective settings are frozen before the async destination starts.
+    const packageJob = source.slice(source.indexOf('const runPackageExport = React.useCallback'), source.indexOf('const runOfficeExport = React.useCallback'));
+    expect(packageJob).toContain('const job = JSON.parse(JSON.stringify({');
+    expect(packageJob).toContain('generatedContent: selected.item');
+    expect(packageJob).toContain('exportConfig: studentOnly ? { ...exportConfig, includeTeacherKey: false, includeAnswerKey: false } : exportConfig');
+    expect(packageJob).toContain('builderResourceIds,');
+    expect(packageJob).toContain('await handler(job)');
     // 2026-11-11: the IMS package keeps the page runtime (keepScripts), like Download HTML.
-    expect(source).toContain('await handler({ liveHtml: packageHtml, liveTitle: built.title })');
+    expect(packageJob).toMatch(/await handler\(\{ liveHtml: packageHtml, liveTitle: built\.title,\s+exportConfig: packageConfig, verifyBuilderReturn: verifyReturn \}\)/);
     expect(source).toContain('getCleanBuilderDocument({ forExport: true, keepScripts: true })');
     expect(source).toContain('const downloadBuilderBlob = React.useCallback');
-    expect(source).toContain("downloadBuilderBlob(blob, { extension: 'epub' })");
+    expect(source).toContain("downloadBuilderBlob(blob, { extension: 'epub', title })");
     // 0bb48eb97 (2026-09-08) moved the remote-image fetch into _builderFetchExportImage (bounded,
     // credential-free; its behavior is tested in document_builder_export_fidelity.test.js).
     expect(source).toContain('await _builderFetchExportImage(absolute)');

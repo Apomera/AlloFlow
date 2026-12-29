@@ -321,11 +321,12 @@ describe('Story Trail errands and spelling practice', () => {
       for (const t of scene.trials) { answer(t.target); act('next-trial'); }
     }
     const result = JSON.stringify(ctrl.getLastResult()), cottage = ctrl.exportBackupJson();
-    const end = q('[data-st-finale]');
-    expect(end.dataset.stFinale).toBe(id);
+    const art = id === 'mina' ? '[data-st-harbor-stage="home"]' : '[data-st-finale]';
+    const end = q(art);
+    expect(end.dataset.stFinale || end.dataset.stEnding).toBe(id);
     expect(q('.st-quest-ending').textContent.toLowerCase()).toContain(object);
     q('.st-ending-panel').click();
-    expect(q('[data-st-finale]')).not.toBe(end);
+    expect(q(art)).not.toBe(end);
     act('read-story');
     const use = k => q('[data-st-practice="' + k + '"]').click();
     for (const [page, story] of trail.TRAIL_BOOKS[id].entries()) {
@@ -384,7 +385,14 @@ describe('Story Trail errands and spelling practice', () => {
     use('done');
     expect(win.document.activeElement).toBe(q('[data-st-action=read-story]'));
     expect(JSON.stringify(ctrl.getLastResult())).toBe(result);
-    expect(ctrl.exportBackupJson().replace(/"exportedAt": "[^"]+"/, '')).toBe(cottage.replace(/"exportedAt": "[^"]+"/, ''));
+    const before = JSON.parse(cottage).cottage, after = JSON.parse(ctrl.exportBackupJson()).cottage;
+    expect(after.completedStories).toEqual(['book:' + id]);
+    expect(after.progressEntries.slice(before.progressEntries.length)).toEqual([
+      expect.objectContaining({ kind: 'book', id, firstTryPct: null })
+    ]);
+    delete after.completedStories;
+    after.progressEntries = after.progressEntries.filter(e => e.kind !== 'book');
+    expect(after).toEqual(before);
     expect(all('[data-st-action="place-pending"]')).toHaveLength(1);
   });
 });
@@ -605,8 +613,8 @@ describe('Teaching plans and classroom printouts', () => {
     expect(single.querySelectorAll('section')).toHaveLength(2);
     expect(single.body.textContent).toContain(trail.TRAIL_BOOKS[run.visitor.id][0].lines[0]);
     const all = page(trail.buildStoryReaderHtml(run,{},win.document,true)).document;
-    expect(all.querySelectorAll('section')).toHaveLength(8);
-    expect(all.querySelectorAll('figure')).toHaveLength(12);
+    expect(all.querySelectorAll('section')).toHaveLength(12);
+    expect(all.querySelectorAll('figure')).toHaveLength(18);
     expect(all.querySelector('script,link,img')).toBeNull();
     const ids = [...all.querySelectorAll('[id]')].map(n=>n.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -905,7 +913,7 @@ describe('Story Trail reading and listening activities', () => {
     const ctx = lesson({ subject:'math', words:'8+7' },bank,{onListeningChange:id => attached.push(id)});
     const use = practice(ctx);
     ctx.act('listen-library');
-    expect(ctx.all('[data-st-listening-select] option')).toHaveLength(24);
+    expect(ctx.all('[data-st-listening-select] option')).toHaveLength(63);
     expect(ctx.q('dialog').dataset.stListening).toBe('math1');
     use('listen-assign');
     pick(ctx,'read2'); use('listen-assign'); use('listen-assign');
@@ -1343,14 +1351,16 @@ describe('Story Trail teaching sequence', () => {
     const cfg = { subject: 'phonics', seed: 'school-day-1', words: 'ship, chip, shop, chop, chin, shin, shut, chat' };
     for (const previousRoute of [[], ['brook', 'garden', 'lantern'], ['train', 'crates', 'lantern']]) {
       const teacher = trail.createStoryRun({ ...cfg, previousRoute });
-      const [stop1, stop2] = teacher.route;
-      const student = trail.createStoryRun({ ...cfg, stop1, stop2, previousRoute: teacher.route });
+      const [stop1, stop2, stop3] = teacher.route;
+      const student = trail.createStoryRun({ ...cfg, story: teacher.visitor.id, stop1, stop2, stop3, previousRoute: teacher.route });
       expect(student.scenes).toEqual(teacher.scenes);
     }
     const previousRoute = ['train', 'crates', 'lantern'];
     const { config } = exportData({ ...cfg, previousRoute });
     expect(config).not.toHaveProperty('previousRoute');
-    expect([config.stop1, config.stop2]).toEqual(['brook', 'garden']);
+    const station = trail.createStoryRun({ ...cfg, previousRoute });
+    expect([config.stop1, config.stop2, config.stop3]).toEqual(station.route);
+    expect(config.story).toBe(station.visitor.id);
     expect(trail.createStoryRun({ ...config, previousRoute: ['brook', 'garden', 'lantern'] }).scenes)
       .toEqual(trail.createStoryRun({ ...cfg, previousRoute }).scenes);
     const win = page(read('packets-story-trail.html'));
@@ -1360,17 +1370,20 @@ describe('Story Trail teaching sequence', () => {
     win.document.dispatchEvent(new win.Event('DOMContentLoaded'));
     const btn = win.document.querySelector('#st-copy-link');
     btn.click();
-    expect(btn.getAttribute('data-st-last-link')).toContain('route=brook-garden');
+    const link = new URLSearchParams(new URL(btn.getAttribute('data-st-last-link')).hash.slice(1));
+    expect(link.get('route')).toBe(station.route[2] === 'lantern' ? station.route.slice(0,2).join('-') : station.route.join('-'));
   });
 
-  it('pairs any of the four stories with the same lesson, answer choices and rewards, including offline', () => {
+  it('pairs all six jobs with the same math lesson, answer choices and rewards, including offline', () => {
     const cfg = {subject:'math',seed:'same-lesson-2',words:'12/3,16/4,15/3,18/6'};
     const base = trail.createStoryRun(cfg);
     for (const {id} of trail.VILLAGE_VISITORS) {
       const run = trail.createStoryRun({...cfg,story:id});
       expect(run.visitor.id).toBe(id);
       expect(run.route).toEqual(base.route);
-      expect(run.scenes).toEqual(base.scenes);
+      const tasks = r => r.scenes.map(({job, trials, ...s}) => ({...s, trials: trials.map(({job, ...t}) => t)}));
+      expect(tasks(run)).toEqual(tasks(base));
+      if (id !== base.visitor.id) expect(run.scenes[0].job).not.toEqual(base.scenes[0].job);
       expect(run.rewardOptions).toEqual(base.rewardOptions);
       const {config} = exportData({...cfg,story:id});
       expect(config.story).toBe(id);
@@ -1379,7 +1392,9 @@ describe('Story Trail teaching sequence', () => {
       expect(paper).toContain(trail.storyTitle(id));
     }
     const {config} = exportData({...cfg,story:'constructor'});
-    expect(config).not.toHaveProperty('story');
+    // An unrecognized value gets the same safe, pinned visitor as Auto.
+    expect(config.story).toBe(base.visitor.id);
+    expect(trail.VILLAGE_VISITORS.map(v => v.id)).toContain(config.story);
     expect(trail.createStoryRun({...cfg,story:'__proto__'}).visitor.id).toEqual(base.visitor.id);
   });
 
@@ -1394,7 +1409,7 @@ describe('Story Trail teaching sequence', () => {
     const win = app('#story=mina');
     const q = selector => win.document.querySelector(selector);
     const select = q('#st-story');
-    expect(select.options).toHaveLength(5);
+    expect(select.options).toHaveLength(7);
     expect(select.value).toBe('mina');
     expect(q('.st-teaching-plan').textContent).toContain(trail.storyTitle('mina'));
     select.value='bram'; select.dispatchEvent(new win.Event('change'));
@@ -1409,7 +1424,10 @@ describe('Story Trail teaching sequence', () => {
     expect(station.document.querySelector('.st-cottage-header').textContent).toContain('Bram the Clockmaker');
     select.value=''; select.dispatchEvent(new win.Event('change'));
     q('#st-copy-link').click();
-    expect(q('#st-copy-link').getAttribute('data-st-last-link')).not.toContain('story=');
+    const auto = new URL(q('#st-copy-link').getAttribute('data-st-last-link'));
+    const selected = new URLSearchParams(auto.hash.slice(1)).get('story');
+    expect(trail.VILLAGE_VISITORS.map(v => v.id)).toContain(selected);
+    expect(app(auto.hash).document.getElementById('st-story').value).toBe(selected);
     expect(app('#story=constructor').document.getElementById('st-story').value).toBe('');
   });
 
@@ -1490,7 +1508,8 @@ describe('Story Trail teaching sequence', () => {
     expect(q('.st-feedback').textContent).not.toContain('again at the campfire');
     answer(last.target);
     act('next-trial');
-    expect(win.document.activeElement.dataset.stAction).toEqual('place-pending');
+    expect(win.document.activeElement).toBe(q('.st-quest-ending'));
+    expect(q('[data-st-action="place-pending"]')).toBeTruthy();
     const { items } = ctrl.getLastResult();
     expect(items).toHaveLength(all.length + 1);
     expect(items[0].supports.model).toBe(1);
@@ -1514,7 +1533,7 @@ describe('Story Trail teaching sequence', () => {
   });
 
   it('keeps keyboard focus through customization and shows earned progress with motion disabled', () => {
-    const { win, q, act, answer, all } = lesson({ words: 'ship', route: 'classic' });
+    const { win, q, act, answer, all } = lesson({ words: 'ship', route: 'classic', story: 'oren' });
     q('.st-custom-drawer').open = true;
     const sky = q('[data-st-sky="golden-hour"]');
     sky.focus(); sky.click();

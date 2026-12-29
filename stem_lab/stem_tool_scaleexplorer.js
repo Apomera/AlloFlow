@@ -385,7 +385,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       [0, '', 'm'], [-3, 'milli', 'mm'], [-6, 'micro', 'µm'], [-9, 'nano', 'nm'],
       [-12, 'pico', 'pm'], [-15, 'femto', 'fm'], [-18, 'atto', 'am']
     ];
-    var chosen = table[8];
+    var chosen = table[table.length - 1];
     for (var i = 0; i < table.length; i++) {
       if (exp >= table[i][0]) { chosen = table[i]; break; }
     }
@@ -419,9 +419,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       return 'Light-Travel Lookback (c = 299,792,458 m/s): light crosses ' + bigName + ' in ' + look.lightTravelLabelBig + ' and ' + smallName + ' in ' + look.lightTravelLabelSmall + '. On cosmic scales, distance in metres directly equals lookback time: t = d / c.';
     }
     if (/\b(?:mid|half|log|decade|add|mult|ladder|ratio|compare)\b/.test(q)) {
-      return 'Multiplicative vs. Additive Thinking (' + smallName + ' vs. ' + bigName + '): the decade gap is Δe = ' + look.deltaExp.toFixed(2) + ' powers of ten (ratio ≈ 10^' + look.deltaExp.toFixed(2) + '). Halfway on a log ladder is the geometric midpoint 10^(' + look.geometricMidExp.toFixed(2) + ') m (' + formatSiPrefix(look.geometricMidpoint).formatted + '), NOT the arithmetic midpoint (' + formatSiPrefix(look.arithmeticMidpoint).formatted + '), which sits jammed right against the larger endpoint.';
+      return 'Multiplicative vs. Additive Thinking (' + smallName + ' vs. ' + bigName + '): the decade gap is Δe = ' + look.deltaExp.toFixed(2) + ' powers of ten (the big one is about ' + timesPhrase(look.ratio) + ' as long). Halfway on a log ladder is the geometric midpoint, ' + formatSiPrefix(look.geometricMidpoint).formatted + ', NOT the arithmetic midpoint (' + formatSiPrefix(look.arithmeticMidpoint).formatted + '), which sits jammed right against the larger endpoint.';
     }
-    return 'SI & Powers-of-10 Snapshot for ' + focusName + ': ' + si.formatted + ' ≈ ' + si.mantissa + ' × 10^' + si.exponent + ' m' + (si.prefix ? ' (SI prefix: ' + si.prefix + '- = 10^' + si.stepExp + ' m)' : ' (base SI metre, 10^0 m)') + '. Each step of +1 in the exponent multiplies length by 10×, area by 100× (10²), and volume by 1,000× (10³).';
+    return 'SI & Powers-of-10 Snapshot for ' + focusName + ': ' + si.formatted + ' ≈ ' + si.mantissa + ' × 10' + sup(si.exponent) + ' m' + (si.prefix ? ' (SI prefix: ' + si.prefix + '- = 10' + sup(si.stepExp) + ' m)' : ' (base SI metre, 10⁰ m)') + '. Each step of +1 in the exponent multiplies length by 10×, area by 100× (10²), and volume by 1,000× (10³).';
   }
   // A shared link (?tool=...) requests this plugin before stem_lab_module.js has
   // run, so window.StemLab may not exist yet. Returning here made the host show
@@ -505,6 +505,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       note: "An astronomical unit is exactly 149,597,870,700 metres. This entry keeps a rounded 149.6-million-kilometre reference. Earth’s actual distance changes through its orbit; the scene is a fixed distance study." },
     { id: 'sun', photo: 'solarflare', emoji: '☀️', name: 'The Sun', size: 1.392e9, dim: 'across', group: 'cosmic',
       describe: 'Our star, a ball of hot plasma held together by its own gravity. About 109 Earths would fit side by side across it, and it holds more than 99 per cent of all the mass in the Solar System.' },
+    { id: 'moon-dist', emoji: '🚀', name: 'Distance from the Earth to the Moon', size: 3.844e8, dim: 'distance', group: 'cosmic',
+      describe: 'The average gap between the centres of the Earth and the Moon. Thirty Earths laid side by side would just about fill it. Light makes the trip in about 1.3 seconds; the Apollo crews took about three days.',
+      note: 'The Moon’s orbit is slightly oval, so the real distance swings between about 363,000 and 405,000 km. It is also growing, by nearly 4 cm a year.' },
     { id: 'jupiter', emoji: '🟠', name: 'Jupiter', size: 1.43e8, dim: 'across', group: 'cosmic',
       describe: 'The largest planet in the Solar System, a ball of gas with no solid surface to stand on.' },
     { id: 'earth', photo: 'earthrise', emoji: '🌍', name: 'The Earth', size: 1.2742e7, dim: 'across', group: 'cosmic',
@@ -517,6 +520,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       describe: 'A gorge cut by a river through rock layers that record roughly two billion years of Earth history.' },
     { id: 'chicxulub', emoji: '☄️', name: 'The Chicxulub crater', size: 1.8e5, dim: 'across', group: 'earth',
       describe: 'The buried scar of the impact associated with the extinction of the non-bird dinosaurs. Sediment covers the structure beneath the Yucatán Peninsula and nearby seafloor; gravity surveys, seismic images and drill cores reveal its geology.' },
+    { id: 'marathon', emoji: '🏃', name: 'A marathon race', size: 42195, dim: 'distance', group: 'built',
+      describe: 'How far a marathon runner goes: 42.195 km, about four and three-quarter times the height of Everest laid on its side. Most people take between three and six hours to run it.',
+      note: 'The odd length comes from the 1908 London Olympics, where the course ran from Windsor Castle to the royal box in the stadium. It became the official distance in 1921.' },
     { id: 'everest', emoji: '🏔️', name: 'Mount Everest', size: 8849, dim: 'tall', group: 'earth',
       describe: 'The highest point on Earth above sea level, measured from sea level to the summit.' },
     { id: 'eiffel', emoji: '🗼', name: 'The Eiffel Tower', size: 330, dim: 'tall', group: 'built',
@@ -640,7 +646,39 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       { id: 'solar-system', line: 'Neptune\u2019s orbit, sixty times the Earth-Sun distance. Light takes over eight hours to cross it.' },
       { id: 'heliosphere', line: 'The Sun\u2019s bubble in the galaxy, where its wind gives out. Both Voyagers have crossed its edge.' },
       { id: 'oort', line: 'The Oort cloud of comets, reaching most of a light year out: the true edge of the Sun\u2019s family.' },
-      { id: 'alpha-cen-dist', line: 'The nearest other star system, a little over four light years. Every stop so far fits into this gap.' } ] }
+      { id: 'alpha-cen-dist', line: 'The nearest other star system, a little over four light years. Every stop so far fits into this gap.' } ] },
+    { id: 'life', emoji: '🐋', title: 'Living things, small to large', stops: [
+      { id: 'ecoli', line: 'A whole living thing, two thousandths of a millimetre long. One bacterium is one cell.' },
+      { id: 'paramecium', line: 'Still a single cell, but a hundred times longer. Sharp eyes can just pick it out as a moving speck.' },
+      { id: 'dust-mite', line: 'An animal, with eight legs and a gut, and only half as long again as that single cell.' },
+      { id: 'ladybird', line: 'Twenty dust mites long, and the first stop you could pick up without a tool.' },
+      { id: 'mouse', line: 'About thirteen ladybirds long. Its heart beats around ten times every second.' },
+      { id: 'human', line: 'You: about twenty-one mouse bodies, end to end.' },
+      { id: 'elephant', line: 'The largest animal living on land, close to twice your height at the shoulder.' },
+      { id: 'giraffe', line: 'The tallest animal alive. Its heart has to push blood up a neck about as long as a tall person.' },
+      { id: 'blue-whale', line: 'Four and a half giraffes long, and the largest animal ever known. Water carries its weight; on land that weight would crush it.' },
+      { id: 'sequoia', line: 'More than three whales tall, grown from a seed about half a centimetre long. From the bacterium to here is a factor of forty-two million.' } ] },
+    { id: 'small', emoji: '👁️', title: 'How we learned to see the very small', stops: [
+      { id: 'human', line: 'Your own eyes are the first instrument. Without help they can pick out details down to about a tenth of a millimetre.' },
+      { id: 'hair', line: 'A hair is close to that limit. For anything much finer, people needed lenses.' },
+      { id: 'rbc', line: 'In 1674 Antonie van Leeuwenhoek described these cells, seen through one tiny lens he had made by hand.' },
+      { id: 'light', line: 'Here is the wall. Light waves are this long, so a light microscope blurs anything smaller than about half of this.' },
+      { id: 'virus', line: 'To get past the wall, scientists swapped light for electrons, whose waves are far shorter. The first pictures of viruses came at the end of the 1930s.' },
+      { id: 'dna', line: 'Rosalind Franklin and Raymond Gosling recorded how X-rays scatter from DNA in 1952. A year later that pattern helped reveal the double helix.' },
+      { id: 'xray', line: 'This is the tool that did it: a wave so short that about fourteen of them fit across one carbon atom.' },
+      { id: 'nucleus', line: 'From 1909 Hans Geiger and Ernest Marsden fired particles at gold foil. A few bounced almost straight back, and Ernest Rutherford worked out that something this tiny and heavy must sit in the middle of each atom.' },
+      { id: 'proton', line: 'In the 1950s Robert Hofstadter fired fast electrons at protons and found that they are not points: they have a width. It is still being measured more finely today.' } ] },
+    { id: 'sky', emoji: '🔭', title: 'How we measured the sky', stops: [
+      { id: 'moon', line: 'More than two thousand years ago, Greek astronomers compared the Moon with the round shadow the Earth casts on it in an eclipse, and so estimated its size.' },
+      { id: 'earth', line: 'About 240 BC Eratosthenes compared noon shadows in two Egyptian cities. One angle and one distance gave him the size of the whole Earth.' },
+      { id: 'jupiter', line: 'In 1676 Ole Rømer noticed that Jupiter’s moon Io ran late whenever Jupiter was far away. The delay was light itself taking time to arrive.' },
+      { id: 'moon-dist', line: 'Apollo 11 left a mirror on the Moon in 1969. Laser light goes there and back in about two and a half seconds, and timing it gives this distance to within centimetres.' },
+      { id: 'au', line: 'In 1961 radar echoes from Venus settled the scale of the Solar System, and with it our distance from the Sun.' },
+      { id: 'alpha-cen-dist', line: 'In 1838 Friedrich Bessel measured the first distance to a star, from its tiny shift as the Earth moves round the Sun. This system’s distance was published the year after.' },
+      { id: 'galactic-centre', line: 'At the centre of our galaxy, stars race around a black hole of four million Suns. Following one of them right around its orbit gives the distance.' },
+      { id: 'andromeda-dist', line: 'Henrietta Leavitt found that some stars pulse at a rate that reveals their true brightness. In 1923 Edwin Hubble spotted one here, and its faintness showed that Andromeda lies far outside our galaxy.' },
+      { id: 'coma-dist', line: 'In 1933 Fritz Zwicky found these galaxies moving too fast for the matter he could see to hold them together. It was an early sign of dark matter.' },
+      { id: 'universe', line: 'This edge is set by time. Light has had 13.8 billion years to travel, and space has stretched behind it all the way.' } ] }
   ];
 
   // Rulers that are only a length get a few true landmarks along them.
@@ -648,7 +686,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // (about one light day out in 2026) sits at 1/30; the ten-billion-year
   // ruler is light-travel time, so 0.46 is light that set out 4.6 billion
   // years ago, as the Sun formed.
+  // The Earth–Moon ruler ends in the two worlds themselves, drawn to the same
+  // scale as the gap (a diameter is a fraction of the ruler), not in end caps.
   var RULER_STORIES = {
+    'moon-dist': { ticks: 30, major: 10, bare: true, lights: [], dots: [[0, '#6fb1f2', .03315], [1, '#d9d6cc', .00904]], pins: [['earth', 0], ['gap', .5], ['moon', 1]] },
+    marathon: { ticks: 42, major: 10, lights: [], pins: [['start', 0], ['half', .5], ['finish', 1]] },
     'light-month': { ticks: 30, major: 10, lights: [[0, '#ffd9a0', 46, .9], [0, '#fff6e2', 14, 1]], dots: [[1 / 30, '#8fe3ff', .012]], pins: [['sun', 0], ['voyager', 1 / 30], ['end', 1]] },
     'ten-billion-ly': { ticks: 10, major: 5, lights: [[0, '#cfe0ff', 22, .85], [.46, '#ffe1a8', 12, .9], [1, '#ff9874', 15, .8]], pins: [['here', 0], ['sun', .46], ['far', 1]] }
   };
@@ -656,6 +698,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   var MIN_EXP = -16.2, MAX_EXP = 27.6;   // a little past the smallest and largest items
   var DECADES_ACROSS = 3.2;              // how many powers of ten span the canvas width
   var HUMAN = 1.7;
+  // Whole powers of ten a visit can be counted at, both ends included.
+  var DECADE_STOPS = Math.round(MAX_EXP) - Math.round(MIN_EXP) + 1;
 
   function log10(v) { return Math.log(v) / Math.LN10; }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -696,6 +740,20 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     // ?tour=solar starts a guided tour at its first stop.
     var tourWanted = String(p.get('tour') || '').toLowerCase().replace(/[^a-z]/g, '');
     if (tourWanted && TOURS.some(function (x) { return x.id === tourWanted; })) return { focusId: null, exp: null, tour: tourWanted };
+    // ?compare=earth,moon opens the Compare workspace on that pair.
+    var pairIds = String(p.get('compare') || '').toLowerCase().replace(/[^a-z0-9,-]/g, '').split(',');
+    var pairItems = pairIds.length === 2 ? items.filter(function (x) { return x.id === pairIds[0] || x.id === pairIds[1]; }) : [];
+    if (pairItems.length === 2) {
+      var wider = pairItems[0].size >= pairItems[1].size ? pairItems[0] : pairItems[1];
+      return { focusId: wider.id, exp: log10(wider.size), compare: { a: pairIds[0], b: pairIds[1] } };
+    }
+    // ?do=sort (or shrink, walk, mass…) opens an activity; the panel checks the choices itself.
+    var activity = String(p.get('do') || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (['sort', 'shrink', 'own', 'mystery', 'notation', 'walk', 'squeeze', 'time', 'mass', 'fix', 'see', 'sheet', 'five', 'plan'].indexOf(activity) >= 0) {
+      var given = { id: activity };
+      ['level', 'set', 'real', 'model', 'end', 'len', 'pic', 'item', 'kinds', 'count', 'version'].forEach(function (key) { given[key] = String(p.get(key) || '').toLowerCase().replace(/[^a-z0-9.-]/g, ''); });
+      return { focusId: null, exp: null, activity: given };
+    }
     var focus = String(p.get('focus') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
     for (var i = 0; i < items.length; i++) if (items[i].id === focus) return { focusId: items[i].id, exp: log10(items[i].size) };
     var at = parseFloat(p.get('at'));
@@ -719,6 +777,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return 'https://alloflow-cdn.pages.dev/app/';
   }
   function shareLinkFor(item) { return shareBase() + '?tool=scaleExplorer&focus=' + encodeURIComponent(item.id); }
+  function shareLinkForPair(a, b) { return shareBase() + '?tool=scaleExplorer&compare=' + encodeURIComponent(a) + ',' + encodeURIComponent(b); }
+  function shareLinkForTour(id) { return shareBase() + '?tool=scaleExplorer&tour=' + encodeURIComponent(id); }
+  function shareLinkForActivity(a) {
+    return shareBase() + '?tool=scaleExplorer&do=' + a.id + ['level', 'set', 'real', 'model', 'end', 'len', 'pic', 'item', 'kinds', 'count', 'version'].map(function (key) { return a[key] ? '&' + key + '=' + encodeURIComponent(a[key]) : ''; }).join('');
+  }
   // Clipboard, the house way: the shell's alloCopyText (works inside Canvas),
   // then the async API, then the legacy textarea. Resolves true on success.
   function copyPlain(text) {
@@ -5056,7 +5119,7 @@ var RIBOSOME_STRUCTURE = {"provenance":{"pdb":"4V5D","title":"Thermus thermophil
       'footer{padding-top:20px;font-size:.85rem;color:#394960}@media(max-width:480px){body{padding:24px 16px}h1{font-size:1.6rem}h2{font-size:1.15rem}}',
       '@page{size:A4;margin:15mm}@media print{body{max-width:none;padding:0;font-size:10.5pt;color:#000}header{padding-bottom:10pt}h1{font-size:22pt}h2{font-size:14pt;break-after:avoid}article{padding:14pt 0}.record-kind{break-after:avoid}a{color:inherit}p{orphans:3;widows:3}footer{font-size:9pt}}',
       '</style></head><body><header><p class="eyebrow">' + escape(labels.appTitle) + '</p><h1>' + escape(title || labels.defaultTitle) + '</h1>',
-      '<p class="summary">' + escape(labels.summary) + '</p><p class="scope">' + escape(labels.scope) + '</p></header><main>'];
+      '<p class="summary">' + escape(labels.summary) + '</p>' + (labels.finished ? '<p>' + escape(labels.finished) + '</p>' : '') + '<p class="scope">' + escape(labels.scope) + '</p></header><main>'];
     (Array.isArray(sections) ? sections : []).slice(0, NOTEBOOK_LIMIT + INQUIRY_LIMIT + 2).forEach(function (section, index) {
       if (!section || kinds.indexOf(section.kind) === -1 || !Array.isArray(section.lines)) return;
       parts.push('<article id="report-record-' + (index + 1) + '" data-record-kind="' + section.kind + '"><p class="record-kind">' + escape(labels.kinds[section.kind]) + '</p><h2>' + escape(section.title) + '</h2>');
@@ -5314,7 +5377,7 @@ var RIBOSOME_STRUCTURE = {"provenance":{"pdb":"4V5D","title":"Thermus thermophil
     // so it gives depth and orientation without implying any distance or size.
     // Only inside our galaxy: intergalactic space is not full of stars.
     // Not the Oort Cloud, whose own points would read as more stars.
-    var SKY_SCENES={au:1,'alpha-cen-dist':1,'light-month':1,heliosphere:1,'solar-system':1,betelgeuse:1,sun:1};
+    var SKY_SCENES={au:1,'moon-dist':1,'alpha-cen-dist':1,'light-month':1,heliosphere:1,'solar-system':1,betelgeuse:1,sun:1};
     var sky=(function(){
       var layers=new T.Group(),r=random(4242);layers.name='atlas-distant-sky';layers.visible=false;layers.renderOrder=-10;scene.add(layers);
       [[2400,1.3,.8],[260,2.3,.95]].forEach(function(spec){
@@ -12823,9 +12886,9 @@ return plaza;
         andromedaDistanceModel(g);
       } else if (item.dim === 'distance') {
         var story=RULER_STORIES[id],lineMat=material('#b8c8ff',{emissive:'#697ed0',emissiveIntensity:0.7}),tickCount=story?story.ticks:10,major=story?story.major:1;
-        rod(g,[-0.5,0,0],[0.5,0,0],0.006,lineMat);
+        rod(g,[-0.5,0,0],[0.5,0,0],story&&story.bare?.0016:0.006,lineMat);
         for(j=0;j<=tickCount;j++){var tall=j%major===0?.035:.018;rod(g,[-0.5+j/tickCount,-tall,0],[-0.5+j/tickCount,tall,0],j%major===0?.003:.002,lineMat);}
-        ball(g,white,-0.5,0,0,0.024);ball(g,white,0.5,0,0,0.024);
+        if(!story||!story.bare){ball(g,white,-0.5,0,0,0.024);ball(g,white,0.5,0,0,0.024);}
         if(story){
           // Points along the ruler where something happened; light points mark
           // luminous places, plain dots mark objects that give off no light.
@@ -14334,6 +14397,2004 @@ return plaza;
       dispose:dispose };
   }
 
+  // ── Activities: pure engines (0 AI calls, no DOM) ─────────────────────
+  // Everything the activity panels compute, kept apart from React so it can
+  // be tested against the ladder itself.
+  function sxFind(list, id) { return list.filter(function (x) { return x.id === id; })[0] || null; }
+  // A wavelength is a repeat, not a thing with an edge, so it is never used as
+  // "about the size of ...". A bare distance is only kept when people picture it.
+  function isWaveItem(item) { return item.id === 'light' || item.id === 'xray' || item.id === 'gamma'; }
+  function isPicturable(item) { return !isWaveItem(item) && item.dim !== 'reference span' && (item.dim !== 'distance' || item.id === 'marathon'); }
+
+  // ── Put them in order ──
+  // min/max: the gap between neighbours, in powers of ten.
+  var SORT_LEVELS = [
+    { id: 'wide', name: 'Big jumps', count: 4, min: 1.8, max: 9 },
+    { id: 'mid', name: 'Medium jumps', count: 5, min: 0.8, max: 3 },
+    { id: 'close', name: 'Close calls', count: 5, min: 0.1, max: 0.8 }
+  ];
+  var SORT_SETS = [
+    { id: 'all', name: 'Everything', lo: -99, hi: 99 },
+    { id: 'small', name: 'The microscope world', lo: -99, hi: -4.1 },
+    { id: 'everyday', name: 'Sand to mountains', lo: -3.4, hi: 5.3 },
+    { id: 'space', name: 'Space', lo: 6.5, hi: 99 }
+  ];
+  function buildSortRound(items, levelId, setId, rng) {
+    var random = typeof rng === 'function' ? rng : Math.random;
+    function pick(list) { return list[Math.min(list.length - 1, Math.floor(random() * list.length))]; }
+    var level = sxFind(SORT_LEVELS, levelId) || SORT_LEVELS[0], set = sxFind(SORT_SETS, setId) || SORT_SETS[0];
+    var pool = items.filter(function (it) { var e = log10(it.size); return e >= set.lo && e <= set.hi; });
+    if (pool.length < 2) return null;
+    var reach = level.max, chain = [];
+    for (var tries = 1; tries <= 240 && chain.length < level.count; tries++) {
+      var next = [pick(pool)];
+      while (next.length < level.count) {
+        var last = log10(next[next.length - 1].size);
+        var options = pool.filter(function (it) { var gap = log10(it.size) - last; return gap >= level.min && gap <= reach; });
+        if (!options.length) break;
+        next.push(pick(options));
+      }
+      if (next.length > chain.length) chain = next;
+      // The ladder has empty stretches; reach further rather than give up.
+      if (tries % 60 === 0) reach *= 1.7;
+    }
+    var answer = chain.map(function (it) { return it.id; }), order = answer.slice();
+    for (var i = order.length - 1; i > 0; i--) { var j = Math.min(i, Math.floor(random() * (i + 1))), hold = order[i]; order[i] = order[j]; order[j] = hold; }
+    if (order.join() === answer.join()) order.reverse();
+    return { level: level.id, set: set.id, answer: answer, order: order };
+  }
+  // Smallest first. `pair` is the first two neighbours that are the wrong way round.
+  function gradeOrder(order, byId) {
+    var answer = order.slice().sort(function (a, b) { return byId[a].size - byId[b].size; });
+    var placed = 0, pair = null;
+    for (var i = 0; i < order.length; i++) {
+      if (order[i] === answer[i]) placed++;
+      if (!pair && i + 1 < order.length && byId[order[i]].size > byId[order[i + 1]].size) pair = [order[i], order[i + 1]];
+    }
+    return { solved: placed === order.length, placed: placed, total: order.length, pair: pair, answer: answer };
+  }
+  function largestJump(answer, byId) {
+    var best = null;
+    for (var i = 0; i + 1 < answer.length; i++) {
+      var ratio = byId[answer[i + 1]].size / byId[answer[i]].size;
+      if (!best || ratio > best.ratio) best = { small: answer[i], big: answer[i + 1], ratio: ratio };
+    }
+    return best;
+  }
+
+  // ── Shrink the world ──
+  // One multiplier for every length. `show` is what is worth seeing at that
+  // size; `ask` is the one to predict first.
+  var SHRINK_PRESETS = [
+    { id: 'earth', real: 'earth', model: 'basketball', show: ['everest', 'moon', 'moon-dist', 'sun', 'au', 'alpha-cen-dist'], ask: 'moon-dist' },
+    { id: 'sun', real: 'sun', model: 'basketball', show: ['earth', 'jupiter', 'au', 'solar-system', 'alpha-cen-dist'], ask: 'earth' },
+    { id: 'atom', real: 'hydrogen', model: 'football-pitch', show: ['proton', 'water', 'dna', 'virus', 'rbc'], ask: 'proton' },
+    { id: 'cell', real: 'rbc', model: 'door', show: ['virus', 'ecoli', 'hair', 'sand', 'human'], ask: 'human' },
+    { id: 'you', real: 'human', model: 'everest', show: ['virus', 'rbc', 'flea', 'mouse', 'elephant', 'blue-whale'], ask: 'virus' },
+    { id: 'galaxy', real: 'milkyway', model: 'football-pitch', show: ['solar-system', 'alpha-cen-dist', 'orion-nebula', 'local-bubble', 'andromeda-dist'], ask: 'solar-system' }
+  ];
+  // The nearest familiar thing, and how good the match is. Nothing within a
+  // factor of 1.7 means no claim at all: a loose likeness teaches a wrong size.
+  function lookalikeFor(size, items, exceptId) {
+    var best = null, bestOff = Infinity;
+    items.forEach(function (it) {
+      if (it.id === exceptId || !isPicturable(it)) return;
+      var off = Math.abs(log10(size) - log10(it.size));
+      if (off < bestOff) { bestOff = off; best = it; }
+    });
+    if (!best || bestOff > log10(1.7)) return null;
+    return { item: best, match: bestOff <= log10(1.3) ? 'same' : size > best.size ? 'bigger' : 'smaller' };
+  }
+  function modelRowIds(realId, factor, items) {
+    var usable = items.filter(function (it) {
+      var scaled = it.size * factor;
+      return it.id !== realId && !isWaveItem(it) && scaled >= 1e-7 && scaled <= 1e9;
+    }).sort(function (a, b) { return a.size - b.size; });
+    // An extreme pair can push the whole ladder out of the everyday range: show the closest things to the one being shrunk.
+    if (usable.length < 3) {
+      var real = sxFind(items, realId);
+      usable = items.filter(function (it) { return it.id !== realId && !isWaveItem(it); }).sort(function (a, b) {
+        return Math.abs(log10(a.size / real.size)) - Math.abs(log10(b.size / real.size));
+      }).slice(0, 6).sort(function (a, b) { return a.size - b.size; });
+    }
+    if (usable.length <= 6) return usable.map(function (it) { return it.id; });
+    var ids = [];
+    for (var i = 0; i < 6; i++) ids.push(usable[Math.round(i * (usable.length - 1) / 5)].id);
+    return ids;
+  }
+  function shrinkWorld(real, model, ids, items) {
+    if (!real || !model || !(real.size > 0) || !(model.size > 0) || real.id === model.id) return null;
+    var factor = model.size / real.size;
+    return { factor: factor, shift: log10(factor), rows: (ids || modelRowIds(real.id, factor, items)).map(function (id) {
+      var item = sxFind(items, id); if (!item || item.id === real.id) return null;
+      var size = item.size * factor;
+      return { item: item, size: size, like: lookalikeFor(size, items, item.id) };
+    }).filter(Boolean) };
+  }
+  // Three answers a power of ten apart: the digits match, so only the scale can be reasoned out.
+  function modelChoices(size, seed) {
+    return [[-2, -1, 0], [-1, 0, 1], [0, 1, 2]][Math.abs(Math.round(seed || 0)) % 3].map(function (step) { return { step: step, size: size * Math.pow(10, step) }; });
+  }
+
+  // ── Your own measurements ──
+  var OWN_LIMIT = 12, OWN_NAME_LIMIT = 40;
+  var OWN_UNITS = [
+    { id: 'nm', name: 'nanometres (nm)', metres: 1e-9 }, { id: 'um', name: 'micrometres (µm)', metres: 1e-6 }, { id: 'mm', name: 'millimetres (mm)', metres: 1e-3 },
+    { id: 'cm', name: 'centimetres (cm)', metres: 1e-2 }, { id: 'm', name: 'metres (m)', metres: 1 }, { id: 'km', name: 'kilometres (km)', metres: 1e3 },
+    { id: 'in', name: 'inches (in)', metres: 0.0254 }, { id: 'ft', name: 'feet (ft)', metres: 0.3048 }, { id: 'mi', name: 'miles (mi)', metres: 1609.344 },
+    { id: 'au', name: 'Earth–Sun distances (AU)', metres: 1.496e11 }, { id: 'ly', name: 'light years (ly)', metres: 9.461e15 }
+  ];
+  function ownName(raw) { return typeof raw === 'string' ? raw.replace(_SX_INVISIBLE_RE, '').replace(/\s+/g, ' ').trim().slice(0, OWN_NAME_LIMIT).trim() : ''; }
+  function ownSizeOk(size) { return typeof size === 'number' && isFinite(size) && size > 0 && log10(size) >= MIN_EXP && log10(size) <= MAX_EXP; }
+  function parseOwnThing(name, value, unitId) {
+    var clean = ownName(name), unit = sxFind(OWN_UNITS, unitId), text = String(value == null ? '' : value).trim();
+    if (!clean) return { error: 'name' };
+    if (!unit || !/^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text) || !(Number(text) > 0)) return { error: 'value' };
+    var size = Number((Number(text) * unit.metres).toPrecision(12));   // 140 cm is 1.4 m, not 1.4000000000000001
+    return ownSizeOk(size) ? { name: clean, size: size } : { error: 'range' };
+  }
+  function readOwnThings(raw) {
+    if (!Array.isArray(raw)) return [];
+    var seen = Object.create(null), out = [];
+    raw.forEach(function (entry) {
+      if (out.length >= OWN_LIMIT || !entry || typeof entry !== 'object') return;
+      var id = String(entry.id || ''), name = ownName(entry.name);
+      if (!/^own-\d{1,6}$/.test(id) || seen[id] || !name || !ownSizeOk(entry.size)) return;
+      seen[id] = true; out.push({ id: id, name: name, size: entry.size, emoji: '📌', dim: 'long', own: true });
+    });
+    return out;
+  }
+  function nextOwnId(list) { return 'own-' + (list.reduce(function (n, x) { return Math.max(n, Number(x.id.slice(4)) || 0); }, 0) + 1); }
+  function ladderNeighbours(size, items) {
+    var below = null, above = null;
+    items.forEach(function (it) {
+      if (isWaveItem(it)) return;
+      if (it.size <= size && (!below || it.size > below.size)) below = it;
+      if (it.size > size && (!above || it.size < above.size)) above = it;
+    });
+    return { below: below, above: above };
+  }
+
+  // ── How do we know? ──
+  // lo/hi: the rough span of lengths each method works on, in powers of ten of
+  // a metre. They overlap on purpose: every method is checked against its
+  // neighbour where both work, and that is how the ladder holds together.
+  var MEASURING_METHODS = [
+    { id: 'scatter', emoji: '🎯', lo: -16, hi: -11.6, name: 'Firing particles at it', how: 'Fast particles are fired at the target. How many bounce away, and at what angles, shows how far across the thing inside must be.' },
+    { id: 'wave', emoji: '〰️', lo: -12.3, hi: -5, name: 'Wave patterns', how: 'Waves passing through evenly spaced gaps make a pattern of bright and dark lines. The spacing of the lines gives the length of one wave.' },
+    { id: 'spectrum', emoji: '🌈', lo: -10.6, hi: -9, name: 'The colours an atom gives off', how: 'Each kind of atom glows in its own exact colours. Those colours fix the energy of its electron, and quantum theory turns the energy into a size.' },
+    { id: 'xraydiff', emoji: '✳️', lo: -10.5, hi: -7, name: 'X-ray patterns', how: 'X-rays bounce off rows of atoms and overlap into a pattern of spots. Measuring the pattern gives the spacing of the atoms.' },
+    { id: 'electronmic', emoji: '⚛️', lo: -10, hi: -4, name: 'Electron microscope', how: 'Electrons act like waves far shorter than light, so they can show detail that light blurs. The picture is compared with something of known size.' },
+    { id: 'lightmic', emoji: '🔬', lo: -6.7, hi: -2.5, name: 'Light microscope', how: 'The magnified view is compared with a tiny ruler etched on glass. Details closer together than about 200 nanometres blur into one, because light waves are nearly that long themselves.' },
+    { id: 'ruler', emoji: '📏', lo: -4.5, hi: 2, name: 'Ruler, tape or calipers', how: 'Lay the measure beside it and read off the marks. Simple, and still the check on many of the cleverer methods.' },
+    { id: 'fossil', emoji: '🦴', lo: -4, hi: 1.6, name: 'Measuring the bones', how: 'The skeleton is laid out and measured along its curve. Missing bones are filled in from relatives, so the answer carries some uncertainty.' },
+    { id: 'survey', emoji: '📐', lo: 0, hi: 5.3, name: 'Angles and triangles', how: 'Measure one distance along the ground and the angle up to the top. Geometry gives the height nobody has to climb with a tape.' },
+    { id: 'geophysics', emoji: '🪨', lo: 1, hi: 6.8, name: 'Echoes and gravity from below ground', how: 'Sound sent into the rock echoes off buried layers, and tiny changes in the pull of gravity trace their shape. Drilling checks the result.' },
+    { id: 'satellite', emoji: '🛰️', lo: 0, hi: 7.3, name: 'Mapping from orbit', how: 'A satellite knows exactly where it is and which way it is looking, so each dot in its picture covers a known piece of ground.' },
+    { id: 'echo', emoji: '📡', lo: 0, hi: 13.4, name: 'Timing an echo', how: 'Send out a pulse of light or radio, time how long it takes to come back, multiply by the speed of light and halve it.' },
+    { id: 'angle', emoji: '🔭', lo: 4, hi: 23, name: 'Telescope: how wide it looks', how: 'A telescope measures how wide something looks as an angle. Once its distance is known, the angle gives the true width.' },
+    { id: 'orbits', emoji: '🌀', lo: 11, hi: 24, name: 'Following orbits', how: 'Watch things moving under gravity and work out the size of the path that fits. Their speed and the time they take pin down the distance.' },
+    { id: 'parallax', emoji: '👀', lo: 16, hi: 20.7, name: 'The shift of nearby stars', how: 'Look at a star in January and again in July, from opposite sides of the Earth’s orbit. The nearer the star, the more it seems to shift.' },
+    { id: 'candles', emoji: '🕯️', lo: 18.5, hi: 26, name: 'Stars of known brightness', how: 'Some stars give away how bright they really are, for example by how fast they pulse. The dimmer they look, the farther away they must be.' },
+    { id: 'redshift', emoji: '🔴', lo: 24, hi: 27, name: 'Stretched light', how: 'Space has been stretching while the light travelled, which makes its waves longer. The amount of stretch, with a model of how space expands, gives the distance.' },
+    { id: 'definition', emoji: '📖', lo: null, hi: null, name: 'Set by definition', how: 'Nobody had to measure this one. It is how far light goes in a chosen time, and the speed of light is fixed at exactly 299,792,458 metres each second.' }
+  ];
+  // First method: the main one. The rest also apply.
+  var ITEM_METHODS = {
+    universe: ['redshift'], 'ten-billion-ly': ['definition'], laniakea: ['redshift', 'candles'], 'coma-dist': ['candles', 'redshift'], 'virgo-sc': ['candles', 'redshift'],
+    'andromeda-dist': ['candles'], milkyway: ['candles', 'parallax'], 'galactic-centre': ['orbits', 'parallax'], 'local-bubble': ['parallax'], 'orion-nebula': ['angle', 'parallax'],
+    'alpha-cen-dist': ['parallax'], oort: ['orbits'], lightyear: ['definition'], 'light-month': ['definition'], heliosphere: ['echo'], 'solar-system': ['orbits', 'echo'],
+    betelgeuse: ['angle', 'parallax'], au: ['echo', 'orbits'], 'light-minute': ['definition'], sun: ['angle', 'echo'], 'moon-dist': ['echo'], jupiter: ['angle', 'echo'],
+    earth: ['satellite', 'survey'], moon: ['angle', 'echo'], reef: ['satellite'], 'grand-canyon': ['satellite', 'survey'], chicxulub: ['geophysics'], marathon: ['ruler'],
+    everest: ['survey', 'satellite'], eiffel: ['survey'], pyramid: ['survey', 'ruler'], 'football-pitch': ['ruler'], liberty: ['survey'], sequoia: ['survey', 'ruler'],
+    'blue-whale': ['ruler'], trex: ['fossil'], giraffe: ['survey', 'ruler'], elephant: ['ruler', 'survey'], door: ['ruler'], human: ['ruler'], basketball: ['ruler'], mouse: ['ruler'],
+    egg: ['ruler'], honeybee: ['ruler'], rice: ['ruler'], ladybird: ['ruler'], flea: ['lightmic', 'ruler'], sand: ['lightmic', 'ruler'], 'dust-mite': ['lightmic'], paramecium: ['lightmic'],
+    hair: ['lightmic', 'ruler'], pollen: ['lightmic', 'electronmic'], rbc: ['lightmic', 'electronmic'], ecoli: ['lightmic', 'electronmic'], mitochondrion: ['electronmic', 'lightmic'],
+    light: ['wave'], virus: ['electronmic'], ribosome: ['electronmic', 'xraydiff'], dna: ['xraydiff', 'electronmic'], water: ['xraydiff'], carbon: ['xraydiff'], hydrogen: ['spectrum'],
+    xray: ['wave'], gamma: ['wave'], nucleus: ['scatter'], proton: ['scatter', 'spectrum']
+  };
+  // One extra line where the general method leaves out the interesting part.
+  var METHOD_NOTES = {
+    'moon-dist': 'Astronauts left mirrors on the Moon from 1969 onward. Laser pulses still bounce off them, and the round trip takes about two and a half seconds.',
+    marathon: 'Race courses are measured by bicycle. A counter on the front wheel, checked against a steel tape, follows the shortest path a runner could take.',
+    everest: 'The first good value came in the 1850s, from angles measured more than 150 km away. Satellite positioning on the summit has since refined it.',
+    au: 'Radar bounced off Venus in 1961 settled it. Since 2012 the astronomical unit has been an exact number by agreement.',
+    oort: 'Nobody has seen the Oort Cloud. Comets keep falling in from every direction on enormous orbits, and those orbits point back to where they started.',
+    heliosphere: 'Voyager 1 crossed the edge in 2012 and Voyager 2 in 2018. Timing their radio signals says how far out that was. The rest of the shape is still being worked out.',
+    milkyway: 'We are inside it and cannot step out to look. Its width comes from mapping the distances of its stars one by one.',
+    'galactic-centre': 'Stars race around a black hole at the centre. Following one of them right around its orbit gives the distance to the middle.',
+    dna: 'X-ray patterns made by Rosalind Franklin and Raymond Gosling in 1952 helped show its shape and width.',
+    gamma: 'This wave is too short for ordinary slits, so its length is usually worked out from its energy instead.',
+    'blue-whale': 'The longest whales were measured on whaling decks. Living whales are now measured from drone photographs taken at a known height.',
+    pyramid: 'Its outer stones are gone, so the original edges are traced from marks left on the bedrock.',
+    universe: 'No light from farther away has had time to reach us. The edge is worked out, not seen as a wall.',
+    proton: 'Different methods gave slightly different answers for years, and the best value is still being refined.'
+  };
+  function methodsFor(id) { return (ITEM_METHODS[id] || ['ruler']).map(function (m) { return sxFind(MEASURING_METHODS, m); }).filter(Boolean); }
+
+  // ── How long to cross it? ──
+  var TRAVELLERS = [
+    { id: 'nail', emoji: '💅', speed: 1.3e-9, name: 'A growing fingernail', rate: 'about 3.5 mm a month' },
+    { id: 'ecoli', emoji: '🦠', speed: 2.5e-5, name: 'A swimming bacterium', rate: 'about 25 µm a second' },
+    { id: 'snail', emoji: '🐌', speed: 1e-3, name: 'A garden snail', rate: 'about 1 mm a second' },
+    { id: 'walk', emoji: '🚶', speed: 1.4, name: 'A person walking', rate: 'about 1.4 m a second' },
+    { id: 'jet', emoji: '✈️', speed: 250, name: 'An airliner', rate: 'about 900 km an hour' },
+    { id: 'voyager', emoji: '🛰️', speed: 1.7e4, name: 'Voyager 1', rate: 'about 17 km a second' },
+    { id: 'light', emoji: '💡', speed: _SX_SPEED_OF_LIGHT_MPS, name: 'Light', rate: 'about 300,000 km a second' }
+  ];
+  var AGE_OF_UNIVERSE_YEARS = 1.38e10;
+  // A duration as { key, n }: the unit a person would use, chosen here so the
+  // words can be translated where they are shown.
+  function plainDuration(seconds) {
+    if (!(seconds >= 0) || !isFinite(seconds)) return null;
+    if (seconds < 1e-12) return { key: 'instant', n: null };
+    if (seconds < 1e-9) return { key: 'trillionths', n: seconds * 1e12 };
+    if (seconds < 1e-6) return { key: 'billionths', n: seconds * 1e9 };
+    if (seconds < 1e-3) return { key: 'millionths', n: seconds * 1e6 };
+    if (seconds < 0.1) return { key: 'thousandths', n: seconds * 1e3 };
+    if (seconds < 90) return { key: 'seconds', n: seconds };
+    if (seconds < 5400) return { key: 'minutes', n: seconds / 60 };
+    if (seconds < 172800) return { key: 'hours', n: seconds / 3600 };
+    var years = seconds / 31557600;
+    if (years < 2) return { key: 'days', n: seconds / 86400 };
+    if (years > AGE_OF_UNIVERSE_YEARS) return { key: 'universe', n: years / AGE_OF_UNIVERSE_YEARS };
+    return { key: 'years', n: years };
+  }
+  function crossingTimes(size) {
+    return TRAVELLERS.map(function (who) { return { who: who, seconds: size / who.speed, time: plainDuration(size / who.speed) }; });
+  }
+
+  // ── Questions about things on the ladder ──
+  // Other words people use for them. Longest match wins, so "red blood cell"
+  // is not also counted as something shorter.
+  var LADDER_WORDS = {
+    universe: ['universe'], 'coma-dist': ['coma cluster'], laniakea: ['laniakea'], 'virgo-sc': ['virgo supercluster'], 'andromeda-dist': ['andromeda'], milkyway: ['milky way', 'our galaxy'],
+    'galactic-centre': ['centre of the milky way', 'center of the milky way', 'centre of the galaxy', 'center of the galaxy'], 'local-bubble': ['local bubble'], 'orion-nebula': ['orion nebula'],
+    'alpha-cen-dist': ['nearest star', 'alpha centauri', 'proxima'], oort: ['oort cloud'], lightyear: ['light year', 'light-year', 'lightyear'], heliosphere: ['heliosphere'], 'solar-system': ['solar system'],
+    betelgeuse: ['betelgeuse'], au: ['distance to the sun', 'far is the sun', 'far away is the sun', 'astronomical unit'], sun: ['sun'], jupiter: ['jupiter'], earth: ['earth'], moon: ['moon'],
+    'moon-dist': ['distance to the moon', 'far is the moon', 'far away is the moon'], reef: ['barrier reef'], 'grand-canyon': ['grand canyon'], chicxulub: ['chicxulub', 'dinosaur crater'], marathon: ['marathon'],
+    everest: ['everest'], eiffel: ['eiffel tower'], pyramid: ['pyramid'], 'football-pitch': ['football pitch', 'soccer field', 'soccer pitch', 'football field'], liberty: ['statue of liberty'], sequoia: ['sequoia'],
+    'blue-whale': ['blue whale', 'whale'], trex: ['tyrannosaurus', 't. rex', 't rex', 't-rex'], giraffe: ['giraffe'], elephant: ['elephant'], door: ['doorway', 'door'], human: ['person', 'human', 'people'],
+    basketball: ['basketball'], mouse: ['mouse', 'mice'], egg: ['egg'], honeybee: ['honeybee', 'honey bee', 'bee'], rice: ['grain of rice', 'rice'], ladybird: ['ladybird', 'ladybug'], flea: ['flea'],
+    sand: ['grain of sand', 'sand grain', 'sand'], 'dust-mite': ['dust mite'], paramecium: ['paramecium', 'paramecia'], hair: ['human hair', 'hair'], pollen: ['pollen'], rbc: ['red blood cell', 'blood cell'],
+    ecoli: ['e. coli', 'e coli', 'e.coli', 'bacterium', 'bacteria'], mitochondrion: ['mitochondrion', 'mitochondria'], light: ['wavelength of green light', 'wavelength of light', 'green light'], virus: ['virus', 'viruses'],
+    ribosome: ['ribosome'], dna: ['dna', 'double helix'], water: ['water molecule'], carbon: ['carbon atom', 'carbon'], hydrogen: ['hydrogen atom', 'hydrogen'], xray: ['x-ray', 'x ray'], gamma: ['gamma ray', 'gamma-ray'],
+    nucleus: ['nucleus'], proton: ['proton']
+  };
+  // The ladder things a question names, in the order it names them.
+  function ladderHits(question, items, nameOf) {
+    var q = ' ' + String(question || '').toLowerCase().replace(/[^\p{L}\p{N}.\- ]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    var words = [];
+    items.forEach(function (it) {
+      var list = (LADDER_WORDS[it.id] || []).slice(), own = nameOf ? String(nameOf(it) || '').toLowerCase().replace(/^(?:a|an|the) /, '').trim() : '';
+      if (own.length > 2) list.push(own);
+      list.forEach(function (w) { words.push({ id: it.id, word: w }); });
+    });
+    words.sort(function (a, b) { return b.word.length - a.word.length; });
+    var hits = [];
+    words.forEach(function (entry) {
+      var esc = entry.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var m = new RegExp('(?:^|[^\\p{L}\\p{N}])(' + esc + '(?:e?s)?)(?![\\p{L}\\p{N}])', 'u').exec(q);
+      if (!m) return;
+      var at = m.index + m[0].length - m[1].length;
+      q = q.slice(0, at) + new Array(m[1].length + 1).join('#') + q.slice(at + m[1].length);
+      if (!hits.some(function (x) { return x.id === entry.id; })) hits.push({ id: entry.id, at: at });
+    });
+    return hits.sort(function (a, b) { return a.at - b.at; }).map(function (x) { return x.id; });
+  }
+  function answerLadderQuestion(question, items, nameOf) {
+    var q = ' ' + String(question || '').toLowerCase().replace(/[^\p{L}\p{N}.\- ]+/gu, ' ').replace(/\s+/g, ' ').trim() + ' ';
+    // Weight, strength and cooling belong to the square-cube answer.
+    if (/\b(?:weigh|weight|weights|mass|volume|area|strong|strength|bone|bones|cool|heat|prefix)\b/.test(q)) return null;
+    if (!/\b(?:big|bigger|biggest|small|smaller|large|larger|wide|wider|tall|taller|long|longer|far|farther|further|size|sizes|across|many|fit|compare|compared|length|width|height|vs|versus)\b/.test(q)) return null;
+    var hits = ladderHits(q, items, nameOf);
+    if (!hits.length) return null;
+    var first = sxFind(items, hits[0]), second = hits[1] ? sxFind(items, hits[1]) : null;
+    if (!second) return { kind: 'one', item: first };
+    var small = first.size <= second.size ? first : second, big = small === first ? second : first;
+    return { kind: 'two', small: small, big: big, ratio: big.size / small.size };
+  }
+
+  // ── Find the mystery thing ──
+  // Guessing the middle halves what is left, so six or seven guesses find one
+  // thing in seventy. On this ladder "the middle" means the middle power of ten.
+  var MYSTERY_LEVELS = [
+    { id: 'far', name: 'Say how far off I am' },
+    { id: 'plain', name: 'Only say bigger or smaller' }
+  ];
+  function mysteryPool(items, setId) {
+    var set = sxFind(SORT_SETS, setId) || SORT_SETS[0], seen = Object.create(null);
+    // A personal height can equal another rung exactly; "bigger" would then be a lie.
+    return items.filter(function (it) { var e = log10(it.size); return e >= set.lo && e <= set.hi; }).sort(function (a, b) { return a.size - b.size; })
+      .filter(function (it) { if (seen[it.size]) return false; seen[it.size] = true; return true; });
+  }
+  function startMystery(items, levelId, setId, rng) {
+    var pool = mysteryPool(items, setId), level = sxFind(MYSTERY_LEVELS, levelId) || MYSTERY_LEVELS[0], set = sxFind(SORT_SETS, setId) || SORT_SETS[0];
+    if (pool.length < 4) return null;
+    return { level: level.id, set: set.id, pool: pool.map(function (i) { return i.id; }), target: pool[Math.floor((rng || Math.random)() * pool.length) % pool.length].id, guesses: [], clue: false, done: '' };
+  }
+  function mysteryRange(game) {
+    var at = game.pool.indexOf(game.target), lo = 0, hi = game.pool.length - 1;
+    game.guesses.forEach(function (id) { var g = game.pool.indexOf(id); if (g < at) lo = Math.max(lo, g + 1); else if (g > at) hi = Math.min(hi, g - 1); else { lo = hi = at; } });
+    return { lo: lo, hi: hi, left: hi - lo + 1, ids: game.pool.slice(lo, hi + 1) };
+  }
+  function mysteryStep(game, id, byId) {
+    var ratio = byId[game.target].size / byId[id].size;
+    return { id: id, dir: id === game.target ? 0 : ratio > 1 ? 1 : -1, powers: Math.round(Math.abs(log10(ratio))) };
+  }
+  // The most guesses anyone needs when each one halves the list.
+  function halvingGuesses(n) { return Math.ceil(log10(n + 1) / log10(2) - 1e-9); }
+
+  // ── Write it in powers of ten ──
+  var NOTATION_LEVELS = [
+    { id: 'read', name: '1. Read a power of ten' }, { id: 'write', name: '2. Write a number with a power of ten' },
+    { id: 'unit', name: '3. Change the unit to metres' }, { id: 'ratio', name: '4. How many times as long?' }
+  ];
+  var NOTATION_UNITS = [{ id: 'nm', sym: 'nm', e: -9 }, { id: 'um', sym: 'µm', e: -6 }, { id: 'mm', sym: 'mm', e: -3 }, { id: 'cm', sym: 'cm', e: -2 }, { id: 'km', sym: 'km', e: 3 }];
+  function sxZeros(n) { return new Array(Math.max(0, n) + 1).join('0'); }
+  // (tenths ÷ 10) × 10^e written out in full. Built from digits, never from a float.
+  function plainNumber(tenths, e) {
+    var digits = String(tenths), exp = e - 1;
+    if (tenths % 10 === 0) { digits = String(tenths / 10); exp = e; }
+    if (exp >= 0) return (digits + sxZeros(exp)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var places = -exp;
+    return digits.length > places ? digits.slice(0, digits.length - places) + '.' + digits.slice(digits.length - places) : '0.' + sxZeros(places - digits.length) + digits;
+  }
+  function twoFigures(size) { var p = size.toExponential(1).split('e'); return { tenths: Math.round(Number(p[0]) * 10), e: Number(p[1]) }; }
+  function coefficientText(tenths) { return tenths % 10 === 0 ? String(tenths / 10) : (tenths / 10).toFixed(1); }
+  // A true minus sign: a hyphen is short, and easy to miss in front of a power.
+  function minus(n) { return String(n).replace('-', '−'); }
+  function notationText(tenths, e) { return coefficientText(tenths) + ' × 10' + sup(e); }
+  function notationPool(items) {
+    return items.filter(function (it) { var f = twoFigures(it.size); return !it.you && f.e >= -10 && f.e <= 11 && Math.abs(f.e) >= 2; });
+  }
+  // A quotient that comes out exactly at one decimal place, so the arithmetic is about the powers.
+  function cleanRatio(big, small) {
+    var a = twoFigures(big.size), b = twoFigures(small.size), up = a.tenths >= b.tenths, t = a.tenths * (up ? 10 : 100) / b.tenths;
+    if (Math.abs(t - Math.round(t)) > 1e-9 || Math.round(t) > 99) return null;
+    return { tenths: Math.round(t), e: a.e - b.e - (up ? 0 : 1) };
+  }
+  function buildNotation(items, levelId, rng, avoidId) {
+    rng = rng || Math.random;
+    var level = sxFind(NOTATION_LEVELS, levelId) || NOTATION_LEVELS[0], pool = notationPool(items), i, j;
+    function pick(list) { return list[Math.floor(rng() * list.length) % list.length]; }
+    var fresh = pool.filter(function (it) { return it.id !== avoidId; });
+    if (level.id === 'ratio') {
+      var pairs = [];
+      for (i = 0; i < fresh.length; i++) for (j = 0; j < pool.length; j++) {
+        if (fresh[i].size / pool[j].size < 100 || fresh[i].size / pool[j].size > 1e9) continue;
+        var r = cleanRatio(fresh[i], pool[j]); if (r) pairs.push({ big: fresh[i], small: pool[j], r: r });
+      }
+      var p = pick(pairs); return { level: level.id, id: p.big.id, other: p.small.id, tenths: p.r.tenths, e: p.r.e };
+    }
+    if (level.id === 'unit') {
+      var able = [];
+      fresh.forEach(function (it) { var f = twoFigures(it.size); NOTATION_UNITS.forEach(function (u) { var d = f.e - u.e; if (d >= 0 && d <= 2 && !(u.id === 'cm' && f.e > -1)) able.push({ it: it, f: f, u: u }); }); });
+      var q = pick(able); return { level: level.id, id: q.it.id, unit: q.u.sym, shown: plainNumber(q.f.tenths, q.f.e - q.u.e), unitE: q.u.e, tenths: q.f.tenths, e: q.f.e };
+    }
+    var one = pick(fresh), f1 = twoFigures(one.size), out = { level: level.id, id: one.id, tenths: f1.tenths, e: f1.e, shown: plainNumber(f1.tenths, f1.e) };
+    if (level.id === 'read') {
+      // The mirror power is the commonest slip; the next power along is the second.
+      var wrong = [-f1.e, f1.e + (rng() < 0.5 ? 1 : -1)], order = [f1.e].concat(wrong), turn = Math.floor(rng() * 3);
+      out.choices = [0, 1, 2].map(function (n) { var e = order[(n + turn) % 3]; return { e: e, text: plainNumber(f1.tenths, e) }; });
+    }
+    return out;
+  }
+  function typedNumber(text) {
+    var t = String(text == null ? '' : text).trim().replace(/[−–]/g, '-').replace(/,(?=\d{3}\b)/g, '').replace(',', '.');
+    return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(t) ? Number(t) : NaN;
+  }
+  // What went wrong matters more than that it did: each slip gets its own reply.
+  function judgeNotation(q, aText, nText) {
+    var a = typedNumber(aText), n = typedNumber(nText), want = q.tenths / 10;
+    if (!isFinite(a) || !isFinite(n) || n % 1 !== 0) return { ok: false, fault: 'blank' };
+    if (a <= 0) return { ok: false, fault: 'digits' };
+    var same = Math.abs(a - want) < 1e-9, off = n - q.e;
+    if (same && off === 0) return { ok: true, fault: '' };
+    if (same && n === -q.e) return { ok: false, fault: 'sign' };
+    if (same) return { ok: false, fault: 'places', off: off };
+    var shift = log10(a / want);
+    if (Math.abs(shift - Math.round(shift)) < 1e-9) return Math.round(shift) + n === q.e ? { ok: false, fault: 'coefficient' } : { ok: false, fault: 'places', off: off + Math.round(shift) };
+    return { ok: false, fault: off === 0 ? 'digits' : 'both' };
+  }
+
+  // ── Walk the model ──
+  // Distances and widths in metres: NASA's planetary fact sheet, with the Earth, Jupiter and Sun as this ladder states them.
+  var WALKS = [
+    { id: 'solar', emoji: '☀️', name: 'The Solar System', start: { name: 'The Sun', emoji: '☀️', size: 1.392e9 }, ends: ['mars', 'jupiter', 'neptune'], ask: 'earth', beyond: 4.1e16, stops: [
+      { id: 'mercury', name: 'Mercury', emoji: '⚫', at: 5.79e10, size: 4.879e6 }, { id: 'venus', name: 'Venus', emoji: '🟡', at: 1.082e11, size: 1.2104e7 }, { id: 'earth', name: 'The Earth', emoji: '🌍', at: 1.496e11, size: 1.2742e7 },
+      { id: 'mars', name: 'Mars', emoji: '🔴', at: 2.28e11, size: 6.792e6 }, { id: 'jupiter', name: 'Jupiter', emoji: '🟠', at: 7.785e11, size: 1.43e8 }, { id: 'saturn', name: 'Saturn', emoji: '🪐', at: 1.432e12, size: 1.20536e8 },
+      { id: 'uranus', name: 'Uranus', emoji: '🔵', at: 2.867e12, size: 5.1118e7 }, { id: 'neptune', name: 'Neptune', emoji: '🔵', at: 4.515e12, size: 4.9528e7 }] },
+    { id: 'moon', emoji: '🌙', name: 'The Earth and the Moon', start: { name: 'The Earth', emoji: '🌍', size: 1.2742e7 }, ends: ['moon'], ask: 'geo', beyond: 0, stops: [
+      { id: 'iss', name: 'The Space Station', emoji: '🛰️', at: 6.791e6, size: 109, up: 4.2e5 }, { id: 'geo', name: 'Television satellites', emoji: '📡', at: 4.2164e7, size: 0, up: 3.5786e7 }, { id: 'moon', name: 'The Moon', emoji: '🌕', at: 3.844e8, size: 3.475e6 }] },
+    { id: 'stars', emoji: '✨', name: 'The Sun and the next star', start: { name: 'The Sun', emoji: '☀️', size: 1.392e9 }, ends: ['centauri'], ask: 'neptune', beyond: 0, stops: [
+      { id: 'neptune', name: 'Neptune', emoji: '🔵', at: 4.515e12, size: 4.9528e7 }, { id: 'heliopause', name: 'The edge of the heliosphere', emoji: '🛡️', at: 1.82e13, size: 0 }, { id: 'oortedge', name: 'The edge of the Oort Cloud', emoji: '☁️', at: 7.5e15, size: 0 }, { id: 'centauri', name: 'The nearest star system', emoji: '⭐', at: 4.1e16, size: 0 }] },
+    { id: 'atom', emoji: '⚛️', name: 'Inside a gold atom', start: { name: 'The nucleus', emoji: '🎯', size: 1.4e-14 }, ends: ['edge'], ask: '', beyond: 0, stops: [
+      { id: 'edge', name: 'The edge of the atom', emoji: '⚛️', at: 1.44e-10, size: 0 }] }
+  ];
+  var WALK_PLACES = [{ id: 'room', len: 9, name: 'A classroom, 9 m' }, { id: 'corridor', len: 30, name: 'A corridor, 30 m' }, { id: 'pitch', len: 105, name: 'A football pitch, 105 m' }, { id: 'path', len: 1000, name: 'A path, 1 km' }];
+  var WALK_STEP = 0.75, WALK_MIN = 2, WALK_MAX = 20000;
+  // Things a school can actually find, by width in metres.
+  var STAND_INS = [{ id: 'salt', size: 3e-4, name: 'a grain of salt' }, { id: 'sugar', size: 5e-4, name: 'a grain of sugar' }, { id: 'poppy', size: 1e-3, name: 'a poppy seed' }, { id: 'mustard', size: 1.7e-3, name: 'a mustard seed' }, { id: 'sesame', size: 2.5e-3, name: 'a sesame seed' }, { id: 'peppercorn', size: 5e-3, name: 'a peppercorn' },
+    { id: 'pea', size: 9e-3, name: 'a pea' }, { id: 'marble', size: 0.016, name: 'a marble' }, { id: 'cherry', size: 0.025, name: 'a cherry' }, { id: 'pingpong', size: 0.04, name: 'a table tennis ball' }, { id: 'orange', size: 0.075, name: 'an orange' },
+    { id: 'grapefruit', size: 0.12, name: 'a grapefruit' }, { id: 'football', size: 0.22, name: 'a football' }, { id: 'beachball', size: 0.4, name: 'a beach ball' }, { id: 'gymball', size: 0.65, name: 'a gym ball' }, { id: 'hoop', size: 0.95, name: 'a hula hoop' }];
+  function standInFor(size) {
+    var best = null, off = Infinity;
+    STAND_INS.forEach(function (s) { var d = Math.abs(log10(size / s.size)); if (d < off) { off = d; best = s; } });
+    return off <= log10(1.45) ? best : null;
+  }
+  function validWalkLength(v) { var n = typedNumber(v); return isFinite(n) && n >= WALK_MIN && n <= WALK_MAX ? n : null; }
+  function walkPlan(walkId, endId, length) {
+    var walk = sxFind(WALKS, walkId) || WALKS[0], end = walk.ends.indexOf(endId) >= 0 ? endId : walk.ends[walk.ends.length - 1], last = sxFind(walk.stops, end), factor = length / last.at;
+    var stops = walk.stops.filter(function (s) { return s.at <= last.at; }).map(function (s) { return { id: s.id, name: s.name, emoji: s.emoji, at: s.at * factor, share: s.at / last.at, size: s.size * factor, up: s.up ? s.up * factor : 0 }; });
+    return { walk: walk, end: end, length: length, factor: factor, start: walk.start.size * factor, stops: stops, beyond: walk.beyond * factor, light: _SX_SPEED_OF_LIGHT_MPS * factor };
+  }
+  // The wrong answer worth offering is the evenly spaced one: it is how every poster draws it.
+  function walkChoices(plan) {
+    var i = plan.stops.map(function (s) { return s.id; }).indexOf(plan.walk.ask);
+    if (i < 0) return modelChoices(plan.start, 1).map(function (c) { return { len: c.size, right: c.step === 0 }; });
+    var real = plan.stops[i].at, even = plan.length * (i + 1) / plan.stops.length, apart = Math.max(even / real, real / even);
+    var third = apart > 4 ? Math.sqrt(real * even) : real / 3;
+    return [{ len: real, right: true }, { len: even, right: false }, { len: third, right: false }].sort(function (a, b) { return a.len - b.len; });
+  }
+
+  // ── Squeeze all of time ──
+  var YEAR_SECONDS = 31557600;
+  var TIME_EVENTS = [
+    { id: 'bang', ago: 13.8e9, emoji: '💥', name: 'The Big Bang' }, { id: 'stars', ago: 13.6e9, emoji: '✨', name: 'The first stars' }, { id: 'earth', ago: 4.54e9, emoji: '🌍', name: 'The Earth forms' },
+    { id: 'life', ago: 3.5e9, emoji: '🦠', name: 'Clear signs of living things' }, { id: 'oxygen', ago: 2.4e9, emoji: '💨', name: 'Oxygen builds up in the air' }, { id: 'animals', ago: 5.75e8, emoji: '🪸', name: 'The first large animals' },
+    { id: 'dinosaurs', ago: 2.3e8, emoji: '🦕', name: 'The first dinosaurs' }, { id: 'asteroid', ago: 6.6e7, emoji: '☄️', name: 'The Chicxulub asteroid hits' }, { id: 'humans', ago: 3e5, emoji: '🧍', name: 'The first people like us' },
+    { id: 'farming', ago: 1.2e4, emoji: '🌾', name: 'Farming begins' }, { id: 'pyramid', ago: 4.6e3, emoji: '🔺', name: 'The Great Pyramid is built' }, { id: 'printing', ago: 580, emoji: '📖', name: 'Books are printed in Europe' }
+  ];
+  var SQUEEZE_SPANS = [
+    { id: 'year', kind: 'time', size: 31536000, emoji: '📅', name: 'One year' }, { id: 'day', kind: 'time', size: 86400, emoji: '🕛', name: 'One day' },
+    { id: 'pitch', kind: 'length', size: 105, emoji: '🥅', name: 'A football pitch' }, { id: 'arms', kind: 'length', size: 1.5, emoji: '🧍', name: 'Your outstretched arms' }
+  ];
+  function squeezeAt(span, yearsAgo) { var share = yearsAgo / AGE_OF_UNIVERSE_YEARS; return { fromEnd: share * span.size, fromStart: (1 - share) * span.size, share: 1 - share }; }
+
+  // ── The ladder of time ── seconds
+  var TIME_LADDER = [
+    { id: 'proton', s: 5.6e-24, emoji: '🔴', name: 'Light crosses a proton', text: 'Nothing anyone has timed with a clock is this short. It is worked out from the size of the proton and the speed of light.' },
+    { id: 'pulse', s: 1.92e-17, emoji: '⚡', name: 'The shortest flash of light ever made', text: 'About 19 attoseconds, announced in 2025. Flashes this short can catch electrons moving inside atoms.' },
+    { id: 'wave', s: 1.83e-15, emoji: '🟢', name: 'One wave of green light goes by', text: 'Light takes this long to travel one of its own wavelengths.' },
+    { id: 'turn', s: 2e-12, emoji: '💧', name: 'A water molecule turns round', text: 'In a glass of water every molecule is tumbling, and tugs loose from its neighbours about this often.' },
+    { id: 'tick', s: 3.3e-10, emoji: '💻', name: 'One tick of a computer chip', text: 'A chip running at three billion ticks a second. Light covers only about 10 centimetres in that time, which is one reason chips are small.' },
+    { id: 'muon', s: 2.2e-6, emoji: '🌠', name: 'The life of a muon', text: 'Muons rain down from the top of the air. They last about this long before they fall apart.' },
+    { id: 'flash', s: 1e-3, emoji: '📸', name: 'A camera flash', text: 'Short enough to freeze a splash of water.' },
+    { id: 'wing', s: 4.3e-3, emoji: '🐝', name: 'One wingbeat of a honeybee', text: 'About 230 beats every second. The buzz you hear is that number.' },
+    { id: 'blink', s: 0.2, emoji: '👁️', name: 'A blink', text: 'Blinks vary, but most take between a tenth and four tenths of a second.' },
+    { id: 'heart', s: 0.9, emoji: '❤️', name: 'A heartbeat', text: 'For an adult at rest, a little more than one beat a second.' },
+    { id: 'sprint', s: 9.58, emoji: '🏃', name: 'The 100 metre world record', text: 'Usain Bolt ran it in 9.58 seconds in Berlin in 2009.' },
+    { id: 'sunlight', s: 499, emoji: '☀️', name: 'Sunlight reaches the Earth', text: 'The light on your face left the Sun more than eight minutes ago.' },
+    { id: 'match', s: 5400, emoji: '⚽', name: 'A football match', text: 'Ninety minutes, without the break.' },
+    { id: 'day', s: 86400, emoji: '🌗', name: 'One day', text: 'The Earth turns to face the Sun again.' },
+    { id: 'orbit', s: 2.36e6, emoji: '🌙', name: 'The Moon goes round the Earth', text: 'About 27 days, measured against the stars.' },
+    { id: 'year', s: 3.156e7, emoji: '🌍', name: 'One year', text: 'Once around the Sun. In that time light travels one light year.' },
+    { id: 'life', s: 2.3e9, emoji: '👵', name: 'A human lifetime', text: 'About 73 years, the average around the world. A little over two billion seconds.' },
+    { id: 'pyramid', s: 1.45e11, emoji: '🔺', name: 'Since the Great Pyramid was built', text: 'About 4,600 years: some sixty lifetimes, one after another.' },
+    { id: 'people', s: 9.5e12, emoji: '🧍', name: 'Since the first people like us', text: 'About 300,000 years, from the oldest bones found so far.' },
+    { id: 'asteroid', s: 2.08e15, emoji: '☄️', name: 'Since the Chicxulub asteroid', text: 'About 66 million years.' },
+    { id: 'galaxy', s: 7.3e15, emoji: '🌀', name: 'The Sun goes round the Milky Way', text: 'About 230 million years. The last time we were here, the first dinosaurs were new.' },
+    { id: 'earth', s: 1.43e17, emoji: '🌎', name: 'The age of the Earth', text: 'About 4.54 billion years, from the slow decay of uranium in ancient rocks.' },
+    { id: 'universe', s: 4.35e17, emoji: '🌌', name: 'The age of the universe', text: 'About 13.8 billion years.' }
+  ];
+
+  // ── How heavy is everything? ── kilograms, rounded; `long` marks a thing whose stated size is its longest side, not its width.
+  var THING_MASSES = {
+    proton: { kg: 1.67e-27 }, nucleus: { kg: 3.27e-25 }, hydrogen: { kg: 1.67e-27 }, carbon: { kg: 1.99e-26 }, water: { kg: 2.99e-26 }, ribosome: { kg: 5.5e-21 }, virus: { kg: 3e-19 },
+    ecoli: { kg: 1e-15, long: true }, rbc: { kg: 1e-13 }, pollen: { kg: 1e-11 }, sand: { kg: 1.7e-7 }, flea: { kg: 5e-7, long: true }, rice: { kg: 2.5e-5, long: true }, honeybee: { kg: 1e-4, long: true },
+    egg: { kg: 0.06 }, mouse: { kg: 0.02, long: true }, basketball: { kg: 0.62 }, human: { kg: 62, long: true, size: 1.7 }, elephant: { kg: 6000 }, giraffe: { kg: 1200, long: true }, trex: { kg: 8000, long: true },
+    'blue-whale': { kg: 1e5, long: true }, sequoia: { kg: 1.9e6, long: true }, eiffel: { kg: 1.01e7, long: true }, pyramid: { kg: 6e9 }, moon: { kg: 7.35e22 }, earth: { kg: 5.97e24 }, jupiter: { kg: 1.898e27 }, sun: { kg: 1.989e30 },
+    betelgeuse: { kg: 3.5e31 }, 'orion-nebula': { kg: 4e33 }, milkyway: { kg: 1.2e41 }, laniakea: { kg: 2e47 }, universe: { kg: 1.5e53 }
+  };
+  var MASS_VISITORS = [
+    { id: 'whitedwarf', emoji: '⚪', name: 'A white dwarf star', size: 1.17e7, kg: 2.02e30, text: 'Sirius B: as heavy as the Sun, but smaller than the Earth.' },
+    { id: 'neutronstar', emoji: '💠', name: 'A neutron star', size: 2.4e4, kg: 2.8e30, text: 'Heavier than the Sun and only as wide as a city. It is packed as tightly as the nucleus of an atom, so it sits on the same line as one.' },
+    { id: 'blackhole', emoji: '⚫', name: 'The black hole in our galaxy', size: 2.54e10, kg: 8.55e36, text: 'Sagittarius A*, about four million Suns. It sits exactly on the edge, because that edge is what makes it black.' }
+  ];
+  var MASS_NOTES = {
+    human: 'A world average for adults, about 62 kg.', milkyway: 'This counts its stars and gas, not its dark matter.', universe: 'This counts ordinary matter only, inside the part we can see.', laniakea: 'This includes dark matter. It is about a hundred quadrillion Suns.',
+    basketball: 'It is mostly air, so it floats: that is why it sits below the water line.', virus: 'Worked out from its size. Single particles vary a lot.', betelgeuse: 'It is heavier than the Sun, but so puffed up that most of it is far thinner than the air around you.',
+    trex: 'An estimate from its bones.', sequoia: 'An estimate for the whole living tree, water included.'
+  };
+  var WATER_BALL = Math.PI / 6 * 1000, NUCLEAR_BALL = Math.PI / 6 * 2.3e17, HOLE_PER_METRE = _SX_SPEED_OF_LIGHT_MPS * _SX_SPEED_OF_LIGHT_MPS / (4 * 6.674e-11);
+  function massThings(items) {
+    var out = items.filter(function (it) { return THING_MASSES[it.id]; }).map(function (it) {
+      var m = THING_MASSES[it.id]; return { id: it.id, item: it, emoji: it.emoji, size: m.size || it.size, kg: m.kg, long: !!m.long };
+    }).concat(MASS_VISITORS.map(function (v) { return { id: v.id, item: null, emoji: v.emoji, size: v.size, kg: v.kg, name: v.name, text: v.text, long: false }; }));
+    return out.map(function (t) { t.water = t.kg / (WATER_BALL * Math.pow(t.size, 3)); return t; }).sort(function (a, b) { return a.kg - b.kg; });
+  }
+  function massText(kg) {
+    if (kg >= 1e3 && kg < 1e15) return bigCount(kg / 1e3) + (Number(bigCount(kg / 1e3)) === 1 ? ' tonne' : ' tonnes');
+    if (kg >= 1 && kg < 1e3) return round2(kg) + ' kg';
+    if (kg >= 1e-3 && kg < 1) return round2(kg * 1e3) + ' g';
+    if (kg >= 1e-7 && kg < 1e-3) return round2(kg * 1e6) + ' mg';
+    return sciNotation(kg).replace(/ m$/, ' kg');
+  }
+  function answerMassQuestion(question, items, nameOf) {
+    var q = String(question || '').toLowerCase();
+    if (!/\b(?:weigh|weighs|weight|heavy|heavier|heaviest|mass|light|lighter)\b/.test(q) || /\b(?:strong|strength|bone|bones|cool|heat|scale|scaled|cube|year|years|travel|speed|wave|wavelength)\b/.test(q)) return null;
+    var hits = ladderHits(q, items, nameOf).map(function (id) { return sxFind(massThings(items), id); });
+    if (!hits.length || hits.some(function (x) { return !x; })) return null;
+    if (hits.length === 1) return { kind: 'one', thing: hits[0] };
+    var heavy = hits[0].kg >= hits[1].kg ? hits[0] : hits[1], light = heavy === hits[0] ? hits[1] : hits[0];
+    return { kind: 'two', heavy: heavy, light: light, ratio: heavy.kg / light.kg };
+  }
+  // ── Activities: panels ────────────────────────────────────────────────
+  // Real components, not more hooks inside the tool's own render: each keeps
+  // its own state, and typing in one does not repaint the other's work. `kit`
+  // is the render's theme, strings and ladder, passed down each time.
+  function sxPower(k, e) {
+    // "10^5.4" is code; a raised exponent is how it is written on paper. The
+    // screen reader gets the words, since "10 5.4" would be a wrong number.
+    return k.h('span', null, k.h('span', { 'aria-hidden': 'true', style: { whiteSpace: 'nowrap' } }, '10', k.h('sup', { style: { fontSize: '.72em', lineHeight: 0 } }, String(e).replace('-', '−')), ' m'),
+      k.h('span', { className: 'sx-sr' }, k.S('power_sr', '10 to the power {e} metres', { e: e })));
+  }
+  function sxDuration(k, time) {
+    if (!time) return '';
+    var n = time.n == null ? '' : time.n >= 1e4 ? bigCount(time.n) : time.n >= 100 ? String(Number(time.n.toPrecision(3))) : String(Number(time.n.toPrecision(2)));
+    var words = {
+      instant: k.S('dur_instant', 'less than a trillionth of a second'), trillionths: k.S('dur_trillionths', '{n} trillionths of a second'), billionths: k.S('dur_billionths', '{n} billionths of a second'),
+      millionths: k.S('dur_millionths', '{n} millionths of a second'), thousandths: k.S('dur_thousandths', '{n} thousandths of a second'), seconds: k.S('dur_seconds', '{n} seconds'), minutes: k.S('dur_minutes', '{n} minutes'),
+      hours: k.S('dur_hours', '{n} hours'), days: k.S('dur_days', '{n} days'), years: k.S('dur_years', '{n} years'), universe: k.S('dur_universe', '{n} times the age of the universe')
+    };
+    return fmt(words[time.key], { n: n });
+  }
+  // A model size is only as good as the rounded sizes it came from: three figures, not nine.
+  function roughLength(m) { return humanLength(Number(m.toPrecision(3))); }
+  // A small powers-of-ten line with numbered dots; the list beside it says what
+  // each number is, so the drawing itself carries no names to collide.
+  function sxLogLine(k, sizes, label) {
+    var h = k.h, P = k.P, W = 320, y = 40, pad = 18, es = sizes.map(log10);
+    var lo = Math.floor(Math.min.apply(null, es) - 0.15), hi = Math.ceil(Math.max.apply(null, es) + 0.15), step = Math.max(1, Math.ceil((hi - lo) / 8));
+    function X(e) { return pad + (e - lo) / (hi - lo) * (W - 2 * pad); }
+    var ticks = [], lastX = -99, raised = false;
+    for (var e = lo; e <= hi; e++) ticks.push(e);
+    return h('svg', { viewBox: '0 0 ' + W + ' 68', role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } },
+      h('line', { x1: pad, y1: y, x2: W - pad, y2: y, stroke: P.dim, strokeWidth: 1.5 }),
+      ticks.map(function (e, i) {
+        return h('g', { key: e }, h('line', { x1: X(e), y1: y - 4, x2: X(e), y2: y + 4, stroke: P.dim, strokeWidth: 1 }),
+          i % step === 0 ? h('text', { x: X(e), y: y + 19, textAnchor: 'middle', fontSize: 10, fill: P.dim }, '10' + sup(e)) : null);
+      }),
+      es.map(function (e, i) {
+        var x = X(e); raised = x - lastX < 17 ? !raised : false; lastX = x;
+        return h('g', { key: 'p' + i }, h('line', { x1: x, y1: y, x2: x, y2: raised ? 14 : 28, stroke: P.accent, strokeWidth: 1 }), h('circle', { cx: x, cy: raised ? 11 : 27, r: 8, fill: P.accentBtn }),
+          h('text', { x: x, y: (raised ? 11 : 27) + 3.6, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: P.accentFg }, i + 1));
+      }));
+  }
+  function SxCopyLink(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S;
+    var _state = React.useState(''), state = _state[0], setState = _state[1], timer = React.useRef(null), live = React.useRef(true);
+    React.useEffect(function () { live.current = true; return function () { live.current = false; clearTimeout(timer.current); }; }, []);
+    React.useEffect(function () { setState(''); }, [props.url]);
+    return h(React.Fragment, null,
+      h('button', { type: 'button', style: Object.assign({}, k.btn, { padding: '4px 8px' }), title: props.hint, onClick: function () {
+        clearTimeout(timer.current);
+        copyPlain(props.url).then(function (ok) {
+          if (!live.current) return;
+          setState(ok ? 'copied' : 'failed');
+          k.say(ok ? S('link_copied', 'Link copied') : S('link_failed', 'Copying was blocked here. Select the link and copy it by hand:'));
+          if (ok) timer.current = setTimeout(function () { if (live.current) setState(''); }, 2400);
+        });
+      } }, state === 'copied' ? '✓ ' + S('link_copied', 'Link copied') : '🔗 ' + props.label),
+      state === 'failed' ? h('label', { className: 'sx-act-small', style: { display: 'block', width: '100%', color: k.P.dim } }, S('link_failed', 'Copying was blocked here. Select the link and copy it by hand:'),
+        h('input', { type: 'text', readOnly: true, value: props.url, onFocus: function (ev) { try { ev.target.select(); } catch (_) {} }, style: Object.assign({}, k.sel, { width: '100%', marginTop: 4 }) })) : null);
+  }
+  // An activity is built the first time it is opened and then kept: a closed one costs nothing to draw, and closing one loses nothing.
+  function sxActivity(id, title, Body) {
+    return function SxActivity(props) {
+      var k = props.kit, _built = k.React.useState(false), bodyRef = k.React.useRef(null), _heard = k.React.useState(''), busy = k.speaking === 'act-' + id;
+      function readOut() {
+        if (!bodyRef.current || k.speaking) return;
+        if (_sxIsGlobalMuted()) { _heard[1]('muted'); return; }
+        var text = sayPowers(readableText(bodyRef.current, function (list) { return k.S('say_choices', 'The choices: {list}.', { list: list }); }), function (n) { return k.S('say_power', '10 to the power of {n}', { n: n }); }, function (n) { return k.S('say_minus', 'minus {n}', { n: n }); });
+        _heard[1]('on'); k.speak('act-' + id, text);
+      }
+      return k.h('details', { ref: props.panelRef, className: 'sx-activity', 'data-sx-activity': id, onToggle: function (e) { if (e.currentTarget.open) _built[1](true); } },
+        k.h('summary', { style: { color: k.P.text } }, title(k.S)),
+        _built[0] ? k.h('div', { ref: bodyRef, className: 'sx-act-body', style: { background: k.P.panel2, borderColor: k.P.line, color: k.P.text } },
+          k.speak ? k.h('div', { className: 'sx-act-row sx-act-say' }, k.h('button', { type: 'button', 'aria-disabled': !!k.speaking, style: Object.assign({}, k.btn, { padding: '4px 8px', fontSize: '0.75rem' }), onClick: readOut }, k.h('span', { 'aria-hidden': 'true' }, '🔊 '), busy ? k.S('read_aloud_busy', 'Speaking…') : k.S('read_aloud', 'Read this aloud')),
+            _heard[0] === 'on' && k.hush ? k.h('button', { type: 'button', style: Object.assign({}, k.btn, { padding: '4px 8px', fontSize: '0.75rem' }), onClick: function () { _heard[1](''); k.hush(); } }, k.S('read_aloud_stop', 'Stop reading')) : null,
+            k.h('span', { role: 'status', className: 'sx-act-small', style: { color: k.P.dim } }, _heard[0] === 'muted' ? k.S('read_aloud_muted', 'Sound is turned off. Turn it on to listen.') : '')) : null,
+          k.h(Body, props)) : null);
+    };
+  }
+
+  function SxSortLabBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, byId = k.byId, start = props.start || {};
+    var _level = React.useState(sxFind(SORT_LEVELS, start.level) ? start.level : 'wide'), level = _level[0], setLevel = _level[1];
+    var _set = React.useState(sxFind(SORT_SETS, start.set) ? start.set : 'all'), setId = _set[0], setSetId = _set[1];
+    function fresh(nextLevel, nextSet) { return Object.assign({ checks: 0, result: null, done: '', xp: 0 }, buildSortRound(k.items, nextLevel, nextSet)); }
+    var _round = React.useState(function () { return fresh(level, setId); }), round = _round[0], setRound = _round[1];
+    var listRef = React.useRef(null), resultRef = React.useRef(null), focusNext = React.useRef(null);
+    // Moving a row moves its DOM node, which drops keyboard focus: put it back
+    // on the same row, on the other arrow once this one has run out.
+    React.useEffect(function () {
+      var want = focusNext.current; focusNext.current = null;
+      if (!want || !listRef.current) return;
+      if (want === 'result') { if (resultRef.current) resultRef.current.focus({ preventScroll: true }); return; }
+      var row = listRef.current.querySelector('[data-sort-id="' + want.id + '"]'); if (!row) return;
+      var target = row.querySelector('[data-dir="' + want.dir + '"]:not(:disabled)') || row.querySelector('button:not(:disabled)');
+      if (target) target.focus({ preventScroll: true });
+    }, [round]);
+    function newRound(nextLevel, nextSet) {
+      setRound(fresh(nextLevel, nextSet)); k.say(S('sort_new_sr', 'New set. Put these in order, smallest at the top.'));
+    }
+    function move(index, dir) {
+      var to = index + dir; if (round.done || to < 0 || to >= round.order.length) return;
+      var order = round.order.slice(), id = order[index]; order[index] = order[to]; order[to] = id;
+      focusNext.current = { id: id, dir: dir < 0 ? 'up' : 'down' };
+      setRound(Object.assign({}, round, { order: order, result: null }));
+      k.say(S('sort_moved_sr', '{name}, now {n} of {total}.', { name: k.nameOf(byId[id]), n: to + 1, total: order.length }));
+    }
+    function check() {
+      var result = gradeOrder(round.order, byId), checks = round.checks + 1, next = Object.assign({}, round, { checks: checks, result: result });
+      if (result.solved) {
+        next.done = 'solved'; next.xp = k.award('sort', true); focusNext.current = 'result';
+        k.count(function (cur) { cur.sortCount = (Number(cur.sortCount) || 0) + 1; if (checks === 1) cur.sortFirst = (Number(cur.sortFirst) || 0) + 1; });
+      }
+      setRound(next);
+    }
+    function reveal() { var result = gradeOrder(round.order, byId); focusNext.current = 'result'; setRound(Object.assign({}, round, { order: result.answer, result: result, done: 'shown' })); }
+    var shown = !!round.done, jump = shown ? largestJump(round.order, byId) : null, solvedCount = Number(props.solved) || 0, firstCount = Number(props.first) || 0;
+    var feedback = !round.result || shown ? '' : round.result.placed
+      ? S('sort_placed', '{n} of {total} are in the right place.', { n: round.result.placed, total: round.result.total }) : S('sort_none', 'None are in the right place yet.');
+    if (feedback && round.checks > 1 && round.result.pair) feedback += ' ' + S('sort_hint_pair', 'Think again about these two neighbours: {a} and {b}.', { a: lowerArticle(k.nameOf(byId[round.result.pair[0]])), b: lowerArticle(k.nameOf(byId[round.result.pair[1]])) });
+    else if (feedback) feedback += ' ' + S('sort_hint_first', 'Find the one you are surest about and build out from it.');
+    return h(k.React.Fragment, null, [
+      h('p', { key: 'intro' }, S('sort_intro', 'Move them until the smallest is at the top. The sizes appear when you are done.')),
+      h('div', { key: 'cfg', className: 'sx-act-pair' },
+        h('label', null, S('sort_level', 'How far apart'), h('select', { value: level, style: k.sel, onChange: function (ev) { setLevel(ev.target.value); newRound(ev.target.value, setId); } },
+          SORT_LEVELS.map(function (x) { return h('option', { key: x.id, value: x.id }, S('sort_level_' + x.id, x.name)); }))),
+        h('label', null, S('sort_set', 'Which things'), h('select', { value: setId, style: k.sel, onChange: function (ev) { setSetId(ev.target.value); newRound(level, ev.target.value); } },
+          SORT_SETS.map(function (x) { return h('option', { key: x.id, value: x.id }, S('sort_set_' + x.id, x.name)); })))),
+      h('ol', { key: 'list', ref: listRef, className: 'sx-sort-list', 'aria-label': S('sort_list_aria', 'Your order, smallest first') }, round.order.map(function (id, i) {
+        var item = byId[id], name = k.nameOf(item), bad = !shown && round.checks > 1 && round.result && round.result.pair && round.result.pair.indexOf(id) >= 0;
+        return h('li', { key: id, 'data-sort-id': id, style: { background: P.bg, borderColor: shown ? P.ok : bad ? P.warn : P.line } },
+          h('span', { className: 'sx-sort-n', style: { color: P.dim } }, i + 1),
+          h('span', { 'aria-hidden': 'true' }, item.emoji),
+          h('span', { className: 'sx-sort-name' }, h('strong', null, name),
+            shown ? h('span', { style: { color: P.dim } }, k.lengthText(item.size) + (i ? ' · ' + S('sort_step', '{times} the one above', { times: timesPhrase(item.size / byId[round.order[i - 1]].size) }) : '')) : null),
+          shown ? h('button', { type: 'button', style: Object.assign({}, k.btn, { padding: '4px 8px' }), 'aria-label': S('atlas_comparison_inspect', 'Inspect {name}', { name: name }), onClick: function () { k.openItem(item); } }, S('sort_visit', 'Visit'))
+            : h('span', { className: 'sx-sort-moves' },
+              h('button', { type: 'button', 'data-dir': 'up', disabled: i === 0, style: k.btn, 'aria-label': S('sort_up', 'Move {name} up', { name: name }), onClick: function () { move(i, -1); } }, '▲'),
+              h('button', { type: 'button', 'data-dir': 'down', disabled: i === round.order.length - 1, style: k.btn, 'aria-label': S('sort_down', 'Move {name} down', { name: name }), onClick: function () { move(i, 1); } }, '▼')));
+      })),
+      h('p', { key: 'say', role: 'status', className: 'sx-act-status', style: { color: feedback ? P.warn : P.text } }, feedback),
+      shown ? h('div', { key: 'done', ref: resultRef, tabIndex: -1, className: 'sx-act-result', style: { borderColor: round.done === 'solved' ? P.ok : P.line, background: P.bg } },
+        h('strong', { style: { color: round.done === 'solved' ? P.ok : P.text } }, round.done === 'solved'
+          ? round.checks === 1 ? S('sort_right_first', 'Right first time.') : S('sort_right', 'That is the order.') : S('sort_shown', 'Here is the order.')),
+        jump ? h('p', null, S('sort_jump', 'The biggest jump is from {small} to {big}: {times} the length.', { small: lowerArticle(k.nameOf(byId[jump.small])), big: lowerArticle(k.nameOf(byId[jump.big])), times: timesPhrase(jump.ratio) })) : null,
+        sxLogLine(k, round.order.map(function (id) { return byId[id].size; }), S('sort_line_aria', 'The same things on a powers-of-ten line, from {small} to {big}.', { small: k.lengthText(byId[round.order[0]].size), big: k.lengthText(byId[round.order[round.order.length - 1]].size) })),
+        round.xp ? h('p', { style: { color: P.accent, fontWeight: 700 } }, S('activity_xp', '+{xp} XP for your first one.', { xp: round.xp })) : null) : null,
+      h('div', { key: 'go', className: 'sx-act-row' },
+        !shown ? h('button', { type: 'button', style: k.goBtn, onClick: check }, S('sort_check', 'Check my order')) : null,
+        !shown && round.checks ? h('button', { type: 'button', style: k.btn, onClick: reveal }, S('sort_reveal', 'Show me the order')) : null,
+        h('button', { type: 'button', style: shown ? k.goBtn : k.btn, onClick: function () { newRound(level, setId); } }, S('sort_again', 'New set')),
+        h(SxCopyLink, { kit: k, url: shareLinkForActivity({ id: 'sort', level: level, set: setId }), label: S('activity_link', 'Copy link to this activity'), hint: S('activity_link_hint', 'Opens this activity with the same choices, ready to start') })),
+      solvedCount ? h('p', { key: 'tally', className: 'sx-act-small', style: { color: P.dim } }, S('sort_tally', 'Sets solved: {n}. Right first time: {first}.', { n: solvedCount, first: firstCount })) : null
+    ]);
+  }
+
+  function SxShrinkLabBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, start = props.start || {};
+    var things = k.sorted.filter(function (i) { return !isWaveItem(i); }).concat(k.own).sort(function (a, b) { return b.size - a.size; });
+    var _pair = React.useState(function () { return sxFind(things, start.real) && sxFind(things, start.model) && start.real !== start.model ? { real: start.real, model: start.model } : { real: 'earth', model: 'basketball' }; }), pair = _pair[0], setPair = _pair[1];
+    var _pick = React.useState(null), pick = _pick[0], setPick = _pick[1];         // chosen step, or 'skip'
+    var _xp = React.useState(0), xp = _xp[0], setXp = _xp[1];
+    var answerRef = React.useRef(null), wantAnswer = React.useRef(false);
+    React.useEffect(function () { if (wantAnswer.current && answerRef.current) { wantAnswer.current = false; answerRef.current.focus({ preventScroll: true }); } }, [pick]);
+    // Something of the student's own can be removed while it is in use here.
+    var real = sxFind(things, pair.real) || k.byId.earth, model = sxFind(things, pair.model) || k.byId.basketball;
+    if (real.id === model.id) model = real.id === 'basketball' ? k.byId.door : k.byId.basketball;
+    var preset = SHRINK_PRESETS.filter(function (x) { return x.real === real.id && x.model === model.id; })[0] || null;
+    var world = shrinkWorld(real, model, preset && preset.show, k.items);
+    var asked = world && (world.rows.filter(function (r) { return preset && r.item.id === preset.ask; })[0] || world.rows[Math.floor(world.rows.length / 2)]) || null;
+    var seed = asked ? asked.item.id.length + real.id.length : 0, choices = asked ? modelChoices(asked.size, seed) : [], shown = pick !== null || !asked;
+    function choose(nextReal, nextModel) { setPair({ real: nextReal, model: nextModel }); setPick(null); setXp(0); }
+    function name(item) { return lowerArticle(k.nameOf(item)); }
+    function answer(step) {
+      wantAnswer.current = true; setPick(step);
+      if (step !== 'skip') { setXp(k.award('shrink', step === 0)); }
+      k.count(function (cur) { cur.shrinkCount = (Number(cur.shrinkCount) || 0) + 1; });
+    }
+    function likeness(row) {
+      if (!row.like) return row.size < 1e-4 ? S('shrink_unseen', 'too small to see') : '';
+      if (row.like.item.dim === 'distance') return S('shrink_like_far', 'about as far as {name}', { name: name(row.like.item) });
+      return row.like.match === 'same' ? S('shrink_like_same', 'about the size of {name}', { name: name(row.like.item) })
+        : row.like.match === 'bigger' ? S('shrink_like_bigger', 'a bit bigger than {name}', { name: name(row.like.item) }) : S('shrink_like_smaller', 'a bit smaller than {name}', { name: name(row.like.item) });
+    }
+    function options(except) { return things.filter(function (i) { return i.id !== except; }).map(function (i) { return h('option', { key: i.id, value: i.id }, (i.own ? '📌 ' : '') + k.nameOf(i)); }); }
+    function slide() {
+      // Two copies of one ladder. Every joining line leans the same way by the
+      // same amount: that is what "to scale" means on a powers-of-ten ladder.
+      var rows = [{ item: real, size: model.size }].concat(world.rows), W = 320, pad = 16, y1 = 40, y2 = 108;
+      var all = rows.map(function (r) { return log10(r.item.size); }).concat(rows.map(function (r) { return log10(r.size); }));
+      var lo = Math.floor(Math.min.apply(null, all) - 0.2), hi = Math.ceil(Math.max.apply(null, all) + 0.2), step = Math.max(1, Math.ceil((hi - lo) / 8)), ticks = [];
+      for (var e = lo; e <= hi; e += step) ticks.push(e);
+      function X(v) { return pad + (v - lo) / (hi - lo) * (W - 2 * pad); }
+      return h('svg', { viewBox: '0 0 ' + W + ' 150', role: 'img', className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line },
+        'aria-label': S('shrink_slide_aria', 'Two powers-of-ten rulers. Every line joining a real size to its model size slides the same {n} steps.', { n: round2(Math.abs(world.shift)) }) },
+        h('text', { x: pad, y: 14, fontSize: 10.5, fontWeight: 700, fill: P.dim }, S('shrink_real_row', 'Real size')), h('text', { x: pad, y: 144, fontSize: 10.5, fontWeight: 700, fill: P.dim }, S('shrink_model_row', 'In the model')),
+        [y1, y2].map(function (y) { return h('line', { key: y, x1: pad, y1: y, x2: W - pad, y2: y, stroke: P.dim, strokeWidth: 1.5 }); }),
+        ticks.map(function (e) { return h('g', { key: e }, h('line', { x1: X(e), y1: y1 - 4, x2: X(e), y2: y1 + 4, stroke: P.dim }), h('line', { x1: X(e), y1: y2 - 4, x2: X(e), y2: y2 + 4, stroke: P.dim }),
+          h('text', { x: X(e), y: y1 - 10, fontSize: 9.5, textAnchor: 'middle', fill: P.dim }, '10' + sup(e)), h('text', { x: X(e), y: y2 + 18, fontSize: 9.5, textAnchor: 'middle', fill: P.dim }, '10' + sup(e))); }),
+        rows.map(function (r, i) {
+          var a = X(log10(r.item.size)), b = X(log10(r.size)), ink = i ? P.accent : P.warn;
+          return h('g', { key: r.item.id }, h('line', { x1: a, y1: y1, x2: b, y2: y2, stroke: ink, strokeWidth: i ? 1.4 : 2.4 }), h('circle', { cx: a, cy: y1, r: 3.6, fill: ink }), h('circle', { cx: b, cy: y2, r: 3.6, fill: ink }));
+        }));
+    }
+    return h(k.React.Fragment, null, [
+      h('p', { key: 'intro' }, S('shrink_intro', 'Pretend one thing is the size of another, and keep everything else in proportion.')),
+      h('div', { key: 'presets', className: 'sx-act-row', role: 'group', 'aria-label': S('shrink_presets', 'Ready-made models') }, SHRINK_PRESETS.map(function (x) {
+        var on = preset === x; return h('button', { key: x.id, type: 'button', 'aria-pressed': on ? 'true' : 'false', style: on ? k.goBtn : k.btn, onClick: function () { choose(x.real, x.model); } },
+          h('span', { 'aria-hidden': 'true' }, k.byId[x.real].emoji + '→' + k.byId[x.model].emoji), h('span', { className: 'sx-sr' }, S('shrink_as', '{real} as {model}', { real: k.nameOf(k.byId[x.real]), model: name(k.byId[x.model]) })));
+      })),
+      h('div', { key: 'cfg', className: 'sx-act-pair' },
+        h('label', null, S('shrink_real', 'If this…'), h('select', { value: real.id, style: k.sel, onChange: function (ev) { choose(ev.target.value, model.id === ev.target.value ? real.id : model.id); } }, options(''))),
+        h('label', null, S('shrink_model', '…were the size of this'), h('select', { value: model.id, style: k.sel, onChange: function (ev) { choose(real.id === ev.target.value ? model.id : real.id, ev.target.value); } }, options('')))),
+      world ? h('p', { key: 'rule', className: 'sx-act-lead' }, S(world.factor < 1 ? 'shrink_down' : 'shrink_up', world.factor < 1 ? 'If {real} were the size of {model}, everything would be {times} smaller.' : 'If {real} were the size of {model}, everything would be {times} bigger.',
+        { real: name(real), model: name(model), times: timesPhrase(world.factor < 1 ? 1 / world.factor : world.factor) })) : null,
+      asked && pick === null ? h('div', { key: 'ask', className: 'sx-act-ask', style: { borderColor: P.accent } },
+        h('p', { id: k.uid + '-shrink-q' }, h('strong', null, S('shrink_ask', 'Predict first: how long would this be in the model?')), h('br'), asked.item.emoji + ' ' + k.nameOf(asked.item)),
+        h('div', { className: 'sx-act-row', role: 'group', 'aria-labelledby': k.uid + '-shrink-q' }, choices.map(function (c) { return h('button', { key: c.step, type: 'button', 'data-choice': '', style: k.btn, onClick: function () { answer(c.step); } }, roughLength(c.size)); }),
+          h('button', { type: 'button', style: Object.assign({}, k.btn, { background: 'transparent' }), onClick: function () { answer('skip'); } }, S('shrink_skip', 'Just show me')))) : null,
+      shown && world ? h('div', { key: 'out', ref: answerRef, tabIndex: -1, className: 'sx-act-out' },
+        asked && pick !== 'skip' && pick !== null ? h('p', { role: 'status', style: { color: pick === 0 ? P.ok : P.warn, fontWeight: 700 } }, pick === 0 ? S('shrink_right', 'Yes, {len}.', { len: roughLength(asked.size) })
+          : S(pick > 0 ? 'shrink_over' : 'shrink_under', pick > 0 ? 'It would be {len}. Your pick was {times} too long.' : 'It would be {len}. Your pick was {times} too short.', { len: roughLength(asked.size), times: timesPhrase(Math.pow(10, Math.abs(pick))) }),
+          xp ? ' ' + S('activity_xp', '+{xp} XP for your first one.', { xp: xp }) : '') : null,
+        h('ul', { className: 'sx-shrink-list' }, world.rows.map(function (r) {
+          var like = likeness(r);
+          return h('li', { key: r.item.id, style: { borderColor: P.line } }, h('span', { 'aria-hidden': 'true' }, r.item.emoji), h('span', null, h('span', null, k.nameOf(r.item)), h('br'), h('strong', null, roughLength(r.size)), like ? h('span', { style: { color: P.dim } }, ' · ' + like) : null));
+        })),
+        slide(),
+        h('p', { className: 'sx-act-small', style: { color: P.dim } }, S('shrink_rule', 'Shrinking or stretching slides everything along the ladder by the same {n} powers of ten. No two things change places, and every ratio stays the same.', { n: round2(Math.abs(world.shift)) }))) : null,
+      h('div', { key: 'link', className: 'sx-act-row' }, real.own || model.own ? null
+        : h(SxCopyLink, { kit: k, url: shareLinkForActivity({ id: 'shrink', real: real.id, model: model.id }), label: S('activity_link', 'Copy link to this activity'), hint: S('activity_link_hint', 'Opens this activity with the same choices, ready to start') }))
+    ]);
+  }
+
+  function SxOwnThingsBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, own = k.own, focused = props.focused;
+    var _value = React.useState(''), value = _value[0], setValue = _value[1];
+    var _unit = React.useState('cm'), unit = _unit[0], setUnit = _unit[1];
+    var _note = React.useState({ text: '', bad: '' }), note = _note[0], setNote = _note[1];
+    var nameRef = React.useRef(null), valueRef = React.useRef(null), full = own.length >= OWN_LIMIT;
+    function add() {
+      if (props.blocked || full) return;
+      var made = parseOwnThing(props.draft, value, unit);
+      if (made.error) {
+        var text = made.error === 'name' ? S('own_need_name', 'Give it a name first.') : made.error === 'value' ? S('own_need_value', 'Enter its length as a number, such as 12 or 0.5.')
+          : S('own_out_of_range', 'That is off the ladder. It runs from {lo} to {hi}.', { lo: humanLength(Math.pow(10, MIN_EXP)), hi: humanLength(Math.pow(10, MAX_EXP)) });
+        setNote({ text: text, bad: made.error }); var ref = made.error === 'name' ? nameRef : valueRef; if (ref.current) ref.current.focus(); return;
+      }
+      props.onAdd(made); setValue(''); setNote({ text: S('own_added', '{name} is on the ladder.', { name: made.name }), bad: '' });
+      if (nameRef.current) nameRef.current.focus();
+    }
+    function onKey(ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) return; if (ev.key === 'Enter') { ev.preventDefault(); add(); } }
+    function place(thing) {
+      var near = ladderNeighbours(thing.size, k.items), low = near.below, high = near.above;
+      function n(i) { return lowerArticle(k.nameOf(i)); }
+      if (low && thing.size / low.size < 1.03) return S('own_same', 'About the same length as {name}.', { name: n(low) });
+      if (low && high) return S('own_between', 'It is {downTimes} as long as {down}. {up} is {upTimes} as long as it is.', { down: n(low), downTimes: timesPhrase(thing.size / low.size), up: k.nameOf(high), upTimes: timesPhrase(high.size / thing.size) });
+      return low ? S('own_above_all', 'Longer than everything else here.') : S('own_below_all', 'Shorter than everything else here.');
+    }
+    function against(thing) {
+      var bigger = thing.size >= focused.size, ratio = bigger ? thing.size / focused.size : focused.size / thing.size;
+      var near = ladderNeighbours(thing.size, k.items);
+      if (ratio < 1.03 || focused === near.below || focused === near.above) return '';
+      return S('own_vs_focus', 'Compared with {focus}: {big} is {times} as long.', { focus: lowerArticle(k.nameOf(focused)), big: bigger ? thing.name : lowerArticle(k.nameOf(focused)), times: timesPhrase(ratio) });
+    }
+    return h(k.React.Fragment, null, [
+      h('p', { key: 'intro' }, S('own_intro', 'Measure something nearby, or look up a length, and see where it sits on the ladder.')),
+      h('label', { key: 'name' }, S('own_name', 'What is it?'), h('input', { ref: nameRef, type: 'text', value: props.draft, maxLength: OWN_NAME_LIMIT, disabled: full, placeholder: S('own_name_ph', 'My desk'),
+        'aria-invalid': note.bad === 'name' ? 'true' : undefined, 'aria-describedby': k.uid + '-own-note', onChange: function (ev) { props.onDraft(ev.target.value); if (note.text) setNote({ text: '', bad: '' }); }, onKeyDown: onKey, style: Object.assign({}, k.sel, { width: '100%' }) })),
+      props.crisis || null,
+      h('div', { key: 'size', className: 'sx-act-pair' },
+        h('label', null, S('own_value', 'How long, wide or tall?'), h('input', { ref: valueRef, type: 'number', inputMode: 'decimal', min: '0', step: 'any', value: value, disabled: full, 'aria-invalid': note.bad === 'value' || note.bad === 'range' ? 'true' : undefined, 'aria-describedby': k.uid + '-own-note',
+          onChange: function (ev) { setValue(ev.target.value); if (note.text) setNote({ text: '', bad: '' }); }, onKeyDown: onKey, style: Object.assign({}, k.sel, { width: '100%' }) })),
+        h('label', null, S('own_unit', 'Unit'), h('select', { value: unit, disabled: full, onChange: function (ev) { setUnit(ev.target.value); }, style: k.sel }, OWN_UNITS.map(function (u) { return h('option', { key: u.id, value: u.id }, S('own_unit_' + u.id, u.name)); })))),
+      h('div', { key: 'go', className: 'sx-act-row' }, h('button', { type: 'button', style: k.goBtn, disabled: full || props.blocked, onClick: add }, S('own_add', 'Add it to the ladder'))),
+      h('p', { key: 'note', id: k.uid + '-own-note', role: 'status', className: 'sx-act-status', style: { color: note.bad ? P.warn : P.ok } }, full ? S('own_full', 'You have added {n} things, which is the limit. Remove one to add another.', { n: OWN_LIMIT }) : note.text),
+      own.length ? h('ul', { key: 'list', className: 'sx-own-list' }, own.slice().sort(function (a, b) { return b.size - a.size; }).map(function (thing) {
+        var vs = against(thing);
+        return h('li', { key: thing.id, style: { borderColor: P.line, background: P.bg } }, h('div', null, h('strong', null, '📌 ' + thing.name), ' · ' + k.lengthText(thing.size)),
+          h('p', { style: { color: P.dim } }, place(thing) + (vs ? ' ' + vs : '')),
+          h('div', { className: 'sx-act-row' }, h('button', { type: 'button', style: k.btn, 'aria-label': S('own_show_aria', 'Show {name} on the scale chart', { name: thing.name }), onClick: function () { props.onShow(thing); } }, S('own_show', 'Show on the chart')),
+            h('button', { type: 'button', style: k.btn, 'aria-label': S('own_remove_aria', 'Remove {name}', { name: thing.name }), onClick: function () { props.onRemove(thing); setNote({ text: S('own_removed', '{name} removed.', { name: thing.name }), bad: '' }); if (nameRef.current) nameRef.current.focus(); } }, S('own_remove', 'Remove'))));
+      })) : null
+    ]);
+  }
+
+  function SxMethodCardBody(props) {
+    var k = props.kit, h = k.h, S = k.S, P = k.P, item = props.item, methods = methodsFor(item.id), main = methods[0], used = methods.map(function (m) { return m.id; });
+    var note = METHOD_NOTES[item.id], kin = k.sorted.filter(function (i) { return i.id !== item.id && (ITEM_METHODS[i.id] || [])[0] === main.id; });
+    // The nearest in size are the ones a student can actually picture being measured the same way.
+    kin.sort(function (a, b) { return Math.abs(log10(a.size / item.size)) - Math.abs(log10(b.size / item.size)); });
+    function methodName(m) { return S('how_' + m.id + '_name', m.name); }
+    function chart() {
+      var rows = MEASURING_METHODS.filter(function (m) { return m.lo !== null; }), W = 320, x0 = 12, x1 = W - 12, rowH = 26, top = 28, H = top + rows.length * rowH + 8, at = log10(item.size);
+      function X(e) { return x0 + (clamp(e, MIN_EXP, MAX_EXP) - MIN_EXP) / (MAX_EXP - MIN_EXP) * (x1 - x0); }
+      return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line },
+        'aria-label': S('how_chart_aria', 'The rough range of lengths each method can measure. Neighbouring methods overlap all the way from inside the atom to the edge of the observable universe. {name} is marked at {len}.', { name: k.nameOf(item), len: humanLength(item.size) }) },
+        [-15, -10, -5, 0, 5, 10, 15, 20, 25].map(function (e) { return h('g', { key: e }, h('line', { x1: X(e), y1: 17, x2: X(e), y2: H - 4, stroke: P.line, strokeWidth: 1 }), h('text', { x: X(e), y: 12, fontSize: 10, textAnchor: 'middle', fill: P.dim }, '10' + sup(e))); }),
+        rows.map(function (m, i) {
+          var y = top + i * rowH, on = used.indexOf(m.id) >= 0, left = X(m.lo), width = Math.max(4, X(m.hi) - left), name = methodName(m), right = left > W * 0.52 || left + name.length * 5.9 > W - 4;
+          return h('g', { key: m.id }, h('rect', { x: left, y: y + 13, width: width, height: 7, rx: 3, fill: on ? P.accent : P.dim, opacity: on ? 1 : 0.5 }),
+            h('text', { x: !right ? left : left > W * 0.52 ? left + width : W - 4, y: y + 9, fontSize: 11, textAnchor: right ? 'end' : 'start', fontWeight: on ? 700 : 500, fill: on ? P.text : P.dim, stroke: P.bg, strokeWidth: 3, paintOrder: 'stroke' }, name));
+        }),
+        h('line', { x1: X(at), y1: 17, x2: X(at), y2: H - 4, stroke: P.warn, strokeWidth: 1.6, strokeDasharray: '4 3' }));
+    }
+    return h(k.React.Fragment, null, [
+      h('p', { key: 'main', className: 'sx-act-lead' }, h('span', { 'aria-hidden': 'true' }, main.emoji + ' '), h('strong', null, methodName(main))),
+      h('p', { key: 'how' }, S('how_' + main.id + '_text', main.how)),
+      note ? h('p', { key: 'note' }, S('how_note_' + item.id.replace(/-/g, '_'), note)) : null,
+      methods.length > 1 ? h('p', { key: 'also', className: 'sx-act-small', style: { color: P.dim } }, S('how_also', 'Also used here: {list}.', { list: methods.slice(1).map(methodName).join(', ') })) : null,
+      kin.length ? h('div', { key: 'kin', className: 'sx-act-row', role: 'group', 'aria-label': S('how_kin', 'Measured the same way') }, h('span', { className: 'sx-act-small', style: { color: P.dim } }, S('how_kin', 'Measured the same way')),
+        kin.slice(0, 3).map(function (i) { return h('button', { key: i.id, type: 'button', style: Object.assign({}, k.btn, { padding: '4px 8px' }), onClick: function () { k.openItem(i); } }, k.nameOf(i)); })) : null,
+      h('p', { key: 'chartnote' }, S('how_chart_note', 'No single tool works at every size. Each one covers a stretch of the ladder and overlaps the next, so they can check one another. The ranges are rough.')),
+      h('div', { key: 'chart' }, chart()),
+      h('p', { key: 'key', className: 'sx-act-small', style: { color: P.dim } }, S('how_chart_key', 'Dashed line: {name}. Bright bars: the methods used for it.', { name: lowerArticle(k.nameOf(item)) }))
+    ]);
+  }
+
+  function SxCrossingBody(props) {
+    var k = props.kit, h = k.h, S = k.S, P = k.P, item = props.item, rows = crossingTimes(item.size);
+    return h(k.React.Fragment, null, [
+      h('table', { key: 't', className: 'sx-cross-table' },
+        h('caption', null, S('cross_caption', 'Crossing: {name}', { name: lowerArticle(k.nameOf(item)) })),
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, S('cross_who', 'Traveller')), h('th', { scope: 'col' }, S('cross_time', 'Time')))),
+        h('tbody', null, rows.map(function (r) {
+          return h('tr', { key: r.who.id, style: { borderColor: P.line } }, h('th', { scope: 'row' }, h('span', { 'aria-hidden': 'true' }, r.who.emoji + ' '), S('cross_' + r.who.id, r.who.name), h('span', { style: { color: P.dim } }, S('cross_' + r.who.id + '_rate', r.who.rate))),
+            h('td', null, sxDuration(k, r.time)));
+        }))),
+      log10(item.size) > 24.4 ? h('p', { key: 'x', className: 'sx-act-small', style: { color: P.dim } }, log10(item.size) > 26.2 ? S('cross_never', 'These times pretend space stands still. In fact it stretches so fast over this distance that nothing setting out today, not even light, could ever finish the trip.')
+        : S('cross_expand', 'These times pretend space stands still. In fact it stretches during a trip this long, so the real journey would take longer.'))
+        : h('p', { key: 'x', className: 'sx-act-small', style: { color: P.dim } }, S('cross_note', 'Steady speed the whole way, no stops. Light is {times} as fast as the snail.', { times: timesPhrase(_SX_SPEED_OF_LIGHT_MPS / 1e-3) }))
+    ]);
+  }
+  var SxSortLab = sxActivity('sort', function (S) { return S('sort_title', 'Put them in order'); }, SxSortLabBody);
+  var SxShrinkLab = sxActivity('shrink', function (S) { return S('shrink_title', 'Shrink or stretch the world'); }, SxShrinkLabBody);
+  var SxOwnThings = sxActivity('own', function (S) { return S('own_title', 'Add something you measured'); }, SxOwnThingsBody);
+  var SxMethodCard = sxActivity('how', function (S) { return S('how_title', 'How do we know this size?'); }, SxMethodCardBody);
+  var SxCrossing = sxActivity('cross', function (S) { return S('cross_title', 'How long would it take to cross?'); }, SxCrossingBody);
+  // Three or so answers to tap, or a way past the question. Predicting first is
+  // the point, but nobody is made to.
+  function sxPredict(k, id, question, choices, onPick) {
+    var h = k.h, S = k.S;
+    return h('div', { key: 'ask', className: 'sx-act-ask', style: { borderColor: k.P.accent } },
+      h('p', { id: k.uid + '-' + id + '-q' }, h('strong', null, S('predict_first', 'Predict first.')), ' ', question),
+      h('div', { className: 'sx-act-row', role: 'group', 'aria-labelledby': k.uid + '-' + id + '-q' }, choices.map(function (c, i) { return h('button', { key: i, type: 'button', 'data-choice': '', style: k.btn, onClick: function () { onPick(c); } }, c.text); }),
+        h('button', { type: 'button', style: Object.assign({}, k.btn, { background: 'transparent' }), onClick: function () { onPick('skip'); } }, S('shrink_skip', 'Just show me'))));
+  }
+  // Moves focus to an answer the moment it appears, and only then.
+  function sxAnswerFocus(React, shown) {
+    var ref = React.useRef(null), want = React.useRef(false);
+    React.useEffect(function () { if (want.current && ref.current) { want.current = false; ref.current.focus({ preventScroll: true }); } }, [shown]);
+    return { ref: ref, ask: function () { want.current = true; } };
+  }
+  function sxXpNote(k, xp) { return xp ? ' ' + k.S('activity_xp', '+{xp} XP for your first one.', { xp: xp }) : ''; }
+  function sxLinkRow(k, link) {
+    return k.h('div', { key: 'link', className: 'sx-act-row' }, k.h(SxCopyLink, { kit: k, url: shareLinkForActivity(link), label: k.S('activity_link', 'Copy link to this activity'), hint: k.S('activity_link_hint', 'Opens this activity with the same choices, ready to start') }));
+  }
+
+  function SxMysteryBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, byId = k.byId, start = props.start || {};
+    var _game = React.useState(function () { return startMystery(k.items, start.level, start.set); }), game = _game[0], setGame = _game[1];
+    var _pick = React.useState(''), pick = _pick[0], setPick = _pick[1];
+    var _xp = React.useState(0), xp = _xp[0], setXp = _xp[1];
+    var pickRef = React.useRef(null), focus = sxAnswerFocus(React, game.done), target = byId[game.target], range = mysteryRange(game), easy = game.level === 'far', last = game.guesses[game.guesses.length - 1];
+    function name(id) { return lowerArticle(k.nameOf(byId[id])); }
+    function again(level, set) { setGame(startMystery(k.items, level, set)); setPick(''); setXp(0); }
+    // The easy list is what is still possible, in size order. The hard one is everything not yet tried, A to Z.
+    var options = easy ? range.ids : game.pool.filter(function (id) { return game.guesses.indexOf(id) < 0; }).sort(function (a, b) { return k.nameOf(byId[a]).localeCompare(k.nameOf(byId[b])); });
+    var chosen = options.indexOf(pick) >= 0 ? pick : '';
+    function line(id) {
+      var step = mysteryStep(game, id, byId);
+      if (!step.dir) return S('mystery_hit', 'That is it.');
+      var way = step.dir > 0 ? S('mystery_bigger', 'The mystery thing is bigger than {name}.', { name: name(id) }) : S('mystery_smaller', 'The mystery thing is smaller than {name}.', { name: name(id) });
+      if (!easy) return way;
+      return way + ' ' + (step.powers < 1 ? S('mystery_near', 'It is within one power of ten.') : step.powers === 1 ? S('mystery_one', 'It is about one power of ten away.') : S('mystery_off', 'It is about {n} powers of ten away.', { n: step.powers }));
+    }
+    function guess() {
+      if (game.done) return;
+      if (!chosen) { if (pickRef.current) pickRef.current.focus(); return; }
+      var next = Object.assign({}, game, { guesses: game.guesses.concat(chosen) });
+      if (chosen === game.target) {
+        next.done = 'found'; focus.ask(); setXp(k.award('mystery', true));
+        k.count(function (cur) { cur.mysteryCount = (Number(cur.mysteryCount) || 0) + 1; });
+      }
+      setGame(next); setPick('');
+    }
+    function strip() {
+      var W = 320, pad = 14, es = game.pool.map(function (id) { return log10(byId[id].size); }), lo = Math.floor(es[0]), hi = Math.ceil(es[es.length - 1]), step = Math.max(1, Math.ceil((hi - lo) / 7)), ticks = [];
+      function X(e) { return pad + (e - lo) / (hi - lo) * (W - 2 * pad); }
+      for (var e = lo; e <= hi; e += step) ticks.push(e);
+      var a = range.lo ? es[range.lo - 1] : lo, b = range.hi < es.length - 1 ? es[range.hi + 1] : hi;
+      return h('svg', { viewBox: '0 0 ' + W + ' 58', role: 'img', className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line },
+        'aria-label': S('mystery_strip_aria', 'A powers-of-ten line. The mystery thing is somewhere between {lo} and {hi}.', { lo: humanLength(Math.pow(10, a)), hi: humanLength(Math.pow(10, b)) }) },
+        h('rect', { x: X(a), y: 12, width: Math.max(3, X(b) - X(a)), height: 20, rx: 3, fill: P.accent, opacity: 0.35 }),
+        h('line', { x1: pad, y1: 32, x2: W - pad, y2: 32, stroke: P.dim, strokeWidth: 1.5 }),
+        ticks.map(function (t) { return h('g', { key: t }, h('line', { x1: X(t), y1: 32, x2: X(t), y2: 37, stroke: P.dim }), h('text', { x: X(t), y: 50, fontSize: 10, textAnchor: 'middle', fill: P.dim }, '10' + sup(t))); }),
+        game.guesses.map(function (id, i) { var x = X(log10(byId[id].size)); return h('g', { key: id }, h('line', { x1: x, y1: 10, x2: x, y2: 32, stroke: id === game.target ? P.ok : P.warn, strokeWidth: 2 })); }));
+    }
+    var most = halvingGuesses(game.pool.length);
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('mystery_intro', 'One thing on the ladder is hidden. Guess, and find out whether it is bigger or smaller.')),
+      h('div', { key: 'cfg', className: 'sx-act-pair' },
+        h('label', null, S('mystery_level', 'How much help'), h('select', { value: game.level, style: k.sel, onChange: function (ev) { again(ev.target.value, game.set); } }, MYSTERY_LEVELS.map(function (x) { return h('option', { key: x.id, value: x.id }, S('mystery_level_' + x.id, x.name)); }))),
+        h('label', null, S('sort_set', 'Which things'), h('select', { value: game.set, style: k.sel, onChange: function (ev) { again(game.level, ev.target.value); } }, SORT_SETS.map(function (x) { return h('option', { key: x.id, value: x.id }, S('sort_set_' + x.id, x.name)); })))),
+      h('div', { key: 'strip' }, strip()),
+      !game.done ? h('div', { key: 'guess', className: 'sx-guess' },
+        h('label', null, S('mystery_guess', 'My guess'), h('select', { ref: pickRef, value: chosen, style: k.sel, onChange: function (ev) { setPick(ev.target.value); } },
+          [h('option', { key: '', value: '' }, S('mystery_choose', 'Choose one of {n}', { n: options.length }))].concat(options.map(function (id) { return h('option', { key: id, value: id }, k.nameOf(byId[id])); })))),
+        h('button', { type: 'button', style: k.goBtn, 'aria-disabled': chosen ? undefined : 'true', onClick: guess }, S('mystery_go', 'Guess'))) : null,
+      h('p', { key: 'say', role: 'status', className: 'sx-act-status' }, last && !game.done ? line(last) + ' ' + (range.left === 1 ? S('mystery_left_one', 'Only one thing is left.') : S('mystery_left', '{n} things are left.', { n: range.left })) : ''),
+      game.clue && !game.done ? h('p', { key: 'clue' }, S('mystery_clue_text', 'Clue: light takes {time} to cross it.', { time: sxDuration(k, plainDuration(target.size / _SX_SPEED_OF_LIGHT_MPS)) })) : null,
+      game.done ? h('div', { key: 'done', ref: focus.ref, tabIndex: -1, className: 'sx-act-result', style: { borderColor: game.done === 'found' ? P.ok : P.line, background: P.bg } },
+        h('strong', null, h('span', { 'aria-hidden': 'true' }, target.emoji + ' '), k.nameOf(target) + ', ' + k.lengthText(target.size)),
+        game.done === 'found' ? h('p', { style: { color: P.ok, fontWeight: 700 } }, (game.guesses.length === 1 ? S('mystery_found_one', 'Found in one guess.') : S('mystery_found', 'Found in {n} guesses.', { n: game.guesses.length })) + sxXpNote(k, xp)) : null,
+        h('p', null, S('mystery_halving', 'If every guess lands in the middle of what is left, you never need more than {n} guesses to find one thing in {total}. On this ladder the middle is the middle power of ten, not the middle length.', { n: most, total: game.pool.length })),
+        h('div', { className: 'sx-act-row' }, h('button', { type: 'button', style: k.btn, 'aria-label': S('atlas_comparison_inspect', 'Inspect {name}', { name: k.nameOf(target) }), onClick: function () { k.openItem(target); } }, S('sort_visit', 'Visit')))) : null,
+      game.guesses.length ? h('ol', { key: 'log', className: 'sx-guess-log', 'aria-label': S('mystery_log', 'Guesses so far'), style: { color: P.dim } }, game.guesses.map(function (id) {
+        var d = mysteryStep(game, id, byId).dir;
+        return h('li', { key: id }, h('span', { style: { color: P.text } }, k.nameOf(byId[id])), ': ', d > 0 ? S('mystery_log_small', 'too small') : d < 0 ? S('mystery_log_big', 'too big') : S('mystery_log_hit', 'found'));
+      })) : null,
+      h('div', { key: 'go', className: 'sx-act-row' },
+        !game.done && !game.clue && game.guesses.length ? h('button', { type: 'button', style: k.btn, onClick: function () { setGame(Object.assign({}, game, { clue: true })); } }, S('mystery_clue', 'Give me a clue')) : null,
+        !game.done && game.guesses.length ? h('button', { type: 'button', style: k.btn, onClick: function () { focus.ask(); setGame(Object.assign({}, game, { done: 'shown' })); } }, S('mystery_reveal', 'Tell me')) : null,
+        h('button', { type: 'button', style: game.done ? k.goBtn : k.btn, onClick: function () { again(game.level, game.set); } }, S('mystery_again', 'New mystery'))),
+      sxLinkRow(k, { id: 'mystery', level: game.level, set: game.set })
+    ]);
+  }
+
+  function SxNotationBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, start = props.start || {};
+    function fresh(level, avoid) { return { q: buildNotation(k.items, level, null, avoid), a: '', n: '', verdict: null, tries: 0, done: '', xp: 0 }; }
+    var _s = React.useState(function () { return fresh(start.level, ''); }), s = _s[0], setS = _s[1], q = s.q;
+    var _run = React.useState(0), run = _run[0], setRun = _run[1];
+    var focus = sxAnswerFocus(React, s.done), firstRef = React.useRef(null), wantFirst = React.useRef(false);
+    React.useEffect(function () { if (wantFirst.current && firstRef.current) { wantFirst.current = false; firstRef.current.focus({ preventScroll: true }); } }, [q]);
+    var item = k.byId[q.id], other = q.other ? k.byId[q.other] : null;
+    function next(level) { wantFirst.current = level === q.level; setS(fresh(level, q.id)); }
+    // Raised for the eye, spoken in words: "7.5 × 10⁻⁶" is read out as nonsense otherwise.
+    function power(tenths, e, unit) {
+      return h('span', null, h('span', { 'aria-hidden': 'true', style: { whiteSpace: 'nowrap' } }, notationText(tenths, e) + (unit ? ' ' + unit : '')),
+        h('span', { className: 'sx-sr' }, S('notation_spoken', '{a} times 10 to the power {e}', { a: coefficientText(tenths), e: minus(e) }) + (unit ? ' ' + unit : '')));
+    }
+    function finish(verdict, a, n) {
+      var right = verdict.ok, extra = right ? { done: 'right', xp: k.award('notation', true) } : {};
+      if (right) { focus.ask(); setRun(s.tries ? 0 : run + 1); k.count(function (cur) { cur.notationCount = (Number(cur.notationCount) || 0) + 1; }); }
+      setS(Object.assign({}, s, { a: a, n: n, verdict: verdict, tries: s.tries + 1 }, extra));
+    }
+    function check() { finish(judgeNotation(q, s.a, s.n), s.a, s.n); }
+    function onKey(ev) { if (ev.key === 'Enter' && !ev.nativeEvent.isComposing) { ev.preventDefault(); check(); } }
+    function signRule() { return q.e < 0 ? S('notation_rule_small', 'A length under 1 m has a negative power.') : S('notation_rule_big', 'A number of 10 or more has a positive power.'); }
+    function reply() {
+      var v = s.verdict; if (!v || v.ok) return '';
+      if (v.fault === 'choice') return v.e === -q.e ? S('notation_choice_sign', 'That is ten to the power {e}. A minus sign on the power makes the number small, not negative.', { e: minus(v.e) })
+        : v.e > q.e ? S('notation_choice_big', 'That one is ten times too big. Count the places the point has moved.') : S('notation_choice_small', 'That one is ten times too small. Count the places the point has moved.');
+      if (v.fault === 'blank') return S('notation_blank', 'Fill in both boxes. The power has to be a whole number.');
+      if (v.fault === 'sign') return S('notation_sign', 'The digits are right. Check the sign of the power.') + ' ' + signRule();
+      if (v.fault === 'places') return Math.abs(v.off) === 1 ? S('notation_places_one', 'The digits are right. The power is off by 1.') : S('notation_places', 'The digits are right. The power is off by {n}. Count the places again.', { n: Math.abs(v.off) });
+      if (v.fault === 'coefficient') return S('notation_coefficient', 'That is the right size. Now make the first number at least 1 and less than 10, and change the power to match.');
+      if (v.fault === 'digits') return S('notation_digits', 'The power is right. Check the first number.');
+      return q.level === 'ratio' ? S('notation_both_ratio', 'Not yet. Divide the first numbers, then subtract the powers.') : S('notation_both', 'Not yet. Put the point after the first digit that is not zero, then count how many places it moved.');
+    }
+    function working() {
+      if (q.level === 'ratio') {
+        var A = twoFigures(item.size), B = twoFigures(other.size), whole = A.tenths / B.tenths;
+        return [h('p', { key: 1 }, S('notation_work_divide', 'Divide the first numbers: {a} ÷ {b} = {c}.', { a: coefficientText(A.tenths), b: coefficientText(B.tenths), c: String(Number(whole.toPrecision(3))) })),
+          h('p', { key: 2 }, S('notation_work_subtract', 'Subtract the powers: {a} − {b} = {c}.', { a: minus(A.e), b: B.e < 0 ? '(' + minus(B.e) + ')' : B.e, c: minus(A.e - B.e) })),
+          whole < 1 ? h('p', { key: 3 }, S('notation_work_carry', 'The first number is under 1, so make it ten times bigger and take 1 off the power.')) : null];
+      }
+      if (q.level === 'unit') return [h('p', { key: 1 }, S('notation_work_unit', '1 {unit} is ten to the power {e} metres.', { unit: q.unit, e: minus(q.unitE) })),
+        q.e !== q.unitE ? h('p', { key: 2 }, S('notation_work_unit2', '{shown} is {a} times 10 to the power {d}. Add the powers: {d} + ({u}) = {e}.', { shown: q.shown, a: coefficientText(q.tenths), d: minus(q.e - q.unitE), u: minus(q.unitE), e: minus(q.e) })) : null];
+      return [h('p', { key: 1 }, q.e < 0 ? S('notation_work_right', 'From {shown} to {a}, the point moves {n} places to the right, so the power is −{n}.', { shown: q.shown, a: coefficientText(q.tenths), n: -q.e })
+        : S('notation_work_left', 'From {shown} to {a}, the point moves {n} places to the left, so the power is {n}.', { shown: q.shown, a: coefficientText(q.tenths), n: q.e }))];
+    }
+    var ask = q.level === 'read' ? S('notation_ask_read', 'Which number is that?') : q.level === 'write' ? S('notation_ask_write', 'Write it with a power of ten.') : q.level === 'unit' ? S('notation_ask_unit', 'Write it in metres, with a power of ten.')
+      : S('notation_ask_ratio', 'How many times as long is the first one?');
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('notation_intro', 'Scientists write very big and very small lengths as a number from 1 to 10, times a power of ten.')),
+      h('label', { key: 'cfg' }, S('notation_level', 'Practise'), h('select', { value: q.level, style: k.sel, onChange: function (ev) { setRun(0); next(ev.target.value); } }, NOTATION_LEVELS.map(function (x) { return h('option', { key: x.id, value: x.id }, S('notation_level_' + x.id, x.name)); }))),
+      h('div', { key: 'q', className: 'sx-act-ask', style: { borderColor: P.accent } },
+        h('div', { id: k.uid + '-notation-q' }, h('p', { className: 'sx-fact' }, h('span', { 'aria-hidden': 'true' }, item.emoji + ' '), k.nameOf(item), ': ', h('strong', null, q.level === 'read' ? power(q.tenths, q.e, 'm') : q.level === 'ratio' ? power(twoFigures(item.size).tenths, twoFigures(item.size).e, 'm') : q.shown + ' ' + (q.unit || 'm'))),
+          other ? h('p', { className: 'sx-fact' }, h('span', { 'aria-hidden': 'true' }, other.emoji + ' '), k.nameOf(other), ': ', h('strong', null, power(twoFigures(other.size).tenths, twoFigures(other.size).e, 'm'))) : null,
+          h('p', null, ask)),
+        q.level === 'read' ? h('div', { className: 'sx-act-row', role: 'group', 'aria-labelledby': k.uid + '-notation-q' }, q.choices.map(function (c, i) {
+          return h('button', { key: c.e, ref: i ? null : firstRef, type: 'button', 'data-choice': '', disabled: !!s.done, style: s.done && c.e === q.e ? k.goBtn : k.btn, onClick: function () { finish(c.e === q.e ? { ok: true, fault: '' } : { ok: false, fault: 'choice', e: c.e }, '', ''); } }, c.text + ' m');
+        })) : h('div', { className: 'sx-power-in', role: 'group', 'aria-labelledby': k.uid + '-notation-q' },
+          h('label', null, S('notation_first', 'Number'), h('input', { ref: firstRef, type: 'text', inputMode: 'decimal', autoComplete: 'off', value: s.a, readOnly: !!s.done, 'aria-describedby': k.uid + '-notation-say', style: k.sel, onKeyDown: onKey, onChange: function (ev) { setS(Object.assign({}, s, { a: ev.target.value.slice(0, 12), verdict: null })); } })),
+          h('span', { 'aria-hidden': 'true', className: 'sx-times' }, '× 10'),
+          h('label', null, S('notation_power', 'Power'), h('input', { type: 'text', autoComplete: 'off', value: s.n, readOnly: !!s.done, 'aria-describedby': k.uid + '-notation-say', style: k.sel, onKeyDown: onKey, onChange: function (ev) { setS(Object.assign({}, s, { n: ev.target.value.slice(0, 5), verdict: null })); } })))),
+      h('p', { key: 'say', id: k.uid + '-notation-say', role: 'status', className: 'sx-act-status', style: { color: P.warn } }, reply()),
+      s.done ? h('div', { key: 'done', ref: focus.ref, tabIndex: -1, className: 'sx-act-result', style: { borderColor: s.done === 'right' ? P.ok : P.line, background: P.bg } },
+        h('p', { style: { fontWeight: 700, color: s.done === 'right' ? P.ok : P.text } }, s.done === 'right' ? S('notation_right', 'Yes.') + ' ' : '', power(q.tenths, q.e, q.level === 'ratio' ? '' : 'm'), sxXpNote(k, s.xp)),
+        working(),
+        q.level === 'ratio' ? h('p', null, S('notation_ratio_words', 'In words: {big} is {times} as long as {small}.', { big: lowerArticle(k.nameOf(item)), small: lowerArticle(k.nameOf(other)), times: timesPhrase(q.tenths / 10 * Math.pow(10, q.e)) })) : null) : null,
+      h('div', { key: 'go', className: 'sx-act-row' },
+        !s.done && q.level !== 'read' ? h('button', { type: 'button', style: k.goBtn, onClick: check }, S('notation_check', 'Check')) : null,
+        !s.done && s.tries ? h('button', { type: 'button', style: k.btn, onClick: function () { focus.ask(); setRun(0); setS(Object.assign({}, s, { done: 'shown', verdict: null, a: q.level === 'read' ? '' : coefficientText(q.tenths), n: q.level === 'read' ? '' : String(q.e) })); } }, S('notation_show', 'Show me how')) : null,
+        h('button', { type: 'button', style: s.done ? k.goBtn : k.btn, onClick: function () { next(q.level); } }, S('notation_next', 'Next one')),
+        run > 1 ? h('span', { className: 'sx-act-small', style: { color: P.dim } }, S('notation_run', '{n} in a row, first try', { n: run })) : null),
+      sxLinkRow(k, { id: 'notation', level: q.level })
+    ]);
+  }
+
+  function SxWalkBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, start = props.start || {}, given = validWalkLength(start.len), known = given && WALK_PLACES.filter(function (x) { return x.len === given; })[0];
+    var first = sxFind(WALKS, start.set) || WALKS[0];
+    var _cfg = React.useState(function () { return { walk: first.id, end: first.ends.indexOf(start.end) >= 0 ? start.end : first.ends[first.ends.length - 1], place: known ? known.id : given ? 'own' : 'pitch', typed: given ? String(given) : '50' }; }), cfg = _cfg[0], setCfg = _cfg[1];
+    var _pick = React.useState(null), pick = _pick[0], setPick = _pick[1];
+    var _xp = React.useState(0), xp = _xp[0], setXp = _xp[1];
+    var _saved = React.useState(''), saved = _saved[0], setSaved = _saved[1];
+    var focus = sxAnswerFocus(React, pick), walk = sxFind(WALKS, cfg.walk), place = sxFind(WALK_PLACES, cfg.place), length = place ? place.len : validWalkLength(cfg.typed), plan = length ? walkPlan(cfg.walk, cfg.end, length) : null;
+    function change(next) { setCfg(Object.assign({}, cfg, next)); setPick(null); setXp(0); setSaved(''); }
+    function stopName(x) { return S('walk_stop_' + x.id, x.name); }
+    function startName() { return S('walk_start_' + walk.id, walk.start.name); }
+    function low(text) { return lowerArticle(text); }
+    function looksLike(size) { var s = standInFor(size); return s ? S('walk_like', 'use {thing}', { thing: S('walk_thing_' + s.id, s.name) }) : size < 1e-4 ? S('shrink_unseen', 'too small to see') : ''; }
+    function sizeLine(size) { var like = looksLike(size); return S('walk_wide', '{len} across', { len: roughLength(size) }) + (like ? ': ' + like : ''); }
+    // Under three paces a tape measure is the honest tool.
+    function paces(at) { var n = Math.round(at / WALK_STEP); return n < 3 ? '' : S('walk_paces', '{n} paces', { n: n }); }
+    function whereLine(s) { var p = paces(s.at); return S('walk_at', '{len} from the start', { len: roughLength(s.at) }) + (p ? ' (' + p + ')' : ''); }
+    function light() {
+      if (plan.light > 1e5) return '';
+      return plan.light < 1e-4 ? S('walk_light_year', 'At this scale light covers {len} in a year.', { len: roughLength(plan.light * YEAR_SECONDS) }) : S('walk_light', 'At this scale light covers {len} every second. Nothing real could outrun that.', { len: roughLength(plan.light) });
+    }
+    var asked = walk.ask ? sxFind(walk.stops, walk.ask) : null, choices = plan ? walkChoices(plan).map(function (c) { return { right: c.right, len: c.len, text: roughLength(c.len) }; }) : [];
+    function answer(c) {
+      focus.ask(); setPick(c); if (c !== 'skip') setXp(k.award('walk', c.right));
+      k.count(function (cur) { cur.walkCount = (Number(cur.walkCount) || 0) + 1; });
+    }
+    function strip() {
+      var W = 320, pad = 12, y = 26;
+      function X(share) { return pad + share * (W - 2 * pad); }
+      return h('svg', { viewBox: '0 0 ' + W + ' 50', role: 'img', className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line }, 'aria-label': S('walk_strip_aria', 'The whole walk drawn to scale, from {a} to {b}. Every stop is in the list below.', { a: low(startName()), b: low(stopName(plan.stops[plan.stops.length - 1])) }) },
+        h('line', { x1: pad, y1: y, x2: W - pad, y2: y, stroke: P.dim, strokeWidth: 1.5 }), h('circle', { cx: pad, cy: y, r: 5, fill: P.warn }),
+        plan.stops.map(function (s) { return h('line', { key: s.id, x1: X(s.share), y1: y - 9, x2: X(s.share), y2: y + 9, stroke: P.accent, strokeWidth: 2 }); }),
+        h('text', { x: pad, y: 46, fontSize: 10, fill: P.dim }, startName()), h('text', { x: W - pad, y: 46, fontSize: 10, textAnchor: 'end', fill: P.dim }, stopName(plan.stops[plan.stops.length - 1])));
+    }
+    function saveSigns() {
+      var rows = [{ name: startName(), where: S('walk_begin', 'Stand here to start'), size: sizeLine(plan.start) }].concat(plan.stops.map(function (s) { return { name: stopName(s), where: whereLine(s), size: s.size ? sizeLine(s.size) : '' }; }));
+      var ok = saveWalkSigns(rows, { title: S('walk_doc_title', 'Scale walk: {name}', { name: S('walk_name_' + walk.id, walk.name) }), rule: scaleRule(), back: S('walk_doc_back', 'There is one page for each stop. Hold each sign at its place.') });
+      setSaved(ok ? S('walk_saved', 'Signs saved. Open the file and print it.') : S('walk_failed', 'This browser would not save the file. The list here has everything the signs say.'));
+    }
+    function scaleRule() { return plan.factor < 1 ? S('walk_rule_down', 'One metre here stands for {len}.', { len: roughLength(1 / plan.factor) }) : S('walk_rule_up', 'Everything here is {times} its real size.', { times: timesPhrase(plan.factor) }); }
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('walk_intro', 'Lay out a model in a real place, with the gaps and the sizes on the same scale.')),
+      h('div', { key: 'cfg', className: 'sx-act-pair' },
+        h('label', null, S('walk_which', 'Model'), h('select', { value: walk.id, style: k.sel, onChange: function (ev) { var w = sxFind(WALKS, ev.target.value); change({ walk: w.id, end: w.ends[w.ends.length - 1] }); } }, WALKS.map(function (w) { return h('option', { key: w.id, value: w.id }, S('walk_name_' + w.id, w.name)); }))),
+        walk.ends.length > 1 ? h('label', null, S('walk_end', 'Stop at'), h('select', { value: cfg.end, style: k.sel, onChange: function (ev) { change({ end: ev.target.value }); } }, walk.ends.map(function (id) { return h('option', { key: id, value: id }, stopName(sxFind(walk.stops, id))); }))) : null,
+        h('label', null, S('walk_place', 'Space you have'), h('select', { value: cfg.place, style: k.sel, onChange: function (ev) { change({ place: ev.target.value }); } }, WALK_PLACES.map(function (x) { return h('option', { key: x.id, value: x.id }, S('walk_place_' + x.id, x.name)); }).concat(h('option', { key: 'own', value: 'own' }, S('walk_place_own', 'Another length'))))),
+        cfg.place === 'own' ? h('label', null, S('walk_length', 'Length in metres'), h('input', { type: 'text', inputMode: 'decimal', value: cfg.typed, 'aria-invalid': length ? undefined : 'true', 'aria-describedby': length ? undefined : k.uid + '-walk-bad', style: k.sel, onChange: function (ev) { change({ typed: ev.target.value.slice(0, 9) }); } })) : null),
+      !plan ? h('p', { key: 'bad', id: k.uid + '-walk-bad', role: 'status', style: { color: P.warn } }, S('walk_bad', 'Enter a length from {lo} m to {hi} m.', { lo: WALK_MIN, hi: WALK_MAX })) : null,
+      plan ? h('p', { key: 'rule', className: 'sx-act-lead' }, scaleRule()) : null,
+      plan && pick === null ? sxPredict(k, 'walk', asked ? S('walk_ask', '{a} is at the start and {b} is at the end. How far along is {c}?', { a: startName(), b: low(stopName(plan.stops[plan.stops.length - 1])), c: low(stopName(asked)) })
+        : S('walk_ask_start', 'How wide is {a} in this model?', { a: low(startName()) }), choices, answer) : null,
+      plan && pick !== null ? h('div', { key: 'out', ref: focus.ref, tabIndex: -1, className: 'sx-act-out' },
+        pick !== 'skip' ? h('p', { role: 'status', style: { color: pick.right ? P.ok : P.warn, fontWeight: 700 } }, pick.right ? S('shrink_right', 'Yes, {len}.', { len: roughLength(pick.len) }) + sxXpNote(k, xp)
+          : S('walk_wrong', 'It is {len}.', { len: roughLength(choices.filter(function (c) { return c.right; })[0].len) }) + (asked ? ' ' + S('walk_poster', 'Most posters space things out evenly, because the true gaps will not fit on a page.') : '')) : null,
+        strip(),
+        h('ol', { className: 'sx-shrink-list sx-walk-list' }, [h('li', { key: 'start', style: { borderColor: P.line } }, h('span', { 'aria-hidden': 'true' }, walk.start.emoji), h('span', null, h('strong', null, startName()), h('br'), S('walk_begin', 'Stand here to start'), h('br'), h('span', { style: { color: P.dim } }, sizeLine(plan.start))))].concat(plan.stops.map(function (s) {
+          return h('li', { key: s.id, style: { borderColor: P.line } }, h('span', { 'aria-hidden': 'true' }, s.emoji), h('span', null, h('strong', null, stopName(s)), h('br'), whereLine(s), s.size ? [h('br', { key: 'b' }), h('span', { key: 's', style: { color: P.dim } }, sizeLine(s.size))] : null,
+            s.up ? [h('br', { key: 'c' }), h('span', { key: 'u', style: { color: P.dim } }, S('walk_up', '{len} above the ground', { len: roughLength(s.up) }))] : null));
+        }))),
+        plan.beyond ? h('p', null, S('walk_beyond', 'On this scale the nearest star system is {len} away.', { len: roughLength(plan.beyond) })) : null,
+        light() ? h('p', null, light()) : null,
+        h('p', { className: 'sx-act-small', style: { color: P.dim } }, S('walk_pace_note', 'One pace is counted as 75 cm. Measure your own and adjust. Pick somewhere away from traffic.')),
+        h('div', { className: 'sx-act-row' }, h('button', { type: 'button', style: k.goBtn, onClick: saveSigns }, S('walk_save', 'Save signs to print'))),
+        h('p', { role: 'status', className: 'sx-act-status' }, saved)) : null,
+      plan ? sxLinkRow(k, { id: 'walk', set: walk.id, end: walk.ends.length > 1 ? cfg.end : '', len: String(length) }) : null
+    ]);
+  }
+  // One sign to a page, big enough to read from a few paces off. No scripts, nothing fetched.
+  function walkSignsHtml(rows, labels) {
+    var esc = drawingXml, root = typeof document !== 'undefined' && document.documentElement, lang = (root && root.lang) || 'en', dir = root && root.dir === 'rtl' ? 'rtl' : 'ltr';
+    return ['<!doctype html><html lang="' + esc(lang) + '" dir="' + dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">',
+      '<title>' + esc(labels.title) + '</title><style>*{box-sizing:border-box}html{color-scheme:light}body{margin:0;font:18px/1.45 system-ui,sans-serif;color:#111;background:#fff;overflow-wrap:anywhere}header{padding:24px}header h1{font-size:1.6rem;margin:0 0 8px}header p{margin:4px 0}',
+      'section{min-height:90vh;padding:24px;border-top:2px solid #333;display:flex;flex-direction:column;justify-content:center;text-align:center}section h2{font-size:clamp(2.4rem,11vw,6rem);line-height:1.05;margin:0 0 20px}section p{font-size:clamp(1.2rem,4.5vw,2.4rem);line-height:1.25;margin:0 0 12px}section .n{font-size:1.1rem;color:#444}',
+      '@page{margin:12mm}@media print{header{break-after:page}section{border:0;min-height:0;height:92vh;break-after:page}section:last-child{break-after:auto}}</style></head><body>',
+      '<header><h1>' + esc(labels.title) + '</h1><p>' + esc(labels.rule) + '</p><p>' + esc(labels.back) + '</p></header><main>'].concat(rows.map(function (r, i) {
+      return '<section><p class="n">' + (i + 1) + ' / ' + rows.length + '</p><h2>' + esc(r.name) + '</h2><p>' + esc(r.where) + '</p>' + (r.size ? '<p>' + esc(r.size) + '</p>' : '') + '</section>';
+    }), ['</main></body></html>']).join('\n') + '\n';
+  }
+  function saveWalkSigns(rows, labels) {
+    var url = '';
+    try {
+      url = URL.createObjectURL(new Blob([walkSignsHtml(rows, labels)], { type: 'text/html;charset=utf-8' }));
+      var a = document.createElement('a'); a.href = url; a.download = 'scale-walk-signs.html'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      return true;
+    } catch (_) { if (url) { try { URL.revokeObjectURL(url); } catch (__) {} } return false; }
+  }
+
+  function SxSqueezeBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, start = props.start || {};
+    var _span = React.useState(sxFind(SQUEEZE_SPANS, start.set) ? start.set : 'year'), spanId = _span[0], setSpanId = _span[1];
+    var _pick = React.useState(null), pick = _pick[0], setPick = _pick[1];
+    var _xp = React.useState(0), xp = _xp[0], setXp = _xp[1];
+    var focus = sxAnswerFocus(React, pick), span = sxFind(SQUEEZE_SPANS, spanId), people = sxFind(TIME_EVENTS, 'humans');
+    var MONTHS = [S('month_1', 'January'), S('month_2', 'February'), S('month_3', 'March'), S('month_4', 'April'), S('month_5', 'May'), S('month_6', 'June'), S('month_7', 'July'), S('month_8', 'August'), S('month_9', 'September'), S('month_10', 'October'), S('month_11', 'November'), S('month_12', 'December')];
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function near(sec) { return S('squeeze_before', '{time} before midnight', { time: sxDuration(k, plainDuration(sec)) }); }
+    function clock(sec) { return two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec % 3600 / 60)); }
+    function whenText(ago) {
+      var at = squeezeAt(span, ago);
+      if (span.kind === 'length') return at.fromStart < span.size * 1e-6 ? S('squeeze_at_start', 'right at the start') : S('squeeze_from_end', '{len} from the end', { len: roughLength(at.fromEnd) });
+      if (at.fromStart < 1e-6) return S('squeeze_at_start', 'right at the start');
+      if (span.id === 'day') return at.fromEnd < 60 ? near(at.fromEnd) : clock(at.fromStart);
+      if (at.fromEnd < 60) return S('squeeze_last_night', '31 December, {when}', { when: near(at.fromEnd) });
+      var d = new Date(Date.UTC(2025, 0, 1) + at.fromStart * 1000), day = S('squeeze_date', '{day} {month}', { day: d.getUTCDate(), month: MONTHS[d.getUTCMonth()] });
+      return at.fromEnd < 86400 ? day + ', ' + clock(at.fromStart % 86400) : day;
+    }
+    function pieceText(years) { var at = squeezeAt(span, years); return span.kind === 'length' ? roughLength(at.fromEnd) : sxDuration(k, plainDuration(at.fromEnd)); }
+    var choices = [{ id: 'half', text: S('squeeze_c_half', 'About halfway through') }, { id: 'tenth', text: S('squeeze_c_tenth', 'About 90% through') }, { id: 'hundredth', text: S('squeeze_c_hundredth', 'About 99% through') }, { id: 'tiny', right: true, text: S('squeeze_c_tiny', 'More than 99.99% through') }];
+    function answer(c) { focus.ask(); setPick(c); if (c !== 'skip') setXp(k.award('squeeze', !!c.right)); k.count(function (cur) { cur.squeezeCount = (Number(cur.squeezeCount) || 0) + 1; }); }
+    function strip() {
+      var W = 320, pad = 12, y = 22;
+      return h('svg', { viewBox: '0 0 ' + W + ' 48', role: 'img', className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line }, 'aria-label': S('squeeze_strip_aria', 'All of time drawn to scale. The last seven events in the list crowd together at the very end.') },
+        h('line', { x1: pad, y1: y, x2: W - pad, y2: y, stroke: P.dim, strokeWidth: 1.5 }),
+        TIME_EVENTS.map(function (e) { var x = pad + squeezeAt(span, e.ago).share * (W - 2 * pad); return h('line', { key: e.id, x1: x, y1: y - 9, x2: x, y2: y + 9, stroke: e.id === 'humans' ? P.warn : P.accent, strokeWidth: 2 }); }),
+        h('text', { x: pad, y: 43, fontSize: 10, fill: P.dim }, S('squeeze_event_bang', 'The Big Bang')), h('text', { x: W - pad, y: 43, fontSize: 10, textAnchor: 'end', fill: P.dim }, S('squeeze_now', 'Now')));
+    }
+    var like = span.kind === 'length' ? lookalikeFor(squeezeAt(span, 5000).fromEnd, k.items) : null;
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('squeeze_intro', 'Time can be put to scale too. Squeeze the 13.8 billion years since the Big Bang into something you know.')),
+      h('label', { key: 'cfg' }, S('squeeze_into', 'Squeeze it into'), h('select', { value: spanId, style: k.sel, onChange: function (ev) { setSpanId(ev.target.value); } }, SQUEEZE_SPANS.map(function (x) { return h('option', { key: x.id, value: x.id }, S('squeeze_span_' + x.id, x.name)); }))),
+      pick === null ? sxPredict(k, 'squeeze', S('squeeze_ask', 'Where do the first people like us turn up?'), choices, answer) : h('div', { key: 'out', ref: focus.ref, tabIndex: -1, className: 'sx-act-out' },
+        pick !== 'skip' ? h('p', { role: 'status', style: { color: pick.right ? P.ok : P.warn, fontWeight: 700 } }, pick.right ? S('squeeze_right', 'Yes: {when}.', { when: whenText(people.ago) }) + sxXpNote(k, xp) : S('squeeze_wrong', 'Much later: {when}.', { when: whenText(people.ago) })) : null,
+        strip(),
+        h('ol', { className: 'sx-shrink-list' }, TIME_EVENTS.map(function (e) {
+          return h('li', { key: e.id, style: { borderColor: P.line } }, h('span', { 'aria-hidden': 'true' }, e.emoji), h('span', null, h('strong', null, S('squeeze_event_' + e.id, e.name)), h('br'), whenText(e.ago), h('span', { style: { color: P.dim } }, ' · ' + S('squeeze_ago', '{n} years ago', { n: e.ago >= 1e4 ? bigCount(e.ago) : String(e.ago) }))));
+        })),
+        h('p', null, S('squeeze_writing', 'All of written history, about 5,000 years, is the last {piece}.', { piece: pieceText(5000) }) + (like ? ' ' + S('squeeze_like', 'That is about the size of {name}.', { name: lowerArticle(k.nameOf(like.item)) }) : '')),
+        h('p', null, S('squeeze_lifetime', 'A life of 80 years is the last {piece}.', { piece: pieceText(80) })),
+        h('p', { className: 'sx-act-small', style: { color: P.dim } }, S('squeeze_note', 'The oldest dates are the least certain. Scientists still argue over the first stars, the first living things and the first people.'))),
+      sxLinkRow(k, { id: 'squeeze', set: spanId })
+    ]);
+  }
+
+  // Two things picked from a list, a prediction, and then how they compare: shared by time and mass.
+  var TIME_PAIRS = [['heart', 'life'], ['blink', 'day'], ['life', 'universe'], ['pulse', 'heart']];
+  function SxTimeBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, start = props.start || {};
+    var _pair = React.useState(function () { var a = sxFind(TIME_LADDER, start.real), b = sxFind(TIME_LADDER, start.model); return a && b && a !== b ? [a.id, b.id] : TIME_PAIRS[0]; }), pair = _pair[0], setPair = _pair[1];
+    var _pick = React.useState(null), pick = _pick[0], setPick = _pick[1];
+    var _xp = React.useState(0), xp = _xp[0], setXp = _xp[1];
+    var focus = sxAnswerFocus(React, pick), one = sxFind(TIME_LADDER, pair[0]), two = sxFind(TIME_LADDER, pair[1]), short = one.s < two.s ? one : two, long = short === one ? two : one, ratio = long.s / short.s;
+    function name(x) { return S('time_' + x.id, x.name); }
+    function howLong(x) { return x.s < 1e-12 ? sciNotation(x.s).replace(/ m$/, ' s') : sxDuration(k, plainDuration(x.s)); }
+    function choose(a, b) { setPair([a, b]); setPick(null); setXp(0); }
+    function options(except) { return TIME_LADDER.filter(function (x) { return x.id !== except; }).map(function (x) { return h('option', { key: x.id, value: x.id }, name(x)); }); }
+    function lightLine(x) {
+      var far = x.s * _SX_SPEED_OF_LIGHT_MPS, like = lookalikeFor(far, k.items);
+      return S('time_light', 'Light travels {len} in that time', { len: roughLength(far) }) + (like ? S('time_light_like', ', about the size of {name}.', { name: lowerArticle(k.nameOf(like.item)) }) : '.');
+    }
+    var choices = modelChoices(ratio, short.id.length + long.id.length).map(function (c) { return { step: c.step, right: c.step === 0, text: timesPhrase(Number(c.size.toPrecision(2))) }; });
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('time_intro', 'Lengths are not the only thing that runs over dozens of powers of ten. So does time, from light crossing a proton to the age of the universe.')),
+      h('div', { key: 'cfg', className: 'sx-act-pair' },
+        h('label', null, S('time_first', 'Compare this'), h('select', { value: one.id, style: k.sel, onChange: function (ev) { choose(ev.target.value, two.id); } }, options(two.id))),
+        h('label', null, S('time_second', 'with this'), h('select', { value: two.id, style: k.sel, onChange: function (ev) { choose(one.id, ev.target.value); } }, options(one.id)))),
+      pick === null ? sxPredict(k, 'time', S('time_ask', '{long}. How many times as long is that as this one: {short}?', { long: name(long), short: name(short) }), choices, function (c) { focus.ask(); setPick(c); if (c !== 'skip') setXp(k.award('time', c.right)); }) : h('div', { key: 'out', ref: focus.ref, tabIndex: -1, className: 'sx-act-out' },
+        pick !== 'skip' ? h('p', { role: 'status', style: { color: pick.right ? P.ok : P.warn, fontWeight: 700 } }, pick.right ? S('time_right', 'Yes, about {times} as long.', { times: timesPhrase(ratio) }) + sxXpNote(k, xp) : S('time_wrong', 'It is about {times} as long.', { times: timesPhrase(ratio) })) : h('p', { className: 'sx-act-lead' }, S('time_wrong', 'It is about {times} as long.', { times: timesPhrase(ratio) })),
+        sxTimeLine(k, short, long),
+        [short, long].map(function (x, i) { return h('div', { key: x.id }, h('p', null, h('span', { 'aria-hidden': 'true' }, x.emoji + ' '), h('strong', null, i + 1 + '. ' + name(x) + ': ' + howLong(x))), h('p', null, S('time_' + x.id + '_text', x.text)), h('p', { className: 'sx-act-small', style: { color: P.dim } }, lightLine(x))); })),
+      h('details', { key: 'all' }, h('summary', { className: 'sx-act-small' }, S('time_all', 'The whole ladder of time')), h('ol', { className: 'sx-shrink-list' }, TIME_LADDER.map(function (x) {
+        return h('li', { key: x.id, style: { borderColor: P.line } }, h('span', { 'aria-hidden': 'true' }, x.emoji), h('span', null, name(x), h('br'), h('strong', null, howLong(x))));
+      }))),
+      sxLinkRow(k, { id: 'time', real: one.id, model: two.id })
+    ]);
+  }
+  function sxTimeLine(k, short, long) {
+    var h = k.h, P = k.P, W = 320, pad = 16, y = 38, lo = -24, hi = 18;
+    function X(e) { return pad + (e - lo) / (hi - lo) * (W - 2 * pad); }
+    return h('svg', { viewBox: '0 0 ' + W + ' 66', role: 'img', className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line }, 'aria-label': k.S('time_line_aria', 'A powers-of-ten line for time, in seconds. The two you chose are {n} powers of ten apart.', { n: round2(log10(long.s / short.s)) }) },
+      h('line', { x1: pad, y1: y, x2: W - pad, y2: y, stroke: P.dim, strokeWidth: 1.5 }), h('line', { x1: X(log10(short.s)), y1: y, x2: X(log10(long.s)), y2: y, stroke: P.accent, strokeWidth: 4 }),
+      [-24, -18, -12, -6, 0, 6, 12, 18].map(function (e) { return h('g', { key: e }, h('line', { x1: X(e), y1: y - 4, x2: X(e), y2: y + 4, stroke: P.dim }), h('text', { x: X(e), y: y + 19, fontSize: 10, textAnchor: 'middle', fill: P.dim }, '10' + sup(e) + ' s')); }),
+      TIME_LADDER.map(function (x) { return h('circle', { key: x.id, cx: X(log10(x.s)), cy: y, r: 2.4, fill: P.dim }); }),
+      [short, long].map(function (x, i) { var close = log10(long.s / short.s) < 2.4, cx = X(log10(x.s)) + (close ? (i ? 5 : -5) : 0); return h('g', { key: i }, h('line', { x1: X(log10(x.s)), y1: y, x2: cx, y2: 22, stroke: P.accent }), h('circle', { cx: cx, cy: 15, r: 8, fill: P.accentBtn }), h('text', { x: cx, y: 18.6, fontSize: 10, fontWeight: 700, textAnchor: 'middle', fill: P.accentFg }, i + 1)); }));
+  }
+
+  function SxMassBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, start = props.start || {}, things = massThings(k.items);
+    var _pair = React.useState(function () { return sxFind(things, start.real) && sxFind(things, start.model) && start.real !== start.model ? [start.real, start.model] : ['earth', 'sun']; }), pair = _pair[0], setPair = _pair[1];
+    var _pick = React.useState(null), pick = _pick[0], setPick = _pick[1];
+    var _xp = React.useState(0), xp = _xp[0], setXp = _xp[1];
+    var focus = sxAnswerFocus(React, pick), one = sxFind(things, pair[0]), two = sxFind(things, pair[1]), light = one.kg <= two.kg ? one : two, heavy = light === one ? two : one, ratio = heavy.kg / light.kg, wide = heavy.size / light.size, cube = wide * wide * wide;
+    // Never "You": the mass is a world average, not a guess at a student's weight.
+    function name(t) { return t.id === 'human' ? S('item_human_name', 'A person') : t.item ? k.nameOf(t.item) : S('mass_' + t.id + '_name', t.name); }
+    function low(t) { return lowerArticle(name(t)); }
+    function choose(a, b) { setPair([a, b]); setPick(null); setXp(0); }
+    function options(except) { return things.filter(function (t) { return t.id !== except; }).map(function (t) { return h('option', { key: t.id, value: t.id }, name(t)); }); }
+    function note(t) { return t.text ? S('mass_' + t.id + '_text', t.text) : MASS_NOTES[t.id] ? S('mass_note_' + t.id.replace(/-/g, '_'), MASS_NOTES[t.id]) : ''; }
+    function packed(t) {
+      if (t.long) return S('mass_long', 'Its size here is its longest side, so it sits lower on the chart than a ball of the same stuff would.');
+      if (t.water > 0.7 && t.water < 1.4) return S('mass_as_water', 'About as tightly packed as water.');
+      return t.water >= 1 ? S('mass_denser', 'Packed {times} as tightly as water.', { times: timesPhrase(t.water) }) : S('mass_thinner', 'Water is packed {times} as tightly.', { times: timesPhrase(1 / t.water) });
+    }
+    var tight = ratio / cube, choices = modelChoices(ratio, light.id.length + heavy.id.length).map(function (c) { return { step: c.step, right: c.step === 0, text: timesPhrase(Number(c.size.toPrecision(2))) }; });
+    function why() {
+      if (wide < 1.05 || light.long || heavy.long) return '';
+      var base = S('mass_cube', 'It is {wide} as wide. If both were made of the same stuff, that alone would make it {cube} as heavy.', { wide: timesPhrase(wide), cube: timesPhrase(cube) });
+      return base + ' ' + (tight > 1.5 ? S('mass_tighter', 'It is heavier than that, because its stuff is packed {times} as tightly.', { times: timesPhrase(tight) }) : tight < 1 / 1.5 ? S('mass_looser', 'It is lighter than that, because the smaller one is packed {times} as tightly.', { times: timesPhrase(1 / tight) }) : S('mass_even', 'That is close to the real answer: they are packed about equally tightly.'));
+    }
+    function chart() {
+      var W = 320, H = 300, L = 40, R = 8, T = 10, B = 30, x0 = -17, x1 = 28, y0 = -30, y1 = 56;
+      function X(e) { return L + (e - x0) / (x1 - x0) * (W - L - R); }
+      function Y(e) { return H - B - (e - y0) / (y1 - y0) * (H - T - B); }
+      function ball(c) { var c10 = log10(c), a = Math.max(x0, (y0 - c10) / 3), b = Math.min(x1, (y1 - c10) / 3); return { x1: X(a), y1: Y(c10 + 3 * a), x2: X(b), y2: Y(c10 + 3 * b) }; }
+      var hole = log10(HOLE_PER_METRE), picked = pick !== null ? [light, heavy] : [], halo = { stroke: P.bg, strokeWidth: 3, paintOrder: 'stroke' };
+      return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line }, 'aria-label': S('mass_chart_aria', 'Mass against size, both in powers of ten. Most ordinary things lie along one sloping line, the line for water. Nuclei and neutron stars lie along a higher one. Nothing lies above the black hole line.') },
+        h('polygon', { points: [[X(x0), Y(hole + x0)], [X(x0), Y(y1)], [X(x1), Y(y1)], [X(x1), Y(hole + x1)]].map(function (p) { return p.join(','); }).join(' '), fill: P.dim, opacity: 0.22 }),
+        [-15, -10, -5, 0, 5, 10, 15, 20, 25].map(function (e) { return h('g', { key: 'x' + e }, h('line', { x1: X(e), y1: T, x2: X(e), y2: H - B, stroke: P.line, strokeWidth: 0.6, opacity: 0.6 }), h('text', { x: X(e), y: H - B + 13, fontSize: 9.5, textAnchor: 'middle', fill: P.dim }, '10' + sup(e))); }),
+        [-20, -10, 0, 10, 20, 30, 40, 50].map(function (e) { return h('g', { key: 'y' + e }, h('line', { x1: L, y1: Y(e), x2: W - R, y2: Y(e), stroke: P.line, strokeWidth: 0.6, opacity: 0.6 }), h('text', { x: L - 4, y: Y(e) + 3, fontSize: 9.5, textAnchor: 'end', fill: P.dim }, '10' + sup(e))); }),
+        h('line', Object.assign({ stroke: P.accent, strokeWidth: 1.6 }, ball(WATER_BALL))), h('line', Object.assign({ stroke: P.warn, strokeWidth: 1.4, strokeDasharray: '5 3' }, ball(NUCLEAR_BALL))), h('line', { x1: X(x0), y1: Y(hole + x0), x2: X(x1), y2: Y(hole + x1), stroke: P.text, strokeWidth: 1.6 }),
+        things.map(function (t) { return h('circle', { key: t.id, cx: X(log10(t.size)), cy: Y(log10(t.kg)), r: 2.8, fill: P.text, opacity: 0.8 }); }),
+        h('text', Object.assign({ x: X(-14), y: Y(47), fontSize: 10.5, fill: P.text }, halo), S('mass_l_hole', 'Black holes only')),
+        h('text', Object.assign({ x: X(6.4), y: Y(15), fontSize: 10.5, fill: P.accent }, halo), S('mass_l_water', 'Packed like water')), h('text', Object.assign({ x: X(-6.4), y: Y(1), fontSize: 10.5, textAnchor: 'end', fill: P.warn }, halo), S('mass_l_nuclear', 'Atomic nuclei')),
+        picked.map(function (t, i) { return h('g', { key: 'p' + i }, h('circle', { cx: X(log10(t.size)), cy: Y(log10(t.kg)), r: 8, fill: P.accentBtn, stroke: P.bg, strokeWidth: 1.5 }), h('text', { x: X(log10(t.size)), y: Y(log10(t.kg)) + 3.6, fontSize: 10, fontWeight: 700, textAnchor: 'middle', fill: P.accentFg }, i + 1)); }),
+        h('text', { x: L + (W - L - R) / 2, y: H - 4, fontSize: 10, textAnchor: 'middle', fill: P.dim }, S('mass_axis_x', 'Size in metres')), h('text', { x: 9, y: (T + H - B) / 2, fontSize: 10, textAnchor: 'middle', fill: P.dim, transform: 'rotate(-90 9 ' + (T + H - B) / 2 + ')' }, S('mass_axis_y', 'Mass in kilograms')));
+    }
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('mass_intro', 'Mass has its own ladder, and it is even longer: 80 powers of ten from an atom to the universe.')),
+      h('div', { key: 'cfg', className: 'sx-act-pair' },
+        h('label', null, S('time_first', 'Compare this'), h('select', { value: one.id, style: k.sel, onChange: function (ev) { choose(ev.target.value, two.id); } }, options(two.id))),
+        h('label', null, S('time_second', 'with this'), h('select', { value: two.id, style: k.sel, onChange: function (ev) { choose(one.id, ev.target.value); } }, options(one.id)))),
+      pick === null ? sxPredict(k, 'mass', S('mass_ask', 'How many times as heavy as {light} is {heavy}?', { light: low(light), heavy: low(heavy) }), choices, function (c) { focus.ask(); setPick(c); if (c !== 'skip') setXp(k.award('mass', c.right)); }) : h('div', { key: 'out', ref: focus.ref, tabIndex: -1, className: 'sx-act-out' },
+        h('p', { role: 'status', style: pick === 'skip' ? null : { color: pick.right ? P.ok : P.warn, fontWeight: 700 } }, pick.right ? S('mass_right', 'Yes, about {times} as heavy.', { times: timesPhrase(ratio) }) + sxXpNote(k, xp) : S('mass_wrong', 'It is about {times} as heavy.', { times: timesPhrase(ratio) })),
+        why() ? h('p', null, why()) : null,
+        [light, heavy].map(function (t, i) { var extra = note(t); return h('div', { key: t.id }, h('p', null, h('span', { 'aria-hidden': 'true' }, t.emoji + ' '), h('strong', null, i + 1 + '. ' + name(t) + ': ' + massText(t.kg))), h('p', null, packed(t) + (extra ? ' ' + extra : ''))); })),
+      h('div', { key: 'chart' }, chart()),
+      h('p', { key: 'read', className: 'sx-act-small', style: { color: P.dim } }, S('mass_read', 'Every dot is something from the ladder. Things on the same sloping line are packed equally tightly. The shaded corner is empty: anything that heavy and that small would be a black hole. Masses are rounded.')),
+      sxLinkRow(k, { id: 'mass', real: one.id, model: two.id })
+    ]);
+  }
+  var SxMystery = sxActivity('mystery', function (S) { return S('mystery_title', 'Find the mystery thing'); }, SxMysteryBody);
+  var SxNotation = sxActivity('notation', function (S) { return S('notation_title', 'Write it in powers of ten'); }, SxNotationBody);
+  var SxWalk = sxActivity('walk', function (S) { return S('walk_title', 'Walk the model outside'); }, SxWalkBody);
+  var SxSqueeze = sxActivity('squeeze', function (S) { return S('squeeze_title', 'Squeeze all of time into a year'); }, SxSqueezeBody);
+  var SxTime = sxActivity('time', function (S) { return S('time_title', 'Time has a ladder too'); }, SxTimeBody);
+  var SxMass = sxActivity('mass', function (S) { return S('mass_title', 'How heavy is everything?'); }, SxMassBody);
+
+  // ── Fix the picture ──
+  // Each picture opens out of scale, the way such drawings usually are. `share`
+  // is the second thing's drawn width over the first's (for a gap: how many
+  // first-widths away it stands). lo..hi is as far as the slider goes.
+  var PICTURES = [
+    { id: 'jupiter', a: 'jupiter', b: 'earth', kind: 'ball', open: 0.4, lo: 0.001, hi: 1, name: 'Jupiter and the Earth', fact: 'Eleven Earths side by side fit across Jupiter, and ten Jupiters reach across the Sun.' },
+    { id: 'moon', a: 'earth', b: 'moon', kind: 'ball', open: 0.6, lo: 0.001, hi: 1, name: 'The Earth and the Moon', fact: 'Between three and four Moons fit across the Earth. No other planet has a moon this large compared with itself.' },
+    { id: 'gap', a: 'earth', b: 'moon-dist', kind: 'gap', open: 2, lo: 1, hi: 300, name: 'The gap to the Moon', fact: 'Thirty Earths would fit in the gap. A true picture is two small dots and a lot of nothing, so books squeeze it.' },
+    { id: 'sun', a: 'sun', b: 'earth', kind: 'ball', open: 0.25, lo: 0.0001, hi: 1, name: 'The Sun and the Earth', fact: 'It takes 109 Earths to reach across the Sun. If the Sun fills the width of a page, the Earth is 2 mm wide.' },
+    { id: 'virus', a: 'rbc', b: 'virus', kind: 'ball', open: 0.2, lo: 0.0001, hi: 1, name: 'A blood cell and a virus', fact: 'It takes 75 of these viruses to reach across one red blood cell. Drawings make the virus huge so that its shape can be seen.' },
+    { id: 'hair', a: 'hair', b: 'ecoli', kind: 'ball', open: 0.3, lo: 0.0001, hi: 1, name: 'A hair and a bacterium', fact: 'Lined up end to end, 35 of these bacteria reach across one hair.' },
+    { id: 'everest', a: 'earth', b: 'everest', kind: 'bump', open: 0.05, lo: 0.00001, hi: 0.1, name: 'Everest on the Earth', fact: 'On a globe 30 cm wide, Everest would stand 0.2 mm high: two sheets of paper. Globes with mountains you can feel stretch them many times over.' },
+    { id: 'atom', a: 'hydrogen', b: 'proton', kind: 'ball', open: 0.15, lo: 0.000001, hi: 1, name: 'An atom and its nucleus', fact: 'If this atom were as wide as a football pitch is long, its nucleus would be less than 2 mm wide. No picture on a page can show both.' }
+  ];
+  function pictureTruth(picture, byId) { return byId[picture.b].size / byId[picture.a].size; }
+  // 1.25 is about as finely as anyone can judge by eye; twofold is a good guess on a ladder like this.
+  function judgePicture(share, truth) {
+    var off = share >= truth ? share / truth : truth / share;
+    return { off: off, big: share > truth, band: off <= 1.25 ? 'spot' : off <= 2 ? 'close' : 'far' };
+  }
+  var PICTURE_STEPS = 200;
+  function pictureShare(picture, step) { return picture.lo * Math.pow(picture.hi / picture.lo, Math.max(0, Math.min(PICTURE_STEPS, step)) / PICTURE_STEPS); }
+  function pictureStep(picture, share) { return Math.round(log10(share / picture.lo) / log10(picture.hi / picture.lo) * PICTURE_STEPS); }
+
+  // ── Could you see it? ──
+  // A sharp eye separates two points one arcminute apart: a thing 1/3,438 of
+  // its distance away. Seeing that a light is there (a star) takes far less.
+  var EYE_ANGLE = Math.PI / 10800, NEAR_POINT = 0.25, EARTH_RADIUS = 6.371e6, EYE_HEIGHT = 1.7;
+  // Metres from here. Jupiter at its nearest; the others hardly change.
+  var SKY_DISTANCES = { moon: 3.844e8, jupiter: 5.9e11, betelgeuse: 5.2e18, 'orion-nebula': 1.27e19 };
+  var SKY_TOOLS = [{ id: 'eye', emoji: '👁️', name: 'Your eyes', angle: EYE_ANGLE }, { id: 'binoculars', emoji: '🔭', name: 'Binoculars, 10 times', angle: EYE_ANGLE / 10 },
+    { id: 'telescope', emoji: '🔭', name: 'A garden telescope', angle: EYE_ANGLE / 50 }, { id: 'hubble', emoji: '🛰️', name: 'The Hubble Space Telescope', angle: EYE_ANGLE / 1500 }];
+  // The finest detail each one shows, in metres. "make" is how much bigger it makes things look.
+  var CLOSE_TOOLS = [{ id: 'eye', emoji: '👁️', name: 'Your eyes', finest: 1e-4, make: 1 }, { id: 'lens', emoji: '🔍', name: 'A magnifying glass, 10 times', finest: 1e-5, make: 10 },
+    { id: 'light', emoji: '🔬', name: 'A light microscope, 1,000 times', finest: 2e-7, make: 1000 }, { id: 'electron', emoji: '🔬', name: 'An electron microscope, up to 10 million times', finest: 1e-10, make: 1e7 }];
+  var SEE_FORMS = { across: 1, long: 1, tall: 1, 'wide at the base': 1 }, SEE_SKIP = { milkyway: 1, 'solar-system': 1, heliosphere: 1, oort: 1, chicxulub: 1, sun: 1 }, SEE_HEIGHTS = { pyramid: 139 };
+  // Left out: waves and bare distances (nothing to look at), the things we are inside, a crater that lies
+  // buried, and the Sun, because a list of instruments to look at it with could cost someone their sight.
+  function seeThings(items) { return items.filter(function (it) { return !it.own && SEE_FORMS[it.dim] && !isWaveItem(it) && !SEE_SKIP[it.id]; }).sort(function (a, b) { return a.size - b.size; }); }
+  function seeKind(item) { return SKY_DISTANCES[item.id] ? 'sky' : item.size < 1.5e-4 ? 'close' : 'far'; }
+  function lookAngle(size, distance) { return 2 * Math.atan(size / (2 * distance)); }
+  // How far off the Earth's curve hides something this tall from a standing person.
+  function curveDistance(tall) { return Math.sqrt(2 * EARTH_RADIUS) * (Math.sqrt(tall) + Math.sqrt(EYE_HEIGHT)); }
+  function seePlan(item) {
+    var kind = seeKind(item), plan = { kind: kind, far: item.size / EYE_ANGLE, moon: lookAngle(3.475e6, SKY_DISTANCES.moon) };
+    if (kind === 'sky') {
+      plan.distance = SKY_DISTANCES[item.id]; plan.angle = lookAngle(item.size, plan.distance);
+      plan.tools = SKY_TOOLS.map(function (x) { return { id: x.id, emoji: x.emoji, name: x.name, yes: plan.angle >= x.angle }; });
+    } else if (kind === 'close') {
+      plan.times = 1e-3 / item.size; plan.edge = item.size >= 5e-5;
+      plan.tools = CLOSE_TOOLS.map(function (x) { return { id: x.id, emoji: x.emoji, name: x.name, yes: item.size >= x.finest, looks: item.size * x.make }; });
+    } else if (item.dim === 'tall' || SEE_HEIGHTS[item.id]) {
+      var curve = curveDistance(SEE_HEIGHTS[item.id] || item.size); if (curve < plan.far) plan.curve = curve;
+    }
+    return plan;
+  }
+  // The answer and two that are thirty times out or more, never in a telling order.
+  function seeChoices(value, rng) {
+    var low = value / 30 < 2 ? 0 : 1, order = [0, 1, 2].map(function (n) { return Number((value * Math.pow(30, n - low)).toPrecision(1)); }), turn = Math.floor((rng || Math.random)() * 3);
+    return [0, 1, 2].map(function (n) { var i = (n + turn) % 3; return { value: order[i], right: i === low }; });
+  }
+
+  // ── Worksheets ──
+  // A sheet is data without words, built from a version number: the same number
+  // always gives the same sheet, so one can be printed again next week and two
+  // halves of a class can have different ones.
+  var SHEET_LEVELS = [{ id: 'start', name: 'Getting started' }, { id: 'core', name: 'On track' }, { id: 'stretch', name: 'Stretch' }];
+  var SHEET_KINDS = [{ id: 'order', name: 'Put things in size order' }, { id: 'times', name: 'How many times longer' }, { id: 'power', name: 'Powers of ten' }, { id: 'line', name: 'Mark a powers-of-ten line' }, { id: 'model', name: 'Scale models' }];
+  // Never on a sheet: things named after their own length, so the question answers itself.
+  var SHEET_SKIP = { lightyear: 1, 'light-month': 1, 'light-minute': 1, 'ten-billion-ly': 1, au: 1 };
+  // The first level keeps to things most children have seen or heard of.
+  var SHEET_EASY = 'solar-system sun moon-dist jupiter earth moon grand-canyon marathon everest eiffel pyramid football-pitch liberty sequoia blue-whale trex giraffe elephant door human basketball mouse egg honeybee rice ladybird flea sand hair pollen rbc ecoli virus dna water carbon'.split(' ');
+  var SHEET_COUNTS = [5, 10, 15], SHEET_VERSIONS = 999;
+  function sheetRandom(seed) {
+    var s = (Math.abs(Math.floor(Number(seed) || 0)) * 7919 + 104729) % 2147483646 + 1;
+    function next() { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }
+    next(); next(); next();
+    return next;
+  }
+  function sheetKinds(list) { var got = SHEET_KINDS.map(function (x) { return x.id; }).filter(function (id) { return list.indexOf(id) >= 0; }); return got.length ? got : SHEET_KINDS.map(function (x) { return x.id; }); }
+  function sheetVersion(v) { var n = Math.floor(Number(v)); return isFinite(n) && n >= 1 && n <= SHEET_VERSIONS ? n : null; }
+  // Rounding both sizes for the page must not change the answer the page gives.
+  function sheetRatio(big, small) { return Number((Number(big.size.toPrecision(3)) / Number(small.size.toPrecision(3))).toPrecision(2)); }
+  function unitOf(size) { return humanLength(size).split(' ').pop(); }
+  function buildSheet(items, options) {
+    var o = options || {}, level = sxFind(SHEET_LEVELS, o.level) || SHEET_LEVELS[0], set = sxFind(SORT_SETS, o.set) || SORT_SETS[0], kinds = sheetKinds(o.kinds || []);
+    var count = SHEET_COUNTS.indexOf(Number(o.count)) >= 0 ? Number(o.count) : SHEET_COUNTS[0], version = sheetVersion(o.version) || 1, rng = sheetRandom(version), used = Object.create(null), out = [];
+    // A height someone set for themselves would make their sheet differ from everyone else's, so the person is the standard one here.
+    items = items.filter(function (it) { return !it.own && !SHEET_SKIP[it.id] && (level.id !== 'start' || SHEET_EASY.indexOf(it.id) >= 0); }).map(function (it) { return it.you ? Object.assign({}, it, { you: false, size: HUMAN }) : it; });
+    var pool = mysteryPool(items, set.id), real = pool.filter(isPicturable);
+    function pick(list) { return list[Math.min(list.length - 1, Math.floor(rng() * list.length))]; }
+    function mix(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    var make = {
+      order: function () {
+        var r = buildSortRound(pool, { start: 'wide', core: 'mid', stretch: 'close' }[level.id], 'all', rng);
+        return r && r.answer.length > 2 ? { key: r.answer.slice().sort().join(), ids: r.order, answer: r.answer, sizes: level.id !== 'start' } : null;
+      },
+      times: function () {
+        var span = { start: [2, 60], core: [50, 5e4], stretch: [1e4, 1e10] }[level.id], big = pick(real.length > 2 ? real : pool), able = pool.filter(function (it) {
+          var r = big.size / it.size; return r >= span[0] && r <= span[1] && (level.id !== 'start' || (big.size < 1e11 && unitOf(it.size) === unitOf(big.size))); });
+        if (!able.length) return null;
+        var small = pick(able); return { key: big.id + small.id, big: big.id, small: small.id, ratio: sheetRatio(big, small) };
+      },
+      power: function () {
+        var able = notationPool(pool); if (able.length < 3) return null;
+        var kind = level.id === 'start' ? 'read' : level.id === 'core' ? pick(['write', 'unit']) : pick(['unit', 'ratio']);
+        try { var q = buildNotation(pool, kind, rng, ''); return { key: q.level + q.id + (q.other || q.unit || ''), q: q }; } catch (_) { return null; }
+      },
+      line: function () {
+        var want = level.id === 'start' ? 3 : 4, chosen = [], tries = 0;
+        while (chosen.length < want && tries++ < 60) { var it = pick(pool), e = log10(it.size); if (chosen.every(function (c) { return Math.abs(log10(c.size) - e) >= 0.9 && Math.abs(log10(c.size) - e) <= 14; })) chosen.push(it); }
+        if (chosen.length < 3) return null;
+        var es = chosen.map(function (c) { return log10(c.size); }), lo = Math.floor(Math.min.apply(null, es)), hi = Math.ceil(Math.max.apply(null, es));
+        return { key: chosen.map(function (c) { return c.id; }).sort().join(), ids: chosen.map(function (c) { return c.id; }), lo: lo, hi: hi, hint: level.id === 'start' };
+      },
+      model: function () {
+        var from = pick(real), to = pick(items.filter(function (it) { return it.size >= 0.05 && it.size <= 110 && isPicturable(it); })), factor = from && to ? to.size / from.size : 0;
+        // Small enough to be worth shrinking or stretching, and an answer someone can hold or walk.
+        if (!factor || from.id === to.id || (factor < 20 && factor > 0.05)) return null;
+        var able = pool.filter(function (it) { var s = it.size * factor; return it.id !== from.id && it.id !== to.id && s >= (level.id === 'stretch' ? 1e-5 : 1e-3) && s <= (level.id === 'stretch' ? 1e6 : 5e3); });
+        if (!able.length) return null;
+        var ask = pick(able); return { key: from.id + to.id + ask.id, hint: level.id === 'start', real: from.id, model: to.id, ask: ask.id, size: Number((Number(ask.size.toPrecision(3)) * Number(to.size.toPrecision(3)) / Number(from.size.toPrecision(3))).toPrecision(2)) };
+      }
+    };
+    // Turn by turn, so a mixed sheet is mixed; a kind the chosen set cannot supply gives up its turn.
+    for (var turn = 0, idle = 0; out.length < count && idle < kinds.length * 2; turn++) {
+      var kind = kinds[turn % kinds.length], q = null;
+      for (var go = 0; go < 40 && !q; go++) { var made = make[kind](); if (made && !used[kind + made.key]) q = made; }
+      if (!q) { idle++; continue; }
+      idle = 0; used[kind + q.key] = true; q.kind = kind; out.push(q);
+    }
+    return { level: level.id, set: set.id, kinds: kinds, count: count, version: version, questions: out };
+  }
+  var SHEET_LETTERS = 'ABCDEFGH';
+  // One powers-of-ten line for a page: plain black, with room above it to write.
+  function sheetLineSvg(lo, hi, marks, label) {
+    var W = 640, pad = 26, y = 58, n = Math.max(1, hi - lo), step = Math.ceil(n / 12), parts = [];
+    function X(e) { return pad + (e - lo) / n * (W - 2 * pad); }
+    parts.push('<svg viewBox="0 0 ' + W + ' 92" role="img" aria-label="' + drawingXml(label) + '"><line x1="' + pad + '" y1="' + y + '" x2="' + (W - pad) + '" y2="' + y + '" stroke="#111" stroke-width="2"/>');
+    for (var e = lo; e <= hi; e++) {
+      parts.push('<line x1="' + X(e).toFixed(1) + '" y1="' + (y - 6) + '" x2="' + X(e).toFixed(1) + '" y2="' + (y + 6) + '" stroke="#111" stroke-width="1.5"/>');
+      if ((e - lo) % step === 0) parts.push('<text x="' + X(e).toFixed(1) + '" y="' + (y + 24) + '" text-anchor="middle" font-size="14" fill="#111">10' + sup(e) + '</text>');
+    }
+    (marks || []).forEach(function (m) { var x = X(m.e).toFixed(1); parts.push('<line x1="' + x + '" y1="26" x2="' + x + '" y2="' + y + '" stroke="#111" stroke-width="1.5"/><text x="' + x + '" y="20" text-anchor="middle" font-size="16" font-weight="700" fill="#111">' + drawingXml(m.letter) + '</text>'); });
+    return parts.join('') + '</svg>';
+  }
+  // The printed sheet. `rows` are already in words; nothing here is fetched or run.
+  function sheetHtml(rows, labels, withAnswers) {
+    var esc = drawingXml, root = typeof document !== 'undefined' && document.documentElement, lang = (root && root.lang) || 'en', dir = root && root.dir === 'rtl' ? 'rtl' : 'ltr';
+    function block(r, i, key) {
+      var html = '<li><p class="q">' + (key ? '' : esc(r.ask)) + (key ? '<strong>' + esc(r.answer) + '</strong>' : '') + '</p>';
+      if (!key && r.list) html += '<ul class="' + (r.boxes ? 'boxes' : 'plain') + '">' + r.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      if (r.line) html += '<div class="line">' + sheetLineSvg(r.line.lo, r.line.hi, key ? r.line.marks : null, key ? r.answer : r.line.label) + '</div>';
+      if (key && r.why) html += '<p class="why">' + esc(r.why) + '</p>';
+      if (!key) for (var n = 0; n < (r.room || 0); n++) html += '<div class="rule"></div>';
+      return html + '</li>';
+    }
+    return ['<!doctype html><html lang="' + esc(lang) + '" dir="' + dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">',
+      '<title>' + esc(labels.title) + '</title><style>*{box-sizing:border-box}html{color-scheme:light}body{margin:0 auto;max-width:820px;padding:28px 24px;font:17px/1.5 system-ui,sans-serif;color:#111;background:#fff;overflow-wrap:anywhere}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.3rem;margin:0 0 12px}.meta{margin:0 0 16px;color:#444;font-size:.9rem}',
+      '.units{border:1px solid #777;border-radius:6px;padding:8px 12px;margin:0 0 20px;font-size:.92rem}.who{display:flex;flex-wrap:wrap;gap:12px 28px;margin:0 0 20px}.who span{flex:1 1 220px;border-bottom:1px solid #555;padding-bottom:4px}ol.sheet{padding-inline-start:28px;margin:0}ol.sheet>li{margin:0 0 22px;break-inside:avoid;padding-inline-start:4px}.q{margin:0 0 8px}.plain,.boxes{list-style:none;margin:0 0 8px;padding:0}.plain li{margin:3px 0}.boxes li{margin:6px 0}',
+      '.boxes li::before{content:"";display:inline-block;width:1.5em;height:1.5em;border:1.5px solid #111;border-radius:3px;margin-inline-end:.6em;vertical-align:middle}.rule{height:34px;border-bottom:1px solid #aaa}.line svg{display:block;width:100%;height:auto}.why{margin:2px 0 0;color:#333}.key{border-top:2px solid #111;padding-top:20px;margin-top:28px}.key ol.sheet>li{margin-bottom:12px}',
+      '@page{margin:14mm}@media print{body{max-width:none;padding:0;font-size:11.5pt}.key{break-before:page;border:0;margin:0;padding:0}}</style></head><body><main>',
+      '<h1>' + esc(labels.title) + '</h1><p class="meta">' + esc(labels.meta) + '</p><p class="who"><span>' + esc(labels.name) + '</span><span>' + esc(labels.date) + '</span></p>' + (labels.units ? '<p class="units">' + esc(labels.units) + '</p>' : '') + '<ol class="sheet">'].concat(rows.map(function (r, i) { return block(r, i, false); }), ['</ol>'],
+      withAnswers ? ['<section class="key"><h2>' + esc(labels.answers) + '</h2><p class="meta">' + esc(labels.meta) + '</p><ol class="sheet">'].concat(rows.map(function (r, i) { return block(r, i, true); }), ['</ol></section>']) : [], ['</main></body></html>']).join('\n') + '\n';
+  }
+  function sxSaveHtml(text, filename) {
+    var url = '';
+    try {
+      url = URL.createObjectURL(new Blob([text], { type: 'text/html;charset=utf-8' }));
+      var a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      return true;
+    } catch (_) { if (url) { try { URL.revokeObjectURL(url); } catch (__) {} } return false; }
+  }
+
+  // ── What has been finished ──
+  // Read from the XP record, which already keeps "awarded" apart from "tried" for each student.
+  function activitiesDone(ids, locks, profile, more) {
+    return ids.filter(function (id) { return (more && more[id]) || (locks && Object.prototype.hasOwnProperty.call(locks, profile + '::' + id) && locks[profile + '::' + id] === 'awarded'); });
+  }
+
+  // The two things of a picture, drawn at the share asked for. Anything under a
+  // few pixels gets a dashed ring, so "too small to see" is shown, not hidden.
+  function sxPictureSvg(k, picture, share, label, names) {
+    var h = k.h, P = k.P, W = 320, H = 178, out = [], tiny = null, truthMoon = 0.2727;
+    // The colours people expect: a yellow Sun, a blue Earth, a grey Moon, a red blood cell.
+    var tint = { sun: P.warn, jupiter: P.warn, earth: P.accent, moon: P.dim, 'moon-dist': P.dim, rbc: '#ef4444', virus: P.warn }, colA = tint[picture.a] || P.accent, colB = tint[picture.b] || P.warn;
+    function name(x, text, anchor) { return h('text', { key: 't' + text, x: x, y: H - 9, fontSize: 11, textAnchor: anchor, fill: P.dim }, text); }
+    function ball(key, x, y, r, fill) { return h('circle', { key: key, cx: x, cy: y, r: Math.max(0.35, r), fill: fill, stroke: fill, strokeWidth: 0 }); }
+    if (picture.kind === 'gap') {
+      // The page is as wide as the gap needs, so a longer gap shrinks both worlds.
+      var d = 296 / (share + 0.5 + truthMoon / 2), x0 = 12 + d / 2, x1 = x0 + share * d, y = 78, small = truthMoon * d;
+      if (d > 120) { d = 120; x0 = 12 + d / 2; x1 = x0 + share * d; small = truthMoon * d; }
+      out.push(h('line', { key: 'g', x1: x0, y1: y, x2: x1, y2: y, stroke: P.dim, strokeWidth: 1, strokeDasharray: '3 4' }), ball('a', x0, y, d / 2, colA), ball('b', x1, y, small / 2, colB), name(12, names.a, 'start'), name(W - 8, names.b, 'end'));
+      if (small < 3) tiny = { x: x1, y: y };
+    } else if (picture.kind === 'bump') {
+      var R = 66, cx = 112, cy = 88, high = share * 2 * R, foot = Math.max(0.6, high * 0.9);
+      out.push(ball('a', cx, cy, R, P.accent), h('path', { key: 'b', d: 'M' + (cx - foot) + ' ' + (cy - R + 0.6) + 'L' + cx + ' ' + (cy - R - high) + 'L' + (cx + foot) + ' ' + (cy - R + 0.6) + 'Z', fill: P.warn }), name(cx, names.a, 'middle'),
+        h('text', { key: 'tb', x: cx + 26, y: 15, fontSize: 11, fill: P.dim }, names.b));
+      if (high < 3) tiny = { x: cx, y: cy - R };
+    } else {
+      var A = 70, xa = 80, B = A * share, xb = xa + A + 14 + B;
+      out.push(ball('a', xa, 78, A, colA), ball('b', xb, 78, B, colB), name(xa, names.a, 'middle'), name(Math.max(164, Math.min(xb, 236)), names.b, xb > 200 ? 'middle' : 'start'));
+      if (B * 2 < 3) tiny = { x: xb, y: 78 };
+    }
+    if (tiny) out.push(h('circle', { key: 'ring', cx: tiny.x, cy: tiny.y, r: 10, fill: 'none', stroke: P.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }));
+    return h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } }, out);
+  }
+  function SxPictureBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, byId = k.byId, start = props.start || {};
+    function fresh(id) { var p = sxFind(PICTURES, id) || PICTURES[0]; return { id: p.id, step: pictureStep(p, p.open), result: null, shown: false, xp: 0 }; }
+    var _s = React.useState(function () { return fresh(start.pic); }), s = _s[0], setS = _s[1], p = sxFind(PICTURES, s.id), share = pictureShare(p, s.step), truth = pictureTruth(p, byId);
+    var focus = sxAnswerFocus(React, s.result || s.shown), done = !!(s.result || s.shown);
+    var a = k.nameOf(byId[p.a]), b = p.kind === 'gap' ? k.nameOf(byId.moon) : k.nameOf(byId[p.b]), names = { a: a, b: b }, low = { a: lowerArticle(a), b: lowerArticle(b) };
+    function says(v) {
+      if (p.kind === 'gap') return S('fix_says_gap', '{b} is {n} Earths away.', { b: b, n: v >= 10 ? Math.round(v) : round2(v) });
+      if (p.kind === 'bump') return S('fix_says_bump', '{a} is {times} as wide as {b} is high.', { a: a, b: low.b, times: timesPhrase(1 / v) });
+      return v > 0.96 ? S('fix_says_same', '{a} and {b} are the same width.', { a: a, b: low.b }) : S('fix_says_ball', '{a} is {times} as wide as {b}.', { a: a, b: low.b, times: timesPhrase(1 / v) });
+    }
+    function verdict(r) {
+      if (r.band === 'spot') return S('fix_spot', 'Spot on. That is as close as anyone can judge by eye.');
+      var v = { b: b, times: timesPhrase(r.off) };
+      var way = p.kind === 'gap' ? r.big ? S('fix_far', '{b} was {times} too far away.', v) : S('fix_near', '{b} was {times} too close.', v) : r.big ? S('fix_big', '{b} was {times} too big.', v) : S('fix_small', '{b} was {times} too small.', v);
+      return (r.band === 'close' ? S('fix_close', 'Close.') + ' ' : '') + way;
+    }
+    function check() {
+      var r = judgePicture(share, truth), good = r.band !== 'far';
+      focus.ask(); setS(Object.assign({}, s, { result: r, xp: good ? k.award('fix', true) : 0 }));
+      if (good) k.count(function (cur) { cur.fixCount = (Number(cur.fixCount) || 0) + 1; });
+    }
+    var next = PICTURES[(PICTURES.indexOf(p) + 1) % PICTURES.length];
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('fix_intro', 'Drawings are often out of scale, because the true picture would be mostly empty or too small to see. Slide until you think this one is right.')),
+      h('label', { key: 'cfg' }, S('fix_which', 'Which picture'), h('select', { value: p.id, style: k.sel, onChange: function (ev) { setS(fresh(ev.target.value)); } }, PICTURES.map(function (x) { return h('option', { key: x.id, value: x.id }, S('fix_name_' + x.id, x.name)); }))),
+      h('div', { key: 'mine' }, done ? h('p', { className: 'sx-act-small', style: { color: P.dim, marginBottom: 4 } }, S('fix_yours', 'Your picture')) : null, sxPictureSvg(k, p, share, S('fix_svg', 'A drawing of {a} and {b}.', low) + ' ' + says(share), names)),
+      h('label', { key: 'slide' }, p.kind === 'gap' ? S('fix_slide_gap', 'How far away') : p.kind === 'bump' ? S('fix_slide_bump', 'How high') : S('fix_slide', 'How wide is {b}', { b: low.b }),
+        h('input', { type: 'range', min: 0, max: PICTURE_STEPS, step: 1, value: s.step, disabled: done, 'aria-valuetext': says(share), onChange: function (ev) { setS(Object.assign({}, s, { step: Number(ev.target.value) })); } })),
+      h('p', { key: 'says' }, S('fix_now', 'In this picture:') + ' ' + says(share)),
+      !done ? h('div', { key: 'go', className: 'sx-act-row' }, h('button', { type: 'button', style: k.goBtn, onClick: check }, S('fix_check', 'Check my picture')),
+        h('button', { type: 'button', style: Object.assign({}, k.btn, { background: 'transparent' }), onClick: function () { focus.ask(); setS(Object.assign({}, s, { shown: true })); } }, S('shrink_skip', 'Just show me'))) : null,
+      done ? h('div', { key: 'out', ref: focus.ref, tabIndex: -1, className: 'sx-act-result', style: { borderColor: s.result && s.result.band !== 'far' ? P.ok : P.line, background: P.bg } },
+        s.result ? h('p', { style: { fontWeight: 700, color: s.result.band !== 'far' ? P.ok : P.text } }, verdict(s.result) + sxXpNote(k, s.xp)) : null,
+        h('p', { className: 'sx-act-small', style: { color: P.dim } }, S('fix_true', 'To scale')),
+        sxPictureSvg(k, p, truth, S('fix_svg_true', 'The same two to scale.') + ' ' + says(truth), names),
+        h('p', null, h('strong', null, says(truth))),
+        (p.kind === 'bump' ? 132 : 140) * truth < 0.7 && p.kind !== 'gap' ? h('p', null, S('fix_lost', 'At this size it is too small for the screen to draw. The dashed ring marks where it is.')) : null,
+        h('p', null, S('fix_fact_' + p.id, p.fact)),
+        h('div', { className: 'sx-act-row' }, h('button', { type: 'button', style: k.goBtn, onClick: function () { setS(fresh(next.id)); } }, S('fix_next', 'Next picture')), h('button', { type: 'button', style: k.btn, onClick: function () { setS(fresh(p.id)); } }, S('fix_again', 'Try this one again')))) : null,
+      sxLinkRow(k, { id: 'fix', pic: p.id })
+    ]);
+  }
+
+  // How big it looks from there, beside the full Moon as everyone knows it.
+  function sxLookSvg(k, item, angle, plan, label) {
+    var h = k.h, P = k.P, W = 320, H = 150, px = angle / plan.moon * 40, out = [], most = item.dim === 'tall' ? 122 : 216, cut = px > most, len = Math.min(px, most), cx = 120, cy = 66;
+    if (px < 1.4) out.push(h('circle', { key: 'dot', cx: cx, cy: cy, r: 0.9, fill: P.accent }), h('circle', { key: 'ring', cx: cx, cy: cy, r: 10, fill: 'none', stroke: P.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }));
+    else if (item.dim === 'tall') out.push(h('rect', { key: 'it', x: cx - Math.max(1, len * 0.14), y: 128 - len, width: Math.max(2, len * 0.28), height: len, rx: Math.min(4, len * 0.1), fill: P.accent }));
+    else if (item.dim === 'across') out.push(h('circle', { key: 'it', cx: cx, cy: cy, r: Math.min(len, 122) / 2, fill: P.accent }));
+    else out.push(h('rect', { key: 'it', x: cx - len / 2, y: cy - Math.max(1, len * 0.12), width: len, height: Math.max(2, len * 0.24), rx: Math.min(6, len * 0.1), fill: P.accent }));
+    out.push(h('circle', { key: 'moon', cx: 280, cy: cy, r: 20, fill: P.dim }), h('text', { key: 'mt', x: 280, y: H - 8, fontSize: 11, textAnchor: 'middle', fill: P.dim }, k.S('see_moon', 'Full Moon')));
+    return { cut: cut, svg: h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } }, out) };
+  }
+  var SEE_STEPS = 120;
+  function SxSeeBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, byId = k.byId, start = props.start || {}, things = React.useMemo(function () { return seeThings(k.items); }, [k.items]);
+    function first() { var want = [start.item, props.focused && props.focused.id, 'eiffel']; for (var i = 0; i < want.length; i++) if (sxFind(things, want[i])) return want[i]; return things[0].id; }
+    function fresh(id) { var item = sxFind(things, id), plan = seePlan(item); return { id: id, choices: plan.kind === 'sky' ? null : seeChoices(plan.kind === 'close' ? plan.times : plan.far), pick: null, step: SEE_STEPS / 2, xp: 0 }; }
+    var _s = React.useState(function () { return fresh(first()); }), s = _s[0], setS = _s[1], item = byId[s.id], plan = seePlan(item), focus = sxAnswerFocus(React, s.pick);
+    function called(it) { return it.id === 'human' ? S('item_human_name', 'A person') : k.nameOf(it); }
+    var Name = called(item), name = lowerArticle(Name), near = Math.max(NEAR_POINT, item.size), top = plan.far * 4, away = near * Math.pow(top / near, s.step / SEE_STEPS);
+    function dist(m) { return humanLength(Number(m.toPrecision(2))); }
+    function answer(c) {
+      var right = c !== 'skip' && c.right; focus.ask();
+      setS(Object.assign({}, s, { pick: c, xp: right ? k.award('see', true) : 0 }));
+      if (right) k.count(function (cur) { cur.seeCount = (Number(cur.seeCount) || 0) + 1; });
+    }
+    function looks(angle) {
+      var r = angle / plan.moon;
+      if (angle < EYE_ANGLE) return S('see_dot', 'too small to make out, a dot at best');
+      return r > 1.15 ? S('see_moons_big', '{times} as big as the full Moon looks', { times: timesPhrase(r) }) : r < 0.87 ? S('see_moons_small', 'the full Moon looks {times} as big', { times: timesPhrase(1 / r) }) : S('see_moons_same', 'the same size as the full Moon looks');
+    }
+    function tools() {
+      return h('ul', { className: 'sx-shrink-list', 'aria-label': S('see_tools', 'What would show it') }, plan.tools.map(function (x) {
+        var edge = plan.edge && x.id === 'eye';
+        return h('li', { key: x.id, style: { borderColor: P.line } }, h('span', { 'aria-hidden': 'true' }, x.emoji), h('span', null, h('strong', null, S('see_tool_' + plan.kind + '_' + x.id, x.name)), ': ',
+          h('span', { style: { color: x.yes || edge ? P.ok : P.dim, fontWeight: 700 } }, edge ? S('see_edge', 'only just') : x.yes ? S('see_yes', 'yes') : S('see_no', 'no')),
+          x.yes && x.looks && x.id !== 'electron' && x.id !== 'eye' ? S('see_looks', '. It would look {len} long.', { len: roughLength(x.looks) }) : ''));
+      }));
+    }
+    function reply() {
+      if (s.pick === 'skip') return null;
+      return h('p', { style: { fontWeight: 700, color: s.pick.right ? P.ok : P.text } }, (s.pick.right ? S('see_right', 'Yes.') : S('see_wrong', 'Not this time.')) + sxXpNote(k, s.xp));
+    }
+    function far() {
+      var angle = lookAngle(item.size, away), text = S('see_from', 'From {dist}: {looks}.', { dist: dist(away), looks: looks(angle) }), pic = sxLookSvg(k, item, angle, plan, Name + '. ' + text);
+      return [h('p', { key: 'a' }, h('strong', null, S('see_far_answer', 'You could make out {name} from up to {dist} away.', { name: name, dist: dist(plan.far) }))),
+        h('p', { key: 'r' }, S('see_rule', 'The rule: a sharp eye can make out a thing from 3,400 times its own size away. That is for clear air, good light and nothing in between.')),
+        plan.curve ? h('p', { key: 'c' }, S('see_curve', 'On the ground you would lose it sooner. The Earth curves, and hides it completely after {dist}.', { dist: dist(plan.curve) })) : null,
+        item.id === 'earth' ? h('p', { key: 'e' }, S('see_earth', 'From the Moon, the Earth looks nearly four times as wide as the Moon looks from here.')) : null,
+        h('label', { key: 's' }, S('see_slide', 'Walk away from it'), h('input', { type: 'range', min: 0, max: SEE_STEPS, step: 1, value: s.step, 'aria-valuetext': text, onChange: function (ev) { setS(Object.assign({}, s, { step: Number(ev.target.value) })); } })),
+        h('div', { key: 'v' }, pic.svg), h('p', { key: 't' }, text + (pic.cut ? ' ' + S('see_cut', 'It is too big to fit in this picture.') : ''))];
+    }
+    function close() {
+      var none = !plan.tools.some(function (x) { return x.yes; });
+      return [h('p', { key: 'a' }, h('strong', null, S('see_close_answer', 'To look 1 mm long, {name} must be made {times} bigger.', { name: name, times: timesPhrase(Number(plan.times.toPrecision(2))) }))),
+        h('p', { key: 'r' }, none ? S('see_none', 'No microscope can show this. Its size was found by firing particles at it and watching how they bounced.') : plan.edge ? S('see_edge_text', 'This is right at the limit of a sharp eye, about a tenth of a millimetre.') : S('see_close_rule', 'A sharp eye needs a thing to be about a tenth of a millimetre long, held close. Anything smaller needs help.')),
+        none ? null : h('div', { key: 't' }, tools()),
+        !none && item.size < 2e-7 ? h('p', { key: 'l' }, S('see_light_wall', 'Turning up a light microscope does not help here. Light waves are longer than this, so it only shows a bigger blur.')) : null];
+    }
+    function sky() {
+      var pic = sxLookSvg(k, item, plan.angle, plan, Name + ': ' + looks(plan.angle));
+      return [h('p', { key: 'a' }, h('strong', null, plan.tools[0].yes ? S('see_sky_yes', 'From here, {name} is wide enough for your eyes to see as a shape.', { name: name }) : S('see_sky_no', 'To your eyes {name} is only a point of light. It is too far away to show a shape.', { name: name }))),
+        h('div', { key: 'v' }, pic.svg), h('p', { key: 'd' }, S('see_sky_line', 'It is {dist} away. How big it looks: {looks}.', { dist: dist(plan.distance), looks: looks(plan.angle) })),
+        item.id === 'moon' ? h('p', { key: 'm' }, S('see_moon_sun', 'The Sun is 400 times wider than the Moon, and also 400 times farther away. So the two look the same size, and the Moon can just cover the Sun in an eclipse. Never look straight at the Sun: it can damage your eyes for good.')) : null,
+        item.id === 'orion-nebula' ? h('p', { key: 'o' }, S('see_nebula', 'It is wide but very faint, so your eyes show only a small misty patch. Cameras collect light for minutes to bring out the rest.')) : null,
+        item.id === 'betelgeuse' ? h('p', { key: 'b' }, S('see_betelgeuse', 'You see this star easily, because it is bright. Seeing that a light is there takes far less than seeing how wide it is.')) : null,
+        h('div', { key: 't' }, tools())];
+    }
+    var ask = plan.kind === 'sky' ? sxPredict(k, 'see', S('see_ask_sky', 'With only your eyes, would {name} look like a shape or a point of light?', { name: name }), [{ text: S('see_shape', 'A shape'), right: plan.tools ? plan.tools[0].yes : false }, { text: S('see_point', 'A point of light'), right: plan.tools ? !plan.tools[0].yes : false }], answer)
+      : sxPredict(k, 'see', plan.kind === 'close' ? S('see_ask_close', '{name}: {len}. How many times bigger must it look before you see it 1 mm long?', { name: Name, len: roughLength(item.size) }) : S('see_ask_far', '{name}: {len}. From how far away could a sharp eye still make it out?', { name: Name, len: k.lengthText(item.size) }),
+        s.choices.map(function (c) { return { right: c.right, text: plan.kind === 'close' ? timesPhrase(c.value) : humanLength(c.value) }; }), answer);
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('see_intro', 'Big things vanish when they are far enough away, and small ones appear when you look closely enough. How far is far enough?')),
+      h('label', { key: 'cfg' }, S('see_which', 'Look at'), h('select', { value: s.id, style: k.sel, onChange: function (ev) { setS(fresh(ev.target.value)); } }, things.map(function (it) { return h('option', { key: it.id, value: it.id }, called(it)); }))),
+      !s.pick ? ask : h('div', { key: 'out', ref: focus.ref, tabIndex: -1, className: 'sx-act-out' }, reply(), plan.kind === 'far' ? far() : plan.kind === 'close' ? close() : sky()),
+      sxLinkRow(k, { id: 'see', item: s.id })
+    ]);
+  }
+
+  // A sheet's questions in words, once, for both the screen and the page.
+  function sheetRows(k, sheet) {
+    var S = k.S, byId = k.byId;
+    function name(id) { return id === 'human' ? S('item_human_name', 'A person') : k.nameOf(byId[id]); }
+    // The catalogue's own size, so a height set on this device never reaches the class.
+    function size(id) { return id === 'human' ? HUMAN : byId[id].size; }
+    // Past the Sun, everyday units run out and "60 times the Earth–Sun distance" cannot be worked with on paper.
+    function len(id) { return size(id) >= 1e11 ? sci(id) + ' m' : humanLength(size(id)); }
+    function sci(id) { var f = twoFigures(size(id)); return notationText(f.tenths, f.e); }
+    function ten(e) { return '10' + sup(e); }
+    return sheet.questions.map(function (q) {
+      if (q.kind === 'order') return { ask: S('sheet_order', 'Number these from 1 (smallest) to {n} (largest).', { n: q.ids.length }), list: q.ids.map(function (id) { return q.sizes ? name(id) + ': ' + len(id) : name(id); }), boxes: true,
+        answer: q.answer.map(function (id, i) { return (i + 1) + ' ' + name(id); }).join(', '), why: q.sizes ? '' : q.answer.map(function (id) { return name(id) + ' ' + len(id); }).join('; ') };
+      if (q.kind === 'times') return { ask: S('sheet_times', 'How many times longer is the first than the second?'), list: [name(q.big) + ': ' + len(q.big), name(q.small) + ': ' + len(q.small)], room: 2,
+        answer: S('sheet_about', 'About {what}', { what: timesPhrase(q.ratio) }), why: sci(q.big) + ' m ÷ ' + sci(q.small) + ' m' };
+      if (q.kind === 'line') {
+        var marks = q.ids.map(function (id, i) { return { e: log10(size(id)), letter: SHEET_LETTERS.charAt(i) }; });
+        return { ask: S('sheet_line', 'Mark each of these on the line with its letter. The line is in metres.'), list: q.ids.map(function (id, i) { return SHEET_LETTERS.charAt(i) + '. ' + name(id) + ': ' + len(id) + (q.hint && size(id) < 1e11 ? ' = ' + sci(id) + ' m' : ''); }),
+          line: { lo: q.lo, hi: q.hi, marks: marks, label: S('sheet_line_alt', 'A blank line from {lo} to {hi}', { lo: ten(q.lo), hi: ten(q.hi) }) },
+          answer: marks.map(function (m) { return S('sheet_between', '{letter}: between {lo} and {hi}', { letter: m.letter, lo: ten(Math.floor(m.e)), hi: ten(Math.floor(m.e) + 1) }); }).join('; ') };
+      }
+      if (q.kind === 'model') {
+        var factor = size(q.model) / size(q.real), v = { real: lowerArticle(name(q.real)), realLen: len(q.real), model: lowerArticle(name(q.model)), modelLen: len(q.model), ask: lowerArticle(name(q.ask)), askLen: len(q.ask) };
+        var scale = factor < 1 ? S('sheet_smaller', 'Everything is {times} smaller.', { times: timesPhrase(Number((1 / factor).toPrecision(2))) }) : S('sheet_bigger', 'Everything is {times} bigger.', { times: timesPhrase(Number(factor.toPrecision(2))) });
+        return { list: q.hint ? [S('sheet_hint', 'Hint: {text}', { text: scale })] : undefined, ask: factor < 1 ? S('sheet_shrink', 'Shrink {real} ({realLen}) to the size of {model} ({modelLen}). On that scale, how big is {ask} ({askLen})?', v) : S('sheet_stretch', 'Stretch {real} ({realLen}) to the size of {model} ({modelLen}). On that scale, how big is {ask} ({askLen})?', v), room: 3,
+          answer: S('sheet_about', 'About {what}', { what: q.size >= 1e11 ? notationText(twoFigures(q.size).tenths, twoFigures(q.size).e) + ' m' : humanLength(q.size) }), why: scale };
+      }
+      var n = q.q, right = notationText(n.tenths, n.e);
+      if (n.level === 'read') return { ask: S('sheet_read', '{name}: {sci} m. Tick the number that means the same.', { name: name(n.id), sci: right }), list: n.choices.map(function (c) { return c.text + ' m'; }), boxes: true, answer: n.shown + ' m',
+        why: n.e < 0 ? S('sheet_read_small', 'The power is {e}, so the point moves {n} places to the left.', { e: minus(n.e), n: -n.e }) : S('sheet_read_big', 'The power is {e}, so the point moves {n} places to the right.', { e: n.e, n: n.e }) };
+      if (n.level === 'unit') return { ask: S('sheet_unit', '{name}: {shown} {unit}. Write this in metres, in powers of ten.', { name: name(n.id), shown: n.shown, unit: n.unit }), room: 1, answer: right + ' m', why: '1 ' + n.unit + ' = ' + ten(n.unitE) + ' m' };
+      if (n.level === 'ratio') return { ask: S('sheet_ratio', 'How many times longer is the first than the second? Write it in powers of ten.'), list: [name(n.id) + ': ' + sci(n.id) + ' m', name(n.other) + ': ' + sci(n.other) + ' m'], room: 2, answer: right,
+        why: S('sheet_ratio_why', 'Divide the numbers and subtract the powers.') };
+      return { ask: S('sheet_write', '{name}: {shown} m. Write this in powers of ten.', { name: name(n.id), shown: n.shown }), room: 1, answer: right + ' m' };
+    });
+  }
+  function SxSheetBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, start = props.start || {};
+    var _c = React.useState(function () {
+      return { level: (sxFind(SHEET_LEVELS, start.level) || SHEET_LEVELS[0]).id, set: (sxFind(SORT_SETS, start.set) || SORT_SETS[0]).id, kinds: sheetKinds(String(start.kinds || '').split('-')), count: SHEET_COUNTS.indexOf(Number(start.count)) >= 0 ? Number(start.count) : 10, version: String(sheetVersion(start.version) || 1), key: true };
+    }), c = _c[0], setC = _c[1];
+    var _show = React.useState(false), show = _show[0], setShow = _show[1], _msg = React.useState(''), msg = _msg[0], setMsg = _msg[1];
+    function change(next) { setC(Object.assign({}, c, next)); setMsg(''); }
+    var version = sheetVersion(c.version), sheet = React.useMemo(function () { return version ? buildSheet(k.items, { level: c.level, set: c.set, kinds: c.kinds, count: c.count, version: version }) : null; }, [k.items, c.level, c.set, c.kinds, c.count, version]), rows = sheet ? sheetRows(k, sheet) : [];
+    var levelName = S('sheet_level_' + c.level, sxFind(SHEET_LEVELS, c.level).name), setName = S('sort_set_' + c.set, sxFind(SORT_SETS, c.set).name);
+    // Handy for the first two levels; the last one is meant to be done without it.
+    var units = c.level === 'stretch' ? '' : S('sheet_units', '1 km = 10³ m · 1 cm = 10⁻² m · 1 mm = 10⁻³ m · 1 µm = 10⁻⁶ m · 1 nm = 10⁻⁹ m · 1 pm = 10⁻¹² m · 1 fm = 10⁻¹⁵ m');
+    function save() {
+      if (!rows.length) return;
+      var ok = sxSaveHtml(sheetHtml(rows, { title: S('sheet_title_page', 'The scale of things'), meta: S('sheet_meta', '{level} · {set} · Version {n}', { level: levelName, set: setName, n: version }), units: units, name: S('sheet_name', 'Name'), date: S('sheet_date', 'Date'), answers: S('sheet_answers', 'Answers') }, c.key), 'scale-worksheet-' + c.level + '-' + version + '.html');
+      setMsg(ok ? S('sheet_saved', 'Saved. Open the file and print it, or save it as a PDF.') : S('sheet_failed', 'The download was blocked here.'));
+    }
+    function another() { var n = version || 1; while (n === (version || 1)) n = 1 + Math.floor(Math.random() * SHEET_VERSIONS); change({ version: String(n) }); }
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('sheet_intro', 'Makes a page of questions to print, with the answers on a page of their own. Every size comes from this tool.')),
+      h('div', { key: 'cfg', className: 'sx-act-pair' },
+        h('label', null, S('sheet_level', 'Level'), h('select', { value: c.level, style: k.sel, onChange: function (ev) { change({ level: ev.target.value }); } }, SHEET_LEVELS.map(function (x) { return h('option', { key: x.id, value: x.id }, S('sheet_level_' + x.id, x.name)); }))),
+        h('label', null, S('sort_set', 'Which things'), h('select', { value: c.set, style: k.sel, onChange: function (ev) { change({ set: ev.target.value }); } }, SORT_SETS.map(function (x) { return h('option', { key: x.id, value: x.id }, S('sort_set_' + x.id, x.name)); }))),
+        h('label', null, S('sheet_count', 'How many questions'), h('select', { value: String(c.count), style: k.sel, onChange: function (ev) { change({ count: Number(ev.target.value) }); } }, SHEET_COUNTS.map(function (n) { return h('option', { key: n, value: String(n) }, String(n)); }))),
+        h('label', null, S('sheet_version', 'Version, 1 to {n}', { n: SHEET_VERSIONS }), h('input', { type: 'text', inputMode: 'numeric', value: c.version, maxLength: 3, 'aria-invalid': version ? undefined : 'true', style: k.sel, onChange: function (ev) { change({ version: ev.target.value }); } }))),
+      h('fieldset', { key: 'kinds', className: 'sx-sheet-kinds', style: { borderColor: P.line } }, h('legend', null, S('sheet_kinds', 'Kinds of question')), SHEET_KINDS.map(function (x) {
+        var on = c.kinds.indexOf(x.id) >= 0;
+        // The last one stays on: a sheet with no kinds has nothing on it.
+        return h('label', { key: x.id }, h('input', { type: 'checkbox', checked: on, disabled: on && c.kinds.length === 1, onChange: function () { change({ kinds: on ? c.kinds.filter(function (id) { return id !== x.id; }) : sheetKinds(c.kinds.concat(x.id)) }); } }), ' ', S('sheet_kind_' + x.id, x.name));
+      })),
+      h('p', { key: 'note', className: 'sx-act-small', style: { color: P.dim } }, S('sheet_version_note', 'The same version always gives the same questions. Print two versions to give neighbours different sheets.')),
+      !version ? h('p', { key: 'bad', role: 'status', className: 'sx-act-status', style: { color: P.warn } }, S('sheet_version_bad', 'Type a whole number from 1 to {n}.', { n: SHEET_VERSIONS })) : null,
+      rows.length && units ? h('p', { key: 'units', className: 'sx-act-small' }, units) : null,
+      rows.length ? h('p', { key: 'more', className: 'sx-act-small', style: { color: P.dim } }, S('sheet_scroll', 'A preview of all {n} questions. Scroll inside the box to see the rest.', { n: rows.length })) : null,
+      // Focusable, so the arrow keys can scroll it.
+      rows.length ? h('div', { key: 'list', className: 'sx-sheet-box', role: 'group', tabIndex: 0, 'aria-label': S('sheet_preview', 'The questions on this sheet'), style: { borderColor: P.line } }, h('ol', { className: 'sx-sheet' }, rows.map(function (r, i) {
+        return h('li', { key: i, style: { borderColor: P.line } }, h('p', null, r.ask), r.list ? h('ul', null, r.list.map(function (x, j) { return h('li', { key: j }, x); })) : null, r.line && !show ? h('p', { className: 'sx-act-small', style: { color: P.dim } }, r.line.label) : null,
+          show ? h('p', null, h('strong', { style: { color: P.ok } }, r.answer), r.why ? h('span', { className: 'sx-act-small', style: { display: 'block', color: P.dim } }, r.why) : null) : null);
+      }))) : null,
+      rows.length && rows.length < c.count ? h('p', { key: 'few', className: 'sx-act-small', style: { color: P.dim } }, S('sheet_few', 'These choices only give {n} different questions. Pick more kinds or more things for a longer sheet.', { n: rows.length })) : null,
+      h('label', { key: 'key', className: 'sx-sheet-key' }, h('input', { type: 'checkbox', checked: c.key, onChange: function () { change({ key: !c.key }); } }), ' ', S('sheet_with_key', 'Add an answer page')),
+      h('div', { key: 'go', className: 'sx-act-row' }, h('button', { type: 'button', style: k.goBtn, disabled: !rows.length, onClick: save }, S('sheet_save', 'Save the worksheet')),
+        h('button', { type: 'button', style: k.btn, onClick: function () { setShow(!show); } }, show ? S('sheet_hide', 'Hide the answers') : S('sheet_show', 'Show answers here')), h('button', { type: 'button', style: k.btn, onClick: another }, S('sheet_another', 'Different questions'))),
+      h('p', { key: 'msg', role: 'status', className: 'sx-act-status' }, msg),
+      version ? sxLinkRow(k, { id: 'sheet', level: c.level, set: c.set, kinds: c.kinds.length < SHEET_KINDS.length ? c.kinds.join('-') : '', count: String(c.count), version: String(version) }) : null
+    ]);
+  }
+  var SxPicture = sxActivity('fix', function (S) { return S('fix_title', 'Fix the picture'); }, SxPictureBody);
+  var SxSee = sxActivity('see', function (S) { return S('see_title', 'Could you see it?'); }, SxSeeBody);
+  var SxSheet = sxActivity('sheet', function (S) { return S('sheet_title', 'Make a worksheet'); }, SxSheetBody);
+
+  // ── Quick five ──
+  // Five short questions of five kinds. What is missed comes back in the next
+  // round, then two rounds later, then four; right each time and it is retired.
+  // Counted in rounds, never in days, so nobody falls behind by being away.
+  var FIVE_KINDS = ['bigger', 'times', 'read', 'unit', 'model'], FIVE_GAPS = [1, 2, 4], FIVE_KEEP = 20, FIVE_COMEBACKS = 3;
+  // Where each kind is practised at length.
+  var FIVE_HOMES = { bigger: { id: 'sort' }, times: { id: 'notation', level: 'ratio' }, read: { id: 'notation', level: 'read' }, unit: { id: 'notation', level: 'unit' }, model: { id: 'shrink' } };
+  var FIVE_SPANS = { bigger: [[30, 1e6], [4, 300], [1.4, 12]], times: [[2, 60], [40, 5e4], [1e4, 1e10]] };
+  function fiveWhole(v, lo, hi) { var n = Math.floor(Number(v)); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : lo; }
+  // The ladder as the class knows it: no one's own things, and the person at a standard height.
+  function fiveItems(items, level) {
+    return items.filter(function (it) { return !it.own && !SHEET_SKIP[it.id] && (level > 0 || SHEET_EASY.indexOf(it.id) >= 0); }).map(function (it) { return it.you ? Object.assign({}, it, { you: false, size: HUMAN }) : it; });
+  }
+  function fiveKey(q) { return [q.kind, q.a, q.b || '', q.c || ''].join('|'); }
+  // A saved record can hold anything at all. Only what still makes a question survives.
+  function fiveSaved(raw, items) {
+    var out = { round: 0, level: 0, missed: [] }, known = Object.create(null), seen = Object.create(null), list;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    fiveItems(items, 1).forEach(function (it) { known[it.id] = it; });
+    try {
+      out.round = fiveWhole(raw.round, 0, 1e6); out.level = fiveWhole(raw.level, 0, 2); list = Array.isArray(raw.missed) ? raw.missed.slice(0, 200) : [];
+      list.forEach(function (m) {
+        if (!m || typeof m !== 'object' || FIVE_KINDS.indexOf(m.kind) < 0 || out.missed.length >= FIVE_KEEP) return;
+        var q = { kind: m.kind, a: String(m.a), b: m.b == null ? '' : String(m.b), c: m.c == null ? '' : String(m.c) };
+        if (!fiveValid(q, known) || seen[fiveKey(q)]) return;
+        seen[fiveKey(q)] = true; q.box = fiveWhole(m.box, 1, FIVE_GAPS.length); q.due = Math.min(out.round + FIVE_GAPS[FIVE_GAPS.length - 1], fiveWhole(m.due, 0, 1e6)); out.missed.push(q);
+      });
+    } catch (_) { return { round: 0, level: 0, missed: [] }; }
+    return out;
+  }
+  function fiveUnit(item) {
+    // The unit the ladder itself would use, when the number in front stays small.
+    var f = twoFigures(item.size), fit = NOTATION_UNITS.filter(function (u) { var d = f.e - u.e; return d >= 0 && d <= 2 && !(u.id === 'cm' && f.e > -1); });
+    return fit.length ? { f: f, u: fit[fit.length - 1] } : null;
+  }
+  function fiveStand(q, byId) { return standInFor(byId[q.c].size * sxFind(STAND_INS, q.b).size / byId[q.a].size); }
+  function fiveValid(q, byId) {
+    var a = byId[q.a], b = byId[q.b];
+    if (!a) return false;
+    if (q.kind === 'bigger') return !!b && a.size !== b.size;
+    if (q.kind === 'times') return !!b && a.size / b.size >= 1.5;
+    if (q.kind === 'read') return notationPool([a]).length === 1;
+    if (q.kind === 'unit') return !!fiveUnit(a) && fiveUnit(a).u.e !== 0;
+    return !!byId[q.c] && !!sxFind(STAND_INS, q.b) && q.a !== q.c && !!fiveStand(q, byId);
+  }
+  function fiveNew(kind, items, level, rng) {
+    var pool = fiveItems(items, level), byId = Object.create(null), real = pool.filter(isPicturable), span = (FIVE_SPANS[kind] || [])[level], tries, a, able, q;
+    function pick(list) { return list[Math.min(list.length - 1, Math.floor(rng() * list.length))]; }
+    pool.forEach(function (it) { byId[it.id] = it; });
+    for (tries = 0; tries < 80; tries++) {
+      a = pick(real); q = null;
+      if (kind === 'bigger' || kind === 'times') {
+        able = real.filter(function (it) { var r = a.size / it.size; return r >= span[0] && r <= span[1]; });
+        if (able.length) { var b = pick(able); q = { kind: kind, a: a.id, b: b.id }; if (kind === 'bigger' && rng() < 0.5) q = { kind: kind, a: b.id, b: a.id }; }
+      } else if (kind === 'model') { var c = pick(real); if (a.size >= 1) q = { kind: kind, a: a.id, b: pick(['orange', 'football', 'beachball', 'hoop']), c: c.id }; }
+      else q = { kind: kind, a: pick(pool).id };
+      if (q && fiveValid(q, byId)) return { kind: q.kind, a: q.a, b: q.b || '', c: q.c || '' };
+    }
+    return null;
+  }
+  function buildFive(items, saved, rng) {
+    rng = rng || Math.random;
+    var round = saved.round + 1, seen = Object.create(null), out = [], kinds = FIVE_KINDS.slice(), i, j, t;
+    for (i = kinds.length - 1; i > 0; i--) { j = Math.floor(rng() * (i + 1)); t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t; }
+    saved.missed.filter(function (m) { return m.due <= round; }).sort(function (x, y) { return x.due - y.due || x.box - y.box; }).slice(0, FIVE_COMEBACKS).forEach(function (m) {
+      seen[fiveKey(m)] = true; out.push({ kind: m.kind, a: m.a, b: m.b, c: m.c, again: true });
+      if (kinds.indexOf(m.kind) >= 0) kinds.splice(kinds.indexOf(m.kind), 1);
+    });
+    // Waiting for its own round: not to be met early by chance.
+    saved.missed.forEach(function (m) { seen[fiveKey(m)] = true; });
+    for (i = 0; out.length < FIVE_KINDS.length && i < 80; i++) {
+      var kind = kinds.length ? kinds.shift() : FIVE_KINDS[Math.floor(rng() * FIVE_KINDS.length) % FIVE_KINDS.length], q = fiveNew(kind, items, saved.level, rng);
+      if (q && !seen[fiveKey(q)]) { seen[fiveKey(q)] = true; out.push(q); }
+    }
+    return { round: round, questions: out };
+  }
+  // The choices, one of them right. The wrong ones are the slips people really make.
+  function fiveChoices(q, items, rng) {
+    rng = rng || Math.random;
+    var byId = Object.create(null), list, i, j, t; fiveItems(items, 1).forEach(function (it) { byId[it.id] = it; });
+    var a = byId[q.a], b = byId[q.b];
+    if (q.kind === 'bigger') return [{ id: a.id, right: a.size > b.size }, { id: b.id, right: b.size > a.size }];
+    if (q.kind === 'times') return seeChoices(sheetRatio(a, b), rng);
+    if (q.kind === 'model') {
+      var right = fiveStand(q, byId), far = STAND_INS.filter(function (s) { return Math.abs(log10(s.size / right.size)) >= 0.75; });
+      list = [{ id: right.id, right: true }];
+      while (list.length < 3 && far.length) {
+        var other = far.splice(Math.min(far.length - 1, Math.floor(rng() * far.length)), 1)[0]; list.push({ id: other.id, right: false });
+        far = far.filter(function (s) { return Math.abs(log10(s.size / other.size)) >= 0.4; });
+      }
+    } else {
+      var f = q.kind === 'unit' ? fiveUnit(a).f : twoFigures(a.size), slip = q.kind === 'unit' ? fiveUnit(a).u.e : f.e + (rng() < 0.5 ? 1 : -1);
+      if (slip === f.e) slip = f.e + 1;
+      list = [{ tenths: f.tenths, e: f.e, right: true }, { tenths: f.tenths, e: -f.e, right: false }, { tenths: f.tenths, e: slip === -f.e ? f.e - 1 : slip, right: false }];
+    }
+    for (i = list.length - 1; i > 0; i--) { j = Math.floor(rng() * (i + 1)); t = list[i]; list[i] = list[j]; list[j] = t; }
+    return list;
+  }
+  function fiveAnswer(saved, round, q, right) {
+    var key = fiveKey(q), rest = saved.missed.filter(function (m) { return fiveKey(m) !== key; }), was = saved.missed.filter(function (m) { return fiveKey(m) === key; })[0];
+    var box = right ? (was ? was.box + 1 : 0) : 1, keep = box > 0 && box <= FIVE_GAPS.length;
+    if (keep) rest.push({ kind: q.kind, a: q.a, b: q.b || '', c: q.c || '', box: box, due: round + FIVE_GAPS[box - 1] });
+    // Full: let go of the one that is nearest to being known.
+    if (rest.length > FIVE_KEEP) rest = rest.slice().sort(function (x, y) { return x.box - y.box; }).slice(0, FIVE_KEEP);
+    return { round: Math.max(saved.round, round), level: saved.level, missed: rest };
+  }
+  // Harder after a strong round, easier after a hard one, the same in between.
+  function fiveLevel(level, right, of) { return right >= of ? Math.min(2, level + 1) : right <= 2 ? Math.max(0, level - 1) : level; }
+
+  // ── Lesson plans ──
+  // Each step names the activity it uses, as the very link a class would open.
+  var LESSONS = [
+    { id: 'empty', name: 'How empty is the Solar System?', ages: 'Ages 10 to 14', codes: ['NGSS MS-ESS1-3', 'CCSS 7.G.A.1'],
+      goal: 'Use one scale for both size and distance, and say why most pictures cannot.', need: 'Paper, a tape measure, and a 30 m corridor or playground.',
+      steps: [{ min: 5, text: 'Everyone draws the Earth and the Moon: the right sizes, and the right distance apart. Keep the drawings.' },
+        { min: 10, link: { id: 'fix', pic: 'gap' }, text: 'Fix the gap to the Moon on screen. Compare it with the drawings from the start.' },
+        { min: 20, link: { id: 'walk', set: 'solar', end: 'mars', len: '30' }, text: 'Guess, then save and print the signs. Pace out the walk from the Sun to Mars.' },
+        { min: 10, text: 'Talk: why do posters and books squeeze the gaps? What would a true poster look like?' }],
+      wrong: 'The planets sit close together, like beads on a string.', reply: 'On the 30 m walk to Mars, the Sun is 18 cm wide and the Earth is under 2 mm. Almost all of the walk is empty space.',
+      easier: 'Leave out the drawing and start on screen. Pairs hold the signs instead of measuring.', harder: 'Work out how far away the nearest star would be on the same walk. (About 5,300 km.)',
+      exit: 'If the Earth were a basketball, how far away would the Moon be?', answer: 'About 7 m. About thirty Earths fit in the gap, and a basketball is 24 cm wide.' },
+    { id: 'tiny', name: 'Too small to see', ages: 'Ages 11 to 15', codes: ['NGSS Scale, Proportion, and Quantity', 'CCSS 8.EE.A.3'],
+      goal: 'Put small things in order, and say what it takes to see each one.', need: 'A ruler marked in millimetres for each pair.',
+      steps: [{ min: 5, text: 'Look at one millimetre on a ruler. What is the smallest thing you can see without help?' },
+        { min: 15, link: { id: 'see', item: 'hair' }, text: 'Predict, then check: a hair first, then a red blood cell, then a virus. Note what you need to see each one.' },
+        { min: 10, link: { id: 'fix', pic: 'virus' }, text: 'Fix the drawing of a blood cell and a virus.' },
+        { min: 10, link: { id: 'notation', level: 'unit' }, text: 'Write the sizes in metres, in powers of ten.' }],
+      wrong: 'Cells, viruses and atoms are all about the same: tiny.', reply: 'It takes 75 of these flu viruses to reach across a red blood cell, and over 900 hydrogen atoms to reach across one virus.',
+      easier: 'Stay with the hair, the blood cell and the virus, and only put them in order.', harder: 'Explain why a better light microscope would still not show a virus clearly. (Light waves are longer than the virus.)',
+      exit: 'A microscope makes things look 1,000 times bigger. How long does a 2 µm bacterium look?', answer: '2 mm. 2 µm is 2 thousandths of a millimetre, and 1,000 times that is 2 mm.' },
+    { id: 'powers', name: 'Counting in powers of ten', ages: 'Ages 10 to 14', codes: ['CCSS 5.NBT.A.2', 'CCSS 8.EE.A.3', 'CCSS 8.EE.A.4'],
+      goal: 'Read and write very big and very small sizes, and compare them by their powers.', need: 'Printed worksheets, two versions.',
+      steps: [{ min: 5, link: { id: 'five' }, text: 'Warm up with five quick questions. No marks: what is missed comes back next time.' },
+        { min: 10, link: { id: 'sort', level: 'wide', set: 'all' }, text: 'Put things in size order. Say the powers out loud while you move them.' },
+        { min: 15, link: { id: 'notation', level: 'read' }, text: 'Practise reading powers of ten. Move on to writing them when it feels easy.' },
+        { min: 15, link: { id: 'sheet', level: 'core', count: '5' }, text: 'Do a worksheet on paper. Give neighbours different versions.' }],
+      wrong: '10⁶ is twice as big as 10³, because 6 is twice 3.', reply: 'Each step up is ten times bigger. From 10³ to 10⁶ is three steps: 10 × 10 × 10, which is 1,000 times as big.',
+      easier: 'Use the Getting started worksheet, which gives hints.', harder: 'Use the ratio questions: divide the numbers and subtract the powers.',
+      exit: 'Which is bigger: 9 × 10⁴ or 2 × 10⁵? How do you know?', answer: '2 × 10⁵. Compare the powers first: 200,000 is more than 90,000.' },
+    { id: 'time', name: 'All of time in one year', ages: 'Ages 11 to 15', codes: ['NGSS MS-ESS1-4'],
+      goal: 'Place big events on one scale of time, and see how late people arrive.', need: 'A wall calendar, or twelve sheets of paper for the months.',
+      steps: [{ min: 10, text: 'Squeeze all of time into one year. Everyone marks a guess for the first dinosaurs, the last ones, and the first people like us.' },
+        { min: 15, link: { id: 'squeeze', set: 'year' }, text: 'Predict, then look at the true calendar. Move the marks.' },
+        { min: 10, link: { id: 'time' }, text: 'Climb the ladder of time, from a blink to the age of the universe.' },
+        { min: 10, text: 'Talk: how do we know dates older than any writing? Rock layers give the order, and radioactive clocks in rocks give the ages.' }],
+      wrong: 'The first people lived at the same time as the dinosaurs.', reply: 'On the one-year calendar, the big dinosaurs die out on 30 December. People like us arrive in the last twelve minutes of 31 December.',
+      easier: 'Place only three events, and say which came first.', harder: 'Work out where your own birth falls. It is in the last second of the year.',
+      exit: 'If one year stands for 13.8 billion years, what does one day stand for?', answer: 'About 38 million years: 13.8 billion divided by 365.' }
+  ];
+  function lessonMinutes(lesson) { return lesson.steps.reduce(function (n, s) { return n + s.min; }, 0); }
+  function lessonHtml(view, labels) {
+    var esc = drawingXml, root = typeof document !== 'undefined' && document.documentElement, lang = (root && root.lang) || 'en', dir = root && root.dir === 'rtl' ? 'rtl' : 'ltr';
+    function part(title, text) { return '<section><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p></section>'; }
+    function web(url) { return /^https?:\/\//i.test(String(url)); }
+    return ['<!doctype html><html lang="' + esc(lang) + '" dir="' + dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">',
+      '<title>' + esc(view.name) + '</title><style>*{box-sizing:border-box}html{color-scheme:light}body{margin:0 auto;max-width:820px;padding:28px 24px;font:16px/1.5 system-ui,sans-serif;color:#111;background:#fff;overflow-wrap:anywhere}h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1rem;margin:0 0 2px}p{margin:0}.meta{color:#444;font-size:.9rem;margin:0 0 18px}section{margin:0 0 14px;break-inside:avoid}ol{padding:0;margin:0 0 18px;list-style:none}ol li{display:flex;gap:14px;padding:10px 0;border-top:1px solid #aaa;break-inside:avoid}ol li b{flex:0 0 8em}.url{display:block;font-size:.8rem;color:#0b4f8a}.box{border:1px solid #777;border-radius:6px;padding:10px 12px}@page{margin:14mm}@media print{body{max-width:none;padding:0;font-size:11pt}}</style></head><body>',
+      '<h1>' + esc(view.name) + '</h1><p class="meta">' + esc(labels.meta) + '</p>', part(labels.goal, view.goal), part(labels.need, view.need), '<h2>' + esc(labels.steps) + '</h2><ol>',
+      view.steps.map(function (s) { return '<li><b>' + esc(s.time) + '</b><span>' + esc(s.text) + (s.url && web(s.url) ? '<a class="url" href="' + esc(s.url) + '">' + esc(s.url) + '</a>' : '') + '</span></li>'; }).join(''),
+      '</ol><section class="box"><h2>' + esc(labels.wrong) + '</h2><p>' + esc(view.wrong) + '</p><h2 style="margin-top:8px">' + esc(labels.reply) + '</h2><p>' + esc(view.reply) + '</p></section>',
+      part(labels.easier, view.easier), part(labels.harder, view.harder), '<section class="box"><h2>' + esc(labels.exit) + '</h2><p>' + esc(view.exit) + '</p><h2 style="margin-top:8px">' + esc(labels.answer) + '</h2><p>' + esc(view.answer) + '</p></section></body></html>'].join('');
+  }
+
+  // ── Reading an activity aloud ──
+  // Speaks what is on screen now, in order: sentences, lists, then the choices.
+  // Controls are left out, and powers are put into words a voice can say.
+  var SAY_MOST = 1500, SAY_PICTURES = /[\uD83C-\uD83E][\uDC00-\uDFFF]|[\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/g;
+  function sayPowers(text, power, minus) {
+    var digits = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    return String(text).replace(/10([⁻⁺]?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, function (all, sign, sup) {
+      var n = sup.split('').map(function (c) { return digits.indexOf(c); }).join('');
+      return power(sign === '⁻' ? minus(n) : n);
+    });
+  }
+  function readableText(root, choicesText) {
+    var out = [], choices = [], size = 0;
+    function words(node) {
+      if (node.nodeType === 3) return node.nodeValue;
+      if (node.nodeType !== 1 || node.getAttribute('aria-hidden') === 'true' || /^(svg|button|select|input|textarea|style)$/i.test(node.tagName)) return '';
+      // Side by side on screen is not side by side in speech: keep the parts apart.
+      return ' ' + Array.prototype.map.call(node.childNodes, words).join('') + ' ';
+    }
+    function add(text) {
+      text = text.replace(SAY_PICTURES, ' ').replace(/\s+/g, ' ').replace(/ ([.,!?;:…])/g, '$1').trim(); if (!text) return;
+      out.push(/[.!?:;,…。！？]$/.test(text) ? text : text + '.');
+    }
+    (function walk(node) {
+      if (node.nodeType !== 1 || node.hidden || node.getAttribute('aria-hidden') === 'true') return;
+      if (/^button$/i.test(node.tagName)) { if (node.hasAttribute('data-choice')) choices.push(node.textContent.replace(SAY_PICTURES, ' ').replace(/\s+/g, ' ').trim()); return; }
+      if (/^(svg|select|input|textarea|label|style)$/i.test(node.tagName)) return;
+      if (/^(p|li|legend|h4|dt|dd)$/i.test(node.tagName) && !node.querySelector('p,li,[data-choice]')) { add(words(node)); return; }
+      Array.prototype.forEach.call(node.children, walk);
+    })(root);
+    if (choices.length) out.push(choicesText(choices.join(', ')));
+    // Stops at the end of a sentence, so a long page is cut short but never cut off.
+    return out.filter(function (s) { size += s.length + 1; return size <= SAY_MOST; }).join(' ');
+  }
+
+  // Two lengths as two bars on one scale. Anything too short to draw gets the dashed ring.
+  function sxBarsSvg(k, big, small, label) {
+    var h = k.h, P = k.P, W = 320, full = 300, len = full * small.size / big.size, out = [];
+    [[big, full, 24, P.accent], [small, len, 70, P.warn]].forEach(function (r, i) {
+      out.push(h('text', { key: 't' + i, x: 10, y: r[2] - 7, fontSize: 11, fill: P.dim }, r[0].name), h('rect', { key: 'b' + i, x: 10, y: r[2], width: Math.max(0.6, r[1]), height: 14, rx: r[1] > 6 ? 3 : 0, fill: r[3] }));
+    });
+    if (len < 3) out.push(h('circle', { key: 'ring', cx: 11, cy: 77, r: 10, fill: 'none', stroke: P.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }));
+    return h('svg', { viewBox: '0 0 ' + W + ' 96', role: 'img', 'aria-label': label, className: 'sx-act-svg', style: { background: P.bg, borderColor: P.line } }, out);
+  }
+  function SxFiveBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, items = k.items;
+    var things = React.useMemo(function () { var all = Object.create(null); fiveItems(items, 1).forEach(function (it) { all[it.id] = it; }); return all; }, [items]);
+    function fresh(saved) {
+      var game = buildFive(items, saved);
+      return { saved: saved, round: game.round, qs: game.questions, choices: game.questions.map(function (q) { return fiveChoices(q, items); }), at: 0, pick: null, right: 0, back: 0, done: false, move: 0, xp: 0 };
+    }
+    var _g = React.useState(function () { return fresh(fiveSaved(k.recall('five'), items)); }), g = _g[0], setG = _g[1], q = g.qs[g.at], focus = sxAnswerFocus(React, g.at + '|' + (g.pick ? 1 : 0) + '|' + g.done);
+    function name(id) { return id === 'human' ? S('item_human_name', 'A person') : k.nameOf(things[id]); }
+    function low(id) { return lowerArticle(name(id)); }
+    function len(id) { return things[id].size >= 1e11 ? sci(id) + ' m' : humanLength(things[id].size); }
+    function sci(id) { var f = twoFigures(things[id].size); return notationText(f.tenths, f.e); }
+    function stand(id) { return S('walk_thing_' + id, sxFind(STAND_INS, id).name); }
+    function answer(c) {
+      var right = !!(c && c.right), was = g.saved.missed.filter(function (m) { return fiveKey(m) === fiveKey(q); })[0], saved = fiveAnswer(g.saved, g.round, q, right);
+      k.keep('five', saved); focus.ask();
+      // Known: it came back for the last time and was right again.
+      setG(Object.assign({}, g, { saved: saved, pick: { choice: c, right: right, back: !!(was && right), known: !!(was && right && was.box >= FIVE_GAPS.length) }, right: g.right + (right ? 1 : 0), back: g.back + (was && right ? 1 : 0) }));
+    }
+    function next() {
+      focus.ask();
+      if (g.at + 1 < g.qs.length) { setG(Object.assign({}, g, { at: g.at + 1, pick: null })); return; }
+      var level = fiveLevel(g.saved.level, g.right, g.qs.length), saved = Object.assign({}, g.saved, { level: level }), good = g.right >= g.qs.length - 1;
+      k.keep('five', saved);
+      k.count(function (cur) { cur.fiveCount = (Number(cur.fiveCount) || 0) + 1; });
+      setG(Object.assign({}, g, { saved: saved, done: true, pick: null, move: level - g.saved.level, xp: good ? k.award('five', true) : 0 }));
+    }
+    function words() {
+      if (q.kind === 'bigger') return S('five_bigger', 'Which is bigger?');
+      if (q.kind === 'times') return S('five_times', 'How many times longer is {a} ({aLen}) than {b} ({bLen})?', { a: low(q.a), aLen: len(q.a), b: low(q.b), bLen: len(q.b) });
+      if (q.kind === 'read') return S('five_read', '{name}: {sci} m. Which number is that?', { name: name(q.a), sci: sci(q.a) });
+      if (q.kind === 'unit') { var u = fiveUnit(things[q.a]); return S('five_unit', '{name}: {shown} {unit}. Which is that in metres?', { name: name(q.a), shown: plainNumber(u.f.tenths, u.f.e - u.u.e), unit: u.u.sym }); }
+      return S('five_model', 'Shrink {a} ({aLen}) to the size of {b}. What size would {c} ({cLen}) be?', { a: low(q.a), aLen: len(q.a), b: stand(q.b), c: low(q.c), cLen: len(q.c) });
+    }
+    function label(c) {
+      if (q.kind === 'bigger') return name(c.id);
+      if (q.kind === 'times') return timesPhrase(c.value);
+      if (q.kind === 'read') return plainNumber(c.tenths, c.e) + ' m';
+      if (q.kind === 'unit') return notationText(c.tenths, c.e) + ' m';
+      return stand(c.id);
+    }
+    function why() {
+      var a = things[q.a], b = things[q.b], f = twoFigures(a.size), out = [];
+      if (q.kind === 'bigger' || q.kind === 'times') {
+        var big = a.size > b.size ? q.a : q.b, small = big === q.a ? q.b : q.a, text = S('five_why_sizes', '{big}: {bigLen}. {small}: {smallLen}. The first is about {times} as long.', { big: name(big), bigLen: len(big), small: name(small), smallLen: len(small), times: timesPhrase(sheetRatio(things[big], things[small])) });
+        out.push(h('div', { key: 'v' }, sxBarsSvg(k, { name: name(big), size: things[big].size }, { name: name(small), size: things[small].size }, S('five_bars', 'Two bars on one scale.') + ' ' + text)), h('p', { key: 'w' }, text));
+      } else if (q.kind === 'read') out.push(h('p', { key: 'w' }, f.e < 0 ? S('sheet_read_small', 'The power is {e}, so the point moves {n} places to the left.', { e: minus(f.e), n: -f.e }) : S('sheet_read_big', 'The power is {e}, so the point moves {n} places to the right.', { e: f.e, n: f.e })));
+      else if (q.kind === 'unit') { var u = fiveUnit(a); out.push(h('p', { key: 'w' }, S('five_why_unit', '1 {unit} is 10{power} m, so {shown} {unit} is {sci} m.', { unit: u.u.sym, power: sup(u.u.e), shown: plainNumber(u.f.tenths, u.f.e - u.u.e), sci: notationText(u.f.tenths, u.f.e) }))); }
+      else {
+        var by = a.size / sxFind(STAND_INS, q.b).size, size = things[q.c].size / by;
+        out.push(h('p', { key: 'w' }, S('five_why_model', 'Everything is {times} smaller, so {c} is {len} long. That is about the size of {stand}.', { times: timesPhrase(Number(by.toPrecision(2))), c: low(q.c), len: roughLength(size), stand: stand(fiveStand(q, things).id) })));
+      }
+      return out;
+    }
+    function verdict() {
+      var p = g.pick, right = g.choices[g.at].filter(function (c) { return c.right; })[0];
+      if (p.right) return S('five_right', 'Yes.') + (p.known ? ' ' + S('five_known', 'You missed this one before. Now you know it.') : p.back ? ' ' + S('five_back', 'You missed this one before, and now you have it. It will come back once more to make sure.') : '');
+      return (p.choice === 'skip' ? '' : S('five_wrong', 'Not this one.') + ' ') + S('five_answer', 'The answer: {answer}.', { answer: label(right) });
+    }
+    if (g.done) {
+      var waiting = g.saved.missed.length;
+      return h('div', { ref: focus.ref, tabIndex: -1, className: 'sx-act-result', style: { borderColor: P.line, background: P.bg } },
+        h('p', { style: { fontWeight: 700, color: g.right >= g.qs.length - 1 ? P.ok : P.text } }, S('five_score', '{n} of {total} right.', { n: g.right, total: g.qs.length }) + sxXpNote(k, g.xp)),
+        waiting ? h('p', null, waiting === 1 ? S('five_waiting_one', 'One question is waiting to come back, so you can try it again.') : S('five_waiting', '{n} questions are waiting to come back, so you can try them again.', { n: waiting })) : h('p', null, S('five_clear', 'Nothing is waiting to come back.')),
+        g.move ? h('p', null, g.move > 0 ? S('five_harder', 'The next five will be a little harder.') : S('five_easier', 'The next five will be a little easier.')) : null,
+        h('div', { className: 'sx-act-row' }, h('button', { type: 'button', style: k.goBtn, onClick: function () { focus.ask(); setG(fresh(g.saved)); } }, S('five_more', 'Five more'))));
+    }
+    if (!q) return h('p', null, S('five_none', 'There is nothing to ask about yet.'));
+    return h(React.Fragment, null, [
+      g.at === 0 && !g.pick ? h('p', { key: 'intro' }, S('five_intro', 'Five quick questions. Anything you miss comes back in a later round, so there is no need to get it right first time.')) : null,
+      h('div', { key: 'ask', ref: g.pick ? null : focus.ref, tabIndex: -1, className: 'sx-act-ask', style: { borderColor: P.accent } },
+        h('p', { className: 'sx-act-small', style: { color: P.dim } }, S('five_at', 'Question {n} of {total}', { n: g.at + 1, total: g.qs.length }) + (q.again ? ' · ' + S('five_again', 'one you missed before') : '')),
+        h('p', { id: k.uid + '-five-q' }, h('strong', null, words())),
+        !g.pick ? h('div', { className: 'sx-act-row', role: 'group', 'aria-labelledby': k.uid + '-five-q' }, g.choices[g.at].map(function (c, i) { return h('button', { key: i, type: 'button', 'data-choice': '', style: k.btn, onClick: function () { answer(c); } }, label(c)); }),
+          h('button', { type: 'button', style: Object.assign({}, k.btn, { background: 'transparent' }), onClick: function () { answer('skip'); } }, S('five_unsure', 'I am not sure'))) : null),
+      g.pick ? h('div', { key: 'out', ref: focus.ref, tabIndex: -1, className: 'sx-act-result', style: { borderColor: g.pick.right ? P.ok : P.line, background: P.bg } },
+        h('p', { style: { fontWeight: 700, color: g.pick.right ? P.ok : P.text } }, verdict()), why(),
+        !g.pick.right ? h('p', { className: 'sx-act-small', style: { color: P.dim } }, S('five_later', 'This one will come back in your next round.')) : null,
+        h('div', { className: 'sx-act-row' }, h('button', { type: 'button', style: k.goBtn, onClick: next }, g.at + 1 < g.qs.length ? S('five_next', 'Next question') : S('five_end', 'See how it went')),
+          !g.pick.right && k.open ? h('button', { type: 'button', style: k.btn, onClick: function () { k.open(FIVE_HOMES[q.kind].id, FIVE_HOMES[q.kind]); } }, S('five_practise', 'Practise this kind')) : null)) : null,
+      sxLinkRow(k, { id: 'five' })
+    ]);
+  }
+
+  function SxPlanBody(props) {
+    var k = props.kit, React = k.React, h = k.h, S = k.S, P = k.P, start = props.start || {};
+    var _id = React.useState(function () { return (sxFind(LESSONS, start.set) || LESSONS[0]).id; }), id = _id[0], setId = _id[1], _msg = React.useState(''), msg = _msg[0], setMsg = _msg[1], L = sxFind(LESSONS, id);
+    function T(field) { return S('plan_' + id + '_' + field, L[field]); }
+    var view = { name: T('name'), goal: T('goal'), need: T('need'), wrong: T('wrong'), reply: T('reply'), easier: T('easier'), harder: T('harder'), exit: T('exit'), answer: T('answer'),
+      steps: L.steps.map(function (s, i) { return { time: S('plan_step', 'Step {n} ({min} min)', { n: i + 1, min: s.min }), text: S('plan_' + id + '_step' + (i + 1), s.text), link: s.link, url: s.link ? shareLinkForActivity(s.link) : '' }; }) };
+    var labels = { meta: S('plan_meta', '{ages} · {n} minutes · {codes}', { ages: T('ages'), n: lessonMinutes(L), codes: L.codes.join(', ') }), goal: S('plan_goal', 'Goal'), need: S('plan_need', 'You need'), steps: S('plan_steps', 'Steps'), wrong: S('plan_wrong', 'What students often think'), reply: S('plan_reply', 'What to say'), easier: S('plan_easier', 'To make it easier'), harder: S('plan_harder', 'To make it harder'), exit: S('plan_exit', 'Last question'), answer: S('plan_answer', 'Answer') };
+    function part(key) { return h('div', { key: key }, h('h4', null, labels[key]), h('p', null, view[key])); }
+    function save() { setMsg(sxSaveHtml(lessonHtml(view, labels), 'scale-lesson-' + id + '.html') ? S('sheet_saved', 'Saved. Open the file and print it, or save it as a PDF.') : S('sheet_failed', 'The download was blocked here.')); }
+    return h(React.Fragment, null, [
+      h('p', { key: 'intro' }, S('plan_intro', 'Lessons built from the activities here, with a link for the class at each step.')),
+      h('label', { key: 'cfg' }, S('plan_which', 'Lesson'), h('select', { value: id, style: k.sel, onChange: function (ev) { setId(ev.target.value); setMsg(''); } }, LESSONS.map(function (x) { return h('option', { key: x.id, value: x.id }, S('plan_' + x.id + '_name', x.name)); }))),
+      h('p', { key: 'meta', className: 'sx-act-small', style: { color: P.dim } }, labels.meta),
+      part('goal'), part('need'),
+      h('div', { key: 'steps' }, h('h4', null, labels.steps), h('ol', { className: 'sx-plan-steps' }, view.steps.map(function (s, i) {
+        return h('li', { key: i, style: { borderColor: P.line } }, h('p', null, h('strong', null, s.time + ': '), s.text),
+          s.link ? h('div', { className: 'sx-act-row' }, h('button', { type: 'button', style: Object.assign({}, k.btn, { padding: '4px 8px' }), 'aria-label': S('plan_open_step', 'Open step {n} here', { n: i + 1 }), onClick: function () { k.open(s.link.id, s.link); } }, S('plan_open', 'Open here')),
+            h(SxCopyLink, { kit: k, url: s.url, label: S('plan_link', 'Copy the link for step {n}', { n: i + 1 }), hint: S('activity_link_hint', 'Opens this activity with the same choices, ready to start') })) : null);
+      }))),
+      part('wrong'), part('reply'), part('easier'), part('harder'), part('exit'), part('answer'),
+      h('div', { key: 'go', className: 'sx-act-row' }, h('button', { type: 'button', style: k.goBtn, onClick: save }, S('plan_save', 'Save the lesson plan'))),
+      h('p', { key: 'msg', role: 'status', className: 'sx-act-status' }, msg),
+      sxLinkRow(k, { id: 'plan', set: id })
+    ]);
+  }
+  var SxFive = sxActivity('five', function (S) { return S('five_title', 'Quick five'); }, SxFiveBody);
+  var SxPlan = sxActivity('plan', function (S) { return S('plan_title', 'Lesson plans'); }, SxPlanBody);
+  var ACTIVITY_PLACES = { five: 'investigate', plan: 'notebook', sort: 'investigate', mystery: 'investigate', notation: 'investigate', shrink: 'model', walk: 'model', squeeze: 'model', own: 'explore', time: 'explore', mass: 'compare', fix: 'model', see: 'explore', sheet: 'notebook' };
   var ScaleExplorerPure = _deepFreeze({
     SPEED_OF_LIGHT_MPS: _SX_SPEED_OF_LIGHT_MPS,
     BIOMECH_SPECIMENS: _SX_BIOMECH_SPECIMENS,
@@ -14349,6 +16410,87 @@ return plaza;
     formatLightTime: formatLightTime,
     formatSiPrefix: formatSiPrefix,
     answerScaleCoach: answerScaleCoach,
+    sizes: ITEMS,
+    tours: TOURS,
+    rulerStories: RULER_STORIES,
+    sortLevels: SORT_LEVELS,
+    sortSets: SORT_SETS,
+    buildSortRound: buildSortRound,
+    gradeOrder: gradeOrder,
+    largestJump: largestJump,
+    shrinkPresets: SHRINK_PRESETS,
+    shrinkWorld: shrinkWorld,
+    lookalikeFor: lookalikeFor,
+    modelChoices: modelChoices,
+    ownUnits: OWN_UNITS,
+    parseOwnThing: parseOwnThing,
+    readOwnThings: readOwnThings,
+    nextOwnId: nextOwnId,
+    ladderNeighbours: ladderNeighbours,
+    measuringMethods: MEASURING_METHODS,
+    itemMethods: ITEM_METHODS,
+    methodNotes: METHOD_NOTES,
+    travellers: TRAVELLERS,
+    crossingTimes: crossingTimes,
+    plainDuration: plainDuration,
+    ladderWords: LADDER_WORDS,
+    answerLadderQuestion: answerLadderQuestion,
+    mysteryPool: mysteryPool,
+    startMystery: startMystery,
+    mysteryRange: mysteryRange,
+    mysteryStep: mysteryStep,
+    mysteryLevels: MYSTERY_LEVELS,
+    halvingGuesses: halvingGuesses,
+    notationLevels: NOTATION_LEVELS,
+    notationPool: notationPool,
+    buildNotation: buildNotation,
+    judgeNotation: judgeNotation,
+    plainNumber: plainNumber,
+    walks: WALKS,
+    walkPlaces: WALK_PLACES,
+    walkStandIns: STAND_INS,
+    walkPlan: walkPlan,
+    walkChoices: walkChoices,
+    walkSignsHtml: walkSignsHtml,
+    validWalkLength: validWalkLength,
+    standInFor: standInFor,
+    timeEvents: TIME_EVENTS,
+    squeezeSpans: SQUEEZE_SPANS,
+    squeezeAt: squeezeAt,
+    timeLadder: TIME_LADDER,
+    massThings: massThings,
+    massVisitors: MASS_VISITORS,
+    massNotes: MASS_NOTES,
+    massText: massText,
+    answerMassQuestion: answerMassQuestion,
+    pictures: PICTURES,
+    pictureTruth: pictureTruth,
+    judgePicture: judgePicture,
+    pictureShare: pictureShare,
+    pictureStep: pictureStep,
+    seeThings: seeThings,
+    seePlan: seePlan,
+    seeChoices: seeChoices,
+    skyTools: SKY_TOOLS,
+    closeTools: CLOSE_TOOLS,
+    sheetLevels: SHEET_LEVELS,
+    sheetKinds: SHEET_KINDS,
+    buildSheet: buildSheet,
+    sheetRows: sheetRows,
+    sheetHtml: sheetHtml,
+    activitiesDone: activitiesDone,
+    fiveKinds: FIVE_KINDS,
+    fiveSaved: fiveSaved,
+    buildFive: buildFive,
+    fiveChoices: fiveChoices,
+    fiveAnswer: fiveAnswer,
+    fiveLevel: fiveLevel,
+    lessons: LESSONS,
+    lessonMinutes: lessonMinutes,
+    lessonHtml: lessonHtml,
+    readableText: readableText,
+    sayPowers: sayPowers,
+    readStartFromLink: readStartFromLink,
     screenCrisis: _sxScreenCrisis,
     screenCrisisDetailed: _sxScreenCrisisDetailed,
     isSafeKey: _isSafeKey,
@@ -14376,7 +16518,15 @@ return plaza;
       { id: 'scale_estimate', label: 'Estimate a gap before checking it', icon: '🎯',
         check: function (d) { return !!(d && (d.estimateCount || 0) >= 1); } },
       { id: 'scale_tour', label: 'Finish a guided tour', icon: '🧭',
-        check: function (d) { return !!(d && (d.tourDoneCount || 0) >= 1); } }
+        check: function (d) { return !!(d && (d.tourDoneCount || 0) >= 1); } },
+      { id: 'scale_sort', label: 'Put a set of things in size order', icon: '🔢',
+        check: function (d) { return !!(d && (d.sortCount || 0) >= 1); } },
+      { id: 'scale_shrink', label: 'Build a scale model of the world', icon: '🏀',
+        check: function (d) { return !!(d && (d.shrinkCount || 0) >= 1); } },
+      { id: 'scale_mystery', label: 'Track down a mystery thing by its size', icon: '🔎',
+        check: function (d) { return !!(d && (d.mysteryCount || 0) >= 1); } },
+      { id: 'scale_walk', label: 'Plan a model you can walk', icon: '🚶',
+        check: function (d) { return !!(d && (d.walkCount || 0) >= 1); } }
     ],
     render: function (ctx) {
       var React = ctx.React;
@@ -14431,6 +16581,7 @@ return plaza;
         return 0;
       }
       function itemText(item, field, fb) {
+        if (item.own) return field === 'name' ? item.name : '';
         if (item.you) {
           if (field === 'name') return S('you_name', 'You');
           if (field === 'describe') return S('you_describe', 'That is you, at {len}. Everything else here is measured against you.', { len: humanLength(item.size) });
@@ -14470,7 +16621,9 @@ return plaza;
       var start = React.useMemo(function () {
         var r = readStartFromLink(ITEMS);
         if (r && r.tour) { var first = ITEMS.filter(function (i) { return i.id === TOURS.filter(function (x) { return x.id === r.tour; })[0].stops[0].id; })[0]; return { focusId: first.id, exp: log10(first.size), tour: r.tour }; }
-        return r || { focusId: 'human', exp: log10(yourCm ? yourCm / 100 : HUMAN) };
+        var home = { focusId: 'human', exp: log10(yourCm ? yourCm / 100 : HUMAN) };
+        if (r && r.activity) { home.activity = r.activity; return home; }
+        return r || home;
       }, []);
       var _focus = React.useState(start.focusId || 'human'); var focusId = _focus[0], setFocusId = _focus[1];
       var _exp = React.useState(start.exp); var exp = _exp[0], setExp = _exp[1];
@@ -14479,7 +16632,7 @@ return plaza;
       // from it, against the person, so the first comparison is about the thing
       // the link was for.
       var linkedFocus = start.focusId && start.focusId !== 'human' ? start.focusId : null;
-      var initialComparison = React.useMemo(function () { return linkedFocus ? { a: linkedFocus, b: 'human' } : readComparison(slice.comparison, 'human', 'rbc'); }, []);
+      var initialComparison = React.useMemo(function () { return start.compare ? readComparison(start.compare, 'human', 'rbc') : linkedFocus ? { a: linkedFocus, b: 'human' } : readComparison(slice.comparison, 'human', 'rbc'); }, []);
       var _cmpA = React.useState(initialComparison.a); var cmpA = _cmpA[0], setCmpA = _cmpA[1];
       var _cmpB = React.useState(initialComparison.b); var cmpB = _cmpB[0], setCmpB = _cmpB[1];
       var _comparisonStyle=React.useState(comparisonStyleValue(slice.atlasComparisonStyle));var comparisonStyle=_comparisonStyle[0],setComparisonStyle=_comparisonStyle[1];
@@ -14520,7 +16673,7 @@ return plaza;
       var _themeChoice = React.useState(initialInquiry.theme); var themeChoice = _themeChoice[0], setThemeChoice = _themeChoice[1];
       var _inquiryMessage = React.useState(''); var inquiryMessage = _inquiryMessage[0], setInquiryMessage = _inquiryMessage[1];
       var inquiryPanelRef = React.useRef(null), inquiryHistoryRef = React.useRef(null);
-      var _workspace = React.useState(readWorkspaceView(slice.workspaceView)); var workspace = _workspace[0], setWorkspace = _workspace[1];
+      var _workspace = React.useState(start.compare ? 'compare' : start.activity ? ACTIVITY_PLACES[start.activity.id] : readWorkspaceView(slice.workspaceView)); var workspace = _workspace[0], setWorkspace = _workspace[1];
       var workspaceRef = React.useRef(null);
       React.useEffect(function () {
         updateSlice(function (cur) { cur.inquiryDraft = Object.assign({}, pair, { guess: guess, revealed: revealed, reflection: reflection }); });
@@ -14739,6 +16892,47 @@ return plaza;
       // the focus id; otherwise the last frame after "Use my height" would
       // paint the old person at the new camera position.
       var sortedRef = React.useRef(sorted); sortedRef.current = sorted;
+      var stageWanted = React.useRef(0);
+      React.useEffect(function () {
+        if (!stageWanted.current) return;
+        stageWanted.current -= 1;
+        var cv = viewModeRef.current === 'atlas' ? atlasCanvasRef.current : canvasRef.current;
+        if (!cv || !cv.isConnected) return;
+        var rect = cv.getBoundingClientRect(), high = window.innerHeight;
+        if (rect.top < 0 || rect.bottom > high) cv.scrollIntoView({ block: rect.height > high ? 'start' : 'center', behavior: 'auto' });
+      });
+      // Things the student measured. They sit beside the ladder, never in it:
+      // tours, comparisons and saved work only ever refer to the catalogue.
+      var _own = React.useState(function () { return readOwnThings(slice.myThings); }); var ownThings = _own[0], setOwnThings = _own[1];
+      var _ownDraft = React.useState(''); var ownDraft = _ownDraft[0], setOwnDraft = _ownDraft[1];
+      var ownRef = React.useRef(ownThings); ownRef.current = ownThings;
+      var _panels = React.useState(function () { var all = {}; for (var id in ACTIVITY_PLACES) all[id] = { current: null }; return all; }), panels = _panels[0];
+      var _given = React.useState({}), given = _given[0], setGiven = _given[1];
+      function startFor(id) { return given[id] ? given[id].link : start.activity; }
+      function panelKey(id) { return id + '-' + (given[id] ? given[id].n : 0); }
+      function saveOwnThings(next) {
+        setOwnThings(next);
+        updateSlice(function (cur) { cur.myThings = next.map(function (x) { return { id: x.id, name: x.name, size: x.size }; }); });
+      }
+      function showOwnThing(thing) {
+        stopJourney(); setViewMode('chart'); goTo(log10(thing.size));
+        say(S('own_shown_sr', 'The scale chart is moving to {name}, {len}.', { name: thing.name, len: humanLength(thing.size) }));
+        setTimeout(function () { var cv = canvasRef.current; if (cv && cv.isConnected && cv.parentElement) { try { cv.parentElement.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (_) {} } }, 0);
+      }
+      // Opened from a lesson step or a missed question: start it over with those choices.
+      function openActivity(id, link) {
+        if (!panels[id]) return;
+        if (link && Object.keys(link).length > 1) setGiven(function (prev) { var next = Object.assign({}, prev); next[id] = { link: link, n: (prev[id] ? prev[id].n : 0) + 1 }; return next; });
+        if (workspace !== 'all') selectWorkspace(ACTIVITY_PLACES[id]);
+        setTimeout(function () {
+          var node = panels[id].current; if (!node || !node.isConnected) return;
+          var wasOpen = node.open; node.open = true;
+          try { node.querySelector('summary').focus({ preventScroll: true }); } catch (_) {}
+          // A first opening builds the panel, so scroll once it has its full height.
+          setTimeout(function () { try { if (node.isConnected) node.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (_) {} }, wasOpen ? 0 : 60);
+        }, 0);
+      }
+      React.useEffect(function () { if (start.activity) openActivity(start.activity.id); }, []);
       var focused = byId[focusId] || byId.human;
       var details=atlasDetails(focusId,S,terrainRelief,riverKm,terrainPoint,lunarPoint,jupiterLatitude).map(function(d){return focusId==='solar-system'?solarDetail(d,solarYears):d;}),selectedDetail=details.filter(function(d){return d.id===detailId;})[0];
       var availableDetails=details.filter(function(d){return !d.basketballSample&&!d.lightYearSample&&!d.milkyWaySample&&!d.humanHeightSample&&!d.lightMinuteSample&&!d.comaSample&&!d.universeSample&&!d.andromedaSample&&!d.auSample&&!d.galcentreSample&&d.id!=='jupiter-scan'&&(!d.night||planetImagery.earthNight==='ready')&&d.id!=='lunar-surface'&&!d.lunarOverview&&!d.dnaPair&&!d.mitoFold&&!d.mitoEnergy&&!d.riboRoute&&!d.pollenSite&&!d.virusSite&&!d.craterSite&&!d.whaleSite&&!d.sequoiaSite&&!d.eiffelSite&&!d.pyramidSite&&!d.libertySite&&(!(d.surface||d.terrain)||(planetImagery.id===focusId&&planetImagery.status==='ready'));});
@@ -14952,6 +17146,7 @@ return plaza;
             lang: document.documentElement.lang || 'en', defaultTitle: S('atlas_notebook_title', 'Scale Explorer field notebook'),
             appTitle: S('atlas_report_document', 'Scale Explorer · learning report'),
             summary: S('atlas_report_summary', 'Selected saved records: {n}', { n: count }),
+            finished: doneIds.length ? S('report_finished', 'Activities finished ({n} of {total}): {names}.', { n: doneIds.length, total: ACTIVITY_LIST.length, names: ACTIVITY_LIST.filter(function (a) { return doneIds.indexOf(a[0]) >= 0; }).map(function (a) { return a[2]; }).join(', ') }) : '',
             scope: S('atlas_notebook_scope', 'Object dimensions are measured references. Colors and anatomical details in the 3D models are illustrative.'),
             print: S('atlas_report_print', 'Open this file in a browser to read it offline, print it or save it as a PDF. Drawing measurements describe the saved plan; use its calibrated SVG to measure printed lines.'),
             kinds: { observation: reportKindLabel('observation'), investigation: reportKindLabel('investigation'), scalingRecord: reportKindLabel('scalingRecord'), drawingRecord: reportKindLabel('drawingRecord') }
@@ -16246,8 +18441,8 @@ return plaza;
                   onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); submitHeight(); } },
                   style: { width: 64, padding: '4px 6px', borderRadius: 6, border: '1px solid ' + P.line, background: P.bg, color: P.text, fontSize: '0.75rem' } }),
                 S('you_cm', 'cm')),
-              h('button', { type: 'button', onClick: submitHeight, style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) }, S('you_apply', 'Use my height')),
-              yourCm ? h('button', { type: 'button', onClick: function () { applyHeight(null); }, style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) }, S('you_reset', 'Back to average')) : null);}
+              h('button', { type: 'button', onClick: submitHeight, style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) }, S('you_apply', 'Use my height')),
+              yourCm ? h('button', { type: 'button', onClick: function () { applyHeight(null); }, style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) }, S('you_reset', 'Back to average')) : null);}
       function basketballStudy(){
         if(viewMode!=='atlas'||comparisonActive||scaleFlight||focusId!=='basketball')return null;
         var opening=basketballStudyPoint(detailId).opening;
@@ -17005,7 +19200,10 @@ return plaza;
         // label, which is what actually carries the scale information.
         var laneGap = Math.min(cssH * 0.15, 84);
         var cands = [];
+        // The stage is dark in every theme, so this cannot come from the panel's inks.
+        var ownInk = P.stage === '#000000' ? '#00ff66' : '#4ade80';
         var list = sortedRef.current;
+        if (ownRef.current.length) list = list.concat(ownRef.current);
         for (var i = 0; i < list.length; i++) {
           var it = list[i];
           var lg = log10(it.size);
@@ -17050,6 +19248,7 @@ return plaza;
           g.globalAlpha = Math.max(alpha, 0.5);
           g.strokeStyle = isFocus ? P.ringHot : P.ring;
           g.lineWidth = isFocus ? 2.5 : 1.25;
+          if (obj.own) { g.globalAlpha = 1; g.strokeStyle = ownInk; g.lineWidth = 2.25; }
           // A distance is not a round object: its ring is dashed and a ruler
           // spans the diameter, which is the distance itself.
           var isDistance = obj.dim === 'distance';
@@ -17058,7 +19257,7 @@ return plaza;
           g.setLineDash([]);
 
           var glyph = c.dia * 0.7;
-          if (glyph >= 10 && glyph <= maxGlyph) {
+          if (glyph >= 10 && glyph <= maxGlyph && !obj.own) {
             // A neighbour bigger than the focus is drawn faint: its picture sits
             // over the smaller things around the focus, which must stay visible.
             g.globalAlpha = alpha * (isFocus ? 1 : c.dia > refPx * 1.2 ? 0.45 : 0.85);
@@ -17077,6 +19276,10 @@ return plaza;
 
           if (c.dia >= 30) c.wantsLabel = true;
           c.arcOnly = glyph > maxGlyph;
+          if (obj.own) {
+            g.globalAlpha = 1; g.fillStyle = ownInk;
+            g.beginPath(); g.moveTo(c.x, axisY - 1); g.lineTo(c.x - 5, axisY - 10); g.lineTo(c.x + 5, axisY - 10); g.closePath(); g.fill();
+          }
           g.globalAlpha = 1;
 
           // Nested decade frames. The ring ten times WIDER than the focus is off
@@ -17169,7 +19372,7 @@ return plaza;
           g.font = '500 11px system-ui, -apple-system, "Segoe UI", sans-serif';
           var sizeW = g.measureText(sizeLine).width;
           g.font = (lFocus ? '700 ' : '500 ') + '12px system-ui, -apple-system, "Segoe UI", sans-serif';
-          var nm = itemText(lo, 'name');
+          var nm = (lo.own ? '📌 ' : '') + itemText(lo, 'name');
           // Measure both lines: the size line can be the wider one, and it was
           // being cut off at the right edge ("7.09 times the Earth–Sun dist").
           var wpx = Math.max(g.measureText(nm).width, sizeW);
@@ -17190,7 +19393,7 @@ return plaza;
           // A halo in the stage colour keeps a label readable over any picture.
           g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = P.stage;
           g.strokeText(nm, lx, ly);
-          g.fillStyle = lFocus ? P.ringHot : P.stageFg;
+          g.fillStyle = lFocus ? P.ringHot : lo.own ? ownInk : P.stageFg;
           g.fillText(nm, lx, ly);
           g.font = '500 11px system-ui, -apple-system, "Segoe UI", sans-serif';
           g.strokeText(sizeLine, lx, ly + 13);
@@ -17270,7 +19473,8 @@ return plaza;
           ['reflection', reflection],
           ['reportTitle', reportTitle],
           ['pairQuestion', pair && pair.question],
-          ['coachQuestion', coachQuestion]
+          ['coachQuestion', coachQuestion],
+          ['ownDraft', ownDraft]
         ];
         var best = { flagged: false, severity: 'none', layer: '', payload: null, primaryField: '' };
         for (var i = 0; i < fields.length; i++) {
@@ -17281,7 +19485,7 @@ return plaza;
           }
         }
         return best;
-      }, [scalingReflection, drawingDraft && drawingDraft.note, observationDraft, reflection, reportTitle, pair && pair.question, coachQuestion]);
+      }, [scalingReflection, drawingDraft && drawingDraft.note, observationDraft, reflection, reportTitle, pair && pair.question, coachQuestion, ownDraft]);
 
       React.useEffect(function () {
         if (lastSafetyProfileRef.current !== activeProfileId) {
@@ -17310,6 +19514,7 @@ return plaza;
       }, [crisisState.flagged, crisisState.severity, crisisState.layer, crisisState.primaryField, activeProfileId]);
 
       React.useEffect(function () { draw(); }, [theme, focusId, uiLang, sci, items]);
+      React.useEffect(function () { draw(); }, [ownThings]);
 
       // ── Keyboard on the canvas ──────────────────────────────────────────
       function onCanvasKey(ev) {
@@ -17362,8 +19567,10 @@ return plaza;
         setSpeaking(key);
         clearTimeout(speakTimerRef.current);
         speakTimerRef.current = setTimeout(function () { settle(true); }, 30000);
+        // A whole activity takes longer to prepare than one sentence does.
+        if (String(text).length > 750) { clearTimeout(speakTimerRef.current); speakTimerRef.current = setTimeout(function () { settle(true); }, String(text).length * 40); }
         Promise.resolve(ctx.callTTS(String(text), null, null, { force: true }))
-          .then(function (url) { settle(!url); })
+          .then(function (url) { var own = typeof window !== 'undefined' && window.speechSynthesis; settle(!url && !(own && (own.speaking || own.pending))); })
           .catch(function () { settle(true); });
       }
       var linkTimerRef = React.useRef(null);
@@ -17381,7 +19588,7 @@ return plaza;
         var busy = speaking === key;
         return h('button', { type: 'button', onClick: function () { speak(key, text); }, disabled: busy,
           'aria-label': S('read_aloud', 'Read this aloud'), title: S('read_aloud', 'Read this aloud'),
-          style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }, busy ? { opacity: 0.6, cursor: 'progress' } : null) },
+          style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }, busy ? { opacity: 0.6, cursor: 'progress' } : null) },
           busy ? '🔊 ' + S('read_aloud_busy', 'Speaking…') : '🔊');
       }
 
@@ -17635,6 +19842,17 @@ return plaza;
         say(S('cmp_from_focus_sr', '{name} is now the first thing to compare. Choose the second.', { name: itemText(item, 'name') }));
         setTimeout(function () { var el = cmpSecondRef.current; if (el && el.focus) { try { el.scrollIntoView({ block: 'nearest' }); } catch (_) {} el.focus(); } }, 0);
       }
+      // Switching tab or subject changes the height of the page, so a scroll made
+      // before the redraw can leave the scene's top off screen. Look again after it.
+      function showStage() {
+        var cv = viewModeRef.current === 'atlas' ? atlasCanvasRef.current : canvasRef.current;
+        if (cv && cv.parentElement) { cv.parentElement.scrollIntoView({ block: 'center', behavior: 'auto' }); stageWanted.current = 3; }
+      }
+      function stageIfAway() {
+        var cv = viewModeRef.current === 'atlas' ? atlasCanvasRef.current : canvasRef.current; if (!cv || !cv.isConnected) return;
+        var rect = cv.getBoundingClientRect(), seen = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+        if (seen < rect.height / 4) showStage();
+      }
       function runCompare(recordedPair,options) {
         setNebulaInside(false);
         var selected = recordedPair && recordedPair.big && recordedPair.small ? recordedPair : compare;
@@ -17645,8 +19863,7 @@ return plaza;
         setComparisonActive(true);
         var investigated = readInquiryComparison({ small: inquirySnapshot(selected.small), big: inquirySnapshot(selected.big) }, pair.small, pair.big);
         if (revealed && investigated) setPair(function (prev) { return Object.assign({}, prev, { comparison: investigated }); });
-        var cv = viewMode === 'atlas' ? atlasCanvasRef.current : canvasRef.current;
-        if ((!options||!options.keepView) && cv && cv.parentElement) cv.parentElement.scrollIntoView({ block: 'center', behavior: 'auto' });
+        if (!options||!options.keepView) showStage();
         updateSlice(function (cur) { cur.compareCount = (cur.compareCount || 0) + 1; });
         say(options&&options.message?options.message:recordedPair && recordedPair.big && recordedPair.small
           ? S('atlas_inquiry_show_sr', 'Showing the recorded comparison of {small} and {big}. Length ratio: {ratio}.', { small: itemText(selected.small, 'name'), big: itemText(selected.big, 'name'), ratio: timesPhrase(selected.ratio) })
@@ -17669,8 +19886,7 @@ return plaza;
         setBridgeIndex(index); setInspectionZoom(1); stopJourney();
         if (atlasRef.current) atlasRef.current.reset();
         if (step.endpoint) flyTo(step.item); else goTo(step.exp);
-        var cv = viewMode === 'atlas' ? atlasCanvasRef.current : canvasRef.current;
-        if (cv && cv.parentElement) cv.parentElement.scrollIntoView({ block: 'center', behavior: 'auto' });
+        showStage();
         say(S('atlas_bridge_arrived', 'Scale step {n} of {total}: {len}.', { n: index + 1, total: bridge.length, len: humanLength(step.size) }));
       }
       // The ×10 staircase: the ratio as a chain of tens, each step carrying a
@@ -17991,7 +20207,7 @@ return plaza;
         return h('div', { style: { marginTop: 4 } },
           h('div', { style: { fontSize: '0.71875rem', color: P.dim, marginBottom: 4 } }, caption),
           h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img', 'aria-label': caption, style: { display: 'block', overflow: 'visible' } }, kids),
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.65625rem', color: P.dim } },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: P.dim } },
             h('span', null, icon(compare.small), itemText(compare.small, 'name') + ' × ' + n),
             h('span', null, icon(compare.big), itemText(compare.big, 'name'))));
       }
@@ -18018,7 +20234,8 @@ return plaza;
                   'aria-label': S('atlas_comparison_inspect', 'Inspect {name}', { name: itemText(step.item, 'name') }) }, S('atlas_bridge_inspect', 'Inspect example'))) : null);
           })));
       }
-      function compareSentence() {
+      function compareSentence() { return comparisonText(compare); }
+      function comparisonText(compare) {
         if (!compare) return '';
         var bigName = itemText(compare.big, 'name');
         var smallName = lowerArticle(itemText(compare.small, 'name'));
@@ -18048,6 +20265,27 @@ return plaza;
       var goBtn = { borderRadius: 8, padding: '8px 12px', fontSize: '0.8125rem', fontWeight: 700, cursor: 'pointer', border: 'none', background: P.accentBtn, color: P.accentFg };
       var card = { background: P.panel2, border: '1px solid ' + P.line, borderRadius: 10, padding: '9px 11px', fontSize: '0.8125rem', lineHeight: 1.5, color: P.text };
       var sel = { background: P.bg, color: P.text, border: '1px solid ' + P.line, borderRadius: 8, padding: '6px 8px', fontSize: '0.8125rem', maxWidth: '100%' };
+      var kit = { React: React, h: h, S: S, P: P, btn: btn, goBtn: goBtn, sel: sel, say: say, uid: descId, items: items, sorted: sorted, byId: byId, own: ownThings,
+        nameOf: function (item) { return itemText(item, 'name'); }, lengthText: lengthText, openItem: openItem, award: awardLabXp, count: updateSlice, open: openActivity,
+        // Kept apart for each student who uses this device.
+        recall: function (key) { return _safeOwnGet(_safeOwnGet(slice, key, null), activeProfileId, null); },
+        keep: function (key, record) { updateSlice(function (cur) { var all = _safeCopy(_safeOwnGet(cur, key, null)); if (_isSafeKey(activeProfileId)) all[activeProfileId] = record; cur[key] = _safeAssignPlain(all); }); },
+        speak: typeof ctx.callTTS === 'function' ? speak : null, speaking: speaking,
+        hush: typeof ctx.stopTTS === 'function' ? function () { speakTokenRef.current += 1; clearTimeout(speakTimerRef.current); setSpeaking(''); try { ctx.stopTTS(); } catch (_) {} } : null };
+      // What teachers use has a group of its own, and is not one of the things to finish.
+      var TEACHER_LIST = [['plan', '🧭', S('launch_plan', 'Plan a lesson')], ['sheet', '🖨️', S('launch_sheet', 'Make a worksheet')]];
+      var ACTIVITY_LIST = [['five', '⚡', S('launch_five', 'Answer five quick questions')], ['mystery', '🔎', S('launch_mystery', 'Find the mystery thing')], ['sort', '🔢', S('launch_sort', 'Sort things by size')], ['fix', '🖼️', S('launch_fix', 'Fix a picture that is out of scale')], ['see', '👁️', S('launch_see', 'How far away could you see it?')], ['shrink', '🏀', S('launch_shrink', 'Shrink the Earth to a basketball')], ['walk', '🚶', S('launch_walk', 'Walk the Solar System')],
+        ['squeeze', '📅', S('launch_squeeze', 'Fit all of time into a year')], ['time', '⏱️', S('launch_time', 'Climb the ladder of time')], ['mass', '⚖️', S('launch_mass', 'See how heavy everything is')], ['notation', '✏️', S('launch_notation', 'Practise powers of ten')], ['own', '📌', S('launch_own', 'Put your own thing on the ladder')]];
+      var doneIds = activitiesDone(ACTIVITY_LIST.map(function (a) { return a[0]; }), _safeOwnGet(slice, 'xpLocks', null), activeProfileId, { own: ownThings.length > 0 });
+      function activityLauncher() {
+        return h('section', { className: 'sx-launch', 'aria-label': S('launch_title', 'Things to try'), style: { borderColor: P.line } },
+          h('h3', { style: { color: P.dim } }, S('launch_title', 'Things to try'), doneIds.length ? h('span', { className: 'sx-launch-n' }, ' · ' + (doneIds.length === ACTIVITY_LIST.length ? S('launch_all', 'all {n} done', { n: doneIds.length }) : S('launch_done', '{n} of {total} done', { n: doneIds.length, total: ACTIVITY_LIST.length }))) : null),
+          ACTIVITY_LIST.map(launchBtn), h('h3', { style: { color: P.dim } }, S('launch_teachers', 'For teachers')), TEACHER_LIST.map(launchBtn));
+        function launchBtn(a) {
+            var did = doneIds.indexOf(a[0]) >= 0;
+            return h('button', { key: a[0], type: 'button', style: btn, 'data-launch': a[0], onClick: function () { openActivity(a[0]); } }, h('span', { 'aria-hidden': 'true' }, a[1] + ' '), a[2], did ? h('span', { style: { color: P.ok, fontWeight: 700 } }, h('span', { 'aria-hidden': 'true' }, ' ✓'), h('span', { className: 'sx-sr' }, ' ' + S('launch_did', '(done)'))) : null);
+        }
+      }
 
       function viewLineFor(e) {
         return S('view_line', 'You are looking at things about {len} across ({p}).',
@@ -18111,6 +20349,8 @@ return plaza;
         liberty: S('atlas_liberty_scene_note', 'Also shown: a composed Liberty Island with lawns, scattered trees, a dock and the water of New York Harbor. The star-shaped walls around the base are old Fort Wood.'),
         sequoia: S('atlas_sequoia_scene_note', 'Also shown: neighbouring giant sequoias, smaller white firs and sugar pines 40 to 60 m tall, and a 1.7 m person at the base. Tree placement is illustrative.'),
         betelgeuse: S('atlas_betelgeuse_scene_note', 'Also shown: planet orbits on the same scale. The orbits of Mercury, Venus, Earth and Mars would lie inside the star; Jupiter’s orbit would pass outside.'),
+        'moon-dist': S('atlas_moondist_scene_note', 'Marked along the ruler: the Earth at one end and the Moon at the other, both drawn to the same scale as the gap. The thirty ticks are each about one Earth wide.'),
+        marathon: S('atlas_marathon_scene_note', 'Marked along the ruler: the start, halfway at 21.1 km, and the finish at 42.195 km. Each tick is about one kilometre.'),
         'light-month': S('atlas_lightmonth_scene_note', 'Marked along the ruler: the Sun at day 0, Voyager 1 at about one light day, and thirty light days at the far end.'),
         'ten-billion-ly': S('atlas_tenbillion_scene_note', 'Marked along the ruler: light arriving here today, light that set out as the Sun formed 4.6 billion years ago, and light that set out 10 billion years ago.')
       })[focusId] || null : null;
@@ -18120,7 +20360,7 @@ return plaza;
       function adjacent(item, direction) {
         if (!item) return null;
         return h('button', { type: 'button', className: 'sx-destination', onClick: function () { openItem(item); }, style: { borderColor: P.line, background: P.panel, color: P.text } },
-          h('span', { style: { fontSize: '0.6875rem', color: P.dim, display: 'block', marginBottom: 4 } }, direction < 0 ? S('atlas_smaller', '← Next smaller') : S('atlas_larger', 'Next larger →')),
+          h('span', { style: { fontSize: '0.75rem', color: P.dim, display: 'block', marginBottom: 4 } }, direction < 0 ? S('atlas_smaller', '← Next smaller') : S('atlas_larger', 'Next larger →')),
           h('strong', null, itemText(item, 'name')),
           h('span', { style: { fontSize: '0.75rem', color: P.dim, display: 'block', marginTop: 4 } }, lengthText(item.size)));
       }
@@ -18264,7 +20504,7 @@ return plaza;
         var arithX = mapE(look.arithmeticMidExp);
         var lookChoices = [
           { id: 'arith500k', label: tr('stem.scaleExplorer.w35_lb_opt_arith', '500,000 m (half of 1,000,000 m)') },
-          { id: 'geo1k', label: tr('stem.scaleExplorer.w35_lb_opt_geo', '1,000 m (10³ m — the geometric midpoint)') },
+          { id: 'geo1k', label: tr('stem.scaleExplorer.w35_lb_opt_geo', '1,000 m (1,000 times 1 m)') },
           { id: 'ten30', label: tr('stem.scaleExplorer.w35_lb_opt_30', '30 m (half of 6 decades × 10)') }
         ];
         function commitLookbackForecast() {
@@ -18278,7 +20518,7 @@ return plaza;
         }
         return h('section', { className: 'sx-w35-lookback-lab', 'aria-label': tr('stem.scaleExplorer.w35_lb_aria', 'Logarithmic Decade Ratio and Light-Travel Lookback Lab'), style: Object.assign({}, card, { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }) },
           h('h4', { style: { margin: 0, fontSize: '.875rem', fontWeight: 700 } }, tr('stem.scaleExplorer.w35_lb_title', 'Logarithmic Decade Ratio & Light-Travel Lookback')),
-          h('p', { style: { margin: 0, fontSize: '.75rem', color: P.dim, lineHeight: 1.5 } }, tr('stem.scaleExplorer.w35_lb_intro', 'Compare {small} (10^{e1} m) and {big} (10^{e2} m): inspect exact Δe, geometric vs. arithmetic midpoint, and light-travel time t = d/c.', { small: itemText(pairA, 'name'), e1: look.exp1.toFixed(1), big: itemText(pairB, 'name'), e2: look.exp2.toFixed(1) })),
+          h('p', { style: { margin: 0, fontSize: '.75rem', color: P.dim, lineHeight: 1.5 } }, tr('stem.scaleExplorer.w35_lb_intro', 'Comparing {small} ({len1}) and {big} ({len2}): the exact gap in powers of ten, the middle of the ladder against the ordinary halfway point, and how long light takes to cross each one.', { small: itemText(pairA, 'name'), len1: humanLength(pairA.size), e1: look.exp1.toFixed(1), big: itemText(pairB, 'name'), len2: humanLength(pairB.size), e2: look.exp2.toFixed(1) })),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
             [['human', 'reef', tr('stem.scaleExplorer.w35_lb_p1', 'Person ↔ Reef (~10⁶×)')], ['earth', 'sun', tr('stem.scaleExplorer.w35_lb_p2', 'Earth ↔ Sun')], ['sun', 'alpha-cen-dist', tr('stem.scaleExplorer.w35_lb_p3', 'Sun ↔ Alpha Cen')]].map(function (pr) {
               return h('button', { key: pr[0] + pr[1], type: 'button', style: btn, onClick: function () { changeComparison(pr[0], pr[1]); } }, pr[2]);
@@ -18286,13 +20526,13 @@ return plaza;
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 6, fontSize: '.75rem' } },
             h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
               h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_lb_delta', 'Decade gap Δe & Ratio')),
-              h('strong', null, 'Δe = ' + look.deltaExp.toFixed(2) + ' (10' + sup(Math.round(look.deltaExp)) + '×)')),
+              h('strong', null, 'Δe = ' + look.deltaExp.toFixed(2) + ' (' + timesPhrase(look.ratio) + ')')),
             h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
               h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_lb_geomid', 'Geometric midpoint')),
-              h('strong', { style: { color: colGeo } }, humanLength(look.geometricMidpoint) + ' (10^' + look.geometricMidExp.toFixed(1) + ')')),
+              h('strong', { style: { color: colGeo } }, humanLength(look.geometricMidpoint) + ' (', sxPower(kit, look.geometricMidExp.toFixed(1)), ')')),
             h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
               h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_lb_arithmid', 'Arithmetic midpoint')),
-              h('strong', { style: { color: colArith } }, humanLength(look.arithmeticMidpoint) + ' (10^' + look.arithmeticMidExp.toFixed(1) + ')')),
+              h('strong', { style: { color: colArith } }, humanLength(look.arithmeticMidpoint) + ' (', sxPower(kit, look.arithmeticMidExp.toFixed(1)), ')')),
             h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + P.line } },
               h('div', { style: { color: P.dim, fontSize: '.6875rem' } }, tr('stem.scaleExplorer.w35_lb_light', 'Light-travel time (t = d/c)')),
               h('strong', null, look.lightTravelLabelSmall + ' → ' + look.lightTravelLabelBig))),
@@ -18306,8 +20546,8 @@ return plaza;
             h('circle', { cx: W - padR, cy: 58, r: 5, fill: P.accent }),
             h('circle', { cx: geoX, cy: 58, r: 6, fill: colGeo }),
             h('circle', { cx: arithX, cy: 58, r: 5, fill: colArith }),
-            h('text', { x: padL, y: 82, textAnchor: 'start', fill: P.dim, fontSize: 10 }, '10^' + look.exp1.toFixed(1)),
-            h('text', { x: W - padR, y: 82, textAnchor: 'end', fill: P.dim, fontSize: 10 }, '10^' + look.exp2.toFixed(1)),
+            h('text', { x: padL, y: 82, textAnchor: 'start', fill: P.dim, fontSize: 10 }, '10', h('tspan', { dy: -4, fontSize: 8 }, look.exp1.toFixed(1).replace('-', '−'))),
+            h('text', { x: W - padR, y: 82, textAnchor: 'end', fill: P.dim, fontSize: 10 }, '10', h('tspan', { dy: -4, fontSize: 8 }, look.exp2.toFixed(1).replace('-', '−'))),
             h('text', { x: geoX, y: 30, textAnchor: 'middle', fill: colGeo, fontSize: 10 }, tr('stem.scaleExplorer.w35_lb_geo_lbl', 'Geo mid (50%)')),
             h('text', { x: Math.min(W - padR - 4, Math.max(geoX + 42, arithX)), y: 98, textAnchor: 'end', fill: colArith, fontSize: 10 }, tr('stem.scaleExplorer.w35_lb_arith_lbl', 'Arith mid'))),
           h('div', { className: 'sr-only' },
@@ -18337,7 +20577,7 @@ return plaza;
                 lookbackChoice === 'geo1k'
                   ? tr('stem.scaleExplorer.w35_lb_right', 'Correct: 1,000 m (10³ m) is halfway on a powers-of-10 ladder.')
                   : tr('stem.scaleExplorer.w35_lb_wrong', 'Not quite: 1,000 m (10³ m) sits halfway on a powers-of-10 ladder.')),
-              h('p', { style: { margin: 0, color: P.dim } }, tr('stem.scaleExplorer.w35_lb_whynot', 'Why not 500,000 m? A powers-of-10 ladder is multiplicative, not additive. 500,000 m is 10^5.7 m — almost jammed against 10⁶ m — whereas 10³ m is 1,000× larger than 1 m and 1,000× smaller than 10⁶ m.')),
+              h('p', { style: { margin: 0, color: P.dim } }, tr('stem.scaleExplorer.w35_lb_whynot', 'Why not 500,000 m? A powers-of-10 ladder is multiplicative, not additive. 500,000 m is only 2 times smaller than 10⁶ m, so it sits almost on top of it, whereas 10³ m is 1,000× larger than 1 m and 1,000× smaller than 10⁶ m.')),
               lookbackXpNote ? h('p', { style: { margin: '4px 0 0', fontWeight: 700, color: P.accent } }, lookbackXpNote) : null) : null));
       }
 
@@ -18352,11 +20592,27 @@ return plaza;
           biomechFactor: Number(Math.pow(10, biomechLogK).toPrecision(3)),
           biomechSpecimen: biomechSpec
         };
+        function massReply(q) {
+          var found = answerMassQuestion(q, sorted, function (i) { return itemText(i, 'name'); });
+          if (!found) return '';
+          function massName(t) { return t.id === 'human' ? S('item_human_name', 'A person') : itemText(t.item, 'name'); }
+          if (found.kind === 'one') return S('coach_mass_one', '{name}: about {mass}. The activity "How heavy is everything?" compares it with the rest.', { name: massName(found.thing), mass: massText(found.thing.kg) });
+          return S('coach_mass_two', '{heavy} is about {times} as heavy as {light}: about {heavyMass} against about {lightMass}.',
+            { heavy: massName(found.heavy), light: lowerArticle(massName(found.light)), times: timesPhrase(found.ratio), heavyMass: massText(found.heavy.kg), lightMass: massText(found.light.kg) });
+        }
+        function ladderReply(q) {
+          var found = answerLadderQuestion(q, sorted, function (i) { return itemText(i, 'name'); });
+          if (!found) return '';
+          if (found.kind === 'two') return comparisonText(compareMeasurements(found.small, found.big)) + ' ' + S('coach_line_up', '{big} is {bigLen}; {small} is {smallLen}.',
+            { big: itemText(found.big, 'name'), bigLen: humanLength(found.big.size), small: lowerArticle(itemText(found.small, 'name')), smallLen: humanLength(found.small.size) });
+          var it = found.item, person = byId.human, base = S('coach_size', '{name}: {len}, or {sci}.', { name: itemText(it, 'name'), len: humanLength(it.size), sci: sciNotation(it.size) });
+          return it.id === 'human' ? base : base + ' ' + comparisonText(compareMeasurements(it, person));
+        }
         function askCoach(qText) {
           var q = String(qText != null ? qText : coachQuestion).trim();
           if (qText != null) setCoachQuestion(q);
           if (_sxScreenCrisis(q)) { setCoachReply(''); return; }
-          setCoachReply(answerScaleCoach(q || 'si prefix', ctxInfo));
+          setCoachReply(massReply(q) || ladderReply(q) || answerScaleCoach(q || 'si prefix', ctxInfo));
         }
         var showCoachCrisis = crisisState.flagged && crisisState.primaryField === 'coachQuestion' && (workspace !== 'all' || scope === 'model');
         return h('section', { className: 'sx-w35-offline-coach', 'aria-label': tr('stem.scaleExplorer.w35_coach_aria', 'Deterministic Offline Powers-of-10 Scale Coach'), style: Object.assign({}, card, { display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }) },
@@ -18366,13 +20622,14 @@ return plaza;
             [['si prefix', tr('stem.scaleExplorer.w35_coach_q1', 'Explain SI prefix')],
              ['midpoint log ratio', tr('stem.scaleExplorer.w35_coach_q2', 'Why ×10 ≠ +10')],
              ['square cube bone', tr('stem.scaleExplorer.w35_coach_q3', 'Square-Cube rule')],
-             ['light travel time', tr('stem.scaleExplorer.w35_coach_q4', 'Light-travel time')]].map(function (item) {
+             ['light travel time', tr('stem.scaleExplorer.w35_coach_q4', 'Light-travel time')],
+             ['how big is ' + ctxInfo.focusName, S('coach_q_focus', 'How big is this?')]].map(function (item) {
               return h('button', { key: item[0], type: 'button', style: btn, onClick: function () { askCoach(item[0]); } }, item[1]);
             })),
-          h('label', { style: { fontSize: '.75rem' } }, tr('stem.scaleExplorer.w35_coach_input_lbl', 'Ask about SI prefixes, ratios, or scaling'),
+          h('label', { style: { fontSize: '.75rem' } }, tr('stem.scaleExplorer.w35_coach_input_lbl', 'Ask about a size, an SI prefix, a ratio or scaling'),
             h('input', {
               type: 'text', value: coachQuestion, maxLength: 240,
-              placeholder: tr('stem.scaleExplorer.w35_coach_ph', 'e.g. Why is 10³ m halfway to 10⁶ m?'),
+              placeholder: tr('stem.scaleExplorer.w35_coach_ph', 'e.g. How many red blood cells fit across a hair?'),
               onChange: function (ev) { setCoachQuestion(ev.target.value); },
               onKeyDown: function (ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) return; if (ev.key === 'Enter') { ev.preventDefault(); askCoach(); } },
               style: Object.assign({}, sel, { width: '100%', marginTop: 4 })
@@ -18382,13 +20639,44 @@ return plaza;
           coachReply && !showCoachCrisis ? h('p', { role: 'status', style: { margin: 0, fontSize: '.75rem', lineHeight: 1.5, padding: 8, borderRadius: 8, background: P.bg, border: '1px solid ' + P.line } }, coachReply) : null);
       }
 
+      React.useEffect(function () {
+        var el = wrapRef.current;
+        if (!el || typeof window === 'undefined') return;
+        function syncScaleInset() {
+          var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+          var note = link && link.parentElement;
+          if (!note) {
+            el.removeAttribute('data-sx-inset');
+            el.style.paddingBottom = '';
+            el.style.removeProperty('--sx-stage-room');
+            return;
+          }
+          var noteRect = note.getBoundingClientRect();
+          var hPx = Math.max(64, Math.ceil(noteRect.height) + 24);
+          var stageEl = el.querySelector('.sx-stage');
+          var topRef = stageEl ? Math.max(0, Math.min(220, Math.round(stageEl.getBoundingClientRect().top))) : 140;
+          var room = Math.max(240, Math.round(Math.min(window.innerHeight, noteRect.top) - topRef - 12));
+          el.style.paddingBottom = hPx + 'px';
+          el.style.setProperty('--sx-stage-room', room + 'px');
+          el.setAttribute('data-sx-inset', 'true');
+        }
+        syncScaleInset();
+        var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncScaleInset) : null;
+        if (mo) mo.observe(document.body, { childList: true, subtree: true });
+        window.addEventListener('resize', syncScaleInset);
+        return function () {
+          if (mo) mo.disconnect();
+          window.removeEventListener('resize', syncScaleInset);
+        };
+      }, []);
+
       return h('div', { ref: wrapRef, className: 'sx-explorer flex flex-col gap-3 animate-in fade-in duration-300',
         // The fullscreen target the button below resolves with closest().
         'data-allo-fs-stage': 'true',
         // The host card is white in both themes and these inks assume slate.
         style: { background: P.bg, color: P.text, borderRadius: 14, padding: 14, minWidth: 0 } },
 
-        h('style', null, '.sx-explorer{font-family:ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;gap:14px}.sx-explorer *{box-sizing:border-box}.sx-explorer button,.sx-explorer select{min-height:40px}.sx-explorer button:disabled{opacity:.45;cursor:default}.sx-explorer button:focus-visible,.sx-explorer input:focus-visible,.sx-explorer select:focus-visible,.sx-explorer canvas:focus-visible{outline:3px solid #67d8f5;outline-offset:3px}.sx-regions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.sx-regions button{text-align:left;padding:12px;border:1px solid;border-radius:10px;font:inherit;cursor:pointer}.sx-stage{height:clamp(410px,62vh,690px);position:relative;isolation:isolate;border-radius:16px;overflow:hidden;border:1px solid #334155;background:#0b1421}.sx-stage canvas{position:absolute;inset:0;width:100%;height:100%}.sx-hud{position:absolute;pointer-events:none;left:24px;right:24px;top:22px;color:#eef5fc;text-shadow:0 2px 10px #020713}.sx-hud h3{font-family:Georgia,serif;font-size:clamp(26px,3vw,44px);line-height:1.08;margin:7px 0;font-weight:400;max-width:75%}.sx-hud p{font-size:12px;letter-spacing:.07em;margin:0;color:#c5d7e4}.sx-stage-note{position:absolute;left:20px;right:20px;bottom:18px;pointer-events:none;display:flex;gap:12px;justify-content:space-between;align-items:flex-end;color:#deebf6;font-size:11px;line-height:1.5}.sx-stage-note span{padding:6px 9px;background:rgba(4,12,24,.86);border-radius:6px;max-width:60%}.sx-destination{flex:1 1 140px;text-align:left;border:1px solid;border-radius:10px;padding:12px;cursor:pointer;font-size:13px}.sx-flight-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sx-panel{flex:0 1 310px;min-width:0;width:100%}.sx-search{width:100%;padding:10px 12px;border:1px solid;border-radius:8px;font:inherit;font-size:13px}.sx-explorer:fullscreen{overflow:auto;padding:20px!important}.sx-explorer:fullscreen .sx-stage{height:72vh}@media(max-width:700px){.sx-regions{grid-template-columns:repeat(3,minmax(0,1fr))}.sx-regions button{padding:9px;font-size:12px}.sx-stage{height:440px}.sx-hud{left:16px;right:16px;top:18px}.sx-hud h3{max-width:100%;font-size:30px}.sx-panel{flex:1 1 100%}.sx-stage-note{left:12px;right:12px}.sx-stage-note span{max-width:70%}}@media(prefers-reduced-motion:reduce){.sx-explorer{animation:none!important;scroll-behavior:auto}}'),
+        h('style', null, '.sx-explorer{font-family:ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;gap:14px}.sx-explorer[data-sx-inset="true"]:not(:fullscreen) .sx-stage{min-height:0!important;height:clamp(240px,calc(var(--sx-stage-room,440px) - 24px),440px)!important}.sx-explorer *{box-sizing:border-box}.sx-explorer button,.sx-explorer select{min-height:40px}.sx-explorer button:disabled{opacity:.45;cursor:default}.sx-explorer button:focus-visible,.sx-explorer input:focus-visible,.sx-explorer select:focus-visible,.sx-explorer canvas:focus-visible{outline:3px solid #67d8f5;outline-offset:3px}.sx-regions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.sx-regions button{text-align:left;padding:12px;border:1px solid;border-radius:10px;font:inherit;cursor:pointer}.sx-stage{height:clamp(410px,62vh,690px);position:relative;isolation:isolate;border-radius:16px;overflow:hidden;border:1px solid #334155;background:#0b1421}.sx-stage canvas{position:absolute;inset:0;width:100%;height:100%}.sx-hud{position:absolute;pointer-events:none;left:24px;right:24px;top:22px;color:#eef5fc;text-shadow:0 2px 10px #020713}.sx-hud h3{font-family:Georgia,serif;font-size:clamp(26px,3vw,44px);line-height:1.08;margin:7px 0;font-weight:400;max-width:75%}.sx-hud p{font-size:12px;letter-spacing:.07em;margin:0;color:#c5d7e4}.sx-stage-note{position:absolute;left:20px;right:20px;bottom:18px;pointer-events:none;display:flex;gap:12px;justify-content:space-between;align-items:flex-end;color:#deebf6;font-size:11px;line-height:1.5}.sx-stage-note span{padding:6px 9px;background:rgba(4,12,24,.86);border-radius:6px;max-width:60%}.sx-destination{flex:1 1 140px;text-align:left;border:1px solid;border-radius:10px;padding:12px;cursor:pointer;font-size:13px}.sx-flight-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sx-panel{flex:0 1 310px;min-width:0;width:100%}.sx-search{width:100%;padding:10px 12px;border:1px solid;border-radius:8px;font:inherit;font-size:13px}.sx-explorer:fullscreen{overflow:auto;padding:20px!important}.sx-explorer:fullscreen .sx-stage{height:72vh}@media(max-width:700px){.sx-regions{grid-template-columns:repeat(3,minmax(0,1fr))}.sx-regions button{padding:9px;font-size:12px}.sx-stage{height:440px}.sx-hud{left:16px;right:16px;top:18px}.sx-hud h3{max-width:100%;font-size:30px}.sx-panel{flex:1 1 100%}.sx-stage-note{left:12px;right:12px}.sx-stage-note span{max-width:70%}}@media(prefers-reduced-motion:reduce){.sx-explorer{animation:none!important;scroll-behavior:auto}}@media (forced-colors: active) { [data-stem-tool-shell="scaleExplorer"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="scaleExplorer"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }'),
 
         h('style',null,".sx-dna-study{border:1px solid;border-radius:14px;padding:16px;min-width:0}.sx-dna-study-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.sx-dna-study-heading span{font-size:10px;text-transform:uppercase;letter-spacing:.12em}.sx-dna-study-heading h3{font:400 25px Georgia,serif;margin:4px 0}.sx-dna-study-heading a{font-size:12px}.sx-dna-intro{font-size:13px;line-height:1.6;margin:10px 0}.sx-dna-actions{display:flex;gap:8px;flex-wrap:wrap}.sx-dna-actions button{min-height:44px}.sx-dna-sequence{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-top:16px}.sx-dna-sequence button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid;border-radius:7px;cursor:pointer;min-height:90px;font:inherit}.sx-dna-sequence small{font-size:10px;opacity:.7}.sx-dna-sequence strong{font:600 19px ui-monospace,monospace;text-shadow:0 1px 4px #020b17}.sx-dna-sequence i{height:8px;border-left:1px dashed #778d9b}.sx-dna-sequence button[aria-pressed=true]{outline:2px solid #78d9de;outline-offset:1px}.sx-dna-legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:11px;margin-top:14px}.sx-dna-legend span{display:flex;gap:6px;align-items:center}.sx-dna-legend i{width:8px;height:8px;border-radius:50%}.sx-dna-model-note{font-size:11px;line-height:1.6;margin:12px 0 0}.sx-dna-nav{position:absolute;z-index:4;bottom:70px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:560px;background:rgba(6,19,29,.95);border:1px solid #527582;border-radius:12px;padding:10px 12px;color:#e3f1f2;box-shadow:0 12px 32px #020a16aa}.sx-dna-nav button{border:1px solid #587682;background:#102a36;color:#e3f1f2;border-radius:7px;min-height:44px;cursor:pointer;padding:6px 10px;font:12px system-ui}.sx-dna-nav-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.sx-dna-nav-heading span{display:block;font-size:10px;color:#a6c4cc;letter-spacing:.025em}.sx-dna-nav-heading strong{display:block;margin:4px 0;font:500 16px system-ui}.sx-dna-nav-track{display:flex;align-items:center;gap:10px;margin-top:6px}.sx-dna-nav-track>button{flex:0 0 44px;font-size:20px}.sx-dna-nav-track label{flex:1;min-width:0}.sx-dna-nav-track input{display:block;width:100%;height:34px;margin:0;accent-color:#7edde0;cursor:pointer}.sx-dna-nav-caption{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#bbd2d8}.sx-dna-nav-caption span{white-space:nowrap}@media(max-width:700px){.sx-dna-sequence{grid-template-columns:repeat(6,minmax(0,1fr))}.sx-dna-nav{bottom:82px;padding:8px;max-width:calc(100% - 16px)}.sx-dna-nav-heading span{font-size:9px}.sx-dna-nav-heading strong{font-size:13px}.sx-dna-nav-heading button{max-width:95px;font-size:11px}.sx-dna-nav-caption{font-size:10px}}@media(max-width:420px){.sx-dna-sequence{grid-template-columns:repeat(4,minmax(0,1fr))}.sx-dna-nav-caption{flex-wrap:wrap;gap:0}.sx-dna-study{padding:12px}}\n@media(max-width:700px){.sx-stage.sx-stage-dna-pair{height:600px}.sx-stage-dna-pair .sx-hud p:last-child{max-width:90%}}\r\n.sx-dna-sequence strong{border-radius:5px;min-width:26px;padding:1px 4px;text-shadow:none}\r\n"),
         h('style',null,".sx-mito-study{border:1px solid;border-radius:14px;padding:16px;min-width:0}.sx-mito-study-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.sx-mito-study-heading span{font-size:10px;text-transform:uppercase;letter-spacing:.1em}.sx-mito-study-heading h3{font:400 25px Georgia,serif;margin:5px 0}.sx-mito-study-heading a{font-size:12px}.sx-mito-intro{font-size:13px;line-height:1.6;margin:10px 0}.sx-mito-actions{display:flex;gap:8px;flex-wrap:wrap}.sx-mito-actions button{min-height:44px}.sx-mito-fold-map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:16px 0 18px}.sx-mito-fold-map button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:76px;border:1px solid;border-radius:9px;cursor:pointer;font:12px ui-monospace,monospace}.sx-mito-fold-map i{width:26px;height:34px;border:2px solid #c19abd;border-radius:60% 45% 65% 40%;background:linear-gradient(90deg,#b786b733,#eac29b22);box-shadow:inset 4px 0 0 #b786b720}.sx-mito-fold-map button[aria-pressed=true]{outline:2px solid #78d5dd;outline-offset:1px}.sx-mito-energy{border-top:1px solid #607b8844;padding-top:14px}.sx-mito-energy-heading{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:13px}.sx-mito-energy-heading span{font-size:10px;line-height:1.5}.sx-mito-energy-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.sx-mito-energy-steps button{min-height:68px;padding:8px 10px;text-align:left;border:1px solid;border-radius:9px;cursor:pointer}.sx-mito-energy-steps small{display:block;font:10px ui-monospace,monospace;opacity:.7;margin-bottom:5px}.sx-mito-energy-steps strong{font:500 12px system-ui;line-height:1.4}.sx-mito-legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:11px;margin-top:15px}.sx-mito-legend span{display:flex;align-items:center;gap:6px}.sx-mito-legend i{width:8px;height:8px;border-radius:50%}.sx-mito-model-note{font-size:11px;line-height:1.6;margin:12px 0 0}.sx-mito-nav{position:absolute;z-index:4;bottom:72px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:560px;background:rgba(6,23,29,.96);border:1px solid #57838a;border-radius:12px;padding:10px 12px;color:#e0f0ef;box-shadow:0 12px 32px #020a16aa}.sx-mito-nav button{border:1px solid #587b84;background:#102e36;color:#e3f1f2;border-radius:7px;min-height:44px;cursor:pointer;padding:6px 10px;font:12px system-ui}.sx-mito-nav-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.sx-mito-nav-heading span{display:block;font-size:10px;color:#a6c4cc;letter-spacing:.04em}.sx-mito-nav-heading strong{display:block;margin:4px 0;font:500 16px system-ui}.sx-mito-nav-track,.sx-mito-energy-nav{display:flex;align-items:center;gap:10px;margin-top:6px}.sx-mito-nav-track>button,.sx-mito-energy-nav>button{flex:0 0 44px;font-size:20px}.sx-mito-nav-track label{flex:1;min-width:0}.sx-mito-nav-track label>span{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#bbd2d8}.sx-mito-nav-track b{white-space:nowrap;font-weight:400}.sx-mito-nav-track input{display:block;width:100%;height:44px;margin:0;accent-color:#7edde0;cursor:pointer}.sx-mito-energy-nav p{font-size:12px;line-height:1.5;margin:3px 0;flex:1;min-width:0;color:#c5dce0}@media(max-width:700px){.sx-stage.sx-stage-mito-inspect{height:600px}.sx-mito-nav{bottom:82px;padding:8px;max-width:calc(100% - 16px)}.sx-mito-nav-heading span{font-size:9px}.sx-mito-nav-heading strong{font-size:14px}.sx-mito-nav-heading button{max-width:114px;font-size:11px}.sx-mito-nav-track label>span{font-size:10px}.sx-mito-energy-nav p{font-size:11px}}@media(max-width:500px){.sx-mito-fold-map{grid-template-columns:repeat(4,minmax(0,1fr))}.sx-mito-energy-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.sx-mito-study{padding:12px}.sx-mito-nav-track label>span{flex-wrap:wrap;gap:0}}\n"),
@@ -18402,6 +20690,7 @@ return plaza;
         h('style',null,".sx-stage.sx-stage-pyramid{height:760px}.sx-stage-pyramid .sx-hud{z-index:2}.sx-stage-pyramid .sx-viewport:before{content:\"\";position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;background:linear-gradient(180deg,rgba(20,17,14,.94),rgba(20,17,14,.45)18%,transparent38%)}.sx-pyramid-study{border:1px solid;border-radius:14px;padding:16px;min-width:0}.sx-pyramid-study-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.sx-pyramid-study-heading span{font-size:10px;text-transform:uppercase;letter-spacing:.1em}.sx-pyramid-study-heading h3{font:400 25px Georgia,serif;margin:5px 0}.sx-pyramid-study-heading a{font-size:12px}.sx-pyramid-intro{font-size:13px;line-height:1.6;margin:10px 0}.sx-pyramid-actions{display:flex;gap:8px;flex-wrap:wrap}.sx-pyramid-actions button{min-height:44px}.sx-pyramid-scale-facts{display:flex;gap:20px;flex-wrap:wrap;padding:14px 0;font-size:11px}.sx-pyramid-scale-facts span{display:grid;gap:4px}.sx-pyramid-scale-facts b{font:400 24px Georgia,serif}.sx-pyramid-site-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 16px}.sx-pyramid-site-map button{min-height:64px;padding:10px;text-align:left;border:1px solid;border-radius:10px;cursor:pointer}.sx-pyramid-site-map small{display:block;font:10px ui-monospace,monospace;opacity:.65;margin-bottom:6px}.sx-pyramid-site-map strong{font:500 12px system-ui;line-height:1.4}.sx-pyramid-field-notes{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid;padding-top:14px}.sx-pyramid-field-notes h4{font:400 19px Georgia,serif;margin:0 0 8px}.sx-pyramid-field-notes p,.sx-pyramid-model-note{font-size:11px;line-height:1.6;margin:0}.sx-pyramid-model-note{margin-top:14px}\n.sx-pyramid-entry,.sx-pyramid-nav{position:absolute;z-index:4;bottom:72px;left:18px;width:calc(100% - 36px);max-width:365px;background:rgba(34,29,24,.96);border:1px solid #9a886e;border-radius:14px;padding:14px 16px;color:#eee3d0;box-shadow:0 12px 32px #0b080599}.sx-pyramid-entry{display:flex;align-items:center;gap:12px;justify-content:space-between}.sx-pyramid-entry span,.sx-pyramid-nav-heading span{display:block;font:10px system-ui;letter-spacing:.05em;color:#dac39d}.sx-pyramid-entry strong{display:block;margin-top:6px;font:500 13px system-ui;line-height:1.5}.sx-pyramid-entry button,.sx-pyramid-nav button{min-height:44px;border:1px solid #a99576;border-radius:8px;background:#665640;color:#fff0d3;cursor:pointer;font:12px system-ui;padding:8px 12px}.sx-pyramid-entry button{flex:0 0 auto;max-width:135px}.sx-pyramid-nav-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.sx-pyramid-nav-heading strong{display:block;margin:6px 0;font:500 14px system-ui;line-height:1.4}.sx-pyramid-nav-track{display:flex;align-items:center;gap:10px;margin-top:8px}.sx-pyramid-nav-track button{flex:0 0 44px;font-size:20px}.sx-pyramid-nav-track label{flex:1;min-width:0}.sx-pyramid-nav-track label>span{display:flex;justify-content:space-between;gap:8px;font-size:10px}.sx-pyramid-nav-track b{font-weight:400;white-space:nowrap}.sx-pyramid-nav input{width:100%;height:44px;margin:0;accent-color:#e6c184;cursor:pointer}.sx-pyramid-nav>p{font-size:11px;line-height:1.5;margin:5px 0}.sx-pyramid-nav>small{display:block;font-size:9px;line-height:1.5;color:#ccb998}.sx-pyramid-nav button:disabled{opacity:.4}.sx-pyramid-study :focus-visible,.sx-pyramid-entry :focus-visible,.sx-pyramid-nav :focus-visible{outline:2px solid #ffe1a8;outline-offset:3px}\n@media(max-width:700px){.sx-stage.sx-stage-pyramid{height:810px}.sx-pyramid-entry,.sx-pyramid-nav{left:12px;width:calc(100% - 24px);bottom:76px;padding:11px}.sx-pyramid-field-notes{grid-template-columns:1fr}.sx-pyramid-entry strong{font-size:11px}.sx-pyramid-entry span{font-size:9px}.sx-pyramid-entry button{font-size:11px;max-width:125px}.sx-pyramid-nav-heading strong{font-size:13px}.sx-pyramid-nav-heading button{max-width:100px;font-size:11px}}@media(max-width:500px){.sx-pyramid-study{padding:12px}.sx-pyramid-site-map{grid-template-columns:repeat(2,minmax(0,1fr))}.sx-pyramid-nav-track label>span{font-size:9px}}\n"),
         h('style',null,".sx-stage.sx-stage-liberty{height:760px}.sx-stage-liberty .sx-hud{z-index:2}.sx-stage-liberty .sx-viewport:before{content:\"\";position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:inherit;background:linear-gradient(180deg,rgba(10,25,30,.91),rgba(10,25,30,.4)17%,transparent36%)}.sx-liberty-study{border:1px solid;border-radius:14px;padding:16px;min-width:0}.sx-liberty-study-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.sx-liberty-study-heading span{font-size:10px;text-transform:uppercase;letter-spacing:.1em}.sx-liberty-study-heading h3{font:400 25px Georgia,serif;margin:5px 0}.sx-liberty-study-heading a{font-size:12px}.sx-liberty-intro{font-size:13px;line-height:1.6;margin:10px 0}.sx-liberty-actions{display:flex;gap:8px;flex-wrap:wrap}.sx-liberty-actions button{min-height:44px}.sx-liberty-scale-facts{display:flex;gap:20px;flex-wrap:wrap;padding:14px 0;font-size:11px}.sx-liberty-scale-facts span{display:grid;gap:4px}.sx-liberty-scale-facts b{font:400 24px Georgia,serif}.sx-liberty-site-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 16px}.sx-liberty-site-map button{min-height:64px;min-width:0;padding:10px;text-align:left;border:1px solid;border-radius:10px;cursor:pointer}.sx-liberty-site-map small{display:block;font:10px ui-monospace,monospace;opacity:.65;margin-bottom:6px}.sx-liberty-site-map strong{font:500 12px system-ui;line-height:1.4;overflow-wrap:anywhere}.sx-liberty-field-notes{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid;padding-top:14px}.sx-liberty-field-notes h4{font:400 19px Georgia,serif;margin:0 0 8px}.sx-liberty-field-notes p,.sx-liberty-model-note{font-size:11px;line-height:1.6;margin:0}.sx-liberty-model-note{margin-top:12px}.sx-liberty-load-status{font-size:11px;line-height:1.5;margin:14px 0 0}.sx-liberty-source-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px}.sx-liberty-source-links a{min-height:44px;display:inline-flex;align-items:center}.sx-liberty-entry,.sx-liberty-nav{position:absolute;z-index:4;bottom:72px;left:18px;width:calc(100% - 36px);max-width:365px;background:rgba(18,38,39,.97);border:1px solid #789c8f;border-radius:14px;padding:14px 16px;color:#e4f1e8;box-shadow:0 12px 32px #06131599}.sx-liberty-entry{display:flex;align-items:center;gap:12px;justify-content:space-between}.sx-liberty-entry span,.sx-liberty-nav-heading span{display:block;font:10px system-ui;letter-spacing:.05em;color:#aed0bb}.sx-liberty-entry strong{display:block;margin-top:6px;font:500 13px system-ui;line-height:1.5}.sx-liberty-entry button,.sx-liberty-nav button{min-height:44px;border:1px solid #9dbcaa;border-radius:8px;background:#3b6355;color:#f2fff4;cursor:pointer;font:12px system-ui;padding:8px 12px}.sx-liberty-entry button{flex:0 0 auto;max-width:135px}.sx-liberty-nav-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.sx-liberty-nav-heading strong{display:block;margin:6px 0;font:500 14px system-ui;line-height:1.4}.sx-liberty-nav-track{display:flex;align-items:center;gap:10px;margin-top:8px}.sx-liberty-nav-track button{flex:0 0 44px;font-size:20px}.sx-liberty-nav-track label{flex:1;min-width:0}.sx-liberty-nav-track label>span{display:flex;justify-content:space-between;gap:8px;font-size:10px}.sx-liberty-nav-track b{font-weight:400;white-space:nowrap}.sx-liberty-nav input{width:100%;height:44px;margin:0;accent-color:#c4e1ba;cursor:pointer}.sx-liberty-nav>p{font-size:11px;line-height:1.5;margin:5px 0}.sx-liberty-nav>small{display:block;font-size:9px;line-height:1.5;color:#b4cbb9}.sx-liberty-nav button:disabled{opacity:.4}.sx-liberty-study :focus-visible,.sx-liberty-entry :focus-visible,.sx-liberty-nav :focus-visible{outline:2px solid #ffde93;outline-offset:3px}@media(max-width:700px){.sx-stage.sx-stage-liberty{height:810px}.sx-liberty-entry,.sx-liberty-nav{left:12px;width:calc(100% - 24px);bottom:76px;padding:11px}.sx-liberty-field-notes{grid-template-columns:1fr}.sx-liberty-site-map{grid-template-columns:repeat(3,minmax(0,1fr))}.sx-liberty-entry strong{font-size:11px}.sx-liberty-entry span{font-size:9px}.sx-liberty-entry button{font-size:11px;max-width:125px}.sx-liberty-nav-heading strong{font-size:13px}.sx-liberty-nav-heading button{max-width:100px;font-size:11px}}@media(max-width:500px){.sx-liberty-study{padding:12px}.sx-liberty-site-map{grid-template-columns:repeat(2,minmax(0,1fr))}.sx-liberty-nav-track label>span{font-size:9px}}"),
         h('style',null,'.sx-hud{isolation:isolate}.sx-hud:before{content:"";position:absolute;inset:-26px -28px -24px;z-index:-1;background:linear-gradient(180deg,rgba(5,11,21,.92),rgba(5,11,21,.70) 50%,rgba(5,11,21,0))}'),
+        h('style', null, ".sx-sr,.sx-explorer .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.sx-launch{margin-top:10px;border:1px solid;border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px}.sx-launch h3{grid-column:1/-1;margin:0 0 2px;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}.sx-explorer .sx-launch button{text-align:left}.sx-activity summary{padding:10px 0;cursor:pointer;font-size:.8125rem;font-weight:700;scroll-margin-top:12px}.sx-act-body{border:1px solid;border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:10px;font-size:.8125rem;line-height:1.5;overflow-wrap:anywhere}.sx-act-body p{margin:0}.sx-act-body .sx-act-lead{font-size:.875rem;line-height:1.45}.sx-act-small{font-size:.75rem;line-height:1.5}.sx-act-status{font-weight:600}.sx-act-status:empty{margin-top:-10px}.sx-act-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sx-act-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end}.sx-act-body label{display:block;font-size:.75rem;font-weight:600}.sx-act-body label select,.sx-act-body label input{display:block;width:100%;margin-top:4px;min-height:40px;font-weight:400}.sx-act-svg{display:block;width:100%;height:auto;border:1px solid;border-radius:8px}.sx-act-ask{border:1px solid;border-left-width:4px;border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:8px}.sx-act-out,.sx-act-result{display:flex;flex-direction:column;gap:10px;outline-offset:3px}.sx-act-result{border:1px solid;border-radius:8px;padding:9px;gap:7px}.sx-sort-list,.sx-shrink-list,.sx-own-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.sx-sort-list li{display:grid;grid-template-columns:16px 24px minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid;border-radius:9px;padding:6px 8px}.sx-sort-n{font-variant-numeric:tabular-nums;font-size:.75rem;text-align:center}.sx-sort-name{display:flex;flex-direction:column;min-width:0;line-height:1.35}.sx-sort-name strong{font-weight:600}.sx-sort-name span{font-size:.75rem}.sx-sort-moves{display:flex;gap:4px}.sx-explorer .sx-sort-moves button{min-width:40px;padding:6px 0}.sx-shrink-list{gap:0}.sx-shrink-list li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid;line-height:1.4}.sx-own-list li{border:1px solid;border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:6px}.sx-cross-table{width:100%;border-collapse:collapse;font-size:.8125rem}.sx-cross-table caption{text-align:left;font-weight:700;padding-bottom:6px}.sx-cross-table thead th{font-size:.75rem;text-align:left;padding:4px 6px 4px 0}.sx-cross-table tbody tr{border-top:1px solid}.sx-cross-table tbody th{font-weight:600;text-align:left;padding:6px 8px 6px 0;vertical-align:top}.sx-cross-table tbody th span:last-child{display:block;font-weight:400;font-size:.71875rem}.sx-cross-table td{padding:6px 0;vertical-align:top}.sx-guess{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.sx-guess-log{margin:0;padding-inline-start:20px;font-size:.75rem}.sx-fact{line-height:1.6}.sx-power-in{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:8px;align-items:end}.sx-times{padding-bottom:10px;font-size:1rem;white-space:nowrap}.sx-act-body details summary{padding:6px 0;font-weight:600}.sx-launch-n{text-transform:none;letter-spacing:0}.sx-explorer .sx-act-body input[type=range]{width:100%;min-height:32px;margin-top:4px;padding:0}.sx-sheet-kinds{border:1px solid;border-radius:8px;padding:6px 10px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 10px;min-width:0}.sx-sheet-kinds legend{font-size:.75rem;font-weight:600;padding:0 4px}.sx-act-body .sx-sheet-kinds label,.sx-act-body .sx-sheet-key{display:flex;gap:7px;align-items:center;font-weight:400;font-size:.8125rem;min-height:32px;cursor:pointer}.sx-act-body .sx-sheet-kinds input,.sx-act-body .sx-sheet-key input{display:inline-block;width:18px;height:18px;min-height:0;margin:0;flex:none}.sx-sheet-box{max-height:420px;overflow-y:auto;border:1px solid;border-radius:8px;padding:0 10px}.sx-sheet-box:focus-visible{outline:2px solid currentColor;outline-offset:2px}.sx-sheet{margin:0;padding-inline-start:22px}.sx-sheet>li:last-child{border-bottom:0}.sx-sheet>li{padding:8px 0;border-bottom:1px solid}.sx-sheet ul{margin:4px 0;padding-inline-start:18px}.sx-act-say{justify-content:flex-end;margin-bottom:-4px}.sx-act-body h4{font-size:.8125rem;margin:0 0 2px}.sx-plan-steps{list-style:none;margin:4px 0 0;padding:0}.sx-plan-steps>li{padding:8px 0;border-top:1px solid;display:grid;gap:6px}.sx-launch h3:not(:first-child){margin-top:10px}"),
         h('header', {
           className: 'sx-workbench-hero',
           style: {
@@ -18433,8 +20722,8 @@ return plaza;
               ),
               h('div', { style: { minWidth: 0 } },
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 3 } },
-                  h('span', { style: { fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: P.dim } }, S('atlas_eyebrow', 'An atlas of everything')),
-                  h('span', { style: { fontSize: '0.6875rem', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: theme === 'contrast' ? '#000000' : P.selBg, color: theme === 'contrast' ? '#ffff00' : P.selFg, border: '1px solid ' + P.accent } }, S('workbench_badge', 'Physics & Astronomy · 42 Powers of Ten'))
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: P.dim } }, S('atlas_eyebrow', 'An atlas of everything')),
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: theme === 'contrast' ? '#000000' : P.selBg, color: theme === 'contrast' ? '#ffff00' : P.selFg, border: '1px solid ' + P.accent } }, S('workbench_badge', 'Physics & Astronomy · 42 Powers of Ten'))
                 ),
                 h('h2', { style: { margin: 0, fontSize: '1.5rem', fontWeight: 650, letterSpacing: '-0.035em', color: P.text } }, S('atlas_title', 'Scale Explorer'))
               )
@@ -18460,13 +20749,13 @@ return plaza;
           h('p', { style: { margin: 0, fontSize: '0.8125rem', color: P.dim, lineHeight: 1.55 } },
             S('atlas_blurb', 'Travel from the familiar to the almost unimaginable. Orbit a world, find your next destination, and feel what a power of ten changes.')),
 
-          // Live non-spoiler telemetry pills + 42-decade logarithmic indicator
+          // Live non-spoiler telemetry pills + whole-ladder logarithmic indicator
           (function () {
             var curExp = Number.isFinite(exp) ? exp : 0;
             var expRounded = Math.round(curExp * 10) / 10;
             var norm = Math.max(0, Math.min(1, (curExp - (-16)) / 43.6));
             var markerX = Math.round((24 + norm * 552) * 10) / 10;
-            var decadesSeen = Math.max(1, Math.min(42, Number(slice.decadesSeen) || 1));
+            var decadesSeen = Math.max(1, Math.min(DECADE_STOPS, Number(slice.decadesSeen) || 1));
             var focusLabel = focused ? itemText(focused, 'name') : '—';
             var pillStyle = {
               display: 'inline-flex', alignItems: 'center', gap: 5,
@@ -18484,10 +20773,10 @@ return plaza;
             ];
             return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
               h('div', { role: 'group', 'aria-label': S('workbench_telemetry', 'Current scale telemetry'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
-                h('span', { style: pillStyle }, S('telemetry_scale', 'Scale'), ' ', h('strong', { style: { color: P.accent, fontVariantNumeric: 'tabular-nums' } }, '10^' + expRounded + ' m')),
+                h('span', { style: pillStyle }, S('telemetry_scale', 'Scale'), ' ', h('strong', { style: { color: P.accent, fontVariantNumeric: 'tabular-nums' } }, sxPower(kit, expRounded))),
                 h('span', { style: pillStyle }, S('telemetry_realm', 'Realm'), ' ', h('strong', { style: { color: P.text } }, S('atlas_realm_' + realm.id, realm.name))),
                 h('span', { style: pillStyle }, S('telemetry_focus', 'Focus'), ' ', h('strong', { style: { color: P.text } }, focusLabel)),
-                h('span', { style: pillStyle }, S('telemetry_decades', 'Decades'), ' ', h('strong', { style: { color: P.accent, fontVariantNumeric: 'tabular-nums' } }, decadesSeen + '/42'))
+                h('span', { style: pillStyle }, S('telemetry_decades', 'Powers of ten visited'), ' ', h('strong', { style: { color: P.accent, fontVariantNumeric: 'tabular-nums' } }, decadesSeen + '/' + DECADE_STOPS))
               ),
               h('div', { style: { padding: '8px 10px 6px', borderRadius: 10, background: P.panel2, border: '1px solid ' + P.line } },
                 h('svg', { viewBox: '0 0 600 46', width: '100%', height: 46, 'aria-hidden': 'true', focusable: 'false', style: { display: 'block', maxWidth: '100%' } },
@@ -18578,7 +20867,7 @@ return plaza;
           var active = realm.id === r.id;
           return h('button', { key: r.id, type: 'button', 'aria-current': active ? 'true' : undefined, onClick: function () { openItem(byId[r.at]); },
             style: { background: active ? P.selBg : P.panel, borderColor: active ? P.accent : P.line, color: active ? P.selFg : P.text } },
-            h('span', { style: { display: 'block', color: active ? P.selFg : P.dim, fontSize: '0.625rem', letterSpacing: '0.12em', marginBottom: 4 } }, '0' + (i + 1)),
+            h('span', { style: { display: 'block', color: active ? P.selFg : P.dim, fontSize: '0.75rem', letterSpacing: '0.12em', marginBottom: 4 } }, '0' + (i + 1)),
             h('strong', { style: { fontSize: '0.75rem' } }, S('atlas_realm_' + r.id, r.name)));
         })),
 
@@ -18623,7 +20912,7 @@ return plaza;
               viewMode==='atlas'&&!comparisonActive&&!scaleFlight&&focusId==='football-pitch'?h('div',{'aria-hidden':'true'},h('div',{'data-scene-pin':'players',className:'sx-scene-pin',hidden:true},S('atlas_pitch_pin_players','22 players · each about 1.8 m tall'))):null,
               viewMode==='atlas'&&!comparisonActive&&!scaleFlight&&focusId==='chicxulub'?h('div',{'aria-hidden':'true'},h('div',{'data-scene-pin':'cenotes',className:'sx-scene-pin',hidden:true},S('atlas_crater_pin_cenotes','Ring of cenotes · sinkholes trace the buried rim (enlarged)'))):null,
               viewMode==='atlas'&&!comparisonActive&&!scaleFlight&&focusId==='heliosphere'?h('div',{'aria-hidden':'true'},[['wind',S('atlas_helio_pin_wind','Interstellar wind · about 26 km/s')],['nose',S('atlas_helio_pin_nose','Upwind nose · both Voyagers crossed here')],['tail',S('atlas_helio_pin_tail','Heliotail · length not yet measured')]].map(function(p){return h('div',{key:p[0],'data-scene-pin':p[0],className:'sx-scene-pin',hidden:true},p[1]);})):null,
-              viewMode==='atlas'&&!comparisonActive&&!scaleFlight&&(focusId==='light-month'||focusId==='ten-billion-ly')?h('div',{'aria-hidden':'true'},(focusId==='light-month'?[['sun',S('atlas_lightmonth_pin_sun','The Sun · day 0')],['voyager',S('atlas_lightmonth_pin_voyager','Voyager 1 · about one light day')],['end',S('atlas_lightmonth_pin_end','Thirty light days')]]:[['here',S('atlas_tenbillion_pin_here','Here · light arriving today')],['sun',S('atlas_tenbillion_pin_sun','Set out as the Sun formed · 4.6 billion years ago')],['far',S('atlas_tenbillion_pin_far','Set out 10 billion years ago')]]).map(function(p){return h('div',{key:p[0],'data-ruler-pin':p[0],className:'sx-ruler-pin',hidden:true},p[1]);})):null,
+              viewMode==='atlas'&&!comparisonActive&&!scaleFlight&&RULER_STORIES[focusId]?h('div',{'aria-hidden':'true'},(focusId==='moon-dist'?[['earth',S('atlas_moondist_pin_earth','The Earth, to scale')],['gap',S('atlas_moondist_pin_gap','Light crosses in 1.3 seconds')],['moon',S('atlas_moondist_pin_moon','The Moon, to scale')]]:focusId==='marathon'?[['start',S('atlas_marathon_pin_start','Start')],['half',S('atlas_marathon_pin_half','Halfway · 21.1 km')],['finish',S('atlas_marathon_pin_finish','Finish · 42.195 km')]]:focusId==='light-month'?[['sun',S('atlas_lightmonth_pin_sun','The Sun · day 0')],['voyager',S('atlas_lightmonth_pin_voyager','Voyager 1 · about one light day')],['end',S('atlas_lightmonth_pin_end','Thirty light days')]]:[['here',S('atlas_tenbillion_pin_here','Here · light arriving today')],['sun',S('atlas_tenbillion_pin_sun','Set out as the Sun formed · 4.6 billion years ago')],['far',S('atlas_tenbillion_pin_far','Set out 10 billion years ago')]]).map(function(p){return h('div',{key:p[0],'data-ruler-pin':p[0],className:'sx-ruler-pin',hidden:true},p[1]);})):null,
               viewMode==='atlas'&&!comparisonActive&&!scaleFlight&&focusId==='betelgeuse'?h('div',{'aria-hidden':'true'},['earth','mars','jupiter'].map(function(id){return h('div',{key:id,'data-betelgeuse-pin':id,className:'sx-betelgeuse-pin',hidden:true},S('atlas_betelgeuse_orbit_'+id,{earth:'Earth’s orbit',mars:'Mars’s orbit',jupiter:'Jupiter’s orbit'}[id]));})):null,
               viewMode==='atlas'&&!comparisonActive&&!scaleFlight&&focusId==='au'?h('div',{'aria-hidden':'true'},['sun','earth','cursor'].map(function(id){return h('div',{key:id,'data-au-pin':id,className:'sx-au-pin',hidden:true},S('atlas_au_pin_'+id,{sun:'Sun',earth:'Earth · position guide',cursor:'Inspection point'}[id]));})):null,
               viewMode==='atlas'&&!comparisonActive&&!scaleFlight&&focusId==='galactic-centre'?h('div',{'aria-hidden':'true'},['home','centre','cursor'].map(function(id){return h('div',{key:id,'data-galcentre-pin':id,className:'sx-galcentre-pin',hidden:true},S('atlas_galcentre_pin_'+id,{"home":"Our Solar System","centre":"Sagittarius A* location","cursor":"Journey position"}[id]));})):null,
@@ -18821,8 +21110,8 @@ return plaza;
             viewMode === 'atlas' ? h('div', { className: 'sx-flight-controls', role: 'group', 'aria-label': S('atlas_orbit_controls', 'Orbit the 3D scene') },
               h('button', { type: 'button', style: btn, onClick: function () { orbitScene(-0.2, 0); } }, S('atlas_orbit_left', 'Orbit left')),
               h('button', { type: 'button', style: btn, onClick: function () { orbitScene(0.2, 0); } }, S('atlas_orbit_right', 'Orbit right')),
-              h('button', { type: 'button', style: neighbors ? goBtn : btn, disabled: comparisonActive, 'aria-pressed': neighbors, onClick: function () { setNeighbors(!neighbors); updateSlice(function(cur){cur.atlasNeighbors=!neighbors;}); } }, S('atlas_show_neighbors', 'Size neighbors')),
-              h('button', { type: 'button', style: measure ? goBtn : btn, 'aria-pressed': measure, onClick: function () { setMeasure(!measure); } }, S('atlas_measure', 'Measurement')),
+              h('button', { type: 'button', style: neighbors ? goBtn : btn, disabled: comparisonActive, 'aria-pressed': neighbors, onClick: function () { setNeighbors(!neighbors); updateSlice(function(cur){cur.atlasNeighbors=!neighbors;}); stageIfAway(); } }, S('atlas_show_neighbors', 'Size neighbors')),
+              h('button', { type: 'button', style: measure ? goBtn : btn, 'aria-pressed': measure, onClick: function () { setMeasure(!measure); stageIfAway(); } }, S('atlas_measure', 'Measurement')),
               h('button', { type: 'button', style: btn, onClick: function () { zoomBy(-1); } }, S('atlas_shrink', 'Explore 10× smaller')),
               h('button', { type: 'button', style: btn, onClick: function () { zoomBy(1); } }, S('atlas_grow', 'Explore 10× larger'))) : null,
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' }, 'aria-label': S('atlas_neighbors', 'Nearby destinations') }, adjacent(smaller, -1), adjacent(larger, 1)),
@@ -18859,7 +21148,7 @@ return plaza;
                   h('option', { value: 'slow' }, S('film_slow', 'Slow')),
                   h('option', { value: 'normal' }, S('film_normal', 'Normal')),
                   h('option', { value: 'fast' }, S('film_fast', 'Fast')))),
-              reduceMotion ? h('span', { style: { fontSize: '0.6875rem', color: P.dim } }, S('film_reduced', 'Reduced motion is on, so this plays one power of ten at a time.')) : null),
+              reduceMotion ? h('span', { style: { fontSize: '0.75rem', color: P.dim } }, S('film_reduced', 'Reduced motion is on, so this plays one power of ten at a time.')) : null),
             // Guided tours: a narrative with one sentence per stop, paced by the student.
             (function () {
               var tour = TOURS.filter(function (x) { return x.id === tourId; })[0] || null;
@@ -18874,7 +21163,8 @@ return plaza;
                       TOURS.map(function (x) { return h('option', { key: x.id, value: x.id }, x.emoji + ' ' + tourText(x, 'title')); }))),
                   tour ? h('button', { type: 'button', style: btn, disabled: stopIdx <= 0, onClick: function () { goToStop(tour, stopIdx - 1); } }, S('tour_prev', '◀ Back')) : null,
                   tour ? h('button', { type: 'button', style: atEnd ? btn : goBtn, disabled: !!atEnd, onClick: function () { goToStop(tour, stopIdx + 1); } }, S('tour_next', 'Next stop ▶')) : null,
-                  tour ? h('span', { style: { fontSize: '0.71875rem', color: P.dim } }, S('tour_progress', 'Stop {n} of {total}', { n: stopIdx + 1, total: tour.stops.length })) : null),
+                  tour ? h('span', { style: { fontSize: '0.71875rem', color: P.dim } }, S('tour_progress', 'Stop {n} of {total}', { n: stopIdx + 1, total: tour.stops.length })) : null,
+                  tour ? h(SxCopyLink, { kit: kit, url: shareLinkForTour(tour.id), label: S('tour_link', 'Copy link to this tour'), hint: S('tour_link_hint', 'Opens this tour at its first stop') }) : null),
                 tour && stopIdx >= 0 ? h('p', { style: { margin: 0, fontSize: '0.8125rem', lineHeight: 1.5 } },
                   h('b', null, (byId[tour.stops[stopIdx].id] || {}).emoji + ' ' + itemText(byId[tour.stops[stopIdx].id], 'name') + ': '), tourText(tour, 'line', stopIdx)) : null,
                 atEnd ? h('p', { role: 'status', style: { margin: 0, fontSize: '0.75rem', color: P.ok } }, S('tour_done', 'Tour complete. Choose another, or explore from here.')) : null);
@@ -18953,15 +21243,15 @@ return plaza;
                   speakBtn('focus', itemText(focused, 'describe') + (focused.note ? ' ' + itemText(focused, 'note') : '')),
                   h('button', { type: 'button', onClick: copyLink, 'aria-label': S('copy_link_aria', 'Copy a link that opens Scale Explorer at {name}', { name: itemText(focused, 'name') }),
                     title: S('copy_link_title', 'Copy a link that opens Scale Explorer here'),
-                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) },
+                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) },
                     linkState === 'copied' ? '✓ ' + S('link_copied', 'Link copied') : '🔗 ' + S('copy_link', 'Copy link to this view')),
                   focused.photo && typeof ctx.setStemLabTool === 'function' ? h('button', { type: 'button',
                     onClick: function () { try { window.__alloZoomGalleryStart = { image: focused.photo, from: 'scaleExplorer' }; } catch (_) {} updateSlice(function (cur) { cur.toGalleryCount = (cur.toGalleryCount || 0) + 1; }); stopJourney(); ctx.setStemLabTool('zoomGallery'); },
                     'aria-label': S('see_photo_aria', 'Open a real photograph of {name} in Zoom Gallery', { name: itemText(focused, 'name') }),
-                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) }, '🔍 ' + S('see_photo', 'See a real photo')) : null,
+                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) }, '🔍 ' + S('see_photo', 'See a real photo')) : null,
                   h('button', { type: 'button', onClick: compareFocused,
                     'aria-label': S('cmp_from_focus_aria', 'Compare {name} with something else', { name: itemText(focused, 'name') }),
-                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) }, '⚖️ ' + S('cmp_from_focus', 'Compare this'))),
+                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) }, '⚖️ ' + S('cmp_from_focus', 'Compare this'))),
                 linkState === 'failed' ? h('div', { style: { marginTop: 6 } },
                   h('div', { style: { fontSize: '0.71875rem', color: P.dim, marginBottom: 4 } }, S('link_failed', 'Copying was blocked here. Select the link and copy it by hand:')),
                   h('input', { type: 'text', readOnly: true, value: shareLinkFor(focused), 'aria-label': S('link_field_aria', 'Link to this view'),
@@ -18971,20 +21261,35 @@ return plaza;
               h('input', { type: 'checkbox', checked: sci, style: { width: 24, height: 24, margin: 0, flexShrink: 0 }, onChange: function (e) { var on = !!e.target.checked; setSci(on); updateSlice(function (cur) { cur.sci = on; }); } }),
               S('sci_toggle', 'Also show sizes in scientific notation (the exponent is the power of ten)')),
 
+            activityLauncher(),
+            h(SxMethodCard, { kit: kit, item: focused }),
+            h(SxCrossing, { kit: kit, item: focused }),
+            h(SxSee, { key: panelKey('see'), kit: kit, panelRef: panels.see, start: startFor('see'), focused: focused }),
+            h(SxTime, { key: panelKey('time'), kit: kit, panelRef: panels.time, start: startFor('time') }),
+            h(SxOwnThings, { kit: kit, panelRef: panels.own, focused: focused, draft: ownDraft, onDraft: setOwnDraft,
+              blocked: crisisState.flagged && _sxScreenCrisis(ownDraft), crisis: crisisState.flagged && _sxScreenCrisis(ownDraft) ? h('div', { key: 'crisis' }, _sxCrisisBanner(h, theme, crisisState)) : null,
+              onAdd: function (made) { saveOwnThings(ownThings.concat(readOwnThings([{ id: nextOwnId(ownThings), name: made.name, size: made.size }]))); setOwnDraft(''); },
+              onRemove: function (thing) { saveOwnThings(ownThings.filter(function (x) { return x.id !== thing.id; })); }, onShow: showOwnThing }),
+
             // The scale ladder: the complete non-visual path through the tool.
             h('div', { style: { minHeight: 0, display: 'flex', flexDirection: 'column' } },
               h('button', { type: 'button', onClick: function () { setShowLadder(!showLadder); }, 'aria-expanded': showLadder ? 'true' : 'false', 'aria-controls': 'sx-ladder', style: btn },
                 (showLadder ? '▾ ' : '▸ ') + S('ladder_heading', 'Everything, largest first')),
               showLadder ? h('input', { className: 'sx-search', type: 'search', value: search, onChange: function (e) { setSearch(e.target.value); }, 'aria-label': S('atlas_search', 'Find an object'), placeholder: S('atlas_search', 'Find an object'), style: { background: P.bg, color: P.text, borderColor: P.line, marginTop: 8 } }) : null,
               h('ul', { id: 'sx-ladder', hidden: !showLadder, style: { listStyle: 'none', margin: '6px 0 0', padding: 0, maxHeight: 220, overflowY: 'auto', border: '1px solid ' + P.line, borderRadius: 8 } },
-                sorted.filter(function (i) { return itemText(i, 'name').toLocaleLowerCase().indexOf(search.toLocaleLowerCase().trim()) !== -1; }).map(function (i) {
+                (ownThings.length ? sorted.concat(ownThings).sort(function (a, b) { return b.size - a.size; }) : sorted).filter(function (i) { return itemText(i, 'name').toLocaleLowerCase().indexOf(search.toLocaleLowerCase().trim()) !== -1; }).map(function (i) {
                   var on = i.id === focusId;
+                  if (i.own) return h('li', { key: i.id },
+                    h('button', { type: 'button', onClick: function () { showOwnThing(i); },
+                      style: { display: 'block', width: '100%', textAlign: 'left', border: 'none', borderBottom: '1px solid ' + P.line, borderLeft: '3px solid ' + P.accent, background: P.panel2, color: P.text, padding: '6px 9px', fontSize: '0.75rem', cursor: 'pointer', font: 'inherit' } },
+                      h('span', { style: { fontWeight: 700 } }, '📌 ' + i.name), h('span', { style: { color: P.dim, fontSize: '0.75rem' } }, ' · ' + S('ladder_yours', 'yours')),
+                      h('span', { style: { color: P.dim, float: 'right', fontSize: '0.75rem' } }, lengthText(i.size))));
                   return h('li', { key: i.id },
                     h('button', { type: 'button', onClick: function () { openItem(i); },
                       'aria-current': on ? 'true' : undefined,
                       style: { display: 'block', width: '100%', textAlign: 'left', border: 'none', borderBottom: '1px solid ' + P.line, background: on ? P.selBg : P.panel, color: on ? P.selFg : P.text, padding: '6px 9px', fontSize: '0.75rem', cursor: 'pointer', font: 'inherit' } },
                       h('span', { style: { fontWeight: on ? 700 : 500 } }, itemText(i, 'name')),
-                      h('span', { style: { color: on ? P.selFg : P.dim, float: 'right', fontSize: '0.6875rem' } }, lengthText(i.size))));
+                      h('span', { style: { color: on ? P.selFg : P.dim, float: 'right', fontSize: '0.75rem' } }, lengthText(i.size))));
                 }))))),
 
             // Your height: the one personalisation that changes what every other
@@ -18992,6 +21297,8 @@ return plaza;
             (focused.id === 'human' || yourCm) && !(viewMode==='atlas'&&!comparisonActive&&!scaleFlight&&focusId==='human') ? heightForm() : null,
 
             workspacePanel('notebook', h(React.Fragment, null,
+            h(SxPlan, { key: panelKey('plan'), kit: kit, panelRef: panels.plan, start: startFor('plan') }),
+            h(SxSheet, { key: panelKey('sheet'), kit: kit, panelRef: panels.sheet, start: startFor('sheet') }),
             h('section', { className: 'sx-notebook', 'aria-label': S('atlas_notebook_heading', 'Field notebook'), style: Object.assign({}, card, { display: 'flex', flexDirection: 'column', gap: 8 }) },
               h('h3', { style: { fontSize: '0.875rem', margin: 0 } }, S('atlas_notebook_heading', 'Field notebook')),
               h('p', { style: { margin: 0, color: P.dim, fontSize: '0.75rem' } }, itemText(focused, 'name') + (observationDetail ? ' · ' + selectedDetail.label : '')),
@@ -18999,7 +21306,7 @@ return plaza;
                 h('textarea', { value: observationDraft, onChange: function (e) { editObservation(e.target.value); }, rows: 3, maxLength: NOTE_LIMIT,
                   style: Object.assign({}, sel, { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 5, resize: 'vertical', font: 'inherit', minHeight: 76 }) })),
               crisisState.flagged && crisisState.primaryField === 'observationDraft' ? _sxCrisisBanner(h, theme, crisisState) : null,
-              h('p', { style: { margin: 0, fontSize: '0.6875rem', color: P.dim } }, S('atlas_notebook_hint', 'Drafts stay with their specimen or landmark. Save an observation to include it in your download.')),
+              h('p', { style: { margin: 0, fontSize: '0.75rem', color: P.dim } }, S('atlas_notebook_hint', 'Drafts stay with their specimen or landmark. Save an observation to include it in your download.')),
               comparisonActive ? h('p', { style: { margin: 0, color: P.dim, fontSize: '.75rem' } }, S('atlas_comparison_observe', 'Inspect a specimen to save its view and observation in your notebook.')) : null,
               h('button', { type: 'button', style: goBtn, disabled: comparisonActive || (!savedObservation && observations.length >= NOTEBOOK_LIMIT), onClick: saveObservation },
                 savedObservation ? S('atlas_observation_update', 'Update observation') : S('atlas_observation_save', 'Save observation')),
@@ -19010,7 +21317,7 @@ return plaza;
                   var title = observationTitle(entry), item = observationItem(entry);
                   return h('li', { key: observationKey(entry.itemId, entry.detailId), 'data-observation': observationKey(entry.itemId, entry.detailId), style: { borderTop: '1px solid ' + P.line, paddingTop: 10, overflowWrap: 'anywhere' } },
                     h('strong', { style: { display: 'block', fontSize: '0.75rem' } }, title),
-                    h('p', { style: { margin: '3px 0', color: P.dim, fontSize: '0.6875rem' } }, S('atlas_observation_size', 'Recorded size: {len} {dim}', { len: humanLength(entry.size), dim: dimensionText(item,S) })),
+                    h('p', { style: { margin: '3px 0', color: P.dim, fontSize: '0.75rem' } }, S('atlas_observation_size', 'Recorded size: {len} {dim}', { len: humanLength(entry.size), dim: dimensionText(item,S) })),
                     entry.note ? h('p', { style: { margin: '6px 0', whiteSpace: 'pre-wrap', fontSize: '0.75rem' } }, entry.note) : null,
                     h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 } },
                       h('button', { type: 'button', style: btn, onClick: function () { revisitObservation(entry); }, 'aria-label': S('atlas_observation_return_aria', 'Return to {name}', { name: title }) }, S('atlas_observation_return', 'Return to view')),
@@ -19024,7 +21331,7 @@ return plaza;
 
             // Estimate first, then check: the house Predict → Explore → Explain
             // shape. The reveal is never withheld and never scored.
-            workspacePanel('investigate',
+            workspacePanel('investigate', h(React.Fragment, null,
             challenge ? h('details', { ref: inquiryPanelRef, className: 'sx-inquiry' },
               h('summary', { style: { padding: '10px 0', cursor: 'pointer', fontSize: '0.8125rem', fontWeight: 700, color: P.text } }, S('est_heading', 'Estimate first')),
               h('div', { style: Object.assign({}, card, { display: 'flex', flexDirection: 'column', gap: 8 }) },
@@ -19072,7 +21379,11 @@ return plaza;
                   !savedInvestigation && investigations.length >= INQUIRY_LIMIT ? h('p', { style: { color: P.warn, fontSize: '.75rem' } }, S('atlas_inquiry_full', 'You have 12 saved investigations. Remove one to save another; existing investigations can still be updated.')) : null) : null,
                 challenge.small.id === 'human' || challenge.big.id === 'human' ? h('p', { style: { margin: 0, fontSize: '.6875rem', lineHeight: 1.5, color: P.dim } }, S('atlas_inquiry_snapshot_hint', 'This investigation keeps the measurements it started with. Start another after changing your height to use the new reference.')) : null,
                 workspace === 'all' ? investigationHistory() : null,
-                h('p', { role: 'status', style: { fontSize: '.75rem', margin: 0, minHeight: '1.5em' } }, inquiryMessage))) : null),
+                h('p', { role: 'status', style: { fontSize: '.75rem', margin: 0, minHeight: '1.5em' } }, inquiryMessage))) : null,
+            h(SxFive, { key: panelKey('five') + activeProfileId, kit: kit, panelRef: panels.five, start: startFor('five') }),
+            h(SxMystery, { key: panelKey('mystery'), kit: kit, panelRef: panels.mystery, start: startFor('mystery') }),
+            h(SxSortLab, { key: panelKey('sort'), kit: kit, panelRef: panels.sort, start: startFor('sort'), solved: slice.sortCount, first: slice.sortFirst }),
+            h(SxNotation, { key: panelKey('notation'), kit: kit, panelRef: panels.notation, start: startFor('notation') }))),
 
             // Compare
             workspacePanel('compare',
@@ -19086,18 +21397,24 @@ return plaza;
                   h('select', { ref: cmpSecondRef, value: cmpB, onChange: function (e) { changeComparison(cmpA, e.target.value); }, style: Object.assign({}, sel, { width: '100%', marginTop: 2 }) }, itemOptions())),
                 h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
                   h('button', { type: 'button', style: goBtn, onClick: runCompare, 'aria-pressed': comparisonActive }, S('cmp_go', 'Compare them')),
-                  h('button', { type: 'button', style: btn, onClick: function () { changeComparison(cmpB, cmpA);if(comparisonActive){var cv=viewMode==='atlas'?atlasCanvasRef.current:canvasRef.current;if(cv&&cv.parentElement)cv.parentElement.scrollIntoView({block:'center',behavior:'auto'});} } }, S('atlas_comparison_swap', 'Swap specimens')),
-                  revealed ? h('button', { type: 'button', style: btn, onClick: function () { showInvestigation(pair); } }, S('atlas_workspace_use_pair', 'Use investigation measurements')) : null),
+                  h('button', { type: 'button', style: btn, onClick: function () { changeComparison(cmpB, cmpA);if(comparisonActive)showStage(); } }, S('atlas_comparison_swap', 'Swap specimens')),
+                  revealed ? h('button', { type: 'button', style: btn, onClick: function () { showInvestigation(pair); } }, S('atlas_workspace_use_pair', 'Use investigation measurements')) : null,
+                  cmpA !== cmpB ? h(SxCopyLink, { kit: kit, url: shareLinkForPair(cmpA, cmpB), label: S('cmp_link', 'Copy link to this comparison'), hint: S('cmp_link_hint', 'Opens Compare with these two things chosen') }) : null),
                 compare ? h('p', { role: 'status', style: Object.assign({}, card, { margin: 0, borderColor: P.accent }) }, compareSentence()) : null,
                 compare && (compare.a.note || compare.b.note || compare.a.dim === 'distance' || compare.b.dim === 'distance') ? h('details', { className: 'sx-comparison-evidence', style: { fontSize: '.75rem', lineHeight: 1.5 } },
                   h('summary', { style: { padding: '6px 0', cursor: 'pointer', color: P.dim } }, S('atlas_comparison_notes', 'Measurement notes')),
                   [compare.a, compare.b].map(function (item, index) { return item.note || item.dim === 'distance' ? h('p', { key: index }, h('strong', null, itemText(item, 'name') + ': '), item.dim === 'distance' ? itemText(item, 'describe') + ' ' : '', item.note ? itemText(item, 'note') : '') : null; })) : null,
                 compare && compare.ratio >= 1.02 && compare.decades < 2 ? tiling() : null,
                 compare && compare.decades > 0.000001 ? staircase() : null)),
+            h(SxMass, { key: panelKey('mass'), kit: kit, panelRef: panels.mass, start: startFor('mass') }),
             (workspace === 'compare' || workspace === 'all') ? lookbackLab() : null,
-            (workspace === 'compare' || workspace === 'all') ? offlineScaleCoach('compare') : null)),
+            workspace === 'compare' ? offlineScaleCoach('compare') : null)),
 
             workspacePanel('model', h(React.Fragment, null,
+              h(SxPicture, { key: panelKey('fix'), kit: kit, panelRef: panels.fix, start: startFor('fix') }),
+              h(SxShrinkLab, { key: panelKey('shrink'), kit: kit, panelRef: panels.shrink, start: startFor('shrink') }),
+              h(SxWalk, { key: panelKey('walk'), kit: kit, panelRef: panels.walk, start: startFor('walk') }),
+              h(SxSqueeze, { key: panelKey('squeeze'), kit: kit, panelRef: panels.squeeze, start: startFor('squeeze') }),
               scalingLab(),
               (workspace === 'model' || workspace === 'all') ? biomechLab() : null,
               (workspace === 'model' || workspace === 'all') ? offlineScaleCoach('model') : null)),
@@ -19107,7 +21424,7 @@ return plaza;
           )
         ),
 
-        h('p', { style: { margin: 0, fontSize: '0.6875rem', color: P.dim, lineHeight: 1.5 } },
+        h('p', { style: { margin: 0, fontSize: '0.75rem', color: P.dim, lineHeight: 1.5 } },
           S('credit', 'Sizes are the characteristic width, length or height of each thing, in metres. Where a size is genuinely uncertain or depends on where you decide something stops, the tool says so rather than pretending otherwise.'))
       );
     }

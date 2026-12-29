@@ -77,6 +77,19 @@
   var reportLoadStatus = _reportLoad[0];
   var setReportLoadStatus = _reportLoad[1];
   var launchPadRef = React.useRef(null);
+  var pendingSkipMicFocusRef = React.useRef(false);
+  React.useEffect(function () {
+    if (!micBannerDismissed || !pendingSkipMicFocusRef.current) return;
+    pendingSkipMicFocusRef.current = false;
+    var disclosure = launchPadRef.current && launchPadRef.current.querySelector('.lp-voice-disclosure');
+    if (!disclosure) return;
+    var nextTarget = disclosure.querySelector('.lp-setup-panel button:not([disabled]), :scope > summary');
+    if (nextTarget && typeof nextTarget.focus === 'function') {
+      try {
+        nextTarget.focus();
+      } catch (_) {}
+    }
+  }, [micBannerDismissed]);
   var mountedRef = React.useRef(true);
   var timersRef = React.useRef(new Set());
   var activeVoiceUnsubRef = React.useRef(null);
@@ -1632,7 +1645,28 @@
           `), /*#__PURE__*/React.createElement("div", {
     className: "lp-utility-bar",
     role: "group",
-    "aria-label": copy('launch_pad.utilities_label', 'Launch Pad settings')
+    "aria-label": copy('launch_pad.utilities_label', 'Launch Pad settings'),
+    onKeyDown: function (event) {
+      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      var key = event.key;
+      if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+      var bar = event.currentTarget;
+      if (!bar) return;
+      var items = Array.prototype.slice.call(bar.querySelectorAll('button:not([disabled])')).filter(function (el) {
+        return !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('#launch-pad-language-list');
+      });
+      if (items.length < 2) return;
+      var idx = items.indexOf(document.activeElement);
+      if (idx === -1) return;
+      var isRtl = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(bar).direction === 'rtl' || typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl';
+      var nextIdx = idx;
+      if (key === 'Home') nextIdx = 0;else if (key === 'End') nextIdx = items.length - 1;else if (key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + items.length) % items.length : (idx + 1) % items.length;else if (key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        items[nextIdx].focus();
+      } catch (_) {}
+    }
   }, readingSettingsReady && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-launch-pad-reading-settings": "true",
@@ -2041,10 +2075,14 @@
     "data-help-key": "launch_pad_student_join",
     className: "lp-student-panel",
     onKeyDown: function (event) {
-      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.nativeEvent && event.nativeEvent.keyCode === 229) return;
+      if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.nativeEvent && event.nativeEvent.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
+        if (document.activeElement === classCodeRef.current && String(classCode || '').length > 0) {
+          setClassCode('');
+          return;
+        }
         closeStudentPanel();
       }
     }
@@ -2155,7 +2193,7 @@
     strokeLinejoin: "round",
     "aria-hidden": "true",
     style: {
-      marginLeft: '4px',
+      marginInlineStart: '4px',
       display: 'inline',
       verticalAlign: '-1px',
       opacity: 0.75
@@ -2191,7 +2229,7 @@
     strokeLinejoin: "round",
     "aria-hidden": "true",
     style: {
-      marginLeft: '4px',
+      marginInlineStart: '4px',
       display: 'inline',
       verticalAlign: '-1px',
       opacity: 0.75
@@ -2207,7 +2245,21 @@
     "data-help-key": "launch_pad_voice_setup",
     "aria-labelledby": "launch-pad-offline-voice-title"
   }, /*#__PURE__*/React.createElement("details", {
-    className: "lp-voice-disclosure"
+    className: "lp-voice-disclosure",
+    onKeyDown: function (event) {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.currentTarget && event.currentTarget.open) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.currentTarget.open = false;
+        var summary = event.currentTarget.querySelector(':scope > summary');
+        if (summary && typeof summary.focus === 'function') {
+          try {
+            summary.focus();
+          } catch (_) {}
+        }
+      }
+    }
   }, /*#__PURE__*/React.createElement("summary", {
     id: "launch-pad-offline-voice-title"
   }, /*#__PURE__*/React.createElement("span", {
@@ -2286,7 +2338,10 @@
     size: 15
   }), voiceAccessButtonText), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    onClick: () => setMicBannerDismissed(true),
+    onClick: function () {
+      pendingSkipMicFocusRef.current = true;
+      setMicBannerDismissed(true);
+    },
     "aria-label": copy("launch_pad.ui.skip_voice_access_setup", "Skip Voice Access setup"),
     style: {
       padding: '10px 24px',

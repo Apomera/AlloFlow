@@ -276,7 +276,7 @@ describe('Cephalopod Lab lesson plans can actually be run', () => {
     // Damage is graded by how far past crush depth you are, not a cliff.
     expect(src).toMatch(/var pDmg = 3 \+ over \* 11;/);
     // and it announces itself on every channel the sim uses for damage.
-    expect(src).toContain("pushCaption(__alloT('stem.cephalopodlab.caption_pressure_crushing'");
+    expect(src).toContain("pushCaption(__alloT('stem.cephalopodlab.caption_pressure_too_deep'");
     expect(src).toContain("clAnnounce(__alloT('stem.cephalopodlab.sr_crushing_pressure'");
     expect(src).toContain('CRUSHING PRESSURE —');
     expect(src).toContain('PRESSURE BUILDING —');

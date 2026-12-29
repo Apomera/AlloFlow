@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GlHarness } from './helpers/stem_gl_harness';
+import { openFolds } from './helpers/migration_round31';
 
 // These checks operate the controls after mount and inspect the scene actually
 // submitted to WebGL. A checked DOM toggle above an unchanged scene cannot pass.
@@ -26,6 +27,8 @@ async function mount(page: Page, seed: Record<string, unknown> = {}, motion: 're
   await page.emulateMedia({ reducedMotion: motion });
   await harness.mount(page, { migration: { tab: 'flight3d', flightPaused: true, ...seed } },
     'document.querySelector(".migration-flight-stage")?.getAttribute("data-flight-ready")==="true"');
+  // The notebook and the challenges sit in one closed fold under the scene.
+  await page.locator('[data-flight-lab]').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
   expect(await harness.glScene(page)).toMatchObject({ hasScene: true });
 }
 
@@ -63,7 +66,7 @@ async function frames(page: Page, count = 8) {
 }
 
 async function wind(page: Page, value: number) {
-  const slider = page.getByRole('slider', { name: /Along-route wind in meters per second/ });
+  const slider = page.getByRole('slider', { name: /Wind along the route/ });
   await slider.fill(String(value));
   await expect(slider).toHaveValue(String(value));
 }
@@ -106,6 +109,7 @@ test('study camera and overlay controls reach actual WebGL geometry', async ({ p
     return flock?.children.filter((bird: any) => bird.visible).length;
   })).toBe(11);
 
+  await openFolds(page);
   await page.getByRole('checkbox', { name: 'Show route corridor', exact: true }).uncheck();
   await expect.poll(async () => (await group(page, 'migration-route-overlay'))?.visible).toBe(false);
   expect((await group(page, 'migration-route-overlay'))?.renderables).toBe(0);
@@ -136,9 +140,9 @@ test('a wind investigation records immutable observations and identifies confoun
   await mount(page, { flightWind: 0 });
   const lab = await investigation(page);
   await lab.locator('[data-experiment-variable="wind"]').click();
-  await expect(lab.getByRole('button', { name: 'Capture baseline', exact: true })).toBeDisabled();
+  await expect(lab.getByRole('button', { name: 'Save my baseline', exact: true })).toBeDisabled();
   await lab.getByRole('textbox', { name: 'What do you predict, and why?', exact: true }).fill('A tailwind will raise ground speed while drafting credit stays constant.');
-  await lab.getByRole('button', { name: 'Capture baseline', exact: true }).click();
+  await lab.getByRole('button', { name: 'Save my baseline', exact: true }).click();
   const baseline = await page.evaluate(() => (window as any).__toolData.migration.flightInvestigation.baseline);
   expect(baseline).toMatchObject({ speciesId: 'canada_goose', wind: 0, groundSpeed: 40 });
   await wind(page, 10);
@@ -157,7 +161,7 @@ test('a wind investigation records immutable observations and identifies confoun
   await expect(lab.locator('[data-experiment-trial]')).toHaveCount(2);
   await lab.getByRole('textbox', { name: 'Evidence I noticed', exact: true }).fill('With only wind changed, ground speed increased. The species change confounded the next comparison.');
   await lab.getByRole('textbox', { name: 'How does the evidence support or challenge my prediction?', exact: true }).fill('This model keeps airspeed fixed. A tailwind adds to speed over ground.');
-  await lab.getByRole('button', { name: 'Restore baseline controls', exact: true }).click();
+  await lab.getByRole('button', { name: 'Go back to my baseline', exact: true }).click();
   await expect(page.getByRole('combobox', { name: '3D migration focus species', exact: true })).toHaveValue('canada_goose');
   await expect(lab.locator('[data-experiment-comparison]')).toHaveAttribute('data-comparison', 'unchanged');
   expect(await page.evaluate(() => (window as any).__toolData.migration.flightInvestigation.trials[0])).toEqual(saved);
@@ -186,7 +190,7 @@ for (const dark of [false, true]) test.describe(`phone ${dark ? 'dark' : 'light'
     }
     const lab = await investigation(page);
     await lab.getByRole('textbox', { name: 'What do you predict, and why?', exact: true }).fill('A following wind will increase ground speed.');
-    await lab.getByRole('button', { name: 'Capture baseline', exact: true }).click();
+    await lab.getByRole('button', { name: 'Save my baseline', exact: true }).click();
     await wind(page, 10);
     await lab.getByRole('button', { name: 'Record trial', exact: true }).click();
     await page.getByText('How to read this model', { exact: true }).click();

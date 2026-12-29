@@ -42,3 +42,13 @@
  #mark-dialog[open]{display:block;overflow:auto}
  #mark-dialog .dialog-body{overflow:visible}
 }
+@media screen and (prefers-color-scheme:dark){
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(#mark-tools,#mark-plan,#mark-bottom,.observation-entry,.mark-route){background:#1b302d;color:#e6f2ee;border-color:#355650}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(.observation-grid select:is([data-mark=again],[data-mark=access]),.mark-route[data-route=access]){background:#332814;color:#fde68a}
+}
+@media screen{
+ :root[data-udl-warm="1"] :is(#mark-tools,#mark-plan,#mark-bottom,.observation-entry,.mark-route){background:#efe5ce;color:#2c2416}
+ :root[data-udl-hc="1"] :is(#mark-tools,#mark-plan,#mark-bottom,.observation-entry,.mark-route){background:#000;color:#fff;border:2px solid #ff0}
+ :root[data-udl-hc="1"] :is(#mark-toggle[aria-expanded=true],.mark-route .mark-choose){background:#ff0;color:#000}
+}
+@media (prefers-reduced-motion:reduce){:is(#mark-tools,#mark-plan) *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

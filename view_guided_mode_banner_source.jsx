@@ -1320,7 +1320,11 @@ function GuidedModeBanner({
   // other feedback timing sends the key to student devices, which no checkbox
   // can undo. Exports and other resource types stay a manual check.
   const _packItems = guidedResourceItems.map(entry => entry.item);
-  const _keysSharedCount = _packItems.filter(item => item.type === 'quiz' && !(item.data?.answerKeysWithheld === true || ['teacher-graded', 'teacher-release'].includes(item.data?.deliverySettings?.feedbackTiming))).length;
+  const _keysSharedCount = _packItems.filter(item => {
+    if (item.type !== 'quiz' || item.data?.answerKeysWithheld === true) return false;
+    const timing = item.data?.deliverySettings?.feedbackTiming;
+    return typeof timing !== 'string' || !timing.trim().toLowerCase().startsWith('teacher');
+  }).length;
   const _keyFreeTypes = ['quiz', 'simplified', 'glossary', 'image', 'outline', 'sentence-frames', 'faq', 'brainstorm', 'lesson-plan', 'anchor-chart', 'directions', 'analysis', 'udl-advice', 'alignment-report', 'gemini-bridge'];
   const answerKeysState = documentRoute ? (documentRoute === 'print' && reviewedDocument ? (reviewedDocument.hasKey ? 'included' : 'hidden') : 'confirm') : _keysSharedCount > 0 ? 'shared'
     : (['live', 'take-home'].includes(deliverySetting) && _packItems.length > 0 && _packItems.every(item => _keyFreeTypes.includes(item.type))) ? 'hidden' : 'confirm';

@@ -2335,6 +2335,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-papertrail-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-papertrail-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="paperTrail"]', '.allo-pt-shell'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.allo-pt-card,.allo-pt-surface)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href],.allo-pt-tab)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea,.allo-pt-textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   var PT_READY_STUDY_CFG = {
     attr: 'data-papertrail-3d', rot: { x: 24, y: -18 }, fov: 33, fitSlack: 1.2,
     lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.74); },
@@ -2382,6 +2413,34 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       ];
     }
   };
+
+  function PaperTrailSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 12.5, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#451a03', color: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 12.5, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#fffbeb', color: '#92400e', border: '1px solid #d97706', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 12.5, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-papertrail-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingTop: 10, marginTop: 10, borderTop: '1px solid ' + p.borderSoft, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-papertrail-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
 
   window.StemLab.registerTool('paperTrail', {
     icon: '\uD83D\uDDC4\uFE0F',
@@ -3009,7 +3068,61 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
                 }, String(tb.badge))
               );
             })
-          )
+          ),
+          h(PaperTrailSheetExportBar, {
+            React: React,
+            isDark: isDark,
+            isContrast: isContrast,
+            borderSoft: pal.borderSoft,
+            onExport: function() {
+              var esc = function(s) {
+                return String(s == null ? '' : s)
+                  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+              };
+              var metaRows = [
+                ['Active Section', String(activeTab || 'home')],
+                ['Documents Decoded', String(decodedDocsCount) + ' / ' + String(DOCS.length)],
+                ['Fields Audited', String(auditedFieldsCount) + ' / ' + String(totalFields)],
+                ['Pressure Scenarios Practiced', String(scenGoodCount) + ' / ' + String(SCENARIOS.length)],
+                ['Work Rights Decisions', String(workDoneCount) + ' / ' + String(WORK_SCENARIOS.length)],
+                ['Overall Readiness', String(readiness && readiness.overallPct != null ? readiness.overallPct : 0) + '%']
+              ].map(function(r) {
+                return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+              }).join('');
+              var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                '<meta name="referrer" content="no-referrer"><title>PaperTrail Official Documents Lab Sheet</title>' +
+                '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#92400e;margin:0 0 6px;}h2{color:#b45309;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fffbeb;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+                '<h1>AlloFlow PaperTrail: Official Documents Lab Sheet</h1>' +
+                '<p>Zero-PII printable offline civic &amp; life-skills lab sheet \u00B7 Decoding official forms, spotting high-stakes clauses, and practicing protective boundaries (never write real SSNs, account numbers, or private IDs on practice sheets).</p>' +
+                '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+                '<table><tbody>' + metaRows + '</tbody></table>' +
+                '<h2>Before-You-Sign Checklist</h2><table><thead><tr><th>Check</th><th>Protective Action</th></tr></thead><tbody>' +
+                '<tr><td><strong>Pause Before Signing</strong></td><td>Ask for a copy to review overnight; legitimate employers and landlords allow time to read.</td></tr>' +
+                '<tr><td><strong>IDEA \u2192 ADA Transition</strong></td><td>After high school, workplace accommodations are request-driven (Task \u2192 Barrier \u2192 Adjustment); disclosure is your choice.</td></tr>' +
+                '</tbody></table>' +
+                '<div class="box"><strong>Student Document-Literacy Reflection</strong>' +
+                '<p>1. Name one high-stakes field on a lease, W-4, or job application that you should double-check before signing:<br>________________________________________________________________________</p>' +
+                '<p>2. Write one respectful sentence you can use if someone pressures you to sign a form on the spot:<br>________________________________________________________________________</p></div>' +
+                '</main></body></html>';
+              try {
+                var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'alloflow-papertrail-lab-sheet.html';
+                a.rel = 'noopener noreferrer';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                announceToSR(t('stem.papertrail.sr_sheet_exported', 'Exported printable zero-PII PaperTrail Lab Sheet (.html).'));
+                if (typeof ctx.addToast === 'function') ctx.addToast(t('stem.papertrail.toast_sheet_exported', 'PaperTrail Lab Sheet (.html) downloaded'), 'success');
+              } catch (_) {}
+            },
+            ariaLabel: t('stem.papertrail.export_lab_sheet_aria', 'Export printable zero-PII PaperTrail Lab Sheet HTML'),
+            label: '\uD83D\uDDA8\uFE0F ' + t('stem.papertrail.export_lab_sheet', 'Lab Sheet (.html)')
+          })
         );
       }
 

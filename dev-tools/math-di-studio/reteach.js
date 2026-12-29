@@ -114,12 +114,12 @@ function activeRound(l,p){
 }
 function printPair(i,key){
  const l=data[current],path=l.paths[i];
- el('paper').innerHTML='<small>Paired practice · Set '+(i+1)+' · '+(key?'Teacher key':'Student copy')+'</small><h1>'+path.title+'</h1>'+
+ setSafeDom(el('paper'),'<small>Paired practice · Set '+(i+1)+' · '+(key?'Teacher key':'Student copy')+'</small><h1>'+path.title+'</h1>'+
   '<p>'+(key?'Ask first. '+path.ask:'Watch the first example. You can write, draw, point or tell a partner.')+'</p>'+
   path.cards.map((c,j)=>'<div class="paper-item'+(!key&&!j?' paper-model':'')+'"><div><small>'+pairSteps[j]+'</small><b>'+c.q+'</b>'+
    (j===0?'<p>'+path.model+'</p>':'')+
    (key||j===0?'<p>'+c.proof+((c.contrast||c.caption)?' · '+(c.contrast||c.caption):'')+'</p>':'<p>My answer ___________________________</p>')+'</div>'+
    (!key&&!j?pairImage(c):'')+'</div>').join('')+
-  '<p>'+(key?'Model one difficult step, retry the whole example, switch skills and return. Record help separately.':'What changed between the first two examples? Show how you know.')+'</p>';
+  '<p>'+(key?'Model one difficult step, retry the whole example, switch skills and return. Record help separately.':'What changed between the first two examples? Show how you know.')+'</p>');
  window.print();
 }

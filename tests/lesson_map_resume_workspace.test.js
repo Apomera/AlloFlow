@@ -82,6 +82,27 @@ function resumeLabel(workspace, lessonMapPref, { storageThrows = false } = {}) {
   return new Function(...Object.keys(ctx), labelSource + '\nreturn resumeLabel;')(...Object.values(ctx));
 }
 
+describe('a first visit to the teacher guide', () => {
+  const init = slice(host, '  const [newMapTeacher]', '  const [lessonMapMode');
+  const visit = new Function('useState', 'launchResume', '_guidedSaved', 'localStorage', init + '\nreturn newMapTeacher;');
+  const useState = load => [load()];
+  it.each([
+    [null, null, false, true],
+    ['full', null, false, false],
+    ['guided', null, false, false],
+    [null, 'teacher', false, false],
+    [null, 'parent', false, true],
+    [null, null, true, false],
+  ])('checks the prior workspace %s, resume role %s and saved plan %s before stamping', (workspace, role, plan, expected) => {
+    const storage = { getItem: key => key === 'alloflow_teacher_workspace' ? workspace : null };
+    expect(visit(useState, role ? { role } : null, plan, storage)).toBe(expected);
+    expect(host.indexOf(init)).toBeLessThan(host.indexOf(STAMP_START));
+  });
+  it('can offer the guide in an embedded tab where storage is unavailable', () => {
+    expect(visit(useState, null, null, { getItem() { throw new Error('blocked'); } })).toBe(true);
+  });
+});
+
 describe('Launch Pad names the workspace that Continue will open', () => {
   // Same rule as the host's executeRoleSelect: the guided door opens the Lesson Map unless it was switched off.
   it.each([

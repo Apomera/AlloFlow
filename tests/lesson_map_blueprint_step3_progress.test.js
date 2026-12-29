@@ -133,11 +133,34 @@ describe('the rail badge', () => {
 
   it('counts Blueprint steps once a Blueprint has been built', () => {
     mount(Mod.LessonMapRail, railProps({ done: true, rows: { s1: landed('simplified', 'a1'), s2: landed('glossary', 'g1'), s3: landed('timeline', 't1') } }));
-    expect(host.querySelector('[data-lesson-map-rail-progress]').textContent).toBe('3/3');
+    expect(host.querySelector('[data-lesson-map-rail-progress]').textContent).toBe('3 of 3 steps ready');
+  });
+
+  it('uses a singular label for one completed Blueprint step', () => {
+    mount(Mod.LessonMapRail, railProps({ done: true, rows: { s1: landed('simplified', 'a1') } }));
+    expect(host.querySelector('[data-lesson-map-rail-progress]').textContent).toBe('Step ready');
   });
 
   it('counts recommended boxes when the host passes no Blueprint run', () => {
     mount(Mod.LessonMapRail, railProps(undefined));
-    expect(host.querySelector('[data-lesson-map-rail-progress]').textContent).toBe('2/6');
+    expect(host.querySelector('[data-lesson-map-rail-progress]').textContent).toBe('2 of 6 suggestions ready');
+  });
+
+  it('keeps an empty assessment accessible without counting it as ready', () => {
+    const original = Mod.GenDispatcher;
+    const blank = { id: 'q1', type: 'quiz', lessonPath: { seed: { kind: 'blank' } }, data: { questions: [] } };
+    const filled = { ...blank, id: 'q0', data: { questions: [{ question: 'Which part absorbs light?' }] } };
+    const props = { activeResourceId: 'q1', aiTextAvailable: true };
+    try {
+      Mod.GenDispatcher = { hasMinimumContent: (type, data) => type === 'quiz' && data.questions.some(q => q.question) };
+      mount(Mod.LessonMapRail, { ...props, history: [blank] });
+      expect(host.querySelector('[data-lesson-map-rail-picker="quiz"]')).not.toBeNull();
+      expect(host.querySelector('[data-lesson-map-rail-progress]')).toBeNull();
+      act(() => root.render(React.createElement(Mod.LessonMapRail, { ...props, history: [filled, blank] })));
+      expect(host.querySelector('[data-lesson-map-rail-progress]').textContent).toBe('1 of 6 suggestions ready');
+    } finally {
+      if (original) Mod.GenDispatcher = original;
+      else delete Mod.GenDispatcher;
+    }
   });
 });

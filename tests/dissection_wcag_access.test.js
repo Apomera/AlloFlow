@@ -151,7 +151,7 @@ describe('dissection keyboard focus and recovery actions', () => {
     expect(control.getAttribute('aria-describedby').split(' ').every(id => f.host.querySelector('#' + id))).toBe(true);
     control.focus(); await f.click(control);
     expect(document.activeElement).toBe(control); expect(f.state.selectedOrgan).toBeNull();
-    expect(f.state.procedureFeedback.message).toMatch(/occluded|not yet exposed/);
+    expect(f.state.procedureFeedback.message).toMatch(/hidden in this view|not yet exposed/);
     expect(learnerWork(f.state)).toEqual(before); expect(f.awardXP).not.toHaveBeenCalled();
   });
 

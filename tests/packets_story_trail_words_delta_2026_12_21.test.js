@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
 
-describe('Story Trail word-audio delta contract (lossless 6,098-clip parity)', () => {
+describe('Story Trail word-audio delta contract (lossless 6,637-clip parity)', () => {
   it('reconstructs 100% of packets_story_trail_words_1..10.js from word_audio_shards/ + packets_story_trail_words_delta.js', () => {
     const index = JSON.parse(readFileSync(resolve(ROOT, 'word_audio_shards/index.json'), 'utf8'));
     const shardCache = new Map();
@@ -63,7 +63,11 @@ describe('Story Trail word-audio delta contract (lossless 6,098-clip parity)', (
       }
     }
 
-    expect(total).toBe(6098);
+    // The base now carries 590 words so the first stop can play earlier.
+    const initial = JSON.parse(bankSrc.match(/var bank = (\{.*\});/)[1]);
+    expect(Object.keys(initial.words)).toHaveLength(590);
+    expect(total).toBe(6047);
+    expect(Object.keys(require(resolve(ROOT, 'packets_story_trail_kokoro_bank.js')).words)).toHaveLength(6637);
     expect(missing).toEqual([]);
     expect(mismatches).toBe(0);
     expect(fromDelta).toBe(deltaKeys.length);

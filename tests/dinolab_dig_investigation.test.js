@@ -114,7 +114,7 @@ describe('bounded evidence-based excavation', () => {
   it('exposes every section in four jump-menu groups without changing notebook data', async () => {
     await mount({ tab: 'explore', notebook: { microraptor: { question: 'Wings?' } } });
     const select = host.querySelector('#dino-section-picker');
-    expect(select.querySelectorAll('optgroup')).toHaveLength(4); expect(select.querySelectorAll('option')).toHaveLength(18);
+    expect(select.querySelectorAll('optgroup')).toHaveLength(4); expect(select.querySelectorAll('option')).toHaveLength(19);
     await api.React.act(async () => { select.value = 'dig'; select.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(data.tab).toBe('dig'); expect(host.querySelector('[role=tab][aria-selected=true]').id).toBe('dinotab-dig');
     expect(data.notebook.microraptor.question).toBe('Wings?');

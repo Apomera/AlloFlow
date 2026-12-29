@@ -257,6 +257,51 @@ describe('choosing a file', () => {
 });
 
 describe('running the file', () => {
+  it('requires a fresh reading score choice, never keeps a place and releases the previous download on clear', async () => {
+    const a = require('../packet_hs_placement_builder.js').buildHtml({ loader: TH });
+    const lesson = a.lesson;
+    const key = 'alloflow-take-home:' + lesson.lessonId + ':' + lesson.revision;
+    const previous = JSON.stringify({ name: 'EARLIER7' });
+    const p = await openPage({ storage: { [key]: previous } });
+    p.$('progress-opt-in').click();
+    await p.choose(a.html);
+    expect(p.$('found-line').textContent).toContain('24 questions.');
+    expect(p.$('place-line').textContent).toContain('pause file');
+    expect(p.$('reading-score-option').hidden).toBe(false);
+    expect(p.$('reading-score').checked).toBe(false);
+    p.$('start').click();
+    expect(snapshotOf(p.frame().srcdoc)).toEqual({ kind: 'alloflow-packet-store', items: {}, udlSlow: false, playbackRate: 1, readingTurn: true, keepReadingScore: false });
+    const summary = (name) => ({ kind: 'alloflow-packet-progress', summary: { codeName: name,
+      title: 'Reading', given: 24, correct: 8, firstTry: 8, activities: ['hs_placement_item'], date: '2026-12-14' } });
+    p.post(summary('SUN9'));
+    p.post({ kind: 'alloflow-packet-store', key, value: '{"name":"SUN9"}' });
+    expect(p.kept()[key]).toBe(previous);
+    expect(JSON.stringify(p.kept())).not.toContain('SUN9');
+    p.post({ kind: 'alloflow-packet-save', name: 'reading-SUN9.json', type: 'application/json', text: '{}' });
+    expect(p.$('run-again').hidden).toBe(false);
+    p.post({ kind: 'alloflow-packet-store', key, value: null, clearReading: true });
+    expect(p.$('run-again').hidden).toBe(true);
+    expect(p.$('run-share').hidden).toBe(true);
+    expect(p.$('run-said').textContent).not.toContain('SUN9');
+    const n = p.saved.length;
+    p.$('run-again').click();
+    expect(p.saved).toHaveLength(n);
+    p.$('run-close').click();
+    expect(p.$('run-said').textContent).toContain('pause file');
+    p.$('run-close').click();
+    expect(p.$('reading-score').checked).toBe(false);
+    p.$('reading-score').click();
+    p.$('start').click();
+    expect(snapshotOf(p.frame().srcdoc).keepReadingScore).toBe(true);
+    p.post(summary('SUN8'));
+    expect(JSON.stringify(p.kept())).toContain('SUN8');
+    p.post({ kind: 'alloflow-packet-store', key, value: null, clearReading: true });
+    p.post(summary('SUN7'));
+    expect(JSON.stringify(p.kept())).not.toContain('SUN7');
+    expect(p.kept()[key]).toBe(previous);
+    expect(p.said).toEqual([]);
+  });
+
   it('in a sandboxed frame that takes the screen, with the data block in its head; Close puts the page back', async () => {
     const p = await openPage();
     await p.choose(WORDS_FILE);
@@ -268,7 +313,7 @@ describe('running the file', () => {
     expect(p.$('run').hidden).toBe(false);
     expect(p.$('run-title').textContent).toBe('Short a');
     expect(p.d.body.classList.contains('is-running')).toBe(true);
-    expect(snapshotOf(frame.srcdoc)).toEqual({ kind: 'alloflow-packet-store', items: {} });
+    expect(snapshotOf(frame.srcdoc)).toEqual({ kind: 'alloflow-packet-store', items: {}, udlSlow: false, playbackRate: 1 });
     // The file is otherwise the file: the block is the only change, and the file's own rule and script are as they were.
     expect(frame.srcdoc.replace(/<script type="application\/json" id="packet-store-snapshot">.*?<\/script>/, '')).toBe(WORDS_FILE);
     p.$('start').click();
@@ -346,6 +391,46 @@ describe('running the file', () => {
     p.$('start').click();
     for (let i = 0; i < 20; i++) p.post({ kind: 'alloflow-packet-store', key: KEY + ':s' + i, value: '{}' });
     expect(Object.keys(p.kept()).filter((k) => k.startsWith(KEY))).toHaveLength(12);
+  });
+
+  it('queues a second save, retains a retry ID after closing, and starts the next activity with a clean banner', async () => {
+    const p = await openPage();
+    const lite = p.w.AlloPacketMailboxLiteTurnIn;
+    p.w.location.hash = new URL(lite.buildStudentTurnInUrl('https://site.test/packets-open.html', {
+      endpoint: 'https://script.google.com/macros/s/TestClassroom/exec', roomKey: lite.generateRoomKey(), code: 'AB1234'
+    })).hash;
+    await wait(10);
+    const sends = [];
+    let release;
+    lite.sendStudentResult = async (opts) => {
+      sends.push(opts);
+      if (sends.length === 1) return new Promise(resolve => { release = resolve; });
+      if (sends.length === 2) throw new Error('Try again');
+      return { ok: true, seq: 2 };
+    };
+    await p.choose(WORDS_FILE);
+    p.$('start').click();
+    let now = p.w.Date.now();
+    p.w.Date.now = () => now;
+    const save = name => p.post({ kind: 'alloflow-packet-save', name, type: 'application/json', text: JSON.stringify({ name }) });
+    save('first.json');
+    now += 1000;
+    save('second.json');
+    expect(sends).toHaveLength(1);
+    release({ ok: true, seq: 1 });
+    await wait(5);
+    expect(sends.map(s => s.file.name)).toEqual(['first.json', 'second.json']);
+    expect(p.$('run-retry-turnin').hidden).toBe(false);
+    p.$('run-close').click();
+    p.$('lite-turnin-retry').click();
+    await wait(10);
+    expect(sends).toHaveLength(3);
+    expect(sends[2].submissionId).toBe(sends[1].submissionId);
+    expect(sends[1].submissionId).not.toBe(sends[0].submissionId);
+    expect(p.$('lite-turnin-text').textContent).toContain('Sent to Room AB1234');
+    expect(p.$('lite-turnin-retry').hidden).toBe(true);
+    p.$('start').click();
+    expect(p.$('lite-turnin-text').textContent).not.toContain('Sent to Room');
   });
 
   it('saves the results file the file sends: a plain name, its own type, after a press in the file', async () => {

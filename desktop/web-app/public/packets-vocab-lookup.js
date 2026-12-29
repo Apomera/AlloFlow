@@ -24,6 +24,109 @@
   var isObject = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
   var line = function (v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max || 300) : ''; };
 
+  function ensureSrStatus() {
+    var node = $('packets-sr-status') || $('vl-sr-status');
+    if (!node && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'packets-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      doc.body.appendChild(node);
+    } else if (node) {
+      if (!node.getAttribute('role')) node.setAttribute('role', 'status');
+      if (!node.getAttribute('aria-live')) node.setAttribute('aria-live', 'polite');
+      if (!node.getAttribute('aria-atomic')) node.setAttribute('aria-atomic', 'true');
+    }
+    ['look-line', 'use-line'].forEach(function (sid) {
+      var sn = $(sid);
+      if (sn) {
+        if (!sn.getAttribute('aria-live')) sn.setAttribute('aria-live', 'polite');
+        if (!sn.getAttribute('aria-atomic')) sn.setAttribute('aria-atomic', 'true');
+      }
+    });
+    return node;
+  }
+  function announce(msg) {
+    var node = ensureSrStatus();
+    if (node) node.textContent = String(msg == null ? '' : msg);
+  }
+  function setStatus(id, text) {
+    setText(id, text);
+    if (text) announce(text);
+  }
+  function prefersReducedMotion() {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try { node.scrollIntoView({ behavior: behavior, block: block }); }
+    catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+  }
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName ? String(target.tagName).toUpperCase() : '';
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+  function isCvdActive() {
+    return !!(doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (doc.documentElement) {
+      if (active) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-cvd-toggle="1"]'), function (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+    });
+  }
+  function toggleCvdPalette() {
+    var next = !isCvdActive();
+    applyCvdPalette(next);
+    announce(next ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function mountCvdToggle() {
+    var existing = $('vl-cvd-toggle') || doc.querySelector('[data-cvd-toggle="1"]');
+    if (existing) {
+      applyCvdPalette(isCvdActive());
+      return existing;
+    }
+    var active = isCvdActive();
+    var btn = el('button', 'btn btn-text btn-small', active ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'vl-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    var lookEl = $('look');
+    if (lookEl && lookEl.parentNode) {
+      var lookLine = $('look-line');
+      if (lookLine && lookLine.parentNode === lookEl.parentNode) lookEl.parentNode.insertBefore(btn, lookLine);
+      else lookEl.parentNode.appendChild(btn);
+    } else if (doc.body) {
+      doc.body.appendChild(btn);
+    }
+    return btn;
+  }
+  function applyLookupCues() {
+    Array.prototype.forEach.call(doc.querySelectorAll('main .sheet'), function (sec, idx) {
+      sec.setAttribute('data-cvd-cue', sec.id === 'found' ? 'lookup-results' : ('lookup-sheet-' + (idx + 1)));
+    });
+    if ($('look')) $('look').setAttribute('data-cvd-cue', 'lookup-action');
+    if ($('use')) $('use').setAttribute('data-cvd-cue', 'save-meaning');
+    if ($('look-line')) $('look-line').setAttribute('data-cvd-cue', 'lookup-status');
+    if ($('use-line')) $('use-line').setAttribute('data-cvd-cue', 'save-status');
+  }
+
   // A word as the vocabulary maker keys it (packet_vocab_builder.js normalizeWord + keyOf): letters, apostrophes,
   // hyphens and single spaces, 1 to 40 characters, in lower case.
   function wordOf(value) {
@@ -81,9 +184,11 @@
     var encoded = encodeURIComponent(savedLabels.slice(0, 20).join(','));
     var cardsA = el('a', 'btn', 'Open Word-Card DI drill script');
     cardsA.setAttribute('data-lookup-di-cards', '1');
+    cardsA.setAttribute('data-cvd-cue', 'di-action');
     cardsA.href = 'packets-present-export.html#words=' + encoded + '&script=1';
     var vocabA = el('a', 'btn', 'Open Vocabulary Teacher script');
     vocabA.setAttribute('data-lookup-di-vocab', '1');
+    vocabA.setAttribute('data-cvd-cue', 'di-action');
     vocabA.href = 'packets-vocab.html#rehearse=' + encoded + '&script=1';
     host.appendChild(cardsA);
     host.appendChild(vocabA);
@@ -91,12 +196,14 @@
     if (singleWords.length) {
       var blendA = el('a', 'btn', 'Teach & blend saved words');
       blendA.setAttribute('data-lookup-di-blend', '1');
+      blendA.setAttribute('data-cvd-cue', 'di-action');
       blendA.href = 'packets-make.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + '&teach=words';
       host.appendChild(blendA);
     }
     var copyBtn = el('button', 'btn', 'Copy DI intro lines');
     copyBtn.type = 'button';
     copyBtn.setAttribute('data-lookup-di-copy', '1');
+    copyBtn.setAttribute('data-cvd-cue', 'di-action');
     copyBtn.addEventListener('click', function () {
       var lines = savedEntries.slice(0, 20).map(function (entry, idx) {
         var bits = [
@@ -109,7 +216,7 @@
       });
       var out = lines.join('\n');
       var onOk = function () {
-        setText('use-line', 'Copied Direct Instruction intro lines for ' + savedEntries.length + (savedEntries.length === 1 ? ' word.' : ' words.'));
+        setStatus('use-line', 'Copied Direct Instruction intro lines for ' + savedEntries.length + (savedEntries.length === 1 ? ' word.' : ' words.'));
       };
       var onFail = function () { setText('use-line', out); };
       var viaTa = function () {
@@ -146,7 +253,10 @@
   }
   function syncConsent() {
     var box = $('online-on');
-    if (box && box.parentNode && box.parentNode.classList) box.parentNode.classList.toggle('is-on', !!box.checked);
+    if (box && box.parentNode && box.parentNode.classList) {
+      box.parentNode.classList.toggle('is-on', !!box.checked);
+      box.parentNode.setAttribute('data-cvd-cue', box.checked ? 'consent-on' : 'consent-off');
+    }
   }
   function setBusy(on) {
     var btn = $('look');
@@ -182,7 +292,7 @@
     clearStaleFound();
     var nextWord = queue.shift();
     $('word').value = nextWord;
-    setText('look-line', 'Skipped. Next word ready above: ' + nextWord + '. Press Look it up, or go back to the vocabulary maker.');
+    setStatus('look-line', 'Skipped. Next word ready above: ' + nextWord + '. Press Look it up, or go back to the vocabulary maker.');
     drawQueue();
     try { $('word').focus(); } catch (_) {}
   }
@@ -201,7 +311,9 @@
       radio.addEventListener('change', function () {
         Array.prototype.forEach.call(host.querySelectorAll('.radio'), function (l) {
           var inp = l.querySelector('input');
-          l.classList.toggle('is-on', !!(inp && inp.checked));
+          var on = !!(inp && inp.checked);
+          l.classList.toggle('is-on', on);
+          l.setAttribute('data-cvd-cue', on ? 'meaning-selected' : 'meaning-option');
         });
       });
       var words = el('span', '', (m.pos ? m.pos + ': ' : '') + m.def);
@@ -209,12 +321,16 @@
       label.appendChild(radio);
       label.appendChild(words);
       label.classList.toggle('is-on', radio.checked);
+      label.setAttribute('data-cvd-cue', radio.checked ? 'meaning-selected' : 'meaning-option');
       host.appendChild(label);
     });
     setText('credit', 'Meanings from ' + SOURCE + (result.license ? ', license ' + result.license : '') + '.');
     setText('use-line', '');
     var foundEl = $('found');
-    if (foundEl) foundEl.hidden = false;
+    if (foundEl) {
+      foundEl.hidden = false;
+      scrollIntoViewRespectingMotion(foundEl, { block: 'nearest' });
+    }
     var titleEl = $('found-title');
     if (titleEl && typeof titleEl.focus === 'function') titleEl.focus();
   }
@@ -234,18 +350,18 @@
     setText('use-line', '');
     allowed = !!onlineEl.checked;
     syncConsent();
-    if (!allowed) { setText('look-line', 'Turn on Allow this page to look up words online first. Nothing has been sent.'); return; }
-    if (!word) { setText('look-line', 'Type a word: letters, and at most 40 characters.'); return; }
-    if (typeof win.fetch !== 'function') { setText('look-line', 'This browser cannot look words up.'); return; }
-    if (win._isDesktopBundledApp === true || win.__ALLOFLOW_DESKTOP_OFFLINE__ === true) { setText('look-line', 'Online word lookup is disabled in offline Desktop mode.'); return; }
-    if (win.navigator && win.navigator.onLine === false) { setText('look-line', 'This device is offline. Connect to the internet, then try again.'); return; }
+    if (!allowed) { setStatus('look-line', 'Turn on Allow this page to look up words online first. Nothing has been sent.'); return; }
+    if (!word) { setStatus('look-line', 'Type a word: letters, and at most 40 characters.'); return; }
+    if (typeof win.fetch !== 'function') { setStatus('look-line', 'This browser cannot look words up.'); return; }
+    if (win._isDesktopBundledApp === true || win.__ALLOFLOW_DESKTOP_OFFLINE__ === true) { setStatus('look-line', 'Online word lookup is disabled in offline Desktop mode.'); return; }
+    if (win.navigator && win.navigator.onLine === false) { setStatus('look-line', 'This device is offline. Connect to the internet, then try again.'); return; }
     abortActive();
     var run = ++lookRun;
     asked = word;
     found = null;
     if ($('found')) $('found').hidden = true;
     setBusy(true);
-    setText('look-line', 'Looking up ' + word + '.');
+    setStatus('look-line', 'Looking up ' + word + '.');
     var control = typeof win.AbortController === 'function' ? new win.AbortController() : null;
     activeStop = control;
     var timedOut = false;
@@ -289,23 +405,23 @@
       if (!result.list.length) {
         found = null;
         drawQueue();
-        setText('look-line', queue.length
+        setStatus('look-line', queue.length
           ? 'The dictionary has no meaning for ' + word + '. Type its meaning yourself in the vocabulary maker, or press Skip to next word (' + queue.length + ' left).'
           : 'The dictionary has no meaning for ' + word + '. Type its meaning yourself in the vocabulary maker.');
         return;
       }
       found = { word: word, result: result };
-      setText('look-line', 'Found ' + result.list.length + (result.list.length === 1 ? ' meaning.' : ' meanings.'));
+      setStatus('look-line', 'Found ' + result.list.length + (result.list.length === 1 ? ' meaning.' : ' meanings.'));
       draw(result, word);
     }, function (err) {
       finish();
       if (run !== lookRun || asked !== word) return;
       if (err && err.status === 429) {
-        setText('look-line', 'The dictionary has had too many searches from this network for now. Try again later.');
+        setStatus('look-line', 'The dictionary has had too many searches from this network for now. Try again later.');
       } else if (timedOut) {
-        setText('look-line', 'The dictionary took too long to answer. Check the connection, then try again.');
+        setStatus('look-line', 'The dictionary took too long to answer. Check the connection, then try again.');
       } else {
-        setText('look-line', 'The dictionary did not answer. Check the connection, then try again.');
+        setStatus('look-line', 'The dictionary did not answer. Check the connection, then try again.');
       }
     });
   }
@@ -361,12 +477,15 @@
     drawQueue();
     drawSavedDiActions();
     setText('use-line', doneText);
-    setText('look-line', doneText);
+    setStatus('look-line', doneText);
     try { if ($('word')) $('word').focus(); } catch (_) {}
   }
   function start() {
     var wordEl = $('word'), lookEl = $('look'), onlineEl = $('online-on'), useEl = $('use');
     if (!wordEl || !lookEl || !onlineEl || !useEl) return;
+    ensureSrStatus();
+    mountCvdToggle();
+    applyLookupCues();
     var hash = String((win.location && win.location.hash) || '');
     var hashed = /(?:^#|&)word=([^&]*)/.exec(hash);
     var firstKey = '';
@@ -406,19 +525,47 @@
       }
     });
     doc.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (!activeStop && activeTimer === null) return;
-      e.preventDefault();
-      abortActive();
-      lookRun++;
-      setBusy(false);
-      setText('look-line', 'Cancelled.');
+      if (!e || e.defaultPrevented || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') {
+        if (activeStop || activeTimer !== null) {
+          e.preventDefault();
+          abortActive();
+          lookRun++;
+          setBusy(false);
+          setStatus('look-line', 'Cancelled.');
+          return;
+        }
+        var foundEl = $('found');
+        if (foundEl && !foundEl.hidden) {
+          e.preventDefault();
+          clearStaleFound();
+          announce('Closed meanings panel.');
+          try { wordEl.focus(); } catch (_) {}
+          return;
+        }
+        var openDetails = doc.querySelectorAll('details[open]');
+        if (openDetails && openDetails.length) {
+          var lastDet = openDetails[openDetails.length - 1];
+          e.preventDefault();
+          lastDet.open = false;
+          var sum = lastDet.querySelector('summary');
+          if (sum && typeof sum.focus === 'function') {
+            try { sum.focus(); } catch (_) {}
+          }
+          announce('Closed details panel.');
+        }
+        return;
+      }
+      if (!isEditableTarget(e.target) && String(e.key || '').toLowerCase() === 'c') {
+        e.preventDefault();
+        toggleCvdPalette();
+      }
     });
     onlineEl.addEventListener('change', function () {
       allowed = !!this.checked;
       syncConsent();
       if (!allowed) { abortActive(); lookRun++; setBusy(false); }
-      setText('look-line', allowed ? 'On for this visit. Press Look it up to send the word.' : 'Off. Nothing is sent.');
+      setStatus('look-line', allowed ? 'On for this visit. Press Look it up to send the word.' : 'Off. Nothing is sent.');
     });
     useEl.addEventListener('click', use);
     if (typeof win.addEventListener === 'function') win.addEventListener('pagehide', abortActive);

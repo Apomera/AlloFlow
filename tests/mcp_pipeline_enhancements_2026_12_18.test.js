@@ -33,7 +33,7 @@ afterAll(() => {
   }
 });
 
-function startMcpServer(extraEnv = {}) {
+function startMcpServer(extraEnv = {}, requestTimeoutMs = 25000) {
   const stateDir = makeTmp('alloflow-enh-state-');
   const env = { ...process.env, ALLOFLOW_MCP_STATE_DIR: stateDir, ALLOFLOW_MCP_NO_KEY_FILES: '1', ...extraEnv };
   delete env.GEMINI_API_KEY;
@@ -62,7 +62,7 @@ function startMcpServer(extraEnv = {}) {
   });
   const rpc = (method, params) => new Promise((res, rej) => {
     const id = nextId++;
-    const timer = setTimeout(() => { pending.delete(id); rej(new Error(`Timeout on ${method}. stderr=${stderrLog.slice(-500)}`)); }, 25000);
+    const timer = setTimeout(() => { pending.delete(id); rej(new Error(`Timeout on ${method}. stderr=${stderrLog.slice(-500)}`)); }, requestTimeoutMs);
     pending.set(id, (msg) => { clearTimeout(timer); res(msg); });
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
   });
@@ -255,6 +255,94 @@ describe('AlloFlow Remediation MCP Enhancements (2026-12-18)', () => {
     expect(lines.some((l) => l.includes('[Landmark: Main Content]'))).toBe(true);
     expect(lines.some((l) => l.includes('[Form Field] Full Name (text, required)'))).toBe(true);
     expect(lines.some((l) => l.includes('Decorative'))).toBe(false);
+  });
+
+  it.skipIf(!Driver.resolveChromium().installed)('retains original PDF evidence in standalone and bundled simulated reading previews', async () => {
+    const tmp = makeTmp('allo-comparison-live-');
+    const file_path = path.join(tmp, 'after.html');
+    const original_path = path.join(tmp, 'original.pdf');
+    const scan = path.join(tmp, 'scanned.pdf');
+    fs.writeFileSync(file_path, '<!doctype html><html lang="en"><body><h1>After</h1><p>New reading</p></body></html>');
+    const source = await PDFLib.PDFDocument.create();
+    const page = source.addPage([612, 792]);
+    page.drawText('Orchid marker 127 appears in this synthetic source document.', { x: 45, y: 670, size: 12 });
+    page.drawText('Students take notes about the weather in the school garden.', { x: 45, y: 646, size: 12 });
+    fs.writeFileSync(original_path, await source.save());
+    const imageOnly = await PDFLib.PDFDocument.create();
+    imageOnly.addPage([612, 792]).drawRectangle({ x: 0, y: 0, width: 612, height: 792, color: PDFLib.rgb(0.9, 0.9, 0.9) });
+    fs.writeFileSync(scan, await imageOnly.save());
+    const srv = startMcpServer({ ALLOFLOW_MCP_ALLOWED_ROOTS: tmp }, 120000);
+    try {
+      await srv.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'preview-test', version: '1' } });
+      const preview = async (format, original) => {
+        const reply = await srv.rpc('tools/call', {
+          name: 'export_alt_format', arguments: { file_path, original_path: original, format, formats: ['before_after'] },
+        });
+        expect(reply.error).toBeUndefined();
+        expect(reply.result.isError, JSON.stringify(reply.result.content?.[0]).slice(0, 250)).not.toBe(true);
+        const result = reply.result.structuredContent;
+        return format === 'bundle' ? result.artifacts.before_after : result;
+      };
+      for (const format of ['before_after', 'bundle']) {
+        const report = await preview(format, original_path);
+        expect(report).toMatchObject({ originalStatus: 'readable', simulated: true });
+        const text = fs.readFileSync(report.path || report.output, 'utf8');
+        expect(text).toContain('Orchid marker 127');
+        expect(text).not.toMatch(/Blank \/ Image-Only|Untagged or flat/);
+      }
+      const direct = await srv.rpc('tools/call', { name: 'extract_document_text', arguments: { file_path: original_path } });
+      expect(direct.result?.structuredContent?.text, JSON.stringify(direct).slice(0, 1000)).toContain('Orchid marker 127');
+      const scanned = await preview('before_after', scan);
+      expect(scanned).toMatchObject({ originalStatus: 'image-only', reviewRequired: true });
+      expect(fs.readFileSync(scanned.output, 'utf8')).toContain('appears to be a scan');
+    } finally {
+      srv.kill();
+    }
+  }, 400000);
+
+  it('keeps bundle previews side-effect free and agrees with the individual reading and Braille exports', async () => {
+    const tmp = makeTmp('allo-bundle-live-');
+    const file_path = path.join(tmp, 'notice.html');
+    const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>School</title></head>' +
+      '<body><main><h1>School</h1><p>El año escolar comienza el próximo sábado. El niño trajo una piña.</p></main></body></html>';
+    fs.writeFileSync(file_path, html);
+    const srv = startMcpServer({ ALLOFLOW_MCP_ALLOWED_ROOTS: tmp });
+    try {
+      await srv.rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'bundle-test', version: '1' } });
+      const call = async (format, args = {}) => {
+        const reply = await srv.rpc('tools/call', { name: 'export_alt_format', arguments: { file_path, format, ...args } });
+        expect(reply.error).toBeUndefined();
+        expect(reply.result.isError, JSON.stringify(reply.result.content?.[0]).slice(0, 250)).not.toBe(true);
+        return reply.result.structuredContent;
+      };
+      const output_dir = path.join(tmp, 'preview', 'nested');
+      const prior = fs.readdirSync(tmp);
+      const preview = await call('bundle', { dry_run: true, output_dir });
+      expect(preview).toMatchObject({ dryRun: true, output: null, artifacts: {} });
+      expect(fs.readdirSync(tmp)).toEqual(prior);
+      const original_path = path.join(tmp, 'original.txt');
+      fs.writeFileSync(original_path, 'Synthetic original notice');
+      const brf = await call('brf');
+      const before = await call('before_after', { original_path });
+      const result = await call('bundle', { formats: ['html', 'before_after', 'brf'], original_path, low_vision_toolbar: true });
+      expect(fs.readFileSync(file_path, 'utf8')).toBe(html);
+      expect(result.artifacts.brf.path).not.toBe(brf.output);
+      expect(result.artifacts.brf.diacriticsSimplified).toBe(5);
+      expect(result.artifacts.brf.warnings).toEqual(brf.warnings);
+      expect(result.artifacts.brf.deliveryStatus).toEqual(brf.deliveryStatus);
+      expect(result.artifacts.before_after.originalStatus).toEqual(before.originalStatus);
+      expect(before.originalStatus).toEqual('readable');
+      expect(fs.readFileSync(result.artifacts.before_after.path, 'utf8')).toContain('Synthetic original notice');
+      const manifest = JSON.parse(fs.readFileSync(result.manifestPath, 'utf8'));
+      expect(manifest.warnings).toEqual(result.warnings);
+      expect(manifest.reviewRequired).toBe(true);
+      expect(manifest.deliveryStatus).toEqual('review-required');
+      const absent = await call('before_after');
+      expect(absent).toMatchObject({ originalStatus: 'not-provided', simulated: true, reviewRequired: true });
+      expect(fs.readFileSync(absent.output, 'utf8')).not.toContain('Blank / Image-Only');
+    } finally {
+      srv.kill();
+    }
   });
 
   it('Live MCP server exposes all upgraded schemas within 50 tools / <65KB and executes export_alt_format (before_after & bundle) + showcase extras + google_url validation', async () => {

@@ -17,7 +17,7 @@ if (typeof window === 'undefined') return;
 if (window.AlloModules && window.AlloModules.GenerationHelpersModule) { console.log('[CDN] GenerationHelpersModule already loaded, skipping'); return; }
 ${source}
 window.AlloModules.GenerationHelpersModule = true;
-console.log('[GenerationHelpers] 3 helpers registered (handleGenerateMath + handleGenerateFullPack + handleComplexityAdjustment)');
+console.log('[GenerationHelpers] Generation and reading adjustment helpers registered');
 })();
 `;
 

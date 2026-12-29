@@ -177,6 +177,13 @@ describe('Pass-5 F-57, F-60, F-63, F-64, F-66 core platform & rules safeguards',
       ['alloflow_ai_secrets_locked_v1', '1'],
       ['alloflow_retention_legal_hold_v1', '1'],
       ['alloflow_corrupt_cache', '{broken'],
+      ['alloflow_ui_strings_cache', '{}'],
+      ['alloflow_help_strings_cache', '{}'],
+      ['other_app_cache', 'owned by another app'],
+      ['allo_dict_school', 'available offline'],
+      ['alloflow-packets-teacher-draft/1/vocab', 'draft'],
+      ['allo_media_preferences', 'choice'],
+      ['alloflow-packets-results/1', 'work'],
       ['alloStudentProfiles', '[]'],
     ]);
     clinicalPrefixes.forEach((p) => local.set(p + 'record_1', 'clinical'));
@@ -185,7 +192,8 @@ describe('Pass-5 F-57, F-60, F-63, F-64, F-66 core platform & rules safeguards',
       key: (i) => Array.from(local.keys())[i] ?? null,
       getItem: (k) => (local.has(k) ? local.get(k) : null),
       setItem: (k, v) => { local.set(k, String(v)); },
-      clear: () => local.clear(),
+      removeItem: (k) => local.delete(k),
+      clear: () => { throw Error('Never clear this whole origin'); },
     };
 
     const databases = new Map([
@@ -242,16 +250,17 @@ describe('Pass-5 F-57, F-60, F-63, F-64, F-66 core platform & rules safeguards',
     vm.runInNewContext(wipeCode + '\nthis.wipe = _alloWipeCachedDeviceData; this.keepRe = ALLO_WIPE_KEEP_RE;', sandbox);
     await sandbox.wipe();
 
-    // Local storage: access code, legal hold and every clinical prefix survive; the rest is gone.
+    // Only replaceable, named application caches should be removed.
     for (const k of ['alloflow_last_crash', 'alloflow_educator_access_code_v1', 'alloflow_educator_access_backoff_v1', 'alloflow_ai_secrets_locked_v1']) expect(local.has(k), k).toBe(true);
     expect(local.get('alloflow_retention_legal_hold_v1')).toBe('1');
     clinicalPrefixes.forEach((p) => expect(local.get(p + 'record_1'), p).toBe('clinical'));
     expect(local.has('alloflow_corrupt_cache')).toBe(false);
-    expect(local.has('alloStudentProfiles')).toBe(false);
+    for (const k of ['alloflow_ui_strings_cache', 'alloflow_help_strings_cache']) expect(local.has(k), k).toBe(false);
+    for (const k of ['alloStudentProfiles', 'other_app_cache', 'allo_dict_school',
+      'alloflow-packets-teacher-draft/1/vocab', 'allo_media_preferences', 'alloflow-packets-results/1']) expect(local.has(k), k).toBe(true);
 
-    // Device store: only the protected clinical namespace is left; other databases are deleted.
-    expect(Array.from(databases.keys())).toEqual(['allo_device_storage']);
-    expect(Array.from(databases.get('allo_device_storage').keys())).toEqual(['protected_clinical_records store_v1']);
+    expect(Array.from(databases.keys())).toEqual(['allo_device_storage', 'allo_adventure_images', 'clinical_looking_name']);
+    expect(Array.from(databases.get('allo_device_storage').keys())).toEqual(['protected_clinical_records store_v1', 'progress student_1']);
     expect(databases.get('allo_device_storage').get('protected_clinical_records store_v1').value).toBe('ENCRYPTED');
 
     // The crash screen calls this function and waits for it before reloading.

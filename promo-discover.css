@@ -69,6 +69,12 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
     .action,.frame { transition:transform .15s ease-out }
     .action:hover,.frame:hover { transform:translateY(-2px) }
 }
+@media (forced-colors: active) {
+    header,.card,.pane,.story,.note,.frame { background:Canvas; color:CanvasText; border:1px solid CanvasText; box-shadow:none }
+    button,.action,.secondary,select { background:ButtonFace; color:ButtonText; border:1px solid ButtonText }
+    :focus-visible { outline:3px solid Highlight; outline-offset:3px }
+    [aria-current],[aria-pressed="true"],[aria-selected="true"] { forced-color-adjust:none; background:Highlight; color:HighlightText; border:2px solid Highlight }
+}
 @media print {
     nav,footer,.skip,.actions,button,.no-print,body:has(#result:not([hidden])) #questions { display:none!important }
     header,.pane,.note,body { background:none; color:#142344; padding:0; margin:12px 0; border:0; font-size:11pt }

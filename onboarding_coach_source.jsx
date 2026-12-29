@@ -499,9 +499,29 @@ function OnboardingCoach(props) {
     setConfirmReset(false);
     setIsOpen(false);
   };
+  var handlePanelEscape = function () {
+    if (speakingRef.current) { stopCoachSpeech(); return; }
+    if (confirmReset) { setConfirmReset(false); return; }
+    closePanel();
+  };
 
-  useCoachDialogFocus(isOpen, panelRef, closePanel, null, launcherRef);
+  useCoachDialogFocus(isOpen, panelRef, handlePanelEscape, null, launcherRef);
   useCoachDialogFocus(showConsent, consentRef, handleConsentDecline, consentDeclineRef, panelRef);
+
+  var handleCoachRovingKeyDown = function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    var isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+    var nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    var prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+    var items = Array.prototype.slice.call(event.currentTarget.querySelectorAll('button:not([disabled])'));
+    var idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === 'Home') items[0].focus();
+    else if (event.key === 'End') items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
 
   var coachSpeechMountedRef = React.useRef(true);
   var coachBionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : function () { return false; });
@@ -850,7 +870,7 @@ function OnboardingCoach(props) {
           data-onboarding-coach="true"
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-2"
           style={{
-            position: props.embedded ? 'relative' : 'fixed', bottom: props.embedded ? undefined : '24px', right: props.embedded ? undefined : '24px', zIndex: 9000,
+            position: props.embedded ? 'relative' : 'fixed', bottom: props.embedded ? undefined : '24px', insetInlineEnd: props.embedded ? undefined : '24px', zIndex: 9000,
             minHeight: '44px', padding: '10px 20px', borderRadius: '999px',
             backgroundColor: '#4338ca',
             backgroundImage: 'linear-gradient(135deg, #7c3aed 0%, #4338ca 100%)',
@@ -901,6 +921,7 @@ function OnboardingCoach(props) {
               background: '#fff', borderRadius: '20px',
               maxWidth: '720px', width: '100%',
               maxHeight: '90vh', overflowY: 'auto',
+              textAlign: 'start',
               boxShadow: '0 25px 60px rgba(0,0,0,0.35)',
             }}
           >
@@ -925,7 +946,7 @@ function OnboardingCoach(props) {
                   </p>
                 </div>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+              <div data-onboarding-header-actions="true" onKeyDown={handleCoachRovingKeyDown} style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                 {canOpenCoachReadingSettings && (
                   <button
                     type="button"
@@ -1174,7 +1195,7 @@ function OnboardingCoach(props) {
                   aria-controls="onboarding-coach-qa-body"
                   className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-700"
                   style={{
-                    width: '100%', minHeight: '44px', padding: '12px 14px', textAlign: 'left',
+                    width: '100%', minHeight: '44px', padding: '12px 14px', textAlign: 'start',
                     border: 'none', background: 'transparent', cursor: 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                     gap: '8px',
@@ -1282,7 +1303,7 @@ function OnboardingCoach(props) {
                           borderTopLeftRadius: '4px',
                         }}>
                           <div aria-live="polite" aria-busy="true" aria-atomic="true">
-                            <span aria-hidden="true" style={{ display: 'inline-block', marginRight: '6px' }}>
+                            <span aria-hidden="true" style={{ display: 'inline-block', marginInlineEnd: '6px' }}>
                               {'\u{1F916}'}
                             </span>
                             <span style={{ fontWeight: 700 }}>
@@ -1355,7 +1376,7 @@ function OnboardingCoach(props) {
 
                     {/* Action chips from the latest bot reply */}
                     {coachAvailable && !inFlight && lastChips.length > 0 && (
-                      <div style={{
+                      <div data-coach-action-chips="true" onKeyDown={handleCoachRovingKeyDown} style={{
                         marginBottom: '10px', display: 'flex', flexWrap: 'wrap', gap: '8px',
                       }}>
                         {lastChips.map(function (chip, ci) {
@@ -1432,7 +1453,7 @@ function OnboardingCoach(props) {
                         <p style={{ margin: '0 0 6px', fontSize: '12px', fontWeight: 700, color: '#475569' }}>
                           {copy('onboarding.starter_prompts_heading', 'Try asking:')}
                         </p>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        <div onKeyDown={handleCoachRovingKeyDown} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                           {starterPrompts.map(function (promptText, pIdx) {
                             return (
                               <button
@@ -1445,7 +1466,7 @@ function OnboardingCoach(props) {
                                   minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                                   background: '#f5f3ff', border: '1px solid #ddd6fe',
                                   color: '#4c1d95', fontSize: '12px', fontWeight: 600,
-                                  cursor: 'pointer', textAlign: 'left',
+                                  cursor: 'pointer', textAlign: 'start',
                                 }}
                               >
                                 {promptText}
@@ -1629,6 +1650,7 @@ function OnboardingCoach(props) {
               background: '#fff', borderRadius: '20px',
               maxWidth: '520px', width: '100%',
               padding: '24px',
+              textAlign: 'start',
               boxShadow: '0 30px 70px rgba(0,0,0,0.4)',
             }}
           >
@@ -1647,7 +1669,7 @@ function OnboardingCoach(props) {
                 "the chat. Ask about strategies and tools in general terms."
               )}
             </p>
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+            <div data-coach-consent-actions="true" onKeyDown={handleCoachRovingKeyDown} style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button
                 ref={consentDeclineRef}
                 type="button"

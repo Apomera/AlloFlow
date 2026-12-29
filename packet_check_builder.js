@@ -1308,7 +1308,7 @@
       + '  <div class="cbm-fields"><div class="cbm-field">Student Code: ' + escHtml(learnerLabel) + '</div><div class="cbm-field">Examiner: ' + escHtml(examinerLabel) + '</div><div class="cbm-field">Session date: ' + escHtml(dateLabel) + '</div></div>\n'
       + '  <p class="ex-cue">' + timerCue + '</p>\n'
       + '  <p class="cbm-dir"><strong>Administration:</strong> ' + escHtml(literacyDirections(meta, 'examinerDirections', ranType)) + '</p>\n'
-      + '  <table class="ex-table" aria-label="Examiner scoring stimulus with cumulative counts"><thead><tr><th>Line</th><th>' + (k === 'RAN' ? 'Items (slash each one missed)' : 'Stimulus (note miscues above or slash)') + '</th><th>' + escHtml(cumLabel) + '</th></tr></thead><tbody>' + examinerRows + '</tbody></table>\n'
+      + '  <table class="ex-table" aria-label="Examiner scoring stimulus with cumulative counts"><thead><tr><th scope="col">Line</th><th scope="col">' + (k === 'RAN' ? 'Items (slash each one missed)' : 'Stimulus (note miscues above or slash)') + '</th><th scope="col">' + escHtml(cumLabel) + '</th></tr></thead><tbody>' + examinerRows + '</tbody></table>\n'
       + (k === 'RAN' ? '' : '  <div class="ex-legend" aria-label="Running-record miscue legend"><span>&#10003; = Correct</span><span>&#10007; = Substitution</span><span>&mdash; = Omission</span><span>^ = Insertion</span><span>SC = Self-Correction (no error)</span><span>T = Told (3s hesitation)</span></div>\n'
       + '  <div class="ex-tally" aria-label="Running-record miscue tally boxes">'
       + '<div class="ex-box"><b>Substitutions</b></div>'

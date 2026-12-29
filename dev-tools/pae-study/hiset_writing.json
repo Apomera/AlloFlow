@@ -1,0 +1,439 @@
+{
+  "rubricCriteria": [
+    {
+      "id": "clear-position",
+      "label": "Clear Position / Thesis",
+      "description": "State one clear, debatable stance on the prompt question in your opening paragraph and stay consistent with that claim from start to finish.",
+      "score6Indicator": "Presents a focused, insightful claim early in the essay and maintains a steady, persuasive line of reasoning throughout every paragraph.",
+      "checkHint": "Underline your thesis sentence in paragraph 1. Could a reader immediately tell whether you agree more with Passage A, Passage B, or a clear middle policy?"
+    },
+    {
+      "id": "evidence-both-passages",
+      "label": "Evidence from Both Passages",
+      "description": "Support your argument with specific facts, reasons, or short quotes from both passages, explaining in your own words how each detail backs up your point.",
+      "score6Indicator": "Integrates accurate, well-chosen evidence from both passages seamlessly with original analysis and real-world reasoning rather than copying long blocks of text.",
+      "checkHint": "Check that you referenced at least one concrete detail from Passage A and at least one from Passage B, and followed every quote with a sentence explaining why it matters."
+    },
+    {
+      "id": "counterargument-rebuttal",
+      "label": "Addressing the Counterargument",
+      "description": "Acknowledge the strongest point from the opposing viewpoint fairly, then explain why your own position remains stronger or more practical.",
+      "score6Indicator": "Evaluates the opposing argument respectfully and refutes it with targeted reasoning, showing why its benefits are outweighed by its drawbacks or limits.",
+      "checkHint": "Look for a paragraph that begins with a concession phrase such as 'Although supporters of Passage B point out...' followed immediately by 'However...' and your response."
+    },
+    {
+      "id": "logical-organization",
+      "label": "Logical Paragraph Organization",
+      "description": "Group related ideas into clear paragraphs—an introduction with a thesis, focused body paragraphs with topic sentences, and a conclusion that reinforces your main claim.",
+      "score6Indicator": "Uses purposeful paragraph breaks, clear topic sentences, and a logical progression of ideas so each paragraph builds directly on the one before it.",
+      "checkHint": "Read only the first sentence of each paragraph. Together, do those sentences tell the complete story of your argument in a sensible order?"
+    },
+    {
+      "id": "transitions-tone",
+      "label": "Academic Transitions & Tone",
+      "description": "Connect sentences and paragraphs with smooth academic transitions while maintaining a respectful, formal voice appropriate for a civic or workplace essay.",
+      "score6Indicator": "Employs varied, precise transition phrases to signal shifts between claims, evidence, and counterarguments, keeping an objective, confident tone without slang.",
+      "checkHint": "Circle your transition words. Replace repetitive starters like 'Also' or 'And then' with stronger links such as 'Furthermore,' 'In contrast,' or 'Consequently.'"
+    },
+    {
+      "id": "conventions-proofreading",
+      "label": "Conventions & Proofreading",
+      "description": "Review spelling, capitalization, punctuation, verb tense, and complete sentences so grammar slips never distract from your ideas.",
+      "score6Indicator": "Demonstrates strong control of standard written English, varied sentence structures, accurate punctuation, and only rare, minor mechanical errors.",
+      "checkHint": "Read your draft softly aloud during the last five minutes. Fix any run-on sentences, missing periods, or mismatched subjects and verbs."
+    }
+  ],
+  "transitionBank": {
+    "claim": [
+      "After weighing both perspectives, the stronger course of action is to...",
+      "While this issue presents real trade-offs, communities benefit most when they...",
+      "A careful look at the evidence demonstrates that...",
+      "Although each viewpoint raises valid concerns, the most sustainable solution is to...",
+      "In order to support both workers and local communities, leaders should...",
+      "Ultimately, the long-term advantages of this approach outweigh its drawbacks because...",
+      "Rather than relying on short-term fixes, decision-makers should prioritize..."
+    ],
+    "evidence": [
+      "As the author of Passage A points out, ...",
+      "According to Passage B, ...",
+      "This claim is reinforced by the fact that...",
+      "For example, the first passage highlights that...",
+      "Evidence from the opposing text actually confirms that...",
+      "In practical terms, this means that...",
+      "A clear illustration of this impact appears when..."
+    ],
+    "counterargument": [
+      "Supporters of the opposing view reasonably argue that...",
+      "Critics of this proposal raise an important concern: ...",
+      "It is true, as Passage B notes, that...",
+      "At first glance, the argument in favor of the alternative seems convincing because...",
+      "Opponents rightly emphasize the challenge of...",
+      "Admittedly, adopting this policy could create short-term difficulties such as...",
+      "Some employers and residents worry that..."
+    ],
+    "rebuttal": [
+      "However, this concern overlooks a critical reality: ...",
+      "Even though that challenge is real, it can be addressed by...",
+      "Despite this valid caution, the evidence shows that...",
+      "While short-term costs matter, failing to act creates an even larger expense because...",
+      "That argument assumes conditions cannot change, yet...",
+      "Nevertheless, the broader benefits remain more compelling because...",
+      "On closer examination, this objection weakens when we consider that..."
+    ],
+    "conclusion": [
+      "In summary, the strongest path forward balances...",
+      "Taken together, both passages confirm that...",
+      "For these reasons, communities and employers should...",
+      "Ultimately, choosing this direction builds a more dependable future by...",
+      "When both sides are weighed fairly, the evidence points clearly toward...",
+      "Moving ahead with this strategy will not solve every challenge overnight, yet it ensures that...",
+      "In the end, investing in practical, lasting solutions serves everyone best."
+    ]
+  },
+  "prompts": [
+    {
+      "id": "hiset-transit",
+      "title": "Expanding Free Public Transit in Greater Portland",
+      "topicTag": "Civic Policy & Transportation",
+      "suggestedMinutes": 45,
+      "targetWords": 300,
+      "promptQuestion": "Read the two passages about eliminating bus fares across Greater Portland. Then write an essay presenting your own position on whether the region should make public transit permanently fare-free or keep modest fares to fund more frequent service. Use specific evidence from both passages, address the opposing viewpoint, and explain your reasoning clearly.",
+      "passageA": {
+        "stance": "Make Greater Portland buses permanently fare-free to expand access and speed up routes.",
+        "authorRole": "Greater Portland Commuter Equity Coalition",
+        "paragraphs": [
+          "Public transit works best when it is treated like a public library or a sidewalk: open to every resident without a daily fee at the door. Across Greater Portland, many hospitality workers, home health aides, and adult learners rely on Metro buses to reach shifts in Portland, South Portland, and Westbrook. Even a two-dollar fare adds up to more than eighty dollars a month for a single commuter, forcing tight household budgets to choose between bus passes, groceries, and winter heating bills.",
+          "Eliminating fares also makes buses run faster and more smoothly. Drivers no longer have to pause at busy stops while passengers search for exact change or tap damaged fare cards, cutting boarding delays during snowy morning commutes. Because passenger fares cover less than fifteen percent of total operating costs anyway, replacing farebox revenue with regional municipal funding and business partnerships removes expensive ticket machines while boosting ridership, lowering downtown traffic congestion, and helping local employers retain dependable staff."
+        ],
+        "keyQuotes": [
+          "Public transit works best when it is treated like a public library or a sidewalk: open to every resident without a daily fee at the door.",
+          "Because passenger fares cover less than fifteen percent of total operating costs anyway, replacing farebox revenue with regional municipal funding and business partnerships removes expensive ticket machines while boosting ridership"
+        ]
+      },
+      "passageB": {
+        "stance": "Keep affordable fares and targeted discounts so transit agencies can fund frequent, reliable bus service.",
+        "authorRole": "Regional Transit Finance & Operations Analyst",
+        "paragraphs": [
+          "Although fare-free buses sound welcoming, riders consistently report that frequency and reliability matter far more than saving two dollars per trip. A free bus that arrives only once every forty-five minutes or stops running before a late hospital shift ends does little to help a working parent get home safely. Keeping modest fares—paired with free passes for students, seniors, and low-income residents—protects the people who need financial relief most while keeping a steady revenue stream dedicated solely to transit.",
+          "When transit agencies give up millions in annual fare revenue, they must compete every year against schools, road repairs, and housing programs for limited municipal tax dollars. During an economic downturn, city councils often trim transit budgets first, leading to canceled routes and longer waits in the cold. Maintaining reasonable fares alongside discounted pass programs allows Greater Portland transit systems to hire more drivers, extend evening schedules, and expand reliable service into neighboring towns where workers actually live."
+        ],
+        "keyQuotes": [
+          "riders consistently report that frequency and reliability matter far more than saving two dollars per trip.",
+          "Keeping modest fares—paired with free passes for students, seniors, and low-income residents—protects the people who need financial relief most while keeping a steady revenue stream dedicated solely to transit."
+        ]
+      },
+      "outlineStems": {
+        "claim": "Greater Portland should [make buses permanently fare-free / keep modest fares with targeted discounts] because...",
+        "evidenceA": "As Passage [A/B] explains, ...",
+        "counterclaim": "Supporters of the opposing policy in Passage [B/A] point out that...",
+        "rebuttal": "However, this concern can be answered because...",
+        "conclusion": "Ultimately, investing in [universal fare-free access / dependable, frequent service] best supports Greater Portland workers and families."
+      },
+      "sampleStrongThesis": [
+        "Greater Portland should make public buses permanently fare-free because removing daily fees lowers financial barriers for essential workers, speeds up boarding, and can be funded more equitably through regional partnerships.",
+        "Greater Portland should retain modest bus fares alongside free passes for low-income riders and students because dependable frequency and evening service require a stable, dedicated funding source."
+      ],
+      "modelSnippet": "Supporters of fare-free buses in Passage A rightly observe that daily fares can cost commuters more than eighty dollars a month and slow boarding during winter weather. However, Passage B offers a more practical priority for working families by showing that \"frequency and reliability matter far more than saving two dollars per trip.\" A free bus still fails a nurse or hotel worker if budget cuts eliminate evening routes. By keeping modest fares for riders who can pay while offering free passes to students, seniors, and low-income residents, Greater Portland can protect vulnerable budgets without risking painful service reductions."
+    },
+    {
+      "id": "hiset-remote-work",
+      "title": "Remote & Hybrid Work vs. In-Person Workplaces",
+      "topicTag": "Modern Workplace & Careers",
+      "suggestedMinutes": 45,
+      "targetWords": 300,
+      "promptQuestion": "Read the two passages discussing whether employers should make remote and hybrid work a permanent standard for eligible office roles or prioritize in-person work environments. Write a well-developed essay taking a clear position. Support your argument with evidence from both passages and address the opposing perspective.",
+      "passageA": {
+        "stance": "Adopt permanent remote and hybrid schedules for eligible roles to widen talent access and support working families.",
+        "authorRole": "Maine Workforce Flexibility Advocate",
+        "paragraphs": [
+          "Permanent remote and hybrid work options have opened doors for thousands of capable adults who previously faced steep barriers to office careers. In a largely rural state like Maine, commuting an hour each way along winter roads costs workers substantial fuel money, vehicle wear, and family time. Allowing employees in administrative, customer-support, and technical roles to work from home even three days a week gives parents flexibility for school pick-ups, helps caregivers assist older relatives, and lets rural residents compete for higher-paying jobs headquartered in Portland or Augusta.",
+          "Employers gain measurable advantages as well. Companies that offer hybrid schedules report lower turnover, fewer unscheduled absences during snowstorms, and broader applicant pools that include people with mobility disabilities. Modern collaboration tools—such as shared documents, scheduled video check-ins, and clear project trackers—allow managers to evaluate employees by actual completed work rather than hours spent sitting at a downtown desk."
+        ],
+        "keyQuotes": [
+          "Allowing employees in administrative, customer-support, and technical roles to work from home even three days a week gives parents flexibility for school pick-ups, helps caregivers assist older relatives, and lets rural residents compete for higher-paying jobs",
+          "allow managers to evaluate employees by actual completed work rather than hours spent sitting at a downtown desk."
+        ]
+      },
+      "passageB": {
+        "stance": "Prioritize in-person workplaces to strengthen mentorship, training, and equitable team collaboration.",
+        "authorRole": "Operations Manager & Career Mentor",
+        "paragraphs": [
+          "While working from home feels convenient for experienced staff, primarily in-person workplaces remain essential for learning, mentorship, and fair advancement. Newer employees—especially career changers, young adults, and multilingual professionals entering a U.S. office for the first time—learn unspoken workplace habits by observing colleagues, asking quick five-minute questions across a desk, and joining spontaneous problem-solving conversations. When teams work mostly through chat messages and scheduled video calls, newcomers often hesitate to interrupt busy supervisors and feel isolated.",
+          "In-person work also protects workplace fairness and community vitality. In many organizations, frontline employees in healthcare, retail, and maintenance must commute every day while salaried managers stay home, creating quiet resentment across departments. Furthermore, local cafes, transit lines, and small downtown businesses depend on steady weekday foot traffic. Bringing teams together in person most days of the week builds trust faster, accelerates skill development, and strengthens the shared culture that keeps organizations resilient."
+        ],
+        "keyQuotes": [
+          "Newer employees—especially career changers, young adults, and multilingual professionals entering a U.S. office for the first time—learn unspoken workplace habits by observing colleagues",
+          "Bringing teams together in person most days of the week builds trust faster, accelerates skill development, and strengthens the shared culture that keeps organizations resilient."
+        ]
+      },
+      "outlineStems": {
+        "claim": "Employers should [make hybrid and remote work a permanent option / prioritize primarily in-person workplaces] because...",
+        "evidenceA": "Passage [A/B] highlights a key benefit when it notes that...",
+        "counterclaim": "On the other hand, the author of Passage [B/A] warns that...",
+        "rebuttal": "Yet this drawback does not outweigh the main advantage because...",
+        "conclusion": "Therefore, choosing a [flexible hybrid model / strong in-person culture] gives workers and employers the best long-term results."
+      },
+      "sampleStrongThesis": [
+        "Employers should adopt permanent hybrid work schedules for eligible roles because reducing daily commutes expands career access for parents, caregivers, and rural Maine residents while maintaining strong productivity.",
+        "Organizations should prioritize in-person workplaces because daily face-to-face collaboration provides essential mentorship for new employees and fosters fairer, more unified teams."
+      ],
+      "modelSnippet": "Advocates for in-person offices in Passage B raise an important point when they explain that newcomers and career changers \"learn unspoken workplace habits by observing colleagues.\" That kind of informal mentorship genuinely helps early-career staff grow. Still, Passage A demonstrates that a structured hybrid schedule solves that problem without forcing harsh daily winter commutes. By designating two shared in-office days for hands-on training and team meetings while permitting three remote days, employers can protect mentorship while allowing parents, caregivers, and rural Mainers to compete fairly for strong office careers."
+    },
+    {
+      "id": "hiset-ai-hiring",
+      "title": "AI Screening Tools in Job Hiring",
+      "topicTag": "Technology & Fair Employment",
+      "suggestedMinutes": 45,
+      "targetWords": 300,
+      "promptQuestion": "Read the two passages debating the use of artificial intelligence (AI) software to screen job applications and rank candidates. Write an argumentative essay stating whether employers should adopt AI hiring tools to review resumes or rely on human reviewers instead. Incorporate specific evidence from both passages and address the opposing view.",
+      "passageA": {
+        "stance": "Use well-audited AI screening tools to handle high application volume quickly and consistently.",
+        "authorRole": "Human Resources Technology Director",
+        "paragraphs": [
+          "When a single hospital or municipal job posting attracts three hundred applications in one weekend, small human resources teams simply cannot read every resume carefully without help. Well-designed AI screening software solves this bottleneck by matching applicants' stated licenses, language skills, and shift availability against objective job requirements in seconds. Instead of leaving qualified candidates waiting weeks for a reply—or losing them to faster competitors—automated screening ensures that every submission is reviewed promptly rather than ignored after a tired recruiter skims the first forty files.",
+          "Used properly, screening software can also reduce certain human biases. Unlike rushed reviewers who may unconsciously favor familiar school names or spotless formatting, structured skills-matching tools can be configured to hide applicants' names, addresses, and graduation dates. When employers audit the software regularly and keep human managers in charge of final interviews, AI tools create a faster, more consistent first step that respects every applicant's time."
+        ],
+        "keyQuotes": [
+          "automated screening ensures that every submission is reviewed promptly rather than ignored after a tired recruiter skims the first forty files.",
+          "structured skills-matching tools can be configured to hide applicants' names, addresses, and graduation dates."
+        ]
+      },
+      "passageB": {
+        "stance": "Limit or reject automated AI resume screening because algorithms can repeat bias and overlook non-traditional talent.",
+        "authorRole": "Workforce Equity & New Mainer Career Advisor",
+        "paragraphs": [
+          "Automated hiring software promises fairness, yet in practice it often shuts out capable workers whose career paths do not fit a narrow template. Most AI screening tools are trained on past hiring records, which means they can quietly copy old biases—penalizing employment gaps caused by parenting, caregiving, or refugee resettlement. Worse still, keyword-driven algorithms frequently reject skilled immigrants and career changers whose international degrees, foreign job titles, or hands-on volunteer experience use slightly different wording than the employer's checklist.",
+          "In a state like Maine, where employers urgently need nurses, engineers, technicians, and bilingual office staff, letting software automatically discard resumes costs businesses valuable talent. A trained human reviewer can spot a former pharmacist from another country who is ready to excel as a pharmacy technician, whereas an algorithm sees only missing local keywords. Hiring decisions affect a family's livelihood; applicants deserve the judgment and flexibility of a human reader, not a silent automated rejection."
+        ],
+        "keyQuotes": [
+          "Most AI screening tools are trained on past hiring records, which means they can quietly copy old biases—penalizing employment gaps caused by parenting, caregiving, or refugee resettlement.",
+          "A trained human reviewer can spot a former pharmacist from another country who is ready to excel as a pharmacy technician, whereas an algorithm sees only missing local keywords."
+        ]
+      },
+      "outlineStems": {
+        "claim": "Employers should [use audited AI screening tools with human oversight / rely on human reviewers rather than automated AI screening] because...",
+        "evidenceA": "According to Passage [A/B], ...",
+        "counterclaim": "Those who favor the opposite approach in Passage [B/A] argue that...",
+        "rebuttal": "Although that point deserves attention, it falls short because...",
+        "conclusion": "In the end, fair hiring requires [consistent, audited screening speed / human judgment that recognizes diverse career paths]."
+      },
+      "sampleStrongThesis": [
+        "Employers should use regularly audited AI screening tools as a transparent first step because skills-based software reviews every application promptly and removes identifying details that trigger human bias.",
+        "Employers should rely on trained human reviewers rather than automated AI screening software because algorithms frequently repeat historical biases and unfairly filter out parents, career changers, and internationally trained workers."
+      ],
+      "modelSnippet": "Passage A makes a reasonable case that automated software helps busy HR teams ensure that \"every submission is reviewed promptly rather than ignored.\" Speed matters when hundreds of residents apply for a single opening. Nevertheless, Passage B exposes a much deeper danger: keyword filters routinely reject qualified adults with caregiving gaps or international credentials. As Passage B illustrates, a human recruiter can recognize how a foreign-trained pharmacist's skills transfer to a Maine pharmacy technician role, whereas an algorithm discards the resume immediately. Efficiency is meaningless if the system filters out the exact skilled workers Maine employers need most."
+    },
+    {
+      "id": "hiset-four-day-week",
+      "title": "Four-Day Workweeks for Full-Time Employees",
+      "topicTag": "Labor & Work-Life Balance",
+      "suggestedMinutes": 45,
+      "targetWords": 300,
+      "promptQuestion": "Read the two passages examining proposals to shift full-time workers from a traditional five-day workweek to a four-day workweek with no reduction in pay. Write an essay arguing whether employers should adopt four-day full-time schedules or preserve traditional five-day coverage. Support your position with specific evidence from both passages and respond to the opposing viewpoint.",
+      "passageA": {
+        "stance": "Adopt four-day full-time workweeks with maintained pay to boost worker health, retention, and focused productivity.",
+        "authorRole": "Workplace Productivity Researcher",
+        "paragraphs": [
+          "Across pilot programs in small businesses, municipal offices, and nonprofits, shifting full-time staff to a four-day workweek with unchanged pay has produced striking benefits for both workers and employers. Giving employees a full extra day off lowers burnout, cuts weekly commuting and childcare expenses, and provides time for medical appointments, continuing education, and family responsibilities that otherwise force workers to miss paid shifts. Employees return to work rested and far more likely to stay with their employer long term.",
+          "Critics often assume that fewer workdays automatically mean less output, yet multiple workplace trials show the opposite. When teams know they have thirty-two focused hours—or four structured days—to meet clear goals, they trim unnecessary meetings, streamline repetitive paperwork, and stay sharper during peak hours. In a tight labor market where replacing one experienced employee can cost thousands of dollars in recruiting and training, a four-day schedule becomes a powerful tool for attracting reliable talent without inflating payroll."
+        ],
+        "keyQuotes": [
+          "Giving employees a full extra day off lowers burnout, cuts weekly commuting and childcare expenses, and provides time for medical appointments, continuing education, and family responsibilities",
+          "When teams know they have thirty-two focused hours—or four structured days—to meet clear goals, they trim unnecessary meetings, streamline repetitive paperwork, and stay sharper during peak hours."
+        ]
+      },
+      "passageB": {
+        "stance": "Maintain five-day full-time schedules to ensure dependable staffing, affordable services, and manageable workday lengths.",
+        "authorRole": "Small Business & Service Sector Association",
+        "paragraphs": [
+          "While a four-day workweek with full pay works smoothly in certain office settings, applying it broadly creates serious staffing and cost pressures across essential industries. Clinics, childcare centers, grocery stores, and repair shops cannot simply close on Fridays without inconveniencing customers and families who rely on five- or seven-day coverage. To keep doors open while giving full-time staff a paid day off, small businesses would need to hire additional workers—an expense that often forces higher prices for local customers or cuts to employee benefits.",
+          "Even compressed four-day schedules of four ten-hour shifts carry hidden drawbacks. Longer workdays clash directly with elementary school hours and daycare pick-up deadlines, placing extra strain on working parents rather than relieving it. In physically demanding jobs such as construction, nursing, and warehouse logistics, ten-hour shifts increase fatigue and workplace injury risk during the final hours of the day. Flexible paid time off within a standard five-day week serves a wider range of workers more fairly."
+        ],
+        "keyQuotes": [
+          "Clinics, childcare centers, grocery stores, and repair shops cannot simply close on Fridays without inconveniencing customers and families who rely on five- or seven-day coverage.",
+          "Longer workdays clash directly with elementary school hours and daycare pick-up deadlines, placing extra strain on working parents rather than relieving it."
+        ]
+      },
+      "outlineStems": {
+        "claim": "Employers should [expand four-day full-time workweeks / preserve traditional five-day schedules with flexible time off] because...",
+        "evidenceA": "Support for this position appears in Passage [A/B], which notes that...",
+        "counterclaim": "Conversely, Passage [B/A] raises a valid point about...",
+        "rebuttal": "However, this objection can be overcome because...",
+        "conclusion": "Ultimately, adopting [well-planned four-day schedules / dependable five-day staffing] creates healthier workplaces and stronger communities."
+      },
+      "sampleStrongThesis": [
+        "Employers should adopt four-day full-time workweeks with staggered coverage because reducing burnout improves employee retention, trims wasted meeting time, and gives adults essential space for family and education.",
+        "Most employers should maintain standard five-day full-time schedules supported by flexible paid leave because four-day schedules either strain essential service budgets or force exhausting ten-hour shifts that clash with childcare."
+      ],
+      "modelSnippet": "Proponents of the four-day workweek in Passage A highlight real gains, noting that an extra day off \"lowers burnout, cuts weekly commuting and childcare expenses,\" and encourages workers to trim unnecessary meetings. Yet Passage B rightly cautions that service-based employers like clinics, childcare centers, and grocery stores cannot simply shut down every Friday without hiring costly backup staff. Moreover, compressing forty hours into four ten-hour shifts increases fatigue and collides with school pick-up times. Rather than pushing a one-size-fits-all four-day model, most Maine employers would serve families better by pairing five-day coverage with flexible paid leave."
+    },
+    {
+      "id": "hiset-community-solar",
+      "title": "Community Solar & Local Clean Energy Incentives",
+      "topicTag": "Energy & Household Costs",
+      "suggestedMinutes": 45,
+      "targetWords": 300,
+      "promptQuestion": "Read the two passages debating whether Maine should continue expanding state incentives for community solar projects or shift public dollars toward direct utility bill relief and grid upgrades. Write a clear, persuasive essay taking a stance on this issue. Use evidence from both passages and address the opposing argument.",
+      "passageA": {
+        "stance": "Continue strong incentives for community solar so renters and households can share in local clean energy savings.",
+        "authorRole": "Maine Clean Energy & Tenant Access Group",
+        "paragraphs": [
+          "For years, solar energy savings belonged mostly to homeowners who could afford rooftop panels and owned sunny roofs. Community solar programs change that equation by letting renters, apartment residents, and small businesses subscribe to a share of a shared local solar farm and receive monthly credits on their electric bills. Across Maine, community solar projects have helped thousands of households trim ten to fifteen percent off annual electricity charges while cutting reliance on imported fossil fuels whose prices spike unpredictably during harsh winters.",
+          "State incentives are also creating steady local jobs for Maine electricians, site engineers, and construction crews—careers that cannot be outsourced overseas. Generating electricity closer to the towns that use it reduces long-distance power loss and lowers harmful emissions that contribute to asthma and extreme coastal storms. Continuing targeted incentives ensures that working-class renters are not left behind as Maine modernizes its energy system."
+        ],
+        "keyQuotes": [
+          "Community solar programs change that equation by letting renters, apartment residents, and small businesses subscribe to a share of a shared local solar farm and receive monthly credits on their electric bills.",
+          "State incentives are also creating steady local jobs for Maine electricians, site engineers, and construction crews—careers that cannot be outsourced overseas."
+        ]
+      },
+      "passageB": {
+        "stance": "Reform or limit community solar subsidies so non-participating ratepayers do not shoulder higher electric bills.",
+        "authorRole": "Consumer Utility Ratepayer Watchdog",
+        "paragraphs": [
+          "Clean energy is a worthwhile goal, yet the way community solar incentives are funded can unfairly raise costs for everyday Maine households. When state programs pay generous above-market rates for small solar farms, electric utilities recover those subsidy costs through delivery charges spread across every customer's monthly bill. Families who never heard about community solar, who rent units where landlords control the electric account, or who cannot navigate complex subscription contracts end up paying more so developers and subscribers collect discounts.",
+          "Public energy dollars would go further if lawmakers prioritized two direct solutions: weatherizing older Maine homes to cut heating waste permanently and upgrading local power lines to prevent storm outages. Every winter, windstorms knock out electricity for tens of thousands of residents, costing families spoiled groceries and missed workdays. Focusing state funds on home insulation, heat-pump assistance for low-income households, and a stronger electric grid delivers immediate, visible fairness to every ratepayer."
+        ],
+        "keyQuotes": [
+          "Families who never heard about community solar, who rent units where landlords control the electric account, or who cannot navigate complex subscription contracts end up paying more",
+          "Focusing state funds on home insulation, heat-pump assistance for low-income households, and a stronger electric grid delivers immediate, visible fairness to every ratepayer."
+        ]
+      },
+      "outlineStems": {
+        "claim": "Maine should [continue expanding community solar incentives / redirect energy subsidies toward home weatherization and grid upgrades] because...",
+        "evidenceA": "As Passage [A/B] explains, ...",
+        "counterclaim": "Critics in Passage [B/A] raise an understandable concern when they point out that...",
+        "rebuttal": "Nevertheless, this issue can be resolved because...",
+        "conclusion": "When weighing fairness and long-term impact, Maine households benefit most from..."
+      },
+      "sampleStrongThesis": [
+        "Maine should continue supporting community solar incentives—paired with simpler enrollment for low-income tenants—because shared solar farms lower monthly electricity bills for renters and build local clean-energy careers.",
+        "Maine should scale back costly community solar subsidies and invest public energy funds directly in home weatherization and storm-resilient power lines so every ratepayer benefits fairly."
+      ],
+      "modelSnippet": "Ratepayer advocates in Passage B correctly warn that poorly designed subsidies can raise delivery charges for families who \"cannot navigate complex subscription contracts.\" Fairness across all electric bills must stay front and center. However, abandoning community solar altogether would erase the exact benefits Passage A documents: renters gaining ten to fifteen percent bill credits and Maine electricians earning steady local work. Rather than canceling community solar, lawmakers should simplify automatic enrollment for low-income tenants and cap developer payouts, keeping clean local power accessible without burdening non-participating households."
+    },
+    {
+      "id": "hiset-seasonal-training",
+      "title": "Year-Round Skills Training vs. Seasonal Employment in Maine",
+      "topicTag": "Maine Economy & Adult Education",
+      "suggestedMinutes": 45,
+      "targetWords": 300,
+      "promptQuestion": "Read the two passages offering different views on how Maine communities and adult learners should balance seasonal hospitality work with year-round career training programs. Write an argumentative essay explaining which priority deserves greater public investment and personal focus. Support your claim with evidence from both passages and address the opposing perspective.",
+      "passageA": {
+        "stance": "Prioritize public funding for year-round skills training and credentials to build stable, living-wage careers.",
+        "authorRole": "Adult Education & Career Pathways Coordinator",
+        "paragraphs": [
+          "Maine's coastal summer economy creates thousands of lively jobs between May and October, yet relying primarily on short-term seasonal employment leaves too many working families financially vulnerable when tourist traffic fades in November. Seasonal hospitality and landscaping positions rarely include year-round health insurance, paid family leave, or predictable winter hours, pushing workers into repeated cycles of unemployment filings and short-term debt just as winter heating costs climb.",
+          "Investing public dollars in year-round workforce training—such as Certified Nursing Assistant credentials, commercial driving licenses, early childhood education, and electrical apprenticeships—breaks that cycle permanently. Adult education centers and community colleges allow learners to earn respected certificates in months rather than years, moving graduates into stable twelve-month jobs where Maine employers face severe shortages. When residents gain portable, year-round skills, household incomes rise, local tax bases stabilize, and workers build genuine economic security in every season."
+        ],
+        "keyQuotes": [
+          "Seasonal hospitality and landscaping positions rarely include year-round health insurance, paid family leave, or predictable winter hours",
+          "Adult education centers and community colleges allow learners to earn respected certificates in months rather than years, moving graduates into stable twelve-month jobs where Maine employers face severe shortages."
+        ]
+      },
+      "passageB": {
+        "stance": "Support and strengthen seasonal employment alongside flexible training because tourism sustains Maine's economy and gives workers valuable entry-level flexibility.",
+        "authorRole": "Maine Coastal Hospitality & Small Business Owner",
+        "paragraphs": [
+          "Treating seasonal employment as second-rate overlooks how vital hospitality, marine trades, and tourism are to Maine's towns and to workers themselves. Visitors spend billions of dollars across coastal restaurants, inns, ferry lines, and retail shops each summer, funding municipal budgets and supporting local farmers, bakers, and repair contractors all year long. For many college students, retirees, parents, and newly arrived Mainers practicing English on the job, seasonal roles offer immediate paychecks, generous summer tips, and welcoming entry points without requiring upfront tuition or months out of the workforce.",
+          "Instead of discouraging seasonal work, state policy should pair seasonal industries with flexible winter upskilling—offering short evening classes, childcare stipends, and cross-training between summer hospitality and winter healthcare or office roles. Strengthening seasonal workers with portable benefits and off-season training keeps Maine's signature industries thriving while respecting workers who value flexible schedules and fast earnings."
+        ],
+        "keyQuotes": [
+          "For many college students, retirees, parents, and newly arrived Mainers practicing English on the job, seasonal roles offer immediate paychecks, generous summer tips, and welcoming entry points",
+          "Strengthening seasonal workers with portable benefits and off-season training keeps Maine's signature industries thriving while respecting workers who value flexible schedules and fast earnings."
+        ]
+      },
+      "outlineStems": {
+        "claim": "Maine should place its strongest investment in [year-round credential training / strengthening seasonal employment paired with off-season classes] because...",
+        "evidenceA": "Passage [A/B] demonstrates this need by pointing out that...",
+        "counterclaim": "Supporters of the viewpoint in Passage [B/A] emphasize that...",
+        "rebuttal": "While that contribution is important, the stronger priority remains clear because...",
+        "conclusion": "Ultimately, investing in [portable year-round skills / flexible seasonal-to-winter pathways] builds a stronger future for Maine families."
+      },
+      "sampleStrongThesis": [
+        "Maine should prioritize public investment in year-round credential training because portable healthcare, trades, and driving licenses deliver twelve-month income and benefits that seasonal jobs rarely provide.",
+        "Maine should support seasonal hospitality work alongside flexible winter upskilling because summer industries supply immediate income and language-building entry roles that sustain both families and local towns."
+      ],
+      "modelSnippet": "Hospitality owners in Passage B rightly note that summer tourism offers \"immediate paychecks, generous summer tips, and welcoming entry points\" for students and newcomers practicing workplace English. Those seasonal jobs keep coastal towns vibrant. However, Passage A reveals why seasonal work alone cannot anchor a family's budget: winter layoffs strip away steady hours and health coverage right when heating bills peak. Prioritizing year-round adult education certificates in CNA care, CDL driving, and skilled trades gives Maine workers twelve-month stability while still allowing anyone who wants summer hours to enter the workforce with stronger long-term options."
+    }
+  ],
+  "tutorQuickLaunches": [
+    {
+      "id": "tutor-esol-icebreaker",
+      "title": "15-Min Waitlist ESOL Icebreaker",
+      "targetSection": "#esol-lab",
+      "minutes": 15,
+      "steps": [
+        "Min 0–3 (Welcome & Comfort Check): Greet the learner warmly at 14 Locust St., open the ESOL & Workforce English Lab together, and invite them to pick a comfortable audio speed (Slower or Steady).",
+        "Min 3–7 (Quick Level Finder): Open 'Waitlist Self-Study Mode' and talk through the 5-Question Self-Check Level Finder out loud, reassuring the learner that this is friendly practice rather than a test.",
+        "Min 7–12 (Listen & Shadow): Choose one short Level 1–3 everyday dialogue, play the audio twice, and practice echoing two useful sentences together at a natural, relaxed pace.",
+        "Min 12–15 (Celebrate & Log): Ask the learner to say one new phrase from memory, point out one thing they did well, and log +15 min in the Learning Lab tracker using a lab code (no real names)."
+      ],
+      "encouragementTip": "Speak calmly and pause five full seconds after asking a question—quiet thinking time helps adult language learners organize English words with confidence."
+    },
+    {
+      "id": "tutor-casas-reading",
+      "title": "15-Min CASAS Document Reading",
+      "targetSection": "#dashboard",
+      "minutes": 15,
+      "steps": [
+        "Min 0–3 (Select CASAS Goal): On the main dashboard, select the CASAS Reading goal together and preview how everyday notices, pay stubs, and schedules use headings and bold words.",
+        "Min 3–7 (Skim Before Reading): Open a 5-question practice set and model how to read the question first, then scan the mini-document for matching keywords, dates, or dollar amounts.",
+        "Min 7–12 (Guided Learner Practice): Let the learner lead on the next three questions—ask them to point to the exact line in the passage that proves their chosen answer.",
+        "Min 12–15 (Review & Next Step): Revisit one tricky vocabulary word or missed item together, note the strategy that worked best, and log +15 min in the Learning Lab tracker."
+      ],
+      "encouragementTip": "Remind learners that adult readers rarely memorize every word on a flyer or form—finding the key line quickly is a smart real-world reading skill."
+    },
+    {
+      "id": "tutor-hiset-outline",
+      "title": "15-Min HiSET Essay Outline",
+      "targetSection": "#hiset-writing-lab",
+      "minutes": 15,
+      "steps": [
+        "Min 0–3 (Pick a Prompt): Open the HiSET Writing & Essay Workshop, let the learner choose a Maine topic they care about, and read the prompt question aloud together.",
+        "Min 3–8 (Compare Both Passages): Read Passage A and Passage B side by side, highlighting one strong fact or key quote from each author and asking which side feels more convincing.",
+        "Min 8–12 (Build a 5-Line Outline): Use the built-in Outline Stems to draft one clear thesis sentence, one supporting quote, one opposing point, and one rebuttal—short notes are fine!",
+        "Min 12–15 (Rubric Check & Log): Review the first three rubric checkboxes together so the learner leaves with a ready-to-write plan, then log +15 min in the Learning Lab tracker."
+      ],
+      "encouragementTip": "Celebrate clear thinking before worrying about spelling—on the HiSET essay, a strong position backed by both passages carries the biggest score boost."
+    },
+    {
+      "id": "tutor-uscis-civics",
+      "title": "15-Min USCIS Civics & Dictation",
+      "targetSection": "#interview-title",
+      "minutes": 15,
+      "steps": [
+        "Min 0–3 (Warm-Up & Pace): Open the USCIS Naturalization practice section, ask whether the learner is preparing for the standard list or 65/20 list, and practice one polite greeting ('Good morning, Officer').",
+        "Min 3–8 (Oral Civics Round): Run 6 to 8 oral civics prompts aloud, encouraging short, clear spoken answers and reminding the learner it is always okay to say 'Could you please repeat that?'",
+        "Min 8–12 (Reading & Dictation Practice): Practice two USCIS reading sentences aloud and dictate two short writing sentences slowly on scratch paper, checking capital letters and periods gently.",
+        "Min 12–15 (Confidence Recap & Log): Star two questions to review at home, praise accurate spoken phrasing, and log +15 min in the Learning Lab tracker."
+      ],
+      "encouragementTip": "Keep your tone warm and steady like a supportive interviewer—practicing the simple phrase 'Please repeat the question' lowers test-day nerves immediately."
+    },
+    {
+      "id": "tutor-diglit-email",
+      "title": "15-Min Digital Literacy & Email",
+      "targetSection": "#diglit-lab",
+      "minutes": 15,
+      "steps": [
+        "Min 0–3 (Hands on the Keyboard): Open the Digital Literacy Skills Lab on the Chromebook and keep the learner in the driver's seat—avoid taking over the touchpad unless they ask.",
+        "Min 3–7 (Checklist Walkthrough): Open the 'Email & Attachments' module, read the four checklist habits aloud, and practice writing a clear sample subject line on paper or in a draft box.",
+        "Min 7–12 (Scenario Check): Complete the interactive module questions together, pausing to discuss Reply vs. Reply All and how to spot a fake phishing email.",
+        "Min 12–15 (Safe Sign-Out & Log): Practice checking the Downloads folder and signing out cleanly on a shared lab Chromebook, then log +15 min in the Learning Lab tracker."
+      ],
+      "encouragementTip": "Let the learner click every button themselves, even if it takes an extra moment—muscle memory on the touchpad builds lasting independence faster than watching."
+    },
+    {
+      "id": "tutor-nmrc-interview",
+      "title": "15-Min NMRC Mock Job Interview",
+      "targetSection": "#nmrc-interview-lab",
+      "minutes": 15,
+      "steps": [
+        "Min 0–3 (Pick Sector & Goal): Open the NMRC Job Interview Simulator, ask which Maine career field the learner is targeting, and choose two realistic interview questions.",
+        "Min 3–7 (Build One STAR Story): Talk through Situation, Task, Action, and Result for one past job, volunteer role, or international credential—jotting down 3 to 4 cue words only.",
+        "Min 7–12 (Live Mock Role-Play): Ask the two questions in a friendly employer voice while the learner answers out loud, practicing eye contact, steady pacing, and one key workplace vocabulary term.",
+        "Min 12–15 (Strengths-First Feedback & Log): Share two specific strengths before giving one gentle suggestion to try next time, then log +15 min in the Learning Lab tracker."
+      ],
+      "encouragementTip": "Many New Mainers bring years of international professional experience—help them translate those real accomplishments into concise, proud American interview stories."
+    }
+  ]
+}

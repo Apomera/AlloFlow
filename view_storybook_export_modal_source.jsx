@@ -218,6 +218,7 @@ function _useStorybookDialogFocus(dialogRef, onClose, busy) {
       return true;
     });
     const handleKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!root.isConnected || event.defaultPrevented) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
@@ -269,8 +270,12 @@ function _useStorybookDialogFocus(dialogRef, onClose, busy) {
           try { node.removeAttribute('inert'); } catch (_) {}
         }
       });
-      const wasTopTrap = isTopTrap();
+      let wasTopTrap = true;
       if (trapStack) {
+        for (let i = trapStack.length - 1; i >= 0 && trapStack[i] !== trap; i--) {
+          const other = trapStack[i] && trapStack[i].root;
+          if (!other || !(other === root || (typeof other.contains === 'function' && (other.contains(root) || root.contains(other))))) { wasTopTrap = false; break; }
+        }
         const trapIndex = trapStack.indexOf(trap);
         if (trapIndex !== -1) trapStack.splice(trapIndex, 1);
       }
@@ -367,6 +372,18 @@ function StorybookExportModal({
           ? 'rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-indigo-900 font-medium'
           : 'text-slate-700';
 
+  const handleExportActionsKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
+    const items = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === 'Home') items[0].focus();
+    else if (event.key === 'End') items[items.length - 1].focus();
+    else items[(idx + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+  };
+
   const pointerStartedInsideRef = React.useRef(false);
   return (
     <div
@@ -382,7 +399,7 @@ function StorybookExportModal({
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="allo-docsuite bg-white rounded-2xl shadow-2xl max-h-[calc(100vh-2rem)] max-w-md w-full overflow-y-auto p-6 animate-in zoom-in-95 duration-300 motion-reduce:animate-none"
+        className="allo-docsuite bg-white rounded-2xl shadow-2xl max-h-[calc(100vh-2rem)] max-w-md w-full overflow-y-auto p-6 text-start animate-in zoom-in-95 duration-300 motion-reduce:animate-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby="storybook-export-title"
@@ -396,12 +413,12 @@ function StorybookExportModal({
             <BookOpen size={24} className="text-indigo-600" aria-hidden="true" />
           </div>
           <div>
-            <h3 id="storybook-export-title" className="text-xl font-bold text-slate-800">{t('adventure.storybook')}</h3>
-            <p className="text-sm text-slate-600">{t('adventure.export_options')}</p>
+            <h3 id="storybook-export-title" className="text-xl font-bold text-slate-800">{tx('adventure.storybook', 'Storybook')}</h3>
+            <p className="text-sm text-slate-600">{tx('adventure.export_options', 'Export options')}</p>
           </div>
         </div>
         <p id="storybook-export-description" className="text-slate-600 mb-5">
-          {t('adventure.storybook_export_description')}
+          {tx('adventure.storybook_export_description', 'Choose how you want to save your storybook.')}
         </p>
 
         <div className={`mb-5 rounded-xl border p-4 transition-colors motion-reduce:transition-none ${includeNarration ? 'border-indigo-400 bg-indigo-50' : 'border-indigo-200 bg-indigo-50/70'}`}>
@@ -446,7 +463,7 @@ function StorybookExportModal({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div data-storybook-export-actions="true" onKeyDown={handleExportActionsKeyDown} className="flex flex-col gap-3">
           <button
             type="button"
             aria-label={t('adventure.include_images')}
@@ -457,7 +474,7 @@ function StorybookExportModal({
             data-help-key="export_storybook_images"
           >
             <ImageIcon size={20} aria-hidden="true" />
-            {t('adventure.include_images')}
+            {tx('adventure.include_images', 'Export with images')}
           </button>
           <button
             type="button"
@@ -468,7 +485,7 @@ function StorybookExportModal({
             data-help-key="export_storybook_text"
           >
             <Type size={20} aria-hidden="true" />
-            {t('adventure.text_only')}
+            {tx('adventure.text_only', 'Text only')}
           </button>
           <button
             ref={cancelBtnRef}
@@ -481,7 +498,7 @@ function StorybookExportModal({
             disabled={busy && !localProcessing}
             className="min-h-11 w-full px-4 py-2 text-slate-600 hover:text-slate-700 text-sm transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 rounded-lg"
           >
-            {localProcessing ? tx('adventure.storybook_stop_export', 'Stop export') : t('common.cancel')}
+            {localProcessing ? tx('adventure.storybook_stop_export', 'Stop export') : tx('common.cancel', 'Cancel')}
           </button>
         </div>
 
@@ -494,7 +511,7 @@ function StorybookExportModal({
         >
           {busy && (
             <span
-              className="mr-2 inline-block h-4 w-4 animate-spin motion-reduce:animate-none rounded-full border-2 border-indigo-200 border-t-indigo-600 align-[-0.15em]"
+              className="me-2 inline-block h-4 w-4 animate-spin motion-reduce:animate-none rounded-full border-2 border-indigo-200 border-t-indigo-600 align-[-0.15em]"
               aria-hidden="true"
             />
           )}

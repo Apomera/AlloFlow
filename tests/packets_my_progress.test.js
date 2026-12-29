@@ -149,7 +149,7 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
 
     // Honest disclaimer verbatim
     expect(doc.getElementById('progress-disclaimer')?.textContent.trim()).toBe(
-      'For self-paced reading practice — not a standardized test or school grade. Everything stays in this browser tab.'
+      'These results guide practice. They do not set a grade. Saving progress on this device is optional.'
     );
 
     // Footer links + exact "Look inside a file" link to packets-verify.html
@@ -223,7 +223,8 @@ describe('My Reading Progress — static HTML, CSS, and JS hygiene', () => {
       ['packets-my-progress.css', cssSrc],
       ['packets-my-progress.js', jsSrc],
     ]) {
-      expect(src, `${name} British spelling`).not.toMatch(BRITISH);
+      // Exclude authentic French translation word "standardisé" (standardis\u00e9) from English British-spelling check.
+      expect(src.replace(/standardis(?:\\u00e9|é)/gi, ''), `${name} British spelling`).not.toMatch(BRITISH);
       expect(src, `${name} raw markup sink`).not.toMatch(UNSAFE_SINK_RE);
       expect(src, `${name} external URL`).not.toMatch(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
     }
@@ -258,7 +259,8 @@ describe('My Reading Progress — pure helper logic (summarizeSessions & recomme
       scaffoldRatePct: 8,
     });
     expect(adv.tier).toBe('advance');
-    expect(adv.headline).toBe('Ready for your next week or next track');
+    expect(adv.headline).toBe('Show how you solve something new');
+    expect(adv.detail).toContain('another day before changing tracks');
     expect(adv.links.map((l) => l.href)).toEqual([
       'packets-packs.html#path=path_912_reading',
       'packets-packs.html#path=path_68_reading',
@@ -319,7 +321,7 @@ describe('My Reading Progress — pure helper logic (summarizeSessions & recomme
     expect(empty.tier).toBe('none');
   });
 
-  it('summarizes multi-strand sessions, Maze fluency, and Placement Check catNudge cleanly', () => {
+  it('summarizes sessions and Maze fluency while withholding a referral from an earlier incomplete starter', () => {
     const sessions = [
       {
         sessionId: 'pl-low-z1',
@@ -384,7 +386,7 @@ describe('My Reading Progress — pure helper logic (summarizeSessions & recomme
     expect(summary.snapshot.totalActiveSeconds).toBe(540 + 720 + 180);
     expect(summary.snapshot.totalMinutes).toBe(24);
     expect(summary.snapshot.placement).toBeTruthy();
-    expect(summary.snapshot.placement.catNudge).toBe(true);
+    expect(summary.snapshot.placement.catNudge).toBe(false);
     expect(summary.snapshot.placement.strands.word_study.track).toBe('bridge');
     expect(summary.snapshot.placement.strands.comprehension.track).toBe('advanced');
 
@@ -403,13 +405,14 @@ describe('My Reading Progress — pure helper logic (summarizeSessions & recomme
     const compacted = sessions.map((s) => tracker.compactSession(s));
     const roundTrip = tracker.summarizeSessions(JSON.parse(JSON.stringify(compacted)));
     expect(roundTrip.snapshot.totalMinutes).toBe(summary.snapshot.totalMinutes);
-    expect(roundTrip.snapshot.placement.catNudge).toBe(true);
+    expect(roundTrip.snapshot.placement.catNudge).toBe(false);
     expect(roundTrip.byStrand.maze_fluency.latestMazeScore).toBe(18);
 
     // Plain-text summary is clean and grade-label-free
     const txt = tracker.buildPlainTextSummary(summary);
     expect(txt).toContain('My Reading Progress Summary');
-    expect(txt).toContain('packets-cat.html');
+    expect(txt).toContain('Choose with a teacher');
+    expect(txt).not.toContain('packets-cat.html');
     expect(txt).toContain('Maze Reading Fluency: 90% first-try');
     expect(txt).not.toMatch(GRADE_LABEL);
     expect(txt).not.toContain('!');
@@ -424,6 +427,11 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     });
     const w = dom.window;
     const d = w.document;
+    // Keep dated fixtures independent of when this test runs.
+    const DateClass = w.Date;
+    w.Date = class extends DateClass {
+      constructor(...args) { super(...(args.length ? args : [2026, 11, 21, 15, 0])); }
+    };
     if (existingStorage) {
       w.localStorage.setItem(tracker.STORAGE_KEY, existingStorage);
     }
@@ -433,6 +441,176 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     d.dispatchEvent(new w.Event('DOMContentLoaded'));
     return { dom, w, d };
   }
+
+  it('keeps original tries, clues, listening and extra Story Trail practice distinct in every return format', async () => {
+    const { w, d } = bootDom();
+    const file = (name, body) => ({ name, size: body.length, text: async () => body });
+    const story = buildResultObj({
+      sessionId: 'trail-42', packetId: 'story-trail-phonics-42', title: 'Clues at the shore',
+      durationMs: 180000, activeMs: 0,
+      items: ['ship', 'shop', 'chip', 'ship'].map((word, i) => ({
+        n: i + 1, itemId: 'plank_build-' + i, activity: 'plank_build', word, target: word,
+        responses: i ? [word] : ['chip', word], attempts: i ? 1 : 2, firstTry: i !== 0,
+        correct: true, done: true, ms: 0,
+        supports: [{}, { hint: 1 }, { audio: 1 }, { firmUp: 1 }][i],
+      })),
+    });
+    story.player = 'alloflow-story-trail/1';
+    story.trailMeta = { step: '4' };
+    const csv = sealCsv(story);
+    const mailbox = JSON.stringify({
+      kind: 'alloflow-take-home-submission',
+      takeHomeResult: { ...story, packet: { ...story.packet, id: 'PK-ROOM-42' } },
+    });
+    const direct = JSON.stringify(story);
+    const bundle = JSON.stringify(reader.makeBundle({ sessions: (await reader.read(direct)).sessions }));
+    try {
+      for (const source of [direct, csv, mailbox, bundle]) {
+        const parsed = await reader.read(source);
+        expect(parsed.ok).toBe(true);
+        const sessions = parsed.bundle ? parsed.bundle.sessions : parsed.sessions;
+        expect(sessions[0].summary.storyTrail).toMatchObject({
+          subject: 'phonics', attempted: 3, firstTry: 2, independent: 1, reviewed: 1, reviewRight: 1,
+          target: 'ship', withHelp: 1, audio: 1,
+        });
+        if (source !== csv) expect(sessions[0].summary.storyTrail.step).toBe(4);
+        expect(tracker.summarizeSessions(sessions).snapshot.totalActiveSeconds).toBe(0);
+      }
+      const dropped = await w.AlloPacketMyProgress._controller.handleFiles([
+        file('story.json', direct), file('copy.csv', csv), file('portfolio.json', bundle), file('turn-in.json', mailbox),
+      ]);
+      expect(dropped).toEqual({ added: 1, duplicates: 3, skipped: 0 });
+      const card = d.getElementById('story-progress');
+      expect(card.hidden).toBe(false);
+      expect(card.textContent).toContain('2 of 3 right on the first try');
+      expect(card.textContent).toContain('1 of those without a clue or model');
+      expect(card.textContent).toContain('1 of 1 right, counted separately');
+      expect(card.querySelector('a').href).toContain('packets-pathway.html#step=4&zen=1&student=RiverFox4');
+    } finally { w.close(); }
+  });
+
+  it('maps distinct weeks from CSV and JSON, follows the requested school level and refuses a group file', async () => {
+    const { w, d } = bootDom();
+    const ctl = w.AlloPacketMyProgress._controller;
+    const file = (name, body) => ({ name, size: body.length, text: async () => body });
+    const week = (n, id, band = 'ms') => buildResultObj({
+      sessionId: id, packetId: 'oer_' + band + '_t2_w' + n,
+      title: 'Reading Practice: Builder Week ' + n, durationMs: 10000,
+      items: [{ n: 1, itemId: 'g1', activity: 'gram_spot', target: 'Subject', responses: ['Subject'],
+        attempts: 1, firstTry: true, correct: true, done: true, ms: 10000 }],
+    });
+    try {
+      const a = week(1, 'original');
+      const b = week(2, 'someone-else');
+      b.learner = b.learnerName = 'SecondReader';
+      const dropped = await ctl.handleFiles([
+        file('first.csv', sealCsv(a)), file('first.json', JSON.stringify(a)),
+        file('again.json', JSON.stringify(week(1, 'again'))),
+        file('third.json', JSON.stringify(week(3, 'third'))),
+        file('group.json', JSON.stringify({ kind: 'alloflow-kiosk-station-bundle', domain: 'reading', sessions: [a, b] })),
+      ]);
+      expect(dropped).toEqual({ added: 3, duplicates: 1, skipped: 1 });
+      const map = '[data-level-map-strand="grammar_syntax"] ';
+      expect(d.querySelectorAll(map + '.is-done')).toHaveLength(2);
+      expect(d.querySelector(map + '.is-now').getAttribute('data-level-week')).toBe('2');
+      expect(d.querySelector(map + '.is-now').href).toContain('path_68_reading&auto=week&week=2&track=builder');
+      expect(d.querySelector(map + '[data-level-week="3"]').href).toContain('path_68_reading&auto=week&week=3&track=builder');
+      d.querySelector('[data-band-pick="hs"]').click();
+      expect(d.querySelectorAll(map + '.is-done')).toHaveLength(0);
+      await ctl.handleFiles([file('high.csv', sealCsv(week(1, 'high', 'hs')))]);
+      expect(d.querySelectorAll(map + '.is-done')).toHaveLength(1);
+      expect(d.querySelector(map + '.is-now').href).toContain('path_912_reading&auto=week&week=2');
+      expect(ctl.getSessions().map(s => s.learner)).not.toContain('SecondReader');
+    } finally { w.close(); }
+  });
+
+  it('holds affected saved answers on reload and keeps the current route, rule and version', () => {
+    const base = { sessionId: 'old', learner: 'R2', packetId: 'oer_ms_t1_w8', title: 'Route', date: '2026-12-19',
+      summary: { attempted: 1, firstTryPct: 100, accuracyPct: 100 }, activeS: 1200, dateFromFile: true,
+      items: [{ itemId: 's3-nb_q2', activity: 'comp_evidence_click', attempted: true, correct: true, firstTry: true }] };
+    const step = { sessionId: 'step', learner: 'R2', packetId: 'pathway-step-3', packetVersion: 'v2-offline-school',
+      date: '2026-12-18', items: [{ itemId: 'a', activity: 'pathway_step', attempted: true, correct: false }],
+      pathwayEvidence: { rule: 'coverage-2', route: 'offline', coverage: [] } };
+    const current = tracker.compactSession({ ...base, sessionId: 'current', packetVersion: 'r2-aa22' });
+    expect(current.readingReview).toBeUndefined();
+    expect(current.items[0].practice).toBe(false);
+    const old = { version: 1, sessions: [base, step] };
+    const { w, d } = bootDom(JSON.stringify(old));
+    try {
+      const ctl = w.AlloPacketMyProgress._controller;
+      const rechecked = ctl.getSessions();
+      expect(rechecked[0].items[0]).toMatchObject({ correct: true, practice: true, provisional: true });
+      expect(ctl.getLastSummary().byStrand.comprehension_strategy.items).toBe(0);
+      expect(ctl.getLastSummary().snapshot.weekly.undated).toBe(1);
+      expect(d.querySelector('[data-session-row="old"]').textContent).toContain('Earlier evidence key');
+      expect(d.querySelector('[data-session-row="old"]').textContent).not.toContain('100%');
+      expect(d.querySelector('[data-session-row="step"]').textContent).toContain('School coverage');
+      const text = w.AlloPacketMyProgress.buildPlainTextSummary(ctl.getLastSummary());
+      expect(text).toContain('nb_q2');
+      expect(text).toContain('v2-offline-school');
+      expect(text).toContain('coverage-2');
+      const after = JSON.parse(JSON.stringify(rechecked.concat(current))).map(tracker.compactSession);
+      expect(after[0].items[0].practice).toBe(true);
+      expect(after[1].pathwayEvidence.rule).toBe('coverage-2');
+      expect(after[2].items[0].practice).toBe(false);
+    } finally { w.close(); }
+  });
+
+  it('erases the last saved row, clears written work, and cancels an unfinished import on a shared device', async () => {
+    const s = { sessionId: 'writing', learner: 'R2', title: 'Fictional title', date: '2026-12-20',
+      items: [{ itemId: 'q', activity: 'comp_reflect', practice: true, attempted: true, responses: ['Sample blue feather'] }] };
+    const { w, d } = bootDom(JSON.stringify({ version: 1, sessions: [s] }));
+    try {
+      const ctl = w.AlloPacketMyProgress._controller;
+      expect(d.getElementById('dashboard').textContent).toContain('Sample blue feather');
+      d.getElementById('cert-name').value = 'RiverFox';
+      d.querySelector('[data-session-row="writing"] button.row-remove').click();
+      expect(w.localStorage.getItem(tracker.STORAGE_KEY)).toBeNull();
+      expect(d.getElementById('dashboard').textContent).not.toMatch(/Sample blue feather|Fictional title/);
+      expect(d.getElementById('cert-name').value).toBe('');
+      expect(d.getElementById('remember-progress').checked).toBe(false);
+      const result = buildResultObj({ sessionId: 'test', packetId: 'reading', title: 'In progress',
+        startedLocal: '2026-12-21T10:30:00', activeMs: 60000,
+        items: [{ n: 1, activity: 'morph_peel', itemId: 'mp1', responses: ['try'], attempts: 1, done: true }] });
+      let unlock;
+      const hold = new Promise(resolve => { unlock = resolve; });
+      const pending = ctl.handleFiles([{ name: 'wait.json', text: () => hold }]);
+      d.getElementById('erase-progress').click();
+      unlock(JSON.stringify(result));
+      expect((await pending).added).toBe(0);
+      expect(ctl.getSessions()).toHaveLength(0);
+      expect(d.getElementById('dashboard').hidden).toBe(true);
+      const a = { ...result, learner: 'R3', learnerName: 'R3', sessionId: 'new' };
+      const anon = { ...result, learner: '', learnerName: '', sessionId: 'blank' };
+      const incoming = await ctl.handleFiles([a, anon].map(data => ({ name: 'next.json', text: async () => JSON.stringify(data) })));
+      expect(incoming).toMatchObject({ added: 1, skipped: 1 });
+      expect(ctl.getSessions().map(s => s.learner)).toEqual(['R3']);
+      expect(w.localStorage.getItem(tracker.STORAGE_KEY)).toBeNull();
+    } finally { w.close(); }
+  });
+
+  it('aligns the practice pack with the hint-aware suggestion for the same strand', () => {
+    const items = [{ activity: 'gram_choice', itemId: '1', correct: true, firstTry: true, supports: 'hint:1' }];
+    const sum = tracker.summarizeSessions([{ sessionId: 'hints', date: '2026-12-21', items }]);
+    expect(sum.byStrand.grammar_syntax.recommendation.tier).toBe('parallel');
+    expect(tracker.selectAdaptivePackTargets(sum).gramTier).toBe('builder');
+  });
+
+  it('counts only a strand with an attempted scored task, keeps wrong answers and stops at week 12', () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({
+      sessionId: 'attempt-' + i, packetId: 'oer_ms_t1_w' + (i + 1),
+      items: [
+        { activity: 'gram_spot', attempted: true, correct: false, firstTry: false },
+        { activity: 'morph_peel', practice: true, firstTry: true },
+        { activity: 'comp_reflect', responses: ['One clue I found.'] },
+      ],
+    }));
+    const strands = tracker.summarizeSessions(rows).byStrand;
+    expect(tracker.weeklyPlan(strands.grammar_syntax, 'ms')).toMatchObject({ recorded: 12, next: null });
+    expect(tracker.weeklyPlan(strands.grammar_syntax, 'hs').next).toBe(1);
+    expect(tracker.weeklyPlan(strands.word_study_morphology, 'ms').next).toBe(1);
+    expect(tracker.weeklyPlan(strands.comprehension_strategy, 'ms').next).toBe(1);
+  });
 
   it('loads real CSV outputs for Morphology, Comprehension, Grammar, and Placement Check, renders 3-strand bars, enforces opt-in localStorage, and erases cleanly', async () => {
     const morphCsv = sealCsv(buildResultObj({
@@ -547,17 +725,18 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     expect(d.getElementById('dashboard').hidden).toBe(false);
     expect(d.getElementById('empty-guide').hidden).toBe(true);
 
-    // Snapshot bar shows 4 sessions, 38 active min (9 + 11 + 8 + 10), 4 distinct days, and CAT decoding link
+    // Snapshot bar retains four sessions and 38 active minutes. Earlier forms cannot assign a next check.
     const snapText = d.getElementById('snapshot-bar').textContent;
     expect(snapText).toContain('4');
     expect(snapText).toContain('38 min');
-    expect(d.querySelector('#snapshot-bar a[href="packets-cat.html"]')).toBeTruthy();
+    expect(d.querySelector('#snapshot-bar a[href="packets-cat.html"]')).toBeNull();
 
-    // Placement banner triggers catNudge because Word Study Zone 1 = 1/3 (33% < 60%)
+    // Keep the historical count. Avoid routing a student from a legacy score.
     const placeBanner = d.getElementById('placement-banner');
     expect(placeBanner.hidden).toBe(false);
-    expect(placeBanner.querySelector('[data-cat-nudge="1"]')).toBeTruthy();
-    expect(placeBanner.querySelector('a[href="packets-cat.html"]')).toBeTruthy();
+    expect(placeBanner.textContent).toContain('Choose with a teacher');
+    expect(placeBanner.querySelector('[data-cat-nudge="1"]')).toBeNull();
+    expect(placeBanner.querySelector('a[href="packets-cat.html"]')).toBeNull();
 
     // All 3 reading strands + Maze card rendered with role="progressbar" and zero grade labels
     const cards = [...d.querySelectorAll('[data-strand-card]')];
@@ -733,10 +912,11 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     expect(mazeCard.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('90');
     expect(mazeCard.textContent).toContain('9 right (net 8)');
 
-    // High placement shows Advanced Reader with NO catNudge
+    // Even a high earlier score needs a teacher choice.
     const placeBanner = d.getElementById('placement-banner');
     expect(placeBanner.hidden).toBe(false);
-    expect(placeBanner.textContent).toContain('Advanced Reader');
+    expect(placeBanner.textContent).toContain('Choose with a teacher');
+    expect(placeBanner.textContent).not.toContain('Advanced Reader');
     expect(placeBanner.querySelector('[data-cat-nudge="1"]')).toBeNull();
 
     // Duplicate upload is skipped cleanly
@@ -769,7 +949,8 @@ describe('My Reading Progress — JSDOM end-to-end flow with real AlloWordSounds
     d.getElementById('copy-summary').click();
     await Promise.resolve();
     expect(copiedText).toContain('My Reading Progress Summary');
-    expect(copiedText).toContain('Advanced Reader');
+    expect(copiedText).not.toContain('Advanced Reader');
+    expect(copiedText).toContain('Choose with a teacher');
     expect(d.getElementById('copy-said').textContent).toContain('Copied');
 
     w.close();
@@ -784,6 +965,11 @@ describe('My Reading Progress — Weekly Goal Ring, Milestones, Printable Certif
     });
     const w = dom.window;
     const d = w.document;
+    // Keep dated fixtures independent of when this test runs.
+    const DateClass = w.Date;
+    w.Date = class extends DateClass {
+      constructor(...args) { super(...(args.length ? args : [2026, 11, 21, 15, 0])); }
+    };
     if (existingStorage) {
       w.localStorage.setItem(tracker.STORAGE_KEY, existingStorage);
     }
@@ -803,7 +989,8 @@ describe('My Reading Progress — Weekly Goal Ring, Milestones, Printable Certif
       { sessionId: 'recent-4', date: '2026-12-21', activeS: 480 }, // 8 min
     ];
 
-    const w45 = tracker.computeWeeklyMinutes(sessions, 45);
+    const today = new Date(2026, 11, 21, 23, 45);
+    const w45 = tracker.computeWeeklyMinutes(sessions, 45, today);
     expect(w45.goalMin).toBe(45);
     expect(w45.weeklyMinutes).toBe(38);
     expect(w45.totalMinutes).toBe(58);
@@ -815,7 +1002,7 @@ describe('My Reading Progress — Weekly Goal Ring, Milestones, Printable Certif
     expect(w45.windowEndDate).toBe('2026-12-21');
     expect(w45.ariaLabel).toBe('38 of 45 weekly reading minutes completed');
 
-    const w30 = tracker.computeWeeklyMinutes(sessions, 30);
+    const w30 = tracker.computeWeeklyMinutes(sessions, 30, today);
     expect(w30.met).toBe(true);
     expect(w30.pct).toBe(100);
     expect(w30.remainingMinutes).toBe(0);
@@ -826,6 +1013,30 @@ describe('My Reading Progress — Weekly Goal Ring, Milestones, Printable Certif
     expect(empty.weeklyMinutes).toBe(0);
     expect(empty.totalMinutes).toBe(0);
     expect(empty.met).toBe(false);
+  });
+
+  it('uses the local day, exact seconds, and only dated work for a weekly goal', () => {
+    const t = new Date(2026, 2, 10, 0, 5);
+    const past = { sessionId: 'one', date: '2026-03-03', activeS: 2150 };
+    const near = { sessionId: 'two', date: '2026-03-04', activeS: 899 };
+    const other = [
+      { sessionId: 'undated', activeS: 4000 },
+      { sessionId: 'copied', dateFromFile: true, date: '2026-03-10', activeS: 7000 },
+      { sessionId: 'future', date: '2026-03-11', activeS: 950 },
+      { sessionId: 'typo', date: '2026-02-30', activeS: 1800 }
+    ];
+    const minutes = input => tracker.computeWeeklyMinutes(input, 15, t);
+    expect(minutes([past])).toMatchObject({ known: true, weeklySeconds: 0, weeklyMinutes: 0, met: false });
+    expect(minutes(other)).toMatchObject({ known: false, weeklySeconds: null, met: false, undated: 3, future: 1 });
+    expect(minutes([...other, past, near, near])).toMatchObject({
+      known: true, weeklyMinutes: 14, weeklySeconds: 899, pct: 99, met: false, remainingMinutes: 1
+    });
+    const now = { sessionId: 'three', start: t.getTime(), activeS: 1 };
+    expect(minutes([near, now])).toMatchObject({ weeklySeconds: 900, weeklyMinutes: 15, met: true });
+    expect(tracker.computeWeeklyMinutes([near, now], 15, new Date(2026, 2, 17))).toMatchObject({ weeklySeconds: 0, met: false });
+    const sum = tracker.summarizeSessions(Array.from({ length: 6 }, (_, i) => ({ ...past, sessionId: String(i) })), { now: t });
+    expect(sum.milestones.map(m => m.label)).toEqual(['Six Reading Sessions']);
+    expect(tracker.buildCertificateHtml(sum)).not.toContain('6-Week Practice Track');
   });
 
   it('builds a standalone strict-CSP printable certificate HTML with milestones, nickname escaping, and honest footer', () => {
@@ -864,7 +1075,7 @@ describe('My Reading Progress — Weekly Goal Ring, Milestones, Printable Certif
       },
     ];
 
-    const summary = tracker.summarizeSessions(sessions, { weeklyGoalMin: 60 });
+    const summary = tracker.summarizeSessions(sessions, { weeklyGoalMin: 60, now: new Date(2026, 11, 21) });
     const ids = summary.milestones.map((m) => m.id);
     expect(ids).toEqual(expect.arrayContaining([
       'word_study_milestone',
@@ -1141,5 +1352,26 @@ describe('Results reader & follow-up registration — comp_organizer, gram_parag
     expect(rescueEntry).toBeTruthy();
     expect(rescueEntry.label).toBe('In-packet step-down rescue');
     expect(rescueEntry.items).toBe(2);
+  });
+
+  it('includes no-referrer, light color-scheme, forced-colors, and print resets on study plan and flashcard HTML exports', () => {
+    const summary = tracker.summarizeSessions([{
+      sessionId: 'sp-a11y-1',
+      learner: 'CedarOwl2',
+      date: '2026-12-21',
+      activeS: 600,
+      items: [
+        { itemId: 'm1', activity: 'morph_peel', word: 'unpredictable', correct: false, firstTry: false, attempted: true },
+        { itemId: 'm2', activity: 'morph_meaning', word: 'preview', correct: true, firstTry: true, attempted: true },
+      ],
+    }]);
+    const studyPlan = tracker.buildStudyPlanHtml(summary, { studentName: 'CedarOwl2' });
+    const flashcards = tracker.buildMyWordsFlashcardsHtml(summary, { studentName: 'CedarOwl2' });
+    for (const html of [studyPlan, flashcards]) {
+      expect(html).toContain('<meta name="referrer" content="no-referrer">');
+      expect(html).toContain(':root{color-scheme:light}');
+      expect(html).toContain('@media (forced-colors:active)');
+      expect(html).toContain('@media print{body{padding:0;color:#000;background:#fff}');
+    }
   });
 });

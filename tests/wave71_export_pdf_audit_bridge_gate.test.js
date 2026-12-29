@@ -84,7 +84,7 @@ describe('Wave 71A: Export key-strip parity, fail-closed guards & canonical TEAC
 
   beforeAll(() => {
     loadAlloModule('export_module.js');
-    const sanitizeSlice = sliceBetween(previewSource, 'function _builderSanitizeAssessmentRoot(root)', 'return root;\n}', { label: 'builder sanitize', includeEnd: true });
+    const sanitizeSlice = sliceBetween(previewSource, 'function _builderClearResponseState(root)', 'return root;\n}', { label: 'builder sanitize', includeEnd: true });
     const removeSlice = sliceBetween(previewSource, 'function _removeStudentPackageTeacherSections(root)', 'return teacherOnly.length;\n}', { label: 'remove teacher sections', includeEnd: true });
     builderSanitizers = new Function(`${removeSlice}\n${sanitizeSlice}\nreturn { _removeStudentPackageTeacherSections, _builderSanitizeAssessmentRoot };`)();
   });

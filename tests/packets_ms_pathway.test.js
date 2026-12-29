@@ -156,6 +156,7 @@ describe('Middle School Reading Pathway (Grades 6-8) — Comprehension Bank, 36 
       expect(mazeRec.bandKey, `${unit.id} maze 6-8`).toBe('6-8');
 
       const compiled = starterPacks.buildPackFile(unit);
+      expect(compiled.html, unit.id).toContain(unit.id);
       expect(compiled.html, unit.id).toContain("connect-src 'none'");
       expect(compiled.html, `${unit.id} grade-free`).not.toMatch(/\bGrade\s*[0-9]/i);
     }
@@ -188,6 +189,10 @@ describe('Middle School Reading Pathway (Grades 6-8) — Comprehension Bank, 36 
         expect(bundle.startHere).toContain('00-Reading-Placement-Check.html');
         expect(bundle.startHere).toContain('NOT a standardized test');
         expect(bundle.startHere).toContain('packets-cat.html');
+        expect(bundle.startHere).toContain('This folder has Form ' + (sem === 2 ? 'B' : 'A'));
+        expect(bundle.startHere).toContain('packets-reading-plan.html');
+        expect(bundle.startHere).toContain('on a later day');
+        expect(bundle.startHere).not.toMatch(/ready to advance|85%/i);
         expect(bundle.startHere).toContain('packets-my-progress.html');
         expect(bundle.startHere).toContain('packets-results.html');
         expect(bundle.startHere).not.toMatch(BRITISH);
@@ -211,10 +216,10 @@ describe('Middle School Reading Pathway (Grades 6-8) — Comprehension Bank, 36 
     }
   });
 
-  it('auto-opens Middle School view on packets-packs.html#path=path_68_reading, toggles Grades 6-8 / 9-12 cleanly, and filters ms zone in packets-comprehension.html', () => {
+  it('focuses the requested Middle School week, toggles Grades 6-8 / 9-12 cleanly, and filters ms zone in packets-comprehension.html', async () => {
     const packsHtml = read('packets-packs.html');
     const dom = new JSDOM(packsHtml, {
-      url: 'https://packets.test/packets-packs.html#path=path_68_reading',
+      url: 'https://packets.test/packets-packs.html#path=path_68_reading&auto=week&week=9&track=advanced',
       runScripts: 'outside-only',
     });
     const w = dom.window;
@@ -226,6 +231,8 @@ describe('Middle School Reading Pathway (Grades 6-8) — Comprehension Bank, 36 
       w.eval(read(sc.getAttribute('src')));
     }
     d.dispatchEvent(new w.Event('DOMContentLoaded'));
+    await new Promise(resolve => w.setTimeout(resolve, 10));
+    expect(d.activeElement.getAttribute('data-ms-unit-try')).toBe('oer_ms_t3_w9');
 
     // Exact 23 assets unchanged in packets-packs.html
     const assetCount = 1 + d.querySelectorAll('link[rel="icon"], link[rel="stylesheet"], script[src]').length;

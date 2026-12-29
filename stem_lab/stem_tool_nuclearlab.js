@@ -4025,7 +4025,7 @@
       pendingFocus.current = true;
       saveStudio(function (current) { return Object.assign({}, current, { mission: missionId, firstDiscovery: 'explore' }); }, 'studio');
     }
-    return h('div', { className: 'nk-workspace', 'data-nuclear-lab': mode === 'studio' ? 'true' : undefined, 'data-ns-large': !!d.nkLargeText, 'data-ns-reduced': wsReduced, 'data-nk-reduce-motion': wsReduced ? 'true' : 'false', 'data-theme': wsContrast ? 'contrast' : (wsLight ? 'light' : 'dark'), style: { containerType: 'inline-size' } },
+    return h('div', { className: 'nk-workspace', 'data-nuclear-lab': mode === 'studio' ? 'true' : undefined, 'data-cvd-palette': (d && d._cvdPalette) ? 'okabe-ito' : 'standard', 'data-ns-large': !!d.nkLargeText, 'data-ns-reduced': wsReduced, 'data-nk-reduce-motion': wsReduced ? 'true' : 'false', 'data-theme': wsContrast ? 'contrast' : (wsLight ? 'light' : 'dark'), style: { containerType: 'inline-size' } },
       h('style', null, NK_STUDIO_CSS),
       h('div', { className: 'nk-studio-banner' },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 260px' } },
@@ -4052,6 +4052,36 @@
             h('button', { type: 'button', className: 'nk-quick-chip', onClick: function () { changeView('reference'); } }, '📚 ' + __alloT('stem.nuclearlab.quick_reference', 'Reference guide'))
           ))
       ),
+      h(NuclearLabCvdBar, {
+        React: React,
+        initial: !!(d && d._cvdPalette),
+        isDark: !wsLight,
+        onToggle: function (next) {
+          if (typeof ctx.setToolData === 'function') {
+            ctx.setToolData(function (prev) {
+              var cur = prev && prev._nuclearLab;
+              cur = (cur && typeof cur === 'object' && !Array.isArray(cur)) ? cur : {};
+              return Object.assign({}, prev, { _nuclearLab: Object.assign({}, cur, { _cvdPalette: next }) });
+            });
+          }
+          if (typeof ctx.announceToSR === 'function') {
+            ctx.announceToSR(next
+              ? 'Okabe-Ito colorblind-safe alpha, beta, gamma, and neutron particle badges enabled.'
+              : 'Standard Nuclear Lab palette restored.');
+          }
+        },
+        onExportSheet: function (isCvd) {
+          _exportNuclearLabSheetHtml({
+            viewLabel: mode === 'reactor' ? 'Reactor Control Room' : mode === 'reference' ? 'All Topics & Routes' : 'Experiment Studio',
+            routesDone: completedCount + '/6 discoveries',
+            evidenceDone: evMasteredCount + '/' + EVIDENCE_CLAIMS.length,
+            cvdSafe: isCvd
+          });
+          if (typeof ctx.announceToSR === 'function') {
+            ctx.announceToSR('Nuclear & Radiation Lab printable sheet downloaded as HTML.');
+          }
+        }
+      }),
       h('nav', { className: 'ns-nav', 'aria-label': nt('workspace_views', 'Nuclear Lab views') },
         [{ id: 'studio', label: nt('studio_view', 'Experiment studio') }, { id: 'reference', label: nt('reference_view', 'All topics & routes') }, { id: 'reactor', label: nt('reactor_view', 'Reactor control room') }].map(function (view) {
           return h('button', { key: view.id, type: 'button', 'aria-pressed': mode === view.id || (mode === 'investigate' || mode === 'nucleus') && view.id === 'studio', onClick: function () { changeView(view.id); } }, view.label);
@@ -4676,6 +4706,116 @@
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Nuclear & Radiation Lab) ──
+  function _nkEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _exportNuclearLabSheetHtml(opts) {
+    var viewLabel = opts.viewLabel || 'Lab Overview';
+    var routesDone = opts.routesDone || '0';
+    var evidenceDone = opts.evidenceDone || '0';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Particle Badges' : 'Standard';
+    var metaRows = [
+      ['Active View', viewLabel],
+      ['Guided Question Routes Completed', routesDone],
+      ['Evidence Verdicts Mastered', evidenceDone],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _nkEscHtml(r[0]) + '</th><td>' + _nkEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var particleRows = [
+      ['\u03B1 Alpha Particle [He\u00B2\u207A]', 'Stopped by paper or outer skin', 'Badge \u03B1 + Vermillion (#D55E00)'],
+      ['\u03B2 Beta Particle [e\u207B/e\u207A]', 'Stopped by thin aluminum sheet', 'Badge \u03B2 + Okabe-Ito Blue (#0072B2)'],
+      ['\u03B3 Gamma Ray [Photon]', 'Attenuated by dense lead/concrete', 'Badge \u03B3 + Reddish Purple (#CC79A7)'],
+      ['n\u2070 Neutron [Uncharged]', 'Moderated by hydrogen-rich poly + boron', 'Badge n\u2070 + Orange (#E69F00)'],
+      ['\u25CF Half-Life Decay Curve', 'Solid curve with half-life markers', 'Bluish Green (#009E73)'],
+      ['\u25B2 Shielding Attenuation', 'Dashed HVL curve with thickness ticks', 'Sky Blue (#56B4E9)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _nkEscHtml(r[0]) + '</strong></td><td>' + _nkEscHtml(r[1]) + '</td><td>' + _nkEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Nuclear &amp; Radiation Lab Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#4c1d95;margin:0 0 6px;}h2{color:#5b21b6;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Nuclear &amp; Radiation Lab Sheet</h1><p>Zero-PII printable offline physics lab sheet \u00B7 Okabe-Ito alpha, beta, gamma &amp; neutron particle badges included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Radiation Particle &amp; Shielding Cue Key</h2><table><thead><tr><th>Radiation / Curve</th><th>Physical Shielding Rule</th><th>Non-Color Cue</th></tr></thead><tbody>' + particleRows + '</tbody></table>' +
+      '<div class="box"><strong>Nuclear Physics Evidence Prompt:</strong> Explain why shielding materials differ for alpha (\u03B1), beta (\u03B2), gamma (\u03B3), and neutron (n\u2070) radiation, and relate half-life to remaining parent nuclei after 3 half-lives.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'nuclear-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function NuclearLabCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? (ev.currentTarget.closest('.nk-workspace') || ev.currentTarget.closest('[data-nuclear-lab]'))
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'alpha', txt: '\u03B1 Alpha [He\u00B2\u207A \u00B7 Paper]', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'beta', txt: '\u03B2 Beta [e\u207B \u00B7 Aluminum]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'gamma', txt: '\u03B3 Gamma [Photon \u00B7 Lead]', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'neut', txt: 'n\u2070 Neutron [Poly/Boron]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'decay', txt: '\u25CF Half-Life Curve (Solid)', bg: '#009E73', fg: '#ffffff' },
+      { k: 'shield', txt: '\u25B2 Attenuation (Dashed)', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar nuclearlab-cvd-bar',
+      'data-nuclearlab-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '6px 0 10px', padding: '8px 12px', borderRadius: 12, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-nuclearlab-export': 'sheet',
+        'aria-label': 'Export Nuclear & Radiation Lab Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-nuclearlab-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito alpha, beta, gamma, and neutron particle badge cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('nuclearLab', {
     _engine: NuclearLabPure,
     icon: '☢️',
@@ -8333,6 +8473,7 @@
       // is unchanged (undefined = the host's white card, as before).
       return h('div', {
         'data-nuclear-lab': 'true',
+        'data-cvd-palette': (d && d._cvdPalette) ? 'okabe-ito' : 'standard',
         'data-nk-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
         'data-nk-large-text': nkLargeText ? 'true' : 'false',
         'data-nk-reduce-motion': nkReduceMotion ? 'true' : 'false',

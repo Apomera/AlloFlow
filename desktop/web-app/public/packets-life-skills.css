@@ -6,7 +6,7 @@
 .starter-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem; margin-top: 0.75rem; }
 @media (min-width: 44rem) { .starter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.starter-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; min-height: 44px; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.starter-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; min-height: 44px; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
 .starter-card:hover { border-color: var(--accent); background: var(--accent-soft); }
 .starter-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .starter-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -43,7 +43,7 @@
 .paper-ls-prompt { margin: 0 0 0.55rem; font-size: 0.98rem; font-weight: 600; color: var(--ink); }
 .paper-ls-sub { margin: 0.45rem 0 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
 .paper-ls-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.9rem; }
-.paper-ls-table th, .paper-ls-table td { padding: 0.35rem 0.5rem; border: 1px solid var(--line-strong); text-align: left; }
+.paper-ls-table th, .paper-ls-table td { padding: 0.35rem 0.5rem; border: 1px solid var(--line-strong); text-align: start; }
 .paper-ls-table th { background: var(--note); font-weight: 700; }
 .paper-ls-choices { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
 .paper-ls-choices li { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.94rem; line-height: 1.4; }
@@ -52,19 +52,32 @@
 .paper-ls-sign-head { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
 .paper-ls-sign-sub { margin: 0.2rem 0 0; font-size: 0.9rem; font-weight: 600; }
 .paper-ls-bank { margin-top: 0.55rem; padding: 0.55rem 0.75rem; border: 1.5px dashed var(--line-strong); border-radius: 8px; }
-.paper-ls-bank ul { margin: 0.3rem 0 0; padding-left: 1.15rem; display: grid; gap: 0.25rem; font-size: 0.9rem; }
+.paper-ls-bank ul { margin: 0.3rem 0 0; padding-inline-start: 1.15rem; display: grid; gap: 0.25rem; font-size: 0.9rem; }
 .paper-ls-line-row { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: 0.4rem; align-items: end; margin-top: 0.45rem; }
 .paper-ls-line { border-bottom: 1.5px solid var(--line-strong); height: 1.3rem; }
 .paper-ls-answer-line { margin: 0.6rem 0 0; font-weight: 700; font-size: 0.94rem; }
 .paper-ls-key { margin-top: 1.35rem; padding-top: 1rem; border-top: 2px solid var(--line-strong); }
 .paper-ls-key h4 { margin: 0 0 0.5rem; font-size: 1.05rem; color: var(--ink); }
-.paper-ls-key-list { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.3rem; font-size: 0.92rem; }
+.paper-ls-key-list { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.3rem; font-size: 0.92rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .starter-card, .paper-ls-fold > summary::before { transition: none; }
 }
 
 /* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) :is(.paper-ls-fold, .paper-ls-sheet, .starter-card) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) .starter-tag {
+    background: var(--bg);
+    color: var(--accent);
+    border-color: var(--line-strong);
+  }
+}
+html[data-udl-warm="1"] .paper-ls-fold,
 html[data-theme="warm"] .paper-ls-fold,
 html[data-reading-theme="warm"] .paper-ls-fold,
 html[data-theme="sepia"] .paper-ls-fold,
@@ -74,6 +87,7 @@ html[data-reading-theme="dim"] .paper-ls-fold,
 html[data-theme="dark"] .paper-ls-fold,
 html[data-reading-theme="dark"] .paper-ls-fold,
 html[class~="theme-dark"] .paper-ls-fold,
+html[data-udl-warm="1"] .paper-ls-sheet,
 html[data-theme="warm"] .paper-ls-sheet,
 html[data-reading-theme="warm"] .paper-ls-sheet,
 html[data-theme="sepia"] .paper-ls-sheet,
@@ -96,6 +110,7 @@ html[class~="theme-dark"] .starter-tag {
   border-color: var(--line-strong);
 }
 
+html[data-udl-hc="1"] .filter-row .btn[aria-pressed="true"],
 html[data-theme="contrast"] .filter-row .btn[aria-pressed="true"],
 html[data-reading-theme="highContrast"] .filter-row .btn[aria-pressed="true"],
 html[class~="theme-contrast"] .filter-row .btn[aria-pressed="true"] {
@@ -104,6 +119,7 @@ html[class~="theme-contrast"] .filter-row .btn[aria-pressed="true"] {
   border-color: var(--accent);
 }
 
+html[data-udl-hc="1"] .starter-card[aria-pressed="true"],
 html[data-theme="contrast"] .starter-card[aria-pressed="true"],
 html[data-reading-theme="highContrast"] .starter-card[aria-pressed="true"],
 html[class~="theme-contrast"] .starter-card[aria-pressed="true"] {
@@ -113,6 +129,7 @@ html[class~="theme-contrast"] .starter-card[aria-pressed="true"] {
   box-shadow: none;
 }
 
+html[data-udl-hc="1"] .starter-card:hover,
 html[data-theme="contrast"] .starter-card:hover,
 html[data-reading-theme="highContrast"] .starter-card:hover,
 html[class~="theme-contrast"] .starter-card:hover {
@@ -120,12 +137,15 @@ html[class~="theme-contrast"] .starter-card:hover {
   background: var(--bg);
 }
 
+html[data-udl-hc="1"] .starter-tag,
 html[data-theme="contrast"] .starter-tag,
 html[data-reading-theme="highContrast"] .starter-tag,
 html[class~="theme-contrast"] .starter-tag,
+html[data-udl-hc="1"] .paper-ls-table th,
 html[data-theme="contrast"] .paper-ls-table th,
 html[data-reading-theme="highContrast"] .paper-ls-table th,
 html[class~="theme-contrast"] .paper-ls-table th,
+html[data-udl-hc="1"] .paper-ls-sign,
 html[data-theme="contrast"] .paper-ls-sign,
 html[data-reading-theme="highContrast"] .paper-ls-sign,
 html[class~="theme-contrast"] .paper-ls-sign {

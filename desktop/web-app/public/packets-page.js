@@ -30,6 +30,8 @@
       progress: subjects('Check progress', 'What would you like to check?', '#reading-checks', 'packets-check.html', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
       teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['More tools (AAC, Focus, Quiz, Pictures, Voice, RTI)', '#more-tools']),
       reading: { parent: 'practice', title: 'What should students work on?', choices: [
+        ['Guided Reading Pathway (Steps 1–16 · adaptive practice & mini-books)', 'packets-pathway.html'],
+        ["Wordwright's Cottage & Story Trail (cozy phonics, vocab & storybooks)", 'packets-story-trail.html'],
         ['Letter sounds, rhyming or spelling', 'packets-make.html#help=standard'],
         ['Vocabulary', 'packets-vocab.html#practice-mode'],
         ['Listen and read along', 'packets-read-along.html'],
@@ -44,6 +46,7 @@
         ['High School Reading Pathway (Grades 9–12 · 3 tracks)', 'packets-packs.html#path=path_912_reading']
       ] },
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
+        ['Guided Math Pathway (Steps 1–20 · visual models & spiral review)', 'packets-math-pathway.html'],
         ['Practice math facts', 'packets-math-practice.html'],
         ['Build with visual math manipulatives', 'packets-manipulatives.html'],
         ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10'],
@@ -202,6 +205,7 @@
         ['packets-chain-teach.html', 'Teach Word Chaining'],
         ['packets-fluency-teach.html', 'Teach Fluency & Echo Reading'],
         ['packets-story-trail.html', "Wordwright's Cottage (Story Trail)"],
+        ['packets-reading-plan.html', 'Reading plans'],
       ],
     },
     {
@@ -221,6 +225,7 @@
     {
       label: 'Math & STEM',
       links: [
+        ['packets-math-pathway.html', 'Guided Math Pathway'],
         ['packets-math-practice.html', 'Math Fact Practice'],
         ['packets-math-teach.html', 'Teach Math Facts (On Screen)'],
         ['packets-math-routines.html', 'Visual Math Lessons'],
@@ -254,6 +259,7 @@
         ['packets-quiz-export.html', 'Offline Quiz & Paper Exit Ticket'],
         ['packets-packs.html', 'Starter Pack Library'],
         ['packets-playlist.html', 'Unit Playlists'],
+        ['packets-open.html', 'Open a practice file'],
         ['packets-compile.html', 'Bring In from AlloFlow'],
       ],
     },
@@ -263,6 +269,7 @@
         ['packets-results.html', 'Add up results'],
         ['packets-my-progress.html', 'My Reading Progress (Students)'],
         ['packets-district-console.html', 'District Progress Console'],
+        ['packets-district-setup.html', 'District Setup'],
         ['packets-rti.html', 'RTI studies and local norms'],
         ['packets-qr.html', 'Collect results by QR code'],
       ],
@@ -592,7 +599,81 @@
       frag.appendChild(box);
     });
     nav.textContent = '';
+    var searchWrap = document.createElement('div');
+    searchWrap.className = 'top-menu-search-wrap';
+    var searchLbl = document.createElement('label');
+    searchLbl.className = 'sr-only';
+    var searchId = 'top-menu-search-' + (navIndex + 1);
+    searchLbl.setAttribute('for', searchId);
+    searchLbl.textContent = 'Filter tools in this menu';
+    var searchInp = document.createElement('input');
+    searchInp.type = 'search';
+    searchInp.id = searchId;
+    searchInp.className = 'top-menu-search';
+    searchInp.placeholder = 'Filter tools\u2026';
+    searchInp.autocomplete = 'off';
+    var searchStatus = document.createElement('span');
+    searchStatus.className = 'top-menu-search-status';
+    searchStatus.setAttribute('role', 'status');
+    searchStatus.setAttribute('aria-live', 'polite');
+    searchStatus.hidden = true;
+    searchWrap.append(searchLbl, searchInp, searchStatus);
+    nav.appendChild(searchWrap);
     nav.appendChild(frag);
+    var menuGroups = Array.prototype.slice.call(nav.querySelectorAll('.top-menu-group'));
+    function filterTopMenu() {
+      var q = String(searchInp.value || '').trim().toLowerCase();
+      var shown = 0;
+      menuGroups.forEach(function (grpEl) {
+        var lblEl = grpEl.querySelector('.top-menu-label');
+        var groupLabel = lblEl ? String(lblEl.textContent || '').toLowerCase() : '';
+        var links = Array.prototype.slice.call(grpEl.querySelectorAll('a'));
+        var grpMatches = 0;
+        links.forEach(function (a) {
+          var hit = !q || String(a.textContent || '').toLowerCase().indexOf(q) >= 0 || groupLabel.indexOf(q) >= 0;
+          a.hidden = !hit;
+          if (hit) { grpMatches += 1; shown += 1; }
+        });
+        if (lblEl) lblEl.hidden = q.length > 0 && grpMatches === 0;
+      });
+      if (!q) {
+        searchStatus.hidden = true;
+        searchStatus.textContent = '';
+      } else {
+        searchStatus.hidden = false;
+        searchStatus.textContent = shown ? (shown + ' tool' + (shown === 1 ? '' : 's')) : 'No matches';
+      }
+    }
+    searchInp.addEventListener('input', filterTopMenu);
+    searchInp.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && searchInp.value) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        searchInp.value = '';
+        filterTopMenu();
+        return;
+      }
+      if (ev.key === 'ArrowDown' || ev.key === 'Enter') {
+        var visibleLinks = Array.prototype.filter.call(nav.querySelectorAll('a'), function (a) { return !a.hidden; });
+        if (!visibleLinks.length) return;
+        if (ev.key === 'ArrowDown') {
+          ev.preventDefault();
+          if (visibleLinks[0].focus) visibleLinks[0].focus();
+        } else if (ev.key === 'Enter' && searchInp.value.trim()) {
+          ev.preventDefault();
+          visibleLinks[0].click();
+        }
+      }
+    });
+    var parentDetails = nav.parentElement;
+    if (parentDetails && parentDetails.tagName === 'DETAILS') {
+      parentDetails.addEventListener('toggle', function () {
+        if (!parentDetails.open && searchInp.value) {
+          searchInp.value = '';
+          filterTopMenu();
+        }
+      });
+    }
   });
   if (document.addEventListener) {
     var openMenus = function () { return Array.prototype.slice.call(document.querySelectorAll('details.top-menu[open]')); };
@@ -686,6 +767,17 @@
     var scope = root || document;
     Array.prototype.forEach.call(scope.querySelectorAll('a[href]'), function (a) {
       var rawHref = a.getAttribute('href') || '';
+      if (/^https:\/\/script\.new(?:\/|$|\?|#)/i.test(rawHref) || a.hasAttribute('data-math-studio-download-link')) {
+        a.hidden = true;
+        var outParent = a.parentElement;
+        if (outParent && outParent.tagName === 'LI') {
+          var visSib = Array.prototype.some.call(outParent.children, function (c) { return !c.hidden; });
+          var ownTxt = '';
+          Array.prototype.forEach.call(outParent.childNodes, function (n) { if (n.nodeType === 3) ownTxt += String(n.nodeValue || '').trim(); });
+          if (!visSib && !ownTxt) outParent.hidden = true;
+        }
+        return;
+      }
       var page = extractPageName(rawHref);
       if (!page || !Object.prototype.hasOwnProperty.call(OFFLINE_OMITTED_PAGES, page)) return;
       if (page === 'packets-drive.html') {
@@ -815,11 +907,21 @@
       st.setAttribute('role', 'status');
       st.setAttribute('aria-live', 'polite');
       st.hidden = true;
-      bar.append(lbl, inp, chipRow, st);
+      var clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.id = 'hub-filter-clear';
+      clearBtn.className = 'btn btn-small';
+      clearBtn.textContent = 'Clear filters';
+      clearBtn.hidden = true;
+      var statusRow = document.createElement('div');
+      statusRow.className = 'hub-filter-status-row';
+      statusRow.append(st, clearBtn);
+      bar.append(lbl, inp, chipRow, statusRow);
       toolsRoot.insertBefore(bar, toolsRoot.firstChild);
     }
     var input = document.getElementById('hub-search');
     var status = document.getElementById('hub-filter-status');
+    var clearFilterBtn = document.getElementById('hub-filter-clear');
     if (!input) return;
     var chips = Array.prototype.slice.call(bar.querySelectorAll('[data-hub-filter]'));
     var goalItems = Array.prototype.slice.call(toolsRoot.querySelectorAll('.goal-item'));
@@ -831,11 +933,11 @@
       var hrefs = Array.prototype.map.call(el.querySelectorAll('a[href]'), function (a) { return String(a.getAttribute('href') || '').toLowerCase(); }).join(' ');
       var txt = (String(el.textContent || '') + ' ' + hrefs).toLowerCase();
       var t = { all: true };
-      if (/packets-(?:make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze)/.test(hrefs)) t.k5 = true;
-      if (/packets-(?:comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach)/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
-      if (/packets-(?:math|check|manipulatives|stem|place-value|area-model|word-problem|fraction|time|balance|number-line)/.test(hrefs)) t.math = true;
+      if (/packets-(?:pathway|make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze)/.test(hrefs)) t.k5 = true;
+      if (/packets-(?:pathway|comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach)/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
+      if (/packets-(?:math-pathway|math|check|manipulatives|stem|place-value|area-model|word-problem|fraction|time|balance|number-line)/.test(hrefs)) t.math = true;
       if (/packets-(?:life-skills|aac|sel|choice|read-along|present-export|pictures)/.test(hrefs) || /udl|aac|calm|life skills|focus|switch/.test(txt)) t.sped = true;
-      if (/packets-(?:class|lesson-block|week-planner|quiz-export|packs|playlist|compile|results|rti|qr|it|verify|district-setup|voice|present-export|pictures)|-teach\.html/.test(hrefs)) t.teacher = true;
+      if (/packets-(?:class|reading-plan|district-console|lesson-block|week-planner|quiz-export|packs|playlist|compile|results|rti|qr|it|verify|district-setup|voice|present-export|pictures)|-teach\.html/.test(hrefs)) t.teacher = true;
       return t;
     }
 
@@ -865,6 +967,7 @@
         var anyGoal = goalItems.some(function (li) { return !li.hidden; });
         goalPicker.hidden = filtering && !anyGoal;
       }
+      if (clearFilterBtn) clearFilterBtn.hidden = !filtering;
       if (status) {
         if (!filtering) {
           status.hidden = true;
@@ -886,6 +989,683 @@
       });
     });
     input.addEventListener('input', applyFilter);
+    input.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Escape' || ev.key === 'Esc') && input.value) {
+        ev.preventDefault();
+        input.value = '';
+        applyFilter();
+      }
+    });
+    if (clearFilterBtn) {
+      clearFilterBtn.addEventListener('click', function () {
+        input.value = '';
+        activeTag = 'all';
+        chips.forEach(function (b, idx) { b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false'); });
+        applyFilter();
+        input.focus();
+      });
+    }
+
+    // Instant front-door quick-finder right on #start so teachers & students can jump to any tool in 1 second.
+    var startNav = document.getElementById('start');
+    var firstChoices = startNav && startNav.querySelector('.guide-choices');
+    if (startNav && firstChoices && !document.getElementById('home-quick-find')) {
+      var qf = document.createElement('div');
+      qf.className = 'home-quick-find';
+      qf.id = 'home-quick-find';
+      qf.setAttribute('role', 'search');
+      qf.setAttribute('aria-label', 'Quick-find any Packets tool');
+      var qfLbl = document.createElement('label');
+      qfLbl.className = 'sr-only';
+      qfLbl.setAttribute('for', 'home-quick-find-input');
+      qfLbl.textContent = 'Jump directly to any Packets tool';
+      var qfRow = document.createElement('div');
+      qfRow.className = 'home-quick-find-row';
+      var qfInp = document.createElement('input');
+      qfInp.type = 'search';
+      qfInp.id = 'home-quick-find-input';
+      qfInp.className = 'hub-search-input';
+      qfInp.placeholder = 'Know what you want? Type a tool or skill (e.g., Story Trail, Math Pathway, Phonics, AAC, Lesson Block)\u2026';
+      qfInp.autocomplete = 'off';
+      var qfKbd = document.createElement('kbd');
+      qfKbd.className = 'home-quick-find-kbd';
+      qfKbd.setAttribute('aria-hidden', 'true');
+      qfKbd.title = 'Press / to search';
+      qfKbd.textContent = '/';
+      var qfClear = document.createElement('button');
+      qfClear.type = 'button';
+      qfClear.className = 'btn btn-small';
+      qfClear.textContent = 'Clear';
+      qfClear.hidden = true;
+      qfRow.append(qfInp, qfKbd, qfClear);
+      var qfStatus = document.createElement('p');
+      qfStatus.className = 'hub-filter-status';
+      qfStatus.setAttribute('role', 'status');
+      qfStatus.setAttribute('aria-live', 'polite');
+      qfStatus.hidden = true;
+      var qfList = document.createElement('ul');
+      qfList.className = 'home-quick-find-results';
+      qfList.hidden = true;
+      qf.append(qfLbl, qfRow, qfStatus, qfList);
+      startNav.insertBefore(qf, firstChoices);
+
+      var catalog = [];
+      var seenHref = Object.create(null);
+      function pushCatalog(href, title, group) {
+        if (!href || !title) return;
+        var key = href.toLowerCase();
+        if (seenHref[key]) return;
+        seenHref[key] = true;
+        catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href).toLowerCase() });
+      }
+      pushCatalog('packets-math-pathway.html', 'Guided Math Pathway (Steps 1\u201320)', 'Math & STEM');
+      TOP_MENU_GROUPS.forEach(function (g) {
+        g.links.forEach(function (pair) { pushCatalog(pair[0], pair[1], g.label); });
+      });
+
+      var activeQfIdx = -1;
+      function syncQfHighlight() {
+        var links = Array.prototype.slice.call(qfList.querySelectorAll('.home-quick-find-link'));
+        if (!links.length) { activeQfIdx = -1; return; }
+        if (activeQfIdx >= links.length) activeQfIdx = links.length - 1;
+        links.forEach(function (a, i) {
+          var on = i === activeQfIdx;
+          a.classList.toggle('is-kb-active', on);
+          a.setAttribute('aria-current', on ? 'true' : 'false');
+        });
+      }
+      function updateQuickFind() {
+        var q = String(qfInp.value || '').trim().toLowerCase();
+        qfClear.hidden = !q;
+        qfList.textContent = '';
+        activeQfIdx = -1;
+        if (!q) {
+          qfList.hidden = true;
+          qfStatus.hidden = true;
+          qfStatus.textContent = '';
+          return;
+        }
+        var tokens = q.split(/\s+/).filter(Boolean);
+        var hits = catalog.filter(function (item) {
+          return tokens.every(function (tk) { return item.haystack.indexOf(tk) >= 0; });
+        }).slice(0, 10);
+        if (!hits.length) {
+          qfList.hidden = true;
+          qfStatus.hidden = false;
+          qfStatus.textContent = 'No quick match for \u201C' + qfInp.value.trim() + '\u201D. Try another word or browse All tools.';
+          return;
+        }
+        hits.forEach(function (item) {
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.className = 'home-quick-find-link';
+          a.href = item.href;
+          var t = document.createElement('strong');
+          t.textContent = item.title;
+          var b = document.createElement('span');
+          b.className = 'home-quick-find-group';
+          b.textContent = item.group;
+          a.append(t, b);
+          li.appendChild(a);
+          qfList.appendChild(li);
+        });
+        qfList.hidden = false;
+        qfStatus.hidden = false;
+        qfStatus.textContent = hits.length + ' quick match' + (hits.length === 1 ? '' : 'es') + ' \u2014 press Enter to open top match or use arrow keys.';
+        activeQfIdx = 0;
+        syncQfHighlight();
+      }
+      qfInp.addEventListener('input', updateQuickFind);
+      qfInp.addEventListener('keydown', function (ev) {
+        var links = Array.prototype.slice.call(qfList.querySelectorAll('.home-quick-find-link'));
+        if ((ev.key === 'Escape' || ev.key === 'Esc') && qfInp.value) {
+          ev.preventDefault();
+          qfInp.value = '';
+          updateQuickFind();
+          return;
+        }
+        if (ev.key === 'ArrowDown' && links.length) {
+          ev.preventDefault();
+          activeQfIdx = (activeQfIdx + 1) % links.length;
+          syncQfHighlight();
+          return;
+        }
+        if (ev.key === 'ArrowUp' && links.length) {
+          ev.preventDefault();
+          activeQfIdx = activeQfIdx <= 0 ? links.length - 1 : activeQfIdx - 1;
+          syncQfHighlight();
+          return;
+        }
+        if (ev.key === 'Enter' && links.length) {
+          var chosen = links[activeQfIdx >= 0 ? activeQfIdx : 0];
+          if (chosen) {
+            ev.preventDefault();
+            chosen.click();
+          }
+        }
+      });
+      qfClear.addEventListener('click', function () {
+        qfInp.value = '';
+        updateQuickFind();
+        qfInp.focus();
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+        var tgt = ev.target;
+        var tag = tgt && tgt.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+        var targetInput = !qf.hidden ? qfInp : (!toolsRoot.hidden ? input : null);
+        if (!targetInput) return;
+        ev.preventDefault();
+        targetInput.focus();
+        if (typeof targetInput.select === 'function') targetInput.select();
+      });
+      // Hide quick-find when drilled into a sub-step or full directory view (#tools has its own full filter bar).
+      var syncQfVis = function () {
+        qf.hidden = firstChoices.hidden;
+      };
+      syncQfVis();
+      window.addEventListener('hashchange', syncQfVis);
+    }
+  })();
+
+  // 7. Unified opt-in UDL Reading Comfort:
+  //    - Passive preference hydration (data-udl-* + storage sync + window.AlloPacketUdl) runs on ALL pages loading packets-page.js.
+  //    - Interactive #udl-comfort-bar mounts on pathway/progress/open pages AND key student/family entry pages (packets.html, packets-packs.html, packets-story-trail.html, packets-symbol-runner.html).
+  //    Supports English + all 22 bilingual home languages (including RTL direction) with zero extra script tags.
+  //    Never writes to localStorage until the learner explicitly toggles a comfort preference or chooses a language.
+  (function initUnifiedUdlComfort() {
+    var UDL_KEY = 'alloflow-packets-udl/1';
+    var STORY_UDL_KEY = 'alloflow-story-trail-udl/1';
+    var isPrimaryComfortPage = /^(?:packets-pathway\.html|packets-math-pathway\.html|packets-my-progress\.html|packets-open\.html)$/.test(currentFile) ||
+      !!(document.getElementById('pw-stage-section') || document.getElementById('mpw-stage-section') || document.getElementById('device-pathways-launchpad') || document.getElementById('shelf-section'));
+    var isEntryComfortPage = /^(?:packets\.html|packets-packs\.html|packets-story-trail\.html|packets-symbol-runner\.html)$/.test(currentFile);
+    var shouldMountBar = isPrimaryComfortPage || isEntryComfortPage;
+
+    var UDL_RTL = { ar: 1, fa: 1, ps: 1, ur: 1 };
+    var UDL_LANG_LIST = [
+      ['en', 'English'],
+      ['es', 'Espa\u00f1ol'],
+      ['pt', 'Portugu\u00eas'],
+      ['fr', 'Fran\u00e7ais'],
+      ['ar', '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'],
+      ['vi', 'Ti\u1ebfng Vi\u1ec7t'],
+      ['zh', '\u7b80\u4f53\u4e2d\u6587'],
+      ['so', 'Soomaali'],
+      ['ht', 'Krey\u00f2l Ayisyen'],
+      ['sw', 'Kiswahili'],
+      ['fa', '\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc'],
+      ['ln', 'Ling\u00e1la'],
+      ['rw', 'Ikinyarwanda'],
+      ['rn', 'Ikirundi'],
+      ['ps', '\u067e\u069a\u062a\u0648'],
+      ['uk', '\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430'],
+      ['ru', '\u0420\u0443\u0441\u0441\u043a\u0438\u0439'],
+      ['hi', '\u0939\u093f\u0928\u094d\u0926\u0940'],
+      ['bn', '\u09ac\u09be\u0982\u09b2\u09be'],
+      ['ur', '\u0627\u0631\u062f\u0648'],
+      ['ne', '\u0928\u0947\u092a\u093e\u0932\u0940'],
+      ['ko', '\ud55c\uad6d\uc5b4'],
+      ['tl', 'Tagalog'],
+    ];
+    // [summary, large, spacing, warm, font, hc, reset, langLabel, slow]
+    var UDL_I18N = {
+      en: ['Reading comfort', 'Larger text', 'Extra spacing', 'Warm paper', 'Clear reading font', 'High contrast', 'Reset', 'Language', 'Slower voice'],
+      es: ['Comodidad de lectura', 'Texto m\u00e1s grande', 'M\u00e1s espacio', 'Papel c\u00e1lido', 'Letra clara', 'Alto contraste', 'Restablecer', 'Idioma', 'Voz m\u00e1s lenta'],
+      pt: ['Conforto de leitura', 'Texto maior', 'Mais espa\u00e7amento', 'Papel quente', 'Fonte clara', 'Alto contraste', 'Redefinir', 'Idioma', 'Voz mais lenta'],
+      fr: ['Confort de lecture', 'Texte plus grand', 'Plus d\u2019espacement', 'Papier chaud', 'Police claire', 'Contraste \u00e9lev\u00e9', 'R\u00e9initialiser', 'Langue', 'Voix plus lente'],
+      ar: ['\u0631\u0627\u062d\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629', '\u0646\u0635 \u0623\u0643\u0628\u0631', '\u062a\u0628\u0627\u0639\u062f \u0625\u0636\u0627\u0641\u064a', '\u0648\u0631\u0642 \u062f\u0627\u0641\u0626', '\u062e\u0637 \u0648\u0627\u0636\u062d', '\u062a\u0628\u0627\u064a\u0646 \u0639\u0627\u0644\u064d', '\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637', '\u0627\u0644\u0644\u063a\u0629', '\u0635\u0648\u062a \u0623\u0628\u0637\u0623'],
+      vi: ['Tho\u1ea3i m\u00e1i khi \u0111\u1ecdc', 'Ch\u1eef l\u1edbn h\u01a1n', 'Gi\u00e3n c\u00e1ch r\u1ed9ng', 'Gi\u1ea5y \u1ea5m', 'Ph\u00f4ng ch\u1eef r\u00f5', 'T\u01b0\u01a1ng ph\u1ea3n cao', '\u0110\u1eb7t l\u1ea1i', 'Ng\u00f4n ng\u1eef', 'Gi\u1ecdng ch\u1eadm h\u01a1n'],
+      zh: ['\u9605\u8bfb\u8212\u9002\u5ea6', '\u5927\u53f7\u5b57\u4f53', '\u589e\u5927\u95f4\u8ddd', '\u6696\u8272\u7eb8\u5f20', '\u6e05\u6670\u5b57\u4f53', '\u9ad8\u5bf9\u6bd4\u5ea6', '\u91cd\u7f6e', '\u8bed\u8a00', '\u8f83\u6162\u8bed\u901f'],
+      so: ['Raaxada akhriska', 'Qoraal weyn', 'Meel bannaan dheeraad ah', 'Warqad diirran', 'Farta cad', 'Muuqaal cad', 'Dib u deji', 'Luqad', 'Cod gaabis ah'],
+      ht: ['Konf\u00f2 pou li', 'T\u00e8ks pi gwo', 'Plis espas', 'Papye cho', 'L\u00e8t kl\u00e8', 'Gwo kontras', 'Reyinisyalize', 'Lang', 'Vwa pi dousman'],
+      sw: ['Faraja ya kusoma', 'Maandishi makubwa', 'Nafasi zaidi', 'Karatasi yenye joto', 'Herufi wazi', 'Utofautishaji mkuu', 'Weka upya', 'Lugha', 'Sauti ya polepole'],
+      fa: ['\u0631\u0627\u062d\u062a\u06cc \u062e\u0648\u0627\u0646\u062f\u0646', '\u0645\u062a\u0646 \u0628\u0632\u0631\u06af\u200c\u062a\u0631', '\u0641\u0627\u0635\u0644\u0647 \u0628\u06cc\u0634\u062a\u0631', '\u06a9\u0627\u063a\u0630 \u06af\u0631\u0645', '\u0642\u0644\u0645 \u0648\u0627\u0636\u062d', '\u06a9\u0646\u062a\u0631\u0627\u0633\u062a \u0628\u0627\u0644\u0627', '\u0628\u0627\u0632\u0646\u0634\u0627\u0646\u06cc', '\u0632\u0628\u0627\u0646', '\u0635\u062f\u0627\u06cc \u0622\u0647\u0633\u062a\u0647\u200c\u062a\u0631'],
+      ln: ['Bot\u00e1ngi ya malamu', 'Makomi minene', 'Esika mingi', 'Lokasa ya m\u0254t\u0254', 'Makomi ya polele', 'Bokeseni makasi', 'Zongisa', 'Lok\u00f3t\u00e1', 'Mong\u00f3ng\u00f3 ya mal\u025bmbe'],
+      rw: ['Uburyo bworoshye bwo gusoma', 'Inyuguti nini', 'Umwanya mwinshi', 'Urupapuro rworoshye', 'Inyandiko isobanutse', 'Itandukaniro rikomeye', 'Subiza uko byari', 'Ururimi', 'Ijwi rigenda gahoro'],
+      rn: ['Uburyo bworoshe bwo gusoma', 'Indome nini', 'Ikibanza kinini', 'Urupapuro rwiza', 'Inyandiko itomoye', 'Itandukaniro rikomeye', 'Subiza uko vyari', 'Ururimi', 'Ijwi rigenda bukebuke'],
+      ps: ['\u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u0622\u0631\u0627\u0645\u062a\u064a\u0627', '\u0644\u0648\u06cc \u0645\u062a\u0646', '\u0693\u06cc\u0631 \u0648\u0627\u067c\u0646', '\u062a\u0648\u062f \u06a9\u0627\u063a\u0630', '\u0631\u0648\u069a\u0627\u0646\u0647 \u0644\u064a\u06a9\u0628\u06bc\u0647', '\u0644\u0648\u0693 \u062a\u0648\u067e\u064a\u0631', '\u0628\u064a\u0627 \u062a\u0646\u0638\u064a\u0645', '\u0698\u0628\u0647', '\u0648\u0631\u0648 \u063a\u0696'],
+      uk: ['\u041a\u043e\u043c\u0444\u043e\u0440\u0442 \u0447\u0438\u0442\u0430\u043d\u043d\u044f', '\u0411\u0456\u043b\u044c\u0448\u0438\u0439 \u0442\u0435\u043a\u0441\u0442', '\u0411\u0456\u043b\u044c\u0448\u0456 \u0456\u043d\u0442\u0435\u0440\u0432\u0430\u043b\u0438', '\u0422\u0435\u043f\u043b\u0438\u0439 \u043f\u0430\u043f\u0456\u0440', '\u0427\u0456\u0442\u043a\u0438\u0439 \u0448\u0440\u0438\u0444\u0442', '\u0412\u0438\u0441\u043e\u043a\u0438\u0439 \u043a\u043e\u043d\u0442\u0440\u0430\u0441\u0442', '\u0421\u043a\u0438\u043d\u0443\u0442\u0438', '\u041c\u043e\u0432\u0430', '\u041f\u043e\u0432\u0456\u043b\u044c\u043d\u0456\u0448\u0438\u0439 \u0433\u043e\u043b\u043e\u0441'],
+      ru: ['\u041a\u043e\u043c\u0444\u043e\u0440\u0442 \u0447\u0442\u0435\u043d\u0438\u044f', '\u041a\u0440\u0443\u043f\u043d\u044b\u0439 \u0442\u0435\u043a\u0441\u0442', '\u0411\u043e\u043b\u044c\u0448\u0438\u0435 \u0438\u043d\u0442\u0435\u0440\u0432\u0430\u043b\u044b', '\u0422\u0451\u043f\u043b\u0430\u044f \u0431\u0443\u043c\u0430\u0433\u0430', '\u0427\u0451\u0442\u043a\u0438\u0439 \u0448\u0440\u0438\u0444\u0442', '\u0412\u044b\u0441\u043e\u043a\u0438\u0439 \u043a\u043e\u043d\u0442\u0440\u0430\u0441\u0442', '\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c', '\u042f\u0437\u044b\u043a', '\u041c\u0435\u0434\u043b\u0435\u043d\u043d\u044b\u0439 \u0433\u043e\u043b\u043e\u0441'],
+      hi: ['\u092a\u0922\u093c\u0928\u0947 \u0915\u0940 \u0938\u0941\u0935\u093f\u0927\u093e', '\u092c\u0921\u093c\u093e \u091f\u0947\u0915\u094d\u0938\u094d\u091f', '\u0905\u0927\u093f\u0915 \u0926\u0942\u0930\u0940', '\u0939\u0932\u094d\u0915\u093e \u0915\u093e\u0917\u091c\u093c', '\u0938\u094d\u092a\u0937\u094d\u091f \u092b\u093c\u0949\u0928\u094d\u091f', '\u0909\u091a\u094d\u091a \u0915\u0949\u0928\u094d\u091f\u094d\u0930\u093e\u0938\u094d\u091f', '\u0930\u0940\u0938\u0947\u091f', '\u092d\u093e\u0937\u093e', '\u0927\u0940\u092e\u0940 \u0906\u0935\u093e\u091c\u093c'],
+      bn: ['\u09aa\u09dc\u09be\u09b0 \u09b8\u09c1\u09ac\u09bf\u09a7\u09be', '\u09ac\u09dc \u09b2\u09c7\u0996\u09be', '\u09ac\u09c7\u09b6\u09bf \u09ab\u09be\u0981\u0995\u09be', '\u0989\u09b7\u09cd\u09a3 \u0995\u09be\u0997\u099c', '\u09b8\u09cd\u09aa\u09b7\u09cd\u099f \u09ab\u09a8\u09cd\u099f', '\u0989\u099a\u09cd\u099a \u0995\u09a8\u09cd\u099f\u09cd\u09b0\u09be\u09b8\u09cd\u099f', '\u09b0\u09bf\u09b8\u09c7\u099f', '\u09ad\u09be\u09b7\u09be', '\u09a7\u09c0\u09b0 \u0995\u09a3\u09cd\u09a0'],
+      ur: ['\u067e\u0691\u06be\u0646\u06d2 \u06a9\u06cc \u0633\u06c1\u0648\u0644\u062a', '\u0628\u0691\u0627 \u0645\u062a\u0646', '\u0632\u06cc\u0627\u062f\u06c1 \u0641\u0627\u0635\u0644\u06c1', '\u0646\u0631\u0645 \u06a9\u0627\u063a\u0630', '\u0648\u0627\u0636\u062d \u0641\u0648\u0646\u0679', '\u0632\u06cc\u0627\u062f\u06c1 \u06a9\u0646\u0679\u0631\u0627\u0633\u0679', '\u0631\u06cc \u0633\u06cc\u0679', '\u0632\u0628\u0627\u0646', '\u0622\u06c1\u0633\u062a\u06c1 \u0622\u0648\u0627\u0632'],
+      ne: ['\u092a\u0922\u094d\u0928\u0947 \u0938\u0939\u091c\u0924\u093e', '\u0920\u0942\u0932\u094b \u0905\u0915\u094d\u0937\u0930', '\u092c\u0922\u0940 \u0916\u093e\u0932\u0940 \u0920\u093e\u0909\u0901', '\u0928\u094d\u092f\u093e\u0928\u094b \u0915\u093e\u0917\u091c', '\u0938\u094d\u092a\u0937\u094d\u091f \u092b\u0928\u094d\u091f', '\u0909\u091a\u094d\u091a \u0915\u0928\u094d\u091f\u094d\u0930\u093e\u0938\u094d\u091f', '\u0930\u093f\u0938\u0947\u091f', '\u092d\u093e\u0937\u093e', '\u092c\u093f\u0938\u094d\u0924\u093e\u0930\u0948 \u0906\u0935\u093e\u091c'],
+      ko: ['\uc77d\uae30 \ud3b8\uc758', '\ud070 \uae00\uc790', '\ub113\uc740 \uac04\uaca9', '\ub530\ub73b\ud55c \uc885\uc774', '\ub610\ub837\ud55c \uae00\uaf34', '\uace0\ub300\ube44', '\ucd08\uae30\ud654', '\uc5b8\uc5b4', '\ub290\ub9b0 \ubaa9\uc18c\ub9ac'],
+      tl: ['Ginhawa sa pagbasa', 'Mas malaking teksto', 'Dagdag na espasyo', 'Mainit na papel', 'Malinaw na font', 'Mataas na contrast', 'I-reset', 'Wika', 'Mas mabagal na boses'],
+    };
+
+    function normLang(code) {
+      var c = String(code || 'en').trim().toLowerCase().split(/[-_]/)[0];
+      return Object.prototype.hasOwnProperty.call(UDL_I18N, c) ? c : 'en';
+    }
+
+    function getPack(code) {
+      var c = normLang(code);
+      var arr = UDL_I18N[c] || UDL_I18N.en;
+      return {
+        code: c,
+        rtl: !!UDL_RTL[c],
+        summary: arr[0],
+        large: arr[1],
+        spacing: arr[2],
+        warm: arr[3],
+        font: arr[4],
+        hc: arr[5],
+        reset: arr[6],
+        langLabel: arr[7],
+        slow: arr[8] || UDL_I18N.en[8],
+      };
+    }
+
+    function readUdl() {
+      var out = { large: false, spacing: false, warm: false, hc: false, font: false, slow: false, lang: 'en' };
+      try {
+        var st = window.localStorage;
+        if (!st || typeof st.getItem !== 'function') return out;
+        var raw = st.getItem(UDL_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            out.large = !!p.large;
+            out.spacing = !!p.spacing;
+            out.warm = !!p.warm;
+            out.hc = !!p.hc;
+            out.font = !!p.font;
+            out.slow = !!p.slow;
+            out.lang = normLang(p.lang);
+            return out;
+          }
+        }
+        var rawStory = st.getItem(STORY_UDL_KEY);
+        if (rawStory) {
+          var ps = JSON.parse(rawStory);
+          if (ps && typeof ps === 'object') {
+            out.large = !!ps.largePrint;
+            out.spacing = !!ps.textSpacing;
+            out.font = ps.readFont === 'dyslexia' || ps.readFont === 'open';
+            if (Number(ps.rate) > 0 && Number(ps.rate) <= 0.86) out.slow = true;
+          }
+        }
+      } catch (_) {}
+      return out;
+    }
+
+    function writeUdl(prefs) {
+      try {
+        if (!window.localStorage || typeof window.localStorage.setItem !== 'function') return false;
+        window.localStorage.setItem(UDL_KEY, JSON.stringify({
+          large: !!prefs.large,
+          spacing: !!prefs.spacing,
+          warm: !!prefs.warm,
+          hc: !!prefs.hc,
+          font: !!prefs.font,
+          slow: !!prefs.slow,
+          lang: normLang(prefs.lang),
+        }));
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function clearUdl() {
+      try {
+        if (window.localStorage && typeof window.localStorage.removeItem === 'function') {
+          window.localStorage.removeItem(UDL_KEY);
+        }
+      } catch (_) {}
+    }
+
+    var prefs = readUdl();
+    var rootEl = document.documentElement;
+    var bodyEl = document.body;
+    var buttons = {};
+    var foldEl = null;
+    var sumTextEl = null;
+    var sumCueEl = null;
+    var sumCountEl = null;
+    var rowEl = null;
+    var resetBtnEl = null;
+    var langLabelEl = null;
+    var langSelectEl = null;
+    var zenWrapEl = null;
+    var zenTitleEl = null;
+    var zenButtons = {};
+    var zenLangSelectEl = null;
+    var zenResetBtnEl = null;
+
+    var isResetting = false;
+    function syncPageLangSelects(nextLang, dispatchChange) {
+      ['pw-home-lang', 'mpw-home-lang'].forEach(function (id) {
+        var sel = document.getElementById(id);
+        if (sel && sel.value !== nextLang && sel.querySelector('option[value="' + nextLang + '"]')) {
+          sel.value = nextLang;
+          if (dispatchChange !== false) sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    }
+    function performReset() {
+      isResetting = true;
+      try {
+        prefs = { large: false, spacing: false, warm: false, hc: false, font: false, slow: false, lang: 'en' };
+        if (bodyEl) {
+          bodyEl.setAttribute('data-udl-managed-large', '1');
+          bodyEl.setAttribute('data-udl-managed-hc', '1');
+        }
+        clearUdl();
+        applyPrefs();
+        syncPageLangSelects('en', true);
+        clearUdl();
+        notifyChange();
+      } finally {
+        isResetting = false;
+      }
+    }
+
+    function countActiveComfort() {
+      return (prefs.large ? 1 : 0) + (prefs.spacing ? 1 : 0) + (prefs.warm && !prefs.hc ? 1 : 0) + (prefs.font ? 1 : 0) + (prefs.hc ? 1 : 0) + (prefs.slow ? 1 : 0);
+    }
+
+    function applyLangUi() {
+      var pack = getPack(prefs.lang);
+      if (foldEl) {
+        if (pack.rtl) foldEl.setAttribute('dir', 'rtl');
+        else foldEl.removeAttribute('dir');
+        foldEl.setAttribute('data-udl-lang', pack.code);
+      }
+      if (sumTextEl) sumTextEl.textContent = pack.summary;
+      if (rowEl) rowEl.setAttribute('aria-label', pack.summary);
+      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (k) {
+        if (buttons[k]) buttons[k].textContent = pack[k];
+      });
+      if (resetBtnEl) resetBtnEl.textContent = pack.reset;
+      if (langLabelEl) langLabelEl.textContent = pack.langLabel;
+      if (langSelectEl && langSelectEl.value !== pack.code) langSelectEl.value = pack.code;
+      if (zenWrapEl) {
+        if (pack.rtl) zenWrapEl.setAttribute('dir', 'rtl');
+        else zenWrapEl.removeAttribute('dir');
+        zenWrapEl.setAttribute('aria-label', pack.summary);
+      }
+      if (zenTitleEl) zenTitleEl.textContent = pack.summary;
+      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (k) {
+        if (zenButtons[k]) zenButtons[k].textContent = pack[k];
+      });
+      if (zenResetBtnEl) zenResetBtnEl.textContent = pack.reset;
+      if (zenLangSelectEl) {
+        zenLangSelectEl.setAttribute('aria-label', pack.langLabel);
+        if (zenLangSelectEl.value !== pack.code) zenLangSelectEl.value = pack.code;
+      }
+    }
+
+    function notifyChange() {
+      try {
+        var detail = { prefs: Object.assign({}, prefs), lang: normLang(prefs.lang), rtl: !!UDL_RTL[normLang(prefs.lang)] };
+        if (typeof window.CustomEvent === 'function') {
+          window.dispatchEvent(new window.CustomEvent('alloflow-udl-change', { detail: detail }));
+        }
+      } catch (_) {}
+    }
+
+    function syncPageToggleButtons() {
+      ['pw-toggle-large', 'mpw-toggle-large'].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (btn && (prefs.large || (bodyEl && bodyEl.hasAttribute('data-udl-managed-large')))) {
+          btn.setAttribute('aria-pressed', prefs.large ? 'true' : 'false');
+        }
+      });
+      ['pw-toggle-hc', 'mpw-toggle-hc'].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (btn && (prefs.hc || (bodyEl && bodyEl.hasAttribute('data-udl-managed-hc')))) {
+          btn.setAttribute('aria-pressed', prefs.hc ? 'true' : 'false');
+        }
+      });
+    }
+
+    function applyPrefs() {
+      if (rootEl) {
+        if (prefs.large) rootEl.setAttribute('data-udl-large', '1'); else rootEl.removeAttribute('data-udl-large');
+        if (prefs.spacing) rootEl.setAttribute('data-udl-spacing', '1'); else rootEl.removeAttribute('data-udl-spacing');
+        if (prefs.warm && !prefs.hc) rootEl.setAttribute('data-udl-warm', '1'); else rootEl.removeAttribute('data-udl-warm');
+        if (prefs.hc) rootEl.setAttribute('data-udl-hc', '1'); else rootEl.removeAttribute('data-udl-hc');
+        if (prefs.font) rootEl.setAttribute('data-udl-font', '1'); else rootEl.removeAttribute('data-udl-font');
+        if (prefs.slow) rootEl.setAttribute('data-udl-slow', '1'); else rootEl.removeAttribute('data-udl-slow');
+      }
+      if (bodyEl) {
+        if (prefs.large) bodyEl.classList.add('pw-large-text'); else if (bodyEl.hasAttribute('data-udl-managed-large')) bodyEl.classList.remove('pw-large-text');
+        if (prefs.hc) bodyEl.classList.add('pw-high-contrast'); else if (bodyEl.hasAttribute('data-udl-managed-hc')) bodyEl.classList.remove('pw-high-contrast');
+      }
+      Object.keys(buttons).forEach(function (k) {
+        if (buttons[k]) buttons[k].setAttribute('aria-pressed', prefs[k] ? 'true' : 'false');
+      });
+      Object.keys(zenButtons).forEach(function (k) {
+        if (zenButtons[k]) zenButtons[k].setAttribute('aria-pressed', prefs[k] ? 'true' : 'false');
+      });
+      syncPageToggleButtons();
+      if (sumCountEl) {
+        var n = countActiveComfort();
+        sumCountEl.textContent = n > 0 ? String(n) : '';
+        sumCountEl.hidden = n <= 0;
+        if (sumCueEl) sumCueEl.hidden = n > 0;
+      }
+      applyLangUi();
+    }
+
+    var host = null;
+    var appendInsideHost = false;
+    if (shouldMountBar) {
+      host = document.querySelector('.pw-controls-bar') || document.getElementById('device-pathways-launchpad') || document.getElementById('drop-section') || document.getElementById('shelf-section');
+      if (host && host.classList.contains('pw-controls-bar')) {
+        appendInsideHost = true;
+      } else if (!host && isEntryComfortPage) {
+        if (currentFile === 'packets.html') {
+          host = document.querySelector('#main .hero .wrap') || document.querySelector('#main .wrap');
+          appendInsideHost = true;
+        } else if (currentFile === 'packets-packs.html') {
+          host = document.querySelector('.packs-pathway-strip') || document.querySelector('#main .wrap');
+          appendInsideHost = !!(host && !host.classList.contains('packs-pathway-strip'));
+        } else if (currentFile === 'packets-story-trail.html') {
+          host = document.getElementById('st-lite-bar') || document.querySelector('#main .st-intro');
+        } else if (currentFile === 'packets-symbol-runner.html') {
+          host = document.getElementById('reopen') || document.querySelector('#main .wrap');
+          appendInsideHost = !!(host && host.id !== 'reopen');
+        }
+      }
+    }
+    if (host && !document.getElementById('udl-comfort-bar')) {
+      var initPack = getPack(prefs.lang);
+      foldEl = document.createElement('details');
+      foldEl.id = 'udl-comfort-bar';
+      foldEl.className = 'udl-comfort-bar no-print pw-no-print';
+      var sum = document.createElement('summary');
+      sumTextEl = document.createElement('span');
+      sumTextEl.className = 'udl-comfort-title';
+      sumTextEl.textContent = initPack.summary;
+      sumCueEl = document.createElement('span');
+      sumCueEl.className = 'udl-comfort-cue hint';
+      sumCueEl.setAttribute('data-udl-comfort-cue', '1');
+      sumCueEl.textContent = '0.85x · 4 themes · 22 languages';
+      sumCueEl.hidden = countActiveComfort() > 0;
+      sum.setAttribute('aria-description', '0.85x slower voice, 4 visual themes, and 22 home languages');
+      sumCountEl = document.createElement('span');
+      sumCountEl.className = 'udl-comfort-count';
+      sumCountEl.setAttribute('data-udl-active-count', '1');
+      sumCountEl.hidden = true;
+      sum.append(sumTextEl, sumCueEl, sumCountEl);
+      rowEl = document.createElement('div');
+      rowEl.className = 'udl-comfort-row';
+      rowEl.setAttribute('role', 'group');
+      rowEl.setAttribute('aria-label', initPack.summary);
+      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (key) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-small udl-comfort-btn';
+        b.setAttribute('data-udl-toggle', key);
+        b.setAttribute('aria-pressed', prefs[key] ? 'true' : 'false');
+        b.textContent = initPack[key];
+        b.addEventListener('click', function () {
+          prefs[key] = !prefs[key];
+          if (key === 'hc' && prefs.hc) prefs.warm = false;
+          if (key === 'warm' && prefs.warm) prefs.hc = false;
+          if (bodyEl) {
+            if (key === 'large') bodyEl.setAttribute('data-udl-managed-large', '1');
+            if (key === 'hc') bodyEl.setAttribute('data-udl-managed-hc', '1');
+          }
+          writeUdl(prefs);
+          applyPrefs();
+          notifyChange();
+        });
+        buttons[key] = b;
+        rowEl.appendChild(b);
+      });
+      var langWrap = document.createElement('label');
+      langWrap.className = 'udl-comfort-lang-wrap';
+      langLabelEl = document.createElement('span');
+      langLabelEl.className = 'udl-comfort-lang-label';
+      langLabelEl.textContent = initPack.langLabel;
+      langSelectEl = document.createElement('select');
+      langSelectEl.id = 'udl-comfort-lang';
+      langSelectEl.className = 'udl-comfort-lang';
+      UDL_LANG_LIST.forEach(function (pair) {
+        var opt = document.createElement('option');
+        opt.value = pair[0];
+        opt.textContent = pair[1];
+        langSelectEl.appendChild(opt);
+      });
+      langSelectEl.value = initPack.code;
+      langSelectEl.addEventListener('change', function () {
+        var nextLang = normLang(langSelectEl.value);
+        prefs.lang = nextLang;
+        writeUdl(prefs);
+        applyPrefs();
+        notifyChange();
+        syncPageLangSelects(nextLang, true);
+      });
+      langWrap.append(langLabelEl, langSelectEl);
+      rowEl.appendChild(langWrap);
+
+      resetBtnEl = document.createElement('button');
+      resetBtnEl.type = 'button';
+      resetBtnEl.className = 'btn btn-small udl-comfort-reset';
+      resetBtnEl.setAttribute('data-udl-reset', '1');
+      resetBtnEl.textContent = initPack.reset;
+      resetBtnEl.addEventListener('click', performReset);
+      rowEl.appendChild(resetBtnEl);
+      foldEl.append(sum, rowEl);
+      if (appendInsideHost) {
+        host.appendChild(foldEl);
+      } else if (host.parentNode) {
+        host.parentNode.insertBefore(foldEl, host);
+      }
+    }
+
+    var zenOptions = document.querySelector('#pw-zen-tools .pw-zen-options, #mpw-zen-tools .pw-zen-options');
+    if (zenOptions && !document.getElementById('udl-zen-comfort')) {
+      var zPack = getPack(prefs.lang);
+      zenWrapEl = document.createElement('div');
+      zenWrapEl.id = 'udl-zen-comfort';
+      zenWrapEl.className = 'udl-zen-comfort';
+      zenWrapEl.setAttribute('role', 'group');
+      zenWrapEl.setAttribute('aria-label', zPack.summary);
+      zenTitleEl = document.createElement('span');
+      zenTitleEl.className = 'udl-zen-comfort-title';
+      zenTitleEl.textContent = zPack.summary;
+      zenWrapEl.appendChild(zenTitleEl);
+      var zenGrid = document.createElement('div');
+      zenGrid.className = 'udl-zen-comfort-row';
+      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (key) {
+        var zb = document.createElement('button');
+        zb.type = 'button';
+        zb.className = 'pw-btn pw-btn-quiet udl-comfort-btn';
+        zb.setAttribute('data-udl-zen-toggle', key);
+        zb.setAttribute('aria-pressed', prefs[key] ? 'true' : 'false');
+        zb.textContent = zPack[key];
+        zb.addEventListener('click', function () {
+          prefs[key] = !prefs[key];
+          if (key === 'hc' && prefs.hc) prefs.warm = false;
+          if (key === 'warm' && prefs.warm) prefs.hc = false;
+          if (bodyEl) {
+            if (key === 'large') bodyEl.setAttribute('data-udl-managed-large', '1');
+            if (key === 'hc') bodyEl.setAttribute('data-udl-managed-hc', '1');
+          }
+          writeUdl(prefs);
+          applyPrefs();
+          notifyChange();
+        });
+        zenButtons[key] = zb;
+        zenGrid.appendChild(zb);
+      });
+      zenLangSelectEl = document.createElement('select');
+      zenLangSelectEl.id = 'udl-zen-lang';
+      zenLangSelectEl.className = 'udl-comfort-lang udl-zen-lang';
+      zenLangSelectEl.setAttribute('aria-label', zPack.langLabel);
+      UDL_LANG_LIST.forEach(function (pair) {
+        var zOpt = document.createElement('option');
+        zOpt.value = pair[0];
+        zOpt.textContent = pair[1];
+        zenLangSelectEl.appendChild(zOpt);
+      });
+      zenLangSelectEl.value = zPack.code;
+      zenLangSelectEl.addEventListener('change', function () {
+        var nextLang = normLang(zenLangSelectEl.value);
+        prefs.lang = nextLang;
+        writeUdl(prefs);
+        applyPrefs();
+        notifyChange();
+        syncPageLangSelects(nextLang, true);
+      });
+      zenResetBtnEl = document.createElement('button');
+      zenResetBtnEl.type = 'button';
+      zenResetBtnEl.className = 'pw-btn pw-btn-quiet udl-comfort-reset';
+      zenResetBtnEl.setAttribute('data-udl-zen-reset', '1');
+      zenResetBtnEl.textContent = zPack.reset;
+      zenResetBtnEl.addEventListener('click', performReset);
+      zenGrid.append(zenLangSelectEl, zenResetBtnEl);
+      zenWrapEl.appendChild(zenGrid);
+      zenOptions.appendChild(zenWrapEl);
+    }
+
+    if (prefs.large || prefs.spacing || prefs.warm || prefs.hc || prefs.font || prefs.slow || prefs.lang !== 'en') applyPrefs();
+    window.addEventListener('storage', function (ev) {
+      if (ev && (ev.key === UDL_KEY || ev.key === STORY_UDL_KEY)) {
+        prefs = readUdl();
+        applyPrefs();
+        notifyChange();
+      }
+    });
+    window.AlloPacketUdl = {
+      STORAGE_KEY: UDL_KEY,
+      SUPPORTED_LANGS: UDL_LANG_LIST.map(function (p) { return p[0]; }),
+      isRtl: function (code) { return !!UDL_RTL[normLang(code || prefs.lang)]; },
+      getI18n: function (code) { return getPack(code || prefs.lang); },
+      getLang: function () { return normLang(prefs.lang); },
+      setLang: function (code, opts) {
+        var o = opts && typeof opts === 'object' ? opts : {};
+        var nextLang = normLang(code);
+        prefs.lang = nextLang;
+        if (o.persist !== false && !isResetting) writeUdl(prefs);
+        applyPrefs();
+        notifyChange();
+        if (!o.fromPageSelect) {
+          syncPageLangSelects(nextLang, false);
+        }
+      },
+      getPrefs: function () { return Object.assign({}, prefs); },
+      getPlaybackRate: function () { return prefs.slow ? 0.85 : 1; },
+      setPref: function (key, val) {
+        if (key === 'lang') { window.AlloPacketUdl.setLang(val); return; }
+        if (!Object.prototype.hasOwnProperty.call(prefs, key)) return;
+        prefs[key] = !!val;
+        if (key === 'hc' && prefs.hc) prefs.warm = false;
+        if (key === 'warm' && prefs.warm) prefs.hc = false;
+        if (bodyEl) {
+          if (key === 'large') bodyEl.setAttribute('data-udl-managed-large', '1');
+          if (key === 'hc') bodyEl.setAttribute('data-udl-managed-hc', '1');
+        }
+        writeUdl(prefs);
+        applyPrefs();
+        notifyChange();
+      },
+      reset: performReset,
+    };
   })();
 
   window.AlloPacketPage = {

@@ -518,6 +518,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     expect(host.querySelector('[data-lesson-map-build-pack]').textContent).toContain('Build 3 Selected');
 
     // 2. Step 4 shows connected summary & Direct P2P Teach Live button
+    expect(host.querySelector('[data-lesson-map-step4-summary]').textContent).toBe('1 resource in this lesson.');
     act(() => host.querySelector('[data-lesson-map-step4-live]').click());
     expect(setShowSessionStartOptions).toHaveBeenCalledWith(true);
 
@@ -627,7 +628,8 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     // 4. Grab & Go Glossary live term counter + post-build chaining bar
     act(() => host.querySelector('[data-lesson-map-branch="grab"]').click());
     act(() => host.querySelector('[data-lesson-map-grab-template="0"]').click());
-    expect(host.querySelector('[data-lesson-map-term-count]').textContent).toContain('6 term(s)');
+    expect(host.querySelector('[data-lesson-map-term-count]').textContent).toBe('6 terms');
+    expect(host.querySelector('[data-lesson-map-draft-resume="glossary"]').textContent).toContain('6 terms');
     expect(host.querySelector('[data-lesson-map-grab-chain]')).toBeTruthy();
     await act(async () => {
       host.querySelector('[data-lesson-map-grab-chain-btn="quiz"]').click();
@@ -1034,7 +1036,18 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
       setter.call(ta, '- stomata\n- chlorophyll\n- stomata');
       ta.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    expect(host.querySelector('[data-lesson-map-term-count]').textContent).toContain('2 unique term(s) (cleaned)');
+    expect(host.querySelector('[data-lesson-map-term-count]').textContent).toBe('2 unique terms after cleanup');
+    act(() => {
+      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(ta, 'stomata, stomata');
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(host.querySelector('[data-lesson-map-term-count]').textContent).toBe('1 unique term after cleanup');
+    expect(host.querySelector('[data-lesson-map-draft-resume="glossary"]').textContent).toMatch(/1 term\s*→/);
+    act(() => {
+      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(ta, 'stomata');
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(host.querySelector('[data-lesson-map-term-count]').textContent).toBe('1 term');
     const clearBtn = host.querySelector('[data-lesson-map-grab-clear]');
     expect(clearBtn).toBeTruthy();
     act(() => clearBtn.click());
@@ -1060,7 +1073,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
       history: [{ id: 'f1', type: 'simplified', title: 'Simpler Reading' }],
       aiTextAvailable: true,
     });
-    expect(host.querySelector('[data-lesson-map-step4-summary]').textContent).toContain('at home');
+    expect(host.querySelector('[data-lesson-map-step4-summary]').textContent).toMatch(/^1 resource to .*at home\.$/);
 
     act(() => root.unmount());
     host.remove();
@@ -1070,7 +1083,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
       history: [{ id: 'i1', type: 'simplified', title: 'Adapted Reading' }],
       aiTextAvailable: true,
     });
-    expect(host.querySelector('[data-lesson-map-step4-summary]').textContent).toContain('for studying');
+    expect(host.querySelector('[data-lesson-map-step4-summary]').textContent).toMatch(/^1 resource to .*for studying\.$/);
 
     // 3. LessonMapRail shows compact built/total progress badge inside "← Lesson Map"
     act(() => root.unmount());
@@ -1083,7 +1096,7 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
       activeResourceId: 'r1',
       aiTextAvailable: true,
     });
-    expect(host.querySelector('[data-lesson-map-rail-progress]').textContent).toBe('2/6');
+    expect(host.querySelector('[data-lesson-map-rail-progress]').textContent).toBe('2 of 6 suggestions ready');
   });
 
   it('lets teachers tweak grade & language directly inside AlloBot Suggested Plan preview and clear all student interests in 1 click', async () => {
@@ -1693,6 +1706,24 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     } finally {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: origClipboard });
     }
+  });
+
+  it('leads history with the passage, keeping unique headings and the original reading intact', () => {
+    const passage = '## Water  (A+B)?\r\n\r\nWater moves through the air.';
+    const history = [
+      { id: 'same', type: 'simplified', title: 'Water (A+B)?', data: passage },
+      { id: 'different', type: 'simplified', title: 'Plants', data: '### In the garden\nLeaves make sugar.' },
+      { id: 'literal', type: 'simplified', title: 'Order', data: '#1 comes first.' },
+    ];
+    const handleRestoreView = vi.fn();
+    mount(Mod.LessonMapView, { inputText: 'The water cycle.', history, handleRestoreView, onOpenViewer: vi.fn() });
+    act(() => host.querySelector('[data-lesson-map-manage-built]').click());
+    const preview = id => host.querySelector('[data-lesson-map-drawer-item="' + id + '"] p').textContent;
+    expect(preview('same')).toBe('Water moves through the air.');
+    expect(preview('different')).toBe('In the garden Leaves make sugar.');
+    expect(preview('literal')).toBe('#1 comes first.');
+    act(() => host.querySelector('[data-lesson-map-drawer-open="same"]').click());
+    expect(handleRestoreView).toHaveBeenCalledWith(expect.objectContaining({ data: passage }));
   });
 
   it('previews, opens, removes individual built resources, clears all built with 2-step confirmation, and routes standalone Packets through resolvePacketsPageUrl', () => {
@@ -2810,6 +2841,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     expect(setStandardsInput).toHaveBeenCalledWith('NGSS 5-LS2-1');
 
     // Step 4 surfaces Student Directions (>= 2 resources) AND 1-click Audit Fix Gap (vocabulary -> glossary)
+    expect(host.querySelector('[data-lesson-map-step4-summary]').textContent).toBe('2 resources in this lesson.');
     const dirBtn = host.querySelector('[data-lesson-map-step4-directions]');
     expect(dirBtn).toBeTruthy();
     act(() => dirBtn.click());
@@ -2839,7 +2871,11 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     const openExportPreview = vi.fn();
     const setShowSessionStartOptions = vi.fn();
     const onOpenSavedLesson = vi.fn();
-    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const writes = new Map();
+    const popup = { sessionStorage: { setItem: (key, data) => writes.set(key, JSON.parse(data)) } };
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => popup);
+    const oldChannel = window.BroadcastChannel;
+    window.BroadcastChannel = class { close() {} };
     try {
       localStorage.removeItem('alloflow-packets-maker/1');
       const baseProps = {
@@ -2852,7 +2888,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
         onOpenSavedLesson,
         openExportPreview,
         setShowSessionStartOptions,
-        resolvePacketsPageUrl: (p) => `https://alloflow.dev/${p}`,
+        resolvePacketsPageUrl: (p) => `${window.location.origin}/${p}`,
       };
       mount(Mod.LessonMapView, baseProps);
       expect(host.querySelector('[data-lesson-map-resumed-banner]')).toBeNull();
@@ -2932,28 +2968,23 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
       expect(deltaBadge).toBeTruthy();
       expect(deltaBadge.textContent).toContain('+15');
 
-      // 4. Step 4 Offline Take-Home Packet tile pre-fills packets-maker/1 with glossary terms + Spanish home language
+      // The invitation goes to this maker tab only, leaving the previous draft alone.
       const offlineTile = host.querySelector('[data-lesson-map-step4-offline-packet]');
       expect(offlineTile).toBeTruthy();
       expect(offlineTile.textContent).toContain('4 terms');
       act(() => offlineTile.click());
-      const stored = JSON.parse(localStorage.getItem('alloflow-packets-maker/1') || 'null');
-      expect(stored).toMatchObject({
-        v: 1,
-        mode: 'own',
-        homeLanguages: ['es'],
-      });
-      expect(stored.own).toContain('photosynthesis');
-      expect(stored.own).toContain('chlorophyll');
-      expect(stored.own).toContain('stomata');
-      expect(stored.own).toContain('glucose');
-      expect(openSpy).toHaveBeenCalledWith('https://alloflow.dev/packets-make.html', '_blank');
+      const stored = writes.get('alloflow-lesson-tab/1/maker');
+      expect(stored.languages).toEqual(['es']);
+      for (const word of ['photosynthesis', 'chlorophyll', 'stomata', 'glucose']) expect(stored.words).toContain(word);
+      expect(localStorage.getItem('alloflow-packets-maker/1')).toBeNull();
+      expect(openSpy).toHaveBeenCalledWith(window.location.origin + '/packets-make.html', '_blank');
 
       // Dismissing Resumed banner hides it cleanly
       act(() => host.querySelector('[data-lesson-map-resumed-dismiss]').click());
       expect(host.querySelector('[data-lesson-map-resumed-banner]')).toBeNull();
     } finally {
       openSpy.mockRestore();
+      window.BroadcastChannel = oldChannel;
       localStorage.removeItem('alloflow-packets-maker/1');
     }
   });
@@ -4156,7 +4187,7 @@ describe('Lesson Map hardening pass — flow, batch, bilingual, intent, popup & 
     }));
   });
 
-  it('opens offline packet pages without false popup-blocked warnings, nulls opener, clears stale homeLanguages, and exposes Reading Maze card', () => {
+  it('opens offline packet pages without false popup-blocked warnings, nulls opener, leaves the local maker draft alone for a separate site, and exposes Reading Maze card', () => {
     const addToast = vi.fn();
     const fakeWin = { opener: window };
     const origOpen = window.open;
@@ -4176,10 +4207,10 @@ describe('Lesson Map hardening pass — flow, batch, bilingual, intent, popup & 
       act(() => host.querySelector('[data-lesson-map-step4-offline-packet]').click());
       expect(openSpy).toHaveBeenCalledWith('https://packets.test/packets-make.html', '_blank');
       expect(fakeWin.opener).toBeNull();
-      expect(addToast).toHaveBeenCalledWith(expect.stringContaining('lesson terms ready'), 'success');
+      expect(addToast).toHaveBeenCalledWith(expect.stringContaining('opened separately'), 'info');
       expect(addToast).not.toHaveBeenCalledWith(expect.stringContaining('Pop-up was blocked'), 'warning');
       const stored = JSON.parse(localStorage.getItem('alloflow-packets-maker/1') || 'null');
-      expect(stored.homeLanguages).toEqual([]);
+      expect(stored.homeLanguages).toEqual(['es']);
 
       // Branch 3 exposes direct Reading Maze Packet Maker card targeting packets-maze.html
       act(() => host.querySelector('[data-lesson-map-branch="packets"]').click());

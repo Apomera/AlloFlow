@@ -125,6 +125,28 @@
       cue: 'Match visual area models, number lines, and equivalent fractions across challenge levels.' }
   ];
 
+  function _ssEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _SimShelfPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-simshelf-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none',
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('simShelf', {
     icon: '\uD83C\uDF9A\uFE0F',
     label: 'Sim Shelf',
@@ -614,7 +636,17 @@
                 h('div', {
                   role: 'group',
                   'aria-label': __alloT('stem.simShelf.starters_group_aria', 'Starter simulation presets'),
-                  className: 'flex flex-wrap gap-2'
+                  className: 'flex flex-wrap gap-2',
+                  onKeyDown: function (e) {
+                    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                    var btns = e.currentTarget && e.currentTarget.querySelectorAll ? Array.prototype.slice.call(e.currentTarget.querySelectorAll('button')) : [];
+                    var cur = btns.indexOf(document.activeElement);
+                    if (cur < 0 || !btns.length) return;
+                    e.preventDefault();
+                    var next = e.key === 'Home' ? 0 : (e.key === 'End' ? btns.length - 1 : (cur + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length);
+                    if (simStarters[next]) setSelectedSlug(simStarters[next].slug);
+                    if (btns[next] && btns[next].focus) btns[next].focus();
+                  }
                 },
                   simStarters.map(function (item) {
                     var active = item.slug === selectedSlug;
@@ -695,7 +727,63 @@
                 onClick: downloadShelfSummary,
                 className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none',
                 style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
-              }, '⬇ ' + __alloT('stem.simShelf.download_summary', 'Download .txt'))
+              }, '⬇ ' + __alloT('stem.simShelf.download_summary', 'Download .txt')),
+              h(_SimShelfPrintSheetBtn, {
+                React: React,
+                label: '🖨️ ' + __alloT('stem.simShelf.print_sheet_btn', 'Lab Sheet'),
+                ariaLabel: __alloT('stem.simShelf.print_sheet_aria', 'Download printable Sim Shelf POE lab sheet (.html)'),
+                style: { minHeight: 44, backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder },
+                onExport: function () {
+                  var rows = [
+                    ['Selected Simulation Starter', String(selectedStarter.label || 'Browse All 16')],
+                    ['Domain & Grade Band', String(selectedStarter.domain || 'All Domains') + ' \u00B7 ' + String(selectedStarter.grades || 'Gr 2-12')],
+                    ['Inquiry Cue', String(selectedStarter.cue || '')],
+                    ['POE Progress', 'Opened: ' + openedCount + ' \u00B7 Predicted: ' + predictedCount + ' \u00B7 Debriefed: ' + debriefCount],
+                    ['Coach Mode', aiOn ? 'Socratic AI Bridge enabled' : 'Built-in Reflection Coach (offline prompts)']
+                  ];
+                  var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                    + '<meta name="referrer" content="no-referrer">\n'
+                    + '<title>Sim Shelf \u2014 Printable Lab Sheet</title>\n<style>'
+                    + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                    + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #d97706;padding-bottom:12px;margin-bottom:16px}'
+                    + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#fffbeb;color:#92400e;border:1px solid #fcd34d;padding:2px 8px;border-radius:999px}'
+                    + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                    + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                    + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                    + ':focus-visible{outline:3px solid #d97706;outline-offset:2px}'
+                    + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                    + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                    + '@media print{body{padding:0}.sheet{max-width:none}}'
+                    + '</style>\n</head>\n<body><main class="sheet">\n'
+                    + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                    + '<h1>Sim Shelf \u2014 Printable Lab Sheet</h1>'
+                    + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                    + '<section><h2>Simulation Inquiry Snapshot</h2><table><tbody>'
+                    + rows.map(function (r) { return '<tr><th scope="row">' + _ssEscHtml(r[0]) + '</th><td>' + _ssEscHtml(r[1]) + '</td></tr>'; }).join('')
+                    + '</tbody></table></section>\n'
+                    + '<section><h2>Predict \u2192 Explore \u2192 Explain Prompts</h2>'
+                    + '<div class="prompt"><strong>1. PREDICT (Before running ' + _ssEscHtml(String(selectedStarter.label || 'the simulation')) + '):</strong> What variable will you change, and what do you predict will happen?<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>2. EXPLORE (Live measurements):</strong> Record at least two observations or measurements from the simulation.<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>3. EXPLAIN (Compare &amp; revise):</strong> Where did your prediction match or differ from your observations, and why?<div class="line"></div><div class="line"></div></div>'
+                    + '</section>\n</main></body>\n</html>\n';
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'alloflow-simshelf-lab-sheet.html';
+                      a.rel = 'noopener noreferrer';
+                      if (document.body) document.body.appendChild(a);
+                      a.click();
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                      if (typeof announceToSR === 'function') announceToSR(__alloT('stem.simShelf.print_sheet_sr', 'Downloaded printable Sim Shelf lab sheet.'));
+                    }
+                  } catch (_) {}
+                }
+              })
             )
           ),
 

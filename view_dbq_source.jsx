@@ -138,7 +138,7 @@ function DbqTimer(props) {
   return <>
     <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{milestoneMsg}</span>
     {!deadline && <div className="flex items-center gap-1">{[15, 30, 45, 60].map(minutes => <button key={minutes} type="button" onClick={() => props.onDeadlineChange(Date.now() + minutes * 60000)} className="px-3 py-1.5 min-h-11 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold hover:bg-indigo-100 hover:text-indigo-700 transition-all motion-reduce:transition-none border border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={dbqT(props.t, 'dbq.timer_minutes_short', '{n}m', { n: minutes }) + ' — ' + dbqT(props.t, 'dbq.timer_start_aria', 'Start {n} minute timer', { n: minutes })}>⏱️ {dbqT(props.t, 'dbq.timer_minutes_short', '{n}m', { n: minutes })}</button>)}</div>}
-    {active && <div className="flex items-center gap-2"><span className={'font-mono font-black text-sm px-3 py-1 rounded-lg border-2 ' + (remaining <= 300 ? 'bg-red-50 text-red-700 border-red-300' : remaining <= 600 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-indigo-50 text-indigo-700 border-indigo-300')} role="timer" aria-live="off" aria-label={dbqT(props.t, 'dbq.timer_remaining_aria', '{m} minutes {s} seconds remaining', { m: mins, s: secs })}>{remaining <= 300 ? '⚠ ' : ''}{mins}:{secs < 10 ? '0' : ''}{secs}</span><button type="button" onClick={() => props.onDeadlineChange(deadline + 300000)} className="min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={dbqT(props.t, 'dbq.timer_add_5m_aria', '+5m — Add 5 minutes to timer')}>+5m</button><button type="button" onClick={() => props.onDeadlineChange(null)} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-xs text-slate-700 hover:text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={props.t('a11y.cancel_timer') || dbqT(props.t, 'common.cancel_timer', 'Cancel timer')}>✕</button></div>}
+    {active && <div className="flex items-center gap-2"><span className={'font-mono font-black text-sm px-3 py-1 rounded-lg border-2 ' + (remaining <= 300 ? 'bg-red-50 text-red-700 border-red-300' : remaining <= 600 ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-indigo-50 text-indigo-700 border-indigo-300')} role="timer" aria-live="off" aria-label={dbqT(props.t, 'dbq.timer_remaining_aria', '{m} minutes {s} seconds remaining', { m: mins, s: secs })}>{remaining <= 300 ? '⚠ ' : ''}{mins}:{secs < 10 ? '0' : ''}{secs}</span><button type="button" onClick={() => props.onDeadlineChange(deadline + 300000)} className="min-h-11 px-2.5 inline-flex items-center justify-center rounded-lg text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={dbqT(props.t, 'dbq.timer_add_5m_aria', '+5m — Add 5 minutes to timer')}>+5m</button><button type="button" onClick={() => props.onDeadlineChange(null)} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-xs text-slate-700 hover:text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={props.t('a11y.cancel_timer') || dbqT(props.t, 'common.cancel_timer', 'Cancel timer')}>✕</button></div>}
     {!!deadline && !active && <div className="flex items-center gap-2"><span role="status" className="text-xs font-bold text-red-700 bg-red-50 px-3 py-1 rounded-lg border border-red-200">⏰ {dbqT(props.t, 'dbq.times_up', "Time's up!")}</span><button type="button" onClick={() => props.onDeadlineChange(null)} className="min-h-11 px-3 inline-flex items-center justify-center rounded-lg text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={props.t('a11y.dismiss_timer') || props.t('ui_common.dismiss') || 'Dismiss'}>{props.t('ui_common.dismiss') || 'Dismiss'}</button></div>}
   </>;
 }
@@ -231,7 +231,7 @@ function DbqProvenanceEditor(props) {
     const applied = props.onSave(fields);
     setStatus(applied === false ? dbqT(t, 'dbq.provenance_not_saved', 'Could not save the source details. Try again.') : dbqT(t, 'dbq.provenance_saved', 'Source details saved. Students now see them.'));
   };
-  return <details data-dbq-provenance-editor className="mb-3 rounded-lg border border-slate-300 bg-slate-50 p-3 text-xs"><summary className="cursor-pointer min-h-11 flex items-center rounded font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{dbqT(t, 'dbq.provenance_edit', 'Edit source details (teacher)')}</summary><p className="mt-2 text-slate-700">{dbqT(t, 'dbq.provenance_help', 'Add what you know about this document. AlloFlow never fills these in for you; students see exactly what you enter.')}</p><div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">{DBQ_PROVENANCE_FIELDS.map(name => <label key={name} className="block"><span className="block font-bold text-slate-700 mb-0.5">{labels[name]}</span><input type="text" value={draft[name]} maxLength={300} onChange={e => { const value = e.target.value; setDraft(prev => ({ ...prev, [name]: value })); }} className="w-full min-h-11 rounded border border-slate-400 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" /></label>)}</div><div className="mt-2 flex flex-wrap items-center gap-2"><button type="button" onClick={() => save(draft)} className="min-h-11 rounded-full bg-indigo-700 px-4 py-1.5 font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{dbqT(t, 'dbq.provenance_save', 'Save source details')}</button>{dbqTeacherProvenance(doc) && <button type="button" onClick={() => { setDraft(dbqCleanProvenance({})); save({}); }} className="min-h-11 rounded-full border border-slate-400 bg-white px-4 py-1.5 font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{dbqT(t, 'dbq.provenance_clear', 'Clear source details')}</button>}<span role="status" className="text-slate-700">{status}</span></div></details>;
+  return <details data-dbq-provenance-editor onKeyDown={e => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mb-3 rounded-lg border border-slate-300 bg-slate-50 p-3 text-xs"><summary className="cursor-pointer min-h-11 flex items-center rounded font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{dbqT(t, 'dbq.provenance_edit', 'Edit source details (teacher)')}</summary><p className="mt-2 text-slate-700">{dbqT(t, 'dbq.provenance_help', 'Add what you know about this document. AlloFlow never fills these in for you; students see exactly what you enter.')}</p><div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">{DBQ_PROVENANCE_FIELDS.map(name => <label key={name} className="block"><span className="block font-bold text-slate-700 mb-0.5">{labels[name]}</span><input type="text" value={draft[name]} maxLength={300} onChange={e => { const value = e.target.value; setDraft(prev => ({ ...prev, [name]: value })); }} className="w-full min-h-11 rounded border border-slate-400 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" /></label>)}</div><div className="mt-2 flex flex-wrap items-center gap-2"><button type="button" onClick={() => save(draft)} className="min-h-11 rounded-full bg-indigo-700 px-4 py-1.5 font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{dbqT(t, 'dbq.provenance_save', 'Save source details')}</button>{dbqTeacherProvenance(doc) && <button type="button" onClick={() => { setDraft(dbqCleanProvenance({})); save({}); }} className="min-h-11 rounded-full border border-slate-400 bg-white px-4 py-1.5 font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{dbqT(t, 'dbq.provenance_clear', 'Clear source details')}</button>}<span role="status" className="text-slate-700">{status}</span></div></details>;
 }
 // Every document needs a unique id: responses and navigation are keyed by it.
 function dbqNormalizeDocs(documents) {
@@ -1084,6 +1084,7 @@ function DbqView(props) {
     const progress = countAnswers();
     const L = (key, fallback, vars) => dbqT(t, key, fallback, vars);
     const docLabel = id => L('dbq.doc_short', 'Doc {id}', { id });
+    const activeDbqFieldRef = React.useRef(null);
     const renderDbqDictation = (label, currentValue, onApply, maxLen) => {
       if (typeof window === 'undefined' || typeof window.AlloDictationButton !== 'function') return null;
       return React.createElement(window.AlloDictationButton, {
@@ -1091,9 +1092,30 @@ function DbqView(props) {
         language: props.language || generatedContent?.config?.language,
         label,
         onTranscript: spoken => {
+          const clean = String(spoken || '').trim();
+          if (!clean) return;
           const cur = String(currentValue || '');
-          const sep = cur && !/\s$/.test(cur) ? ' ' : '';
-          onApply((cur + sep + spoken).slice(0, maxLen));
+          const tracked = activeDbqFieldRef.current;
+          const el = (tracked && tracked.isConnected && String(tracked.value || '') === cur) ? tracked : null;
+          const hasExplicitCaret = el && Number.isInteger(el.selectionStart) && Number.isInteger(el.selectionEnd) && ((typeof document !== 'undefined' && document.activeElement === el) || el.selectionStart > 0 || el.selectionEnd > 0);
+          const start = hasExplicitCaret ? Math.max(0, Math.min(cur.length, el.selectionStart)) : cur.length;
+          const end = hasExplicitCaret ? Math.max(start, Math.min(cur.length, el.selectionEnd)) : start;
+          const before = cur.slice(0, start);
+          const after = cur.slice(end);
+          const lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+          const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+          const nextVal = (before + lead + clean + trail + after).slice(0, maxLen);
+          onApply(nextVal);
+          if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+            const caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);
+            window.requestAnimationFrame(() => {
+              if (!el.isConnected) return;
+              try {
+                el.focus();
+                if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos);
+              } catch (_) {}
+            });
+          }
         }
       });
     };
@@ -1429,9 +1451,25 @@ function DbqView(props) {
                 width: stepsPct + '%',
                 background: stepsPct === 100 ? '#22c55e' : 'linear-gradient(90deg, #4f46e5, #a78bfa)'
               }} /></div><span className={`font-bold ${stepsPct === 100 ? 'text-green-800' : 'text-indigo-700'}`}>{stepsPct}%</span></div><div className="flex flex-wrap gap-x-2 gap-y-1 justify-between">{progressSteps.map((s, i) => <div key={i} className="flex items-center gap-1"><span aria-hidden="true" className={`font-bold ${s.done ? 'text-green-800' : s.partial ? 'text-amber-800' : 'text-slate-600'}`}>{s.done ? '●' : s.partial ? '◐' : '○'}</span><span className="text-slate-600">{s.label}</span>{s.detail && <span className="text-slate-600">({s.detail})</span>}</div>)}</div></div>;
-      })()}<div className="flex-1 overflow-y-auto bg-white rounded-b-xl border border-t-0 border-slate-200 p-3 sm:p-5" role="tabpanel" id={panelId} aria-labelledby={tabGroupId + '-' + dbqTab} tabIndex={0} style={{
+      })()}<div className="flex-1 overflow-y-auto bg-white rounded-b-xl border border-t-0 border-slate-200 p-3 sm:p-5" role="tabpanel" id={panelId} aria-labelledby={tabGroupId + '-' + dbqTab} tabIndex={0} onFocusCapture={e => { const el = e.target; if (el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && (!el.type || el.type === 'text'))) && !el.readOnly && !el.disabled) activeDbqFieldRef.current = el; }} style={{
         minHeight: 'min(60vh, 420px)'
-      }}>{dbqTab === 'documents' && (docs.length === 0 ? <p role="status" className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-700">{L('dbq.no_documents', 'No documents are available in this DBQ packet yet.')}</p> : <div className="flex flex-col sm:flex-row gap-3 sm:gap-4"><div className="flex sm:flex-col gap-1.5 sm:w-36 shrink-0 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0">{docs.map(doc => {
+      }}>{dbqTab === 'documents' && (docs.length === 0 ? <p role="status" className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-700">{L('dbq.no_documents', 'No documents are available in this DBQ packet yet.')}</p> : <div className="flex flex-col sm:flex-row gap-3 sm:gap-4"><div role="group" aria-label={L('dbq.documents', 'Documents')} data-dbq-doc-list="true" onKeyDown={e => {
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+        const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+        const cur = btns.indexOf(e.target);
+        if (cur < 0 || btns.length < 2) return;
+        let rtl = false;
+        try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+        let nextIdx = cur;
+        if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = btns.length - 1;
+        else if (e.key === 'ArrowDown') nextIdx = (cur + 1) % btns.length;
+        else if (e.key === 'ArrowUp') nextIdx = (cur - 1 + btns.length) % btns.length;
+        else nextIdx = (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+        e.preventDefault();
+        btns[nextIdx]?.focus();
+      }} className="flex sm:flex-col gap-1.5 sm:w-36 shrink-0 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0">{docs.map(doc => {
               const docDone = ['historical', 'audience', 'purpose', 'pointOfView'].every(k => (happNotes[doc.id] || {})[k]);
               return <button key={doc.id} type="button" aria-pressed={dbqActiveDoc === doc.id} onClick={() => { setDoc(doc.id); setManualQuote(''); setManualNote(''); }} style={{ textAlign: 'start' }} className={`min-h-11 p-2 sm:p-2.5 rounded-xl text-xs font-bold transition-all motion-reduce:transition-none border-2 shrink-0 min-w-[5rem] sm:min-w-0 sm:w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${dbqActiveDoc === doc.id ? 'border-indigo-400 bg-indigo-50 text-indigo-800 shadow-md' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'}`}><div className="flex items-center justify-between gap-1"><span>{docLabel(doc.id)}</span>{docDone && <span className="text-green-800">✓</span>}</div><div className="text-xs font-normal mt-0.5 truncate hidden sm:block">{doc.title?.replace(`Document ${doc.id}: `, '').replace(L('dbq.document_title', 'Document {id}: {title}', { id: doc.id, title: '' }), '') || ''}</div></button>;
             })}</div>{activeDoc && <div className="flex-1 space-y-4 min-w-0"><div className="flex items-center gap-3 mb-2"><h3 className="text-lg font-black text-slate-800">{activeDoc.title || L('dbq.document_label', 'Document {id}', { id: activeDoc.id })}</h3>{docTypeBadge(activeDoc.documentType)}{activeDoc.perspective && <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-purple-100 text-purple-800 ml-1">⚔️ {activeDoc.perspective}</span>}</div>{(() => {

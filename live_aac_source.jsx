@@ -45,7 +45,7 @@ const _alloAacText = (value, max = 240) => String(value == null ? String() : val
   .trim()
   .slice(0, max);
 // Device-speech fallback when no recording or cloud/host voice played the phrase.
-const _alloAacStudentDeviceVoice = (text, locale, onDone) => {
+const _alloAacStudentDeviceVoice = (text, locale, onDone, rate) => {
   const finish = () => { if (typeof onDone === 'function') { try { onDone(); } catch (_) {} } };
   if (typeof window === 'undefined') { finish(); return false; }
   try { if (typeof window.__alloIsGlobalMuted === 'function' ? window.__alloIsGlobalMuted() : window._alloGlobalMute) { finish(); return false; } } catch (_) {}
@@ -55,7 +55,7 @@ const _alloAacStudentDeviceVoice = (text, locale, onDone) => {
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || !phrase) { finish(); return false; }
   try {
     const u = new SpeechSynthesisUtterance(phrase);
-    u.rate = Math.max(0.5, Math.min(2, Number(window.__alloPlaybackRate) || 1));
+    u.rate = Math.max(0.5, Math.min(2, Number(rate) || Number(window.__alloPlaybackRate) || 1));
     if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
     if (locale && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(locale))) u.lang = String(locale);
     let settled = false;
@@ -175,14 +175,14 @@ const _alloAacLegacyPackage = (raw) => {
     format: ALLO_AAC_BOARD_FORMAT,
     version: ALLO_AAC_BOARD_VERSION,
     exportedAt: new Date(_alloAacTimestamp(raw.timestamp) || Date.now()).toISOString(),
-    board: { id: _alloAacId(raw.id, 'legacy-board'), title, locale: _alloAacLocale(raw.locale), direction: raw.direction },
+    board: { id: _alloAacId(raw.id, 'legacy-board'), title, locale: _alloAacLocale(raw.locale || raw.language), direction: raw.direction, pinCoreRow: raw.pinCoreRow === true },
     pages: pageSources.map((page, pageIndex) => ({
-      id: _alloAacId(page && page.id, 'page-' + (pageIndex + 1)),
+      id: page && page.id || 'page-' + (pageIndex + 1),
       title: _alloAacText(page && page.title, 160) || title,
       cols: type === 'schedule' ? 1 : _alloAacInteger(page && page.cols, 1, 12, _alloAacInteger(raw.cols, 1, 12, 4)),
       cells: (Array.isArray(page && page.cells) ? page.cells : Array.isArray(page && page.words) ? page.words : []).map((cell, cellIndex) => {
         const source = cell && typeof cell === 'object' ? cell : { word: cell };
-        const label = _alloAacText(source.displayLabel || source.label || source.word, 160);
+        const label = _alloAacText(source.displayLabel || source.translatedLabel || source.label || source.word, 160);
         const cols = Math.max(1, Number(page && page.cols) || Number(raw.cols) || 4);
         return {
           id: _alloAacId(source.id, 'cell-' + (pageIndex + 1) + '-' + (cellIndex + 1)),
@@ -190,7 +190,10 @@ const _alloAacLegacyPackage = (raw) => {
           row: type === 'schedule' ? cellIndex : Math.floor(cellIndex / cols),
           col: type === 'schedule' ? 0 : cellIndex % cols,
           displayLabel: label,
-          vocalLabel: _alloAacText(source.vocalLabel || source.word || source.label, 240) || label,
+          hidden: source.hidden === true,
+          isSpacer: source.isSpacer === true,
+          linkToPageId: source.linkToPageId,
+          vocalLabel: _alloAacText(source.spokenText || source.vocalLabel || source.translatedLabel || source.word || source.label, 500) || label,
           originalLabel: _alloAacText(source.originalLabel || source.label || source.word, 160) || label,
           description: _alloAacText(source.description, 400),
           category: _alloAacText(source.category || source.wordType, 80),
@@ -204,6 +207,35 @@ const _alloAacLegacyPackage = (raw) => {
       omittedCustomAudio: 0,
       omittedPreparedAudio: 0,
       warnings: ['Opened from a legacy visual support.']
+    }
+  };
+};
+// Quick Board state is bounded metadata. The student cards, words and all
+// media are reconstructed exclusively from the normalized AAC page below.
+const _alloAacQuick = (data, pages) => {
+  const modes = ['firstthen','choice','token','calming','sensory','askme','bodycheck','transition'];
+  if (!data || !modes.includes(data.mode) || pages.length !== 1) return null;
+  const { mode } = data, cells = pages[0].cells;
+  if (!cells.length || cells.length > 30 || cells.some(c => !c.displayLabel || c.hidden || c.isSpacer || c.linkToPageId)) return null;
+  if ((mode === 'firstthen' && cells.length !== 2) || (mode === 'choice' && (cells.length < 2 || cells.length > 4))) return null;
+  const supplied = data.state || {}, access = data.access || {}, motor = access.motor || {};
+  const state = { selected: _alloAacInteger(supplied.selected, -1, cells.length - 1, -1) };
+  if (mode === 'token') {
+    state.total = _alloAacInteger(supplied.total, 2, 10, 5);
+    state.earned = _alloAacInteger(supplied.earned, 0, state.total, 0);
+  }
+  if (mode === 'firstthen') state.firstDone = supplied.firstDone === true;
+  if (mode === 'bodycheck') state.level = _alloAacInteger(supplied.level, 0, 10, 0);
+  if (mode === 'transition') state.step = _alloAacInteger(supplied.step, 0, cells.length - 1, 0);
+  const holdMs = [250,500,800].includes(motor.holdMs) ? motor.holdMs : 0;
+  return {
+    mode, state, access: {
+      mode: access.mode === 'scan' ? 'scan' : 'touch', manual: access.manual === true, cues: access.cues === true,
+      scanPattern: access.scanPattern === 'row-col' ? 'row-col' : 'linear',
+      scanSpeed: [1000,3000,4000].includes(access.scanSpeed) ? access.scanSpeed : 2000,
+      rate: [.75,1.2].includes(access.rate) ? access.rate : 1,
+      motor: { holdMs, bounceMs: [300,500,800].includes(motor.bounceMs) ? motor.bounceMs : 0,
+        hoverDwell: !!holdMs && motor.hoverDwell === true, releaseToActivate: !holdMs && motor.releaseToActivate === true }
     }
   };
 };
@@ -228,14 +260,39 @@ const _alloNormalizePortableAacBoardPackage = (value, options = {}) => {
   let omittedImages = Math.max(0, _alloAacInteger(source.metadata && source.metadata.omittedNonportableImages, 0, 100000, 0));
   let omittedCustom = Math.max(0, _alloAacInteger(source.metadata && source.metadata.omittedCustomAudio, 0, 100000, 0));
   let omittedPrepared = Math.max(0, _alloAacInteger(source.metadata && source.metadata.omittedPreparedAudio, 0, 100000, 0));
-  const pages = source.pages.slice(0, ALLO_AAC_MAX_PAGES).map((page, pageIndex) => {
+  const boundedPages = source.pages.slice(0, ALLO_AAC_MAX_PAGES);
+  const usedIds = new Set();
+  const targets = new Map();
+  const pageIds = boundedPages.map((page, pageIndex) => {
+    const raw = String(page && page.id || '');
+    let id = _alloAacId(raw, 'page-' + (pageIndex + 1));
+    let suffix = 0;
+    while (usedIds.has(id)) id = 'page-' + (pageIndex + 1) + '-' + (++suffix);
+    usedIds.add(id);
+    if (raw) targets.set(raw, targets.has(raw) ? null : id);
+    return id;
+  });
+  let truncated = source.pages.length > boundedPages.length;
+  const pages = boundedPages.map((page, pageIndex) => {
     const sourceCells = Array.isArray(page && page.cells) ? page.cells : [];
     const columns = _alloAacInteger(page && page.cols, 1, 12, 4);
+    if (sourceCells.length > ALLO_AAC_MAX_CELLS_PER_PAGE || cellCount + sourceCells.length > ALLO_AAC_MAX_CELLS) truncated = true;
     const cells = sourceCells.slice(0, ALLO_AAC_MAX_CELLS_PER_PAGE).flatMap((cell, cellIndex) => {
-      if (!cell || typeof cell !== 'object' || cellCount >= ALLO_AAC_MAX_CELLS) return [];
+      if (cellCount >= ALLO_AAC_MAX_CELLS) return [];
       cellCount += 1;
+      if (!cell || typeof cell !== 'object' || cell.hidden === true || cell.isSpacer === true) {
+        // Old packages can still contain a masked label and audio. Only its
+        // grid coordinates may reach a student, even if audio is opted in.
+        return [{
+          id: 'empty-' + pageIndex + '-' + cellIndex, index: cellIndex,
+          row: Math.floor(cellIndex / columns), col: cellIndex % columns,
+          displayLabel: '', vocalLabel: '', originalLabel: '', description: '', category: 'other', image: null,
+          ...(cell && cell.hidden === true ? { hidden: true } : {}),
+          ...(!cell || typeof cell !== 'object' || cell.isSpacer === true ? { isSpacer: true } : {})
+        }];
+      }
       const displayLabel = _alloAacText(cell.displayLabel || cell.vocalLabel || cell.originalLabel, 160);
-      const vocalLabel = _alloAacText(cell.vocalLabel || cell.displayLabel || cell.originalLabel, 240) || displayLabel;
+      const vocalLabel = _alloAacText(cell.spokenText || cell.vocalLabel || cell.displayLabel || cell.originalLabel, 500) || displayLabel;
       const safeImage = _alloAacSafeImage(cell.image, remainingImages, imageItemLimit);
       if (safeImage) remainingImages -= safeImage.length;
       else if (cell.image) omittedImages += 1;
@@ -251,6 +308,8 @@ const _alloNormalizePortableAacBoardPackage = (value, options = {}) => {
         category: _alloAacText(cell.category, 80),
         image: safeImage
       };
+      const target = typeof cell.linkToPageId === 'string' && targets.get(cell.linkToPageId);
+      if (target) clean.linkToPageId = target;
       const credit = safeImage ? _alloAacCredit(cell.credit) : null;
       if (credit) clean.credit = credit;
       if (cell.audio && cell.audio.kind === 'custom') {
@@ -283,18 +342,26 @@ const _alloNormalizePortableAacBoardPackage = (value, options = {}) => {
       return isVersioned || displayLabel || vocalLabel || safeImage ? [clean] : [];
     });
     return {
-      id: _alloAacId(page && page.id, 'page-' + (pageIndex + 1)),
+      id: pageIds[pageIndex],
       title: _alloAacText(page && page.title, 160) || 'Page ' + (pageIndex + 1),
       cols: columns,
       cells
     };
   }).filter((page) => isVersioned || page.cells.length);
   if (!pages.length) return null;
+  const reached = new Set(pages.filter(pg => pg.cells.length).map(pg => pg.id));
+  pages.forEach(pg => pg.cells.forEach(cell => {
+    if (cell.linkToPageId && !reached.has(cell.linkToPageId)) delete cell.linkToPageId;
+  }));
   const locale = _alloAacLocale(source.board.locale);
   const warnings = (Array.isArray(source.metadata && source.metadata.warnings) ? source.metadata.warnings : [])
     .slice(0, 20)
     .map((warning) => _alloAacText(warning, 240))
     .filter(Boolean);
+  const quick = source.board.quick ? _alloAacQuick(source.board.quick, pages) : null;
+  if (source.board.quick && (!quick || truncated || omittedImages > 0)) return null;
+  const sizeWarning = 'Some pages or cells exceed this destination’s size limit.';
+  if (truncated && !warnings.includes(sizeWarning)) warnings.unshift(sizeWarning);
   return {
     format: ALLO_AAC_BOARD_FORMAT,
     version: ALLO_AAC_BOARD_VERSION,
@@ -303,6 +370,8 @@ const _alloNormalizePortableAacBoardPackage = (value, options = {}) => {
       id: _alloAacId(source.board.id, 'board'),
       title: _alloAacText(source.board.title, 160) || 'AAC Board',
       locale,
+      ...(source.board.pinCoreRow === true ? { pinCoreRow: true } : {}),
+      ...(quick ? {quick} : {}),
       direction: source.board.direction === 'rtl' || (source.board.direction !== 'ltr' && _alloAacIsRtlLocale(locale)) ? 'rtl' : 'ltr'
     },
     pages,
@@ -830,7 +899,7 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
     // Mirrors withholdGradedQuizKeys in firestore_sync_module.js.
     const gradedKeyFields = ['correctAnswer', 'correctAnswers', 'correctIndex', 'correctIndices', 'correct', 'correctEvidence', 'expectedEvidence', 'correctValue', 'tolerance', 'acceptableUnits',
         'expectedAnswer', 'expectedFill', 'acceptableAlternatives', 'rubric', 'sampleAnswer', 'exemplarAnswer', 'modelAnswer', 'referenceAnswer', 'answer', 'answerKey',
-        'explanation', 'answerExplanation', 'rationale', 'feedback', 'optionFeedback', 'factCheck', 'keyCheck', 'distractorQuality', 'sourceEvidence', 'contentReview',
+        'explanation', 'answerExplanation', 'rationale', 'feedback', 'optionFeedback', 'transferPrompt', 'transferCriteria', 'factCheck', 'keyCheck', 'distractorQuality', 'sourceEvidence', 'contentReview',
         'intentionallyWrongIndex', 'orderingPrinciple', 'wrongPairIndex', 'correctPartnerForWrong', 'correctOrder', 'correctSequence'];
     const gradedOptionFields = ['isCorrect', 'correct', 'isAnswer', 'feedback', 'explanation', 'rationale'];
     // Sequence Sense items in their displayed order: canonical order is the key.
@@ -877,14 +946,16 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
         if (!data) return resource;
         const omit = (value, fields) => Object.fromEntries(Object.entries(value).filter(([key]) => !fields.includes(key)));
         const settings = data.deliverySettings && typeof data.deliverySettings === 'object' ? data.deliverySettings : {};
-        if (settings.feedbackTiming !== 'teacher-graded' && settings.feedbackTiming !== 'teacher-release') {
+        // Match QuizView. An unrecognized teacher setting must never include an answer key.
+        const timing = typeof settings.feedbackTiming === 'string' ? settings.feedbackTiming.trim().toLowerCase() : '';
+        if (!timing.startsWith('teacher')) {
             return Object.prototype.hasOwnProperty.call(data, 'feedbackReleaseKeys') ? { ...resource, data: omit(data, ['feedbackReleaseKeys']) } : resource;
         }
         const release = data.feedbackReleaseKeys;
         // Only a release for the current version ships: an edit after release
         // must not send the old key to new learners. No signer -> withheld.
         const quality = typeof window !== 'undefined' && window.AlloModules?.QuizView?.keyQuality;
-        const released = settings.feedbackTiming === 'teacher-release' && release && typeof release === 'object' && typeof release.signature === 'string'
+        const released = timing === 'teacher-release' && release && typeof release === 'object' && typeof release.signature === 'string'
             && release.signature === settings.feedbackReleasedFor && Array.isArray(release.questions)
             && typeof quality?.feedbackSignature === 'function' && typeof quality?.releaseKeyVersion === 'function'
             && (() => { try { return quality.feedbackSignature(data) === release.signature && quality.releaseKeyVersion(data) === release.keyVersion; } catch (_) { return false; } })();
@@ -1226,6 +1297,42 @@ function _ensureLiveAacA11yCss() {
   const HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
   const on = (ps, suf) => ps.map((p) => `${p} ${SC}${suf}`).join(', ');
   style.textContent = [
+    // Keep the dialog usable in offline windows without the host utility sheet.
+    ':where([data-live-aac="true"][role="dialog"] .allo-docsuite) { background: #fff; color: #0f172a; border-radius: 20px; box-shadow: 0 14px 50px #0f172a38; }',
+    '[data-live-aac="true"][role="dialog"] :where(h2,strong,button,span) { overflow-wrap: anywhere; }',
+    ':where([data-live-aac="true"][role="dialog"] button, [data-live-aac="true"][role="dialog"] select) { background: #fff; color: #1e293b; font-weight: 650; font-size: 14px; border: 1px solid #b8c6db; border-radius: 9px; }',
+    ':where([data-live-aac="true"] [data-help-key="live_aac_controls"] label) { display: inline-flex; gap: 8px; align-items:center; font-size: 13px; font-weight: 650; }',
+    ':where([data-live-aac="true"] [data-help-key="live_aac_sentence_strip"]) { border-radius: 12px; background: #eef2ff; color: #312e81; }',
+    ':where([data-live-aac="true"] [data-aac-cell="true"]) { position: relative; font-weight: 700; background-color: #f1f5f9; border-radius: 12px; }',
+    ':where([data-live-aac="true"] [data-aac-cell].bg-yellow-100) { background-color: #fef9c3; }',
+    ':where([data-live-aac="true"] [data-aac-cell].bg-green-100) { background-color: #dcfce7; }',
+    ':where([data-live-aac="true"] [data-aac-cell].bg-blue-100) { background-color: #dbeafe; }',
+    '[data-live-aac="true"] [data-aac-cell] img { max-width: 100%; }',
+    ':where([data-live-aac="true"] [data-aac-cell] [aria-hidden="true"].rounded) { padding: 3px; border-radius: 4px; font-size: 12px; background: white; }',
+    '[data-live-aac="true"] [data-aac-cell][aria-current="true"], [data-live-aac="true"] [data-ss-page-links] [aria-current="true"] { outline: 3px solid currentColor; outline-offset: -6px; }',
+    '[data-live-aac="true"] [data-ss-page-links] button[aria-current="true"] { background: #fef08a; color: #172554; box-shadow: 0 0 0 3px #7c3aed; }',
+    '[data-live-aac="true"] [data-ss-page-links] button:disabled { opacity: 0.48; cursor: default; }',
+    '[data-live-aac="true"] [data-ss-page-links]:focus-visible { outline: 3px solid #6366f1; outline-offset: 3px; border-radius: 9px; }',
+    '[data-live-aac="true"] [data-ss-page-links] select { min-width: 0; min-height: 44px; max-width: min(42%, 340px); padding-inline: 10px; text-overflow: ellipsis; }',
+    '@media (max-width:560px) {',
+    '  [data-live-aac="true"][role="dialog"] { padding: 6px !important; }',
+    '  [data-live-aac="true"] [data-aac-print-label], [data-live-aac="true"] [data-aac-back-label] { display:none; }',
+    '  [data-live-aac="true"] [data-live-aac-export-html] { min-width:44px; }',
+    '  [data-live-aac="true"] [data-help-key="live_aac_board"] > div { padding: 10px !important; }',
+    '  [data-live-aac="true"] [data-help-key="live_aac_grid"] { gap: 6px !important; --allo-aac-slot:60px; }',
+    '  [data-live-aac="true"] [data-aac-cell] img { width:100% !important; max-width:62px; height:clamp(44px,13vw,60px) !important; margin-top:10px; }',
+    '  [data-live-aac="true"] [data-aac-cell] [data-aac-shortcut] { top:2px !important; inset-inline-start:2px !important; font-size:11px; padding:1px 3px; }',
+    '  [data-live-aac="true"] [data-help-key="live_aac_grid"] [data-aac-cell] { padding: 6px 2px !important; min-width: 0; }',
+    '  [data-live-aac="true"] [data-help-key="live_aac_controls"] { gap: 5px !important; }',
+    '  [data-live-aac="true"] [data-help-key="live_aac_controls"] button { padding-inline: 8px !important; }',
+    '  [data-live-aac="true"] [data-ss-page-links] { flex-wrap: wrap; justify-content: center !important; }',
+    '  [data-live-aac="true"] [data-ss-page-links] :is(strong,select) { order: -1; width: 100%; text-align: center; max-width: 100%; }',
+    '  [data-live-aac="true"] [data-ss-page-links] button { flex: 1 1 0; padding-inline: 3px !important; font-size: 13px; }',
+    '  [data-live-aac="true"] [data-help-key="live_aac_controls"] > button { flex:1 1 auto; }',
+    '  [data-live-aac="true"] [data-help-key="live_aac_controls"] > label { flex:auto; display:grid; text-align:center; gap:2px; min-width:0; }',
+    '  [data-live-aac="true"] [data-help-key="live_aac_controls"] select { max-width:100%; min-width:0; }',
+    '}',
+    '@media (max-width:360px) { [data-live-aac="true"] [data-aac-cell] [data-aac-word] { font-size:13px !important; letter-spacing:-.01em; } }',
     '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-live-aac="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5 !important; outline-offset: 2px !important; }',
     '.theme-contrast [data-live-aac="true"] :focus-visible, [data-live-aac="true"] .allo-docsuite[data-reading-theme="highContrast"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
@@ -1274,7 +1381,63 @@ function _ensureLiveAacA11yCss() {
 }
 _ensureLiveAacA11yCss();
 
-const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { if (typeof t === 'function') _alloW2DTFn = t;
+const LiveAacBoardDialog = props => props.payload?.package?.board?.quick
+  ? <LiveQuickDialog {...props} key={props.payload.payloadId} />
+  : <LiveCommunicationDialog {...props} />;
+
+const LiveQuickDialog = props => {
+  const root = useRef(null), latest = useRef(props);
+  latest.current = props;
+  const { board, pages } = props.payload.package;
+  const language = React.useContext(window.AlloLanguageContext || _alloAacFallbackLangCtx);
+  React.useLayoutEffect(() => {
+    const target = root.current, returnTo = document.activeElement;
+    const t = props.t || language?.t || _alloW2DT;
+    const words = quickPlayerStrings((key, fallback) => {
+      const translated = typeof t === 'function' && t(key, fallback);
+      return translated && translated !== key ? translated : fallback;
+    });
+    const credits = new Set();
+    const items = pages[0].cells.map(cell => {
+      const c = cell.credit;
+      if (c && cell.image) credits.add([c.title,c.set,c.author,c.license,c.via,c.url,c.licenseUrl].filter(Boolean).join(' · '));
+      return { id: cell.id, label: cell.displayLabel, voice: cell.vocalLabel || cell.displayLabel, image: cell.image };
+    });
+    const meta = board.quick;
+    const model = { title: board.title, language: board.locale, direction: board.direction, mode: meta.mode, state: meta.state, items };
+    let active = true, request = 0;
+    const end = mountQuickActivity(target, model, meta.access, words, {
+      close: () => latest.current.onDismiss?.(), closeName: t('live_aac.close', 'Close board'), back: t('live_aac.close', 'Close board'),
+      preview: props.preview, credits: [...credits].join(' / '),
+      speak: async (phrase, id, failed) => {
+        const order = ++request;
+        let played;
+        try { played = await latest.current.onSpeak?.(phrase, pages[0].cells.find(cell => cell.id === id) || null); } catch (_) {}
+        if (active && order === request && !played && !_alloAacStudentDeviceVoice(phrase, board.locale, null, meta.access.rate)) failed();
+      },
+      stop: () => {
+        active = false;
+        try { window.AlloSpeechPlayer?.stop?.(); window.speechSynthesis?.cancel?.(); } catch (_) {}
+      }
+    });
+    const siblings = [];
+    for (let branch = target; branch && branch !== document.body; branch = branch.parentElement) {
+      for (const sibling of branch.parentElement?.children || []) {
+        if (sibling !== branch && !sibling.hasAttribute('inert') && !/^(SCRIPT|STYLE|LINK)$/.test(sibling.tagName)) {
+          sibling.setAttribute('inert', ''); siblings.push(sibling);
+        }
+      }
+    }
+    return () => {
+      siblings.forEach(node => node.removeAttribute('inert')); end();
+      if (returnTo?.isConnected && !returnTo.closest('[inert]')) returnTo.focus({preventScroll:true});
+    };
+  }, [props.payload.payloadId]);
+  return <div ref={root} role='dialog' aria-modal='true' aria-label={board.title} data-live-quick-board={board.quick.mode}
+    style={{ position: 'fixed', inset: 0, zIndex: 2147483610, overflow: 'hidden' }} />;
+};
+
+const LiveCommunicationDialog = ({ payload, onDismiss, onSpeak, t, addToast, preview = false }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const portable = payload && payload.package;
   const pages = portable && Array.isArray(portable.pages) ? portable.pages : [];
   const [pageIndex, setPageIndex] = useState(0);
@@ -1284,6 +1447,9 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
   const [scanIntervalMs, setScanIntervalMs] = useState(1400);
   const dialogRef = useRef(null);
   const cardRef = useRef(null);
+  const pageLinksRef = useRef(null);
+  const gridScrollRef = useRef(null);
+  const lastPageRef = useRef(0);
   const backdropDownRef = useRef(null);
   const openerRef = useRef(null);
   const onDismissRef = useRef(onDismiss);
@@ -1300,8 +1466,41 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
   };
   const safePageIndex = Math.max(0, Math.min(pageIndex, Math.max(0, pages.length - 1)));
   const page = pages[safePageIndex] || { title: _alloW2DT("live_aac.default_title", "AAC Board"), cols: 4, cells: [] };
-  const cells = Array.isArray(page.cells) ? page.cells : [];
-  const interactiveCells = cells.filter((cell) => !!(cell && (cell.displayLabel || cell.vocalLabel || cell.originalLabel || cell.image)));
+  const isChoice = (cell) => !!(cell && !cell.hidden && !cell.isSpacer && (cell.displayLabel || cell.vocalLabel || cell.originalLabel || cell.image));
+  // A separate grid preserves the home row when a topic uses a different number of columns.
+  const layoutForPage = (pg, index) => {
+    const grids = [];
+    if (index > 0 && portable?.board?.pinCoreRow && Array.isArray(pages[0]?.cells)) {
+      const homeCols = _alloAacInteger(pages[0].cols, 1, 12, 4);
+      grids.push({ pinned: true, colCount: homeCols, cells: pages[0].cells.slice(0, homeCols) });
+    }
+    grids.push({ pinned: false, colCount: _alloAacInteger(pg.cols, 1, 12, 4), cells: Array.isArray(pg.cells) ? pg.cells : [] });
+    return grids;
+  };
+  const pictureCredits = (layout) => {
+    const lines = new Set();
+    for (const grid of layout) for (const cell of grid.cells) {
+      if (!isChoice(cell) || !cell.image || !cell.credit) continue;
+      const credit = _alloAacCredit(cell.credit);
+      if (!credit) continue;
+      lines.add([credit.title, credit.set, credit.author, credit.license, credit.via,
+        credit.modified && tr('live_aac.picture_edited', 'Edited'), credit.url, credit.licenseUrl].filter(Boolean).join(' · '));
+    }
+    return Array.from(lines);
+  };
+  const grids = layoutForPage(page, safePageIndex);
+  const credits = pictureCredits(grids);
+  const interactiveCells = grids.flatMap(grid => grid.cells.filter(isChoice));
+  // A lesson page need not have a folder. Keep numeric shortcuts on the grid
+  // and let a single switch reach each distinct page action after the words.
+  const scanItems = interactiveCells.slice();
+  const addPageAction = (action, target, label) => {
+    scanItems.push({ action, target, displayLabel: label + ' · ' + pages[target].title });
+  };
+  if (safePageIndex > 0) addPageAction('home', 0, tr('live_aac.home', 'Home'));
+  if (safePageIndex > 1) addPageAction('previous', safePageIndex - 1, tr('live_aac.previous_page', 'Previous page'));
+  if (safePageIndex < pages.length - 1) addPageAction('next', safePageIndex + 1, tr('live_aac.next_page', 'Next page'));
+  const activeScanItem = scanning && scanItems.length ? scanItems[scanIndex % scanItems.length] : null;
   const locale = portable && portable.board ? portable.board.locale : 'en-US';
   const direction = portable && portable.board && portable.board.direction === 'rtl' ? 'rtl' : 'ltr';
   const bionicHookRef = useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : () => false);
@@ -1414,14 +1613,23 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
     }
   }, [onSpeak, locale]);
   const activateCell = React.useCallback((cell) => {
-    if (!cell) return;
+    if (!isChoice(cell)) return;
+    if (cell.linkToPageId) {
+      const target = pages.findIndex(pg => pg.id === cell.linkToPageId);
+      if (target >= 0) {
+        setScanIndex(0);
+        setPageIndex(target);
+        dialogRef.current?.focus();
+        return;
+      }
+    }
     const phrase = cell.vocalLabel || cell.displayLabel || cell.originalLabel;
     if (!phrase) return;
     const display = _alloAacText(cell.displayLabel || phrase, 160);
-    const vocal = _alloAacText(phrase, 240);
+    const vocal = _alloAacText(phrase, 500);
     setSentence((previous) => previous.concat([{ display, vocal }]).slice(-24));
     speak(phrase, cell);
-  }, [speak]);
+  }, [speak, pages]);
   useEffect(() => {
     openerRef.current = document.activeElement;
     return () => {
@@ -1443,24 +1651,48 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
     setScanning(false);
     setScanIndex(0);
     const timer = setTimeout(() => {
-      try { dialogRef.current && dialogRef.current.focus(); } catch (_) {}
+      const dialog = dialogRef.current;
+      if (dialog && !dialog.contains(dialog.ownerDocument.activeElement)) dialog.focus();
     }, 0);
     return () => clearTimeout(timer);
   }, [payload && payload.payloadId]);
   useEffect(() => {
-    if (scanning && interactiveCells.length < 1) {
+    if (scanning && scanItems.length < 1) {
       setScanning(false);
       return undefined;
     }
-    if (!scanning || interactiveCells.length < 1) return undefined;
-    const timer = setInterval(() => setScanIndex((current) => (current + 1) % interactiveCells.length), scanIntervalMs);
+    if (!scanning || scanItems.length < 1) return undefined;
+    const timer = setInterval(() => setScanIndex((current) => (current + 1) % scanItems.length), scanIntervalMs);
     return () => clearInterval(timer);
-  }, [scanning, interactiveCells.length, safePageIndex, scanIntervalMs]);
+  }, [scanning, scanItems.length, safePageIndex, scanIntervalMs]);
   useEffect(() => {
+    if (lastPageRef.current === safePageIndex) return;
+    lastPageRef.current = safePageIndex;
     setScanIndex(0);
-  }, [safePageIndex]);
-  const keyboardStateRef = useRef({ activateCell, interactiveCells, scanIndex, scanning, pageCount: pages.length, direction });
-  keyboardStateRef.current = { activateCell, interactiveCells, scanIndex, scanning, pageCount: pages.length, direction };
+    // A folder near the end of a long board must open at the start of the new grid.
+    const card = cardRef.current;
+    const links = pageLinksRef.current;
+    const grid = gridScrollRef.current;
+    if (!card || !links || !grid) return;
+    grid.scrollLeft = 0;
+    card.scrollTop = 0;
+    const focused = card.ownerDocument.activeElement;
+    if (!scanning && (!focused || focused.disabled || focused === card.ownerDocument.body ||
+        focused === dialogRef.current || grid.contains(focused))) {
+      links.focus({ preventScroll: true });
+    }
+    const first = grid.querySelector('[data-help-key=live_aac_grid]:not([data-pinned-core-row]) [data-aac-cell]');
+    if (first && first.getBoundingClientRect().bottom > card.getBoundingClientRect().bottom) {
+      card.scrollTop = Math.max(0, links.getBoundingClientRect().top - card.getBoundingClientRect().top - 6);
+    }
+  }, [safePageIndex, scanning]);
+  useEffect(() => {
+    if (!scanning || !cardRef.current) return;
+    const target = cardRef.current.querySelector('[data-aac-cell][aria-current="true"], [data-ss-page-links] [aria-current="true"]');
+    if (target && target.scrollIntoView) target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }, [scanning, safePageIndex, scanIndex]);
+  const keyboardStateRef = useRef(null);
+  keyboardStateRef.current = { activateCell, interactiveCells, activeScanItem, scanning, pageCount: pages.length, direction };
   useEffect(() => {
     _ensureLiveAacA11yCss();
     const dialog = dialogRef.current;
@@ -1571,8 +1803,12 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
       if (kb.scanning && (event.key === 'Enter' || event.key === ' ') && !(event.target && event.target.closest && event.target.closest('button:not([data-aac-cell="true"]), a[href], summary, [role="button"]:not([data-aac-cell="true"])'))) {
         event.preventDefault();
         event.stopPropagation();
-        const activeScanned = kb.interactiveCells[kb.scanIndex % Math.max(1, kb.interactiveCells.length)];
-        if (activeScanned) kb.activateCell(activeScanned);
+        if (event.repeat) return;
+        if (kb.activeScanItem?.action) {
+          setScanIndex(0);
+          setPageIndex(kb.activeScanItem.target);
+          dialogRef.current?.focus();
+        } else if (kb.activeScanItem) kb.activateCell(kb.activeScanItem);
         return;
       }
       if (/^[1-9]$/.test(event.key)) {
@@ -1612,11 +1848,8 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
     .map((item) => (typeof item === 'string' ? item : (item && (item.vocal || item.display)) || ''))
     .filter(Boolean)
     .join(' ');
-  const activeScannedCell = scanning && interactiveCells.length > 0
-    ? interactiveCells[scanIndex % interactiveCells.length]
-    : null;
-  const activeScanAnnouncement = activeScannedCell
-    ? (tr('live_aac.scanning_current', 'Scanning:') + ' ' + (activeScannedCell.displayLabel || activeScannedCell.vocalLabel || tr('live_aac.symbol', 'Symbol')))
+  const activeScanAnnouncement = activeScanItem
+    ? (tr('live_aac.scanning_current', 'Scanning:') + ' ' + (activeScanItem.displayLabel || activeScanItem.vocalLabel || tr('live_aac.symbol', 'Symbol')))
     : '';
   const exportBoardPrintableHtml = () => {
     try {
@@ -1628,23 +1861,29 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
       const exportPages = pages.length ? pages : (page ? [page] : []);
       if (!exportPages.length) return;
       const pagesHtml = exportPages.map((pg, pgIdx) => {
-        const cols = Math.max(1, Math.min(12, Number(pg && pg.cols) || 4));
-        const pgCells = Array.isArray(pg && pg.cells) ? pg.cells : [];
-        const tiles = pgCells.map((c) => {
-          if (!c) return '<div class="cell empty"></div>';
+        const tile = (c) => {
+          if (!isChoice(c)) return '<div class="cell empty"></div>';
           const bg = bgMap[c.category] || bgMap[c.pos] || bgMap.other;
-          const imgSrc = (typeof c.image === 'string' && /^(?:data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=\s]+|https:\/\/[^\s"'<>]+)$/i.test(c.image.trim())) ? c.image.trim() : '';
+          const imgSrc = (typeof c.image === 'string' && /^(?:data:image\/(?:png|jpe?g|webp|gif|avif|svg\+xml);base64,[A-Za-z0-9+/=\s]+|https:\/\/[^\s"'<>]+)$/i.test(c.image.trim())) ? c.image.trim() : '';
           const label = c.displayLabel || c.vocalLabel || c.originalLabel || '';
           if (!label && !imgSrc) return '<div class="cell empty"></div>';
           return '<div class="cell" style="background:' + bg + '">'
             + (imgSrc ? '<img src="' + esc(imgSrc) + '" alt="' + (label ? '' : esc(boardTitle)) + '"' + (label ? ' aria-hidden="true"' : '') + ' />' : '')
             + (label ? '<div class="lbl">' + esc(label) + '</div>' : '')
-            + (c.vocalLabel && c.vocalLabel !== label ? '<div class="sub">' + esc(c.vocalLabel) + '</div>' : '')
+            + (c.originalLabel && c.originalLabel !== label ? '<div class="sub">' + esc(c.originalLabel) + '</div>' : '')
+            + (c.linkToPageId ? '<div class="sub">' + esc(tr('live_aac.page', 'Page')) + ' ' + (exportPages.findIndex(target => target.id === c.linkToPageId) + 1) + '</div>' : '')
             + '</div>';
-        }).join('');
-        return '<section class="board-page">' + (exportPages.length > 1 ? '<h2>' + esc((pg && pg.title) || ('Page ' + (pgIdx + 1))) + '</h2>' : '') + '<div class="grid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">' + tiles + '</div></section>';
+        };
+        const layout = layoutForPage(pg, pgIdx);
+        const lines = pictureCredits(layout);
+        const attribution = lines.length ? '<footer><b>' + esc(tr('live_aac.picture_credits', 'Picture credits')) +
+          '</b><ul>' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul></footer>' : '';
+        const sections = layout.map(grid =>
+          '<div class="grid" style="grid-template-columns:repeat(' + grid.colCount + ',minmax(0,1fr))">' + grid.cells.map(tile).join('') + '</div>'
+        ).join('');
+        return '<section class="board-page">' + (exportPages.length > 1 ? '<h2>' + esc(pg.title || ('Page ' + (pgIdx + 1))) + '</h2>' : '') + sections + attribution + '</section>';
       }).join('');
-      const html = '<!DOCTYPE html><html lang="' + esc(safeLocale) + '" dir="' + safeDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(boardTitle) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:16px auto;max-width:1040px;padding:0 12px;color:#0f172a;background:#ffffff}h1{font-size:1.3rem;margin:0 0 8px;border-bottom:2px solid #4338ca;padding-bottom:6px}h2{font-size:1rem;margin:12px 0 8px}.board-page{page-break-after:always;margin-bottom:20px}.board-page:last-child{page-break-after:auto}.grid{display:grid;gap:8px}.cell{border:2px solid #475569;border-radius:10px;padding:8px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}.cell.empty{border-style:dashed;border-color:#cbd5e1;background:#ffffff}.cell img{max-width:56px;max-height:56px;object-fit:contain;margin-bottom:4px}.lbl{font-size:14px;font-weight:800}.sub{font-size:11px;color:#475569;margin-top:2px}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>' + esc(boardTitle) + '</h1>' + pagesHtml + '</main></body></html>';
+      const html = '<!DOCTYPE html><html lang="' + esc(safeLocale) + '" dir="' + safeDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(boardTitle) + '</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:landscape;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:16px auto;max-width:1040px;padding:0 12px;color:#0f172a;background:#ffffff}h1{font-size:1.3rem;margin:0 0 8px;border-bottom:2px solid #4338ca;padding-bottom:6px}h2{font-size:1rem;margin:12px 0 8px}.board-page{page-break-after:always;margin-bottom:20px}.board-page:last-child{page-break-after:auto}.grid{display:grid;gap:8px}.cell{border:2px solid #475569;border-radius:10px;padding:8px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid}.cell.empty{border-style:dashed;border-color:#cbd5e1;background:#ffffff}.cell{min-width:0;overflow-wrap:anywhere}.cell img{max-width:min(56px,100%);max-height:56px;object-fit:contain;margin-bottom:4px}footer{margin-top:10px;font-size:10px;overflow-wrap:anywhere}footer ul{margin:2px 0;padding-inline-start:18px}.lbl{font-size:14px;font-weight:800}.sub{font-size:11px;color:#475569;margin-top:2px}@media print{body{margin:0;padding:0}}</style></head><body><main><h1>' + esc(boardTitle) + '</h1>' + pagesHtml + '</main></body></html>';
       const slug = (String(boardTitle || 'aac-board').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'aac-board').slice(0, 60);
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -1668,7 +1907,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
       data-live-aac='true'
       role='dialog'
       aria-modal='true'
-      aria-label={tr('live_aac.board_from_teacher', 'AAC Board from Teacher')}
+      aria-label={preview ? tr('live_aac.preview_title', 'Student board preview') : tr('live_aac.board_from_teacher', 'AAC Board from Teacher')}
       lang={locale}
       dir={direction}
       ref={dialogRef}
@@ -1685,9 +1924,9 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
         <div className='border-b border-slate-200' style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '14px 18px' }}>
           <div>
             <h2 className='text-indigo-800 font-bold' style={{ margin: 0, fontSize: 20 }}>{portable && portable.board ? portable.board.title : tr('live_aac.default_title', 'AAC Board')}</h2>
-            <div className='text-slate-600' style={{ fontSize: 12 }}>{bt(tr('live_aac.shared_by_teacher', 'Shared by Teacher'))}</div>
+            <div className='text-slate-600' style={{ fontSize: 12 }}>{preview ? tr('live_aac.preview_only', 'Preview only · No learner activity is recorded') : bt(tr('live_aac.shared_by_teacher', 'Shared by Teacher'))}</div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
             <button
               type='button'
               data-live-aac-export-html='true'
@@ -1697,7 +1936,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
               className='rounded-lg border border-slate-300 bg-white text-slate-800 font-bold hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'
               style={{ minHeight: 44, padding: '0 10px', cursor: 'pointer', fontSize: 12 }}
             >
-              <span aria-hidden='true'>🖨️ </span>{tr('live_aac.print_html', 'HTML')}
+              <span aria-hidden='true'>🖨️</span><span data-aac-print-label="true"> {tr('live_aac.download_label', 'Download')}</span>
             </button>
             {rsReady && (
               <button
@@ -1717,15 +1956,27 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
                 <span aria-hidden='true'>Aa</span>
               </button>
             )}
-            <button type='button' onClick={() => { if (typeof onDismiss === 'function') onDismiss(); }} aria-label={tr('live_aac.close_board', 'Close AAC Board')} className='bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' style={{ border: 0, borderRadius: 10, minWidth: 44, minHeight: 44, width: 44, height: 44, cursor: 'pointer', fontSize: 20 }}><span aria-hidden='true'>×</span></button>
+            <button type='button' onClick={() => { if (typeof onDismiss === 'function') onDismiss(); }} aria-label={preview ? tr('live_aac.back_to_editor', 'Back to editor') : tr('live_aac.close_board', 'Close AAC Board')} className='bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' style={{ border: 0, borderRadius: 10, minWidth: 44, minHeight: 44, cursor: 'pointer', fontSize: 20, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '0 10px' }}>
+              {preview && <span data-aac-back-label="true" style={{ fontSize: 13, fontWeight: 700 }}>{tr('live_aac.back_to_editor', 'Back to editor')}</span>}
+              <span aria-hidden='true'>×</span>
+            </button>
           </div>
         </div>
         <div style={{ padding: '14px 18px' }}>
           {pages.length > 1 && (
-            <div role="group" aria-label={tr('live_aac.board_pages', 'AAC Board pages')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
-              <button type='button' onClick={() => setPageIndex((current) => Math.max(0, current - 1))} disabled={safePageIndex === 0} className='rounded-lg border border-slate-300 bg-white text-slate-900 font-bold hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50' style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{tr('live_aac.previous_page', 'Previous page')}</button>
-              <strong>{page.title} ({safePageIndex + 1} / {pages.length})</strong>
-              <button type='button' onClick={() => setPageIndex((current) => Math.min(pages.length - 1, current + 1))} disabled={safePageIndex === pages.length - 1} className='rounded-lg border border-slate-300 bg-white text-slate-900 font-bold hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50' style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{tr('live_aac.next_page', 'Next page')}</button>
+            <div ref={pageLinksRef} data-ss-page-links="true" tabIndex={-1} role="group" aria-label={tr('live_aac.board_pages', 'AAC Board pages') + ' · ' + (page.title || '') + ' (' + (safePageIndex + 1) + ' / ' + pages.length + ')'} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+              <button type='button' aria-current={activeScanItem?.action === 'previous' || undefined} onClick={() => setPageIndex((current) => Math.max(0, current - 1))} disabled={safePageIndex === 0} className='rounded-lg border border-slate-300 bg-white text-slate-900 font-bold hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50' style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{tr('live_aac.previous_page', 'Previous page')}</button>
+              <strong aria-live="polite" aria-atomic="true" style={pages.length > 2 ? { position: 'absolute', clipPath: 'inset(50%)', width: 1, height: 1, overflow: 'hidden' } : undefined}>{page.title} ({safePageIndex + 1} / {pages.length})</strong>
+              {pages.length > 2 && (
+                <select aria-label={tr('live_aac.board_pages', 'AAC Board pages')} value={safePageIndex}
+                  onChange={event => setPageIndex(Number(event.currentTarget.value))}>
+                  {pages.map((target, index) => (
+                    <option key={index} value={index}>{(target.title || tr('live_aac.page', 'Page')) + ' (' + (index + 1) + ' / ' + pages.length + ')'}</option>
+                  ))}
+                </select>
+              )}
+              {safePageIndex > 0 && <button type="button" aria-current={activeScanItem?.action === 'home' || undefined} onClick={() => setPageIndex(0)} className="rounded-lg border border-slate-300 bg-white text-slate-900 font-bold" style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{tr('live_aac.home', 'Home')}</button>}
+              <button type='button' aria-current={activeScanItem?.action === 'next' || undefined} onClick={() => setPageIndex((current) => Math.min(pages.length - 1, current + 1))} disabled={safePageIndex === pages.length - 1} className='rounded-lg border border-slate-300 bg-white text-slate-900 font-bold hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50' style={{ minHeight: 44, minWidth: 44, padding: '8px 12px' }}>{tr('live_aac.next_page', 'Next page')}</button>
             </div>
           )}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
@@ -1754,7 +2005,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
               type='button'
               data-aac-scan-toggle='true'
               aria-pressed={scanning}
-              disabled={interactiveCells.length === 0}
+              disabled={scanItems.length === 0}
               onClick={() => {
                 setScanning((current) => {
                   const next = !current;
@@ -1773,7 +2024,7 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
                 data-testid='live-aac-scan-speed'
                 aria-label={tr('live_aac.scan_speed', 'Scan speed')}
                 value={String(scanIntervalMs)}
-                disabled={interactiveCells.length === 0}
+                disabled={scanItems.length === 0}
                 onChange={(event) => {
                   const next = Number(event.target.value);
                   if (Number.isFinite(next) && next >= 600 && next <= 4000) setScanIntervalMs(next);
@@ -1787,40 +2038,44 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
               </select>
             </label>
           </div>
-          <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: 4 }}>
-          {(() => {
-            const colCount = Math.max(1, Math.min(12, page.cols || 4));
+          <div ref={gridScrollRef} style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: 4 }}>
+          {grids.map(({ cells, colCount, pinned }) => {
             const rows = [];
             for (let i = 0; i < cells.length; i += colCount) rows.push(cells.slice(i, i + colCount));
             return (
-          <div data-help-key='live_aac_grid' role='grid' aria-label={page.title || tr('live_aac.board_symbols', 'AAC Board symbols')} style={{ display: 'grid', gridTemplateColumns: 'repeat(' + colCount + ', minmax(76px,1fr))', gap: 9 }}>
+          <div key={pinned ? 'pinned' : 'page'} data-pinned-core-row={pinned || undefined} data-help-key='live_aac_grid' role='grid' aria-label={pinned ? tr('live_aac.pinned', 'Pinned words') : page.title || tr('live_aac.board_symbols', 'AAC Board symbols')} style={{ display: 'grid', marginBottom: pinned ? 9 : 0, gridTemplateColumns: 'repeat(' + colCount + ', minmax(var(--allo-aac-slot,76px),1fr))', gap: 9 }}>
             {rows.map((rowCells, rowIndex) => (
               <div key={rowIndex} role='row' style={{ display: 'contents' }}>
                 {rowCells.map((cell, colIndex) => {
                   const index = rowIndex * colCount + colIndex;
-                  const isScanning = scanning && cell === interactiveCells[scanIndex % Math.max(1, interactiveCells.length)];
+                  const isScanning = scanning && cell === activeScanItem;
                   const category = cell.category && cellClasses[cell.category] ? cell.category : 'other';
-                  const isBlank = !(cell.displayLabel || cell.vocalLabel || cell.originalLabel || cell.image);
+                  const isBlank = !isChoice(cell);
+                  const folder = !isBlank && cell.linkToPageId && pages.find(pg => pg.id === cell.linkToPageId);
                   const shortcutIndex = isBlank ? -1 : interactiveCells.indexOf(cell);
                   return (
-                    <div key={cell.id || index} role='gridcell' style={{ display: 'flex' }}>
+                    <div key={index} role='gridcell' style={{ display: 'flex' }}>
                       <button
                         type='button'
                         data-aac-cell='true'
                         onClick={() => activateCell(cell)}
                         disabled={isBlank}
-                        aria-label={isBlank ? tr('live_aac.empty_slot', 'Empty AAC slot') : (cell.displayLabel || cell.vocalLabel || tr('live_aac.symbol', 'Symbol')) + (shortcutIndex >= 0 && shortcutIndex < 9 ? ', ' + tr('live_aac.shortcut', 'shortcut') + ' ' + (shortcutIndex + 1) : String())}
+                        aria-label={isBlank ? tr('live_aac.empty_slot', 'Empty AAC slot') : (cell.displayLabel || cell.vocalLabel || tr('live_aac.symbol', 'Symbol')) + (folder ? ', ' + tr('live_aac.open_page', 'Open page') + ' ' + folder.title : '') + (shortcutIndex >= 0 && shortcutIndex < 9 ? ', ' + tr('live_aac.shortcut', 'shortcut') + ' ' + (shortcutIndex + 1) : String())}
                         aria-current={isScanning ? 'true' : undefined}
                         className={'relative rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + cellClasses[category]}
-                        style={{ flex: 1, width: '100%', minHeight: 104, border: isScanning ? '4px solid #7c3aed' : '2px solid rgba(15,23,42,0.2)', padding: 8, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, boxShadow: isScanning ? '0 0 0 3px #ddd6fe' : 'none' }}
+                        style={{ flex: 1, width: '100%', minHeight: 104, border: isScanning ? '2px solid #7c3aed' : '2px solid rgba(15,23,42,0.2)', padding: 8, cursor: isBlank ? 'default' : 'pointer', visibility: isBlank ? 'hidden' : 'visible', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, boxShadow: isScanning ? '0 0 0 2px #7c3aed, inset 0 0 0 1px #7c3aed' : 'none' }}
                       >
                         {shortcutIndex >= 0 && shortcutIndex < 9 && (
-                          <span aria-hidden='true' className='rounded bg-white/90 border border-slate-300 px-1.5 py-0.5 text-xs font-extrabold text-slate-700' style={{ position: 'absolute', top: 6, insetInlineStart: 6, lineHeight: 1 }}>
+                          <span aria-hidden='true' data-aac-shortcut='true' className='rounded bg-white/90 border border-slate-300 px-1.5 py-0.5 text-xs font-extrabold text-slate-700' style={{ position: 'absolute', top: 6, insetInlineStart: 6, lineHeight: 1 }}>
                             {shortcutIndex + 1}
                           </span>
                         )}
+                        {!isBlank && <>
+                        {folder && <span aria-hidden="true" style={{ position: 'absolute', top: 4, insetInlineEnd: 4, fontSize: 14 }}>📂</span>}
                         {cell.image ? <img src={cell.image} alt={String()} style={{ width: 64, height: 64, objectFit: 'contain' }} /> : <span aria-hidden='true' style={{ fontSize: 28 }}>Aa</span>}
-                        <span className='font-extrabold text-slate-900' style={{ fontSize: 14, overflowWrap: 'anywhere' }}>{cell.displayLabel || cell.vocalLabel}</span>
+                        <span dir='auto' data-aac-word='true' className='font-extrabold text-slate-900' style={{ maxWidth: '100%', fontSize: 14, overflowWrap: 'anywhere' }}>{cell.displayLabel || cell.vocalLabel}</span>
+                        {cell.originalLabel && cell.originalLabel !== cell.displayLabel && <span dir="auto" className="text-xs font-semibold text-slate-700">{cell.originalLabel}</span>}
+                        </>}
                       </button>
                     </div>
                   );
@@ -1829,8 +2084,12 @@ const LiveAacBoardDialog = ({ payload, onDismiss, onSpeak, t, addToast }) => { i
             ))}
           </div>
             );
-          })()}
+          })}
           </div>
+          {credits.length > 0 && <details data-aac-picture-credits="true" style={{ fontSize: 12, marginTop: 6, overflowWrap: 'anywhere' }}>
+            <summary style={{ cursor: 'pointer', padding: '9px 0', fontWeight: 600 }}>{tr('live_aac.picture_credits', 'Picture credits')}</summary>
+            <ul style={{ margin: '2px 0', paddingInlineStart: 18 }}>{credits.map((line, index) => <li key={index} dir="auto">{line}</li>)}</ul>
+          </details>}
           {scanning && <p role='status' className='text-violet-800 font-bold' style={{ margin: '12px 0 0' }}>{bt(tr('live_aac.scan_hint', 'Press Enter or Space to choose the highlighted symbol.'))}</p>}
           <div data-aac-scan-live='true' role='status' aria-live='polite' aria-atomic='true' className='sr-only'>{activeScanAnnouncement}</div>
         </div>

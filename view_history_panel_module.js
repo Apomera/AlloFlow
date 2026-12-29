@@ -447,7 +447,7 @@ function HistoryPanel(props) {
   const FolderOpen = window.FolderOpen || noop;
   const FolderPlus = window.FolderPlus || noop;
   const GripVertical = window.GripVertical || noop;
-  const FallbackHistoryIcon = ({ size = 16, ...rest }) => /* @__PURE__ */ React.createElement("svg", { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", ...rest }, /* @__PURE__ */ React.createElement("path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }), /* @__PURE__ */ React.createElement("path", { d: "M3 3v5h5" }), /* @__PURE__ */ React.createElement("path", { d: "M12 7v5l4 2" }));
+  const FallbackHistoryIcon = ({ size = 16, ...rest }) => /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", ...rest }, /* @__PURE__ */ React.createElement("path", { d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }), /* @__PURE__ */ React.createElement("path", { d: "M3 3v5h5" }), /* @__PURE__ */ React.createElement("path", { d: "M12 7v5l4 2" }));
   const _rawHistoryIcon = window.AlloIcons && window.AlloIcons.History || window.History;
   const _isValidHistoryIcon = _rawHistoryIcon && (typeof _rawHistoryIcon === "function" && !(_rawHistoryIcon.prototype && "pushState" in _rawHistoryIcon.prototype) || typeof _rawHistoryIcon === "object" && !!_rawHistoryIcon.$$typeof);
   const History = _isValidHistoryIcon ? _rawHistoryIcon : FallbackHistoryIcon;
@@ -1103,10 +1103,22 @@ function HistoryPanel(props) {
     if (publicId) publicHistoryIdCounts.set(publicId, (publicHistoryIdCounts.get(publicId) || 0) + 1);
   });
   const canReorderResources = isOrganizing && !isSyncMode && !isResourceFilterActive;
+  const resourceSearchRef = React.useRef(null);
   const clearResourceFilters = () => {
     setResourceSearch("");
     setResourceTypeFilter("all");
     setResourceLanguageFilter("");
+    if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() => {
+        try {
+          const active = document.activeElement;
+          if ((!active || active === document.body || !active.isConnected) && resourceSearchRef.current && resourceSearchRef.current.isConnected) {
+            resourceSearchRef.current.focus();
+          }
+        } catch (_) {
+        }
+      });
+    }
   };
   const knownUnitIds = new Set((Array.isArray(units) ? units : []).map((unit) => getSafeRowText(getSafeArtifactField(unit, "id"), "", 160)).filter(Boolean));
   const unfiledCount = safeHistory.filter((item) => item && getSafeArtifactField(item, "id") && getSafeArtifactField(item, "type") && !knownUnitIds.has(getSafeRowText(getSafeArtifactField(item, "unitId"), "", 160))).length;
@@ -1326,13 +1338,13 @@ function HistoryPanel(props) {
       {
         type: "button",
         onClick: onOpenDeviceRecovery,
-        className: "flex min-h-11 items-center gap-1 rounded-lg px-2 text-start transition-colors hover:bg-slate-100 " + (canvasRecoverySaveStatus === "error" ? "text-red-700" : canvasRecoverySaveStatus === "locked" ? "text-amber-700" : canvasRecoverySaveStatus === "saved" ? "text-emerald-700" : "text-slate-500"),
-        title: canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_are_locked_in", "Protected recovery workspaces are locked in this tab. Open the manager to unlock.") : String(canvasRecoverySnapshotCount) + " saved " + (canvasRecoverySnapshotCount === 1 ? "workspace" : "workspaces") + (" " + _alloS2T("history_panel.ui.on_this_device_open_saved_work", "on this device. Open saved work manager.")),
-        "aria-label": (canvasRecoverySaveStatus === "error" ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_locked", "Protected recovery workspaces locked,") + " " + canvasRecoverySnapshotCount + " workspaces" : canvasRecoverySaveStatus === "idle" ? _alloS2T("history_panel.ui.current_workspace_is_not_saved_yet", "Current workspace is not saved yet") : safeLastSaved ? _alloS2T("history_panel.ui.saved_on_this_device_at", "Saved on this device at") + " " + safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : _alloS2T("history_panel.ui.on_device_saved_work", "On-device saved work")) + _alloS2T("history_panel.ui.open_saved_work_manager", ". Open saved work manager."),
+        className: "flex min-h-11 items-center gap-1 rounded-lg px-2 text-start transition-colors hover:bg-slate-100 " + (canvasRecoverySaveStatus === "error" ? "text-red-700" : canvasRecoverySaveStatus === "locked" || canvasRecoverySaveStatus === "partial" ? "text-amber-700" : canvasRecoverySaveStatus === "saved" ? "text-emerald-700" : "text-slate-500"),
+        title: canvasRecoverySaveStatus === "partial" ? _alloS2T("storage.partly_saved", "Partly saved") : canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_are_locked_in", "Protected recovery workspaces are locked in this tab. Open the manager to unlock.") : String(canvasRecoverySnapshotCount) + " saved " + (canvasRecoverySnapshotCount === 1 ? "workspace" : "workspaces") + (" " + _alloS2T("history_panel.ui.on_this_device_open_saved_work", "on this device. Open saved work manager.")),
+        "aria-label": (canvasRecoverySaveStatus === "partial" ? _alloS2T("storage.partly_saved", "Partly saved") : canvasRecoverySaveStatus === "error" ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_locked", "Protected recovery workspaces locked,") + " " + canvasRecoverySnapshotCount + " workspaces" : canvasRecoverySaveStatus === "idle" ? _alloS2T("history_panel.ui.current_workspace_is_not_saved_yet", "Current workspace is not saved yet") : safeLastSaved ? _alloS2T("history_panel.ui.saved_on_this_device_at", "Saved on this device at") + " " + safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : _alloS2T("history_panel.ui.on_device_saved_work", "On-device saved work")) + _alloS2T("history_panel.ui.open_saved_work_manager", ". Open saved work manager."),
         "data-help-key": "history_device_storage"
       },
-      canvasRecoverySaveStatus === "checking" || canvasRecoverySaveStatus === "saving" || canvasRecoverySaveStatus === "restoring" ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 10, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }) : canvasRecoverySaveStatus === "error" ? /* @__PURE__ */ React.createElement(AlertCircle, { size: 10, "aria-hidden": "true" }) : canvasRecoverySaveStatus === "locked" ? /* @__PURE__ */ React.createElement(Lock, { size: 10, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Save, { size: 10, "aria-hidden": "true" }),
-      /* @__PURE__ */ React.createElement("span", null, canvasRecoverySaveStatus === "checking" ? _alloS2T("history_panel.ui.checking_saved_work", "Checking saved work\u2026") : canvasRecoverySaveStatus === "saving" ? _alloS2T("history_panel.ui.saving_on_this_device", "Saving on this device\u2026") : canvasRecoverySaveStatus === "restoring" ? _alloS2T("history_panel.ui.restoring_saved_work", "Restoring saved work\u2026") : canvasRecoverySaveStatus === "error" ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_locked_2", "Protected recovery workspaces locked \xB7") + " " + canvasRecoverySnapshotCount + (canvasRecoverySnapshotCount === 1 ? " workspace" : " workspaces") : canvasRecoverySaveStatus === "idle" ? canvasRecoverySnapshotCount > 0 ? _alloS2T("history_panel.ui.current_workspace_not_saved_yet", "Current workspace not saved yet") : _alloS2T("history_panel.ui.not_saved_on_this_device_yet", "Not saved on this device yet") : safeLastSaved ? "Saved on this device \xB7 " + safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : _alloS2T("history_panel.ui.saved_on_this_device", "Saved on this device"))
+      canvasRecoverySaveStatus === "checking" || canvasRecoverySaveStatus === "saving" || canvasRecoverySaveStatus === "restoring" ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 10, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }) : canvasRecoverySaveStatus === "error" || canvasRecoverySaveStatus === "partial" ? /* @__PURE__ */ React.createElement(AlertCircle, { size: 10, "aria-hidden": "true" }) : canvasRecoverySaveStatus === "locked" ? /* @__PURE__ */ React.createElement(Lock, { size: 10, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Save, { size: 10, "aria-hidden": "true" }),
+      /* @__PURE__ */ React.createElement("span", null, canvasRecoverySaveStatus === "checking" ? _alloS2T("history_panel.ui.checking_saved_work", "Checking saved work\u2026") : canvasRecoverySaveStatus === "saving" ? _alloS2T("history_panel.ui.saving_on_this_device", "Saving on this device\u2026") : canvasRecoverySaveStatus === "restoring" ? _alloS2T("history_panel.ui.restoring_saved_work", "Restoring saved work\u2026") : canvasRecoverySaveStatus === "error" ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === "partial" ? _alloS2T("storage.partly_saved", "Partly saved") : canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_locked_2", "Protected recovery workspaces locked \xB7") + " " + canvasRecoverySnapshotCount + (canvasRecoverySnapshotCount === 1 ? " workspace" : " workspaces") : canvasRecoverySaveStatus === "idle" ? canvasRecoverySnapshotCount > 0 ? _alloS2T("history_panel.ui.current_workspace_not_saved_yet", "Current workspace not saved yet") : _alloS2T("history_panel.ui.not_saved_on_this_device_yet", "Not saved on this device yet") : safeLastSaved ? "Saved on this device \xB7 " + safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : _alloS2T("history_panel.ui.saved_on_this_device", "Saved on this device"))
     ) : isStorageDisabled ? /* @__PURE__ */ React.createElement("span", { className: "text-red-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 10, "aria-hidden": "true" }), " ", t("status.storage_disabled")) : isCloudSyncEnabled ? /* @__PURE__ */ React.createElement(React.Fragment, null, cloudSyncStatus === "syncing" && /* @__PURE__ */ React.createElement("span", { className: "text-slate-500 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), " ", t("status.syncing")), cloudSyncStatus === "error" && /* @__PURE__ */ React.createElement("span", { className: "text-red-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(AlertCircle, { size: 10, "aria-hidden": "true" }), " ", t("status.sync_error")), (cloudSyncStatus === "saved" || cloudSyncStatus === "idle") && /* @__PURE__ */ React.createElement("span", { className: "text-emerald-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Cloud, { size: 10, "aria-hidden": "true" }), " ", t("status.cloud_saved"))) : pendingSync ? /* @__PURE__ */ React.createElement("span", { className: "text-amber-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(CloudOff, { size: 10, "aria-hidden": "true" }), " ", t("status.unsaved")) : safeLastSaved ? /* @__PURE__ */ React.createElement("span", { className: "text-emerald-700 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Cloud, { size: 10, "aria-hidden": "true" }), " ", t("status.autosaved", { time: safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })) : /* @__PURE__ */ React.createElement("span", { className: "text-slate-500 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 10, className: "animate-spin motion-reduce:animate-none", "aria-hidden": "true" }), " ", t("status.syncing")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement("input", { "aria-label": t("common.upload_file"), type: "file", ref: projectFileInputRef, onChange: handleLoadProject, className: "hidden", accept: ".json,.html,.htm" }), isHistoryMaximized && typeof handleToggleIsHistoryMaximized === "function" && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -1555,6 +1567,8 @@ function HistoryPanel(props) {
     )), (unitFilteredHistory.length > 0 || isResourceFilterActive) && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm shadow-slate-900/5", role: "search", "aria-label": t("history.find_resources_aria") }, /* @__PURE__ */ React.createElement("div", { className: "relative min-w-[150px] flex-1" }, /* @__PURE__ */ React.createElement(Search, { size: 14, "aria-hidden": "true", className: "pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-600", style: { insetInlineStart: "0.625rem" } }), /* @__PURE__ */ React.createElement(
       "input",
       {
+        ref: resourceSearchRef,
+        "data-history-resource-search": "true",
         type: "search",
         value: resourceSearch,
         onChange: (e) => setResourceSearch(e.target.value),
@@ -1564,6 +1578,13 @@ function HistoryPanel(props) {
             e.preventDefault();
             e.stopPropagation();
             setResourceSearch("");
+          } else if (e.key === "ArrowDown") {
+            const panel = e.currentTarget.closest('[data-history-panel="true"]') || e.currentTarget.closest('[role="region"]') || document;
+            const firstCardBtn = panel?.querySelector('[data-history-item-id] button:not([disabled]), [data-help-key="history_item_card"] button:not([disabled])');
+            if (firstCardBtn) {
+              e.preventDefault();
+              firstCardBtn.focus();
+            }
           }
         },
         placeholder: t("history.search_resources_placeholder"),
@@ -1571,7 +1592,13 @@ function HistoryPanel(props) {
         style: { paddingInlineStart: "2rem", paddingInlineEnd: "2.25rem" },
         className: "min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
       }
-    ), resourceSearch && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setResourceSearch(""), "aria-label": t("history.clear_resource_search_aria"), className: "absolute end-0 top-0 min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" }, /* @__PURE__ */ React.createElement(X, { size: 14, className: "mx-auto", "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { className: canFilterResourceLanguages ? "flex min-w-0 flex-1 basis-[248px] flex-wrap gap-2" : "contents" }, /* @__PURE__ */ React.createElement("select", { value: resourceTypeFilter, onChange: (e) => setResourceTypeFilter(e.target.value), "aria-label": t("history.filter_by_type_aria"), className: "min-h-11 min-w-[120px] flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" }, /* @__PURE__ */ React.createElement("option", { value: "all" }, t("history.all_types")), displayedResourceTypes.map((type) => /* @__PURE__ */ React.createElement("option", { key: type, value: type }, getResourceTypeLabel(type)))), canFilterResourceLanguages && /* @__PURE__ */ React.createElement(
+    ), resourceSearch && /* @__PURE__ */ React.createElement("button", { type: "button", "data-history-search-clear": "true", onClick: () => {
+      setResourceSearch("");
+      try {
+        resourceSearchRef.current?.focus();
+      } catch (_) {
+      }
+    }, "aria-label": t("history.clear_resource_search_aria"), className: "absolute end-0 top-0 min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" }, /* @__PURE__ */ React.createElement(X, { size: 14, className: "mx-auto", "aria-hidden": "true" }))), /* @__PURE__ */ React.createElement("div", { className: canFilterResourceLanguages ? "flex min-w-0 flex-1 basis-[248px] flex-wrap gap-2" : "contents" }, /* @__PURE__ */ React.createElement("select", { value: resourceTypeFilter, onChange: (e) => setResourceTypeFilter(e.target.value), "aria-label": t("history.filter_by_type_aria"), className: "min-h-11 min-w-[120px] flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" }, /* @__PURE__ */ React.createElement("option", { value: "all" }, t("history.all_types")), displayedResourceTypes.map((type) => /* @__PURE__ */ React.createElement("option", { key: type, value: type }, getResourceTypeLabel(type)))), canFilterResourceLanguages && /* @__PURE__ */ React.createElement(
       "select",
       {
         "data-history-language-filter": true,
@@ -1929,12 +1956,13 @@ function HistoryPanel(props) {
             },
             /* @__PURE__ */ React.createElement(GripVertical, { size: 14, "aria-hidden": "true" }),
             /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold", "aria-hidden": "true" }, idx + 1)
-          ), /* @__PURE__ */ React.createElement("div", { className: `self-center p-2 rounded-lg shrink-0 ${isCurrent ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-600"}` }, getIconForType(itemType)), editingId === itemInstanceId ? /* @__PURE__ */ React.createElement("div", { className: "flex min-h-11 min-w-0 flex-grow items-center gap-1", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement(
+          ), /* @__PURE__ */ React.createElement("div", { className: `self-center p-2 rounded-lg shrink-0 ${isCurrent ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-600"}` }, getIconForType(itemType)), editingId === itemInstanceId ? /* @__PURE__ */ React.createElement("div", { className: "flex min-h-11 min-w-0 flex-grow items-center gap-1" }, /* @__PURE__ */ React.createElement(
             "input",
             {
               "aria-label": t("common.enter_edit_title"),
               type: "text",
               value: editTitle,
+              onClick: (e) => e.stopPropagation(),
               onChange: (e) => setEditTitle(e.target.value),
               onKeyDown: (e) => {
                 if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1950,7 +1978,13 @@ function HistoryPanel(props) {
               className: "min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
               autoFocus: true
             }
-          ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => finishResourceRename(e, itemInstanceId), className: "min-h-11 min-w-11 grid place-items-center rounded-lg text-emerald-700 hover:bg-emerald-50", "aria-label": t("common.save") }, /* @__PURE__ */ React.createElement(Save, { size: 14 })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => finishResourceRename(e, itemInstanceId, true), className: "min-h-11 min-w-11 grid place-items-center rounded-lg text-red-700 hover:bg-red-50", "aria-label": t("common.cancel") }, /* @__PURE__ */ React.createElement(X, { size: 14 }))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+          ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
+            e.stopPropagation();
+            finishResourceRename(e, itemInstanceId);
+          }, className: "min-h-11 min-w-11 grid place-items-center rounded-lg text-emerald-700 hover:bg-emerald-50", "aria-label": t("common.save") }, /* @__PURE__ */ React.createElement(Save, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
+            e.stopPropagation();
+            finishResourceRename(e, itemInstanceId, true);
+          }, className: "min-h-11 min-w-11 grid place-items-center rounded-lg text-red-700 hover:bg-red-50", "aria-label": t("common.cancel") }, /* @__PURE__ */ React.createElement(X, { size: 14, "aria-hidden": "true" }))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
             "button",
             {
               type: "button",

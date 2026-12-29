@@ -5,6 +5,7 @@
 // that records the multipart conversion upload, and pins the manifest so the
 // scope story in the README stays true: identity + drive.file + external requests.
 import { describe, it, expect } from 'vitest';
+import vm from 'node:vm';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,7 +88,7 @@ function defaultFetch(url, options) {
         const { meta } = parseMultipart(options);
         return {
             status: 200,
-            body: JSON.stringify({ id: 'gfile-' + meta.name.replace(/\W+/g, '-'), name: meta.name, mimeType: meta.mimeType, webViewLink: 'https://docs.google.com/open?id=' + meta.name.replace(/\W+/g, '-') }),
+            body: JSON.stringify({ id: 'gfile-' + meta.name.replace(/\W+/g, '-'), name: meta.name, mimeType: meta.mimeType, parents: meta.parents, ownedByMe: true, shared: false, trashed: false, webViewLink: 'https://docs.google.com/open?id=' + meta.name.replace(/\W+/g, '-') }),
         };
     }
     return { status: 404, headers: { 'Content-Type': 'text/html' }, body: '<html><body>missing</body></html>' };
@@ -150,15 +151,7 @@ function makeSandbox(opts = {}) {
             svc.createTextOutput = s => { const o = { _c: s, setMimeType: () => o, getContent: () => o._c }; return o; };
             return svc;
         })(),
-        DriveApp: {
-            getFoldersByName: n => iter(n === rootFolder.name ? [rootFolder] : []),
-            createFolder: n => makeFolder(n, null),
-            getFileById: id => {
-                const rec = files.find(x => x.id === id) || forms.find(x => x.id === id);
-                if (!rec) throw new Error('not found');
-                return fileObj(rec);
-            },
-        },
+        mbRootFolder_: rootFolder,
         Utilities: {
             getUuid: () => 'aaaaaaaa-bbbb-cccc-dddd-' + String(uuid++).padStart(12, '0'),
             computeHmacSha256Signature: (v, k) => Array.from(Buffer.from((String(k) + '|' + String(v)).repeat(8)).subarray(0, 32)),
@@ -169,12 +162,20 @@ function makeSandbox(opts = {}) {
         },
         UrlFetchApp: {
             fetch: (url, options) => {
+                if (url.startsWith('https://www.googleapis.com/drive/v3/files/form-')) {
+                    const target = new URL(url);
+                    const form = forms.find(f => f.id === target.pathname.split('/').pop());
+                    const dest = target.searchParams.get('addParents');
+                    if (dest) form.folder = 'Delivered documents';
+                    return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ parents: [dest || 'root'] }) };
+                }
                 fetches.push({ url, options });
                 const r = (opts.fetch || defaultFetch)(url, options);
                 return { getResponseCode: () => r.status, getHeaders: () => r.headers || {}, getContentText: () => r.body || '' };
             },
         },
-        ScriptApp: { getOAuthToken: () => 'ya29.test-token' },
+        ScriptApp: { getOAuthToken: () => 'ya29.test-token', AuthMode: { FULL: 'FULL' },
+            getAuthorizationInfo: () => ({ getAuthorizedScopes: () => opts.noForms ? [] : ['https://www.googleapis.com/auth/forms'] }) },
         FormApp: opts.noForms
             ? { create: () => { throw new Error('You do not have permission to call FormApp.create'); } }
             : makeFormApp(forms),
@@ -199,7 +200,18 @@ describe('manifest keeps the scope story true', () => {
             'https://www.googleapis.com/auth/script.external_request',
         ]);
         expect(manifest.webapp).toEqual({ access: 'ANYONE_ANONYMOUS', executeAs: 'USER_DEPLOYING' });
+        expect(manifest.dependencies.enabledAdvancedServices).toEqual([{ userSymbol: 'Drive', version: 'v3', serviceId: 'drive' }]);
         expect(manifest.runtimeVersion).toBe('V8');
+    });
+
+    it('uses the same required Full manifest for both setup screens and the owner guide', () => {
+        const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
+        const fromView = read('view_share_session_surfaces_source.jsx').match(/const ownerManifest = (".*");/)[1];
+        expect(JSON.parse(JSON.parse(fromView))).toEqual(manifest);
+        const fromPackets = read('packets-class.js').match(/const MAILBOX_MANIFEST = (JSON\.stringify\(\{[\s\S]*?\}, null, 2\));/)[1];
+        expect(JSON.parse(vm.runInNewContext(fromPackets))).toEqual(manifest);
+        const fromDocs = read('apps_script/session_mailbox/README.md').match(/\x60{3}json\s+([\s\S]+?)\x60{3}/)[1];
+        expect(JSON.parse(fromDocs)).toEqual(manifest);
     });
 
     it('never touches services the manifest does not cover, and never searches the whole Drive', () => {
@@ -278,7 +290,7 @@ describe('deliver: files into the owner Drive, converted when Google has a nativ
         expect(files.at(-1)).toMatchObject({ name: 'reading.html', mime: 'text/html; charset=UTF-8', content: '<h1>Hi</h1>', folder: 'Delivered documents' });
     });
 
-    it('stores a PDF as-is through DriveApp, never through the REST upload', () => {
+    it('stores a PDF as-is through the private delivery folder without native conversion', () => {
         const { call, admin, fetches, files } = makeSandbox();
         const res = call({ a: 'deliver', admin, name: 'packet.pdf', mime: 'application/pdf', b64: b64('%PDF-1.7 bytes') });
         expect(res).toMatchObject({ ok: true, converted: false, mime: 'application/pdf', name: 'packet.pdf' });
@@ -313,12 +325,12 @@ describe('deliver: files into the owner Drive, converted when Google has a nativ
             fetch: () => ({ status: 403, body: JSON.stringify({ error: { message: 'Insufficient Permission: drive.file' } }) }),
         });
         const res = call({ a: 'deliver', admin, name: 'x.docx', mime: DOCX, b64: b64('x') });
-        expect(res).toEqual({ ok: false, e: 'drive-error', d: 'Insufficient Permission: drive.file', status: 403 });
+        expect(res).toEqual({ ok: false, e: 'drive-error', d: 'drive-permission', status: 403 });
     });
 });
 
 describe('deliverform: a quiz Form in the owner account, opt-in by scope', () => {
-    it('builds quiz items with points, marked correct choices, and expected-answer feedback, then files the Form', () => {
+    it('builds quiz items with points and correct choices without releasing expected short answers', () => {
         const { call, admin, forms } = makeSandbox();
         const res = call({ a: 'deliverform', admin, title: 'Crew check-in', description: 'Week 1', items: [
             { type: 'section', prompt: 'Part A', help: 'Read first' },
@@ -344,12 +356,37 @@ describe('deliverform: a quiz Form in the owner account, opt-in by scope', () =>
         ]);
         expect(form.items[1].points).toBe(2);
         expect(form.items[2].choices.filter(c => c.correct).map(c => c.text)).toEqual(['a', 'c']);
-        expect(form.items[3]).toMatchObject({ points: 1, required: true, feedback: 'Expected: ask for feedback' });
+        expect(form.items[3]).toMatchObject({ points: 1, required: true });
+        expect(JSON.stringify(form.items)).not.toContain('ask for feedback');
         expect(form.items[4].points).toBe(1);
+    });
+
+    it('rejects oversized or ambiguous quizzes before any Form is created and accepts ungraded choices', () => {
+        const { call, admin, forms } = makeSandbox();
+        const question = { type: 'mc', prompt: 'Which?', options: ['a', 'b'] };
+        for (const items of [
+            Array(61).fill(question),
+            [{ ...question, options: Array.from({ length: 13 }, (_, i) => 'opt-' + i), answer: 12 }],
+            [{ ...question, options: ['a', ' a ', 'b'], answer: 0 }],
+            [{ ...question, options: ['a', 'x'.repeat(201)], answer: 1 }],
+            [{ ...question, answer: 2 }], [{ ...question, answer: 'unknown' }],
+            [{ ...question, prompt: ' ', answer: 0 }],
+            [{ ...question, prompt: 'x'.repeat(501), answer: 1 }],
+            [{ ...question, points: 1 }], [{ ...question, type: 'checkbox', answers: [], points: 2 }],
+            [{ ...question, answer: [0, 1] }], [{ ...question, type: 'checkbox', answers: [0, 0] }],
+        ]) {
+            expect(call({ a: 'deliverform', admin, items })).toMatchObject({ ok: false, e: expect.stringMatching(/^form-/) });
+            expect(forms).toHaveLength(0);
+        }
+        expect(call({ a: 'deliverform', admin, items: [{ ...question, points: 0 }, { ...question, correct: 'b' },
+            { ...question, type: 'checkbox', answers: [0, 1] }] })).toMatchObject({ ok: true, items: 3, dropped: 0 });
+        expect(forms[0].items[1].choices[1].correct).toBe(true);
+        expect(forms[0].items[2].choices.every(c => c.correct)).toBe(true);
     });
 
     it('reports forms-scope when the Forms permission was not granted, and is admin-only', () => {
         const scoped = makeSandbox({ noForms: true });
+        expect(scoped.call({ a: 'hello' }).delivery).not.toContain('form');
         const res = scoped.call({ a: 'deliverform', admin: scoped.admin, title: 'x', items: [{ prompt: 'q', options: ['a', 'b'], answer: 0 }] });
         expect(res.ok).toBe(false);
         expect(res.e).toBe('forms-scope');

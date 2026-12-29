@@ -87,11 +87,9 @@ describe('Wave 56: IEP & Family Conference .docx Export Options on packets-resul
   it('renders #f-report-font, #f-report-page-size, and #f-report-lang inside #take-more-exports with unchanged script count', () => {
     const { d } = bootResultsPage();
 
-    // Unchanged script count (exactly 5 static <script src> tags)
-    // 2026-12-14: six since 47369aed58 added packets_station_bilingual.js; 2026-12-21: seven since packets_studio_helpers.js
-    // was added (the page says "seven scripts"; the list is pinned by tests/packets_results_page.test.js). packets_docx.js stays on demand.
+    // The family sheet and evidence bridge load before the results UI. DOCX stays on demand.
     expect([...d.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual([
-      'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets-results.js',
+      'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets_iep_family.js', 'packets_plaafp.js', 'packets-results.js',
     ]);
 
     const fold = d.getElementById('take-more-exports');

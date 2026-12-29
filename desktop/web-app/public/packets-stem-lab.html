@@ -14,8 +14,10 @@
 <link rel="stylesheet" href="packets-stem-lab.css">
 <script src="packets-page.js" defer></script>
 <script src="packets_studio_helpers.js" defer></script>
+<script src="packets_teacher_drafts.js" defer></script>
 <script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packet_stem_lab_builder.js" defer></script>
+<script src="packets_stem_exploration_sheets.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_qr_crypto.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
@@ -35,76 +37,81 @@
     <details class="top-menu">
       <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
-            <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
-            <a href="packets-pathway.html">Guided Reading Pathway</a>
-            <a href="packets-make.html">Phonics &amp; Sounds</a>
-            <a href="packets-sound-check.html">Sound Skills Check</a>
-            <a href="packets-cat.html">Word Reading Check</a>
-            <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
-            <a href="packets-symbol-runner.html">Quick Naming</a>
-            <a href="packets-maze.html">Maze Reading</a>
-            <a href="packets-comprehension.html">Guided Comprehension</a>
-            <a href="packets-read-along.html">Read-Along</a>
-            <a href="packets-chain-teach.html">Teach Word Chaining</a>
-            <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
-            <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
-            <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
-            <a href="packets-vocab.html">Vocabulary</a>
-            <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
-            <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
-            <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
-            <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
-            <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
-            <a href="packets-sentence-teach.html">Teach Sentence Building</a>
-            <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-            <a href="packets-present-export.html">Present &amp; print</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
-            <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
-            <a href="packets-math-practice.html">Math Fact Practice</a>
-            <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
-            <a href="packets-math-routines.html">Visual Math Lessons</a>
-            <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
-            <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
-            <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
-            <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
-            <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
-            <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
-            <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
-            <a href="packets-check.html">Math Check</a>
-            <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-            <a href="packets-math-studio.html">Math Intervention Studio</a>
-            <a href="packets-stem-lab.html" aria-current="page">STEM Quick Checks</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
-            <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
-            <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-            <a href="packets-aac.html">AAC Boards</a>
-            <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
-            <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
-            <a href="packets-class.html">Make for my class</a>
-            <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
-            <a href="packets-week-planner.html">Weekly Rotation Planner</a>
-            <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
-            <a href="packets-packs.html">Starter Pack Library</a>
-            <a href="packets-playlist.html">Unit Playlists</a>
-            <a href="packets-compile.html">Bring In from AlloFlow</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
-            <span class="top-menu-label" id="top-menu-g6">Results</span>
-            <a href="packets-results.html">Add up results</a>
-            <a href="packets-my-progress.html">My Reading Progress (Students)</a>
-            <a href="packets-district-console.html">District Progress Console</a>
-            <a href="packets-rti.html">RTI studies and local norms</a>
-            <a href="packets-qr.html">Collect results by QR code</a>
-          </div>
-                </nav>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                                    <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                                    <a href="packets-pathway.html">Guided Reading Pathway</a>
+                                    <a href="packets-make.html">Phonics &amp; Sounds</a>
+                                    <a href="packets-sound-check.html">Sound Skills Check</a>
+                                    <a href="packets-cat.html">Word Reading Check</a>
+                                    <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                                    <a href="packets-symbol-runner.html">Quick Naming</a>
+                                    <a href="packets-maze.html">Maze Reading</a>
+                                    <a href="packets-comprehension.html">Guided Comprehension</a>
+                                    <a href="packets-read-along.html">Read-Along</a>
+                                    <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                                    <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                                    <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+                                    <a href="packets-reading-plan.html">Reading plans</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                                    <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                                    <a href="packets-vocab.html">Vocabulary</a>
+                                    <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                                    <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                                    <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                                    <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                                    <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                                    <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                                    <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                                    <a href="packets-present-export.html">Present &amp; print</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                                    <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                                    <a href="packets-math-pathway.html">Guided Math Pathway</a>
+                                    <a href="packets-math-practice.html">Math Fact Practice</a>
+                                    <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                                    <a href="packets-math-routines.html">Visual Math Lessons</a>
+                                    <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                                    <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                                    <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                                    <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                                    <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                                    <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                                    <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                                    <a href="packets-check.html">Math Check</a>
+                                    <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                                    <a href="packets-math-studio.html">Math Intervention Studio</a>
+                                    <a href="packets-stem-lab.html" aria-current="page">STEM Quick Checks</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                                    <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                                    <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                                    <a href="packets-aac.html">AAC Boards</a>
+                                    <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                                    <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                                    <a href="packets-class.html">Make for my class</a>
+                                    <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                                    <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                                    <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                                    <a href="packets-packs.html">Starter Pack Library</a>
+                                    <a href="packets-playlist.html">Unit Playlists</a>
+                                    <a href="packets-open.html">Open a practice file</a>
+                                    <a href="packets-compile.html">Bring In from AlloFlow</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                                    <span class="top-menu-label" id="top-menu-g6">Results</span>
+                                    <a href="packets-results.html">Add up results</a>
+                                    <a href="packets-my-progress.html">My Reading Progress (Students)</a>
+                                    <a href="packets-district-console.html">District Progress Console</a>
+                                    <a href="packets-district-setup.html">District Setup</a>
+                                    <a href="packets-rti.html">RTI studies and local norms</a>
+                                    <a href="packets-qr.html">Collect results by QR code</a>
+                                  </div>
+                                                                </nav>
     </details>
+    <button type="button" class="btn btn-small no-print" id="stem-assign-qr-btn" aria-haspopup="dialog" aria-controls="stem-assign-modal">Assign / QR</button>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
 <details class="proof">
@@ -118,7 +125,7 @@
       <li>Nothing is generated when you make a lab or when a student uses it. Circuit current, dataset statistics, geometry checks, and lever torque and ramp mechanical advantage are computed by plain arithmetic.</li>
       <li>The file is assembled in this browser tab. Datasets, circuits, and questions you enter are not sent anywhere. The page scripts ask the network for nothing, and the browser enforces the rule below.</li>
       <li>There are no cookies and nothing to sign in to.</li>
-      <li>This page loads <span id="file-count">fifteen</span> files, all from this site: the page itself, three stylesheets, ten scripts, and the icon in the browser tab. Read-aloud recordings (<code>packets_read_aloud_stem_lab.js</code>) load from this site only when you build a file with Read aloud on. It loads no fonts, no trackers, and nothing from another site. Try it opens this site's preview page in a new tab.</li>
+      <li>This page loads <span id="file-count">seventeen</span> files, all from this site: the page itself, three stylesheets, twelve scripts, and the icon in the browser tab. Read-aloud recordings (<code>packets_read_aloud_stem_lab.js</code>) load from this site only when you build a file with Read aloud on. It loads no fonts, no trackers, and nothing from another site. Try it opens this site's preview page in a new tab.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
       <li>On this device the page keeps your last lab draft. It never keeps a teacher code or a student's code name. The button that removes your choices is under About this page, at the bottom.</li>
       <li>Open a file I made reads a STEM lab file you saved before, on this device only. Nothing in it is run.</li>
@@ -183,10 +190,81 @@
 
     <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
 
+    <div id="stem-reteach-banner" class="stem-reteach-banner no-print" role="region" aria-label="Reteach mode" aria-live="polite" hidden>
+      <div class="stem-reteach-copy">
+        <strong id="stem-reteach-title">Reteach Mode</strong>
+        <span class="hint" id="stem-reteach-detail"></span>
+      </div>
+      <button type="button" class="btn btn-small" id="stem-reteach-dismiss">Show All Sheets &amp; Cases</button>
+    </div>
+
     <!-- STEP 1 -->
     <section id="step-1" class="sheet" aria-labelledby="step-1-title" hidden>
       <p class="kicker">Step 1 of 3</p>
       <h2 id="step-1-title" tabindex="-1">Choose a STEM lab or starter template</h2>
+
+      <details class="more stem-library-panel" id="ngss-exploration-fold" open>
+        <summary>
+          <span class="more-name">NGSS &amp; CCSS Exploration Sheets (56) &amp; Maine STEM Cases (6)</span>
+          <span class="more-now" id="ex-count-now">56 sheets · 6 cases</span>
+        </summary>
+        <div class="more-body">
+          <div class="row filter-row" role="tablist" aria-label="STEM inquiry guides and investigation cases" id="ex-library-tabs">
+            <button type="button" class="btn btn-small btn-primary" role="tab" id="ex-tab-sheets" aria-selected="true" aria-controls="ex-panel-sheets" tabindex="0">Exploration Sheets (56)</button>
+            <button type="button" class="btn btn-small" role="tab" id="ex-tab-cases" aria-selected="false" aria-controls="ex-panel-cases" tabindex="-1">STEM Investigation Cases (6)</button>
+          </div>
+
+          <div id="ex-panel-sheets" role="tabpanel" aria-labelledby="ex-tab-sheets">
+            <p class="hint">Pair any AlloFlow STEM Lab simulation with a complete 5-part inquiry guide: Vocabulary Sheet, Prior Knowledge, Warm-Up, Activity A &amp; B data tables with CER prompt, and a 5-question auto-graded NGSS or CCSS assessment exporting CSV to Add up results.</p>
+            <div class="field-row stem-filter-bar" id="stem-filter-bar">
+              <div class="field">
+                <label for="ex-grade-filter">Grade band</label>
+                <select id="ex-grade-filter">
+                  <option value="all">All grades (3–12)</option>
+                  <option value="3-5">Grades 3–5 (Elementary)</option>
+                  <option value="6-8">Grades 6–8 (Middle School)</option>
+                  <option value="9-12">Grades 9–12 (High School)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="ex-domain-filter">Subject domain</label>
+                <select id="ex-domain-filter">
+                  <option value="all">All domains</option>
+                  <option value="Physical Science">Physical Science (Physics &amp; Chemistry)</option>
+                  <option value="Life Science">Life Science (Biology)</option>
+                  <option value="Earth &amp; Space Science">Earth &amp; Space Science</option>
+                  <option value="Engineering Design">Engineering Design</option>
+                  <option value="Mathematics">Mathematics (CCSS)</option>
+                </select>
+              </div>
+            </div>
+            <div id="ex-sheet-card-grid" class="template-grid stem-sheet-grid" role="group" aria-label="NGSS and CCSS Exploration Sheet cards"></div>
+            <div class="field">
+              <label for="ex-sheet-select">Student Exploration Sheet</label>
+              <select id="ex-sheet-select"></select>
+            </div>
+            <div id="ex-sheet-meta" class="note" hidden></div>
+            <p class="row">
+              <button type="button" class="btn btn-primary btn-small" id="ex-download-interactive">Download Interactive Sheet (.html)</button>
+            </p>
+            <p id="ex-status" class="result-sub" role="status" aria-live="polite"></p>
+          </div>
+
+          <div id="ex-panel-cases" role="tabpanel" aria-labelledby="ex-tab-cases" hidden>
+            <p class="hint">Role-play scientific investigations grounded in Maine &amp; NGSS phenomena. Each case pairs with a real AlloFlow simulation and includes a Mission Briefing, Evidence Log, competing Hypotheses Testing, Guided CER Report, and a 5-question auto-graded Case Mastery Check exporting NGSS-tagged CSV for Add up results.</p>
+            <div id="case-card-grid" class="template-grid"></div>
+            <div class="field">
+              <label for="case-select">Selected STEM Investigation Case</label>
+              <select id="case-select"></select>
+            </div>
+            <div id="case-meta" class="note" hidden></div>
+            <p class="row">
+              <button type="button" class="btn btn-primary btn-small" id="case-download-interactive">Download Interactive STEM Case (.html)</button>
+            </p>
+            <p id="case-status" class="result-sub" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </details>
 
       <div class="block">
         <h3>Start from a ready-made K-12 lab</h3>
@@ -201,62 +279,80 @@
         <div id="starter-list" class="template-grid"></div>
       </div>
 
-      <fieldset class="block">
-        <legend>Lab workbench</legend>
-        <div class="choices" id="activity-radios">
-          <label class="choice">
-            <input type="radio" name="activity" value="stem_circuit">
-            <span class="choice-name">Simple Circuit Lab</span>
-            <span class="choice-line">Series or parallel battery, switches, and bulbs with live Ohm law readouts (status, brightness, current, resistance) and observation questions.</span>
-          </label>
-          <label class="choice">
-            <input type="radio" name="activity" value="stem_data_explorer">
-            <span class="choice-name">Data &amp; Graph Explorer</span>
-            <span class="choice-line">Paste any small CSV dataset. Students filter groups, switch Bar vs Dot/Range plots, inspect live count, min, max, range, median, and mean, and answer evidence questions.</span>
-          </label>
-          <label class="choice">
-            <input type="radio" name="activity" value="stem_geometry_grid">
-            <span class="choice-name">Geometry Area, Perimeter &amp; Angle Lab</span>
-            <span class="choice-line">Interactive unit tile grid, base/height shape steppers, and angle ray controls for building target areas, perimeters, and acute/right/obtuse angles.</span>
-          </label>
-          <label class="choice">
-            <input type="radio" name="activity" value="stem_forces_lever">
-            <span class="choice-name">Balanced Forces &amp; Simple Machines Lab</span>
-            <span class="choice-line">Interactive seesaw lever with discrete notches and mass weights for torque balance (force x distance), plus inclined plane ramp controls for ideal mechanical advantage and effort force.</span>
-          </label>
-        </div>
-      </fieldset>
+      <details class="more stem-teacher-drawer" id="stem-teacher-drawer">
+        <summary>
+          <span class="more-name">Teacher Keys &amp; Batch Export Options</span>
+          <span class="more-now" id="stem-teacher-now">Answer keys · Check mode · Batch .zip</span>
+        </summary>
+        <div class="more-body">
+          <div class="block stem-teacher-keys-block">
+            <h3>Printable Teacher Answer Keys, Rubrics &amp; Batch Export</h3>
+            <p class="hint">Download printable paper packets with detached Teacher Answer Keys or jump straight to Step 3 for classroom batch .zip files and worksheet answer keys.</p>
+            <p class="row">
+              <button type="button" class="btn btn-small" id="ex-download-paper">Download Printable Paper Sheet &amp; Teacher Key (.html)</button>
+              <button type="button" class="btn btn-small" id="case-download-paper">Download Printable Case Packet &amp; Teacher Rubric (.html)</button>
+              <button type="button" class="btn btn-small" id="stem-open-batch-step">Open Batch .zip &amp; Print Keys (Step 3)</button>
+            </p>
+          </div>
 
-      <fieldset class="block">
-        <legend>Practice or check</legend>
-        <div class="radios">
-          <label class="radio"><input type="radio" name="mode" value="practice"> <span>Practice (immediate feedback, hints, and retry)</span></label>
-          <label class="radio"><input type="radio" name="mode" value="probe"> <span>Check (one try per item, answers hidden until finished)</span></label>
-        </div>
-        <div id="practice-opts" class="mode-opts">
-          <label class="radio"><input type="checkbox" id="f-adaptive"> <span>Extra hints after misses, and a harder one after a streak (Practice mode)</span></label>
-        </div>
-        <div id="check-opts" class="mode-opts" hidden>
-          <div class="field-row">
-            <div class="field">
-              <label for="f-form">Form label</label>
-              <input type="text" id="f-form" maxlength="40" autocomplete="off" value="Form A">
+          <fieldset class="block">
+            <legend>Lab workbench</legend>
+            <div class="choices" id="activity-radios">
+              <label class="choice">
+                <input type="radio" name="activity" value="stem_circuit">
+                <span class="choice-name">Simple Circuit Lab</span>
+                <span class="choice-line">Series or parallel battery, switches, and bulbs with live Ohm law readouts (status, brightness, current, resistance) and observation questions.</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="activity" value="stem_data_explorer">
+                <span class="choice-name">Data &amp; Graph Explorer</span>
+                <span class="choice-line">Paste any small CSV dataset. Students filter groups, switch Bar vs Dot/Range plots, inspect live count, min, max, range, median, and mean, and answer evidence questions.</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="activity" value="stem_geometry_grid">
+                <span class="choice-name">Geometry Area, Perimeter &amp; Angle Lab</span>
+                <span class="choice-line">Interactive unit tile grid, base/height shape steppers, and angle ray controls for building target areas, perimeters, and acute/right/obtuse angles.</span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="activity" value="stem_forces_lever">
+                <span class="choice-name">Balanced Forces &amp; Simple Machines Lab</span>
+                <span class="choice-line">Interactive seesaw lever with discrete notches and mass weights for torque balance (force x distance), plus inclined plane ramp controls for ideal mechanical advantage and effort force.</span>
+              </label>
             </div>
-            <div class="field">
-              <label for="f-time-min">Optional time limit (minutes, blank for untimed)</label>
-              <input type="number" id="f-time-min" min="0" max="60" step="1" autocomplete="off">
+          </fieldset>
+
+          <fieldset class="block">
+            <legend>Practice or check</legend>
+            <div class="radios">
+              <label class="radio"><input type="radio" name="mode" value="practice"> <span>Practice (immediate feedback, hints, and retry)</span></label>
+              <label class="radio"><input type="radio" name="mode" value="probe"> <span>Check (one try per item, answers hidden until finished)</span></label>
             </div>
-          </div>
-          <div class="field">
-            <label for="f-teacher-code">Optional teacher review code (4 to 64 characters, never kept on this device)</label>
-            <input type="password" id="f-teacher-code" maxlength="64" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="field">
-            <label class="radio"><input type="checkbox" id="f-check-read-aloud" aria-describedby="check-read-aloud-hint" checked> <span>Students can press Read aloud in the check</span></label>
-            <span class="hint" id="check-read-aloud-hint">On unless you turn it off, so the check measures the skill and not reading. Results show when a student used it.</span>
-          </div>
+            <div id="practice-opts" class="mode-opts">
+              <label class="radio"><input type="checkbox" id="f-adaptive"> <span>Extra hints after misses, and a harder one after a streak (Practice mode)</span></label>
+            </div>
+            <div id="check-opts" class="mode-opts" hidden>
+              <div class="field-row">
+                <div class="field">
+                  <label for="f-form">Form label</label>
+                  <input type="text" id="f-form" maxlength="40" autocomplete="off" value="Form A">
+                </div>
+                <div class="field">
+                  <label for="f-time-min">Optional time limit (minutes, blank for untimed)</label>
+                  <input type="number" id="f-time-min" min="0" max="60" step="1" autocomplete="off">
+                </div>
+              </div>
+              <div class="field">
+                <label for="f-teacher-code">Optional teacher review code (4 to 64 characters, never kept on this device)</label>
+                <input type="password" id="f-teacher-code" maxlength="64" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="field">
+                <label class="radio"><input type="checkbox" id="f-check-read-aloud" aria-describedby="check-read-aloud-hint" checked> <span>Students can press Read aloud in the check</span></label>
+                <span class="hint" id="check-read-aloud-hint">On unless you turn it off, so the check measures the skill and not reading. Results show when a student used it.</span>
+              </div>
+            </div>
+          </fieldset>
         </div>
-      </fieldset>
+      </details>
 
       <div class="actions">
         <button type="button" class="btn btn-primary push" id="next-1">Next: edit lab &amp; supports</button>
@@ -496,6 +592,34 @@
         </ul>
       </div>
     </details>
+
+    <div id="stem-assign-modal" class="stem-assign-modal no-print" role="dialog" aria-modal="true" aria-labelledby="stem-assign-title" hidden>
+      <div class="stem-assign-dialog">
+        <div class="stem-assign-head">
+          <h2 id="stem-assign-title">Assign to Class &amp; Board QR Code</h2>
+          <button type="button" class="btn btn-small" id="stem-assign-close">Close</button>
+        </div>
+        <p class="hint" id="stem-assign-subtitle">Share this link or project the offline vector QR code on your classroom board. Students open directly to the matching STEM standard or lab with no account needed.</p>
+        <div class="stem-assign-qr-frame" id="stem-assign-qr-frame">
+          <div id="stem-assign-qr-host" class="stem-assign-qr-host"></div>
+          <p class="stem-assign-qr-caption" id="stem-assign-qr-caption"></p>
+        </div>
+        <div class="field">
+          <label for="stem-assign-url-preview">Student assignment link</label>
+          <input type="text" id="stem-assign-url-preview" readonly>
+        </div>
+        <div class="row stem-assign-actions">
+          <button type="button" class="btn btn-primary btn-small" id="stem-assign-copy-link">Copy Student Link</button>
+          <button type="button" class="btn btn-small" id="stem-assign-fullscreen-qr" aria-pressed="false">Fullscreen Board QR Code</button>
+          <button type="button" class="btn btn-small" id="stem-assign-copy-classroom">Copy Google Classroom Blurb</button>
+        </div>
+        <div class="field">
+          <label for="stem-assign-blurb-preview">Google Classroom post preview</label>
+          <textarea id="stem-assign-blurb-preview" rows="4" readonly></textarea>
+        </div>
+        <p id="stem-assign-status" class="result-sub" role="status" aria-live="polite"></p>
+      </div>
+    </div>
   </div>
 </main>
 

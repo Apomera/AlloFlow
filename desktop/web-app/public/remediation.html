@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4f46e5">
+    <title>Make Documents Accessible | AlloFlow</title>
+    <meta name="description"
+        content="See how AlloFlow rebuilds and verifies more accessible documents, explains privacy boundaries and current deadlines, and distributes its portable Skill.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://apomera.github.io/AlloFlow/remediation.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AlloFlow">
+    <meta property="og:url" content="https://apomera.github.io/AlloFlow/remediation.html">
+    <meta property="og:title" content="Evidence-backed document accessibility remediation">
+    <meta property="og:description"
+        content="From source assessment to semantic rebuild, independent checks, tagged PDF, and review-ready evidence.">
+    <meta property="og:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="AlloFlow. Open tools for learning, access, and creation, illustrated with science, document, communication, and search symbols.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://apomera.github.io/AlloFlow/remediation.html">
+    <meta name="twitter:title" content="AlloFlow Document Accessibility Remediation">
+    <meta name="twitter:description"
+        content="A transparent remediation pipeline with portable workflows and evidence boundaries.">
+    <meta name="twitter:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
+    <meta name="twitter:image:alt" content="AlloFlow. Open tools for learning, access, and creation, illustrated with science, document, communication, and search symbols.">
+    <link rel="icon" type="image/svg+xml" href="allobot.svg">
+    <link rel="apple-touch-icon" href="allobot.png">
+    <link rel="preload" as="font" type="font/woff2" href="vendor/fonts/Outfit-latin.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="vendor/fonts/PlusJakartaSans-latin.woff2" crossorigin>
+    <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="promotion-wave3.css">
+    <link rel="stylesheet" href="promotion-wave3-shell.css">
+    <link rel="stylesheet" href="promo-nav-breakpoint.css">
+    <link rel="stylesheet" href="promotion-wave2.css">
+    <script src="site.js" defer></script>
+    <script src="vendor/lucide-promo-subset.min.js" defer></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "@id": "https://apomera.github.io/AlloFlow/remediation.html#page",
+      "url": "https://apomera.github.io/AlloFlow/remediation.html",
+      "name": "Document Remediation Pipeline | AlloFlow",
+      "description": "See how AlloFlow rebuilds and verifies more accessible documents, explains privacy boundaries and current deadlines, and distributes its portable Skill.",
+      "isPartOf": { "@id": "https://apomera.github.io/AlloFlow/#website" },
+      "about": { "@id": "https://apomera.github.io/AlloFlow/#software" }
+    }
+    </script>
+    <style>
+        /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-hero, .promo-section) {
+            background: var(--site-bg) !important;
+            background-image: none !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-proof-card, .purpose-card, .evidence-card, .path-card, .download-card, .boundary-panel, .pipeline li, .release-note) {
+            background: var(--site-surface) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.checksum, .status-chip, .status-ready, .status-future, .pipeline-note) {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(main h1, main h2, main h3, main h4, main strong, .promo-proof-list strong) {
+            color: var(--site-ink) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-hero-lede, .promo-proof-list li, .purpose-card p, .evidence-card p, .path-card p, .download-card p, .boundary-panel p, .boundary-panel li, .pipeline p, .promo-section-head p) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-kicker, main a:not(.promo-button):not(.promo-button-secondary):not(.btn-primary):not(.btn-secondary), main [style*="color:#0f766e"]) {
+            color: var(--site-link) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .promo-button {
+            background: var(--site-btn-bg) !important;
+            color: var(--site-btn-fg) !important;
+            border-color: var(--site-btn-bg) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .promo-button-secondary {
+            background: var(--site-btn-sec-bg) !important;
+            color: var(--site-btn-sec-fg) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .deadline-panel {
+            background: var(--site-surface-alt) !important;
+            color: var(--site-ink) !important;
+            border-top: 1px solid var(--site-border) !important;
+            border-bottom: 1px solid var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .deadline-date {
+            background: var(--site-surface) !important;
+            color: var(--site-ink) !important;
+            border-color: var(--site-border) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.deadline-panel p, .deadline-date span, .deadline-date p) {
+            color: var(--site-muted) !important;
+        }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.deadline-panel h2, .deadline-date strong) {
+            color: var(--site-ink) !important;
+        }
+        :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.promo-proof-card, .purpose-card, .evidence-card, .path-card, .download-card, .boundary-panel, .deadline-date, .status-chip, .promo-button, .promo-button-secondary) {
+            border-width: 2px !important;
+            transition: none !important;
+        }
+        @media (prefers-contrast: more) {
+            .promo-proof-card, .purpose-card, .evidence-card, .path-card, .download-card, .boundary-panel, .deadline-date { border-width: 2px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .promo-button, .promo-button-secondary { transition: none !important; }
+        }
+        .app-steps { list-style: none; padding: 0; margin: 0; }
+        .app-steps h3 { margin: 0 0 8px; }
+        .app-actions { margin-top: 22px; }
+        .download-needs { margin: 14px 0 0; padding-inline-start: 22px; list-style: disc; line-height: 1.6; }
+        .download-needs li + li { margin-top: 6px; }
+        @media (min-width: 761px) { #downloads .download-grid { grid-template-columns: repeat(2, 1fr); } }
+        :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .download-needs li {
+            color: var(--site-muted) !important;
+        }
+        @media (max-width: 600px) {
+            .purpose-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .purpose-card { padding: 16px; }
+        }
+        @media (forced-colors: active) {
+            .promo-proof-card, .purpose-card, .evidence-card, .path-card, .download-card, .boundary-panel, .deadline-date { border-color: CanvasText; }
+            main a:focus-visible, button:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+        }
+    </style>
+</head>
+
+<body class="promo-page">
+    <a class="skip-link" href="#main-content">Skip to remediation overview</a>
+
+    <nav class="navbar" aria-label="Primary">
+        <div class="navbar-inner">
+            <a href="./" class="nav-logo">
+                <i data-lucide="layers" aria-hidden="true" style="width:28px;height:28px"></i>
+                AlloFlow
+            </a>
+            <div class="nav-links" data-site-nav="primary">
+                <a href="tools.html">Find a Tool</a>
+                <a href="packets.html">Quick Practice &amp; Checks</a>
+                <a href="features.html">Features</a>
+                <a href="remediation.html" aria-current="page">Accessible Documents</a>
+                <a href="ways-to-use.html">Ways to Use</a>
+                <a href="for-districts.html">For Schools</a>
+                <a href="manuals.html">Manuals</a>
+                <a href="launch.html" class="cta-btn"><i data-lucide="rocket" aria-hidden="true" style="width:16px;height:16px"></i> Launch AlloFlow</a>
+            </div>
+            <button type="button" class="mobile-menu-btn" aria-expanded="false" aria-controls="mobileNav"
+                aria-label="Open menu"><i data-lucide="menu" aria-hidden="true" style="width:24px;height:24px"></i></button>
+        </div>
+    </nav>
+
+    <!-- shared mobile nav:start -->
+    <div id="mobileNav" class="mobile-nav" role="dialog" aria-modal="true" aria-label="Site navigation" aria-hidden="true" hidden>
+        <button type="button" class="close-btn" aria-label="Close menu">&times;</button>
+        <section class="mobile-nav-group" aria-label="Explore">
+            <span class="mobile-nav-heading">Explore</span>
+            <a href="./">Home</a>
+            <a href="tools.html">Find a Tool</a>
+            <a href="packets.html">Quick Practice &amp; Checks</a>
+            <a href="features.html">Features</a>
+            <a href="tour.html">Visual Tour</a>
+            <a href="library.html">Lesson Library</a>
+        </section>
+        <section class="mobile-nav-group" aria-label="Accessibility and setup">
+            <span class="mobile-nav-heading">Accessibility &amp; Setup</span>
+            <a href="remediation.html" aria-current="page">Accessible Documents</a>
+            <a href="accessibility_demo.html">Accessibility Lab</a>
+            <a href="whitepaper.html">White Paper</a>
+            <a href="ways-to-use.html">Ways to Use</a>
+            <a href="for-districts.html">For Schools</a>
+            <a href="manuals.html">Manuals</a>
+        </section>
+        <section class="mobile-nav-group" aria-label="Project and launch">
+            <span class="mobile-nav-heading">Project</span>
+            <a href="about.html">About</a>
+            <a href="principles.html">Principles</a>
+            <a href="feedback.html">Feedback</a>
+            <a href="https://github.com/Apomera/AlloFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="launch.html" class="mobile-nav-cta">Launch AlloFlow</a>
+        </section>
+    </div>
+    <noscript>
+        <style>.mobile-menu-btn{display:none!important}</style>
+        <nav class="noscript-nav" aria-label="Site navigation without JavaScript">
+            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Accessible Documents</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
+        </nav>
+    </noscript>
+<!-- shared mobile nav:end -->
+
+    <main id="main-content" tabindex="-1">
+        <header class="promo-hero">
+            <div class="promo-hero-inner">
+                <div>
+                    <p class="promo-kicker">Document accessibility</p>
+                    <h1>Make a worksheet <span class="gradient-text">easier to use.</span></h1>
+                    <p class="promo-hero-lede">Find barriers, review suggested repairs and compare the result with the original. Reading order, image descriptions and the meaning of a lesson need human judgment. Test the finished document with the people who use it.</p>
+                    <div class="promo-actions">
+                        <a class="promo-button" href="#in-app">Fix a document in AlloFlow</a>
+                        <a class="promo-button-secondary" href="#downloads">Get the Skill or connector</a>
+                        <a class="promo-button-secondary" href="./ada-title2-workbench.html">ADA Title II &amp; Title VI Workbench</a>
+                    </div>
+                </div>
+                <aside class="promo-proof-card" aria-labelledby="remediation-outcome-heading">
+                    <h2 id="remediation-outcome-heading">What the workflow preserves</h2>
+                    <ul class="promo-proof-list">
+                        <li><strong>Source fidelity</strong>Extraction and OCR are compared against the original.</li>
+                        <li><strong>Semantic structure</strong>Headings, lists, tables, links, images, and reading order
+                            are rebuilt deliberately.</li>
+                        <li><strong>Bound evidence</strong>Checks are tied to the exact output instead of a generic
+                            project score.</li>
+                        <li><strong>Human responsibility</strong>Meaning, intent, and usability remain review tasks.</li>
+                    </ul>
+                </aside>
+            </div>
+        </header>
+
+        <section id="in-app" class="promo-section" aria-labelledby="in-app-heading">
+            <div class="promo-section-inner">
+                <div class="promo-section-head">
+                    <p class="promo-kicker">For teachers</p>
+                    <h2 id="in-app-heading">Fix a document in the AlloFlow app</h2>
+                    <p>Upload a PDF (scanned pages included), a Word or PowerPoint file, a photo of a page, or a text or spreadsheet file. Files that are not PDFs come back as accessible web pages and other formats.</p>
+                </div>
+                <ol class="path-grid app-steps">
+                    <li class="path-card">
+                        <h3>1. Upload</h3>
+                        <p>Open AlloFlow, choose Full Platform, then Source Material &rarr; Upload. On a shared computer, set <strong>Save work on this device</strong> before choosing the file.</p>
+                    </li>
+                    <li class="path-card">
+                        <h3>2. Repair</h3>
+                        <p>Choose <strong>Make Accessible</strong>, or <strong>Run Audit</strong> to see the problems first. Some repairs may use AI, so the app may ask you to connect an approved AI service.</p>
+                    </li>
+                    <li class="path-card">
+                        <h3>3. Review and export</h3>
+                        <p>Compare the result with the original, especially headings, tables, numbers and units. Then export a web page, tagged PDF, Word file, EPUB or braille file.</p>
+                    </li>
+                </ol>
+                <div class="promo-actions app-actions">
+                    <a class="promo-button" href="guide/make-a-document-accessible.html">Follow the illustrated walkthrough</a>
+                    <a class="promo-button-secondary" href="launch.html">Open AlloFlow</a>
+                </div>
+                <aside class="boundary-panel" aria-labelledby="remediation-storage-heading" style="margin-top:24px">
+                    <h3 id="remediation-storage-heading">On a shared computer, choose how work is saved</h3>
+                    <p>Before choosing files, set <strong>Save work on this device</strong>. Your choice is remembered.</p>
+                    <ul class="download-needs">
+                        <li><strong>This tab only</strong> stops new automatic document copies and recovery downloads. Save your work yourself before leaving. Copies stored earlier, files you downloaded and AI provider policies are not affected.</li>
+                        <li><strong>Resume for 24 hours</strong> lets you reopen recent results on this device. Reopening does not extend how long they are kept.</li>
+                        <li><strong>Resume and download a project</strong> downloads a portable project file as parts of a single document finish.</li>
+                    </ul>
+                    <p>See the <a href="guide/make-a-document-accessible.html">teacher remediation guide</a> and the <a href="guide/saving-and-storage.html">saving and storage guide</a>.</p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="deadline-panel" aria-labelledby="deadline-heading">
+            <div class="deadline-panel-inner">
+                <div>
+                    <h2 id="deadline-heading">The current U.S. public-sector timeline</h2>
+                    <p>The U.S. Department of Justice's Title II web and mobile-app rule uses WCAG 2.1 Level AA as its
+                        technical standard. An April 2026 interim final rule extended the dates shown here. Public
+                        schools, colleges, universities, libraries, and other state or local entities should confirm
+                        how the rule and its exceptions apply to their own content. This is general information, not
+                        legal advice. <a href="https://www.ada.gov/resources/web-rule-first-steps/" target="_blank"
+                            rel="noopener noreferrer">Read the current DOJ guidance</a>.</p>
+                </div>
+                <div class="deadline-dates" role="region" aria-label="Current compliance dates">
+                    <div class="deadline-date"><strong>April 26, 2027</strong>Public entities with a population of
+                        50,000 or more</div>
+                    <div class="deadline-date"><strong>April 26, 2028</strong>Smaller public entities and special
+                        district governments</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="promo-section" aria-labelledby="purpose-heading">
+            <div class="promo-section-inner">
+                <div class="promo-section-head">
+                    <p class="promo-kicker">Why WCAG exists</p>
+                    <h2 id="purpose-heading">Access is the purpose. The deadline is a planning signal.</h2>
+                    <p>WCAG gives teams shared, testable criteria for reducing barriers in digital content. Its four
+                        principles help make information usable by people with visual, auditory, physical, speech,
+                        cognitive, learning, language, and neurological disabilities, and by the assistive technologies
+                        they use.</p>
+                </div>
+                <div class="purpose-grid">
+                    <article class="purpose-card"><span aria-hidden="true">P</span>
+                        <h3>Perceivable</h3>
+                        <p>Information has alternatives and structure that people can perceive in different ways.</p>
+                    </article>
+                    <article class="purpose-card"><span aria-hidden="true">O</span>
+                        <h3>Operable</h3>
+                        <p>People can navigate and use functionality with the input methods available to them.</p>
+                    </article>
+                    <article class="purpose-card"><span aria-hidden="true">U</span>
+                        <h3>Understandable</h3>
+                        <p>Language, relationships, instructions, and interactions are clear and predictable.</p>
+                    </article>
+                    <article class="purpose-card"><span aria-hidden="true">R</span>
+                        <h3>Robust</h3>
+                        <p>Content exposes reliable semantics to current and future user agents and assistive tools.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="promo-section" aria-labelledby="pipeline-heading">
+            <div class="promo-section-inner">
+                <div class="promo-section-head">
+                    <p class="promo-kicker">From original to reviewed copy</p>
+                    <h2 id="pipeline-heading">How document repair works</h2>
+                    <p>AlloFlow checks the web page and PDF separately. It can suggest changes with AI when needed and undo changes that make the checks worse.</p>
+                </div>
+                <ol class="pipeline">
+                    <li>
+                        <h3>Assess</h3>
+                        <p>Check the file type and flag problems such as missing headings or a confusing reading order.</p>
+                    </li>
+                    <li>
+                        <h3>Extract</h3>
+                        <p>Find the text, links and images. For a scanned page, use text recognition to read the words.</p>
+                    </li>
+                    <li>
+                        <h3>Rebuild</h3>
+                        <p>Organize the web version into headings, paragraphs, lists, and scoped tables (including complex multi-row header links). Apply built-in repair rules first.</p>
+                    </li>
+                    <li>
+                        <h3>Verify</h3>
+                        <p>Check the web version against review criteria, run axe-core and IBM Equal Access, audit the PDF tag tree against 11 offline PAC 2024 / Matterhorn checkpoints, and compare signed numbers, units, and wording against the source.</p>
+                    </li>
+                    <li>
+                        <h3>Improve</h3>
+                        <p>Check each change. Undo changes that make results worse and stop when scores stop improving.</p>
+                    </li>
+                    <li>
+                        <h3>Package</h3>
+                        <p>Prepare a web page (with optional low-vision toolbar), a bound evidence report, Before/After screen-reader transcripts, optional alternate formats (DOCX, EPUB 3, DAISY 3, UEB Grade-1 BRF), and a tagged PDF/UA-1 or PDF/UA-2 file checked locally with veraPDF.</p>
+                    </li>
+                </ol>
+                <div class="pipeline-note"><strong>One score cannot prove accessibility &mdash; even a score of 100.</strong> Compare the original with the exact downloaded file. Check signed values, units, and row labels, answer the original question from the accessible reading order alone, and review every outstanding hold in a batch report before sharing.</div>
+            </div>
+        </section>
+
+        <section class="promo-section" aria-labelledby="paths-heading">
+            <div class="promo-section-inner">
+                <div class="promo-section-head">
+                    <p class="promo-kicker">Choose the right workflow</p>
+                    <h2 id="paths-heading">The Skill and the MCP connector solve different problems</h2>
+                    <p>There is no honest single privacy label for every access path. These options make the processing
+                        boundary explicit before a document is attached.</p>
+                </div>
+                <div class="path-grid">
+                    <article class="path-card">
+                        <span class="status-chip status-ready">Recommended · Local MCP</span>
+                        <h3>Local MCP connector (MCPB)</h3>
+                        <p>The full 50-tool local connector for Claude Desktop, Antigravity, Codex CLI, Claude Code, Cursor, Gemini CLI, and VS Code. Offline tools (extraction, redaction, contrast repair, benign active-content sanitization, DOCX/EPUB/DAISY/BRF &amp; multi-format bundle exports, Before/After transcripts, local Kokoro/Piper narration, batch showcase portals, and veraPDF PDF/UA-1 &amp; PDF/UA-2 + EPUBCheck/Ace validation) keep document data on your machine. Full AI remediation runs through your host's model (cloud or local) in agent-bridge mode, or through Gemini (including opt-in Gemini TTS) only if you configure a Gemini key.</p>
+                        <a href="#downloads">Download and install</a>
+                    </article>
+                    <article class="path-card">
+                        <span class="status-chip status-ready">Web-chat fallback</span>
+                        <h3>Portable Agent Skill</h3>
+                        <p>A lighter Skill ZIP for web-only or sandboxed AI chats where you cannot install a local MCP server. Your AI assistant receives the attached PDF and proposes repairs, while the included scripts rebuild and check the document without a separate AI key.</p>
+                        <a href="#downloads">Get the Portable Skill</a>
+                    </article>
+                    <article class="path-card">
+                        <span class="status-chip status-future">Institution pilot code</span>
+                        <h3>Remote institutional MCP</h3>
+                        <p>A separate fail-closed design for institution-owned Cloudflare infrastructure, opaque job
+                            IDs, retention policy, and long-running workflows. It is not a live public document service
+                            and is not the default route.</p>
+                        <a href="https://github.com/Apomera/AlloFlow/tree/main/services/alloflow-remote-mcp" target="_blank" rel="noopener noreferrer">Inspect the pilot source</a>
+                    </article>
+                </div>
+                <aside class="boundary-panel" aria-labelledby="remediation-privacy-heading">
+                    <h3 id="remediation-privacy-heading">Private from AlloFlow — AI steps still follow your chosen model host</h3>
+                    <p>AlloFlow never receives your documents. In the Portable Skill, your AI chat host processes the
+                        attachment under its terms. In the MCPB connector, offline tools (validation, extraction,
+                        redaction, exports, and local narration) stay on your machine, while full AI remediation sends
+                        document prompts and page images to whatever model powers your MCP host (a cloud model, or a
+                        local model via an MCP client such as Ollama/LM Studio) — or to Gemini only when you configure
+                        a Gemini key. Do not process protected student records unless your organization has approved
+                        the complete environment and model provider.</p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="promo-section" aria-labelledby="evidence-heading">
+            <div class="promo-section-inner">
+                <div class="promo-section-head">
+                    <p class="promo-kicker">What “evidence-backed” means</p>
+                    <h2 id="evidence-heading">Each artifact answers a different question</h2>
+                    <p>Automated findings are useful precisely because their limits are documented. Human review is
+                        still required for meaning, source fidelity, reading order, alternative-text quality, and
+                        real-world assistive-technology use.</p>
+                </div>
+                <div class="evidence-grid">
+                    <article class="evidence-card"><strong>01</strong>
+                        <h3>Semantic output</h3>
+                        <p>Does the rebuilt document expose headings, lists, tables, links, images, and language in a
+                            coherent structure?</p>
+                    </article>
+                    <article class="evidence-card"><strong>02</strong>
+                        <h3>HTML &amp; numeric checks</h3>
+                        <p>What do the current rubric review, axe-core, IBM Equal Access, and signed-value, unit, and
+                            wording checks find in the exact rendered HTML and reading order?</p>
+                    </article>
+                    <article class="evidence-card"><strong>03</strong>
+                        <h3>PDF structure</h3>
+                        <p>Does the exported PDF pass internal preflight, 11-checkpoint offline PAC 2024 / Matterhorn tag-tree inspection (table scopes, complex-table header IDs, tab order, link print flags, bookmarks), wording comparison, and &mdash; when available
+                            &mdash; independent local PDF/UA-1 or PDF/UA-2 validation with veraPDF?</p>
+                    </article>
+                </div>
+                <aside class="boundary-panel" aria-labelledby="remediation-alt-formats-heading" style="margin-top:20px">
+                    <h3 id="remediation-alt-formats-heading">Check signed values, batch holds, and <code>-REVIEW.brf</code> braille warnings</h3>
+                    <p>Automated checks flag moved minus signs, changed units, altered fractions or operators, and
+                        wording shifts as requiring human review &mdash; even when an automated score reaches 100.
+                        Inspect flagged source excerpts, verify list numbering and accessible form alternatives in
+                        static exports, and check batch counts before sharing. When uncontracted Grade-1 braille
+                        fallback omits unsupported (such as non-Latin) characters, AlloFlow appends
+                        <code>-REVIEW.brf</code> to the filename and reports the omitted count: arrange review by a
+                        proficient braille reader and provide a usable alternative (such as accessible HTML, DOCX, EPUB,
+                        or narration) before distribution.</p>
+                </aside>
+            </div>
+        </section>
+
+        <section id="downloads" class="promo-section" aria-labelledby="downloads-heading">
+            <div class="promo-section-inner">
+                <div class="promo-section-head">
+                    <p class="promo-kicker">Published releases · MCPB v0.13.8 · Skill v0.2.9</p>
+                    <h2 id="downloads-heading">Download the MCPB connector or Portable Skill</h2>
+                    <p>Start with the <strong>MCPB extension</strong> if you use a desktop AI host (Claude Desktop, Antigravity, Codex CLI, Claude Code, Cursor, Gemini CLI, or VS Code) — it is the full 50-tool local engine. Choose the <strong>Portable Agent Skill</strong> if you work in a web-only or sandboxed AI chat where a local MCP server cannot be installed.</p>
+                    <ul class="download-needs">
+                        <li>The MCPB connector uses Node.js 22.12+ (or Claude Desktop's bundled runtime), Chromium for tagged PDF export, and Java for independent PDF/UA-1 &amp; PDF/UA-2 (veraPDF) and EPUBCheck validation.</li>
+                        <li>The Portable Agent Skill needs Python 3.9 or newer to rebuild a document (plus Node/Playwright/Chromium for tagged PDF and Java/veraPDF for PDF/UA checks).</li>
+                        <li>Your original file is never overwritten. Automatic rebuild is blocked for interactive forms, signed documents, certificates, and legal records; opt-in benign active-content sanitization writes a separate copy and continues to refuse high-risk triggers (<code>/Launch</code>, <code>/SubmitForm</code>, <code>/EmbeddedFiles</code>, <code>/RichMedia</code>).</li>
+                    </ul>
+                    <p>Each release includes instructions, scripts, privacy information, licensing and verification materials.</p>
+                </div>
+                <div class="download-grid">
+                    <article class="download-card">
+                        <span class="status-chip status-ready">Recommended · Desktop &amp; IDE connector</span>
+                        <h3>MCPB extension (local-first)</h3>
+                        <p>The full 50-tool local connector for Claude Desktop (Settings &rarr; Extensions) and desktop AI hosts via <code>npx -y alloflow-remediation-mcp setup</code>. Offline tools (extraction, redaction, contrast repair, multi-format accessible bundles, Before/After screen-reader transcripts, large-document chunk planning &amp; split-table merging, batch review hubs, local Kokoro/Piper narration, and veraPDF + EPUBCheck/Ace validation) stay on your machine. Full AI remediation runs keyless through your host's model (cloud or local), or optionally with a Gemini key you configure.</p>
+                        <code class="checksum">SHA-256 published in SHA256SUMS.txt on the release · provenance: gh attestation verify</code>
+                        <a class="promo-button"
+                            href="https://github.com/Apomera/AlloFlow/releases/download/mcpb-v0.13.8/alloflow-remediation.mcpb">Download
+                            MCPB v0.13.8</a>
+                    </article>
+                    <article class="download-card">
+                        <span class="status-chip status-ready">Web-chat fallback · Neutral Skill</span>
+                        <h3>Portable Agent Skill</h3>
+                        <p>A lighter direct-use Skill ZIP for web-only or sandboxed agent workspaces that accept a Skill folder or ZIP when a local MCP server cannot be installed.</p>
+                        <code class="checksum">SHA-256 a3af2c179c32f2b018f6c4003cf8ca93d4917671360922d6dc1f517e9e84d399</code>
+                        <div class="promo-actions" style="margin-top:8px">
+                            <a class="promo-button"
+                                href="https://github.com/Apomera/AlloFlow/releases/download/portable-v0.2.9/alloflow-portable-remediation-agent-skill-v0.2.9.zip">Download
+                                Skill ZIP</a>
+                            <button type="button" class="promo-button-secondary" data-copy-sha="a3af2c179c32f2b018f6c4003cf8ca93d4917671360922d6dc1f517e9e84d399" data-copy-label="Portable Agent Skill" aria-label="Copy SHA-256 checksum for Portable Agent Skill">Copy SHA-256</button>
+                        </div>
+                    </article>
+                </div>
+                <p id="checksumCopyStatus" role="status" aria-live="polite" style="margin-top:12px;font-size:0.9rem;font-weight:700;color:#0f766e;min-height:1.25em"></p>
+                <p style="margin-top:18px">Specialized packaging wrappers (OpenAI publisher and Claude Code plugin) and release manifests are available on <a href="https://github.com/Apomera/AlloFlow/releases/tag/portable-v0.2.9"
+                        target="_blank" rel="noopener noreferrer">GitHub Releases (portable-v0.2.9)</a>.</p>
+
+                <aside id="mcp-status" class="release-note" aria-labelledby="mcp-status-heading">
+                    <h3 id="mcp-status-heading">Install the local MCP connector</h3>
+                    <ul class="download-needs">
+                        <li><strong>Claude Desktop:</strong> download the <code>.mcpb</code> above, open Settings &rarr; Extensions and install it. Ask Claude to run <code>remediation_capabilities</code>, and run the one-time browser setup only if it asks.</li>
+                        <li><strong>Antigravity, OpenAI Codex CLI, Claude Code, Cursor, Gemini CLI or VS Code:</strong> run <code>npx -y alloflow-remediation-mcp setup</code>, or see <a href="https://github.com/Apomera/AlloFlow/blob/main/desktop/mcp/HOSTS.md" target="_blank" rel="noopener noreferrer">HOSTS.md</a>.</li>
+                    </ul>
+                    <p>The Gemini key is optional: deterministic tools (PDF/UA validation, extraction, redaction, contrast repair, exports) and the keyless agent-bridge workflow work without one.</p>
+                    <p>The MCPB release is built and published by the repository's CI: it must pass parity and artifact validation, and it ships with a checksum list (<code>SHA256SUMS.txt</code>), an SBOM, and GitHub build provenance (<code>gh attestation verify alloflow-remediation.mcpb -R Apomera/AlloFlow</code>). It is also published on the official MCP Registry as <code>io.github.Apomera/alloflow-remediation</code>, and registry-aware clients install the same checksum-bound bytes from this GitHub release. <a href="https://github.com/Apomera/AlloFlow/releases/tag/mcpb-v0.13.8" target="_blank" rel="noopener noreferrer">Release notes, checksums, and privacy boundary</a>.</p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="promo-section" aria-labelledby="next-heading">
+            <div class="promo-section-inner">
+                <div class="promo-section-head">
+                    <p class="promo-kicker">Go deeper</p>
+                    <h2 id="next-heading">Choose an explanation for your audience</h2>
+                </div>
+                <div class="path-grid">
+                    <article class="path-card">
+                        <h3>For accessibility and technical teams</h3>
+                        <p>Read the architecture, evidence boundaries, privacy model, standards context, and case-study
+                            results.</p>
+                        <a href="whitepaper.html">Read the white paper</a>
+                    </article>
+                    <article class="path-card">
+                        <h3>For educators and evaluators</h3>
+                        <p>Explore interactive examples of keyboard, switch, visual, screen-reader, and communication
+                            access.</p>
+                        <a href="accessibility_demo.html">Open the Accessibility Lab</a>
+                    </article>
+                    <article class="path-card">
+                        <h3>For implementation planning</h3>
+                        <p>Compare Gemini Canvas, the Cloudflare browser edition, Desktop, portable Skills, and
+                            connector paths.</p>
+                        <a href="ways-to-use.html">See ways to use AlloFlow</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-logo"><i data-lucide="layers" aria-hidden="true" style="width:22px;height:22px;color:var(--indigo)"></i>
+                AlloFlow</div>
+            <p>Open-source tools for access, learning, and evidence-aware document remediation.</p>
+            <!-- shared footer links:start -->
+            <nav class="footer-links footer-link-groups" aria-label="Footer">
+                <div class="footer-link-group"><span class="footer-link-heading">Explore</span><a href="tools.html">Find a Tool</a><a href="features.html">Features</a><a href="tour.html">Visual Tour</a><a href="library.html">Lesson Library</a><a href="students.html">Students</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html" aria-current="page">Accessible Documents</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Get started</span><a href="launch.html">Launch AlloFlow</a><a href="ways-to-use.html">Ways to Use</a><a href="for-districts.html">For Schools</a><a href="calculator.html">Cost Planner</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="families.html">Family Guide</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Project</span><a href="about.html">About</a><a href="principles.html">Principles</a><a href="privacy.html">Privacy Policy</a><a href="feedback.html">Feedback</a><a href="https://github.com/Apomera/AlloFlow">GitHub</a><a href="https://github.com/Apomera/AlloFlow#readme">Docs</a><a href="https://www.youtube.com/@AlloFlow" target="_blank" rel="noopener noreferrer">YouTube</a><a href="mailto:aaron.pomeranz@maine.edu">Contact</a></div>
+            </nav>
+<!-- shared footer links:end -->
+        </div>
+    </footer>
+
+    <button type="button" class="back-to-top" onclick="window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})"
+        aria-label="Back to top"><i data-lucide="chevron-up" aria-hidden="true" style="width:20px;height:20px"></i></button>
+    <script>
+        if (window.lucide) lucide.createIcons();
+        const backBtn = document.querySelector('.back-to-top');
+        if (backBtn) {
+            window.addEventListener('scroll', function () {
+                backBtn.classList.toggle('visible', window.scrollY > 500);
+            }, { passive: true });
+        }
+        const shaStatus = document.getElementById('checksumCopyStatus');
+        document.querySelectorAll('[data-copy-sha]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var sha = btn.getAttribute('data-copy-sha') || '';
+                var label = btn.getAttribute('data-copy-label') || 'package';
+                var done = function (ok) {
+                    if (shaStatus) {
+                        shaStatus.textContent = ok
+                            ? ('Copied SHA-256 checksum for ' + label + '.')
+                            : ('SHA-256 for ' + label + ': ' + sha);
+                    }
+                    if (ok) {
+                        var orig = btn.textContent;
+                        btn.textContent = 'Copied SHA-256';
+                        setTimeout(function () { btn.textContent = orig; }, 2200);
+                    }
+                };
+                var fallbackCopy = function () {
+                    var prevFocus = document.activeElement;
+                    var ta = null;
+                    try {
+                        ta = document.createElement('textarea');
+                        ta.value = sha;
+                        ta.setAttribute('readonly', '');
+                        ta.style.position = 'fixed';
+                        ta.style.left = '-9999px';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        var ok = document.execCommand && document.execCommand('copy');
+                        done(Boolean(ok));
+                    } catch (_) {
+                        done(false);
+                    } finally {
+                        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+                        if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+                    }
+                };
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(sha).then(function () { done(true); }).catch(fallbackCopy);
+                } else {
+                    fallbackCopy();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

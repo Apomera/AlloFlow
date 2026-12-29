@@ -5592,7 +5592,63 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
               ),
               h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-wider mt-0.5', style: { color: '#cbd5e1' } }, 'GRADE')
             )
-          )
+          ),
+          h('button', {
+            type: 'button',
+            'data-worldbuilder-export': 'atlas',
+            'aria-label': __alloT('stem.worldbuilder.export_atlas_aria', 'Export World Atlas and Lore Sheet as printable HTML'),
+            onClick: function() {
+              var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+              var activeW = selectedWorld ? WORLDS.find(function(w) { return w.id === selectedWorld; }) : null;
+              var realmsList = (activeW ? [activeW] : WORLDS).map(function(w) {
+                var roomNames = Array.isArray(w.rooms) ? w.rooms.map(function(r) { return r.name || r.id || ''; }).filter(Boolean).join(', ') : '';
+                return '<tr><td><strong>' + esc(w.name || w.id) + '</strong></td><td>' + esc(w.desc || w.tagline || '') + '</td><td>' + esc(roomNames) + '</td></tr>';
+              }).join('');
+              var itemRows = inventory.slice(0, 12).map(function(it) {
+                return '<li><strong>' + esc(it.name) + '</strong>' + (it.desc ? (' &mdash; ' + esc(it.desc)) : '') + '</li>';
+              }).join('') || '<li>No crafted items yet &mdash; use descriptive writing in Craft mode to forge artifacts.</li>';
+              var structRows = structures.slice(0, 12).map(function(st) {
+                return '<li><strong>' + esc(st.name) + '</strong>' + (st.desc ? (' &mdash; ' + esc(st.desc)) : '') + '</li>';
+              }).join('') || '<li>No landmarks built yet &mdash; build structures to expand your realm atlas.</li>';
+              var summaryRows = [
+                ['Active Realm', activeW ? (activeW.name || activeW.id) : 'World Picker (' + WORLDS.length + ' Realms Available)'],
+                ['Locations Visited', activeW && Array.isArray(activeW.rooms) ? (roomsVisited.length + ' / ' + activeW.rooms.length) : String(discoveredRoomsEver.length)],
+                ['Writing Power', String(writingPower) + ' / 100'],
+                ['Creative XP', String(totalXP) + ' XP'],
+                ['Vocabulary Terms Used', vocabTermsUsed.length ? vocabTermsUsed.slice(0, 16).join(', ') : 'None recorded yet']
+              ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+              var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                '<meta name="referrer" content="no-referrer"><title>World Atlas &amp; Lore Sheet</title>' +
+                '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#5b21b6;margin:0 0 6px;}h2{color:#4c1d95;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#faf5ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                '<h1>AlloFlow World Atlas &amp; Lore Sheet</h1><p>Zero-PII printable offline world-building atlas and story lore companion.</p>' +
+                '<table><tbody>' + summaryRows + '</tbody></table>' +
+                '<h2>Realms &amp; Locations</h2><table><thead><tr><th>Realm</th><th>Setting</th><th>Key Locations</th></tr></thead><tbody>' + realmsList + '</tbody></table>' +
+                '<h2>Crafted Relics &amp; Inventory</h2><ul>' + itemRows + '</ul>' +
+                '<h2>Built Landmarks &amp; Structures</h2><ul>' + structRows + '</ul>' +
+                '<div class="box"><strong>Author Lore &amp; Sensory Details</strong><p>1. Describe one setting detail (sight, sound, smell, or texture) that makes your realm feel alive:<br>________________________________________________________________________</p>' +
+                '<p>2. What central conflict or mystery connects the locations in your atlas?<br>________________________________________________________________________</p></div></body></html>';
+              try {
+                if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var u = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = u;
+                  a.download = 'world-atlas-lore-sheet.html';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                  if (typeof ctx.announceToSR === 'function') ctx.announceToSR(__alloT('stem.worldbuilder.atlas_exported_sr', 'Downloaded printable World Atlas and Lore Sheet (.html).'));
+                  if (typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.worldbuilder.atlas_exported_toast', 'World Atlas & Lore Sheet (.html) downloaded'), 'success');
+                }
+              } catch (_) {}
+            },
+            className: 'px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-colors cursor-pointer',
+            style: isContrast
+              ? { background: '#000000', borderColor: '#ffff00', color: '#ffff00', minHeight: 40 }
+              : { background: 'rgba(139,92,246,0.28)', borderColor: 'rgba(196,181,253,0.65)', color: '#ffffff', minHeight: 40 }
+          }, '\u2B07 ' + __alloT('stem.worldbuilder.export_atlas_btn', 'Export World Atlas (.html)'))
         );
       };
 

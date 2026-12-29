@@ -22,10 +22,34 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     document.head.appendChild(st);
   })();
   (function() {
-    if (document.getElementById('allo-stem-motion-reduce-css')) return;
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-stem-motion-reduce-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-stem-motion-reduce-css';
     st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    document.head.appendChild(st);
+  })();
+
+  // ── Scoped :focus-visible & forced-colors accessibility CSS (WCAG 2.4.7 / 2.4.11) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-calculus-focus-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-calculus-focus-a11y-css';
+    var scopes = ['[data-calculus-root]', '.calculus-shell', '[data-stem-tool-shell="calculus"]'];
+    var focusSel = scopes.map(function(s) {
+      return s + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + s + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(s) {
+      return s + ' :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"])';
+    }).join(', ');
+    st.textContent = [
+      focusSel + ' { outline: 3px solid #0284c7 !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(2,132,199,0.22) !important; }',
+      '.theme-contrast [data-calculus-root] :focus-visible, .theme-contrast .calculus-shell :focus-visible, .theme-contrast [data-stem-tool-shell="calculus"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '@media (forced-colors: active) {',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; }',
+      '  ' + activeSel + ' * { color: HighlightText !important; forced-color-adjust: none !important; }',
+      '}'
+    ].join('\n');
     document.head.appendChild(st);
   })();
 
@@ -6551,7 +6575,65 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               won && h('span', { 'aria-hidden': 'true' }, '🏆 '), res));
         }
 
-        return h('div', { ref: _shellRef, className: 'calculus-shell max-w-5xl mx-auto animate-in fade-in duration-200', style: { position: 'relative' } },
+        var exportCalculusSheetHtml = function() {
+          var esc = function(s) {
+            return String(s == null ? '' : s)
+              .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          };
+          var fnLabel = 'f(x) = ' + String(fBody || 'x^2');
+          var boundsLabel = '[' + calcFmtNum(xMin) + ', ' + calcFmtNum(xMax2) + ']';
+          var exactStr = exactOk ? Number(exact).toFixed(4) : 'Not finite / indeterminate';
+          var riemannSample = null;
+          try {
+            var evalTarget = useTyped && typedFn && typedFn.ok ? typedFn.f : function(x) { return fa * x * x + fb * x + fc; };
+            riemannSample = calcRiemann(evalTarget, xMin, xMax2, nRects, mode);
+          } catch (_) { riemannSample = null; }
+          var approxStr = (riemannSample && riemannSample.ok && isFinite(riemannSample.value))
+            ? Number(riemannSample.value).toFixed(4)
+            : 'Unavailable';
+          var errStr = (exactOk && riemannSample && riemannSample.ok && isFinite(riemannSample.value))
+            ? Math.abs(riemannSample.value - exact).toFixed(4)
+            : '—';
+          var metaRows = [
+            ['Active Function', fnLabel],
+            ['Active Section', String(tab || 'integral')],
+            ['Course Level', bandLabel(band)],
+            ['Approximation Method', methodName(mode)],
+            ['Integration Interval', boundsLabel],
+            ['Subdivisions (n)', String(nRects)],
+            ['Riemann Estimate', approxStr],
+            ['Exact Definite Integral', exactStr],
+            ['Absolute Error |Estimate - Exact|', errStr]
+          ].map(function(r) {
+            return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+          }).join('');
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+            '<meta name="referrer" content="no-referrer"><title>Calculus Explorer Lab Sheet</title>' +
+            '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0c4a6e;margin:0 0 6px;}h2{color:#0369a1;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0f9ff;}.box{border:1.5px solid #0284c7;border-radius:8px;padding:12px;background:#f0f9ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+            '<h1>AlloFlow Calculus Explorer Lab Sheet</h1><p>Zero-PII printable offline mathematics lab sheet \u00B7 Riemann sums, derivatives, and accumulation evidence.</p>' +
+            '<table><tbody>' + metaRows + '</tbody></table>' +
+            '<h2>Comparison Summary</h2><p>As the number of subdivisions <em>n</em> increases, left, right, midpoint, trapezoid, and Simpson sums converge toward the signed definite integral on ' + esc(boundsLabel) + '.</p>' +
+            '<div class="box"><strong>Student Evidence Reflection</strong>' +
+            '<p>1. Does the current ' + esc(methodName(mode)) + ' estimate over- or under-approximate the exact integral, and why?<br>________________________________________________________________________</p>' +
+            '<p>2. How does the sign of f\u2032(x) relate to where f(x) is increasing, decreasing, or reaching a local extremum?<br>________________________________________________________________________</p></div>' +
+            '</body></html>';
+          try {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'alloflow-calculus-lab-sheet.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            if (typeof announceToSR === 'function') announceToSR(__alloT('stem.calculus.sr_sheet_exported', 'Exported printable zero-PII Calculus Explorer Lab Sheet HTML.'));
+            else say(__alloT('stem.calculus.sr_sheet_exported', 'Exported printable zero-PII Calculus Explorer Lab Sheet HTML.'));
+          } catch (_) {}
+        };
+
+        return h('div', { ref: _shellRef, 'data-calculus-root': 'true', className: 'calculus-shell max-w-5xl mx-auto animate-in fade-in duration-200', style: { position: 'relative', backgroundColor: isContrast ? '#000000' : '#f8fafc', color: isContrast ? '#ffffff' : '#0f172a', borderRadius: '16px', padding: '10px' } },
 
           (ctx.renderTutorial || function () { return null; })('calculus', ctx._tutCalculus || []),
           h('style', null, css),
@@ -6584,7 +6666,14 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                   h('span', { className: 'font-mono text-xs font-bold px-2 py-0.5 rounded-full', style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#ffff00' : '#7dd3fc', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(125,211,252,0.38)') } },
                     'f(x) = ' + String(fBody || 'x²').slice(0, 24)),
                   tab === 'integral' && h('span', { className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full', style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.25)') } },
-                    methodName(mode) + ' · [' + calcFmtNum(xMin) + ', ' + calcFmtNum(xMax2) + '] · n = ' + nRects)
+                    methodName(mode) + ' · [' + calcFmtNum(xMin) + ', ' + calcFmtNum(xMax2) + '] · n = ' + nRects),
+                  h('button', {
+                    type: 'button',
+                    'data-calculus-export': 'sheet',
+                    onClick: exportCalculusSheetHtml,
+                    className: 'min-h-[36px] px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border border-sky-300/60 bg-white/15 text-white hover:bg-white/25 transition',
+                    'aria-label': __alloT('stem.calculus.export_lab_sheet_aria', 'Export printable zero-PII Calculus Lab Sheet HTML')
+                  }, '\uD83D\uDDA8\uFE0F ' + __alloT('stem.calculus.export_lab_sheet', 'Lab Sheet'))
                 )
               ),
               h('div', { className: 'calc-band-bar', role: 'group', 'aria-label': __alloT('stem.calculus.band_group', 'Course level') },

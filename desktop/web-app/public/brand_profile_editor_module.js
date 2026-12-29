@@ -186,7 +186,7 @@ function BrandProfileEditor(props) {
   React.useEffect(function () {
     _ensureBrandProfileEditorA11yCss();
   }, []);
-  const onClose = props.onClose || function () {};
+  const rawOnClose = props.onClose || function () {};
   if (typeof props.t === 'function') _alloW2DTFn = props.t;
   const t = function (k, d, params) {
     const p = params && typeof params === 'object' ? params : d && typeof d === 'object' ? d : undefined;
@@ -303,8 +303,9 @@ function BrandProfileEditor(props) {
       if (trigger && trigger.isConnected && typeof trigger.focus === 'function') trigger.focus();
     };
   }, [Boolean(deleteRequest)]);
-  const onCloseRef = React.useRef(onClose);
-  onCloseRef.current = onClose;
+  const onCloseRef = React.useRef(rawOnClose);
+  onCloseRef.current = rawOnClose;
+  const backdropDownRef = React.useRef(false);
   React.useEffect(function () {
     const dialog = dialogRef.current;
     if (!dialog || typeof document === 'undefined') return undefined;
@@ -380,8 +381,24 @@ function BrandProfileEditor(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if (event.key === 'Escape') {
         if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        try {
+          if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return;
+        } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
+        if (dialog.querySelector('[data-brand-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopBrandSpeechRef.current === 'function') stopBrandSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({
+            preventScroll: true
+          });
+          return;
+        }
         if (typeof stopBrandSpeechRef.current === 'function') stopBrandSpeechRef.current();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
@@ -822,6 +839,15 @@ function BrandProfileEditor(props) {
     stopBrandSpeech();
     if (typeof onCloseRef.current === 'function') onCloseRef.current();
   };
+  const onClose = function (e) {
+    if (e && e.target) {
+      if (typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
+      const allow = backdropDownRef.current;
+      backdropDownRef.current = false;
+      if (!allow || e.target !== e.currentTarget) return;
+    }
+    handleBrandClose();
+  };
   React.useEffect(function () {
     brandMountedRef.current = true;
     const syncRs = function () {
@@ -960,7 +986,11 @@ function BrandProfileEditor(props) {
   return /*#__PURE__*/React.createElement("div", {
     className: "fixed inset-0 z-[260] bg-black/50 flex items-center justify-center p-4",
     role: "presentation",
-    onClick: onClose
+    onClick: onClose,
+    onMouseDown: function (e) {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
+      backdropDownRef.current = e.target === e.currentTarget;
+    }
   }, /*#__PURE__*/React.createElement("div", {
     ref: dialogRef,
     "data-brand-profile-editor": "true",
@@ -990,6 +1020,24 @@ function BrandProfileEditor(props) {
     id: "brand-settings-subtitle",
     className: "text-xs text-slate-600"
   }, bt(t('brand.subtitle', 'Customize school colors, readable body font, optional logo, and header or footer bands for exported documents and PDFs.')))), /*#__PURE__*/React.createElement("div", {
+    "data-brand-header-actions": "true",
+    onKeyDown: function (e) {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+      } catch (_) {
+        rtl = false;
+      }
+      let next = cur;
+      if (e.key === 'Home') next = 0;else if (e.key === 'End') next = btns.length - 1;else if (e.key === 'ArrowRight' && !rtl || e.key === 'ArrowLeft' && rtl) next = (cur + 1) % btns.length;else next = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[next] && btns[next].focus();
+    },
     className: "flex items-center gap-1.5 shrink-0"
   }, canOpenBrandReadingSettings && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -1019,7 +1067,7 @@ function BrandProfileEditor(props) {
     className: "flex flex-col lg:flex-row flex-1 min-h-0 overflow-y-auto lg:overflow-hidden"
   }, /*#__PURE__*/React.createElement("aside", {
     "aria-label": t('brand.profiles_list', 'Saved brand profiles'),
-    className: "w-full lg:w-56 shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50 flex flex-col max-h-56 lg:max-h-none"
+    className: "w-full lg:w-56 shrink-0 border-b lg:border-b-0 lg:border-e border-slate-200 bg-slate-50 flex flex-col max-h-56 lg:max-h-none"
   }, /*#__PURE__*/React.createElement("div", {
     className: "p-3 flex flex-col gap-2 border-b border-slate-200"
   }, /*#__PURE__*/React.createElement("button", {
@@ -1473,10 +1521,10 @@ function BrandProfileEditor(props) {
   }), validation.warnings.map(function (w, i) {
     return /*#__PURE__*/React.createElement("div", {
       key: 'w' + i,
-      className: "text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1"
+      className: "text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded px-2 py-1"
     }, "\u26A0\uFE0F ", w);
   }), validation.ok && validation.warnings.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "text-xs text-green-700 bg-green-50 border border-green-200 rounded px-2 py-1"
+    className: "text-xs text-green-900 bg-green-50 border border-green-200 rounded px-2 py-1"
   }, "\u2713 ", t('brand.passes', 'Meets WCAG AA contrast')))), /*#__PURE__*/React.createElement("div", {
     className: "p-3 border-t border-slate-200 bg-slate-50 flex flex-col gap-2"
   }, /*#__PURE__*/React.createElement("button", {

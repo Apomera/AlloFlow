@@ -47,6 +47,7 @@ describe('Symbol Studio authoring refinements', () => {
   it('generates images for the board just built by the Communication Builder', async () => {
     vi.useFakeTimers(); const generate = vi.fn(async () => image);
     await mount({ initialTab: 'quickboards', onCallImagen: generate, onCallGeminiImageEdit: null });
+    await act(async () => control('Expand Communication Builder').click());
     await act(async () => control('Build board from FCT template').click());
     await act(async () => vi.advanceTimersByTimeAsync(100));
     expect(generate).toHaveBeenCalled();

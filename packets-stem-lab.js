@@ -13,6 +13,8 @@
   var loader = null;
   var bilingualMod = null;
   var verifyCore = null;
+  var explorationSheets = null;
+  var activeLibraryTab = 'sheets';
   var step = 1;
   var built = null;
   var builtLearner = '';
@@ -33,9 +35,119 @@
     if (node) node.textContent = text == null ? '' : String(text);
   }
 
+  function ensureSrStatus() {
+    var node = $('stem-lab-sr-status');
+    if (!node && typeof document !== 'undefined' && document.body) {
+      node = document.createElement('div');
+      node.id = 'stem-lab-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(node);
+    }
+    return node;
+  }
+
   function announce(msg) {
+    var text = msg == null ? '' : String(msg);
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = text;
     setText('live-status', '');
-    setTimeout(function () { setText('live-status', msg); }, 25);
+    setTimeout(function () { setText('live-status', text); }, 25);
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+
+  var STEM_ACTIVITY_CUES = {
+    stem_circuit: '[Circuit]',
+    stem_data_explorer: '[Data]',
+    stem_geometry_grid: '[Geometry]',
+    stem_forces_lever: '[Forces]',
+  };
+
+  function applyCvdPalette(on) {
+    var active = !!on;
+    if (document && document.documentElement) {
+      if (active) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else document.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('stem-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.textContent = active ? 'Colorblind palette: On' : 'Colorblind palette';
+      btn.setAttribute('data-cvd-cue', active ? 'cvd-on' : 'cvd-off');
+    }
+  }
+
+  function toggleCvdPalette() {
+    if (!state) return;
+    state.cvdPalette = !state.cvdPalette;
+    applyCvdPalette(state.cvdPalette);
+    remember();
+    announce(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+
+  function mountCvdPaletteToggle() {
+    if ($('stem-cvd-toggle') || !document) return $('stem-cvd-toggle');
+    var assignBtn = $('stem-assign-qr-btn');
+    var host = (assignBtn && assignBtn.parentNode) || $('lab-filters') || $('step-1');
+    if (!host) return null;
+    var active = !!(state && state.cvdPalette);
+    var btn = el('button', 'btn btn-small no-print', active ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'stem-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.setAttribute('data-cvd-cue', active ? 'cvd-on' : 'cvd-off');
+    btn.addEventListener('click', toggleCvdPalette);
+    if (assignBtn && assignBtn.parentNode === host) host.insertBefore(btn, assignBtn);
+    else host.appendChild(btn);
+    applyCvdPalette(active);
+    return btn;
+  }
+
+  function bindRovingNav(container, selector) {
+    if (!container || container.getAttribute('data-roving-bound') === '1') return;
+    container.setAttribute('data-roving-bound', '1');
+    container.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+      var items = Array.prototype.filter.call(container.querySelectorAll(selector), function (n) {
+        return !n.hidden && !n.disabled;
+      });
+      if (items.length < 2) return;
+      var idx = items.indexOf(document.activeElement);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? items.length - 1
+        : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + items.length) % items.length;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+    });
   }
 
   function fileSize(bytes) {
@@ -431,6 +543,7 @@
       wsFont: 'arial',
       wsPageSize: 'letter',
       wsReflection: false,
+      cvdPalette: false,
       circuit: {
         topology: cir.items[0].topology,
         voltage: cir.items[0].voltage,
@@ -504,7 +617,9 @@
     return state.allowReadAloudInCheck === false ? false : undefined;
   }
 
+  var drafts = null;
   function remember() {
+    if (drafts) return drafts.saveLocal();
     try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.assign({}, state, { readAloudRule: READ_ALOUD_RULE }))); } catch (_) {}
   }
 
@@ -690,9 +805,12 @@
       var btn = el('button', 'template-card');
       btn.type = 'button';
       btn.setAttribute('data-starter-id', st.id);
+      btn.setAttribute('data-cvd-cue', st.activity || 'stem');
       btn.setAttribute('aria-pressed', state.starterId === st.id ? 'true' : 'false');
       var meta = el('span', 'template-meta');
-      meta.appendChild(el('span', 'template-tag', st.subject));
+      var actCueTag = el('span', 'template-tag', (STEM_ACTIVITY_CUES[st.activity] || '[STEM]') + ' ' + st.subject);
+      actCueTag.setAttribute('data-cvd-cue', st.activity || 'stem');
+      meta.appendChild(actCueTag);
       meta.appendChild(el('span', 'template-tag', st.gradeBand));
       var gCount = st.suggestedGlossary && typeof st.suggestedGlossary === 'object' ? Object.keys(st.suggestedGlossary).length : 0;
       if (gCount > 0) {
@@ -785,6 +903,7 @@
         lbl.className = 'pill' + (cb.checked ? ' is-on' : '');
         remember();
         updateLiveCalculations();
+        announce((cb.checked ? 'Added home language ' : 'Removed home language ') + lang.name + '.');
         if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages, { allLanguages: true });
       });
       lbl.appendChild(cb);
@@ -937,7 +1056,7 @@
 
   var builtCfg = null;
 
-  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   var WS_PRINT_FONTS = {
     arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
     lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
@@ -1146,6 +1265,7 @@
       pageSize: pageSize,
       answerKey: answerKey,
       selfReflection: isCheckMode ? false : selfReflection,
+      cvdPalette: o.cvdPalette !== undefined ? !!o.cvdPalette : !!(state && state.cvdPalette),
       bilingualLangs: bilingualLangs,
       bilingualPacks: bilingualPacks,
       bilingualLang: bilingualPacks.length ? bilingualPacks[0].code : '',
@@ -1657,8 +1777,16 @@
       '.ws-checkbox { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #000000; background: #ffffff; }',
       '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 0.9em; font-weight: 700; color: #000000; }',
       '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body, .ws-bilingual-box, .ws-self-reflect, .ws-card, .ws-bank, .paper-glossary, .paper-examples { background: Canvas; color: CanvasText; border-color: CanvasText; } .ws-head, .ws-key h2, .ws-line, .ws-box, .ws-checkbox, .ws-self-reflect-line { border-color: CanvasText; } }',
       '@media print { body { padding: 0; } }'
-    ].join('\n');
+    ].concat(opts.cvdPalette ? [
+      ':root[data-cvd-palette="okabe-ito"] { --cvd-blue: #0072B2; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-orange: #E69F00; --cvd-purple: #CC79A7; --cvd-sky: #56B4E9; }',
+      ':root[data-cvd-palette="okabe-ito"] .ws-head, :root[data-cvd-palette="okabe-ito"] .ws-key h2 { border-bottom-color: var(--cvd-blue); }',
+      ':root[data-cvd-palette="okabe-ito"] .ws-form-badge, :root[data-cvd-palette="okabe-ito"] .ws-spec { border-color: var(--cvd-green); }',
+      ':root[data-cvd-palette="okabe-ito"] .ws-bilingual-box { border-left-color: var(--cvd-vermillion); }',
+    ] : []).join('\n');
 
     var choicesHtml = function (list) {
       var out = ['<ul class="ws-choices">'];
@@ -1862,7 +1990,7 @@
     }
     body.push('</main>');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    return '<!doctype html>\n<html lang="en"' + (opts.cvdPalette ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(prep.title) + (opts.formBadge ? ' (' + wsEsc(opts.formBadge) + ')' : '') + '</title>\n'
@@ -2564,6 +2692,7 @@
       bilingualGlossary: cerGloss && Object.keys(cerGloss).length ? cerGloss : undefined,
       workedExamples: cerExamples.length ? cerExamples : undefined,
       selfReflection: cerIsCheck ? false : (extra.selfReflection !== undefined ? !!extra.selfReflection : !!opts.selfReflection),
+      cvdPalette: extra.cvdPalette !== undefined ? !!extra.cvdPalette : !!opts.cvdPalette,
     };
   }
 
@@ -2628,8 +2757,16 @@
       '.cer-reflect { margin-top: 10px; border-top: 1px solid #808080; padding-top: 8px; }',
       '.cer-reflect-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 6px 0; font-size: 13px; }',
       '.cer-reflect-item { display: inline-flex; align-items: center; gap: 6px; }',
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body, .cer-section, .cer-scenario, .ws-bilingual-box, .paper-glossary, .paper-examples { background: Canvas; color: CanvasText; border-color: CanvasText; } .cer-head, .cer-line, .cer-meta-line, .cer-box { border-color: CanvasText; } }',
       '@media print { body { margin: 0; max-width: none; padding: 0; } }',
-    ].join('\n');
+    ].concat(p.cvdPalette ? [
+      ':root[data-cvd-palette="okabe-ito"] { --cvd-blue: #0072B2; --cvd-vermillion: #D55E00; --cvd-green: #009E73; --cvd-orange: #E69F00; --cvd-purple: #CC79A7; --cvd-sky: #56B4E9; }',
+      ':root[data-cvd-palette="okabe-ito"] .cer-head { border-bottom-color: var(--cvd-blue); }',
+      ':root[data-cvd-palette="okabe-ito"] .cer-section { border-left: 4px solid var(--cvd-green); }',
+      ':root[data-cvd-palette="okabe-ito"] .cer-scenario { border-left: 4px solid var(--cvd-vermillion); }',
+    ] : []).join('\n');
 
     var body = [];
     body.push('<main class="cer-sheet" data-activity="' + wsEsc(p.activity) + '" data-font="' + wsEsc(p.fontId) + '" data-page-size="' + wsEsc(p.pageSize) + '"' + (p.bilingualLang ? ' data-bilingual-lang="' + wsEsc(p.bilingualLang) + '"' : '') + '>');
@@ -2733,7 +2870,7 @@
 
     body.push('</main>');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    return '<!doctype html>\n<html lang="en"' + (p.cvdPalette ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(p.title) + ' \u2014 CER Lab Report</title>\n'
@@ -2963,6 +3100,7 @@
       setText('summary-facts', res.name + ' (' + fileSize(res.bytes) + ') — ' + actTitle + ', ' + res.itemCount + ' items, ' + modeLabel + '.');
       sizeWarning(res.bytes);
       setText('making-said', 'The file is ready: ' + res.name);
+      announce('Built ' + actTitle + ' packet: ' + res.name + '.');
 
       var rows = $('summary-rows');
       rows.textContent = '';
@@ -3005,6 +3143,7 @@
     } catch (err) {
       $('making').hidden = true;
       buildProblem(err);
+      announce('Could not build the STEM lab file.');
     }
   }
 
@@ -3090,6 +3229,7 @@
       var zname = built.plain.replace(/\.html$/, '') + '__' + list.names.length + '-students.zip';
       downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
       setText('batch-said', 'Saved ' + zname + ' (' + fileSize(zip.bytes) + ').');
+      announce('Saved batch zip ' + zname + ' for ' + list.names.length + ' students.');
     } catch (err) {
       setText('batch-problem', (err && err.message) || 'Could not create the .zip file.');
     }
@@ -3130,7 +3270,10 @@
     }
     if (focusHeading) {
       var h = $('step-' + step + '-title');
-      if (h && typeof h.focus === 'function') h.focus();
+      if (h) {
+        scrollIntoViewRespectingMotion(h, { block: 'start' });
+        if (typeof h.focus === 'function') h.focus();
+      }
     }
   }
 
@@ -3148,6 +3291,7 @@
       link.hidden = true;
     }
     $('reopen-note').hidden = false;
+    scrollIntoViewRespectingMotion($('reopen-note'), { block: 'nearest' });
     $('reopen-note').focus();
   }
 
@@ -3268,6 +3412,411 @@
     return true;
   }
 
+  var activeReteachStd = '';
+  var activeReteachFallback = false;
+
+  function sanitizeStdCode(raw) {
+    return String(raw || '').replace(/[^A-Za-z0-9.\-_ ]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 48);
+  }
+
+  function normalizeStemStdQuery(raw) {
+    return sanitizeStdCode(raw)
+      .toUpperCase()
+      .replace(/^(?:NGSS|CCSS)(?:\.MATH\.CONTENT|\.| )+/i, '')
+      .replace(/^STD:/i, '')
+      .trim();
+  }
+
+  function stemCodeMatches(itemStdCode, queryNorm) {
+    if (!queryNorm) return true;
+    var code = String(itemStdCode || '').toUpperCase().trim();
+    if (!code) return false;
+    if (code === queryNorm || code.indexOf(queryNorm) === 0) return true;
+    var dashCode = code.replace(/\./g, '-');
+    var dashQuery = queryNorm.replace(/\./g, '-');
+    return dashCode === dashQuery || dashCode.indexOf(dashQuery) === 0;
+  }
+
+  function parseNgssBandAndDomain(queryNorm) {
+    var m = /^(K|[1-5]|MS|HS)[-.](PS|LS|ESS|ETS)/i.exec(queryNorm);
+    if (!m) return null;
+    var g = m[1].toUpperCase();
+    var disc = m[2].toUpperCase();
+    var gradeBand = g === 'HS' ? '9-12' : (g === 'MS' ? '6-8' : '3-5');
+    var domain = disc === 'PS' ? 'Physical Science'
+      : (disc === 'LS' ? 'Life Science'
+        : (disc === 'ESS' ? 'Earth & Space Science' : 'Engineering Design'));
+    return { gradeBand: gradeBand, domain: domain };
+  }
+
+  function filterStemItemsByStandard(items, rawCode) {
+    var queryNorm = normalizeStemStdQuery(rawCode);
+    if (!queryNorm) return { list: items.slice(), usedFallback: false };
+    var direct = items.filter(function (item) {
+      return stemCodeMatches(item.standardCode || item.ngss || item.ccss || '', queryNorm);
+    });
+    if (direct.length) return { list: direct, usedFallback: false };
+    var parsed = parseNgssBandAndDomain(queryNorm);
+    if (parsed) {
+      var byBandDomain = items.filter(function (item) {
+        return item.gradeBand === parsed.gradeBand && item.domain === parsed.domain;
+      });
+      if (byBandDomain.length) return { list: byBandDomain, usedFallback: true };
+      var byDomain = items.filter(function (item) { return item.domain === parsed.domain; });
+      if (byDomain.length) return { list: byDomain, usedFallback: true };
+    }
+    return { list: [], usedFallback: false };
+  }
+
+  function updateStemReteachBanner(sheetCount, caseCount) {
+    var banner = $('stem-reteach-banner');
+    if (!banner) return;
+    if (!activeReteachStd) {
+      banner.hidden = true;
+      banner.removeAttribute('data-reteach-std');
+      return;
+    }
+    banner.hidden = false;
+    banner.setAttribute('data-reteach-std', activeReteachStd);
+    banner.setAttribute('data-cvd-cue', 'reteach');
+    setText('stem-reteach-title', 'Reteach Mode: ' + activeReteachStd);
+    var detail = 'Showing ' + sheetCount + (sheetCount === 1 ? ' matching Exploration Sheet' : ' matching Exploration Sheets')
+      + ' and ' + caseCount + (caseCount === 1 ? ' matching Maine STEM Case' : ' matching Maine STEM Cases') + '.';
+    if (activeReteachFallback) {
+      detail += ' Matched closest grade-band and science discipline sheets for ' + activeReteachStd + '.';
+    }
+    setText('stem-reteach-detail', detail);
+  }
+
+  function clearStemReteachFilter() {
+    activeReteachStd = '';
+    activeReteachFallback = false;
+    updateStemReteachBanner(0, 0);
+    renderExplorationSheetList();
+    renderStemCaseList();
+    announce('Reteach standard filter cleared. Showing all Exploration Sheets and Maine STEM Cases.');
+  }
+
+  function applyStemStandard(rawCode) {
+    var clean = sanitizeStdCode(rawCode);
+    if (!clean) return false;
+    activeReteachStd = clean;
+    if ($('ex-grade-filter')) $('ex-grade-filter').value = 'all';
+    if ($('ex-domain-filter')) $('ex-domain-filter').value = 'all';
+    if ($('ngss-exploration-fold')) $('ngss-exploration-fold').open = true;
+    gotoStep(1, false);
+    var sheetCount = renderExplorationSheetList();
+    var caseCount = renderStemCaseList();
+    if (sheetCount === 0 && caseCount > 0) setLibraryTab('cases', false);
+    else setLibraryTab('sheets', false);
+    updateStemReteachBanner(sheetCount, caseCount);
+    announce('Reteach Mode active for ' + clean + ': ' + sheetCount + ' sheets and ' + caseCount + ' cases matched.');
+    return true;
+  }
+
+  // ==================== PURE-JS OFFLINE VECTOR SVG QR GENERATOR (ISO 18004, EC LEVEL L) ====================
+  var STEM_QR_EC_L = [
+    null,
+    [7, 1, 19, 0, 0], [10, 1, 34, 0, 0], [15, 1, 55, 0, 0], [20, 1, 80, 0, 0], [26, 1, 108, 0, 0],
+    [18, 2, 68, 0, 0], [20, 2, 78, 0, 0], [24, 2, 97, 0, 0], [30, 2, 116, 0, 0], [18, 2, 68, 2, 69],
+    [20, 4, 81, 0, 0], [24, 2, 92, 2, 93], [26, 4, 107, 0, 0], [30, 3, 115, 1, 116], [22, 5, 87, 1, 88],
+    [24, 5, 98, 1, 99], [28, 1, 107, 5, 108], [30, 5, 120, 1, 121], [28, 3, 113, 4, 114], [28, 3, 107, 5, 108],
+  ];
+  var STEM_QR_ALIGN = [
+    null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+    [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62],
+    [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90],
+  ];
+  var STEM_GF_EXP = new Uint8Array(512);
+  var STEM_GF_LOG = new Uint8Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { STEM_GF_EXP[i] = x; STEM_GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) STEM_GF_EXP[j] = STEM_GF_EXP[j - 255];
+  })();
+  function stemGfMul(a, b) { return a && b ? STEM_GF_EXP[STEM_GF_LOG[a] + STEM_GF_LOG[b]] : 0; }
+  function stemRsEncode(data, ecLen) {
+    var poly = new Uint8Array(ecLen + 1);
+    poly[0] = 1;
+    for (var i = 0; i < ecLen; i++) {
+      var r = STEM_GF_EXP[i];
+      for (var j = i + 1; j > 0; j--) poly[j] = poly[j] ^ stemGfMul(poly[j - 1], r);
+    }
+    var rem = new Uint8Array(ecLen);
+    for (var d = 0; d < data.length; d++) {
+      var f = data[d] ^ rem[0];
+      for (var k = 0; k < ecLen - 1; k++) rem[k] = rem[k + 1] ^ stemGfMul(poly[k + 1], f);
+      rem[ecLen - 1] = stemGfMul(poly[ecLen], f);
+    }
+    return rem;
+  }
+  function stemBchFormat(mask) {
+    var data = (1 << 3) | mask, rem = data;
+    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    return ((data << 10) | rem) ^ 0x5412;
+  }
+  function stemBchVersion(ver) {
+    var rem = ver;
+    for (var i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+    return (ver << 12) | rem;
+  }
+  function stemUtf8Bytes(str) {
+    var s = String(str == null ? '' : str);
+    if (typeof TextEncoder === 'function') return new TextEncoder().encode(s);
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return new Uint8Array(out);
+  }
+  function stemEncodeQrMatrix(text) {
+    if (window.AlloPacketQrCrypto && typeof window.AlloPacketQrCrypto.qrMatrix === 'function') {
+      try { return window.AlloPacketQrCrypto.qrMatrix(text); } catch (_) {}
+    }
+    var rawBytes = stemUtf8Bytes(text);
+    var ver = 0, dataCap = 0;
+    for (var v = 1; v <= 20; v++) {
+      var info = STEM_QR_EC_L[v];
+      var capBytes = info[1] * info[2] + info[3] * info[4];
+      var ccBits = v < 10 ? 8 : 16;
+      if (4 + ccBits + rawBytes.length * 8 <= capBytes * 8) { ver = v; dataCap = capBytes; break; }
+    }
+    if (!ver) { ver = 20; dataCap = STEM_QR_EC_L[20][1] * STEM_QR_EC_L[20][2] + STEM_QR_EC_L[20][3] * STEM_QR_EC_L[20][4]; rawBytes = rawBytes.subarray(0, dataCap - 4); }
+    var bits = [];
+    var pushBits = function (val, len) { for (var b = len - 1; b >= 0; b--) bits.push((val >>> b) & 1); };
+    pushBits(4, 4);
+    pushBits(rawBytes.length, ver < 10 ? 8 : 16);
+    for (var bi = 0; bi < rawBytes.length; bi++) pushBits(rawBytes[bi], 8);
+    var capBits = dataCap * 8;
+    pushBits(0, Math.min(4, capBits - bits.length));
+    while (bits.length % 8) bits.push(0);
+    var pad = [0xec, 0x11], pi = 0;
+    while (bits.length < capBits) { pushBits(pad[pi & 1], 8); pi++; }
+    var dataCw = new Uint8Array(dataCap);
+    for (var ci = 0; ci < dataCap; ci++) {
+      var by = 0;
+      for (var bit = 0; bit < 8; bit++) by = (by << 1) | bits[ci * 8 + bit];
+      dataCw[ci] = by;
+    }
+    var ecInfo = STEM_QR_EC_L[ver], ecLen = ecInfo[0], blocks = [], ecs = [], off = 0;
+    for (var g = 0; g < 2; g++) {
+      var bCnt = g === 0 ? ecInfo[1] : ecInfo[3], bLen = g === 0 ? ecInfo[2] : ecInfo[4];
+      for (var b = 0; b < bCnt; b++) {
+        var blk = dataCw.subarray(off, off + bLen); off += bLen;
+        blocks.push(blk); ecs.push(stemRsEncode(blk, ecLen));
+      }
+    }
+    var interleaved = [], maxBlk = Math.max(ecInfo[2], ecInfo[4]);
+    for (var r = 0; r < maxBlk; r++) for (var b2 = 0; b2 < blocks.length; b2++) if (r < blocks[b2].length) interleaved.push(blocks[b2][r]);
+    for (var e = 0; e < ecLen; e++) for (var b3 = 0; b3 < ecs.length; b3++) interleaved.push(ecs[b3][e]);
+    var size = ver * 4 + 17;
+    var func = new Uint8Array(size * size), base = new Uint8Array(size * size);
+    var setFn = function (x, y, dark) { if (x >= 0 && y >= 0 && x < size && y < size) { func[y * size + x] = 1; base[y * size + x] = dark ? 1 : 0; } };
+    var finder = function (cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        setFn(cx + dx, cy + dy, d !== 2 && d !== 4);
+      }
+    };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    var aligns = STEM_QR_ALIGN[ver];
+    for (var ay = 0; ay < aligns.length; ay++) for (var ax = 0; ax < aligns.length; ax++) {
+      if ((ax === 0 && ay === 0) || (ax === 0 && ay === aligns.length - 1) || (ax === aligns.length - 1 && ay === 0)) continue;
+      for (var dy2 = -2; dy2 <= 2; dy2++) for (var dx2 = -2; dx2 <= 2; dx2++) setFn(aligns[ax] + dx2, aligns[ay] + dy2, Math.max(Math.abs(dx2), Math.abs(dy2)) !== 1);
+    }
+    for (var ti = 8; ti < size - 8; ti++) { setFn(ti, 6, (ti & 1) === 0); setFn(6, ti, (ti & 1) === 0); }
+    for (var fi = 0; fi <= 8; fi++) { if (fi !== 6) { setFn(8, fi, false); setFn(fi, 8, false); } }
+    for (var fi2 = 0; fi2 < 8; fi2++) { setFn(size - 1 - fi2, 8, false); setFn(8, size - 1 - fi2, false); }
+    setFn(8, size - 8, true);
+    if (ver >= 7) {
+      var vBits = stemBchVersion(ver);
+      for (var vi = 0; vi < 18; vi++) {
+        var darkV = !!((vBits >>> vi) & 1), a2 = size - 11 + (vi % 3), b4 = Math.floor(vi / 3);
+        setFn(a2, b4, darkV); setFn(b4, a2, darkV);
+      }
+    }
+    var bitIdx = 0, totalBits = interleaved.length * 8;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        var y = (((right + 1) & 2) === 0) ? (size - 1 - vert) : vert;
+        for (var j2 = 0; j2 < 2; j2++) {
+          var x = right - j2;
+          if (!func[y * size + x] && bitIdx < totalBits) {
+            base[y * size + x] = (interleaved[bitIdx >> 3] >>> (7 - (bitIdx & 7))) & 1;
+            bitIdx++;
+          }
+        }
+      }
+    }
+    var bestMask = 0, bestPen = 1e9, bestMod = null;
+    for (var m = 0; m < 8; m++) {
+      var mod = new Uint8Array(base);
+      for (var my = 0; my < size; my++) for (var mx = 0; mx < size; mx++) {
+        if (func[my * size + mx]) continue;
+        var inv = m === 0 ? ((mx + my) % 2 === 0) : m === 1 ? (my % 2 === 0) : m === 2 ? (mx % 3 === 0) : m === 3 ? ((mx + my) % 3 === 0)
+          : m === 4 ? ((Math.floor(my / 2) + Math.floor(mx / 3)) % 2 === 0) : m === 5 ? (((mx * my) % 2) + ((mx * my) % 3) === 0)
+          : m === 6 ? ((((mx * my) % 2) + ((mx * my) % 3)) % 2 === 0) : ((((mx + my) % 2) + ((mx * my) % 3)) % 2 === 0);
+        if (inv) mod[my * size + mx] ^= 1;
+      }
+      var fBits = stemBchFormat(m);
+      for (var k2 = 0; k2 < 6; k2++) mod[k2 * size + 8] = (fBits >>> k2) & 1;
+      mod[7 * size + 8] = (fBits >>> 6) & 1; mod[8 * size + 8] = (fBits >>> 7) & 1; mod[8 * size + 7] = (fBits >>> 8) & 1;
+      for (var k3 = 9; k3 < 15; k3++) mod[8 * size + (14 - k3)] = (fBits >>> k3) & 1;
+      for (var k4 = 0; k4 < 8; k4++) mod[8 * size + (size - 1 - k4)] = (fBits >>> k4) & 1;
+      for (var k5 = 8; k5 < 15; k5++) mod[(size - 15 + k5) * size + 8] = (fBits >>> k5) & 1;
+      var pen = 0, darkCnt = 0;
+      for (var py = 0; py < size; py++) {
+        var rRun = 1, cRun = 1;
+        for (var px = 0; px < size; px++) {
+          var vRow = mod[py * size + px]; if (vRow) darkCnt++;
+          if (px > 0) { if (vRow === mod[py * size + px - 1]) { rRun++; if (rRun === 5) pen += 3; else if (rRun > 5) pen++; } else rRun = 1; }
+          if (px > 0) { if (mod[px * size + py] === mod[(px - 1) * size + py]) { cRun++; if (cRun === 5) pen += 3; else if (cRun > 5) pen++; } else cRun = 1; }
+          if (px > 0 && py > 0 && vRow === mod[py * size + px - 1] && vRow === mod[(py - 1) * size + px] && vRow === mod[(py - 1) * size + px - 1]) pen += 3;
+        }
+      }
+      var ratio = Math.abs(Math.round(darkCnt * 100 / (size * size)) - 50);
+      pen += Math.floor(ratio / 5) * 10;
+      if (pen < bestPen) { bestPen = pen; bestMask = m; bestMod = mod; }
+    }
+    return { version: ver, size: size, mask: bestMask, modules: bestMod };
+  }
+  function buildStemQrSvg(text, ariaLabel) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var qr = stemEncodeQrMatrix(text);
+    var qz = 4;
+    var total = qr.size + qz * 2;
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + total + ' ' + total);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', ariaLabel || 'Offline vector QR code for STEM assignment link');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('class', 'stem-assign-qr-svg');
+    svg.setAttribute('data-qr-version', String(qr.version));
+    svg.setAttribute('data-qr-size', String(qr.size));
+    var bg = document.createElementNS(NS, 'rect');
+    bg.setAttribute('x', '0');
+    bg.setAttribute('y', '0');
+    bg.setAttribute('width', String(total));
+    bg.setAttribute('height', String(total));
+    bg.setAttribute('fill', '#ffffff');
+    svg.appendChild(bg);
+    var parts = [];
+    for (var y = 0; y < qr.size; y++) {
+      var x = 0;
+      while (x < qr.size) {
+        if (!qr.modules[y * qr.size + x]) { x++; continue; }
+        var run = 1;
+        while (x + run < qr.size && qr.modules[y * qr.size + x + run]) run++;
+        parts.push('M' + (x + qz) + ' ' + (y + qz) + 'h' + run + 'v1h-' + run + 'z');
+        x += run;
+      }
+    }
+    var pathNode = document.createElementNS(NS, 'path');
+    pathNode.setAttribute('d', parts.join(''));
+    pathNode.setAttribute('fill', '#000000');
+    svg.appendChild(pathNode);
+    return svg;
+  }
+
+  function buildStemAssignInfo() {
+    var baseUrl = (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol))
+      ? (window.location.origin + window.location.pathname)
+      : 'packets-stem-lab.html';
+    var stdCode = activeReteachStd;
+    var titleLabel = (state && state.title) ? state.title : 'STEM Quick Checks';
+    if (!stdCode && explorationSheets) {
+      if (activeLibraryTab === 'cases' && $('case-select') && typeof explorationSheets.getCaseById === 'function') {
+        var sc = explorationSheets.getCaseById($('case-select').value);
+        if (sc) {
+          stdCode = sc.standardCode || sc.ngss || '';
+          titleLabel = sc.title + ' (' + (sc.standardLabel || stdCode) + ')';
+        }
+      } else if ($('ex-sheet-select') && typeof explorationSheets.getSheetById === 'function') {
+        var sh = explorationSheets.getSheetById($('ex-sheet-select').value);
+        if (sh) {
+          stdCode = sh.standardCode || sh.ngss || sh.ccss || '';
+          titleLabel = sh.title + ' (' + (sh.standardLabel || stdCode) + ')';
+        }
+      }
+    }
+    var frag = stdCode
+      ? ('#std=' + encodeURIComponent(stdCode))
+      : ('#activity=' + encodeURIComponent((state && state.activity) || 'stem_circuit') + (state && state.starterId ? ('&starter=' + encodeURIComponent(state.starterId)) : ''));
+    var url = baseUrl + frag;
+    var blurb = [
+      'STEM Inquiry Practice — ' + titleLabel,
+      '1. Open this link (or scan the board QR code): ' + url,
+      '2. Complete the guided investigation, data table, and check questions in your browser.',
+      '3. Save or export your results file when finished (no account required).',
+    ].join('\n');
+    return { url: url, titleLabel: titleLabel, blurb: blurb };
+  }
+
+  function setStemAssignFullscreen(on) {
+    var modal = $('stem-assign-modal');
+    var btn = $('stem-assign-fullscreen-qr');
+    if (!modal) return;
+    var next = !!on;
+    modal.classList.toggle('is-qr-fullscreen', next);
+    modal.setAttribute('data-fullscreen', next ? 'true' : 'false');
+    if (btn) {
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      btn.textContent = next ? 'Exit Fullscreen QR' : 'Fullscreen Board QR Code';
+    }
+    if (next && typeof modal.requestFullscreen === 'function') {
+      try { modal.requestFullscreen().catch(function () {}); } catch (_) {}
+    } else if (!next && document.fullscreenElement === modal && typeof document.exitFullscreen === 'function') {
+      try { document.exitFullscreen().catch(function () {}); } catch (_) {}
+    }
+  }
+
+  function openStemAssignModal() {
+    var modal = $('stem-assign-modal');
+    if (!modal) return;
+    var info = buildStemAssignInfo();
+    var host = $('stem-assign-qr-host');
+    if (host) {
+      host.replaceChildren();
+      host.appendChild(buildStemQrSvg(info.url, 'QR code for ' + info.titleLabel));
+    }
+    setText('stem-assign-qr-caption', info.titleLabel);
+    if ($('stem-assign-url-preview')) $('stem-assign-url-preview').value = info.url;
+    if ($('stem-assign-blurb-preview')) $('stem-assign-blurb-preview').value = info.blurb;
+    setText('stem-assign-status', '');
+    setStemAssignFullscreen(false);
+    modal.hidden = false;
+    if ($('stem-assign-close') && typeof $('stem-assign-close').focus === 'function') {
+      try { $('stem-assign-close').focus(); } catch (_) {}
+    }
+  }
+
+  function closeStemAssignModal() {
+    var modal = $('stem-assign-modal');
+    if (!modal || modal.hidden) return;
+    setStemAssignFullscreen(false);
+    modal.hidden = true;
+    if ($('stem-assign-qr-btn') && typeof $('stem-assign-qr-btn').focus === 'function') {
+      try { $('stem-assign-qr-btn').focus(); } catch (_) {}
+    }
+  }
+
+  function copyStemAssignText(text, okMsg) {
+    if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(function () {
+        setText('stem-assign-status', okMsg);
+        announce(okMsg);
+      }, function () {
+        setText('stem-assign-status', 'Ready to copy from the box above.');
+      });
+    } else {
+      setText('stem-assign-status', okMsg + ' (Select and copy from the box above if clipboard is unavailable.)');
+    }
+  }
+
   function applyHashRoute() {
     var h = window.location ? String(window.location.hash || '') : '';
     if (!h || h.charAt(0) !== '#' || h.indexOf('=') < 0) return false;
@@ -3280,6 +3829,10 @@
       try { v = decodeURIComponent(v); } catch (_) {}
       if (k) params[k] = v;
     });
+    if (params.std) {
+      applyStemStandard(params.std);
+      return true;
+    }
     var wantScriptOnly = (params.script === '1' || params.script === 'true') && !params.activity && !params.starter;
     if (!params.activity && !params.starter && !wantScriptOnly) return false;
     var allSt = stem.starters();
@@ -3332,6 +3885,235 @@
     node.addEventListener('change', fn);
   }
 
+  function setLibraryTab(tabName, moveFocus) {
+    activeLibraryTab = tabName === 'cases' ? 'cases' : 'sheets';
+    var sheetsTab = $('ex-tab-sheets');
+    var casesTab = $('ex-tab-cases');
+    var sheetsPanel = $('ex-panel-sheets');
+    var casesPanel = $('ex-panel-cases');
+    var isCases = activeLibraryTab === 'cases';
+    if (sheetsTab) {
+      sheetsTab.setAttribute('aria-selected', isCases ? 'false' : 'true');
+      sheetsTab.setAttribute('tabindex', isCases ? '-1' : '0');
+      sheetsTab.className = 'btn btn-small' + (isCases ? '' : ' btn-primary');
+    }
+    if (casesTab) {
+      casesTab.setAttribute('aria-selected', isCases ? 'true' : 'false');
+      casesTab.setAttribute('tabindex', isCases ? '0' : '-1');
+      casesTab.className = 'btn btn-small' + (isCases ? ' btn-primary' : '');
+    }
+    if (sheetsPanel) sheetsPanel.hidden = isCases;
+    if (casesPanel) casesPanel.hidden = !isCases;
+    announce(isCases ? 'Showing STEM Investigation Cases.' : 'Showing Exploration Sheets.');
+    if (moveFocus) {
+      var target = isCases ? casesTab : sheetsTab;
+      if (target && typeof target.focus === 'function') target.focus();
+    }
+  }
+
+  function renderExplorationSheetMeta() {
+    var metaBox = $('ex-sheet-meta');
+    var sel = $('ex-sheet-select');
+    var grid = $('ex-sheet-card-grid');
+    if (!metaBox || !sel || !explorationSheets) return;
+    if (grid) {
+      var cards = grid.querySelectorAll('button[data-ex-sheet-id]');
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].setAttribute('aria-pressed', cards[i].getAttribute('data-ex-sheet-id') === sel.value ? 'true' : 'false');
+      }
+    }
+    var sheet = explorationSheets.getSheetById(sel.value);
+    if (!sheet) {
+      metaBox.hidden = true;
+      metaBox.replaceChildren();
+      return;
+    }
+    metaBox.hidden = false;
+    metaBox.replaceChildren();
+    var stdLabel = sheet.standardLabel || (sheet.ngss ? ('NGSS ' + sheet.ngss) : ('CCSS ' + sheet.ccss));
+    var pHead = el('p', 'reopen-line', stdLabel + ' · Grades ' + sheet.gradeBand + ' · ' + sheet.domain + ' · Lab: ' + sheet.simName);
+    var pSub = el('p', 'hint', (sheet.standardTitle || sheet.ngssTitle) + ' — Vocabulary Sheet (' + sheet.vocabulary.length + ' terms): ' + sheet.vocabulary.join(', ') + '. Includes Prior Knowledge, Warm-Up, ' + sheet.activityA.title + ', ' + sheet.activityB.title + ', CER prompt, and 5 auto-graded items.');
+    metaBox.appendChild(pHead);
+    metaBox.appendChild(pSub);
+  }
+
+  function renderExplorationSheetList() {
+    var sel = $('ex-sheet-select');
+    var grid = $('ex-sheet-card-grid');
+    if (!sel || !explorationSheets) return 0;
+    var grade = $('ex-grade-filter') ? $('ex-grade-filter').value : 'all';
+    var domain = $('ex-domain-filter') ? $('ex-domain-filter').value : 'all';
+    var list = explorationSheets.listSheets({ gradeBand: grade, domain: domain });
+    activeReteachFallback = false;
+    if (activeReteachStd) {
+      var filteredSheets = filterStemItemsByStandard(list, activeReteachStd);
+      list = filteredSheets.list;
+      activeReteachFallback = filteredSheets.usedFallback;
+    }
+    var allCases = typeof explorationSheets.listCases === 'function' ? explorationSheets.listCases() : [];
+    var casesCount = activeReteachStd
+      ? filterStemItemsByStandard(allCases, activeReteachStd).list.length
+      : allCases.length;
+    var prev = sel.value;
+    sel.replaceChildren();
+    if (grid) grid.replaceChildren();
+    list.forEach(function (s) {
+      var opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = '[' + (s.standardCode || s.ngss) + '] ' + s.title + ' (Grades ' + s.gradeBand + ')';
+      sel.appendChild(opt);
+      if (grid) {
+        var btn = el('button', 'template-card');
+        btn.type = 'button';
+        btn.setAttribute('data-ex-sheet-id', s.id);
+        btn.setAttribute('data-cvd-cue', s.domain || 'stem-sheet');
+        var meta = el('span', 'template-meta');
+        var stdTag = el('span', 'template-tag', s.standardLabel || (s.ngss ? ('NGSS ' + s.ngss) : ('CCSS ' + s.ccss)));
+        stdTag.setAttribute('data-cvd-cue', s.domain || 'stem-sheet');
+        meta.appendChild(stdTag);
+        meta.appendChild(el('span', 'template-tag', 'Grades ' + s.gradeBand));
+        meta.appendChild(el('span', 'template-tag', s.domain));
+        btn.appendChild(meta);
+        btn.appendChild(el('span', 'template-name', s.title));
+        btn.appendChild(el('span', 'template-summary', 'Lab: ' + s.simName));
+        btn.addEventListener('click', function () {
+          sel.value = s.id;
+          renderExplorationSheetMeta();
+          announce('Selected exploration sheet: ' + s.title + '.');
+        });
+        grid.appendChild(btn);
+      }
+    });
+    if (prev && list.some(function (s) { return s.id === prev; })) sel.value = prev;
+    setText('ex-count-now', list.length + (list.length === 1 ? ' sheet' : ' sheets') + ' · ' + casesCount + (casesCount === 1 ? ' case' : ' cases'));
+    if ($('ex-tab-sheets')) $('ex-tab-sheets').textContent = 'Exploration Sheets (' + list.length + ')';
+    var hasAny = list.length > 0;
+    if ($('ex-download-interactive')) $('ex-download-interactive').disabled = !hasAny;
+    if ($('ex-download-paper')) $('ex-download-paper').disabled = !hasAny;
+    renderExplorationSheetMeta();
+    return list.length;
+  }
+
+  function downloadExplorationSheet(kind) {
+    var sel = $('ex-sheet-select');
+    if (!sel || !explorationSheets) return;
+    var sheet = explorationSheets.getSheetById(sel.value);
+    if (!sheet) return;
+    try {
+      var html = kind === 'paper'
+        ? explorationSheets.buildPrintableExplorationSheetHtml(sheet.id, { includeKey: true, pageSize: state ? state.wsPageSize : 'letter' })
+        : explorationSheets.buildInteractiveExplorationSheetHtml(sheet.id, { verifyCore: verifyCore });
+      var suffix = kind === 'paper' ? '-printable-key.html' : '-interactive.html';
+      var fname = 'exploration-' + sheet.id + suffix;
+      downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+      var msg = kind === 'paper'
+        ? 'Saved printable Exploration Sheet + Teacher Key (' + fname + ').'
+        : 'Saved offline interactive Exploration Sheet (' + fname + ').';
+      setText('ex-status', msg);
+      announce(msg);
+    } catch (err) {
+      var failMsg = 'Could not build exploration sheet: ' + (err && err.message ? err.message : 'unknown error');
+      setText('ex-status', failMsg);
+      announce(failMsg);
+    }
+  }
+
+  function renderStemCaseMeta() {
+    var metaBox = $('case-meta');
+    var sel = $('case-select');
+    var grid = $('case-card-grid');
+    if (!metaBox || !sel || !explorationSheets || typeof explorationSheets.getCaseById !== 'function') return;
+    var sc = explorationSheets.getCaseById(sel.value);
+    if (grid) {
+      var cards = grid.querySelectorAll('button[data-case-id]');
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].setAttribute('aria-pressed', cards[i].getAttribute('data-case-id') === sel.value ? 'true' : 'false');
+      }
+    }
+    if (!sc) {
+      metaBox.hidden = true;
+      metaBox.replaceChildren();
+      return;
+    }
+    metaBox.hidden = false;
+    metaBox.replaceChildren();
+    var pHead = el('p', 'reopen-line', 'Role: ' + sc.role + ' · ' + sc.standardLabel + ' · Grades ' + sc.gradeBand + ' · Paired Lab: ' + sc.simName);
+    var pSite = el('p', 'hint', 'Site: ' + sc.location + ' — ' + sc.briefing.headline + '. Includes Mission Briefing, Evidence Log, ' + sc.hypotheses.length + ' competing hypotheses, Guided CER Report, and 5 auto-graded Case Mastery items.');
+    metaBox.appendChild(pHead);
+    metaBox.appendChild(pSite);
+  }
+
+  function renderStemCaseList() {
+    var sel = $('case-select');
+    var grid = $('case-card-grid');
+    if (!sel || !explorationSheets || typeof explorationSheets.listCases !== 'function') return 0;
+    var list = explorationSheets.listCases();
+    if (activeReteachStd) {
+      list = filterStemItemsByStandard(list, activeReteachStd).list;
+    }
+    var prev = sel.value;
+    sel.replaceChildren();
+    if (grid) grid.replaceChildren();
+    list.forEach(function (sc) {
+      var opt = document.createElement('option');
+      opt.value = sc.id;
+      opt.textContent = sc.title + ' — ' + sc.role + ' (' + sc.standardLabel + ')';
+      sel.appendChild(opt);
+      if (grid) {
+        var btn = el('button', 'template-card');
+        btn.type = 'button';
+        btn.setAttribute('data-case-id', sc.id);
+        btn.setAttribute('data-cvd-cue', 'stem-case');
+        var meta = el('span', 'template-meta');
+        var roleTag = el('span', 'template-tag', '[Case] ' + sc.role);
+        roleTag.setAttribute('data-cvd-cue', 'stem-case');
+        meta.appendChild(roleTag);
+        meta.appendChild(el('span', 'template-tag', sc.standardLabel));
+        meta.appendChild(el('span', 'template-tag', 'Grades ' + sc.gradeBand));
+        btn.appendChild(meta);
+        btn.appendChild(el('span', 'template-name', sc.title));
+        btn.appendChild(el('span', 'template-summary', sc.location + ' · Lab: ' + sc.simName));
+        btn.addEventListener('click', function () {
+          sel.value = sc.id;
+          renderStemCaseMeta();
+          announce('Selected STEM Investigation Case: ' + sc.title + '.');
+        });
+        grid.appendChild(btn);
+      }
+    });
+    if (prev && list.some(function (sc) { return sc.id === prev; })) sel.value = prev;
+    if ($('ex-tab-cases')) $('ex-tab-cases').textContent = 'STEM Investigation Cases (' + list.length + ')';
+    var hasAny = list.length > 0;
+    if ($('case-download-interactive')) $('case-download-interactive').disabled = !hasAny;
+    if ($('case-download-paper')) $('case-download-paper').disabled = !hasAny;
+    renderStemCaseMeta();
+    return list.length;
+  }
+
+  function downloadStemCase(kind) {
+    var sel = $('case-select');
+    if (!sel || !explorationSheets || typeof explorationSheets.getCaseById !== 'function') return;
+    var sc = explorationSheets.getCaseById(sel.value);
+    if (!sc) return;
+    try {
+      var html = kind === 'paper'
+        ? explorationSheets.buildPrintableStemCaseHtml(sc.id, { includeKey: true, pageSize: state ? state.wsPageSize : 'letter' })
+        : explorationSheets.buildInteractiveStemCaseHtml(sc.id, { verifyCore: verifyCore });
+      var suffix = kind === 'paper' ? '-printable-rubric.html' : '-interactive.html';
+      var fname = 'stem-case-' + sc.id + suffix;
+      downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+      var msg = kind === 'paper'
+        ? 'Saved printable STEM Investigation Case + Teacher Rubric (' + fname + ').'
+        : 'Saved offline interactive STEM Investigation Case (' + fname + ').';
+      setText('case-status', msg);
+      announce(msg);
+    } catch (err) {
+      var failMsg = 'Could not build STEM Investigation Case: ' + (err && err.message ? err.message : 'unknown error');
+      setText('case-status', failMsg);
+      announce(failMsg);
+    }
+  }
+
   function wireEvents() {
     var filters = document.querySelectorAll('#lab-filters button[data-lab-filter]');
     for (var fi = 0; fi < filters.length; fi++) {
@@ -3340,6 +4122,7 @@
           activeFilter = btn.getAttribute('data-lab-filter') || 'all';
           for (var j = 0; j < filters.length; j++) filters[j].setAttribute('aria-pressed', filters[j] === btn ? 'true' : 'false');
           drawStarters();
+          announce('Filtered starter labs: ' + (btn.textContent || activeFilter).trim() + '.');
         });
       })(filters[fi]);
     }
@@ -3357,6 +4140,8 @@
         }
         remember();
         drawStep1();
+        var actLabel = stem.ADAPTERS[nextAct] ? stem.ADAPTERS[nextAct].title : nextAct;
+        announce('Selected lab workbench: ' + actLabel + '.');
       });
     }
 
@@ -3366,20 +4151,29 @@
         state.mode = e.target.value === 'probe' ? 'probe' : 'practice';
         remember();
         drawStep1();
+        announce(state.mode === 'probe' ? 'Switched to Check mode.' : 'Switched to Practice mode.');
       });
     }
 
-    $('f-adaptive').addEventListener('change', function (e) { state.adaptiveScaffold = !!e.target.checked; remember(); });
+    $('f-adaptive').addEventListener('change', function (e) {
+      state.adaptiveScaffold = !!e.target.checked;
+      remember();
+      announce(state.adaptiveScaffold ? 'Adaptive scaffolding turned on.' : 'Adaptive scaffolding turned off.');
+    });
     bindInput('f-form', function (v) { state.form = v; });
     bindInput('f-time-min', function (v) { state.timeMin = v; });
     if ($('f-check-read-aloud')) {
       $('f-check-read-aloud').addEventListener('change', function (e) {
         state.allowReadAloudInCheck = !!e.target.checked;
         remember();
+        announce(state.allowReadAloudInCheck ? 'Read aloud in Check mode turned on.' : 'Read aloud in Check mode turned off.');
       });
     }
 
-    bindInput('f-cir-topo', function (v) { state.circuit.topology = v; });
+    bindInput('f-cir-topo', function (v) {
+      state.circuit.topology = v;
+      announce('Circuit topology set to ' + (v === 'parallel' ? 'parallel' : 'series') + '.');
+    });
     bindInput('f-cir-volts', function (v) { state.circuit.voltage = Number(v) || 6; });
     bindInput('f-cir-r1', function (v) { state.circuit.r1 = Number(v) || 3; });
     bindInput('f-cir-r2', function (v) { state.circuit.r2 = Number(v) || 3; });
@@ -3395,7 +4189,12 @@
 
     bindInput('f-glossary', function (v) { state.glossaryText = v; });
     bindInput('f-qr-key', function (v) { state.qrPublicKey = v; });
-    $('f-station-mode').addEventListener('change', function (e) { state.stationMode = !!e.target.checked; remember(); updateLiveCalculations(); });
+    $('f-station-mode').addEventListener('change', function (e) {
+      state.stationMode = !!e.target.checked;
+      remember();
+      updateLiveCalculations();
+      announce(state.stationMode ? 'Station Mode turned on.' : 'Station Mode turned off.');
+    });
 
     var titleTimer = 0;
     $('f-title').addEventListener('input', function (e) {
@@ -3451,6 +4250,7 @@
       if ($('f-ws-reflection')) state.wsReflection = !!$('f-ws-reflection').checked;
       remember();
       if (built && builtCfg) drawPaperSheet(builtCfg, built);
+      announce('Updated printable lab sheet options.');
     };
     ['f-ws-form', 'f-ws-easier', 'f-ws-font', 'f-ws-page-size', 'f-ws-reflection'].forEach(function (id) {
       var ctrl = $(id);
@@ -3546,6 +4346,110 @@
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleReopenFile(e.dataTransfer.files[0]);
     });
 
+    if ($('ex-tab-sheets')) $('ex-tab-sheets').addEventListener('click', function () { setLibraryTab('sheets', false); });
+    if ($('ex-tab-cases')) $('ex-tab-cases').addEventListener('click', function () { setLibraryTab('cases', false); });
+    if ($('ex-library-tabs')) {
+      $('ex-library-tabs').addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setLibraryTab(activeLibraryTab === 'sheets' ? 'cases' : 'sheets', true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          setLibraryTab('sheets', true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          setLibraryTab('cases', true);
+        }
+      });
+    }
+    if ($('ex-grade-filter')) $('ex-grade-filter').addEventListener('change', renderExplorationSheetList);
+    if ($('ex-domain-filter')) $('ex-domain-filter').addEventListener('change', renderExplorationSheetList);
+    if ($('ex-sheet-select')) $('ex-sheet-select').addEventListener('change', renderExplorationSheetMeta);
+    if ($('ex-download-interactive')) $('ex-download-interactive').addEventListener('click', function () { downloadExplorationSheet('interactive'); });
+    if ($('ex-download-paper')) $('ex-download-paper').addEventListener('click', function () { downloadExplorationSheet('paper'); });
+    if ($('case-select')) $('case-select').addEventListener('change', renderStemCaseMeta);
+    if ($('case-download-interactive')) $('case-download-interactive').addEventListener('click', function () { downloadStemCase('interactive'); });
+    if ($('case-download-paper')) $('case-download-paper').addEventListener('click', function () { downloadStemCase('paper'); });
+    if ($('stem-open-batch-step')) {
+      $('stem-open-batch-step').addEventListener('click', function () {
+        gotoStep(3, true);
+        if ($('paper-stem-fold')) $('paper-stem-fold').open = true;
+        if ($('batch')) $('batch').open = true;
+      });
+    }
+    if ($('stem-reteach-dismiss')) {
+      $('stem-reteach-dismiss').addEventListener('click', clearStemReteachFilter);
+    }
+    if ($('stem-assign-qr-btn')) {
+      $('stem-assign-qr-btn').addEventListener('click', openStemAssignModal);
+    }
+    if ($('stem-assign-close')) {
+      $('stem-assign-close').addEventListener('click', closeStemAssignModal);
+    }
+    if ($('stem-assign-modal')) {
+      $('stem-assign-modal').addEventListener('click', function (ev) {
+        if (ev.target === $('stem-assign-modal')) closeStemAssignModal();
+      });
+    }
+    if ($('stem-assign-copy-link')) {
+      $('stem-assign-copy-link').addEventListener('click', function () {
+        var info = buildStemAssignInfo();
+        copyStemAssignText(info.url, 'Copied STEM student assignment link.');
+      });
+    }
+    if ($('stem-assign-fullscreen-qr')) {
+      $('stem-assign-fullscreen-qr').addEventListener('click', function () {
+        var modal = $('stem-assign-modal');
+        var isFull = !!(modal && modal.classList.contains('is-qr-fullscreen'));
+        setStemAssignFullscreen(!isFull);
+      });
+    }
+    if ($('stem-assign-copy-classroom')) {
+      $('stem-assign-copy-classroom').addEventListener('click', function () {
+        var info = buildStemAssignInfo();
+        copyStemAssignText(info.blurb, 'Copied Google Classroom assignment blurb.');
+      });
+    }
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape') {
+        var modal = $('stem-assign-modal');
+        if (modal && !modal.hidden) {
+          ev.preventDefault();
+          if (modal.classList.contains('is-qr-fullscreen')) {
+            setStemAssignFullscreen(false);
+            announce('Exited fullscreen QR view.');
+          } else {
+            closeStemAssignModal();
+            announce('Closed assignment QR dialog.');
+          }
+          return;
+        }
+        var rNote = $('reopen-note');
+        if (rNote && !rNote.hidden) {
+          ev.preventDefault();
+          reopenPending = null;
+          rNote.hidden = true;
+          if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') $('reopen-choose').focus();
+          announce('Closed file notice.');
+          return;
+        }
+        var reteach = $('stem-reteach-banner');
+        if (reteach && !reteach.hidden) {
+          ev.preventDefault();
+          clearStemReteachFilter();
+        }
+        return;
+      }
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
+    });
+    bindRovingNav(document.querySelector('ol.steps'), '.step-tab[data-go]');
+    bindRovingNav($('lab-filters'), 'button[data-lab-filter]');
+    window.addEventListener('hashchange', function () { applyHashRoute(); });
+
     $('forget').addEventListener('click', function () {
       try { localStorage.removeItem(STORE_KEY); } catch (_) {}
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.clearSavedQrPublicKey === 'function') window.AlloPacketHandoff.clearSavedQrPublicKey();
@@ -3553,6 +4457,7 @@
       if ($('f-teacher-code')) $('f-teacher-code').value = '';
       if ($('f-qr-key') && $('f-qr-key')._alloQrHelper) $('f-qr-key')._alloQrHelper.sync('');
       setText('forget-said', 'Choices removed on this device.');
+      announce('Choices removed on this device.');
       gotoStep(1, false);
     });
   }
@@ -3565,6 +4470,7 @@
     loader = window.AlloWordSoundsTakeHome || null;
     bilingualMod = window.AlloPacketStationBilingual || null;
     verifyCore = window.AlloPacketVerify || null;
+    explorationSheets = window.AlloStemExplorationSheets || null;
 
     $('loading').hidden = true;
     if (!stem || !loader) {
@@ -3573,11 +4479,32 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    var helper = window.AlloPacketTeacherDrafts;
+    if (helper) drafts = helper.stateEditor({
+      editor: 'stem-lab', initial: defaultState(), get: function () { return state; },
+      fields: 'f-paper-stem-key',
+      capture: function (s) { s.timeMin = String(s.timeMin); },
+      validate: function (s) { return /^(stem_circuit|stem_data_explorer|stem_geometry_grid|stem_forces_lever)$/.test(s.activity); },
+      apply: function (next, startup) {
+        state = next;
+        if (startup) return;
+        resetPreview();
+        built = null;
+        drawBilingualPills();
+        gotoStep(1, true);
+      }
+    });
+    if (drafts) drafts.loadLocal();
     if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
     if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
     if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
     if ($('f-ws-reflection')) $('f-ws-reflection').checked = !!state.wsReflection;
     drawBilingualPills();
+    renderExplorationSheetList();
+    renderStemCaseList();
+    ensureSrStatus();
+    mountCvdPaletteToggle();
+    applyCvdPalette(!!(state && state.cvdPalette));
     wireEvents();
     window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);

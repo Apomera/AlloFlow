@@ -39,6 +39,28 @@
     '@media(prefers-reduced-motion:reduce){.rn-tycoon *{transition:none!important;animation:none!important}}'
   ].join('\n');
 
+  function __alloEnsureRenewablesTycoonW24A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-renewables-tycoon-w24-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-renewables-tycoon-w24-a11y-css';
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  .rn-tycoon { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; }',
+      '  .rn-tycoon :is(.ty-card,.ty-hero-stat,.ty-chip,.ty-acquisition,.ty-choice,.ty-service-scenario,.ty-service-outage,.ty-work-order,.ty-inspection,.ty-component-note,.ty-equipment-record,.ty-expansion,.ty-fit-case,.ty-build-order,.ty-report-stat,.ty-battery-ledger,.ty-operating-limits,.ty-equipment-day,.ty-recap-group,.ty-recap-trust>div,.ty-response-preview,.ty-trial-inputs,.ty-trial-scenario,.ty-alert,.ty-final,.ty-table-scroll,table,th,td) { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; box-shadow: none !important; }',
+      '  .rn-tycoon :is(button,summary,a[href]) { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  .rn-tycoon :is(input[type="text"],select,textarea) { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  .rn-tycoon :is(input[type="checkbox"],input[type="radio"],input[type="range"],progress) { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  .rn-tycoon :is(button:disabled,input:disabled,select:disabled,[aria-disabled="true"]) { border-color: GrayText !important; color: GrayText !important; }',
+      '  .rn-tycoon :is(.ty-primary,button[aria-pressed="true"],.ty-choice[data-selected="true"]) { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; }',
+      '  .rn-tycoon :is(.ty-primary,button[aria-pressed="true"],.ty-choice[data-selected="true"]) * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '  .rn-tycoon :is(.ty-map,.ty-dispatch-plot,.ty-equipment-day-plot,.ty-meter,.ty-condition-track,.ty-battery-track,.ty-source-bar,.ty-limit-breakdown,.ty-daylight-track) { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  .rn-tycoon :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  __alloEnsureRenewablesTycoonW24A11yCss();
+
   function number(value) { return typeof value === 'number' && isFinite(value) ? value : 0; }
   function money(value) { return (value < 0 ? '−' : '') + '$' + Math.round(Math.abs(number(value))).toLocaleString('en-US'); }
   function energy(value) { return Math.abs(number(value)) >= 1000 ? (number(value) / 1000).toFixed(1) + ' MWh' : Math.round(number(value)) + ' kWh'; }
@@ -123,6 +145,7 @@
     }, [active, state, outlook, pendingChoice]);
 
     React.useEffect(function () {
+      __alloEnsureRenewablesTycoonW24A11yCss();
       if (typeof document === 'undefined' || !document.head || document.getElementById('renewables-tycoon-css')) return;
       var style = document.createElement('style'); style.id = 'renewables-tycoon-css'; style.textContent = CSS; document.head.appendChild(style);
     }, []);

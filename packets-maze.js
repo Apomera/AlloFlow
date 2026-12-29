@@ -104,9 +104,141 @@
     if (node) node.textContent = text == null ? '' : String(text);
   }
 
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+  var cvdPalette = false;
+
+  function isCvdActive(opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(cvdPalette || (document && document.documentElement && document.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito'));
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  // Idempotent screen-reader live region (role="status" aria-live="polite" aria-atomic="true")
+  function ensureLiveStatus() {
+    var node = $('live-status');
+    if (!node && document && document.body) {
+      node = document.createElement('p');
+      node.id = 'live-status';
+      node.className = 'sr-only';
+      document.body.appendChild(node);
+    }
+    if (node) {
+      if (node.classList && !node.classList.contains('sr-only')) node.classList.add('sr-only');
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
   function announce(msg) {
-    setText('live-status', '');
-    setTimeout(function () { setText('live-status', msg); }, 25);
+    var node = ensureLiveStatus();
+    if (node) node.textContent = msg == null ? '' : String(msg);
+  }
+
+  function syncMazeCvdCues() {
+    var on = isCvdActive();
+    var pills = document.querySelectorAll('#maze-preview .maze-pill');
+    for (var pi = 0; pi < pills.length; pi++) {
+      var pill = pills[pi];
+      var isAct = Number(pill.getAttribute('data-preview-blank')) === activeBlankIdx;
+      pill.setAttribute('data-cvd-cue', isAct ? 'Active blank' : 'Maze blank');
+      if (on) {
+        pill.setAttribute('data-cvd-palette', 'okabe-ito');
+        pill.style.borderColor = isAct ? OKABE_ITO.vermillion : OKABE_ITO.blue;
+        pill.style.borderStyle = isAct ? 'double' : 'solid';
+      } else {
+        pill.removeAttribute('data-cvd-palette');
+        pill.style.borderColor = '';
+        pill.style.borderStyle = '';
+      }
+    }
+    var rows = document.querySelectorAll('#maze-targets .maze-target-row');
+    for (var ri = 0; ri < rows.length; ri++) {
+      var row = rows[ri];
+      var rowAct = Number(row.getAttribute('data-target-row')) === activeBlankIdx;
+      row.setAttribute('data-cvd-cue', rowAct ? 'Active blank' : 'Maze blank');
+      if (on) {
+        row.setAttribute('data-cvd-palette', 'okabe-ito');
+        row.style.borderColor = rowAct ? OKABE_ITO.vermillion : OKABE_ITO.blue;
+        row.style.borderStyle = rowAct ? 'dashed' : 'solid';
+      } else {
+        row.removeAttribute('data-cvd-palette');
+        row.style.borderColor = '';
+        row.style.borderStyle = '';
+      }
+      var ansInput = row.querySelector('[data-mz-edit-slot="0"]');
+      if (ansInput) {
+        if (on) {
+          ansInput.setAttribute('data-cvd-cue', 'Correct answer');
+          ansInput.style.borderLeftColor = OKABE_ITO.green;
+          ansInput.style.borderLeftWidth = '4px';
+        } else {
+          ansInput.removeAttribute('data-cvd-cue');
+          ansInput.style.borderLeftColor = '';
+          ansInput.style.borderLeftWidth = '';
+        }
+      }
+    }
+  }
+
+  function applyCvdPalette(on) {
+    cvdPalette = !!on;
+    if (document && document.documentElement) {
+      if (cvdPalette) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else document.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('mz-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+    }
+    syncMazeCvdCues();
+  }
+
+  function mountCvdToggle() {
+    if ($('mz-cvd-toggle')) return $('mz-cvd-toggle');
+    var host = (document.querySelector && document.querySelector('#reopen .reopen-row')) || $('reopen') || (document.querySelector && document.querySelector('main .wrap')) || document.body;
+    if (!host) return null;
+    var btn = el('button', 'btn btn-text btn-small', 'Colorblind palette (C)');
+    btn.type = 'button';
+    btn.id = 'mz-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', isCvdActive() ? 'true' : 'false');
+    btn.addEventListener('click', function () {
+      applyCvdPalette(!isCvdActive());
+      announce(isCvdActive() ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    });
+    var hint = $('reopen-hint');
+    if (hint && hint.parentNode === host) host.insertBefore(btn, hint);
+    else host.appendChild(btn);
+    applyCvdPalette(isCvdActive());
+    return btn;
   }
 
   function fileSize(bytes) {
@@ -173,7 +305,9 @@
   }
 
   // Read aloud is never kept on this device: it starts off each time (a reopened file made with it turns it on).
+  var drafts = null;
   function remember() {
+    if (drafts) return drafts.saveLocal();
     var kept = Object.assign({}, state);
     delete kept.readAloud;
     var h = studioHelpers();
@@ -686,7 +820,7 @@
           highlightActiveRow();
           if (targetInput && typeof targetInput.focus === 'function') {
             targetInput.focus();
-            if (typeof targetInput.scrollIntoView === 'function') targetInput.scrollIntoView({ block: 'nearest' });
+            scrollIntoViewRespectingMotion(targetInput, { block: 'nearest' });
           }
         });
         prevHost.appendChild(pill);
@@ -771,6 +905,7 @@
       row.appendChild(inputsWrap);
       tgtHost.appendChild(row);
     });
+    syncMazeCvdCues();
   }
 
   function highlightActiveRow() {
@@ -778,6 +913,7 @@
     for (var i = 0; i < rows.length; i++) {
       rows[i].className = 'maze-target-row' + (Number(rows[i].getAttribute('data-target-row')) === activeBlankIdx ? ' is-active' : '');
     }
+    syncMazeCvdCues();
   }
 
   function syncStarterGlossaryButton() {
@@ -1074,7 +1210,7 @@
     }
   }
 
-  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var WS_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
   var WS_PRINT_FONTS = {
     arial: { id: 'arial', label: 'Arial (Default)', css: 'Arial, Helvetica, sans-serif', docx: 'Arial' },
     lexend: { id: 'lexend', label: 'Lexend', css: 'Lexend, "Atkinson Hyperlegible", Verdana, sans-serif', docx: 'Lexend' },
@@ -1546,8 +1682,22 @@
       '.ws-checkbox { display: inline-block; width: 15px; height: 15px; border: 1.5px solid #000000; background: #ffffff; }',
       '.ws-self-reflect-prompt { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: #000000; }',
       '.ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid #000000; }',
-      '@media print { body { padding: 0; } }'
-    ].join('\n');
+      ':focus-visible { outline: 3px solid #000000; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { body, .ws-bilingual-box, .ws-self-reflect, .ws-passage, .paper-glossary, .paper-examples { background: Canvas; color: CanvasText; border-color: CanvasText; } .ws-head, .ws-key h2, .ws-line, .ws-checkbox, .ws-self-reflect-line { border-color: CanvasText; } }',
+      '@media print { body { padding: 0; } .ws-blank, .ws-warmup, .ws-tally { background: #ffffff !important; color: #000000 !important; border-color: #000000 !important; } }'
+    ];
+    var useCvd = isCvdActive(overrides);
+    if (useCvd) {
+      css.push(
+        ':root[data-cvd-palette="okabe-ito"] { --cvd-blue: #0072B2; --cvd-orange: #E69F00; --cvd-vermillion: #D55E00; --cvd-green: #009E73; }',
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible { outline: 3px solid #0072B2; outline-offset: 2px; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-blank { border: 1.5px solid var(--cvd-blue); background: #E6F4FA; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-warmup { border: 1.5px dashed var(--cvd-vermillion); background: #FFF7EB; }',
+        ':root[data-cvd-palette="okabe-ito"] .ws-tally { border: 2px solid var(--cvd-green); }'
+      );
+    }
+    css = css.join('\n');
 
     var body = [];
     body.push('<main class="ws-sheet" data-font="' + wsEsc(opts.fontId) + '" data-page-size="' + wsEsc(opts.pageSize) + '" data-density="' + wsEsc(opts.density) + '" data-form="' + wsEsc(formLabel) + '"' + (opts.bilingualLang ? ' data-bilingual-lang="' + wsEsc(opts.bilingualLang) + '"' : '') + '>');
@@ -1614,7 +1764,7 @@
     body.push('</main>');
 
     var docTitle = opts.keyOnly ? (title + ' \u2014 Teacher Key') : (title + ' \u2014 Reading Maze');
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
       + '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>' + wsEsc(docTitle) + '</title>\n'
@@ -2150,7 +2300,11 @@
     }
     if (focusHeading) {
       var h = $('step-' + step + '-title');
-      if (h && typeof h.focus === 'function') h.focus();
+      if (h && typeof h.focus === 'function') {
+        h.focus();
+        scrollIntoViewRespectingMotion(h, { block: 'start' });
+      }
+      announce('Step ' + step + ' of 3.');
     }
   }
 
@@ -2573,6 +2727,55 @@
       saveBtn.parentNode.appendChild(btn);
     }
     mountMazeDirectionsCopy();
+    ensureLiveStatus();
+    mountCvdToggle();
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
+      var k = String(ev.key || '').toLowerCase();
+      if (k === 'escape') {
+        if ($('reopen-note') && !$('reopen-note').hidden) {
+          ev.preventDefault();
+          reopenPending = null;
+          $('reopen-note').hidden = true;
+          if ($('reopen-choose') && typeof $('reopen-choose').focus === 'function') { try { $('reopen-choose').focus(); } catch (_) {} }
+          announce('Closed file note.');
+          return;
+        }
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || document.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+        }
+        return;
+      }
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      if (k === 'c' && !ev.shiftKey) {
+        var btn = $('mz-cvd-toggle');
+        if (btn) { ev.preventDefault(); btn.click(); }
+        return;
+      }
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        var bar = tgt && typeof tgt.closest === 'function' && tgt.closest('#passage-band-bar');
+        if (bar) {
+          var items = Array.prototype.filter.call(bar.querySelectorAll('button'), function (elBtn) {
+            return elBtn && !elBtn.hidden && !elBtn.disabled;
+          });
+          var idx = items.indexOf(tgt);
+          if (idx >= 0 && items.length >= 2) {
+            var nextIdx = k === 'arrowright' ? (idx + 1) % items.length
+              : k === 'arrowleft' ? (idx - 1 + items.length) % items.length
+              : k === 'home' ? 0 : items.length - 1;
+            ev.preventDefault();
+            if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+          }
+        }
+      }
+    });
 
     $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
     $('reopen-file').addEventListener('change', function (e) {
@@ -2629,6 +2832,26 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    var helper = window.AlloPacketTeacherDrafts;
+    if (helper) drafts = helper.stateEditor({
+      editor: 'maze', initial: defaultState(), get: function () { return state; },
+      fields: 'f-paper-key f-paper-form f-docx-density',
+      capture: function (s, media) {
+        if (media.local && s.readAloud) {
+          s.readAloud = false;
+          media.omit('Read aloud starts off in a browser copy');
+        }
+      },
+      apply: function (next, startup) {
+        state = next;
+        if (startup) return;
+        resetPreview();
+        built = null;
+        drawBilingualPills();
+        gotoStep(1, true);
+      }
+    });
+    if (drafts) drafts.loadLocal();
     // A specific choice on the home page takes precedence over the last mode.
     // Direct visits, files and follow-up drafts keep their own settings.
     var rawStartHash = String(window.location.hash || '');

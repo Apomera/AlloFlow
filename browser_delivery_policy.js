@@ -29,7 +29,8 @@ function _alloCreateBrowserDeliveryPolicy(inputManifest, options) {
 
   record(inputManifest, 'manifest');
   exactKeys(inputManifest, ['allowDesktopRemoteFallback', 'assets', 'fallbackCommit', 'releaseId', 'schemaVersion'], 'manifest');
-  if (inputManifest.schemaVersion !== 1 || typeof inputManifest.releaseId !== 'string' || !/^[a-f0-9]{64}$/.test(inputManifest.releaseId)) fail('unsupported or missing manifest');
+  var versioned = inputManifest.schemaVersion === 2;
+  if ((!versioned && inputManifest.schemaVersion !== 1) || typeof inputManifest.releaseId !== 'string' || !/^[a-f0-9]{64}$/.test(inputManifest.releaseId)) fail('unsupported or missing manifest');
   if (inputManifest.allowDesktopRemoteFallback !== false) fail('desktop remote fallback must be disabled');
   var commit = inputManifest.fallbackCommit;
   if (commit !== null && (typeof commit !== 'string' || !/^[a-f0-9]{40}$/.test(commit))) fail('fallback requires a full immutable commit');
@@ -40,10 +41,13 @@ function _alloCreateBrowserDeliveryPolicy(inputManifest, options) {
   names.forEach(function (name) {
     if (!validAsset(name)) fail('invalid asset path');
     var entry = record(inputAssets[name], 'asset');
-    exactKeys(entry, ['bytes', 'integrity'], 'asset');
+    exactKeys(entry, versioned ? ['bytes', 'integrity', 'versioned'] : ['bytes', 'integrity'], 'asset');
+    if (versioned && (typeof entry.versioned !== 'boolean' || (entry.versioned && !/^[A-Za-z0-9_-]+_module\.js$/.test(name)))) fail('invalid versioned asset');
     if (typeof entry.integrity !== 'string' || !/^sha384-[A-Za-z0-9+/]{64}$/.test(entry.integrity)) fail('invalid asset digest');
     if (!Number.isSafeInteger(entry.bytes) || entry.bytes <= 0 || entry.bytes > MAX_ASSET_BYTES) fail('invalid asset size');
-    assets[name] = Object.freeze({ integrity: entry.integrity, bytes: entry.bytes });
+    var path = versioned && entry.versioned
+      ? '/app/module-files/' + entry.integrity.slice(7).replace(/\+/g, '-').replace(/\//g, '_') + '/' + name : null;
+    assets[name] = Object.freeze({ integrity: entry.integrity, bytes: entry.bytes, path: path });
   });
   Object.freeze(assets);
 
@@ -80,11 +84,25 @@ function _alloCreateBrowserDeliveryPolicy(inputManifest, options) {
       if (commit && url.pathname.indexOf('/Apomera/AlloFlow/' + commit + '/') === 0) asset = url.pathname.slice(('/Apomera/AlloFlow/' + commit + '/').length);
     } else if (url.origin === 'https://cdn.jsdelivr.net') {
       if (commit && url.pathname.indexOf('/gh/Apomera/AlloFlow@' + commit + '/') === 0) asset = url.pathname.slice(('/gh/Apomera/AlloFlow@' + commit + '/').length);
+    } else if (url.origin === 'https://alloflow-cdn.pages.dev' && url.pathname.indexOf('/app/module-files/') === 0) {
+      asset = url.pathname.split('/').pop();
+      if (usesLocal || !owns(assets, asset) || assets[asset].path !== url.pathname) fail('unapproved versioned script');
     } else if (isLocal) asset = url.pathname.slice(localPath.length);
     else if (url.origin === 'https://alloflow-cdn.pages.dev') asset = url.pathname.slice(1);
     if (desktop && !isLocal) fail('desktop remote scripts are disabled');
     if (!validAsset(asset) || !owns(assets, asset)) fail('script is not in the reviewed manifest');
-    return { asset: asset, url: url.href };
+    // Companion URLs are relative to the logical source, even when the script
+    // itself is fetched from a directory named for its digest.
+    var assetUrl = assets[asset].path && url.pathname === assets[asset].path
+      ? url.origin + '/' + asset + url.search : url.href;
+    if (!usesLocal && url.origin === 'https://alloflow-cdn.pages.dev' && assets[asset].path) {
+      // The digest names the bytes across releases. Keep an explicit retry
+      // distinct, but never let a changing build stamp defeat cache reuse.
+      url.pathname = assets[asset].path;
+      var retry = url.searchParams.get('retry');
+      url.search = retry && /^\d+$/.test(retry) ? '?retry=' + retry : '';
+    }
+    return { asset: asset, url: url.href, assetUrl: assetUrl };
   };
 
   return Object.freeze({
@@ -96,6 +114,7 @@ function _alloCreateBrowserDeliveryPolicy(inputManifest, options) {
       script.integrity = assets[resolved.asset].integrity;
       script.crossOrigin = 'anonymous';
       script.referrerPolicy = 'no-referrer';
+      script.alloAssetUrl = resolved.assetUrl;
       script.src = resolved.url;
       return script;
     },

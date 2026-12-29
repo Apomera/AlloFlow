@@ -43,6 +43,20 @@ function defaultAssetsRoot() {
   return path.resolve(__dirname, '..', 'assets');
 }
 
+// Use the same field filter in Chromium's print document and in static
+// editions. Only the local generated helper is code. The document has
+// already been loaded as markup with its scripts disabled.
+async function preparePrintableFields(page, blankPasswordWidgets = false) {
+  const helper = fs.readFileSync(path.join(defaultAssetsRoot(), 'document_narration_text_module.js'), 'utf8');
+  return page.evaluate(`(() => {
+    ${helper}
+    const selector = 'input,textarea,select';
+    const originalCount = document.querySelectorAll(selector).length;
+    AlloNarrationText.prepareFields(document, false, { blankPasswordWidgets: ${blankPasswordWidgets === true} });
+    return originalCount - document.querySelectorAll(selector).length;
+  })()`);
+}
+
 function defaultLoadJsdom() {
   try {
     return require('jsdom');
@@ -222,6 +236,26 @@ function isNodeExporterAvailable(opts) {
   return loaded.supported === true;
 }
 
+// Expand Latin presentation ligatures and preserve two printed hyphens.
+// Applying NFKC to a whole document could also change fractions and math.
+function brailleTypography(html, win) {
+  if (!/[\uFB00-\uFB06\u2010\u2011\u2000-\u200A\u202F\u205F]|&#|&(?:[a-z]+lig|hyphen|dash|puncsp|numsp|thinsp|hairsp|ensp|emsp(?:13|14)?|MediumSpace);/i.test(html)) return html;
+  const doc = new win.DOMParser().parseFromString(html, 'text/html');
+  const walker = doc.createTreeWalker(doc.body, win.NodeFilter.SHOW_TEXT);
+  const expand = value => value.replace(/[\u2000-\u200A\u202F\u205F]/g, ' ').replace(/[\u2010\u2011]/g, '-').replace(/[\uFB00-\uFB06]/g, ch => ch.normalize('NFKC'));
+  let changed = false;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.parentElement?.closest('script,style,svg,math')) continue;
+    const after = expand(node.data);
+    if (after !== node.data) { node.data = after; changed = true; }
+  }
+  for (const img of doc.body.querySelectorAll('img[alt]')) {
+    const after = expand(img.alt);
+    if (after !== img.alt) { img.alt = after; changed = true; }
+  }
+  return changed ? doc.documentElement.outerHTML : html;
+}
+
 async function exportAltFormatNode(opts) {
   const o = opts || {};
   const format = ALT_FORMATS[String(o.format || '').toLowerCase()];
@@ -237,7 +271,7 @@ async function exportAltFormatNode(opts) {
   const A = loaded.runtime.AltFormatExports;
 
   if (format === 'brf') {
-    const r = A.braille(o.html, o.builderOptions || undefined);
+    const r = A.braille(brailleTypography(o.html, loaded.runtime.window), o.builderOptions || undefined);
     const buf = Buffer.from(r.brf, 'ascii');
     const omissionSummary = r.omissionSummary || {
       hasOmissions: r.dropped > 0,
@@ -281,6 +315,7 @@ async function exportAltFormatNode(opts) {
 
   const builderOpts = Object.assign({}, o.builderOptions || {}, { title });
   const pkg = format === 'epub' ? A.epub(o.html, builderOpts) : A.daisy(o.html, builderOpts);
+  if (format === 'epub' && pkg && pkg.files) require('./remediation_delivery_files.cjs').offlineShowcaseLinks(pkg.files);
   const errs = ((pkg && pkg.validation && pkg.validation.issues) || []).filter((i) => i.severity === 'error');
   const preEncoded = pkg && pkg.binaryFiles && typeof pkg.binaryFiles === 'object' ? pkg.binaryFiles : null;
   const zipFiles = {};
@@ -395,9 +430,10 @@ function inspectBrailleExportNode(opts) {
   if (!A || typeof A.braille !== 'function') {
     return { supported: false, reason: 'alt-format-exports-unavailable' };
   }
+  const sourceHtml = brailleTypography(o.html, loaded.runtime.window);
   const summary = typeof A.brailleOmissionSummary === 'function'
-    ? A.brailleOmissionSummary(o.html, o.builderOptions || undefined)
-    : A.braille(o.html, o.builderOptions || undefined).omissionSummary;
+    ? A.brailleOmissionSummary(sourceHtml, o.builderOptions || undefined)
+    : A.braille(sourceHtml, o.builderOptions || undefined).omissionSummary;
   return {
     supported: true,
     executionEngine: 'node-fast',
@@ -481,6 +517,7 @@ function assembleReadAlongHtmlNode(opts) {
   ctx.__alloBuildReadAlongHtmlFn = ctx.__alloBuildReadAlongHtmlFn || vm.runInContext(
     '(function ({ html, audio, mode, labels }) {' +
     '  const doc = new DOMParser().parseFromString(html, "text/html");' +
+    '  window.AlloModules.DocumentNarrationExports.prepareFields(doc, false);' +
     '  doc.querySelectorAll("script,iframe,object,embed,base,template,meta[http-equiv=\\"refresh\\" i],meta[http-equiv=\\"content-security-policy\\" i],link[href^=\\"http\\" i],link[href^=\\"//\\"]").forEach(el => el.remove());' +
     '  doc.querySelectorAll("*").forEach(el => {' +
     '    for (const attr of Array.from(el.attributes)) {' +
@@ -540,36 +577,7 @@ function assembleReadAlongEpubFilesNode(opts) {
     '  }' +
     '  const bodyDoc = new DOMParser().parseFromString("<!doctype html><html><body>" + plan.bodyHtml + "</body></html>", "text/html");' +
     '  bodyDoc.querySelectorAll("script,iframe,object,embed,base,template,meta[http-equiv=\\"refresh\\" i],annotation,annotation-xml").forEach(el => el.remove());' +
-    '  bodyDoc.querySelectorAll("input,select,textarea,button").forEach(el => {' +
-    '    const tag = String(el.tagName || "").toLowerCase();' +
-    '    const type = String(el.getAttribute("type") || "").toLowerCase();' +
-    '    if (tag === "input" && type === "hidden") { el.remove(); return; }' +
-    '    let text = "";' +
-    '    if (tag === "input" && (type === "checkbox" || type === "radio")) {' +
-    '      text = el.hasAttribute("checked") ? (type === "checkbox" ? "[x]" : "(x)") : (type === "checkbox" ? "[ ]" : "( )");' +
-    '    } else if (tag === "select") {' +
-    '      const sel = el.querySelector("option[selected]") || el.querySelector("option");' +
-    '      text = sel ? String(sel.textContent || "").trim() : "";' +
-    '    } else if (tag === "textarea") {' +
-    '      text = String(el.textContent || el.getAttribute("placeholder") || "").trim();' +
-    '    } else if (tag === "button") {' +
-    '      text = String(el.textContent || el.getAttribute("aria-label") || "").trim();' +
-    '    } else {' +
-    '      text = String(el.getAttribute("value") || el.getAttribute("placeholder") || "_____").trim();' +
-    '    }' +
-    '    const span = bodyDoc.createElement("span");' +
-    '    span.setAttribute("class", "allo-static-control");' +
-    '    if (el.getAttribute("id")) span.setAttribute("id", el.getAttribute("id"));' +
-    '    span.textContent = text;' +
-    '    if (el.parentNode) el.parentNode.replaceChild(span, el);' +
-    '  });' +
-    '  bodyDoc.querySelectorAll("label").forEach(lbl => {' +
-    '    const span = bodyDoc.createElement("span");' +
-    '    span.setAttribute("class", "allo-static-label");' +
-    '    if (lbl.getAttribute("id")) span.setAttribute("id", lbl.getAttribute("id"));' +
-    '    while (lbl.firstChild) span.appendChild(lbl.firstChild);' +
-    '    if (lbl.parentNode) lbl.parentNode.replaceChild(span, lbl);' +
-    '  });' +
+    '  A.AltFormatExports.staticReadAlongControls(bodyDoc);' +
     '  bodyDoc.querySelectorAll("*").forEach(el => {' +
     '    for (const attr of Array.from(el.attributes)) {' +
     '      const n = attr.name.toLowerCase();' +
@@ -579,13 +587,6 @@ function assembleReadAlongEpubFilesNode(opts) {
     '      if (n === "srcset" && /(?:javascript|vbscript|file):/i.test(attr.value || "")) { el.removeAttribute(attr.name); continue; }' +
     '      if ((n === "href" || n === "src" || n === "poster" || n === "xlink:href" || n === "formaction" || n === "action") && (/^(?:javascript|vbscript|file):/i.test(norm) || /^data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm))) el.removeAttribute(attr.name);' +
     '    }' +
-    '  });' +
-    '  bodyDoc.querySelectorAll("form").forEach(fm => {' +
-    '    const div = bodyDoc.createElement("div");' +
-    '    div.setAttribute("class", "allo-static-form");' +
-    '    if (fm.getAttribute("id")) div.setAttribute("id", fm.getAttribute("id"));' +
-    '    while (fm.firstChild) div.appendChild(fm.firstChild);' +
-    '    if (fm.parentNode) fm.parentNode.replaceChild(div, fm);' +
     '  });' +
     '  bodyDoc.querySelectorAll("svg").forEach(svg => {' +
     '    if ((!svg.namespaceURI || svg.namespaceURI === "http://www.w3.org/1999/xhtml") && !svg.getAttribute("xmlns")) svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");' +
@@ -646,10 +647,12 @@ function assembleReadAlongEpubFilesNode(opts) {
     { filename: 'alloflow-readalong-epub.js' }
   );
   const files = ctx.__alloBuildReadAlongEpubFn({ plan: o.plan, durations: o.durations });
+  require('./remediation_delivery_files.cjs').offlineShowcaseLinks(files);
   return { supported: true, executionEngine: 'node-fast', files };
 }
 
 module.exports = {
+  preparePrintableFields,
   ALT_FORMATS,
   OFFICE_FORMATS,
   exportAltFormatNode,

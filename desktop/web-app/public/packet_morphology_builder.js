@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = 3;
+  var VERSION = 5;
   var ACTIVITY_IDS = ['morph_peel', 'morph_meaning', 'morph_build', 'morph_context', 'morph_syllable_sort'];
 
   function getBank(opts) {
@@ -518,7 +518,7 @@
       el('span', { class: 'mp-badge', text: item.patternLabel || (splitKind === 'syllables' ? 'Syllable Division' : 'Morpheme Peeling') }),
     ]);
     if (transferActive) {
-      headRow.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      headRow.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'After help \u00b7 Try this item' }));
     }
     var mWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.morphWinStreak)) || 0;
     if (mWinStreak >= 2) {
@@ -945,8 +945,8 @@
     // Delayed transfer recheck: if this slot is a transfer slot and a prior miss queued a sibling word, use it!
     if (!isCheck && item.isTransferSlot && ctx.sessionCache && Array.isArray(ctx.sessionCache.morphTransferQueue) && ctx.sessionCache.morphTransferQueue.length) {
       var queued = ctx.sessionCache.morphTransferQueue.shift();
-      if (queued && queued.word && Array.isArray(queued.choices) && queued.choices.length >= 2) {
-        active = queued;
+      if (queued && queued.word === item.word && queued.target === item.target) {
+        active = Object.assign({}, item, { fromWord: queued.fromWord });
         isQueuedTransfer = true;
         ctx.support('transfer_recheck');
       }
@@ -969,12 +969,12 @@
       el('span', {
         class: 'mp-badge' + ((item.isTransferSlot || isQueuedTransfer) ? ' mp-badge-transfer' : ''),
         text: isQueuedTransfer
-          ? ('Transfer Check \u00b7 Apply rule from "' + (active.fromWord || 'earlier word') + '"')
-          : (item.isTransferSlot ? 'Transfer Check \u00b7 Apply the Pattern' : (active.patternLabel || 'Root-to-Meaning Deduction')),
+          ? ('Word practice \u00b7 Think back to "' + (active.fromWord || 'earlier word') + '"')
+          : (item.isTransferSlot ? 'Word practice \u00b7 Try another word' : (active.patternLabel || 'Root-to-Meaning Deduction')),
       }),
     ]);
     if (meanTransferActive) {
-      headRow.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      headRow.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'After help \u00b7 Try this item' }));
     }
     var meanWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.morphWinStreak)) || 0;
     if (meanWinStreak >= 2) {
@@ -1128,6 +1128,7 @@
             }
             var isRight = String(choiceText).trim().toLowerCase() === expected.toLowerCase();
             var outcome = ctx.answer(String(choiceText), isRight, {
+              choiceIndex: idx,
               correctText: 'Correct! Put the parts together to unlock "' + word + '".',
               retryText: 'Not quite. Use the word-part meanings below and try another choice.',
               missedText: '"' + word + '" means: ' + expected,
@@ -1145,11 +1146,8 @@
               }
               recordMorphStreak(true);
             } else if (outcome === 'retry') {
-              tried[idx] = true;
-              btn.className = 'mp-choice is-tried';
-              btn.setAttribute('aria-disabled', 'true');
               ctx.support('hint');
-              showMorphemeScaffold(false);
+              markTried();
             } else if (outcome === 'missed') {
               locked = true;
               ctx.support('rule_card_used');
@@ -1175,6 +1173,13 @@
         el('span', { class: 'mp-choice-key', 'aria-hidden': 'true', text: letters.charAt(idx) || String(idx + 1) }),
         el('span', { text: String(choiceText) }),
       ]);
+      function markTried() {
+        tried[idx] = true;
+        btn.className = 'mp-choice is-tried';
+        btn.setAttribute('aria-disabled', 'true');
+        showMorphemeScaffold(false);
+      }
+      if (ctx.triedChoice && ctx.triedChoice(idx)) markTried();
       buttons.push(btn);
       list.appendChild(btn);
     });
@@ -1367,7 +1372,8 @@
     var expected = String(item.target || '').trim().toLowerCase();
     var tiles = Array.isArray(item.tiles) ? item.tiles : [];
     var parts = Array.isArray(item.parts) ? item.parts : [];
-    var picked = [];
+    var building = !isCheck && ctx.readingDraft;
+    var picked = building && building.value ? building.value.slice() : [];
     var tileBtns = [];
     var locked = false;
 
@@ -1377,7 +1383,7 @@
       el('span', { class: 'mp-badge', text: item.patternLabel || 'Build the Academic Word' }),
     ]);
     if (buildTransferActive) {
-      buildHead.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      buildHead.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'After help \u00b7 Try this item' }));
     }
     var buildWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.morphWinStreak)) || 0;
     if (buildWinStreak >= 2) {
@@ -1458,6 +1464,7 @@
       return '';
     }
     function paintSlot() {
+      if (building && !locked) building.set(picked.slice());
       slot.textContent = '';
       if (!picked.length) {
         slot.appendChild(el('span', { class: 'mp-sub', text: 'Tap word-part tiles below to build the word…' }));
@@ -1489,7 +1496,7 @@
         type: 'button',
         class: 'mp-tile',
         'data-morph-tile': String(t.text),
-        'aria-pressed': 'false',
+        'aria-pressed': picked.indexOf(idx) >= 0 ? 'true' : 'false',
         on: {
           click: function () {
             if (locked || ctx.isDone()) return;
@@ -1803,7 +1810,7 @@
       el('span', { class: 'mp-badge', text: item.patternLabel || 'Pattern Sort' }),
     ]);
     if (sortTransferActive) {
-      sortHead.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      sortHead.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'After help \u00b7 Try this item' }));
     }
     var sortKeyDrawer = null;
     if (!isCheck) {
@@ -2151,7 +2158,7 @@
     ]);
     var transferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.morphTransferPending);
     if (transferActive) {
-      headRow.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      headRow.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'After help \u00b7 Try this item' }));
     }
     var mWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.morphWinStreak)) || 0;
     if (mWinStreak >= 2) {
@@ -2487,6 +2494,7 @@
             }
             var ok = picked.toLowerCase() === expected.toLowerCase();
             var outcome = ctx.answer(picked, ok, {
+              choiceIndex: idx,
               correctText: 'Exact fit! "' + expected + '" completes the sentence accurately.',
               retryText: 'Check the word-part meaning clue below and try another choice.',
               missedText: 'The target word is "' + expected + '". Review its parts below.',
@@ -2506,11 +2514,8 @@
               }
               recordMorphStreak(true);
             } else if (outcome === 'retry') {
-              tried[idx] = true;
-              btn.className = 'mp-choice is-tried';
-              btn.setAttribute('aria-disabled', 'true');
               ctx.support('hint');
-              showContextScaffold(false);
+              markTried();
             } else if (outcome === 'missed') {
               locked = true;
               ctx.support('rule_card_used');
@@ -2530,6 +2535,13 @@
         el('span', { class: 'mp-choice-key', 'aria-hidden': 'true', text: letters.charAt(idx) || String(idx + 1) }),
         el('span', { text: String(choiceWord) }),
       ]);
+      function markTried() {
+        tried[idx] = true;
+        btn.className = 'mp-choice is-tried';
+        btn.setAttribute('aria-disabled', 'true');
+        showContextScaffold(false);
+      }
+      if (ctx.triedChoice && ctx.triedChoice(idx)) markTried();
       buttons.push(btn);
       list.appendChild(btn);
     });
@@ -2643,9 +2655,24 @@
       : [];
   }
 
-  function buildMeaningEntry(w, bank, audioMap, idPrefix) {
+  // Counterbalance four-choice positions across sets and across tasks in
+  // each set. A saved or printed lesson keeps exactly the same order.
+  function orderedChoices(options, seed, setNumber, task, family) {
+    var out = seededShuffle(options, seed);
+    if (!(setNumber >= 0) || out.length !== 4 || !Number.isInteger(task)) return out;
+    var group = family + '|' + Math.floor(setNumber / 4) + '|' + Math.floor(task / 4);
+    var rows = seededShuffle([0, 1, 2, 3], group + '|sets');
+    var cols = seededShuffle([0, 1, 2, 3], group + '|tasks');
+    var pos = (rows[setNumber % 4] + cols[task % 4]) % 4;
+    var key = out.indexOf(options[0]);
+    out[key] = out[pos];
+    out[pos] = options[0];
+    return out;
+  }
+
+  function buildMeaningEntry(w, bank, audioMap, idPrefix, setNumber, task) {
     var rawChoices = [w.meaning].concat((w.distractors || []).slice(0, 3));
-    var choices = seededShuffle(rawChoices, 'morph-ch|' + w.word + '|' + idPrefix);
+    var choices = orderedChoices(rawChoices, 'morph-ch|' + w.word + '|' + idPrefix, setNumber, task, 'meaning');
     var audioKey = audioMap && audioMap[w.word] ? ('w_' + w.word) : '';
     var item = {
       id: idPrefix + '-' + w.word,
@@ -2658,21 +2685,6 @@
       target: w.meaning,
       wordAudio: audioKey,
     };
-    if (w.transferWord && bank) {
-      var tw = bank.getWord(w.transferWord);
-      if (tw && tw.word !== w.word) {
-        item.transferItem = {
-          word: tw.word,
-          patternLabel: tw.pattern || 'Transfer Check',
-          sentence: tw.sentence,
-          parts: cloneParts(tw.parts),
-          ruleTip: tw.ruleTip,
-          choices: seededShuffle([tw.meaning].concat((tw.distractors || []).slice(0, 3)), 'morph-tr|' + tw.word),
-          target: tw.meaning,
-          wordAudio: audioMap && audioMap[tw.word] ? ('w_' + tw.word) : '',
-        };
-      }
-    }
     return item;
   }
 
@@ -2719,6 +2731,7 @@
     var resolved = resolveWords(opts, bank);
     var set = resolved.set;
     var words = resolved.words;
+    var setNumber = set && bank && Array.isArray(bank.WORD_SETS) ? bank.WORD_SETS.indexOf(set) : -1;
     if (!words.length) throw new Error('At least one morphology word is required.');
 
     var isCheck = opts.mode === 'probe' || opts.mode === 'check';
@@ -2751,7 +2764,7 @@
         ruleTip: 'Split VCCV between b and m (sub-mit): prefix sub- (under) + root mit (send).',
       }];
     }
-    var rescueCursor = 0;
+    var rescueCursor = setNumber > 0 ? (setNumber * 11) % bridgeAnchors.length : 0;
     var wantSprint = !isCheck && !!opts.fluencySprint;
     function cloneSyllableTypes(wRec) {
       if (isCheck || !bank || typeof bank.analyzeWordSyllables !== 'function') return undefined;
@@ -2774,6 +2787,13 @@
       }
       var bw = bridgeAnchors[rescueCursor % bridgeAnchors.length];
       rescueCursor += 1;
+      if (trSlot && bw.word === trSlot.word && bridgeAnchors.length > 1) {
+        bw = bridgeAnchors[rescueCursor % bridgeAnchors.length];
+      }
+      // Use the missed word's own parts and meaning whenever the bank supplies them.
+      var ownWord = set && set.words && set.words.find(function (q) { return q.word === itObj.word; });
+      if (ownWord && ownWord.parts && ownWord.syllables && ownWord.distractors && ownWord.distractors.length) bw = ownWord;
+      var rightAt = parseInt(fnv1a('rescue|' + itObj.id + '|' + bw.word), 16) >>> 31;
       itObj.adaptiveStepDown = true;
       var rightDef = (bw.meaning && String(bw.meaning).trim()) || (bw.parts && bw.parts.map(function (p) { return p.meaning || p.text; }).join(' + ')) || 'Combine the word parts to unlock meaning.';
       var wrongDef = (Array.isArray(bw.distractors) && bw.distractors[0]) || 'To ignore the word parts and guess from the first letter alone.';
@@ -2783,9 +2803,9 @@
         parts: cloneParts(bw.parts),
         ruleTip: bw.ruleTip || '',
         guidedCheck: {
-          prompt: 'Which meaning matches the peeled Bridge word "' + bw.word + '"?',
-          choices: [rightDef, wrongDef],
-          answerIndex: 0,
+          prompt: 'Which meaning fits "' + bw.word + '" here? ' + (bw.sentence || ''),
+          choices: rightAt ? [wrongDef, rightDef] : [rightDef, wrongDef],
+          answerIndex: rightAt,
         },
       };
       return itObj;
@@ -2799,25 +2819,19 @@
     if (wantModel && words.length) {
       var modelWord = words[0];
       var rawFam = bank && typeof bank.getWordFamily === 'function' ? bank.getWordFamily(modelWord, 5) : null;
-      var wordFamily = rawFam && Array.isArray(rawFam.members) && rawFam.members.length >= 2
+      var partners = rawFam && Array.isArray(rawFam.members) ? rawFam.members.filter(function (m) {
+        return m.word === modelWord.word || !words.some(function (w) { return w.word === m.word; });
+      }) : [];
+      var wordFamily = partners.length >= 2
         ? {
             anchorText: String(rawFam.anchorText || ''),
             anchorRole: String(rawFam.anchorRole || 'root'),
             anchorMeaning: String(rawFam.anchorMeaning || ''),
-            members: rawFam.members.map(function (m) {
+            members: partners.map(function (m) {
               return { word: String(m.word || ''), parts: cloneParts(m.parts), meaning: String(m.meaning || '') };
             }),
           }
-        : (words.length >= 3
-            ? {
-                anchorText: (modelWord.parts && modelWord.parts[0] && modelWord.parts[0].text) || '',
-                anchorRole: (modelWord.parts && modelWord.parts[0] && modelWord.parts[0].role) || 'root',
-                anchorMeaning: (modelWord.parts && modelWord.parts[0] && modelWord.parts[0].meaning) || '',
-                members: words.slice(0, 4).map(function (w) {
-                  return { word: String(w.word || ''), parts: cloneParts(w.parts), meaning: String(w.meaning || '') };
-                }),
-              }
-            : undefined);
+        : undefined;
       blocks.push({
         activity: 'morph_model',
         title: 'Rule & Worked Model',
@@ -2867,25 +2881,35 @@
     }
 
     if (activities.indexOf('morph_meaning') >= 0) {
-      var meanWords = words.slice(0, Math.min(isCheck ? 6 : 6, words.length));
+      var meanWords = words.slice(0, 6);
+      var wantRecheck = !isCheck && opts.includeTransferRecheck !== false;
+      // Reserve one word from this same set. It cannot have been in the
+      // teaching model, peel or meaning list. The recorded item, print copy
+      // and re-opened file must all name the word the learner actually saw.
+      var transferFallback = null;
+      if (wantRecheck) {
+        var available = (setNumber >= 0 ? set.words : words).filter(function (q) {
+          return q && q.meaning && q.distractors && q.distractors.length >= 3 &&
+            !meanWords.some(function (earlier) { return q.word === earlier.word; }) &&
+            !(wordFamily && wordFamily.members.some(function (member) { return member.word === q.word; })) &&
+            !blocks.some(function (block) { return block.items.some(function (item) {
+              return item.word === q.word || (item.rescueAnchor && item.rescueAnchor.word === q.word);
+            }); });
+        });
+        transferFallback = available[0] || null;
+      }
+      var trSlot = transferFallback && buildMeaningEntry(transferFallback, bank, audioMap, 'mp-transfer', setNumber, 6);
       var meanItems = meanWords.map(function (w, i) {
-        var entry = attachMorphRescue(buildMeaningEntry(w, bank, audioMap, 'mp-mean-' + (i + 1)));
+        var entry = attachMorphRescue(buildMeaningEntry(w, bank, audioMap, 'mp-mean-' + (i + 1), setNumber, i));
         var cg = cloneCognate(w);
         if (cg) entry.cognateBridge = cg;
+        if (trSlot) entry.transferItem = Object.assign({}, trSlot, { choices: trSlot.choices.slice(), parts: cloneParts(trSlot.parts) });
         return entry;
       });
-      // Add delayed Transfer Recheck slot at the end in Practice mode (rechecks any missed word's sibling or a stretch word).
-      if (!isCheck && opts.includeTransferRecheck !== false) {
-        var transferFallback = words[meanWords.length % words.length];
-        if (transferFallback && transferFallback.transferWord && bank && bank.getWord(transferFallback.transferWord)) {
-          transferFallback = bank.getWord(transferFallback.transferWord);
-        }
-        if (transferFallback) {
-          var trSlot = attachMorphRescue(buildMeaningEntry(transferFallback, bank, audioMap, 'mp-transfer'));
-          trSlot.isTransferSlot = true;
-          delete trSlot.transferItem;
-          meanItems.push(trSlot);
-        }
+      if (trSlot) {
+        trSlot.isTransferSlot = true;
+        trSlot.practice = true;
+        meanItems.push(attachMorphRescue(trSlot));
       }
       blocks.push({
         activity: 'morph_meaning',
@@ -2926,12 +2950,14 @@
         return blanked.indexOf('________') >= 0;
       }).slice(0, Math.min(isCheck ? 4 : 4, words.length));
       if (ctxWords.length) {
-        var rawCtxClips = null;
+        var rawCtxClips = null, recordedText = null;
         if (!isCheck && opts.readAloud !== false && opts.contextAudio !== null && opts.contextAudio !== false) {
           if (opts.contextAudio && typeof opts.contextAudio === 'object') {
+            recordedText = opts.contextAudio.texts || null;
             rawCtxClips = opts.contextAudio.clips && typeof opts.contextAudio.clips === 'object' ? opts.contextAudio.clips : opts.contextAudio;
           } else if (root && root.AlloMorphContextAudio && root.AlloMorphContextAudio.sets && set && set.id && !opts.customText) {
             var setRec = root.AlloMorphContextAudio.sets[set.id];
+            recordedText = setRec && setRec.texts;
             if (setRec && setRec.clips && typeof setRec.clips === 'object') rawCtxClips = setRec.clips;
           }
         }
@@ -2953,10 +2979,11 @@
               used[lw] = true;
               distractors.push(cand.word);
             }
-            var ctxChoices = seededShuffle([w.word].concat(distractors), 'mp-ctx|' + w.word);
+            var ctxChoices = orderedChoices([w.word].concat(distractors), 'mp-ctx|' + w.word, setNumber, i, 'context');
             var wKey = String(w.word || '').toLowerCase().trim();
             var ctxClipKey = '';
-            if (rawCtxClips && typeof rawCtxClips[wKey] === 'string' && ctxAudioRe.test(rawCtxClips[wKey])) {
+            var spoken = blankWordInSentence(w.sentence, w.word).replace(/_{3,}/g, 'blank');
+            if ((!recordedText || recordedText[wKey] === spoken) && rawCtxClips && typeof rawCtxClips[wKey] === 'string' && ctxAudioRe.test(rawCtxClips[wKey])) {
               ctxClipKey = 'ctx_' + wKey;
               embeddedAudio[ctxClipKey] = rawCtxClips[wKey];
             }
@@ -3004,12 +3031,20 @@
       }
     }
 
+    if (wantModel && modelWord) {
+      blocks.forEach(function (block) {
+        if (block.activity === 'morph_model') return;
+        block.items.forEach(function (q) {
+          if (q.word === modelWord.word) { q.modeledInLesson = true; q.practice = true; }
+        });
+      });
+    }
     var title = str(opts.title, 80) || ((set && set.title) ? (set.title + (isCheck ? ' Check' : ' Practice')) : (isCheck ? 'Morphology Check' : 'Morphology Practice'));
     var lessonId = 'morphology-' + slug((set && set.id) || title, 36);
     var lesson = {
       schema: 'alloflow-take-home-lesson/v2',
       lessonId: lessonId,
-      revision: 1,
+      revision: 3,
       title: title,
       mode: isCheck ? 'probe' : 'practice',
       learner: str(opts.learner || opts.codeName || '', 40) || undefined,
@@ -3143,7 +3178,7 @@
       },
       {
         heading: '3. Context Sentence Transfer (Fill-in-the-Blank)',
-        directions: 'Word Bank: ' + words.map(function (w) { return w.word; }).join(', ') + '. Write the exact academic word that fits each sentence.',
+        directions: 'Word Bank: ' + words.map(function (w) { return w.word; }).sort().join(', ') + '. Write the exact academic word that fits each sentence.',
         items: words.slice(0, 6).map(function (w, i) {
           return {
             prompt: (i + 1) + '. ' + blankWordInSentence(w.sentence, w.word),

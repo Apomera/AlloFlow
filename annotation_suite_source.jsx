@@ -709,13 +709,28 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove, isTeacher, onSaf
         style={{ background: palette.headerBg || palette.border, color: palette.text, borderBottom: '1px solid ' + palette.border }}
       >
         <span><span aria-hidden="true">📝 </span>{a.author === 'teacher' ? tr("annotation.ui.teacher_note", "Teacher note") : (a.authorName || tr("annotation.ui.student_note", "Student note"))}</span>
-        <div className="flex items-center gap-1">
+        <div data-anno-note-actions="true" onKeyDown={function (e) {
+          if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true');
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }} className="flex items-center gap-1">
           <button
             type="button"
             onClick={commit}
             className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/85 hover:bg-white text-xs font-bold"
             style={{ color: palette.text }}
-            aria-label={t("a11y.save_note")}
+            aria-label={t("a11y.save_note") || 'Save note'}
             title={isEditable ? tr("annotation.ui.save_close", "Save & close") : tr("annotation.ui.close", "Close")}
           >✓</button>
           {typeof onDelete === 'function' && (
@@ -730,7 +745,7 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove, isTeacher, onSaf
               onClick={function () { onDelete(a.id); }}
               className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/85 hover:bg-red-100 text-xs font-bold"
               style={{ color: palette.text }}
-              aria-label={t("a11y.delete_note")}
+              aria-label={t("a11y.delete_note") || 'Delete note'}
               title={tr("annotation.ui.delete", "Delete")}
             >✕</button>
           )}
@@ -754,7 +769,7 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove, isTeacher, onSaf
         rows={3}
         className="w-full p-2 text-xs resize-y bg-transparent outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-600"
         style={{ color: palette.text, minHeight: 60 }}
-        aria-label={t("a11y.note_content")}
+        aria-label={t("a11y.note_content") || 'Note content'}
       />
       {safetyHit && (
         <div
@@ -873,15 +888,30 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
         className="flex items-center justify-between gap-2 px-2 py-1 text-xs font-bold uppercase tracking-wide rounded-t-lg"
         style={{ background: accent, color: 'white' }}
       >
-        <span>🎤 {isT ? tr("annotation.ui.teacher_voice_note", "Teacher voice note") : (a.authorName || tr("annotation.ui.voice_note", "Voice note"))}{dur != null ? ' • ' + dur + 's' : ''}</span>
-        <div className="flex items-center gap-1">
+        <span><span aria-hidden="true">🎤 </span>{isT ? tr("annotation.ui.teacher_voice_note", "Teacher voice note") : (a.authorName || tr("annotation.ui.voice_note", "Voice note"))}{dur != null ? ' • ' + dur + 's' : ''}</span>
+        <div data-anno-voice-actions="true" onKeyDown={function (e) {
+          if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true');
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }} className="flex items-center gap-1">
           <button
             ref={closeBtnRef}
             type="button"
             onClick={function () { setExpanded(false); }}
             className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/90 hover:bg-white text-xs font-bold"
             style={{ color: accent }}
-            aria-label={t("a11y.close_voice_note")}
+            aria-label={t("a11y.close_voice_note") || 'Close voice note'}
             title={tr("annotation.ui.close", "Close")}
           >✓</button>
           {typeof onDelete === 'function' && (
@@ -890,7 +920,7 @@ function VoiceNoteBubble({ a, onDelete, draggable, onMove }) {
               onClick={function () { onDelete(a.id); }}
               className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-0.5 rounded bg-white/90 hover:bg-red-100 text-xs font-bold"
               style={{ color: accent }}
-              aria-label={t("a11y.delete_voice_note")}
+              aria-label={t("a11y.delete_voice_note") || 'Delete voice note'}
               title={tr("annotation.ui.delete", "Delete")}
             >✕</button>
           )}
@@ -966,12 +996,27 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
         <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-label={tr("annotation.ui.voice_note_recording_time", "Voice note recording time")} aria-valuemin={0} aria-valuemax={VOICE_MAX_SECONDS} aria-valuenow={Math.min(VOICE_MAX_SECONDS, Math.floor(elapsedSec || 0))}>
           <div className="h-full bg-red-600 transition-all motion-reduce:transition-none" style={{ width: pct + '%' }}></div>
         </div>
-        <div className="flex items-center justify-end gap-2 mt-2">
+        <div data-allo-recording-actions="true" onKeyDown={function (e) {
+          if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }} className="flex items-center justify-end gap-2 mt-2">
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-6 px-2 py-1 rounded text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200"
-            aria-label={t("a11y.cancel_recording")}
+            className="min-h-11 px-3 py-1.5 rounded text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+            aria-label={t("a11y.cancel_recording") || 'Cancel recording'}
           >{tr("annotation.ui.cancel", "Cancel")}</button>
           <button
             ref={stopBtnRef}
@@ -979,9 +1024,9 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
             data-allo-recording-stop="true"
             data-help-key="annotation_recording_stop"
             onClick={onStop}
-            className="min-h-6 px-3 py-1 rounded text-xs font-bold text-white bg-red-700 hover:bg-red-800 flex items-center gap-1"
-            aria-label={t("a11y.stop_save_recording")}
-          ><span className="inline-block w-2 h-2 bg-white"></span> {tr("annotation.ui.stop", "Stop")}</button>
+            className="min-h-11 px-3.5 py-1.5 rounded text-xs font-bold text-white bg-red-700 hover:bg-red-800 flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+            aria-label={t("a11y.stop_save_recording") || 'Stop and save recording'}
+          ><span className="inline-block w-2 h-2 bg-white" aria-hidden="true"></span> {tr("annotation.ui.stop", "Stop")}</button>
         </div>
       </div>
     </div>
@@ -1075,7 +1120,7 @@ function HighlightOverlay({ a, onDelete }) {
               lineHeight: 1,
               zIndex: 50,
             }}
-            aria-label={t("a11y.delete_highlight")}
+            aria-label={t("a11y.delete_highlight") || 'Delete highlight'}
             title={tr("annotation.ui.delete_highlight", "Delete highlight")}
           >✕</button>
         )}
@@ -1208,7 +1253,7 @@ function DrawingOverlay({ a, onDelete }) {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             color: '#475569', lineHeight: 1,
           }}
-          aria-label={t("a11y.delete_drawing")}
+          aria-label={t("a11y.delete_drawing") || 'Delete drawing'}
           title={tr("annotation.ui.delete_drawing", "Delete drawing")}
         >✕</button>
       )}
@@ -2625,6 +2670,16 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
       onKeyDown={function (e) {
         if (!e || e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         if (e.key === 'Escape') {
+          try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
+          const openDetails = e.target && typeof e.target.closest === 'function' ? e.target.closest('details[open]') : null;
+          if (openDetails && e.currentTarget.contains(openDetails)) {
+            e.preventDefault();
+            e.stopPropagation();
+            openDetails.open = false;
+            const sum = openDetails.querySelector(':scope > summary');
+            if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+            return;
+          }
           e.preventDefault();
           e.stopPropagation();
           if (searchQuery) setSearchQuery('');
@@ -2636,7 +2691,22 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
         <h2 id="annotation-list-title" className="text-xs font-bold text-slate-800">
           <span aria-hidden="true">📋 </span>{tr("annotation.ui.annotations", "Annotations")} <span className="text-slate-600 font-normal">({hasSidebarFilters ? visible.length + '/' + counts.total : counts.total})</span>
         </h2>
-        <div className="flex items-center gap-1">
+        <div data-anno-sidebar-actions="true" onKeyDown={function (e) {
+          if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true');
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+          else next = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[next] && btns[next].focus();
+        }} className="flex items-center gap-1">
           {onImport && (
             <button
               type="button"
@@ -2732,7 +2802,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
       )}
       {studyItems.length > 0 && (
         <details data-anno-study-drawer="true" className="border-b border-slate-200 bg-indigo-50/40 px-3 py-1.5 text-xs text-slate-800">
-          <summary className="cursor-pointer font-bold text-indigo-900 py-0.5">
+          <summary className="min-h-11 content-center cursor-pointer font-bold text-indigo-900 py-0.5">
             {tr("annotation.ui.study_tools_summary", "Study guide & self-check ({v1})", { v1: studyItems.length })}
           </summary>
           <div className="mt-2 space-y-2 pb-1">
@@ -2755,8 +2825,8 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
                   : tr("annotation.ui.recall_note_prompt", "Recall your note #{v1}", { v1: idx + 1 });
                 const answerText = item.kind === 'highlight' ? item.text : item.content;
                 return (
-                  <details key={key} className="rounded border border-slate-200 bg-white px-2 py-1">
-                    <summary className="cursor-pointer font-semibold text-slate-800">{promptText}</summary>
+                  <details key={key} data-anno-recall-item={key} className="rounded border border-slate-200 bg-white px-2 py-1">
+                    <summary className="min-h-11 content-center cursor-pointer font-semibold text-slate-800">{promptText}</summary>
                     <p className="mt-1 text-xs text-slate-700 break-words">{answerText}</p>
                     <label className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900 cursor-pointer">
                       <input

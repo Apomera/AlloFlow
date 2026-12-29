@@ -122,6 +122,35 @@ describe('translatability', () => {
     expect(missing, `helper keys absent from ui_strings (always English):\n  ${missing.join('\n  ')}`).toEqual([]);
   });
 
+  it('keeps the new-word suggestion, review guidance and audio recovery usable without a language pack', () => {
+    const keys = Object.keys(uiWs).filter(k => k.startsWith('recap_tip_') ||
+      ['recap_teaching_word', 'recap_corrected_title', 'recap_retry_title', 'recap_another_title', 'audio_unavailable'].includes(k));
+    expect(keys).toContain('recap_teaching_word');
+    expect(keys).toContain('audio_unavailable');
+    for (const k of keys) {
+      expect(alloWs[k], k).toEqual(uiWs[k].replace(/\{([a-zA-Z]+)\}/g, '{{$1}}'));
+    }
+    expect(alloWs.recap_teaching_word.replace('{{word}}', 'seed')).toContain('seed');
+  });
+
+  it('distinguishes accuracy, item counts and practice without a score in both English sources', () => {
+    const labels = {
+      parent_summary_one: 'Your child practiced one word today. You can share this summary with their teacher.',
+      recap_trace_title: 'Try tracing from memory',
+      recap_tip_trace: 'Pick a letter you traced. Show where to start. Cover the letter, draw it in the air or on paper, then check the shape.',
+      session_items_practiced: 'Items practiced',
+      session_practice_only: 'Practice only',
+      session_no_score: 'Practice complete. These items have no score.',
+      session_final_accuracy: 'Final accuracy',
+      session_distinct_words: 'Different words',
+      session_items_badge: 'Practiced 20 items',
+    };
+    for (const [key, text] of Object.entries(labels)) {
+      expect(uiWs[key], key).toBe(text);
+      expect(alloWs[key], key).toBe(text);
+    }
+  });
+
   it('registers the complete learner and teacher audio-recovery flow in both English sources', () => {
     expect(AUDIO_RECOVERY_KEYS.filter((key) => !(key in uiWs)), 'missing from ui_strings word_sounds').toEqual([]);
     expect(AUDIO_RECOVERY_KEYS.filter((key) => !(key in alloWs)), 'missing from allo_data word_sounds').toEqual([]);

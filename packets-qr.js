@@ -98,7 +98,14 @@
     var sealedBatch = []; // [{ name, html, title, fingerprint }]
     var pendingSealHandoff = null; // { name, bytes } kept in tab memory only from #seal-batch
     var collected = [];   // [{ id, result, truncated, csvName, csvText }]
+    var lastClearedCollected = null;
+    var lastClearedExported = false;
     var COLLECTED_SESSION_KEY = 'alloflow-packets-qr-collected/1';
+    function localTodayIso() {
+      var d = new Date();
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    }
     var isScanMoreMode = !!(root.location && /^#scan-more(?:=|$)/i.test(root.location.hash));
     var camStream = null;
 
@@ -144,15 +151,113 @@
     // Keys made from the QR password, one per file, kept in this tab's memory only (never in browser storage).
     var pwKeyCache = {};
 
+    function ensureSrStatus() {
+      var node = said || $('said');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('p');
+        node.id = 'said';
+        node.className = 'sr-only';
+        doc.body.appendChild(node);
+      }
+      if (node) {
+        said = node;
+        if (!node.getAttribute('role')) node.setAttribute('role', 'status');
+        if (!node.getAttribute('aria-live')) node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+      }
+      return node;
+    }
     function announce(text) {
-      if (said) said.textContent = String(text || '');
+      var node = ensureSrStatus();
+      if (node) node.textContent = String(text || '');
+    }
+    function prefersReducedMotion() {
+      try {
+        return !!(root && typeof root.matchMedia === 'function'
+          && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {
+        return false;
+      }
+    }
+    function scrollIntoViewRespectingMotion(node, opts) {
+      if (!node || typeof node.scrollIntoView !== 'function') return;
+      var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+      var block = (opts && opts.block) || 'center';
+      try { node.scrollIntoView({ behavior: behavior, block: block }); }
+      catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+    }
+    function isEditableTarget(target) {
+      if (!target) return false;
+      var tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+    }
+    function wireRovingButtons(container, selector) {
+      if (!container || container.getAttribute('data-roving-wired') === '1') return;
+      container.setAttribute('data-roving-wired', '1');
+      container.addEventListener('keydown', function (ev) {
+        if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+        var k = ev.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+        var items = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+        if (items.length < 2) return;
+        var idx = items.indexOf(doc.activeElement);
+        if (idx < 0) return;
+        ev.preventDefault();
+        var next = idx;
+        if (k === 'ArrowRight') next = (idx + 1) % items.length;
+        else if (k === 'ArrowLeft') next = (idx - 1 + items.length) % items.length;
+        else if (k === 'Home') next = 0;
+        else if (k === 'End') next = items.length - 1;
+        if (items[next] && typeof items[next].focus === 'function') items[next].focus();
+      });
+    }
+    var cvdOn = false;
+    function applyCvdPalette(on) {
+      cvdOn = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('qr-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+        btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+      }
+    }
+    function toggleCvdPalette() {
+      applyCvdPalette(!cvdOn);
+      announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+    function mountCvdPaletteToggle() {
+      if ($('qr-cvd-toggle')) return $('qr-cvd-toggle');
+      var host = doc.querySelector('.qr-demo-bar') || $('step-collect') || $('main');
+      if (!host) return null;
+      var btn = makeEl('button', {
+        type: 'button',
+        id: 'qr-cvd-toggle',
+        class: 'btn btn-small',
+        'data-cvd-toggle': '1',
+        'aria-pressed': 'false',
+        on: { click: toggleCvdPalette },
+        text: 'Colorblind palette',
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdOn);
+      return btn;
     }
     function setStatus(el, msg, kind) {
       if (!el) return;
-      if (!msg) { el.hidden = true; el.textContent = ''; el.className = 'qr-status'; return; }
+      if (!msg) {
+        el.hidden = true;
+        el.textContent = '';
+        el.className = 'qr-status';
+        el.removeAttribute('data-cvd-cue');
+        return;
+      }
       el.hidden = false;
       el.textContent = msg;
       el.className = 'qr-status' + (kind === 'ok' ? ' qr-status-ok' : kind === 'warn' ? ' qr-status-warn' : '');
+      el.setAttribute('data-cvd-cue', kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : 'info');
       announce(msg);
     }
     function clearNode(node) {
@@ -279,7 +384,9 @@
       var tasks = [], cur = cdOff, end = cdOff + cdSize, limit = Math.min(total, 500);
       for (var i = 0; i < limit && cur + 46 <= end; i++) {
         if (r32(cur) !== 0x02014b50) break;
+        var cdFlags = r16(cur + 8);
         var method = r16(cur + 10);
+        var expectedCrc = r32(cur + 16);
         var compSize = r32(cur + 20);
         var uncompSize = r32(cur + 24);
         var nameLen = r16(cur + 28), extraLen = r16(cur + 30), commentLen = r16(cur + 32);
@@ -289,22 +396,34 @@
         if (/[\/\\]$/.test(rawName) || /^__MACOSX\//i.test(rawName) || /(^|[\/\\])\./.test(rawName)) continue;
         if (!/\.html?$/i.test(rawName)) continue;
         if (uncompSize > 25 * 1024 * 1024 || localOff + 30 > b.length || r32(localOff) !== 0x04034b50) continue;
+        var localFlags = r16(localOff + 6);
+        if ((cdFlags & 1) || (localFlags & 1)) {
+          tasks.push(Promise.resolve({ ok: false, name: rawName, error: 'encrypted' }));
+          continue;
+        }
         var lName = r16(localOff + 26), lExtra = r16(localOff + 28);
         var dataOff = localOff + 30 + lName + lExtra;
         if (dataOff + compSize > b.length) continue;
         var slice = b.subarray(dataOff, dataOff + compSize);
-        (function (entryName, entryMethod, entrySlice) {
+        (function (entryName, entryMethod, entrySlice, entryCrc, entryUncompSize) {
+          var verifyBytes = function (out) {
+            if (out.byteLength !== entryUncompSize) return { ok: false, name: entryName, error: 'crc_mismatch' };
+            if (typeof ZIP.crc32 === 'function' && ZIP.crc32(out) !== entryCrc) {
+              return { ok: false, name: entryName, error: 'crc_mismatch' };
+            }
+            return { ok: true, name: entryName, bytes: out };
+          };
           if (entryMethod === 0) {
-            tasks.push(Promise.resolve({ ok: true, name: entryName, bytes: entrySlice }));
+            tasks.push(Promise.resolve(verifyBytes(entrySlice)));
           } else if (entryMethod === 8) {
             tasks.push(inflateRaw(entrySlice).then(
-              function (out) { return { ok: true, name: entryName, bytes: out }; },
+              verifyBytes,
               function () { return { ok: false, name: entryName, error: 'no_deflate' }; }
             ));
           } else {
             tasks.push(Promise.resolve({ ok: false, name: entryName, error: 'unsupported_method' }));
           }
-        })(rawName, method, slice);
+        })(rawName, method, slice, expectedCrc, uncompSize);
       }
       return Promise.all(tasks).then(function (list) { return { ok: true, entries: list }; });
     }
@@ -416,10 +535,11 @@
         keyInBrowser = false;
         sealedWithUnsavedKey = false;
         publicKeyCopied = false;
+        var createdKey = activeKey;
         renderKey();
         if (HANDOFF && typeof HANDOFF.saveAutoQrKey === 'function') {
-          HANDOFF.saveAutoQrKey(activeKey, Q).then(function () {
-            if (activeKey && !activeKey.sample) {
+          HANDOFF.saveAutoQrKey(createdKey, Q).then(function () {
+            if (activeKey === createdKey && !activeKey.sample && !activeKey.readOnly) {
               keyInBrowser = true;
               renderKey();
             }
@@ -534,10 +654,11 @@
         dropArmed = '';
         var fold = $('qr-keyfile-fold');
         if (fold) fold.open = true;
+        var loadedKey = activeKey;
         renderKey();
         if (HANDOFF && typeof HANDOFF.saveAutoQrKey === 'function') {
-          HANDOFF.saveAutoQrKey(activeKey, Q).then(function () {
-            if (activeKey && !activeKey.sample && !activeKey.readOnly) {
+          HANDOFF.saveAutoQrKey(loadedKey, Q).then(function () {
+            if (activeKey === loadedKey && !activeKey.sample && !activeKey.readOnly) {
               keyInBrowser = true;
               renderKey();
             }
@@ -648,7 +769,7 @@
 
     // --- Live Sample Demo (Dr. Katie Novak / IT reviewer 1-click walkthrough) ---
     function makeSampleResults() {
-      var day = new Date().toISOString().slice(0, 10);
+      var day = localTodayIso();
       return [
         {
           kind: 'alloflow-take-home-result', schemaVersion: 3, player: 'alloflow-word-sounds-take-home/2',
@@ -799,10 +920,12 @@
         return;
       }
       entries.forEach(function (entry) {
+        var cue = entry.ok ? 'sealed' : 'error';
         var right = entry.ok
-          ? makeEl('span', { text: 'Sealed for Key ID ' + entry.fingerprint + (entry.stationMode ? ' \u00b7 Station mode' : '') })
-          : makeEl('span', { class: 'qr-seal-err', text: entry.message || 'Could not seal file.' });
-        sealList.appendChild(makeEl('li', {}, [
+          ? makeEl('span', { 'data-cvd-cue': cue, 'data-qr-batch-cue': cue, text: 'Sealed for Key ID ' + entry.fingerprint + (entry.stationMode ? ' \u00b7 Station mode' : '') })
+          : makeEl('span', { class: 'qr-seal-err', 'data-cvd-cue': cue, 'data-qr-batch-cue': cue, text: entry.message || 'Could not seal file.' });
+        sealList.appendChild(makeEl('li', { 'data-cvd-cue': cue, 'data-qr-batch-cue': cue }, [
+          makeEl('span', { class: 'qr-cue', 'aria-hidden': 'true', text: entry.ok ? '\u2713 ' : '\u26A0 ' }),
           makeEl('strong', { text: entry.name }),
           right,
         ]));
@@ -833,8 +956,12 @@
         readOnly: !!activeKey.readOnly,
       };
       var attachOpts = sealStationChk && sealStationChk.checked ? { stationMode: true } : undefined;
+      var MAX_SEAL_FILE_BYTES = 60 * 1024 * 1024;
       var tasks = files.map(function (file) {
         var name = String(file.name || 'packet.html');
+        if (typeof file.size === 'number' && file.size > MAX_SEAL_FILE_BYTES) {
+          return Promise.resolve([{ ok: false, name: name, message: 'This file is over 60 MB and cannot be sealed here.' }]);
+        }
         if (/\.zip$/i.test(name)) {
           return readAsBuffer(file).then(function (buf) {
             return unpackZipUniversal(new Uint8Array(buf)).then(function (unpacked) {
@@ -843,7 +970,14 @@
               }
               return unpacked.entries.map(function (u) {
                 if (!u.ok) {
-                  return { ok: false, name: u.name, message: u.error === 'no_deflate' ? 'This browser cannot unpack compressed .zip files. Unzip the folder and drop the .html files directly.' : 'Could not unpack this entry from the .zip.' };
+                  var zipErr = u.error === 'no_deflate'
+                    ? 'This browser cannot unpack compressed .zip files. Unzip the folder and drop the .html files directly.'
+                    : u.error === 'encrypted'
+                      ? 'This .zip entry is password-protected. Unzip it first and drop the .html files directly.'
+                      : u.error === 'crc_mismatch'
+                        ? 'This .zip entry is damaged (CRC check failed). Re-download the .zip and try again.'
+                        : 'Could not unpack this entry from the .zip.';
+                  return { ok: false, name: u.name, message: zipErr };
                 }
                 var res = TH.attachQrKey(decodeUtf8(u.bytes), keySnap.publicKey, attachOpts);
                 return res.ok
@@ -1216,6 +1350,7 @@
     // What the code left out to fit, as one sentence, or '' when nothing was (packets_qr_crypto.js compactResult).
     function leftOutLine(res) {
       var lo = res && res.qrLeftOut;
+      if (lo && lo.writing) return 'QR summary. The writing did not fit. Add the student’s complete results file for this attempt to read the full response.';
       if (!lo || !lo.level) return '';
       var parts = ['the time on each question'];
       if (lo.noWording > 0) {
@@ -1265,7 +1400,7 @@
       };
       for (var i = 0; i < lines.length; i++) {
         if (lines[i].indexOf('"#summary",') === 0) {
-          lines[i] += ',"source=sealed_qr","qr_left_out=' + level + '"';
+          lines[i] += ',"source=sealed_qr","qr_left_out=' + level + '"' + (res.qrLeftOut && res.qrLeftOut.writing ? ',"qr_writing_short=1"' : '');
         } else if (lines[i].indexOf('"#score",') === 0) {
           lines[i] = appendScoreExtras(lines[i]);
         }
@@ -1450,6 +1585,14 @@
       ['rw', 'Family note: Kinyarwanda / Ikinyarwanda'],
       ['rn', 'Family note: Kirundi / Ikirundi'],
       ['ps', 'Family note: Pashto / \u067e\u069a\u062a\u0648'],
+      ['uk', 'Family note: Ukrainian / \u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430'],
+      ['ru', 'Family note: Russian / \u0420\u0443\u0441\u0441\u043a\u0438\u0439'],
+      ['hi', 'Family note: Hindi / \u0939\u093f\u0928\u094d\u0926\u0940'],
+      ['bn', 'Family note: Bengali / \u09ac\u09be\u0982\u09b2\u09be'],
+      ['ur', 'Family note: Urdu / \u0627\u0631\u062f\u0648'],
+      ['ne', 'Family note: Nepali / \u0928\u0947\u092a\u093e\u0932\u0940'],
+      ['ko', 'Family note: Korean / \ud55c\uad6d\uc5b4'],
+      ['tl', 'Family note: Tagalog / Filipino'],
     ];
 
     function activeQrFamilyLang() {
@@ -1459,7 +1602,7 @@
 
     function buildQrScanReportDocxModel() {
       if (!collected.length) return null;
-      var todayIso = new Date().toISOString().slice(0, 10);
+      var todayIso = localTodayIso();
       var familyLang = activeQrFamilyLang();
       var checks = 0;
       var rows = [];
@@ -1658,7 +1801,7 @@
         }
         var zip = ZIP.create();
         var entries = [];
-        var todayIso = studentModels[0].generatedDate || new Date().toISOString().slice(0, 10);
+        var todayIso = studentModels[0].generatedDate || localTodayIso();
         var qrUdl = readQrSharedUdlDefaults();
         studentModels.forEach(function (sm, idx) {
           var num = (idx + 1 < 10 ? '0' : '') + String(idx + 1);
@@ -1825,7 +1968,7 @@
         setStatus(collectStatus, 'Press Download results (.zip) instead.', 'warn');
         return;
       }
-      var today = new Date().toISOString().slice(0, 10);
+      var today = localTodayIso();
       var bytes = enc.encode(csvText);
       resultsExported = true;
       HANDOFF.redirect(
@@ -1860,7 +2003,7 @@
         var isCheck = isQrCheckResult(res);
         var packetCell = makeEl('td', {}, [
           makeEl('span', { text: res.lessonTitle || res.lessonId || 'File' }),
-          row.truncated ? makeEl('div', {}, [makeEl('span', { class: 'qr-trim-tag', text: 'Some details did not fit' })]) : null,
+          row.truncated ? makeEl('div', {}, [makeEl('span', { class: 'qr-trim-tag', 'data-cvd-cue': 'trimmed', text: 'Some details did not fit' })]) : null,
         ]);
         var detailLines = detailLinesOf(res);
         if (leftOutLine(res)) detailLines.push(leftOutLine(res));
@@ -1907,13 +2050,14 @@
           text: 'Remove',
         });
         var timeMs = isCheck && res.score ? (Number(res.score.elapsedS) || 0) * 1000 : (Number(res.activeMs) || Number(res.durationMs) || 0);
-        collectedBody.appendChild(makeEl('tr', { 'data-collected-row': row.id }, [
+        var rowCue = isCheck ? 'check' : 'practice';
+        collectedBody.appendChild(makeEl('tr', { 'data-collected-row': row.id, 'data-cvd-cue': rowCue, 'data-qr-row-cue': rowCue }, [
           makeEl('td', {}, [
             makeEl('span', { text: res.learnerName || res.learner || '(No name)' }),
-            row.dups ? makeEl('span', { class: 'qr-dup-tag', 'data-dup-tag': '1', text: 'Scanned again' + (row.dups > 1 ? ' (' + (row.dups + 1) + ' times)' : '') + ', counted once' }) : null,
+            row.dups ? makeEl('span', { class: 'qr-dup-tag', 'data-dup-tag': '1', 'data-cvd-cue': 'duplicate', text: 'Scanned again' + (row.dups > 1 ? ' (' + (row.dups + 1) + ' times)' : '') + ', counted once' }) : null,
           ]),
           packetCell,
-          makeEl('td', { text: isCheck ? 'Check' : 'Practice' }),
+          makeEl('td', { 'data-cvd-cue': rowCue, text: isCheck ? 'Check' : 'Practice' }),
           makeEl('td', { text: summarizeResult(res) }),
           focusCell,
           makeEl('td', { text: formatDuration(timeMs) }),
@@ -2019,6 +2163,8 @@
       }
       var csv = buildCsvEntry(res);
       collected.push({ id: id, result: res, truncated: !!unlocked.truncated, csvName: csv.csvName, csvText: csv.csvText, dups: 0 });
+      lastClearedCollected = null;
+      syncUndoClearButton();
       resultsExported = false;
       stats.added++;
       stats.lastAdded = res;
@@ -2333,10 +2479,20 @@
       qrImgFile.click();
     });
 
+    var MAX_QR_PHOTO_BYTES = 20 * 1024 * 1024;
+    var MAX_QR_PHOTOS = 40;
     qrImgFile.addEventListener('change', function () {
-      var files = Array.prototype.slice.call(qrImgFile.files || []);
-      if (!files.length || !canRead) return;
-      var scans = files.map(function (file) {
+      var allFiles = Array.prototype.slice.call(qrImgFile.files || []);
+      if (!allFiles.length || !canRead) return;
+      var overflowCount = allFiles.length > MAX_QR_PHOTOS ? (allFiles.length - MAX_QR_PHOTOS) : 0;
+      var files = allFiles.slice(0, MAX_QR_PHOTOS);
+      var oversizedCount = 0;
+      var found = [];
+      var scanOne = function (file) {
+        if (typeof file.size === 'number' && file.size > MAX_QR_PHOTO_BYTES) {
+          oversizedCount++;
+          return Promise.resolve();
+        }
         var getSource = typeof root.createImageBitmap === 'function'
           ? root.createImageBitmap(file)
           : new Promise(function (resolve, reject) {
@@ -2354,32 +2510,60 @@
           var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
           return readCodes(src, w, h, true).then(function (codes) {
             if (src && typeof src.close === 'function') src.close();
-            return codes;
+            if (Array.isArray(codes) && codes.length) found = found.concat(codes);
           });
-        }, function () { return []; });
+        }, function () {});
+      };
+      // Decode photos sequentially so a batch of high-res phone photos never spikes mobile RAM.
+      var chain = Promise.resolve();
+      files.forEach(function (file) {
+        chain = chain.then(function () { return scanOne(file); });
       });
-      Promise.all(scans).then(function (groups) {
-        var found = [];
-        groups.forEach(function (g) { found = found.concat(g); });
+      chain.then(function () {
+        var extraNote = '';
+        if (oversizedCount) extraNote += ' Skipped ' + oversizedCount + ' photo' + (oversizedCount === 1 ? '' : 's') + ' over 20 MB.';
+        if (overflowCount) extraNote += ' Only the first ' + MAX_QR_PHOTOS + ' photos were scanned (' + overflowCount + ' extra skipped).';
         if (!found.length) {
-          setStatus(collectStatus, 'No QR code was found in the chosen picture. Try a clearer photo in which the code fills more of the picture, or paste the code that starts with AFQR1:.', 'warn');
+          setStatus(collectStatus, 'No QR code was found in the chosen picture. Try a clearer photo in which the code fills more of the picture, or paste the code that starts with AFQR1:.' + extraNote, 'warn');
           return;
         }
-        ingestText(found.join('\n'), false);
+        var res = ingestText(found.join('\n'), false);
+        if (extraNote) {
+          Promise.resolve(res && res.done).then(function () {
+            if (collectStatus && collectStatus.textContent) collectStatus.textContent += extraNote;
+          });
+        }
       });
     });
 
     doc.addEventListener('keydown', function (ev) {
-      if (!ev || ev.key !== 'Escape' || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+        return;
+      }
+      if (ev.key !== 'Escape') return;
       if (ev.target && typeof ev.target.closest === 'function' && ev.target.closest('[role="dialog"]')) return;
       if (camStream || camStarting) {
         ev.preventDefault();
         stopCamera();
         setStatus(collectStatus, 'Camera stopped.', '');
         if (camToggleBtn && typeof camToggleBtn.focus === 'function') { try { camToggleBtn.focus(); } catch (_) {} }
+        return;
+      }
+      if (demoPanel && !demoPanel.hidden) {
+        ev.preventDefault();
+        demoPanel.hidden = true;
+        announce('Closed sample sealed QR panel.');
+        if (demoStartBtn && typeof demoStartBtn.focus === 'function') { try { demoStartBtn.focus(); } catch (_) {} }
       }
     });
-    root.addEventListener('pagehide', stopCamera);
+    root.addEventListener('pagehide', function () {
+      stopCamera();
+      lastClearedCollected = null;
+      syncUndoClearButton();
+    });
     doc.addEventListener('visibilitychange', function () { if (doc.hidden) stopCamera(); });
     root.addEventListener('beforeunload', function (e) {
       if (sealedWithUnsavedKey || (publicKeyCopied && unsavedPrivateKey()) || (collected.length > 0 && !resultsExported)) {
@@ -2415,7 +2599,7 @@
 
     downloadZipBtn.addEventListener('click', function () {
       if (!collected.length) return;
-      var today = new Date().toISOString().slice(0, 10);
+      var today = localTodayIso();
       var name = 'sealed-qr-results__' + today + '.zip';
       downloadBlob(name, buildResultsZipParts(), 'application/zip');
       resultsExported = true;
@@ -2469,11 +2653,48 @@
       });
     }
 
+    function syncUndoClearButton() {
+      var btn = $('undo-clear-collected');
+      if (!lastClearedCollected || !lastClearedCollected.length) {
+        if (btn) btn.hidden = true;
+        return;
+      }
+      if (!btn && collectStatus && collectStatus.parentNode) {
+        btn = makeEl('button', {
+          type: 'button',
+          id: 'undo-clear-collected',
+          class: 'btn btn-small',
+          on: { click: function () {
+            if (!lastClearedCollected || !lastClearedCollected.length) return;
+            var restored = lastClearedCollected.slice();
+            var prevExported = lastClearedExported;
+            lastClearedCollected = null;
+            collected = restored;
+            resultsExported = prevExported;
+            syncUndoClearButton();
+            renderCollected();
+            setStatus(collectStatus, 'Restored ' + collected.length + ' cleared student result' + (collected.length === 1 ? '' : 's') + '.', 'ok');
+          } }
+        });
+        if (collectStatus.nextSibling) collectStatus.parentNode.insertBefore(btn, collectStatus.nextSibling);
+        else collectStatus.parentNode.appendChild(btn);
+      }
+      if (btn) {
+        btn.textContent = 'Undo clear (' + lastClearedCollected.length + ')';
+        btn.hidden = false;
+      }
+    }
+
     clearCollectedBtn.addEventListener('click', function () {
+      if (collected.length) {
+        lastClearedCollected = collected.slice();
+        lastClearedExported = resultsExported;
+      }
       collected = [];
       resultsExported = false;
       renderCollected();
-      setStatus(collectStatus, 'Cleared collected results from this tab.', '');
+      syncUndoClearButton();
+      setStatus(collectStatus, 'Cleared collected results from this tab.' + (lastClearedCollected && lastClearedCollected.length ? ' Press Undo clear if that was a mistake.' : ''), '');
     });
 
     if (loadCollectedSession()) {
@@ -2494,7 +2715,7 @@
         renderKey();
         setStatus(keyStatus, 'Class key ready in this browser (Key ID ' + activeKey.fingerprint + '). You can scan student QR codes right away.', 'ok');
         if (root.location && /^#scan(?:-more)?(?:=|$)/i.test(root.location.hash) && camToggleBtn) {
-          try { camToggleBtn.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); } catch (_) {}
+          scrollIntoViewRespectingMotion(camToggleBtn, { block: 'center' });
           try { camToggleBtn.focus(); } catch (_) {}
         }
       }, function () {});
@@ -2529,6 +2750,11 @@
         }
       }).catch(function () {});
     }
+    ensureSrStatus();
+    mountCvdPaletteToggle();
+    wireRovingButtons(doc.querySelector('.qr-demo-controls .qr-actions'), 'button');
+    wireRovingButtons(doc.querySelector('#collected-wrap .qr-collected-head .qr-actions'), 'button');
+    wireRovingButtons(doc.querySelector('#cam-method .qr-actions'), 'button');
     root.AlloPacketQrTools = { qrLiteracyDiLinks: qrLiteracyDiLinks };
   }
 

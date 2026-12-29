@@ -39,3 +39,11 @@
  .mix-sheet.teacher-key .paper-item b{font-size:11.5pt}
  .mix-sheet.teacher-key p{margin:3px 0;font-size:10.5pt;line-height:1.35}
 }
+@media screen and (prefers-color-scheme:dark){
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .mix-order li:before{background:#14b8a6;color:#05201c}
+}
+@media screen{
+ :root[data-udl-warm="1"] .mix-order li:before{background:#1f513f;color:#fff}
+ :root[data-udl-hc="1"] .mix-order li:before{background:#ff0;color:#000}
+}
+@media (prefers-reduced-motion:reduce){.mix-order,.mix-order *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

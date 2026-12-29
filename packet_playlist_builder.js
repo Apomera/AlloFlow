@@ -776,7 +776,11 @@
       : (cat && cat.defaultMaxItems ? cat.defaultMaxItems : 0);
 
     var items = null;
+    var stageMode = (spec && (spec.mode === 'probe' || spec.mode === 'check'))
+      ? spec.mode
+      : ((cat && (cat.mode === 'probe' || cat.mode === 'check')) ? cat.mode : undefined);
     var stretchItems = [];
+    var stretchActivity = '';
     var adapter = null;
     var extraCss = '';
     var extraLabels = null;
@@ -801,16 +805,25 @@
           activities: mActs,
           wordCount: Number(spec && spec.wordCount) || 6,
           includeModel: !(spec && spec.includeModel === false),
-          includeTransferRecheck: true,
-          mode: 'practice',
+          includeTransferRecheck: !stageMode,
+          mode: stageMode || 'practice',
         });
         multiBlocks = clone(mLes.blocks).map(function (b) {
           var lim = maxItems > 0 ? Math.min(b.items.length, Math.max(2, maxItems)) : Math.min(b.items.length, 3);
           return { activity: b.activity, items: b.items.slice(0, lim) };
         });
-        // Reserve remaining meaning items as deterministic stretch challenges for high-streak mastery branching.
-        var mMeanBlk = mLes.blocks.filter(function (b) { return b.activity === 'morph_meaning'; })[0];
-        if (mMeanBlk && mMeanBlk.items.length > 3) stretchItems = clone(mMeanBlk.items.slice(3, 5));
+        // Only offer unseen examples from the actual activity, never the
+        // introductory model, a transfer slot or a question already in the week.
+        var mMeanBlk = mLes.blocks.find(function (b) { return b.activity === 'morph_meaning'; });
+        var included = multiBlocks.find(function (b) { return b.activity === 'morph_meaning'; });
+        if (!stageMode && mMeanBlk && included) {
+          stretchActivity = 'morph_meaning';
+          stretchItems = clone(mMeanBlk.items.slice(included.items.length).filter(function (q) {
+            return !q.practice && !q.isTransferSlot;
+          // Keep one new word per stage. The last regular item in each
+          // published set is screened against the school reading samples.
+          }).slice(-1));
+        }
         if (mLes.activityTitles && typeof mLes.activityTitles === 'object') multiTitles = clone(mLes.activityTitles);
         items = multiBlocks[0].items;
         activity = multiBlocks[0].activity;
@@ -832,7 +845,7 @@
           includeReflect: !!(spec && spec.includeReflect),
           includeOrganizer: !(spec && spec.includeOrganizer === false),
           maxItems: maxItems > 0 ? maxItems : 5,
-          mode: 'practice',
+          mode: stageMode || 'practice',
         });
         multiBlocks = clone(cLes.blocks);
         if (cLes.activityTitles && typeof cLes.activityTitles === 'object') multiTitles = clone(cLes.activityTitles);
@@ -854,7 +867,7 @@
         var gOpts = {
           unitId: starterId || 'gram_z1_complete',
           itemCount: maxItems > 0 ? maxItems : 6,
-          mode: 'practice',
+          mode: stageMode || 'practice',
         };
         if (Array.isArray(spec && spec.formats) && spec.formats.length) {
           gOpts.formats = spec.formats.slice();
@@ -862,8 +875,25 @@
         var gLes = builders.grammar.buildLesson(gOpts);
         multiBlocks = clone(gLes.blocks);
         if (gLes.activityTitles && typeof gLes.activityTitles === 'object') multiTitles = clone(gLes.activityTitles);
-        var gAllChoice = gLes.blocks.filter(function (b) { return b.activity === 'gram_choice'; })[0];
-        if (gAllChoice && gAllChoice.items.length > 1) stretchItems = clone(gAllChoice.items.slice(-1));
+        if (!stageMode && gOpts.itemCount < 15) {
+          var gSeen = new Set();
+          gLes.blocks.forEach(function (b) { b.items.forEach(function (q) { gSeen.add(q.id); }); });
+          var more = builders.grammar.buildLesson(Object.assign({}, gOpts, {
+            itemCount: 15, includeModel: false, readAloud: false
+          })).blocks;
+          ['gram_choice', 'gram_clause_build', 'gram_spot'].some(function (kind) {
+            if (!multiBlocks.some(function (b) { return b.activity === kind; })) return false;
+            var reserve;
+            more.some(function (b) {
+              if (b.activity === kind) reserve = b.items.find(function (q) { return !q.practice && !gSeen.has(q.id); });
+              return !!reserve;
+            });
+            if (!reserve) return false;
+            stretchActivity = kind;
+            stretchItems = [clone(reserve)];
+            return true;
+          });
+        }
         items = multiBlocks[0].items;
         activity = multiBlocks[0].activity;
         adapter = builders.grammar.ADAPTERS[activity];
@@ -1017,9 +1047,6 @@
       items = items.slice(0, maxItems);
     }
 
-    var stageMode = (spec && (spec.mode === 'probe' || spec.mode === 'check'))
-      ? spec.mode
-      : ((cat && (cat.mode === 'probe' || cat.mode === 'check')) ? cat.mode : undefined);
     if (stageMode === 'probe' || stageMode === 'check') {
       stretchItems = [];
       items.forEach(function (it) {
@@ -1050,6 +1077,7 @@
       maxItems: maxItems,
       items: items,
       stretchItems: stretchItems,
+      stretchActivity: stretchActivity,
       adapter: adapter,
       extraCss: extraCss,
       extraLabels: extraLabels,
@@ -1450,9 +1478,18 @@
         blockCount: stBlocks.length,
       });
       if (adaptiveOn && !isStageCheck && Array.isArray(st.stretchItems) && st.stretchItems.length) {
-        stretchMap[st.activity] = (stretchMap[st.activity] || []).concat(st.stretchItems.slice(0, 2).map(function (si, siIdx) {
-          var cp = clone(si);
-          cp.id = str(cp.id, 40) || ('stretch-' + st.activity + '-' + (siIdx + 1));
+        var kind = st.stretchActivity || st.activity;
+        // The roadmap occupies block 0. Keep the extension tied to the
+        // last matching block of this stage if the subject occurs twice.
+        var targetBlock = blocks.length;
+        if (st.stretchActivity) {
+          while (targetBlock > blocks.length - stBlocks.length && blocks[targetBlock - 1].activity !== kind) targetBlock--;
+          if (targetBlock <= blocks.length - stBlocks.length) return;
+        }
+        stretchMap[kind] = (stretchMap[kind] || []).concat(st.stretchItems.slice(0, 2).map(function (si, siIdx) {
+          var cp = (audioMap || imageMap) ? rewriteMediaRefs(clone(si), audioMap, imageMap, 0) : clone(si);
+          cp.id = str(cp.id, 40) || ('stretch-' + kind + '-' + (siIdx + 1));
+          if (st.stretchActivity) { cp.activity = kind; cp.blockIndex = targetBlock; }
           return cp;
         }));
       }
@@ -1527,8 +1564,32 @@
       bilingualGlossary: bilingualGlossary,
       stationMode: !!cfg.stationMode,
     });
-    var rev = 'p' + fnv1a(basis);
-    var lessonId = slug(title, 34) + '-playlist-' + rev.slice(0, 5);
+    // A changed prompt, option, key or passage must change the revision.
+    // Keep catalog IDs stable for weekly return matching. Exclude recorded media.
+    var readingContent = allBlocks.filter(function (b) {
+      return /^(?:comp_|gram_|morph_)/.test(b.activity);
+    });
+    var offered = new Set();
+    Object.keys(stretchMap).forEach(function (kind) {
+      if (!/^(?:gram_|morph_)/.test(kind)) return;
+      stretchMap[kind] = stretchMap[kind].filter(function (q) {
+        if (seenIds[q.id] || offered.has(q.id)) return false;
+        offered.add(q.id);
+        return true;
+      });
+      if (stretchMap[kind].length) readingContent.push({ activity: kind, extensions: stretchMap[kind] });
+      else delete stretchMap[kind];
+    });
+    var readingVersion = JSON.stringify(readingContent, function (k, v) {
+      if (/audio|clip|image/i.test(k) || (typeof v === 'string' && /^data:(audio|image)\//.test(v))) return undefined;
+      return v;
+    });
+    var rev = readingContent.length ? 'r3-' + fnv1a(basis + readingVersion) : 'p' + fnv1a(basis);
+    // A weekly unit keeps its catalog ID through both CSV and JSON. Different
+    // school tracks share learner-facing titles. The revision still distinguishes versions.
+    var lessonId = typeof cfg.weeklyPackId === 'string' && /^oer_(hs|ms)_t[123]_w(1[0-2]|[1-9])$/.test(cfg.weeklyPackId)
+      ? cfg.weeklyPackId
+      : slug(title, 34) + '-playlist-' + (readingContent.length ? rev : rev.slice(0, 5));
 
     var lesson = {
       schema: 'alloflow-take-home-lesson/v2',

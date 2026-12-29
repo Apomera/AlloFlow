@@ -51,6 +51,8 @@ async function mount(page: Page, state: Record<string, unknown> = {}, dark = fal
     const wrap = document.querySelector('#wrap') as HTMLElement;
     wrap.style.cssText = 'width:100%;max-width:1180px;position:relative;display:block;margin:auto';
     wrap.setAttribute('data-stem-lab', '');
+    // In the dark theme the app draws every tool on its own light card, which the dark rules skip (renderTool, light-card).
+    if (dark) { wrap.setAttribute('data-stem-tool-surface', 'dissection'); wrap.style.background = '#ffffff'; wrap.style.color = '#0f172a'; wrap.style.colorScheme = 'light'; }
     for (const effect of effects) new Function('isDark', 'isContrast', effect.body)(dark, false);
     (window as any).__ctx.isDark = dark; (window as any).__ctx.theme = dark ? 'dark' : 'default';
     (window as any).__rerender();
@@ -110,7 +112,7 @@ test('recovery is announced as enabled and Escape returns removed-card focus wit
   await expect(recovery).toBeFocused();
   expect(await work(page)).toEqual(before);
   expect(await page.evaluate(() => (window as any).__ctx.toolData.dissection.selectedOrgan)).toBeNull();
-  expect(await page.evaluate(() => (window as any).__ctx.toolData.dissection.procedureFeedback.message)).toMatch(/occluded|not yet exposed/);
+  expect(await page.evaluate(() => (window as any).__ctx.toolData.dissection.procedureFeedback.message)).toMatch(/hidden in this view|not yet exposed/);
 
   // A saved visible record lets navigation be exercised without awarding credit.
   const saved = { 'frog|nictitating': true };

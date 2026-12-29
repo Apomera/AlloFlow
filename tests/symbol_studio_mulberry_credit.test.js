@@ -65,7 +65,11 @@ describe('Mulberry credit', () => {
     });
     await act(async () => host.querySelector('[aria-label="Find a validated Mulberry symbol"]').click());
     const dialog = host.querySelector('[role="dialog"][aria-label="Find a validated Mulberry symbol"]');
-    await act(async () => dialog.querySelector('button[aria-label="Search"]').click());
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    const online = Array.from(dialog.querySelectorAll('button')).find(button => button.textContent === 'Search online');
+    expect(online, 'explicit online search').toBeTruthy();
+    await act(async () => online.click());
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     const add = host.querySelector('[aria-label="Add validated symbol help"]');
     expect(add, 'search result').toBeTruthy();
     await act(async () => { add.click(); });

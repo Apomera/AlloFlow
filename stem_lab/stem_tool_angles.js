@@ -38,6 +38,37 @@ window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-angles-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-angles-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="protractor"]', '[data-angles-root]'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.ang-stage-card,.ang-hero)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // WCAG 1.4.3 high contrast: host buttons go black with green ink; drop the gradient painted over that black
   (function() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-angles-hc-css')) return;
@@ -6063,7 +6094,54 @@ window.StemLab = window.StemLab || {
               activeTab !== 'protractor' && h('p', { className: 'min-w-0 flex-1 text-sm font-semibold text-violet-100', style: { flexBasis: '14rem' }, 'data-angles-next-move': 'true' }, angleNext),
               h('div', { className: 'flex flex-wrap items-center gap-1.5' },
                 h('span', { className: 'ang-telemetry-pill' }, t('stem.angles.pill_band', 'Band'), ' ', h('strong', null, level === 'g4' ? 'G4' : level === 'g8' ? 'G8+' : 'G5–7')),
-                streak > 0 && h('span', { className: 'ang-telemetry-pill' }, '🔥 ', h('strong', null, String(streak)))
+                streak > 0 && h('span', { className: 'ang-telemetry-pill' }, '🔥 ', h('strong', null, String(streak))),
+                h('button', {
+                  type: 'button',
+                  'data-angles-export': 'sheet',
+                  'aria-label': t('stem.angles.export_sheet_aria', 'Export Angle & Protractor Lab Sheet as printable HTML'),
+                  onClick: function() {
+                    var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                    var bandLabel = level === 'g4' ? 'Grade 4' : level === 'g8' ? 'Grade 8+' : 'Grades 5\u20137';
+                    var rows = [
+                      ['Active Station', TAB_LABEL[activeTab] || String(activeTab || 'protractor')],
+                      ['Grade Band', bandLabel],
+                      ['Current Angle Reading', hideRead ? 'Hidden (estimate mode)' : String(convertedAngle)],
+                      ['Saved Angle Pins', String(Array.isArray(anglePins) ? anglePins.length : 0)],
+                      ['Practice Streak', String(streak || 0)]
+                    ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+                    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                      '<meta name="referrer" content="no-referrer"><title>Angle &amp; Protractor Lab Sheet</title>' +
+                      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#5b21b6;margin:0 0 6px;}h2{color:#6d28d9;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;width:36%;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                      '<h1>AlloFlow Angle &amp; Protractor Lab Sheet</h1><p>Zero-PII printable offline geometry measurement &amp; proof sheet.</p>' +
+                      '<table><tbody>' + rows + '</tbody></table>' +
+                      '<h2>Angle Classification Reference</h2><table><thead><tr><th>Category</th><th>Degree Measure</th><th>Observed Example</th></tr></thead><tbody>' +
+                      '<tr><td>Acute</td><td>0\u00B0 &lt; \u03B8 &lt; 90\u00B0</td><td>________\u00B0</td></tr>' +
+                      '<tr><td>Right</td><td>\u03B8 = 90\u00B0</td><td>90\u00B0</td></tr>' +
+                      '<tr><td>Obtuse</td><td>90\u00B0 &lt; \u03B8 &lt; 180\u00B0</td><td>________\u00B0</td></tr>' +
+                      '<tr><td>Straight / Supplementary</td><td>\u03B8 = 180\u00B0 (a + b = 180\u00B0)</td><td>________\u00B0 + ________\u00B0</td></tr>' +
+                      '</tbody></table>' +
+                      '<div class="box"><strong>Student Evidence Reflection</strong><p>1. How do you choose the inner versus outer protractor scale so you do not read the supplement by mistake?<br>________________________________________________________________________</p>' +
+                      '<p>2. Give an example of complementary (sum = 90\u00B0) or supplementary (sum = 180\u00B0) angles you tested:<br>________________________________________________________________________</p></div></body></html>';
+                    try {
+                      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                        var u = URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = u;
+                        a.download = 'angles-protractor-lab-sheet.html';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                        if (ctx && typeof ctx.announceToSR === 'function') ctx.announceToSR(t('stem.angles.sheet_exported_sr', 'Downloaded printable Angle & Protractor Lab Sheet (.html).'));
+                        if (typeof addToast === 'function') addToast(t('stem.angles.sheet_exported_toast', 'Angle Lab Sheet (.html) downloaded'), 'success');
+                      }
+                    } catch (_) {}
+                  },
+                  style: { minHeight: 44 },
+                  className: 'rounded-lg border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/25 transition-colors'
+                }, '\u2B07 ' + t('stem.angles.export_sheet_btn', 'Export Lab Sheet (.html)'))
               ),
               activeTab === 'explore' && h('div', { className: 'flex gap-2', 'data-angles-metrics': 'true' },
                 [
@@ -6114,18 +6192,22 @@ window.StemLab = window.StemLab || {
           var meta = TAB_META[activeTab] || TAB_META.explore;
           // The protractor's prompt and steps already say this: keep only its heading, for screen readers.
           if (activeTab === 'protractor') return h('h3', { 'data-angles-band-sr': 'protractor', style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap' } }, meta.title);
+          var headingInk = isContrast ? '#ffffff' : isDark ? 'var(--allo-stem-text, #e2e8f0)'
+            : 'rgb(' + [16, 8, 0].map(function (s) { return Math.round((parseInt(meta.accent.slice(1), 16) >> s & 255) * 0.55); }).join(',') + ')';
           return h('div', {
+            'data-angles-topic': activeTab,
             style: {
               margin: '0 0 12px', padding: '12px 14px', borderRadius: 12,
-              background: isContrast ? '#000000' : 'linear-gradient(135deg, ' + meta.soft + ' 0%, rgba(255,255,255,0) 100%)',
-              border: isContrast ? '2px solid #ffff00' : '1px solid ' + meta.accent + '55', borderLeft: isContrast ? '4px solid #fbbf24' : '4px solid ' + meta.accent,
+              background: isContrast ? '#000000' : isDark ? 'var(--allo-stem-canvas, #0f172a)' : 'linear-gradient(135deg, ' + meta.soft + ', transparent), #fff',
+              color: isContrast ? '#ffffff' : isDark ? 'var(--allo-stem-text-soft, #cbd5e1)' : '#475569',
+              border: isContrast ? '2px solid #ffff00' : '1px solid ' + meta.accent + '55', borderInlineStart: isContrast ? '4px solid #fbbf24' : '4px solid ' + meta.accent,
               display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap'
             }
           },
             h('div', { style: { fontSize: 28, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
-            h('div', { style: { flex: 1, minWidth: 220 } },
-              h('h3', { style: { color: isContrast ? '#ffffff' : 'rgb(' + [16, 8, 0].map(function (s) { return Math.round((parseInt(meta.accent.slice(1), 16) >> s & 255) * 0.55); }).join(',') + ')', fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
-              h('p', { style: { margin: '3px 0 0', color: isContrast ? '#ffffff' : '#475569', fontSize: 12, lineHeight: 1.45, fontStyle: 'italic' } }, meta.hint)
+            h('div', { style: { flex: '1 1 14rem', minWidth: 0, overflowWrap: 'anywhere' } },
+              h('h3', { style: { color: headingInk, fontSize: 15, fontWeight: 900, margin: 0, lineHeight: 1.3 } }, meta.title),
+              h('p', { style: { margin: '3px 0 0', fontSize: 14, lineHeight: 1.5 } }, meta.hint)
             )
           );
         })(),

@@ -8,6 +8,86 @@
   var study = m.emptyStudy(), dirty = false, page = 'build', phase = 'apply', reviewing = '', sharePhase = 'apply';
   var importLog = [], generation = 0, readToken = 0;
   var colors = ['a', 'b', 'c'];
+
+  // On-demand local script loader (strict CSP 'self' allowlist; supports http/https/file and portable Teacher Kits).
+  var OPTIONAL_SCRIPT_LOADS = Object.create(null);
+  var OPTIONAL_SCRIPTS = {
+    'packets_results_reader.js': function () { return w.AlloPacketResults || null; },
+    'word_sounds_take_home_loader.js': function () { return w.AlloWordSoundsTakeHome || null; },
+    'packets_morphology_bank.js': function () { return w.AlloMorphologyBank || null; },
+    'packet_morphology_builder.js': function () { return w.AlloPacketMorphology || null; },
+    'packets_grammar_bank.js': function () { return w.AlloGrammarBank || null; },
+    'packet_grammar_builder.js': function () { return w.AlloPacketGrammar || null; },
+    'packet_maze_builder.js': function () { return w.AlloPacketMaze || null; },
+    'packets_comp_passages.js': function () { return w.AlloCompPassages || null; },
+    'packet_comprehension_builder.js': function () { return w.AlloPacketComprehension || null; },
+    'packet_playlist_builder.js': function () { return w.AlloPacketPlaylist || null; },
+    'packet_hs_placement_builder.js': function () { return w.AlloPacketHsPlacement || null; },
+    'packets_pathway_passage.js': function () { return w.AlloPathwayPassage || null; },
+    'packets_pathway_checks.js': function () { return w.AlloPathwayChecks || null; },
+    'packets_pathway_bank.js': function () { return w.AlloReadingPathwayBank || null; },
+    'packets_pathway_deep_banks.js': function () { return w.AlloReadingPathwayDeepBanks || null; },
+    'packets_pathway_expanded_modes.js': function () { return w.AlloReadingPathwayExpanded || null; },
+    'packets_pathway_powerup.js': function () { return w.AlloReadingPathwayPowerUp || null; },
+    'packets_pathway_minibooks.js': function () { return w.AlloReadingPathwayMiniBooks || null; },
+    'packets_pathway_generators.js': function () { return w.AlloReadingPathwayGenerators || null; },
+    'packet_pathway_builder.js': function () { return w.AlloPacketPathwayBuilder || null; },
+    'packets_pathway_returns.js': function () { return w.AlloPathwayReturns || null; },
+    'packets_pathway_oral.js': function () { return w.AlloPathwayOral || null; },
+    'packets_pathway_engine.js': function () { return w.AlloReadingPathway || null; }
+  };
+  var STARTER_SCRIPTS = ['word_sounds_take_home_loader.js', 'packet_hs_placement_builder.js'];
+  var BUNDLE_SCRIPTS = [
+    'word_sounds_take_home_loader.js',
+    'packets_morphology_bank.js', 'packet_morphology_builder.js',
+    'packets_grammar_bank.js', 'packet_grammar_builder.js',
+    'packet_maze_builder.js',
+    'packets_comp_passages.js', 'packet_comprehension_builder.js',
+    'packet_playlist_builder.js'
+  ];
+  var PATHWAY_SCRIPTS = [
+    'word_sounds_take_home_loader.js',
+    'packets_pathway_passage.js', 'packets_pathway_checks.js',
+    'packets_pathway_bank.js', 'packets_pathway_deep_banks.js',
+    'packets_pathway_expanded_modes.js', 'packets_pathway_powerup.js',
+    'packets_pathway_minibooks.js', 'packets_pathway_generators.js',
+    'packet_pathway_builder.js', 'packets_pathway_returns.js',
+    'packets_pathway_oral.js', 'packets_pathway_engine.js'
+  ];
+  function ensureOptionalScript(file) {
+    var getter = Object.prototype.hasOwnProperty.call(OPTIONAL_SCRIPTS, file) ? OPTIONAL_SCRIPTS[file] : null;
+    if (!getter) return Promise.resolve(null);
+    var ready = getter();
+    if (ready) return Promise.resolve(ready);
+    if (!d || !d.head) return Promise.resolve(null);
+    if (!OPTIONAL_SCRIPT_LOADS[file]) {
+      var prefix = d.documentElement && d.documentElement.hasAttribute('data-reading-kit') ? 'program/' : '';
+      OPTIONAL_SCRIPT_LOADS[file] = new Promise(function (resolve) {
+        var settled = false;
+        var sc = el('script');
+        function finish() {
+          if (settled) return;
+          settled = true;
+          w.clearTimeout(timer);
+          sc.onload = sc.onerror = null;
+          sc.remove();
+          var val = getter();
+          if (!val) delete OPTIONAL_SCRIPT_LOADS[file];
+          resolve(val || null);
+        }
+        var timer = w.setTimeout(finish, 12000);
+        sc.src = prefix + file;
+        sc.onload = sc.onerror = finish;
+        try { d.head.appendChild(sc); } catch (_) { finish(); }
+      });
+    }
+    return OPTIONAL_SCRIPT_LOADS[file];
+  }
+  function ensureOptionalScripts(files) {
+    return (files || []).reduce(function (chain, file) {
+      return chain.then(function () { return ensureOptionalScript(file); });
+    }, Promise.resolve(null));
+  }
   function el(tag, txt, cls) {
     var n = d.createElement(tag);
     if (txt != null) n.textContent = String(txt);
@@ -55,10 +135,84 @@
     l.htmlFor = s.id = id;
     return populate(s, choices, value);
   }
+  function ensureSrStatus() {
+    var node = $('packets-sr-status') || $('rp-sr-status');
+    if (!node && d.body) {
+      node = el('div', '', 'sr-only');
+      node.id = 'packets-sr-status';
+      d.body.appendChild(node);
+    }
+    if (node) {
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    if ($('rp-status')) {
+      $('rp-status').setAttribute('aria-live', 'polite');
+      $('rp-status').setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+  function announce(message) {
+    var sr = ensureSrStatus();
+    if (sr && message) sr.textContent = String(message);
+  }
+  function prefersReducedMotion() {
+    try {
+      return !!(w && typeof w.matchMedia === 'function' && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try { node.scrollIntoView({ behavior: behavior, block: block }); }
+    catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+  }
+  var cvdOn = !!(d.documentElement && d.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  function applyCvdPalette(on) {
+    cvdOn = !!on;
+    if (d.documentElement) {
+      if (cvdOn) d.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else d.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('rp-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdOn);
+    announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function wireRovingBar(container, selector) {
+    if (!container || !container.dataset || container.dataset.rpRovingWired === '1') return;
+    container.dataset.rpRovingWired = '1';
+    container.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      var k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var list = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+      if (list.length < 2) return;
+      var idx = list.indexOf(d.activeElement);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var next = idx;
+      if (k === 'ArrowRight') next = (idx + 1) % list.length;
+      else if (k === 'ArrowLeft') next = (idx - 1 + list.length) % list.length;
+      else if (k === 'Home') next = 0;
+      else if (k === 'End') next = list.length - 1;
+      if (list[next] && typeof list[next].focus === 'function') list[next].focus();
+    });
+  }
   function show(message, failed, focus) {
     $('rp-error').textContent = ''; $('rp-status').textContent = '';
     var n = $(failed ? 'rp-error' : 'rp-status');
     n.textContent = message || '';
+    if (message) announce(message);
     if (focus) n.focus();
   }
   function safely(run) {
@@ -90,6 +244,7 @@
   function sync() {
     $('rp-unsaved').textContent = dirty ? 'Unsaved changes · save before closing' : study.plans.length ? 'Teacher file · ' + amount(study.plans.length, 'group plan') : 'No group plan yet';
     $('rp-unsaved').classList.toggle('rp-warn', dirty);
+    $('rp-unsaved').setAttribute('data-cvd-cue', dirty ? 'unsaved' : 'saved');
     $('rp-current').hidden = !study.plans.length;
     var opts = {};
     study.plans.forEach(function (p) { opts[p.id] = p.group + ' · ' + p.start; });
@@ -100,6 +255,7 @@
     page = view;
     d.querySelectorAll('[data-view]').forEach(function (s) { s.hidden = s.dataset.view !== view; });
     d.querySelectorAll('[data-panel]').forEach(function (b) {
+      b.setAttribute('data-cvd-cue', 'view-' + b.dataset.panel);
       if (b.dataset.panel === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     if (!quiet) show('');
@@ -113,7 +269,14 @@
     else if (view === 'returns') renderReturns();
     else if (view === 'groups') renderGroups();
     else if (view === 'pilot') renderPilot();
-    if (!quiet) $('rp-' + page + '-title').focus();
+    if (!quiet) {
+      var titleEl = $('rp-' + page + '-title');
+      if (titleEl) {
+        scrollIntoViewRespectingMotion(titleEl, { block: 'nearest' });
+        titleEl.focus();
+        announce('Switched to ' + String(titleEl.textContent || view).trim() + '.');
+      }
+    }
   }
   function save(name, value, type) {
     var blob = value instanceof Blob ? value : new Blob([value], { type: type || 'application/json' });
@@ -151,6 +314,7 @@
     var out = clear($('rp-print'));
     try {
       add(out, 'p', banner, 'rp-overline'); build(out);
+      announce('Printing ' + banner + '.');
       w.print();
     } finally {
       // Never leave the key in the print DOM for a later learner print.
@@ -189,17 +353,32 @@
     $('rp-group').value = ''; $('rp-codes').value = '';
     preview();
   }
-  function starter(form) {
-    var result = w.AlloPacketHsPlacement.buildHtml({ placementForm: form });
+  async function starter(form) {
+    await ensureOptionalScripts(STARTER_SCRIPTS);
+    if (!w.AlloPacketHsPlacement || typeof w.AlloPacketHsPlacement.buildHtml !== 'function') {
+      throw new Error('Starter file builder could not load. Check the local files and try again.');
+    }
+    var opts = { placementForm: form };
+    if ($('rp-device-voice') && $('rp-device-voice').checked) {
+      opts.deviceVoice = true;
+    }
+    var lang = $('rp-lang') ? String($('rp-lang').value || 'en').trim().toLowerCase() : 'en';
+    if (lang && lang !== 'en') {
+      opts.homeLanguages = [lang];
+      if (w.AlloPacketStationBilingual) opts.stationBilingual = w.AlloPacketStationBilingual;
+    }
+    var result = w.AlloPacketHsPlacement.buildHtml(opts);
     save('Reading-starter-' + form + '.html', result.html, 'text/html;charset=utf-8');
   }
-  var pathway = w.AlloReadingPathway, readingBank = w.AlloReadingPathwayBank;
+  function getPathway() { return w.AlloReadingPathway; }
+  function getReadingBank() { return w.AlloReadingPathwayBank; }
   var nextLesson = null;
   function hideLesson() {
     nextLesson = null;
     clear($('rp-next-lesson')).hidden = true;
   }
   function datedPrompt(out, review, print) {
+    var readingBank = getReadingBank();
     var plan = readingBank.TEACHER_LESSONS[review.lessonId];
     function prompt(label, text, key) {
       add(out, 'h4', label);
@@ -226,6 +405,7 @@
     }
   }
   function showLesson(review, focus) {
+    var readingBank = getReadingBank();
     if (!review || !readingBank || !readingBank.TEACHER_LESSONS[review.lessonId]) return;
     nextLesson = review;
     var host = clear($('rp-next-lesson'));
@@ -282,6 +462,7 @@
   }
   function requestedLesson(hash) {
     // Accept catalog entries only. A shared URL carries no work or reader code.
+    var pathway = getPathway();
     if (!pathway || !pathway.teacherReview) return;
     var match = /^guided=([1-9]|1[0-6])&lesson=([a-zA-Z]{1,28})(?:&skill=([a-z0-9_]{1,48}))?$/.exec(hash);
     if (!match) return;
@@ -344,6 +525,7 @@
     it.responses.forEach(function (r, i) {
       add(panel, 'p', (!i ? 'First response' : 'Response ' + (i + 1)) + ' · ' + r, 'rp-response');
     });
+    var pathway = getPathway();
     if (!match || it.provisional || !pathway || !pathway.returnedSkillSheet) return;
     var linkBox = actions(panel);
     button(linkBox, 'Find a lesson for this skill', function () {
@@ -394,8 +576,16 @@
   async function sourcePreview(file) {
     sourceClear();
     var token = readToken;
-    var reader = w.AlloPacketResults, result = await reader.read(await readFile(file, 8000000), { name: file.name });
+    await ensureOptionalScript('packets_results_reader.js');
     if (token !== readToken) return;
+    var reader = w.AlloPacketResults;
+    if (!reader || typeof reader.read !== 'function') throw new Error('Results reader could not load. Check the local files and try again.');
+    var result = await reader.read(await readFile(file, 8000000), { name: file.name });
+    if (token !== readToken) return;
+    if (result && Array.isArray(result.sessions) && result.sessions.some(function (s) { return !!(s && s.pathwayEvidence); })) {
+      await ensureOptionalScripts(PATHWAY_SCRIPTS);
+      if (token !== readToken) return;
+    }
     if (!result.ok || !result.sessions || !result.sessions.length) throw new Error('Select a Packets starter, comprehension or Guided Reading result. Group returns go in Returns.');
     if (new Set(result.sessions.map(function (s) { return s.learner; })).size !== 1) throw new Error('Review one reader at a time here. Use Add up results for class files.');
     var host = $('rp-source-note'), check = reader.secondaryPlacement(result.sessions);
@@ -466,7 +656,11 @@
   function learnerPaper(host, p, which) {
     var x = c.lesson(p, which).learner;
     add(host, 'h1', x.title);
-    add(host, 'p', x.directions.join(' ')).lang = x.language;
+    var dirEl = add(host, 'p', x.directions.join(' '));
+    dirEl.lang = x.language;
+    if (x.dir === 'rtl' || /^(ar|fa|ps|ur)$/.test(String(x.language || '').toLowerCase())) {
+      dirEl.dir = 'rtl';
+    }
     add(host, 'p', 'Code _____________________      Date _____________________');
     m.TARGETS.forEach(function (k) {
       var part = add(host, 'section');
@@ -505,7 +699,8 @@
       answerKey(add(box, 'section'), p, which);
     });
   }
-  function bundle(p) {
+  async function bundle(p) {
+    await ensureOptionalScripts(BUNDLE_SCRIPTS);
     var practice = m.practicePacket(p), zip = w.AlloPacketZip.create();
     zip.add('1-Practice.html', practice.html);
     zip.add('2-Your-turn.html', m.studentHtml(p, 'apply'));
@@ -522,8 +717,10 @@
   }
   function deliver(host, p, which) {
     clear(host);
+    host.setAttribute('data-cvd-cue', 'phase-' + which);
     var mat = c.lesson(p, which);
-    add(host, 'h4', mat.learner.title);
+    var h = add(host, 'h4', mat.learner.title);
+    h.setAttribute('data-cvd-cue', 'phase-' + which);
     note(host, which === 'entry' ? 'Give this before teaching. Record the first response, then choose or revise the plan.' :
       which === 'apply' ? 'Use after the model. Give the teacher file only to staff.' :
       which === 'later' ? 'Hold until ' + p.due + '. A later, different response is needed to document follow-up.' :
@@ -597,79 +794,91 @@
   }
   function guidedPractice(host, p) {
     var box = panel(host, 'One Guided Reading step');
-    var builder = w.AlloPacketPathwayBuilder, bank = w.AlloReadingPathwayBank, upper = w.AlloReadingPathwayPowerUp;
-    if (!builder || !bank || !upper) {
-      note(box, 'These files are unavailable. Use the printed group lesson.');
-      return;
+    function renderGuidedBody() {
+      clear(box);
+      add(box, 'h3', 'One Guided Reading step');
+      var builder = w.AlloPacketPathwayBuilder, bank = w.AlloReadingPathwayBank, upper = w.AlloReadingPathwayPowerUp;
+      if (!builder || !bank || !upper) {
+        note(box, 'These files are unavailable. Use the printed group lesson.');
+        return;
+      }
+      var names = { '': 'Choose a step' };
+      bank.MILESTONES.concat(upper.POWERUP_MILESTONES).forEach(function (s) {
+        names[s.step] = s.step + ' · ' + s.name;
+      });
+      note(box, 'Optional practice for one reader. Choose a step based on work you have seen. Steps 3–5 include shorter readings under Mini-book.');
+      var who = choose(box, 'Learner code for this file', 'rp-guided-code',
+        Object.assign({ '': 'Choose one code' }, mapLabels(p.codes, function (s) { return s; })), '');
+      var step = choose(box, 'Guided Reading step', 'rp-guided-step', names, p.levels.word === 'sound' ? '4' : '');
+      var canRecord = !d.documentElement.hasAttribute('data-reading-kit') || d.documentElement.hasAttribute('data-reading-audio');
+      var include, coverage, loading = false, revision = 0;
+      if (canRecord && builder.stepMedia) {
+        var label = add(box, 'label');
+        include = add(label, 'input');
+        include.type = 'checkbox';
+        include.id = 'rp-guided-audio';
+        include.checked = true;
+        label.appendChild(d.createTextNode(' Include recorded questions, Story Checks, mini-books and picture activities when available'));
+        coverage = add(box, 'p', '', 'rp-note');
+      } else {
+        note(box, 'This small kit has no recordings. Read together or use an installed voice for text. Use the audio edition for picture and sound tasks.');
+      }
+      var busy = add(box, 'p', '', 'rp-note');
+      busy.setAttribute('role', 'status');
+      function changedStep() {
+        revision++;
+        if (include) {
+          var media = step.value && builder.stepMedia(Number(step.value));
+          var files = w.AlloPathwayRecordings || [];
+          var available = media && (d.documentElement.hasAttribute('data-reading-audio') ||
+            [media.practiceFile, media.checkFile, media.bookFile, media.pictureFile].every(function (file) {
+              return !file || files.indexOf(file) !== -1;
+            }));
+          label.hidden = include.disabled = !available;
+          coverage.textContent = !media ? 'Choose a step to check for recordings.' :
+            available ? 'With recordings, the file can play offline without a device voice.' :
+            'This copy has no recording set for Step ' + step.value + '. The file uses text and an installed voice. Read together for sound practice.';
+        }
+        make.disabled = loading || !who.value || !step.value;
+      }
+      var make = button(actions(box), 'Get step file', async function () {
+        if (loading || !make.isConnected) return;
+        if (!who.value || !step.value || !p.codes.includes(who.value)) throw new Error('Choose a learner and a step.');
+        var code = who.value, n = Number(step.value), request = revision, audio = include && !include.disabled && include.checked;
+        var current = function () {
+          return request === revision && make.isConnected && p.id === study.active && page === 'teach' &&
+            who.value === code && Number(step.value) === n;
+        };
+        loading = make.disabled = true;
+        busy.textContent = audio ? 'Preparing the recordings for Step ' + n + '…' : 'Preparing Step ' + n + '…';
+        try {
+          var media = audio ? await lessonAudio(builder, n, current) : {};
+          if (!current()) return;
+          var html = builder.buildOfflineWindowHtml(Object.assign({ currentStep: n, radius: 0, schoolMode: true,
+            learnerCode: code, skin: 'cards' }, media));
+          save(p.group + '-' + code + '-step-' + n + '.html', html, 'text/html;charset=utf-8');
+          show('Give this step file only to ' + code + '. Review their results in Plan. Keep the Your turn return separate.');
+        } catch (e) {
+          if (current()) throw e;
+        } finally {
+          loading = false;
+          make.disabled = !who.value || !step.value;
+          busy.textContent = current() ? '' : 'Selection changed. Choose Get step file again.';
+        }
+      }, 'rp-guided-save');
+      who.onchange = step.onchange = changedStep;
+      if (include) include.onchange = changedStep;
+      changedStep();
+      note(box, 'The file contains one code and no roster. Reading tools can save a private Continue file. Reopen that copy to resume. Save work produces the results to review in Plan.');
     }
-    var names = { '': 'Choose a step' };
-    bank.MILESTONES.concat(upper.POWERUP_MILESTONES).forEach(function (s) {
-      names[s.step] = s.step + ' · ' + s.name;
-    });
-    note(box, 'Optional practice for one reader. Choose a step based on work you have seen. Steps 3–5 include shorter readings under Mini-book.');
-    var who = choose(box, 'Learner code for this file', 'rp-guided-code',
-      Object.assign({ '': 'Choose one code' }, mapLabels(p.codes, function (s) { return s; })), '');
-    var step = choose(box, 'Guided Reading step', 'rp-guided-step', names, p.levels.word === 'sound' ? '4' : '');
-    var canRecord = !d.documentElement.hasAttribute('data-reading-kit') || d.documentElement.hasAttribute('data-reading-audio');
-    var include, coverage, loading = false, revision = 0;
-    if (canRecord && builder.stepMedia) {
-      var label = add(box, 'label');
-      include = add(label, 'input');
-      include.type = 'checkbox';
-      include.id = 'rp-guided-audio';
-      include.checked = true;
-      label.appendChild(d.createTextNode(' Include recorded questions, Story Checks, mini-books and picture activities when available'));
-      coverage = add(box, 'p', '', 'rp-note');
+    if (w.AlloPacketPathwayBuilder && w.AlloReadingPathwayBank && w.AlloReadingPathwayPowerUp) {
+      renderGuidedBody();
     } else {
-      note(box, 'This small kit has no recordings. Read together or use an installed voice for text. Use the audio edition for picture and sound tasks.');
+      note(box, 'Loading Guided Reading steps…');
+      ensureOptionalScripts(PATHWAY_SCRIPTS).then(function () {
+        if (box.isConnected) renderGuidedBody();
+      });
     }
-    var busy = add(box, 'p', '', 'rp-note');
-    busy.setAttribute('role', 'status');
-    function changedStep() {
-      revision++;
-      if (include) {
-        var media = step.value && builder.stepMedia(Number(step.value));
-        var files = w.AlloPathwayRecordings || [];
-        var available = media && (d.documentElement.hasAttribute('data-reading-audio') ||
-          [media.practiceFile, media.checkFile, media.bookFile, media.pictureFile].every(function (file) {
-            return !file || files.indexOf(file) !== -1;
-          }));
-        label.hidden = include.disabled = !available;
-        coverage.textContent = !media ? 'Choose a step to check for recordings.' :
-          available ? 'With recordings, the file can play offline without a device voice.' :
-          'This copy has no recording set for Step ' + step.value + '. The file uses text and an installed voice. Read together for sound practice.';
-      }
-      make.disabled = loading || !who.value || !step.value;
-    }
-    var make = button(actions(box), 'Get step file', async function () {
-      if (loading || !make.isConnected) return;
-      if (!who.value || !step.value || !p.codes.includes(who.value)) throw new Error('Choose a learner and a step.');
-      var code = who.value, n = Number(step.value), request = revision, audio = include && !include.disabled && include.checked;
-      var current = function () {
-        return request === revision && make.isConnected && p.id === study.active && page === 'teach' &&
-          who.value === code && Number(step.value) === n;
-      };
-      loading = make.disabled = true;
-      busy.textContent = audio ? 'Preparing the recordings for Step ' + n + '…' : 'Preparing Step ' + n + '…';
-      try {
-        var media = audio ? await lessonAudio(builder, n, current) : {};
-        if (!current()) return;
-        var html = builder.buildOfflineWindowHtml(Object.assign({ currentStep: n, radius: 0, schoolMode: true,
-          learnerCode: code, skin: 'cards' }, media));
-        save(p.group + '-' + code + '-step-' + n + '.html', html, 'text/html;charset=utf-8');
-        show('Give this step file only to ' + code + '. Review their results in Plan. Keep the Your turn return separate.');
-      } catch (e) {
-        if (current()) throw e;
-      } finally {
-        loading = false;
-        make.disabled = !who.value || !step.value;
-        busy.textContent = current() ? '' : 'Selection changed. Choose Get step file again.';
-      }
-    }, 'rp-guided-save');
-    who.onchange = step.onchange = changedStep;
-    if (include) include.onchange = changedStep;
-    changedStep();
-    note(box, 'The file contains one code and no roster. Reading tools can save a private Continue file. Reopen that copy to resume. Save work produces the results to review in Plan.');
   }
 
   function transferMaterials(host, p) {
@@ -764,6 +973,7 @@
     note(main, 'Use this text for the shared lesson. Keep the independent text out of sight.');
     c.strands.forEach(function (k, i) {
       var section = add(main, 'details', null, 'rp-reveal rp-' + colors[i]);
+      section.setAttribute('data-cvd-cue', 'strand-' + k);
       section.open = i === 0;
       add(section, 'summary', [4, 5, 6][i] + ' min · ' + c.skillNames[k][p.levels[k]]);
       lessonScript(section, p, k);
@@ -771,7 +981,11 @@
     var student = panel(side, 'Learner materials', 'rp-tint');
     var pick = choose(student, 'Sample to share', 'rp-stage', mapLabels(m.PHASES, function (k) { return c.phaseNames[k]; }), sharePhase);
     var slot = add(student, 'div'); deliver(slot, p, sharePhase);
-    pick.onchange = function () { sharePhase = pick.value; deliver(slot, p, sharePhase); };
+    pick.onchange = function () {
+      sharePhase = pick.value;
+      deliver(slot, p, sharePhase);
+      announce('Selected phase: ' + (c.phaseNames[sharePhase] || sharePhase) + '.');
+    };
     var week = panel(side, 'Weekly folder');
     var cfg = m.unitConfig(p);
     note(week, 'Includes catalog practice and Your turn. Keep the later check, spare and teacher key here.');
@@ -782,7 +996,7 @@
       link(week, 'Practice sh and ch in Step 4', 'packets-pathway.html#step=4&school=1&skin=cards');
     }
     var buttons = actions(week);
-    button(buttons, 'Download weekly ZIP', function () { bundle(p); }, 'rp-zip', true);
+    button(buttons, 'Download weekly ZIP', function () { return bundle(p); }, 'rp-zip', true);
     button(buttons, 'Practice only', function () {
       var packet = m.practicePacket(p);
       save(p.group + '-practice.html', packet.html, 'text/html;charset=utf-8');
@@ -802,10 +1016,11 @@
       preview(); navigate('build');
       show('The previous plan is preserved. Review the dates, choose a fresh text and adjust the targets before creating another plan.');
     }, 'rp-revise');
-    link(row, 'View weekly practice results', 'packets-results.html');
-    link(row, 'Open Guided Reading', 'packets-pathway.html#school=1&skin=cards');
     var lbPreset = p.band === 'ms' || p.band === 'hs' ? 'morphology_upper_20' : 'literacy_k3_20';
     var lbCodes = Array.isArray(p.codes) ? p.codes.slice(0, 6).join(', ') : '';
+    link(row, 'View weekly practice results', 'packets-results.html');
+    link(row, 'Open Guided Reading',
+      'packets-pathway.html#school=1&skin=cards' + (lbCodes ? '&learners=' + encodeURIComponent(lbCodes) : ''));
     var lbLink = link(row, 'Launch Small-Group Lesson Block',
       'packets-lesson-block.html#preset=' + encodeURIComponent(lbPreset)
       + '&title=' + encodeURIComponent((p.group || 'Reading Group') + ' — Week ' + (p.week || 1))
@@ -947,7 +1162,13 @@
     var load = panel(host, null, 'rp-tint'), grid = add(load, 'div', null, 'rp-grid');
     filePicker(grid, 'Learner sample returns (.json)', 'rp-import', loadReturns, true);
     var select = choose(grid, 'Sample to review', 'rp-phase', mapLabels(m.PHASES, function (k) { return c.phaseNames[k]; }), phase);
-    select.onchange = function () { phase = select.value; reviewing = ''; renderReturns(); $('rp-phase').focus(); };
+    select.onchange = function () {
+      phase = select.value;
+      reviewing = '';
+      renderReturns();
+      $('rp-phase').focus();
+      announce('Reviewing phase: ' + (c.phaseNames[phase] || phase) + '.');
+    };
     note(load, 'Each file goes to its matching group and sample. A duplicate never adds a score. Preview optional practice in Plan.');
     if (importLog.length) {
       var detail = add(load, 'details'); detail.open = true;
@@ -976,6 +1197,7 @@
       if (s.code === reviewing) tr.classList.add('rp-active');
       add(tr, 'th', s.code).scope = 'row';
       var stat = add(tr, 'td', s.status);
+      stat.setAttribute('data-cvd-cue', 'status-' + String(s.status || 'unknown').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
       if (s.row && s.row.reviewed) note(stat, 'Reviewed ' + s.row.reviewed);
       if (s.status === 'Scheduled') note(stat, s.due);
       var controls = add(tr, 'td');
@@ -1193,9 +1415,35 @@
     mini.id = 'rp-mini';
     note(mini, 'Use only the target the group needs. A paper or digital recheck stays separate from today’s teaching.');
     var links = actions(host);
-    link(links, 'Schedule small-group rotations', 'packets-week-planner.html');
-    link(links, 'Word study studio', 'packets-morphology-teach.html');
-    link(links, 'Sentence studio', 'packets-sentence-teach.html');
+    var cleanPipe = function (v, max) {
+      return String(v == null ? '' : v).replace(/\|/g, '-').replace(/[\r\n]+/g, ' ').trim().slice(0, max || 80);
+    };
+    var rpCodesAll = [];
+    var rpWeekSlots = ['9:00–9:15', '9:20–9:35', '9:40–9:55', '10:00–10:15', '10:20–10:35', '10:40–10:55'];
+    var rpWeekRows = groups.slice(0, 6).map(function (g, idx) {
+      (g.codes || []).forEach(function (code) {
+        if (code && rpCodesAll.indexOf(code) < 0 && rpCodesAll.length < 6) rpCodesAll.push(code);
+      });
+      var days = g.strand === 'word'
+        ? ['morphology', 'spelling', 'morphology', 'fluency', 'block:morphology_upper_20']
+        : (g.strand === 'sentence'
+          ? ['sentence', 'fluency', 'sentence', 'vocab', 'block:literacy_upper_20']
+          : (g.strand === 'fluency'
+            ? ['fluency', 'chain', 'fluency', 'sentence', 'orf']
+            : ['vocab', 'fluency', 'sentence', 'vocab', 'block:literacy_upper_20']));
+      var grpName = cleanPipe(((g.plan && g.plan.group) ? (g.plan.group + ' · ') : '') + (g.label || 'Reading Group'), 80);
+      var rowCodes = cleanPipe((g.codes || []).slice(0, 6).join(', '), 160);
+      return [grpName, rpWeekSlots[idx] || '', rowCodes, ''].concat(days).join(' | ');
+    });
+    var rpLearnersCsv = rpCodesAll.join(', ');
+    var rpWeekTitle = ((groups[0] && groups[0].plan && groups[0].plan.group) ? (groups[0].plan.group + ' — ') : '') + 'Reading Plan Small-Group Rotation';
+    var rpWeekHref = 'packets-week-planner.html#title=' + encodeURIComponent(rpWeekTitle)
+      + '&rows=' + encodeURIComponent(rpWeekRows.join('\n'))
+      + (rpLearnersCsv ? '&learners=' + encodeURIComponent(rpLearnersCsv) : '')
+      + '&domain=reading';
+    link(links, 'Schedule small-group rotations', rpWeekHref);
+    link(links, 'Word study studio', 'packets-morphology-teach.html' + (rpLearnersCsv ? '#learners=' + encodeURIComponent(rpLearnersCsv) : ''));
+    link(links, 'Sentence studio', 'packets-sentence-teach.html' + (rpLearnersCsv ? '#learners=' + encodeURIComponent(rpLearnersCsv) : ''));
   }
   function percent(n) { return n === null ? 'No denominator' : (100 * n).toFixed(1).replace(/\.0$/, '') + '%'; }
   function staffReview(host) {
@@ -1207,7 +1455,10 @@
     note(box, 'Give each reviewer a different numbered copy. Ask them to work separately and explain every answer. ' +
       'Use the current group to check the weekly practice or any lesson sample. No roster goes into these forms.');
     if (!plan) note(box, 'Open or create a plan for group materials. The starter, steps and passage library are available now.');
-    var picker = choose(box, 'Questions to review', 'rp-staff-set', review.list(plan), plan ? 'week' : 'starter-A');
+    var picker = choose(box, 'Questions to review', 'rp-staff-set',
+      w.AlloCompPassages ? review.list(plan) : { 'starter-A': 'Reading starter A', 'starter-B': 'Reading starter B', quick: 'Guided Reading · quick check' },
+      plan ? 'week' : 'starter-A');
+    var pickerLoaded = !!w.AlloCompPassages;
     var caption = note(box, ''), controls = actions(box);
     var active, change = 0;
     [1, 2].forEach(function (role) {
@@ -1258,10 +1509,18 @@
     }, true);
     note(box, 'The comparison stays on this screen until you change the set or leave Pilot. Save it separately from the teacher file. Keep it with staff.');
     box.appendChild(result);
-    function select() {
-      change++;
+    async function select() {
+      var token = ++change;
       active = null;
       clear(result);
+      caption.textContent = 'Preparing question set…';
+      await ensureOptionalScripts(BUNDLE_SCRIPTS.concat(STARTER_SCRIPTS, PATHWAY_SCRIPTS));
+      if (token !== change || !box.isConnected) return;
+      if (!pickerLoaded && w.AlloCompPassages) {
+        var prevVal = picker.value || (plan ? 'week' : 'starter-A');
+        populate(picker, review.list(plan), prevVal);
+        pickerLoaded = true;
+      }
       caption.textContent = 'This set could not be prepared. Check the local lesson files.';
       active = review.reviewSet(picker.value, plan);
       caption.textContent = active.rows.length + ' questions · version ' + active.stamp +
@@ -1465,12 +1724,26 @@
     navigate(study.plans.length ? 'returns' : 'build');
   }
   function init() {
+    ensureSrStatus();
+    var headActions = d.querySelector('.rp-heading .rp-actions');
+    if (headActions && !$('rp-cvd-toggle')) {
+      var cvdBtn = el('button', cvdOn ? 'Colorblind palette: On' : 'Colorblind palette');
+      cvdBtn.type = 'button';
+      cvdBtn.id = 'rp-cvd-toggle';
+      cvdBtn.setAttribute('data-cvd-toggle', '1');
+      cvdBtn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      cvdBtn.addEventListener('click', toggleCvdPalette);
+      headActions.appendChild(cvdBtn);
+      wireRovingBar(headActions, 'button');
+    }
+    if ($('rp-nav')) wireRovingBar($('rp-nav'), 'button[data-panel]');
     var weeks = {}, topics = {};
     for (var i = 1; i <= 12; i++) weeks[i] = 'Week ' + i;
     c.topics.forEach(function (v, j) { topics[j + 1] = v; });
     populate($('rp-set'), topics, '1'); populate($('rp-week'), weeks, '1');
     c.strands.forEach(function (k, i) {
       var group = add($('rp-levels'), 'fieldset', null, 'rp-' + colors[i]);
+      group.setAttribute('data-cvd-cue', 'strand-' + k);
       add(group, 'legend', c.labels[k]);
       var row = add(group, 'div', null, 'rp-grid');
       var options = mapLabels(Object.keys(c.skillNames[k]), function (level) { return c.levels[level] + ' · ' + c.skillNames[k][level]; });
@@ -1504,8 +1777,8 @@
       });
       preview(); show('Fictional group filled. Review the three goals, then create the plan.', false, true);
     };
-    $('rp-a').onclick = function () { safely(function () { starter('A'); }); };
-    $('rp-b').onclick = function () { safely(function () { starter('B'); }); };
+    $('rp-a').onclick = function () { safely(function () { return starter('A'); }); };
+    $('rp-b').onclick = function () { safely(function () { return starter('B'); }); };
     $('rp-source').onchange = function () {
       var f = this.files && this.files[0]; if (f) safely(function () { return sourcePreview(f); });
     };
@@ -1539,6 +1812,43 @@
     $('rp-clear').onclick = function () {
       if (!w.confirm('Clear all groups and observations in this tab? Save the teacher file first. Downloads will stay on disk.')) return;
       replaceStudy(m.emptyStudy()); show('Workspace cleared. Remove downloaded copies according to school policy.', false, true);
+    };
+    d.addEventListener('keydown', function (ev) {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var k = String(ev.key || '');
+      if (k === 'Escape') {
+        var nextBox = $('rp-next-lesson');
+        if (nextBox && !nextBox.hidden) {
+          ev.preventDefault();
+          hideLesson();
+          announce('Closed guided lesson panel.');
+          return;
+        }
+        var activeSection = d.querySelector('[data-view]:not([hidden])');
+        var openFold = (activeSection && activeSection.querySelector('details[open]')) || d.querySelector('main details[open]');
+        if (openFold) {
+          ev.preventDefault();
+          openFold.open = false;
+          var sum = openFold.querySelector('summary');
+          if (sum && typeof sum.focus === 'function') { try { sum.focus(); } catch (_) {} }
+          announce('Closed details panel.');
+          return;
+        }
+        return;
+      }
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      if (k.toLowerCase() === 'c') {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
+    });
+    w.AlloPacketReadingPlanA11y = {
+      toggleCvdPalette: toggleCvdPalette,
+      prefersReducedMotion: prefersReducedMotion,
+      scrollIntoViewRespectingMotion: scrollIntoViewRespectingMotion,
+      announce: announce
     };
     w.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
     w.addEventListener('pageshow', function (e) { if (e.persisted) replaceStudy(m.emptyStudy()); });

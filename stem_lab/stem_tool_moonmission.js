@@ -12434,6 +12434,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     document.head.appendChild(st);
   })();
 
+  function MoonMissionSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e1b4b', color: '#e0e7ff', border: '1px solid #818cf8', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#eef2ff', color: '#3730a3', border: '1px solid #4f46e5', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-moonmission-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-moonmission-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('moonMission', {
     icon: '\uD83D\uDE80',
     label: 'Moon Mission',
@@ -13483,9 +13511,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var craftPt = phaseNum >= 10 ? [52, 42] : (wpCoords[curIdx] || wpCoords[0]);
             return h('div', { className: 'mm-trajectory-ribbon' },
               h('svg', {
-                viewBox: '0 0 560 70', width: '100%', height: 'auto', role: 'img',
+                viewBox: '0 0 560 70', width: '100%', role: 'img',
                 'aria-label': t('stem.moonmission.cislunar_profile_aria', 'Earth-to-Moon 10-phase orbital mission trajectory showing completed and active legs'),
-                style: { display: 'block', maxHeight: 74 }
+                style: { display: 'block', height: 'auto', maxHeight: 74 }
               },
                 h('path', { d: 'M52 36 C160 12 360 12 496 36', fill: 'none', stroke: isContrast ? '#00ff00' : 'rgba(56,189,248,0.55)', strokeWidth: 2, strokeDasharray: '5 4' }),
                 h('path', { d: 'M496 36 C380 58 170 58 52 36', fill: 'none', stroke: isContrast ? '#ffff00' : 'rgba(167,139,250,0.5)', strokeWidth: 2, strokeDasharray: '5 4' }),
@@ -21019,7 +21047,71 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
               );
             })
           )
-        )
+        ),
+        h(MoonMissionSheetExportBar, {
+          React: React,
+          isDark: !!ctx.isDark && !isContrast,
+          isContrast: isContrast,
+          onExport: function() {
+            var esc = function(s) {
+              return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            };
+            var phaseName = (activePhase && activePhase.name) ? String(activePhase.name) : ('Phase ' + String(phase + 1));
+            var phaseLabel = phase >= 10 ? 'Mission Complete (10 / 10)' : ('Phase ' + String(phase + 1) + ' of 10 \u2014 ' + phaseName);
+            var diffLabel = (typeof d.difficulty === 'string' && d.difficulty) ? d.difficulty : 'explorer';
+            var sampleTypes = mmSampleTypeCount(d.lunarSamples);
+            var quizRight = (typeof d.quizCorrect === 'number' && isFinite(d.quizCorrect)) ? d.quizCorrect : 0;
+            var landingStr = d.landingResult
+              ? ('vV ' + Number(d.landingResult.vVel).toFixed(2) + ' m/s \u00B7 vH ' + Number(d.landingResult.hVel).toFixed(2) + ' m/s')
+              : 'Powered descent not yet logged';
+            var entryAngleStr = Number(_mmEntryAngle).toFixed(1) + '\u00B0';
+            var metaRows = [
+              ['Active Mission Phase', phaseLabel],
+              ['Difficulty Mode', diffLabel],
+              ['Lunar Samples Collected', String(sampleTypes) + ' / 8 sample types'],
+              ['Entry Corridor Angle', entryAngleStr],
+              ['Lunar Module Touchdown Telemetry', landingStr],
+              ['Quiz & Mission Telemetry', String(quizRight) + ' quiz correct \u00B7 ' + String(earnedBadgeCount) + ' badges \u00B7 ' + String(missionLog.length) + ' log entries']
+            ].map(function(r) {
+              return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+            }).join('');
+            var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+              '<meta name="referrer" content="no-referrer"><title>Apollo Moon Mission Lab Sheet</title>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#312e81;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+              '<h1>AlloFlow Apollo Moon Mission Lab Sheet</h1>' +
+              '<p>Zero-PII printable offline aerospace &amp; orbital mechanics log \u00B7 Rocket equation (\u0394v), lunar gravity, powered descent, and atmospheric re-entry.</p>' +
+              '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+              '<table><tbody>' + metaRows + '</tbody></table>' +
+              '<h2>Orbital Mechanics &amp; Mission Physics</h2><table><thead><tr><th>Concept</th><th>Equation / Flight Constraint</th></tr></thead><tbody>' +
+              '<tr><td><strong>Tsiolkovsky Rocket Equation</strong></td><td>\u0394v = I_sp \u00B7 g_0 \u00B7 ln(m_0 / m_f) \u2014 staging drops empty tank mass to reach lunar transfer velocity (~12.5 km/s total).</td></tr>' +
+              '<tr><td><strong>Lunar Gravity &amp; Descent</strong></td><td>g_Moon \u2248 1.62 m/s\u00B2 (~1/6 Earth); kill horizontal drift and keep vertical touchdown speed gentle while watching propellant margin.</td></tr>' +
+              '<tr><td><strong>Re-Entry Corridor</strong></td><td>Too shallow skips back into space; too steep spikes g-load and heat-shield temperature.</td></tr>' +
+              '</tbody></table>' +
+              '<div class="box"><strong>Student Mission Engineering Reflection</strong>' +
+              '<p>1. Explain how propellant mass ratio and specific impulse (I_sp) affected your \u0394v budget during the mission:<br>________________________________________________________________________</p>' +
+              '<p>2. Describe one critical mission decision (fuel margin, EVA, or re-entry angle) and the physics behind your choice:<br>________________________________________________________________________</p></div>' +
+              '</main></body></html>';
+            try {
+              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'alloflow-moonmission-lab-sheet.html';
+              a.rel = 'noopener noreferrer';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+              var srMsg = t('stem.moonmission.sr_sheet_exported', 'Exported printable zero-PII Apollo Moon Mission Lab Sheet (.html).');
+              if (typeof announceToSR === 'function') announceToSR(srMsg);
+              if (typeof addToast === 'function') addToast(t('stem.moonmission.toast_sheet_exported', 'Moon Mission Lab Sheet (.html) downloaded'), 'success');
+            } catch (_) {}
+          },
+          ariaLabel: t('stem.moonmission.export_lab_sheet_aria', 'Export printable zero-PII Apollo Moon Mission Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + t('stem.moonmission.export_lab_sheet', 'Lab Sheet (.html)')
+        })
       );
     }
   });

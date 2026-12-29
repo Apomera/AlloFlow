@@ -22,6 +22,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-weldlab-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-weldlab-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"weldLab\"],[data-stem-tool-shell=\"weldLab\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,ol,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"weldLab\"] section,[data-stem-tool-shell=\"weldLab\"] ul.mt-3.grid,[data-stem-tool-shell=\"weldLab\"] ul.mt-3.grid>li{width:100%!important;max-width:100%!important;min-width:0!important}[data-stem-tool-shell=\"weldLab\"] ol.mb-8,[data-stem-tool-shell=\"weldLab\"] ul.mt-3.grid{padding:0!important;padding-inline-start:0!important}[data-stem-tool-shell=\"weldLab\"] li.relative{padding-left:0!important;padding-right:0!important;padding-inline-start:0!important}[data-stem-tool-shell=\"weldLab\"] section.p-4{padding:12px!important}[data-stem-tool-shell=\"weldLab\"] .flex,[data-stem-tool-shell=\"weldLab\"] [style*=\"display: flex\"],[data-stem-tool-shell=\"weldLab\"] [style*=\"display:flex\"]{flex-wrap:wrap}[data-stem-tool-shell=\"weldLab\"] .grid,[data-stem-tool-shell=\"weldLab\"] ul.grid,[data-stem-tool-shell=\"weldLab\"] [style*=\"grid-template-columns\"]{grid-template-columns:minmax(0,1fr)!important}[data-stem-tool-shell=\"weldLab\"] [style*=\"min-width\"]{min-width:0!important}[data-stem-tool-shell=\"weldLab\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"weldLab\"] .whitespace-nowrap,[data-stem-tool-shell=\"weldLab\"] [style*=\"white-space: nowrap\"],[data-stem-tool-shell=\"weldLab\"] [style*=\"white-space:nowrap\"]{white-space:normal!important}[data-stem-tool-shell=\"weldLab\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"weldLab\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"weldLab\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
 
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   (function() {
@@ -220,6 +221,52 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       '.weldlab-scene-options[open]>summary{margin-bottom:10px;border-bottom:1px solid #fed7aa}',
       '@container(min-width:1000px){.weldlab-workbench{grid-template-columns:minmax(0,1fr) 270px;align-items:start}.weldlab-stage{grid-column:1;grid-row:1}.weldlab-controls{grid-column:2;grid-row:1}.weldlab-results{grid-column:1/-1;grid-row:2}}',
       '@media print{.weldlab-workbench{display:block}.weldlab-controls{position:static}.weldlab-stage,.weldlab-results{display:block}.weldlab-setup-body{display:grid!important}}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
+  // Home header, labelled pictures and small layout helpers. Container queries, so
+  // the tool lays out by the room it has rather than by the browser window.
+  (function () {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('weldlab-guide-css')) return;
+    var st = document.createElement('style');
+    st.id = 'weldlab-guide-css';
+    st.textContent = [
+      '.weldlab-hero,.weldlab-picture,.weldlab-brief{container-type:inline-size}',
+      '.weldlab-hero{border-radius:20px;overflow:hidden}',
+      '.weldlab-hero-body{display:grid;grid-template-columns:minmax(0,1fr)}',
+      '.weldlab-hero-copy{padding:24px;min-width:0}',
+      '.weldlab-hero-art{padding:0 16px 16px;min-width:0;align-self:center}',
+      '@container(min-width:760px){.weldlab-hero-body{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.weldlab-hero-copy{padding:28px}.weldlab-hero-art{padding:20px 20px 20px 0}}',
+      '.weldlab-picture-body{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:12px}',
+      '.weldlab-picture-parts{display:grid;gap:2px;margin:0;padding:0;list-style:none;align-content:start}',
+      '.weldlab-picture-parts>li{margin:0}',
+      '.weldlab-picture-part{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;width:100%;min-height:44px;text-align:left;padding:5px 8px}',
+      '@container(min-width:680px){.weldlab-picture-body{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}',
+      // A strip of steps reads best with each explanation under its own panel.
+      '@container(min-width:600px){.weldlab-picture-cols3,.weldlab-picture-cols5{grid-template-columns:minmax(0,1fr)}.weldlab-picture-cols3 .weldlab-picture-parts{grid-template-columns:repeat(3,minmax(0,1fr))}.weldlab-picture-cols5 .weldlab-picture-parts{grid-template-columns:repeat(5,minmax(0,1fr))}.weldlab-picture-cols5 .weldlab-picture-part{flex-direction:column;gap:6px}}',
+      '.weldlab-brief-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}',
+      '@container(min-width:760px){.weldlab-brief-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}',
+      // Drawings shrink with the page; their words should not shrink as fast.
+      '@container(max-width:460px){.weldlab-hero-art,.weldlab-picture-body{--weld-art-text:1.25}}',
+      '.weldlab-map-list{display:none}',
+      '.weldlab-dpad{display:grid;grid-template-columns:repeat(3,56px);gap:8px}.weldlab-dpad>button{min-height:44px!important;width:100%!important}',
+      '.weldlab-side{display:grid;grid-template-columns:var(--side,84px) minmax(0,1fr);column-gap:12px;align-items:start}.weldlab-side>*{grid-column:2}.weldlab-side>svg{grid-column:1;grid-row:1/span 3}@media(max-width:480px){.weldlab-side{row-gap:6px}.weldlab-side>p{grid-column:1/-1}.weldlab-side>svg{grid-row:1}.weldlab-side>div{align-self:center}}',
+      '.weldlab-card-art{height:auto;aspect-ratio:280/128}@media(max-width:480px){.weldlab-card-art{height:88px;aspect-ratio:auto}}',
+      '@container(max-width:460px){.weldlab-art-wide{--weld-art-text:1.35}.weldlab-map-body{overflow:hidden;border-radius:12px}.weldlab-map-body>svg{width:155%!important;max-width:none!important;margin-left:-26.5%}.weldlab-map-name{display:none}.weldlab-map-list{display:flex;flex-wrap:wrap;gap:2px 14px;padding:8px 2px 0}}',
+      '.weldlab-ledger{container-type:inline-size}',
+      '.weldlab-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;list-style:none;margin:12px 0 0;padding:0}.weldlab-words>li{display:flex;gap:12px;align-items:center;min-width:0}',
+      '@media(max-width:480px){.weldlab-side>.weldlab-full{grid-column:1/-1}}',
+      '@container(min-width:720px){.weldlab-ledger-scale{margin-right:240px}.weldlab-ledger-row{display:grid;grid-template-columns:minmax(0,1fr) 240px;align-items:start}.weldlab-ledger-row>div,.weldlab-ledger-row>details[open],.weldlab-ledger-row[data-on=true]>details{grid-column:1/-1}}',
+      '.weldlab-path-unit{padding-left:3.5rem}',
+      '.weldlab-path-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}',
+      // Phones: no rail, and the picture sits beside the name instead of above it.
+      '@media (max-width:639px){.weldlab-path-unit{padding-left:0}.weldlab-path-rail{display:none!important}.weldlab-path-card{flex-direction:row}.weldlab-path-card>svg{width:112px;flex:0 0 112px;height:auto;min-height:72px;max-height:none!important}}',
+      '@media (min-width:1024px){.weldlab-stay{position:sticky;top:12px;align-self:start}}',
+      // Captions were set at 10 and 11 px in 63 places; 12 px is the floor now.
+      '[data-weld-view] [class*="text-[0.6"]{font-size:.75rem}',
+      '@media print{.weldlab-stay{position:static}.weldlab-picture{break-inside:avoid}}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -6664,6 +6711,19 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       { key: 'awsSymbols', kind: 'topic', re: /symbol|a2\.4|arrow\s*side|other\s*side|field\s*weld|all[\s-]*around|throat|0\.707|fillet/i }
     ];
 
+    // Tried only after the technical terms above, so they never change what those find.
+    var PLAIN_ROUTES = [
+      { key: 'burnthrough', kind: 'defect', re: /\bhole\s+(?:in|into|through)\s+(?:(?:the|my|a)\s+)?(?:plate|metal|sheet|steel|pipe)|\b(?:blew|blows?|blowing|burn(?:ed|s|t|ing)?|melt(?:ed|s|ing)?)\s+(?:\w+\s+){0,3}through\b/i },
+      { key: 'porosity', kind: 'defect', re: /\bholes?\b|\bpit(?:s|ted)?\b|spong(?:e|y)|\brust|\bpaint|\boily?\b|\bdirty\b|\bwind/i },
+      { key: 'lackOfFusion', kind: 'defect', re: /(?:n[o']?t|not|never|wo\s*n'?t)\s+(?:stick|stuck|sticking|join|fus|hold|penetrat|melt)|sits?\s+on\s+top|sitting\s+on\s+top|(?:fell|came|broke)\s+(?:off|apart)|penetrat|too\s+cold/i },
+      { key: 'spatter', kind: 'defect', re: /little\s+balls|splash|\bspecks?\b|messy/i },
+      { key: 'overlap', kind: 'defect', re: /\blump|\bblob|\bhump/i },
+      { key: 'heatInput', kind: 'topic', re: /\bheat\b|too\s+(?:hot|fast|slow)|travel\s*speed|\bamps?\b|amperage|\bvolts?\b|voltage/i },
+      { key: 'shieldingGas', kind: 'topic', re: /\bgas(?:es)?\b/i },
+      { key: 'preheatInterpass', kind: 'topic', re: /\bwarm|\bcool(?:s|ed|ing)?\b/i },
+      { key: 'wpsEssential', kind: 'topic', re: /certif|licen[sc]e|weld(?:ing)?\s+test|\bpositions?\b|overhead/i }
+    ];
+
     var VIEW_DEFAULT_COACH = {
       heatInput: { kind: 'topic', id: 'heatInput' },
       beadLab: { kind: 'topic', id: 'heatInput' },
@@ -6701,13 +6761,16 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       } else if (top && _has(COACH_TOPICS, top)) {
         entry = COACH_TOPICS[top];
       } else if (q) {
-        for (var i = 0; i < QUERY_ROUTES.length; i++) {
-          if (QUERY_ROUTES[i].re.test(q)) {
-            entry = QUERY_ROUTES[i].kind === 'defect' ? COACH_DEFECTS[QUERY_ROUTES[i].key] : COACH_TOPICS[QUERY_ROUTES[i].key];
+        var routes = QUERY_ROUTES.concat(PLAIN_ROUTES);
+        for (var i = 0; i < routes.length; i++) {
+          if (routes[i].re.test(q)) {
+            entry = routes[i].kind === 'defect' ? COACH_DEFECTS[routes[i].key] : COACH_TOPICS[routes[i].key];
             break;
           }
         }
       }
+      // Everything below is a default, not an answer. The caller has to be able to tell.
+      var matched = !!entry;
       if (!entry && liveAnalysis && liveAnalysis.primaryRisk && liveAnalysis.primaryRisk !== 'clean' && _has(COACH_DEFECTS, liveAnalysis.primaryRisk)) {
         entry = COACH_DEFECTS[liveAnalysis.primaryRisk];
       }
@@ -6726,6 +6789,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var ttsText = entry.title + '. ' + summary + ' Key adjustment: ' + (adjustments[0] || '') + ' Code criterion: ' + entry.awsAsmeCriteria;
       return {
         id: entry.id,
+        matched: matched,
         kind: entry.kind,
         title: entry.title,
         summary: summary,
@@ -6855,6 +6919,1425 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     return _deepFreeze(api);
   })();
   window.WeldLabPure = WeldLabPure;
+
+  // ═══ WL2 PICTURES ═══
+  // One drawing kit behind three things: a distinct picture for every module
+  // card, the labelled "big picture" that opens each reading module, and the
+  // PPE closet icons. Inline SVG only: no image requests, no canvas, no motion.
+  // Colour means the same thing in every scene: orange = weld metal, cyan =
+  // shielding, violet = heat-affected, grey = metal that never melted.
+  function wl2Kit(h, isContrast) {
+    var n = 0;
+    var C = isContrast
+      ? { bg: '#000000', panel: '#000000', ink: '#ffffff', soft: '#ffffff', steel: '#000000', dark: '#000000', edge: '#ffffff', hot: '#ffff00', core: '#ffffff', haz: '#000000', hazEdge: '#00ffff',
+          cool: '#00ffff', gas: '#000000', good: '#00ff00', bad: '#ffff00', badge: '#ffff00', badgeInk: '#000000', skin: '#000000', cloth: '#000000', water: '#000000', earth: '#000000' }
+      : { bg: '#0f172a', panel: '#1b2942', ink: '#f1f5f9', soft: '#cbd5e1', steel: '#8492a6', dark: '#46546a', edge: '#cbd5e1', hot: '#fb923c', core: '#fef3c7', haz: '#7c5cc4', hazEdge: '#c4b5fd',
+          cool: '#67e8f9', gas: '#155e75', good: '#4ade80', bad: '#fda4af', badge: '#fde68a', badgeInk: '#0f172a', skin: '#c68642', cloth: '#34507c', water: '#0c4a6e', earth: '#3f4a3c' };
+    function e(tag, props, child) { props.key = 'w' + (n++); return child === undefined ? h(tag, props) : h(tag, props, child); }
+    return {
+      C: C,
+      path: function (d, fill, stroke, sw, extra) { return e('path', Object.assign({ d: d, fill: fill || 'none', stroke: stroke || 'none', strokeWidth: sw || 0, strokeLinejoin: 'round', strokeLinecap: 'round' }, extra)); },
+      line: function (x1, y1, x2, y2, stroke, sw, extra) { return e('line', Object.assign({ x1: x1, y1: y1, x2: x2, y2: y2, stroke: stroke, strokeWidth: sw || 2, strokeLinecap: 'round' }, extra)); },
+      rect: function (x, y, w, ht, fill, stroke, sw, rx, extra) { return e('rect', Object.assign({ x: x, y: y, width: w, height: ht, rx: rx || 0, fill: fill || 'none', stroke: stroke || 'none', strokeWidth: sw || 0 }, extra)); },
+      circ: function (cx, cy, r, fill, stroke, sw, extra) { return e('circle', Object.assign({ cx: cx, cy: cy, r: r, fill: fill || 'none', stroke: stroke || 'none', strokeWidth: sw || 0 }, extra)); },
+      oval: function (cx, cy, rx, ry, fill, stroke, sw, extra) { return e('ellipse', Object.assign({ cx: cx, cy: cy, rx: rx, ry: ry, fill: fill || 'none', stroke: stroke || 'none', strokeWidth: sw || 0 }, extra)); },
+      text: function (x, y, s, fill, size, anchor, extra) { return e('text', Object.assign({ x: x, y: y, fill: fill || C.ink, fontWeight: 700, textAnchor: anchor || 'middle', style: { fontSize: 'calc(var(--weld-art-text, 1) * ' + (size || 14) + 'px)' } }, extra), s); },
+      arrow: function (x1, y1, x2, y2, stroke, sw) {
+        var a = Math.atan2(y2 - y1, x2 - x1), s = 4 + (sw || 2) * 2;
+        var p = function (t) { return (x2 - s * Math.cos(a + t)).toFixed(1) + ' ' + (y2 - s * Math.sin(a + t)).toFixed(1); };
+        return e('path', { d: 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + ' M' + p(0.5) + ' L' + x2 + ' ' + y2 + ' L' + p(-0.5), fill: 'none', stroke: stroke, strokeWidth: sw || 2, strokeLinecap: 'round', strokeLinejoin: 'round' });
+      },
+      group: function (props, kids) { return e('g', props, kids); }
+    };
+  }
+
+  // Menu specimens that used to be shared: four modules carried one defect
+  // picture, five one blueprint, three one career chart. Each now shows what
+  // the student will actually meet inside. 240 x 96, decorative.
+  function wl2MenuArt(h, id, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C;
+    var plate = isContrast ? '#000000' : '#334155';
+    if (id === 'heatInput') return k.group({}, [
+      k.path('M64 80 A56 56 0 0 1 80.4 40.4', null, C.cool, 11, { strokeLinecap: 'butt' }),
+      k.path('M83 38 A56 56 0 0 1 119 24', null, C.good, 11, { strokeLinecap: 'butt' }),
+      k.path('M122 24 A56 56 0 0 1 158 38.8', null, isContrast ? '#ffffff' : '#fbbf24', 11, { strokeLinecap: 'butt' }),
+      k.path('M160.5 41.4 A56 56 0 0 1 176 80', null, isContrast ? '#ffff00' : '#f43f5e', 11, { strokeLinecap: 'butt' }),
+      k.line(120, 80, 101, 44, C.ink, 4), k.circ(120, 80, 7, C.ink),
+      k.path('M208 82 Q190 82 190 65 Q190 54 201 42 Q202 52 208 54 Q208 40 202 30 Q226 44 226 65 Q226 82 208 82 Z', C.hot, C.ink, 1.5),
+      k.path('M208 78 Q200 77 201 67 Q207 65 208 57 Q216 65 215 70 Q214 78 208 78 Z', C.core),
+      k.path('M34 24 L22 50 H32 L26 74 L46 42 H35 L42 24 Z', C.cool)]);
+    if (id === 'speedChallenge') return k.group({}, [
+      k.rect(16, 30, 104, 34, isContrast ? '#000000' : '#14532d', C.good, 1.5), k.rect(120, 52, 74, 18, isContrast ? '#000000' : '#14532d', C.good, 1.5),
+      k.path('M16 44 Q34 36 50 50 T84 46 T116 52 Q124 74 136 62 T160 60', null, C.ink, 3), k.circ(160, 60, 5, C.hot, C.ink, 1.5),
+      k.line(120, 16, 120, 84, isContrast ? '#ffff00' : '#facc15', 1.5, { strokeDasharray: '4 3' }),
+      k.circ(214, 38, 15, plate, C.ink, 2), k.line(214, 38, 214, 28, C.cool, 2.5), k.line(214, 38, 221, 42, C.cool, 2.5), k.line(209, 18, 219, 18, C.ink, 4), k.line(214, 19, 214, 23, C.ink, 3)]);
+    if (id === 'processCompare') return k.group({}, [
+      k.rect(14, 76, 212, 12, plate, C.edge, 1),
+      k.path('M34 10 H62 V44 L57 58 H39 L34 44 Z', plate, C.ink, 2), k.line(48, 26, 48, 70, C.hot, 4), k.path('M39 60 L28 75 H68 L57 60 Z', C.cool, null, 0, { opacity: 0.35 }), k.oval(48, 76, 11, 4, C.hot),
+      k.path('M106 14 H134 V42 L129 56 H111 L106 42 Z', plate, C.ink, 2), k.path('M118 40 H122 V62 L120 70 L118 62 Z', C.ink), k.line(164, 40, 131, 73, C.hot, 5), k.path('M111 58 L100 75 H140 L129 58 Z', C.cool, null, 0, { opacity: 0.35 }), k.oval(120, 76, 11, 4, C.hot),
+      k.line(206, 10, 196, 68, C.cool, 11, { strokeLinecap: 'butt' }), k.line(208, 2, 195, 72, C.hot, 5), k.circ(194, 68, 13, C.cool, null, 0, { opacity: 0.3 }), k.oval(193, 76, 11, 4, C.hot)]);
+    if (id === 'processSleuth') return k.group({}, [
+      k.rect(30, 12, 104, 74, isContrast ? '#000000' : '#f8fafc', C.ink, 2, 5), k.rect(64, 6, 36, 12, plate, C.ink, 1.5, 3),
+      k.line(42, 32, 122, 32, C.steel === '#000000' ? '#ffffff' : '#64748b', 4), k.line(42, 46, 76, 46, C.steel === '#000000' ? '#ffffff' : '#64748b', 4),
+      k.line(84, 46, 118, 46, isContrast ? '#ffff00' : '#ea580c', 6), k.line(42, 60, 68, 60, isContrast ? '#ffff00' : '#ea580c', 6), k.line(76, 60, 112, 60, C.steel === '#000000' ? '#ffffff' : '#64748b', 4), k.line(42, 74, 96, 74, C.steel === '#000000' ? '#ffffff' : '#64748b', 4),
+      k.circ(154, 44, 23, plate, C.cool, 4, { fillOpacity: isContrast ? 1 : 0.55 }), k.line(171, 61, 190, 82, C.cool, 8), k.text(154, 54, '?', C.ink, 28)]);
+    if (id === 'jointCatalog') return k.group({}, [
+      k.rect(12, 44, 19, 11, plate, C.edge, 1.5), k.rect(35, 44, 19, 11, plate, C.edge, 1.5), k.path('M27 44 H39 L33 55 Z', C.hot),
+      k.rect(62, 50, 30, 10, plate, C.edge, 1.5), k.rect(76, 39, 30, 10, plate, C.edge, 1.5), k.path('M76 49 V39 L66 49 Z', C.hot),
+      k.rect(114, 60, 38, 10, plate, C.edge, 1.5), k.rect(128, 28, 10, 32, plate, C.edge, 1.5), k.path('M128 60 V50 L118 60 Z M138 60 V50 L148 60 Z', C.hot),
+      k.rect(161, 28, 10, 42, plate, C.edge, 1.5), k.rect(171, 60, 28, 10, plate, C.edge, 1.5), k.path('M171 60 V50 L181 60 Z', C.hot),
+      k.rect(208, 34, 8, 36, plate, C.edge, 1.5), k.rect(217, 34, 8, 36, plate, C.edge, 1.5), k.path('M208 34 Q216 24 225 34 Z', C.hot)]);
+    if (id === 'symbolsReader') return k.group({}, [
+      k.line(70, 40, 206, 40, C.cool, 3), k.path('M70 40 L30 76', null, C.cool, 3), k.path('M26 80 L31 66 L40 75 Z', C.cool),
+      k.path('M122 41 V66 L148 41 Z', C.hot, C.ink, 1.5), k.circ(70, 40, 8, null, C.ink, 2), k.path('M70 32 V10 L92 17 L70 24', C.hot, C.ink, 1.5),
+      k.path('M206 40 L222 28 M206 40 L222 52', null, C.cool, 3), k.text(106, 62, '1/4', C.ink, 16), k.rect(14, 80, 60, 8, plate, C.edge, 1)]);
+    if (id === 'mathBlueprint') return k.group({}, [
+      k.path('M56 14 V68 H142 Z', plate, C.ink, 2.5), k.path('M56 58 H66 V68', null, C.cool, 2), k.text(44, 46, '6', C.ink, 15), k.text(98, 84, '8', C.ink, 15), k.text(112, 36, '10', C.hot, 16),
+      k.rect(162, 14, 26, 70, isContrast ? '#000000' : '#fde68a', C.ink, 1.5, 2), k.path('M162 24 H176 M162 34 H171 M162 44 H176 M162 54 H171 M162 64 H176 M162 74 H171', null, isContrast ? '#ffff00' : '#78350f', 2),
+      k.text(210, 42, '3', C.ink, 16), k.line(200, 48, 220, 48, C.ink, 2), k.text(210, 64, '16', C.ink, 16)]);
+    if (id === 'defectDiagnose') return k.group({}, [
+      k.path('M44 20 C90 20 92 48 134 48 M44 76 C90 76 92 48 134 48', null, C.edge, 2, { strokeDasharray: '4 4', opacity: 0.7 }), k.path('M44 48 H130', null, C.hot, 4),
+      k.circ(34, 20, 11, plate, C.cool, 2), k.path('M34 14 V26 M28 20 H40', null, C.cool, 2),
+      k.circ(34, 48, 13, C.hot, C.ink, 2), k.path('M36 40 L30 50 H35 L32 57 L40 46 H35 Z', isContrast ? '#000000' : '#431407'),
+      k.circ(34, 76, 11, plate, C.cool, 2), k.path('M27 76 Q31 70 34 76 T41 76', null, C.cool, 2),
+      k.rect(138, 46, 90, 32, plate, C.edge, 1.5), k.path('M158 46 Q183 22 208 46 Q200 72 183 72 Q166 72 158 46 Z', C.hot, C.ink, 1.5), k.path('M185 28 L179 40 L187 50 L181 64', null, isContrast ? '#000000' : '#0f172a', 3)]);
+    if (id === 'defectCatalog') {
+      var tiles = [];
+      [0, 1, 2, 3, 4, 5].forEach(function (i) {
+        var x = 38 + (i % 3) * 56, y = 10 + Math.floor(i / 3) * 40;
+        tiles.push(k.rect(x, y, 50, 34, plate, i < 2 ? C.hot : C.edge, i < 2 ? 2.5 : 1.2, 4, i < 2 ? {} : { strokeDasharray: '4 3' }));
+        tiles.push(k.rect(x + 6, y + 12, 38, 11, isContrast ? '#000000' : '#94a3b8', C.ink, 1, 5, { opacity: i < 2 ? 1 : 0.45 }));
+      });
+      return k.group({}, tiles.concat([k.circ(56, 27, 2.6, '#020617', C.ink, 0.8), k.circ(64, 29, 2, '#020617', C.ink, 0.8), k.circ(72, 26, 2.4, '#020617', C.ink, 0.8), k.line(104, 21, 134, 21, isContrast ? '#ffff00' : '#020617', 3),
+        k.text(175, 33, '?', C.ink, 16), k.text(63, 73, '?', C.ink, 16), k.text(119, 73, '?', C.ink, 16), k.text(175, 73, '?', C.ink, 16), k.path('M212 30 L217 36 L228 22', null, C.good, 4)]));
+    }
+    if (id === 'inspection') return k.group({}, [
+      k.rect(14, 48, 124, 36, plate, C.edge, 1.5), k.path('M66 48 H98 L86 84 H78 Z', C.hot, null, 0, { opacity: isContrast ? 1 : 0.75 }), k.line(74, 74, 70, 60, isContrast ? '#000000' : '#020617', 4),
+      k.path('M22 32 H46 L42 47 H26 Z', plate, C.cool, 2), k.path('M34 32 Q36 16 60 14', null, C.cool, 2.5), k.path('M34 48 L50 83 L70 66', null, C.cool, 2, { strokeDasharray: '4 3' }),
+      k.rect(154, 14, 74, 70, isContrast ? '#000000' : '#052e2b', C.edge, 1.5, 4), k.path('M160 76 H166 L169 28 L172 76 H190 L194 46 L198 76 H222', null, C.good, 2.5)]);
+    if (id === 'codes') return k.group({}, [
+      k.path('M120 20 Q88 8 46 18 V82 Q88 72 120 84 Z', plate, C.ink, 2), k.path('M120 20 Q152 8 194 18 V82 Q152 72 120 84 Z', plate, C.ink, 2),
+      k.path('M58 32 Q84 26 108 34 M58 44 Q84 38 108 46 M58 56 Q84 50 98 54 M132 34 Q156 26 182 32 M132 46 Q148 41 160 41', null, C.cool, 2.5),
+      k.circ(180, 60, 17, C.hot, C.ink, 2), k.path('M171 60 L178 67 L190 53', null, isContrast ? '#000000' : '#431407', 4)]);
+    if (id === 'qualPrep') return k.group({}, [
+      k.path('M30 26 V50 Q30 80 62 80 Q94 80 94 50 V26', null, C.edge, 13, { strokeLinecap: 'butt' }), k.path('M50 78 Q62 82 74 78', null, C.hot, 13, { strokeLinecap: 'butt' }),
+      k.path('M50 8 H74 V48 Q74 62 62 62 Q50 62 50 48 Z', plate, C.ink, 2), k.arrow(62, 16, 62, 44, C.cool, 3),
+      k.rect(126, 20, 92, 58, isContrast ? '#000000' : '#f8fafc', C.ink, 2, 6), k.circ(148, 42, 10, isContrast ? '#ffff00' : '#94a3b8'), k.path('M134 66 Q148 48 162 66 Z', isContrast ? '#ffff00' : '#94a3b8'),
+      k.line(172, 36, 206, 36, isContrast ? '#ffffff' : '#475569', 4), k.line(172, 48, 196, 48, isContrast ? '#ffffff' : '#475569', 4), k.path('M178 62 L185 69 L200 55', null, isContrast ? '#ffff00' : '#16a34a', 4)]);
+    if (id === 'safetyHealth') return k.group({}, [
+      k.circ(94, 20, 13, plate, C.ink, 2), k.path('M58 92 V58 Q60 40 82 38 H106 Q128 40 130 58 V92 Z', plate, C.ink, 2),
+      k.path('M91 46 V60 M91 54 Q78 48 74 66 Q72 84 80 84 Q91 82 91 68 Z', C.cool, C.cool, 1.5), k.path('M97 46 V60 M97 54 Q110 48 114 66 Q116 84 108 84 Q97 82 97 68 Z', C.cool, C.cool, 1.5),
+      k.path('M156 84 Q148 72 158 64 T156 44', null, C.hot, 3), k.path('M170 86 Q162 74 172 66 T170 46', null, C.hot, 3),
+      k.path('M176 10 H226 L214 32 H188 Z', plate, C.ink, 2), k.rect(192, 2, 18, 9, plate, C.ink, 2), k.arrow(182, 62, 198, 38, C.cool, 3)]);
+    if (id === 'maineEcosystem') return k.group({}, [
+      k.path('M66 40 H206 L190 72 H84 Z', plate, C.ink, 2), k.rect(120, 24, 44, 16, plate, C.ink, 2), k.line(142, 24, 142, 8, C.ink, 2), k.path('M142 8 L156 13 L142 18', C.hot), k.path('M78 50 H198 M82 60 H194', null, C.hot, 2, { strokeDasharray: '7 4' }),
+      k.path('M12 78 Q26 70 40 78 T68 78 T96 78 T124 78 T152 78 T180 78 T208 78 T236 78', null, C.cool, 3),
+      k.path('M28 14 L16 36 H40 Z M28 28 L12 54 H44 Z', isContrast ? '#000000' : '#166534', C.good, 1.5), k.line(28, 54, 28, 64, C.good, 4), k.path('M226 18 L218 34 H234 Z M226 28 L214 48 H238 Z', isContrast ? '#000000' : '#166534', C.good, 1.5)]);
+    if (id === 'careerStories') return k.group({}, [
+      k.path('M20 78 H224', null, C.edge, 3), [48, 120, 192].map(function (x, i) {
+        return k.group({}, [k.circ(x, 78, 6, i === 1 ? C.hot : plate, C.ink, 2), k.circ(x, 24, 11, plate, i === 1 ? C.hot : C.cool, 2.5), k.path('M' + (x - 20) + ' 62 Q' + (x - 18) + ' 40 ' + x + ' 40 Q' + (x + 18) + ' 40 ' + (x + 20) + ' 62 Z', plate, i === 1 ? C.hot : C.cool, 2.5)]);
+      })]);
+    return null;
+  }
+
+  // ── Process heads ──
+  // One 112 x 200 panel per process, shared by the consumables scene and the
+  // Process Sleuth cards, so "what melts" and "what shields" look the same in both.
+  function wl2ProcessHead(k, kind, ox) {
+    var C = k.C, out = [];
+    var X = function (x) { return ox + x; };
+    if (kind === 'spot') {
+      out.push(k.path('M' + X(40) + ' 34 H' + X(72) + ' V122 L' + X(65) + ' 142 H' + X(47) + ' L' + X(40) + ' 122 Z', C.dark, C.edge, 2),
+        k.rect(X(4), 142, 104, 13, C.steel, C.edge, 1.5), k.rect(X(4), 155, 104, 13, C.steel, C.edge, 1.5), k.oval(X(56), 155, 19, 9, C.hot, C.core, 1.5),
+        k.path('M' + X(47) + ' 168 H' + X(65) + ' L' + X(72) + ' 186 V206 H' + X(40) + ' V186 Z', C.dark, C.edge, 2), k.arrow(X(22), 100, X(22), 134, C.ink, 3), k.arrow(X(22), 206, X(22), 176, C.ink, 3));
+      return out;
+    }
+    out.push(k.rect(X(4), 172, 104, 26, C.steel, C.edge, 1.5));
+    out.push(k.path('M' + X(6) + ' 172 Q' + X(8) + ' 160 ' + X(22) + ' 160 H' + X(50) + ' Q' + X(68) + ' 162 ' + X(74) + ' 172 Q' + X(62) + ' 188 ' + X(46) + ' 185 H' + X(6) + ' Z', C.hot));
+    if (kind === 'stick' || kind === 'fcaw') out.push(k.path('M' + X(6) + ' 164 Q' + X(8) + ' 154 ' + X(22) + ' 154 H' + X(38) + ' Q' + X(46) + ' 155 ' + X(48) + ' 160 H' + X(22) + ' Q' + X(10) + ' 160 ' + X(6) + ' 168 Z', C.cool, C.edge, 1));
+    if (kind === 'mig' || kind === 'tig') out.push(k.path('M' + X(40) + ' 132 L' + X(20) + ' 170 H' + X(94) + ' L' + X(72) + ' 132 Z', C.cool, null, 0, { opacity: 0.3 }));
+    else out.push(k.oval(X(56), 158, 38, 20, C.cool, null, 0, { opacity: 0.3 }));
+    out.push(k.path('M' + X(56) + ' 146 L' + X(47) + ' 170 H' + X(66) + ' Z', C.core), k.oval(X(57), 171, 13, 4, C.core));
+    if (kind === 'stick') out.push(k.rect(X(43), 42, 26, 102, C.cool, C.edge, 1, 2), k.rect(X(51), 20, 10, 126, C.hot, C.core, 1));
+    if (kind === 'mig') out.push(k.path('M' + X(36) + ' 36 H' + X(76) + ' V108 L' + X(71) + ' 132 H' + X(41) + ' L' + X(36) + ' 108 Z', C.dark, C.edge, 2), k.rect(X(47), 58, 18, 58, C.steel, C.edge, 1), k.rect(X(53), 20, 6, 126, C.hot, C.core, 0.8));
+    if (kind === 'fcaw') out.push(k.rect(X(40), 36, 32, 72, C.dark, C.edge, 2, 3), k.rect(X(49), 20, 14, 126, C.hot, C.core, 0.8), k.rect(X(53), 20, 6, 126, C.cool));
+    if (kind === 'tig') out.push(k.path('M' + X(38) + ' 36 H' + X(74) + ' V108 L' + X(68) + ' 132 H' + X(44) + ' L' + X(38) + ' 108 Z', C.dark, C.edge, 2), k.path('M' + X(52) + ' 20 H' + X(60) + ' V134 L' + X(56) + ' 147 L' + X(52) + ' 134 Z', C.edge), k.line(X(106), 116, X(68), 164, C.hot, 8, { strokeLinecap: 'butt' }));
+    return out;
+  }
+
+  // ── PPE closet icons ──
+  // The closet used emoji, which showed a combat helmet for a welding helmet, a
+  // rescue helmet for the shade-5 one and purple mittens for both kinds of glove.
+  function wl2GearIcon(h, id, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C;
+    var o = isContrast ? '#ffffff' : '#334155', leather = isContrast ? '#000000' : '#b07a3e', cloth = isContrast ? '#000000' : '#1e40af';
+    var hood = function (lens, label) { return [k.path('M7 18 Q7 4 20 4 Q33 4 33 18 L34 31 Q20 40 6 31 Z', isContrast ? '#000000' : '#1f2937', o, 1.6), k.rect(11, 12, 18, 11, lens, isContrast ? '#ffffff' : '#e2e8f0', 1.4, 2), k.text(20, 21, label, isContrast ? '#000000' : '#ffffff', 9)]; };
+    var jacket = function (fill, extra) { return [k.path('M13 6 L20 10 L27 6 L36 13 L33 24 L29 22 V35 H11 V22 L7 24 L4 13 Z', fill, o, 1.6)].concat(extra); };
+    var glove = function (fill, long) { return [k.path('M11 ' + (long ? 37 : 30) + ' L12 20 L10 10 Q12 6 14 10 L15 16 V6 Q17 2 19 6 V15 L20 5 Q22 2 24 6 L23 16 L26 9 Q29 8 28 12 L26 21 L31 18 Q34 20 31 23 L27 28 L' + (long ? '29 37' : '27 30') + ' Z', fill, o, 1.6)]; };
+    var legs = function (fill, extra) { return [k.path('M11 4 H29 L31 35 H22 L20 16 L18 35 H9 Z', fill, o, 1.6)].concat(extra || []); };
+    var art;
+    if (id === 'adfHelmet') art = hood(isContrast ? '#ffff00' : '#166534', '5-13').slice(0, 2).concat([k.path('M15 17.5 H25 M22 15 L25 17.5 L22 20', null, isContrast ? '#000000' : '#bbf7d0', 1.6)]);
+    else if (id === 'helmet5') art = hood(isContrast ? '#ffff00' : '#15803d', '5');
+    else if (id === 'safetyGlasses') art = [k.path('M4 16 L8 14 H18 L20 17 L22 14 H32 L36 16 L34 26 H23 L20 21 L17 26 H6 Z', isContrast ? '#000000' : '#bae6fd', o, 1.8)];
+    else if (id === 'sunglasses') art = [k.path('M3 14 H37', null, o, 2), k.path('M6 15 H18 Q18 27 12 27 Q6 27 6 15 Z M22 15 H34 Q34 27 28 27 Q22 27 22 15 Z', isContrast ? '#ffff00' : '#111827', o, 1.6)];
+    else if (id === 'faceShield') art = [k.path('M7 9 Q20 1 33 9 V13 H7 Z', isContrast ? '#ffff00' : '#475569', o, 1.6), k.path('M8 13 H32 L31 32 Q20 39 9 32 Z', isContrast ? '#000000' : '#e0f2fe', o, 1.6), k.line(13, 18, 12, 28, isContrast ? '#ffffff' : '#7dd3fc', 2)];
+    else if (id === 'frCap') art = [k.path('M7 25 Q7 9 20 9 Q33 9 33 25 Z', isContrast ? '#000000' : '#9a3412', o, 1.6), k.path('M5 25 H37 Q38 30 32 30 H7 Q5 30 5 25 Z', isContrast ? '#ffff00' : '#7c2d12', o, 1.6)];
+    else if (id === 'frJacket') art = jacket(cloth, [k.path('M20 10 V35 M13 26 H17 M23 26 H27', null, isContrast ? '#ffff00' : '#bfdbfe', 1.6)]);
+    else if (id === 'leatherJacket') art = jacket(leather, [k.path('M20 10 V35 M14 12 V34 M26 12 V34', null, isContrast ? '#ffff00' : '#fde7c3', 1.4, { strokeDasharray: '2.5 2.5' })]);
+    else if (id === 'polyHoodie') art = jacket(isContrast ? '#000000' : '#6b7280', [k.path('M13 6 Q20 1 27 6 Q25 14 20 14 Q15 14 13 6 Z', isContrast ? '#ffff00' : '#4b5563', o, 1.4), k.path('M15 26 H25 L27 33 H13 Z', isContrast ? '#000000' : '#4b5563', o, 1)]);
+    else if (id === 'leatherGloves') art = glove(leather, true).concat([k.line(12, 30, 28, 30, isContrast ? '#ffff00' : '#fde7c3', 1.6, { strokeDasharray: '2.5 2.5' })]);
+    else if (id === 'cottonGloves') art = glove(isContrast ? '#000000' : '#f8fafc', false).concat([k.path('M13 26 H26 M13 28.5 H26', null, isContrast ? '#ffff00' : '#94a3b8', 1)]);
+    else if (id === 'cufflessPants') art = legs(isContrast ? '#000000' : '#374151');
+    else if (id === 'cuffedJeans') art = legs(isContrast ? '#000000' : '#1d4ed8', [k.path('M8 29 H19 V36 H8 Z M21 29 H32 V36 H21 Z', isContrast ? '#ffff00' : '#93c5fd', o, 1.2)]);
+    else if (id === 'leatherBoots') art = [k.path('M11 5 H23 V21 Q34 22 35 31 H11 Z', isContrast ? '#000000' : '#7c4a1e', o, 1.6), k.rect(10, 31, 26, 4, isContrast ? '#ffff00' : '#292524', o, 1, 1), k.path('M15 10 H23 M15 15 H23', null, isContrast ? '#ffff00' : '#facc15', 1.6)];
+    else if (id === 'sneakers') art = [k.path('M5 17 Q10 21 15 15 Q21 23 34 24 Q37 26 36 30 H5 Z', isContrast ? '#000000' : '#f1f5f9', o, 1.6), k.rect(4, 30, 33, 4, isContrast ? '#ffff00' : '#ef4444', o, 1, 2), k.path('M10 23 H18 M10 26 H22', null, isContrast ? '#ffff00' : '#94a3b8', 1.4, { strokeDasharray: '1.5 2' })];
+    else if (id === 'earplugs') art = [k.path('M7 13 Q7 8 12 8 L18 14 L13 19 Z M33 27 Q33 32 28 32 L22 26 L27 21 Z', isContrast ? '#ffff00' : '#f97316', o, 1.5), k.path('M15 17 Q12 30 21 28', null, o, 1.6)];
+    else if (id === 'earbuds') art = [k.path('M8 9 Q15 7 16 14 Q15 19 11 19 V31 H8 Z M32 9 Q25 7 24 14 Q25 19 29 19 V31 H32 Z', isContrast ? '#000000' : '#ffffff', o, 1.6), k.path('M19 6 V2 L23 1', null, o, 1.4)];
+    else if (id === 'respirator') art = [k.path('M10 13 Q20 6 30 13 L31 24 Q20 36 9 24 Z', isContrast ? '#000000' : '#64748b', o, 1.6), k.circ(9, 26, 6, isContrast ? '#ffff00' : '#db2777', o, 1.5), k.circ(31, 26, 6, isContrast ? '#ffff00' : '#db2777', o, 1.5), k.path('M10 13 L3 8 M30 13 L37 8', null, o, 1.6)];
+    if (!art) return null;
+    return h('svg', { viewBox: '0 0 40 40', width: 34, height: 34, 'aria-hidden': 'true', focusable: 'false', 'data-weld-gear-icon': id, style: { flexShrink: 0 } }, art);
+  }
+
+  // Peak temperature across a weld, in °C, `dx` picture units from its centre.
+  // The scene derives the fusion and heat-affected edges from this curve and the
+  // Metallurgy module's own TM and A1, so the picture cannot disagree with them.
+  function wl2PeakT(dx) { return 20 + 1780 * Math.exp(-Math.pow(dx / 85, 2)); }
+  function wl2PeakX(T) { return 85 * Math.sqrt(-Math.log((T - 20) / 1780)); }
+
+  // Bead settings behind the Defect Diagnose picture. Each differs from the
+  // first by one knob, and all are drawn by beadGeometry, not by hand.
+  var WL2_CAUSE_BEADS = [
+    { key: 'ok', V: 22, A: 180, TS: 12 }, { key: 'hot', V: 22, A: 290, TS: 12 }, { key: 'cold', V: 22, A: 90, TS: 12 },
+    { key: 'slow', V: 22, A: 180, TS: 6 }, { key: 'fast', V: 22, A: 180, TS: 26 }, { key: 'dirty', V: 22, A: 180, TS: 12, pores: true }
+  ];
+
+  // A scene = question, one-sentence answer, art, and numbered parts. `at` is
+  // where a part's number sits, `to` the feature it points at (null = no leader).
+  function wl2Scene(id, h, __alloT, __alloFill, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], i;
+    var part = function (at, to, t, d) { return { at: at, to: to, t: t, d: d }; };
+
+    if (id === 'metallurgy') {
+      var fz = wl2PeakX(MET2.TM), hz = wl2PeakX(MET2.A1), cx = 240;
+      var ty = function (T) { return 138 - T / 1800 * 112; };
+      var curve = '';
+      for (i = -200; i <= 200; i += 8) curve += (i === -200 ? 'M' : ' L') + (cx + i) + ' ' + ty(wl2PeakT(i)).toFixed(1);
+      a.push(k.path(curve + ' L440 138 L40 138 Z', C.hot, null, 0, { opacity: isContrast ? 0 : 0.18 }));
+      a.push(k.line(40, 138, 440, 138, C.edge, 1.5));
+      a.push(k.line(8, ty(MET2.TM), 440, ty(MET2.TM), C.hot, 2, { strokeDasharray: '6 5' }), k.line(8, ty(MET2.A1), 440, ty(MET2.A1), C.hazEdge, 2, { strokeDasharray: '6 5' }));
+      a.push(k.text(8, ty(MET2.TM) - 7, __alloT('stem.weldlab.wl2_met_melts', 'Steel melts: 2,750 °F'), C.hot, 13, 'start', { stroke: C.bg, strokeWidth: 4, paintOrder: 'stroke' }), k.text(8, ty(MET2.A1) - 7, __alloT('stem.weldlab.wl2_met_changes', 'Grain changes: 1,340 °F'), C.hazEdge, 13, 'start', { stroke: C.bg, strokeWidth: 4, paintOrder: 'stroke' }));
+      a.push(k.path(curve, null, C.ink, 3));
+      a.push(k.rect(30, 190, 420, 66, C.steel, C.edge, 1.5));
+      a.push(k.path('M' + (cx - hz) + ' 190 Q' + (cx - hz * 0.9) + ' 246 ' + (cx - hz * 0.42) + ' 256 H' + (cx + hz * 0.42) + ' Q' + (cx + hz * 0.9) + ' 246 ' + (cx + hz) + ' 190 Z', C.haz, C.hazEdge, 1.5));
+      a.push(k.path('M' + (cx - fz) + ' 190 Q' + cx + ' 160 ' + (cx + fz) + ' 190 Q' + (cx + fz * 0.8) + ' 238 ' + cx + ' 240 Q' + (cx - fz * 0.8) + ' 238 ' + (cx - fz) + ' 190 Z', C.hot, C.core, 1.5));
+      // Grain: long columns grow in from the cooled edge of the weld metal;
+      // coarse grains hug the fusion line and finer ones sit farther out.
+      a.push(k.path('M' + (cx - 27) + ' 206 L' + (cx - 5) + ' 192 M' + (cx - 23) + ' 222 L' + (cx - 5) + ' 200 M' + (cx - 10) + ' 234 L' + (cx - 2) + ' 208 M' + (cx + 27) + ' 206 L' + (cx + 5) + ' 192 M' + (cx + 23) + ' 222 L' + (cx + 5) + ' 200 M' + (cx + 10) + ' 234 L' + (cx + 2) + ' 208', null, isContrast ? '#000000' : '#9a3412', 2));
+      [[-46, 200, 6], [-43, 217, 6], [-35, 234, 6], [46, 200, 6], [43, 217, 6], [35, 234, 6], [-60, 204, 4], [-57, 220, 4], [-49, 236, 4], [60, 204, 4], [57, 220, 4], [49, 236, 4], [-71, 199, 2.6], [-69, 211, 2.6], [71, 199, 2.6], [69, 211, 2.6]].forEach(function (g) { a.push(k.circ(cx + g[0], g[1], g[2], null, isContrast ? '#00ffff' : '#ede9fe', 1.3)); });
+      for (i = 0; i < 9; i++) { a.push(k.circ(44 + i * 12, 206 + (i % 3) * 16, 4, null, C.edge, 1, { opacity: 0.8 }), k.circ(340 + i * 12, 206 + ((i + 1) % 3) * 16, 4, null, C.edge, 1, { opacity: 0.8 })); }
+      [[-hz, MET2.A1, C.hazEdge], [hz, MET2.A1, C.hazEdge], [-fz, MET2.TM, C.hot], [fz, MET2.TM, C.hot]].forEach(function (g) { a.push(k.line(cx + g[0], ty(g[1]), cx + g[0], 189, g[2], 1.6, { strokeDasharray: '3 4' })); });
+      return { w: 480, h: 292, art: a, q: __alloT('stem.weldlab.wl2_met_q', 'What did the heat do to the steel?'),
+        say: __alloT('stem.weldlab.wl2_met_say', 'How hot each spot got decides what it is now. Follow a dashed line down from the curve to see which part of the weld it made.'),
+        parts: [
+          part([240, 276], [240, 226], __alloT('stem.weldlab.wl2_met_p1', 'Fusion zone'), __alloT('stem.weldlab.wl2_met_d1', 'It got hot enough to melt. Plate and filler mixed here (that mix is called dilution), then froze into new metal.')),
+          part([330, 276], [302, 226], __alloT('stem.weldlab.wl2_met_p2', 'Heat-affected zone (HAZ)'), __alloT('stem.weldlab.wl2_met_d2', 'It never melted, but it got hot enough to change its grain. In hardenable steel this is where cracks usually start.')),
+          part([104, 276], [104, 240], __alloT('stem.weldlab.wl2_met_p3', 'Base metal'), __alloT('stem.weldlab.wl2_met_d3', 'It stayed too cool to change. With a sound weld and matching filler, a tensile test usually breaks out here, not in the weld.')),
+          part([366, 58], [289, ty(wl2PeakT(49))], __alloT('stem.weldlab.wl2_met_p4', 'Peak temperature'), __alloT('stem.weldlab.wl2_met_d4', 'The hottest each spot ever got. It drops off within a fraction of an inch.'))] };
+    }
+
+    if (id === 'consumables') {
+      [['stick', __alloT('stem.weldlab.wl2_con_stick', 'Stick')], ['mig', __alloT('stem.weldlab.wl2_con_mig', 'MIG')], ['fcaw', __alloT('stem.weldlab.wl2_con_fcaw', 'Flux-core')], ['tig', __alloT('stem.weldlab.wl2_con_tig', 'TIG')]].forEach(function (p, pi) {
+        a.push(k.rect(4 + pi * 119, 4, 115, 234, C.panel, isContrast ? '#ffffff' : null, 1, 10));
+        a.push(k.group({ transform: 'translate(0 30)' }, wl2ProcessHead(k, p[0], 5.5 + pi * 119)));
+        a.push(k.text(61.5 + pi * 119, 27, p[1], C.ink, 16));
+      });
+      return { w: 480, h: 242, art: a, q: __alloT('stem.weldlab.wl2_con_q', 'What gets used up, and what does it do?'),
+        say: __alloT('stem.weldlab.wl2_con_say', 'Every process has to do two jobs: add metal and keep air out. Orange adds metal. Cyan keeps air out. Grey does not melt.'),
+        parts: [
+          part([164, 72], [176, 72], __alloT('stem.weldlab.wl2_con_p1', 'Filler metal (orange)'), __alloT('stem.weldlab.wl2_con_d1', 'A rod or wire that melts and becomes part of the weld. It has to match the metal you are joining.')),
+          part([222, 172], [204, 186], __alloT('stem.weldlab.wl2_con_p2', 'Shielding gas (cyan)'), __alloT('stem.weldlab.wl2_con_d2', 'Gas from a cylinder pushes air away. Wind can blow it off, which lets air in and leaves pores.')),
+          part([24, 92], [47, 92], __alloT('stem.weldlab.wl2_con_p3', 'Flux'), __alloT('stem.weldlab.wl2_con_d3', 'Coated on a stick, or packed inside flux-core wire. It burns into its own shielding gas.')),
+          part([262, 212], [262, 190], __alloT('stem.weldlab.wl2_con_p4', 'Slag'), __alloT('stem.weldlab.wl2_con_d4', 'Melted flux that floats up and hardens over the bead. Chip it off before the next pass.')),
+          part([392, 142], [414, 142], __alloT('stem.weldlab.wl2_con_p5', 'Tungsten'), __alloT('stem.weldlab.wl2_con_d5', 'It carries the TIG arc but does not melt into the weld, so TIG needs a separate filler rod.'))] };
+    }
+
+    if (id === 'pipeWelding') {
+      a.push(k.circ(126, 144, 84, C.steel, C.edge, 2), k.circ(126, 144, 64, C.bg, C.edge, 2), k.circ(126, 144, 84, null, C.hot, 7, { strokeDasharray: '132 1000', transform: 'rotate(90 126 144)' }));
+      var torch = function (deg) { return k.group({ transform: 'rotate(' + deg + ' 126 144)' }, [k.rect(116, 14, 20, 24, C.dark, C.edge, 2, 3), k.path('M118 38 H134 L130 48 H122 Z', C.edge), k.path('M126 48 L121 59 H131 Z', C.core)]); };
+      a.push(torch(0), torch(90), torch(180));
+      a.push(k.text(126, 102, '12', C.ink, 17), k.text(174, 150, '3', C.ink, 17), k.text(126, 198, '6', C.ink, 17));
+      a.push(k.path('M82 176 A56 56 0 0 1 82 112', null, C.cool, 3), k.arrow(79, 118, 84, 108, C.cool, 3));
+      // Wall section: outside at the top, bore at the bottom.
+      a.push(k.path('M286 84 H338 L372 190 H286 Z', C.steel, C.edge, 1.5), k.path('M468 84 H416 L382 190 H468 Z', C.steel, C.edge, 1.5));
+      a.push(k.path('M370 184 L363 162 H391 L384 184 Q383 196 377 196 Q371 196 370 184 Z', C.hot, C.core, 1.5), k.path('M363 162 L356 140 Q377 134 398 140 L391 162 Z', isContrast ? '#ffffff' : '#f97316', C.core, 1.5));
+      a.push(k.path('M356 140 L347 112 Q377 106 407 112 L398 140 Q377 134 356 140 Z', isContrast ? '#ffff00' : '#ea580c', C.core, 1.5), k.path('M347 112 L336 84 Q377 60 418 84 L407 112 Q377 106 347 112 Z', isContrast ? '#ffffff' : '#fdba74', C.core, 1.5));
+      a.push(k.text(312, 70, __alloT('stem.weldlab.wl2_pip_out', 'Outside'), C.soft, 13), k.text(312, 210, __alloT('stem.weldlab.wl2_pip_in', 'Inside'), C.soft, 13));
+      return { w: 480, h: 288, art: a, q: __alloT('stem.weldlab.wl2_pip_q', 'Why is pipe harder than plate?'),
+        say: __alloT('stem.weldlab.wl2_pip_say', 'When a pipe cannot turn, one joint makes you weld flat, vertical and overhead without stopping. The cutaway shows how passes stack up to fill the wall.'),
+        parts: [
+          part([158, 22], [138, 26], __alloT('stem.weldlab.wl2_pip_p1', '12 o’clock: flat'), __alloT('stem.weldlab.wl2_pip_d1', 'You weld down onto the joint. Gravity holds the puddle in place.')),
+          part([240, 182], [236, 157], __alloT('stem.weldlab.wl2_pip_p2', '3 o’clock: vertical'), __alloT('stem.weldlab.wl2_pip_d2', 'The puddle wants to slide down the wall, so your angle and speed have to change.')),
+          part([92, 268], [114, 262], __alloT('stem.weldlab.wl2_pip_p3', '6 o’clock: overhead'), __alloT('stem.weldlab.wl2_pip_d3', 'The puddle hangs above you. A short arc and a small puddle keep it there.')),
+          part([377, 226], [377, 188], __alloT('stem.weldlab.wl2_pip_p4', 'Root pass'), __alloT('stem.weldlab.wl2_pip_d4', 'First and hardest. It must melt through to the inside wall, which you usually cannot reach or see.')),
+          part([448, 226], [388, 150], __alloT('stem.weldlab.wl2_pip_p5', 'Hot and fill passes'), __alloT('stem.weldlab.wl2_pip_d5', 'Each pass melts into the one below. Clean between passes or slag gets trapped.')),
+          part([440, 50], [392, 82], __alloT('stem.weldlab.wl2_pip_p6', 'Cap pass'), __alloT('stem.weldlab.wl2_pip_d6', 'The finished outer surface, and the first thing an inspector looks at.'))] };
+    }
+
+    if (id === 'robotic') {
+      a.push(k.rect(0, 226, 480, 34, C.panel), k.line(0, 226, 480, 226, C.edge, 2));
+      a.push(k.circ(36, 192, 26, C.dark, C.edge, 2), k.circ(36, 192, 17, null, C.hot, 7), k.circ(36, 192, 5, C.edge), k.path('M38 166 Q46 70 137 88', null, C.cool, 3));
+      a.push(k.path('M88 226 L96 194 H136 L144 226 Z', C.dark, C.edge, 2), k.path('M116 190 L150 92', null, C.edge, 25), k.path('M116 190 L150 92', null, isContrast ? '#ffff00' : '#ea580c', 21), k.path('M150 92 L250 92', null, C.edge, 21), k.path('M150 92 L250 92', null, isContrast ? '#ffff00' : '#ea580c', 17), k.path('M250 92 L266 122', null, C.edge, 12));
+      [[116, 190, 14], [150, 92, 14], [250, 92, 10]].forEach(function (j) { a.push(k.circ(j[0], j[1], j[2], C.dark, C.edge, 2.5)); });
+      a.push(k.path('M260 118 L276 112 L284 140 L276 146 L270 146 Z', C.dark, C.edge, 2), k.circ(278, 158, 14, C.hot, null, 0, { opacity: 0.35 }), k.path('M276 146 L273 162 H283 Z', C.core));
+      a.push(k.rect(214, 168, 134, 10, C.steel, C.edge, 1.5), k.rect(290, 134, 9, 34, C.steel, C.edge, 1.5), k.path('M290 168 V158 L280 168 Z', C.hot), k.rect(206, 178, 150, 9, C.dark, C.edge, 1.5), k.path('M268 187 H296 L304 226 H260 Z', C.dark, C.edge, 2), k.path('M218 168 V156 H232 M344 168 V156 H330', null, C.cool, 5));
+      a.push(k.rect(386, 78, 9, 148, C.dark, C.edge, 1.5));
+      for (i = 0; i < 7; i++) a.push(k.line(391, 92 + i * 20, 378, 92 + i * 20, isContrast ? '#ffff00' : '#f87171', 3));
+      a.push(k.circ(438, 110, 14, C.skin, C.edge, 1.5), k.path('M423 106 Q424 92 438 92 Q452 92 453 106 Z', isContrast ? '#ffff00' : '#facc15', C.edge, 1), k.path('M418 176 V146 Q420 128 438 128 Q456 128 458 146 V176 Z', C.cloth, C.edge, 1.5), k.path('M426 176 H450 L448 226 H440 L438 192 L436 226 H428 Z', C.dark, C.edge, 1.5), k.path('M424 144 L414 162 L426 166', null, C.cloth === '#000000' ? '#ffffff' : C.cloth, 8), k.rect(408, 152, 22, 16, C.cool, C.edge, 1.5, 2));
+      return { w: 480, h: 260, art: a, q: __alloT('stem.weldlab.wl2_rob_q', 'Who does what in a robot welding cell?'),
+        say: __alloT('stem.weldlab.wl2_rob_say', 'The robot repeats a path exactly. People choose the path, load the parts and judge the welds.'),
+        parts: [
+          part([190, 60], [190, 84], __alloT('stem.weldlab.wl2_rob_p1', 'Robot arm'), __alloT('stem.weldlab.wl2_rob_d1', 'Six joints let it reach a weld from almost any angle and repeat the same path all shift.')),
+          part([312, 104], [284, 126], __alloT('stem.weldlab.wl2_rob_p2', 'Torch'), __alloT('stem.weldlab.wl2_rob_d2', 'An ordinary MIG torch. The drum on the left feeds it wire.')),
+          part([332, 206], [338, 172], __alloT('stem.weldlab.wl2_rob_p3', 'Fixture'), __alloT('stem.weldlab.wl2_rob_d3', 'Clamps hold every part in the same place. If a part shifts, most robots weld the wrong spot.')),
+          part([366, 58], [388, 80], __alloT('stem.weldlab.wl2_rob_p4', 'Safety barrier'), __alloT('stem.weldlab.wl2_rob_d4', 'A fence or light curtain. Cross it while the robot is running and the cell stops.')),
+          part([446, 62], [420, 156], __alloT('stem.weldlab.wl2_rob_p5', 'Teach pendant'), __alloT('stem.weldlab.wl2_rob_d5', 'The handheld controller a person uses to teach the path and tune the weld.'))] };
+    }
+
+    if (id === 'inspection') {
+      var top = 66, bot = 206;
+      a.push(k.rect(14, top, 204, bot - top, C.steel, C.edge, 1.5), k.path('M66 ' + top + ' Q116 34 166 ' + top + ' L128 ' + bot + ' H104 Z', C.hot, C.core, 1.5, { fillOpacity: isContrast ? 0 : 0.85 }));
+      a.push(k.path('M166 ' + top + ' L162 80 L169 90 L165 102', null, isContrast ? '#ffffff' : '#0f172a', 4), k.circ(98, 88, 6, isContrast ? '#ffffff' : '#0f172a', C.ink, 1), k.line(84, 126, 93, 158, isContrast ? '#ffffff' : '#0f172a', 5));
+      [[118, 156, 4], [126, 166, 5], [116, 172, 3.5]].forEach(function (p) { a.push(k.circ(p[0], p[1], p[2], isContrast ? '#ffffff' : '#0f172a', C.ink, 1)); });
+      a.push(k.line(218, top, 474, top, C.edge, 1.5, { strokeDasharray: '4 4' }), k.line(218, bot, 474, bot, C.edge, 1.5, { strokeDasharray: '4 4' }));
+      [['VT', 9], ['PT', 9], ['MT', 34], ['ET', 34], ['UT', bot - top], ['RT', bot - top]].forEach(function (m, mi) {
+        var x = 240 + mi * 40;
+        a.push(k.rect(x, top, 28, bot - top, C.panel, isContrast ? '#ffffff' : '#475569', 1, 3), k.rect(x, top, 28, m[1], C.cool, C.edge, 1, 3), k.text(x + 14, 54, m[0], C.ink, 16));
+      });
+      a.push(k.text(357, 28, __alloT('stem.weldlab.wl2_ins_depth', 'How deep each test can see'), C.soft, 13));
+      return { w: 480, h: 252, art: a, q: __alloT('stem.weldlab.wl2_ins_q', 'Which test can find which flaw?'),
+        say: __alloT('stem.weldlab.wl2_ins_say', 'A weld can look perfect and still be bad inside. The blue bars show how deep each test sees: surface tests stop where the bar stops.'),
+        parts: [
+          part([196, 38], [167, 74], __alloT('stem.weldlab.wl2_ins_p1', 'Crack open at the surface'), __alloT('stem.weldlab.wl2_ins_d1', 'Your eyes (VT) or dye (PT) can find it. Dye soaks in and shows cracks too fine to see.')),
+          part([36, 40], [93, 86], __alloT('stem.weldlab.wl2_ins_p2', 'Flaw just under the surface'), __alloT('stem.weldlab.wl2_ins_d2', 'Magnetic particles (MT) or eddy current (ET) can pick it up. MT works only on magnetic metal.')),
+          part([40, 230], [86, 150], __alloT('stem.weldlab.wl2_ins_p3', 'Buried flat flaw'), __alloT('stem.weldlab.wl2_ins_d3', 'Metal that never fused. Ultrasound (UT) finds it because sound bounces off a flat gap.')),
+          part([168, 230], [128, 172], __alloT('stem.weldlab.wl2_ins_p4', 'Buried gas pores'), __alloT('stem.weldlab.wl2_ins_d4', 'Trapped bubbles. An X-ray (RT) shows them as dark spots on the film.'))] };
+    }
+
+    if (id === 'safetyHealth') {
+      a.push(k.path('M122 270 V206 Q126 150 190 140 H290 Q354 150 358 206 V270 Z', C.cloth, C.edge, 2), k.rect(220, 112, 40, 38, C.skin, isContrast ? C.edge : null, 1, 8), k.oval(196, 74, 7, 12, C.skin, C.edge, 1), k.oval(284, 74, 7, 12, C.skin, C.edge, 1), k.oval(240, 72, 43, 51, C.skin, C.edge, 1.5));
+      a.push(k.path('M197 62 Q196 18 240 17 Q284 18 283 62 Q276 38 240 38 Q204 38 197 62 Z', isContrast ? '#000000' : '#3b2414', C.edge, 1), k.circ(224, 74, 4.5, isContrast ? '#ffffff' : '#0f172a'), k.circ(256, 74, 4.5, isContrast ? '#ffffff' : '#0f172a'), k.path('M228 100 Q240 106 252 100', null, isContrast ? '#ffffff' : '#0f172a', 2.5));
+      a.push(k.path('M236 158 V190 M236 176 Q206 160 196 206 Q190 246 206 248 Q234 246 236 214 Z', C.cool, C.cool, 2, { fillOpacity: isContrast ? 0 : 0.75 }), k.path('M244 158 V190 M244 176 Q274 160 284 206 Q290 246 274 248 Q246 246 244 214 Z', C.cool, C.cool, 2, { fillOpacity: isContrast ? 0 : 0.75 }));
+      [[20, 0], [44, 6], [68, 0]].forEach(function (f) { a.push(k.path('M' + f[0] + ' ' + (262 + f[1]) + ' q-14 -20 0 -40 t0 -40 t0 -36', null, C.hot, 3, { opacity: 0.75 })); });
+      a.push(k.path('M414 252 L442 236 M414 252 L446 256 M414 252 L432 268 M414 252 L404 230 M414 252 L396 262', null, C.core, 3), k.circ(414, 252, 8, C.core, C.hot, 3));
+      return { w: 480, h: 280, art: a, q: __alloT('stem.weldlab.wl2_saf_q', 'Where does welding hurt the body?'),
+        say: __alloT('stem.weldlab.wl2_saf_say', 'Burns and flash hurt today. Fume, noise and bad posture add up over years, so protect against both.'),
+        parts: [
+          part([150, 62], [218, 74], __alloT('stem.weldlab.wl2_saf_p1', 'Eyes'), __alloT('stem.weldlab.wl2_saf_d1', 'Arc light burns the surface of the eye in seconds. Wear a helmet with the right shade.')),
+          part([330, 74], [292, 74], __alloT('stem.weldlab.wl2_saf_p2', 'Ears'), __alloT('stem.weldlab.wl2_saf_d2', 'Grinding is loud enough to cause permanent hearing loss. Wear plugs or muffs.')),
+          part([184, 256], [212, 218], __alloT('stem.weldlab.wl2_saf_p3', 'Lungs'), __alloT('stem.weldlab.wl2_saf_d3', 'Fume can make you sick today and cause lung disease or cancer over years. Pull it away at the arc.')),
+          part([302, 22], [270, 34], __alloT('stem.weldlab.wl2_saf_p4', 'Brain and nerves'), __alloT('stem.weldlab.wl2_saf_d4', 'Manganese in steel fume can harm the nervous system over years. The same extraction protects you.')),
+          part([388, 176], [346, 176], __alloT('stem.weldlab.wl2_saf_p5', 'Shoulders and back'), __alloT('stem.weldlab.wl2_saf_d5', 'Awkward positions wear joints out. Move the work instead of your spine, and take short breaks.')),
+          part([388, 222], [350, 240], __alloT('stem.weldlab.wl2_saf_p6', 'Skin'), __alloT('stem.weldlab.wl2_saf_d6', 'Arc light sunburns bare skin and spatter burns through thin cloth. Cover up in FR cotton or leather.'))] };
+    }
+
+    if (id === 'mathBlueprint') {
+      a.push(k.path('M120 34 V214 H360 Z', C.steel, C.edge, 2), k.rect(100, 22, 20, 212, C.dark, C.edge, 1.5), k.rect(100, 214, 284, 20, C.dark, C.edge, 1.5), k.path('M120 214 V200 L134 214 Z', C.hot, C.core, 1.5));
+      a.push(k.line(133, 212, 356, 212, C.hot, 5), k.line(122, 44, 122, 200, C.hot, 5), k.path('M322 214 A38 38 0 0 1 330 191', null, C.cool, 3), k.path('M140 214 V194 H120', null, C.cool, 2));
+      a.push(k.arrow(230, 252, 120, 252, C.cool, 2), k.arrow(250, 252, 360, 252, C.cool, 2), k.line(120, 238, 120, 260, C.cool, 1.5), k.line(360, 238, 360, 260, C.cool, 1.5), k.arrow(78, 114, 78, 34, C.cool, 2), k.arrow(78, 138, 78, 214, C.cool, 2), k.line(70, 34, 98, 34, C.cool, 1.5), k.line(70, 214, 98, 214, C.cool, 1.5));
+      a.push(k.text(240, 276, '8 in ± 1/16', C.ink, 16), k.text(54, 132, '6 in', C.ink, 16), k.group({ transform: 'rotate(36.87 246 116)' }, [k.text(246, 112, '10 in', C.ink, 16)]), k.text(306, 204, '36.9°', isContrast ? '#ffffff' : '#0f172a', 13));
+      a.push(k.path('M246 214 L322 84 H452', null, C.ink, 2), k.path('M250 207 L246 214 L254 210', null, C.ink, 2.5), k.path('M372 84 V108 L396 84 Z', C.hot, C.ink, 1.5), k.text(352, 103, '1/4', C.ink, 15));
+      return { w: 480, h: 292, art: a, q: __alloT('stem.weldlab.wl2_mat_q', 'Where is the math in a real part?'),
+        say: __alloT('stem.weldlab.wl2_mat_say', 'This triangular brace needs every skill in this module. Get one number wrong and the part does not fit.'),
+        parts: [
+          part([330, 270], [330, 254], __alloT('stem.weldlab.wl2_mat_p1', 'Length and tolerance'), __alloT('stem.weldlab.wl2_mat_d1', '8 in ± 1/16 means anything from 7 15/16 to 8 1/16 in passes. Outside that, it is scrap or rework.')),
+          part([308, 144], [284, 157], __alloT('stem.weldlab.wl2_mat_p2', 'Sloped edge'), __alloT('stem.weldlab.wl2_mat_d2', 'Right-triangle math: 6² + 8² = 100, and the square root of 100 is 10 in. No measuring needed.')),
+          part([396, 184], [332, 198], __alloT('stem.weldlab.wl2_mat_p3', 'Cut angle'), __alloT('stem.weldlab.wl2_mat_d3', 'Tangent = 6 ÷ 8, so the angle is about 36.9°. That is what you set on the saw.')),
+          part([420, 60], [390, 82], __alloT('stem.weldlab.wl2_mat_p4', 'Weld symbol'), __alloT('stem.weldlab.wl2_mat_d4', 'The arrow shows where. The triangle means a fillet weld, and 1/4 is its size in inches.')),
+          part([172, 176], [124, 150], __alloT('stem.weldlab.wl2_mat_p5', 'Weld length'), __alloT('stem.weldlab.wl2_mat_d5', '6 + 8 = 14 in on this side. Length sets how much wire, time and money the job takes.'))] };
+    }
+
+    if (id === 'qualPrep') {
+      for (i = 0; i < 5; i++) { a.push(k.rect(9 + i * 96, 34, 78, 112, C.panel, isContrast ? '#ffffff' : '#475569', 1, 10)); if (i < 4) a.push(k.arrow(89 + i * 96, 92, 102 + i * 96, 92, C.cool, 2.5)); }
+      a.push(k.rect(16, 76, 28, 40, C.steel, C.edge, 1.5), k.rect(52, 76, 28, 40, C.steel, C.edge, 1.5), k.rect(42, 74, 12, 44, C.hot, C.core, 1), k.path('M42 84 Q48 88 54 84 M42 94 Q48 98 54 94 M42 104 Q48 108 54 104', null, isContrast ? '#000000' : '#9a3412', 1.5));
+      a.push(k.path('M112 92 Q144 60 176 92 Q144 122 112 92 Z', isContrast ? '#000000' : '#f8fafc', C.edge, 2), k.circ(144, 92, 13, C.cool, C.edge, 1), k.circ(144, 92, 6, isContrast ? '#000000' : '#0f172a'));
+      a.push([0, 1, 2].map(function (s) { return k.group({}, [k.rect(211, 66 + s * 20, 58, 13, C.steel, C.edge, 1.2), k.rect(235, 66 + s * 20, 10, 13, C.hot)]); }), k.path('M206 60 V126 M274 60 V126', null, C.cool, 1.5, { strokeDasharray: '4 4' }));
+      a.push(k.path('M312 58 V92 Q312 122 336 122 Q360 122 360 92 V58', null, C.edge, 11, { strokeLinecap: 'butt' }), k.path('M326 120 Q336 123 346 120', null, C.hot, 11, { strokeLinecap: 'butt' }), k.path('M326 46 H346 V88 Q346 104 336 104 Q326 104 326 88 Z', C.dark, C.edge, 2));
+      a.push(k.rect(398, 62, 68, 56, isContrast ? '#000000' : '#f8fafc', C.edge, 1.5, 5), k.circ(412, 80, 7, isContrast ? '#ffff00' : '#94a3b8'), k.path('M402 98 Q412 84 422 98 Z', isContrast ? '#ffff00' : '#94a3b8'), k.line(430, 76, 460, 76, isContrast ? '#ffffff' : '#475569', 3), k.line(430, 86, 452, 86, isContrast ? '#ffffff' : '#475569', 3), k.path('M432 104 L439 111 L454 95', null, isContrast ? '#ffff00' : '#16a34a', 4));
+      return { w: 480, h: 152, cols: 5, art: a, q: __alloT('stem.weldlab.wl2_qua_q', 'How do you prove you can weld?'),
+        say: __alloT('stem.weldlab.wl2_qua_say', 'You weld a test plate, and then someone tries to break it. Passing earns a record of exactly what you may weld.'),
+        parts: [
+          part([48, 34], null, __alloT('stem.weldlab.wl2_qua_p1', 'Weld a test plate'), __alloT('stem.weldlab.wl2_qua_d1', 'Follow a written recipe, the WPS, in the position you want to qualify for.')),
+          part([144, 34], null, __alloT('stem.weldlab.wl2_qua_p2', 'Pass a visual check'), __alloT('stem.weldlab.wl2_qua_d2', 'An inspector looks for cracks, undercut and holes before anything is cut.')),
+          part([240, 34], null, __alloT('stem.weldlab.wl2_qua_p3', 'Cut strips'), __alloT('stem.weldlab.wl2_qua_d3', 'Strips are sawn across the weld, so each one has weld metal in the middle.')),
+          part([336, 34], null, __alloT('stem.weldlab.wl2_qua_p4', 'Bend them into a U'), __alloT('stem.weldlab.wl2_qua_d4', 'Bending stretches the weld. An opening over the limit, typically 1/8 in, fails the test.')),
+          part([432, 34], null, __alloT('stem.weldlab.wl2_qua_p5', 'Get your record'), __alloT('stem.weldlab.wl2_qua_d5', 'The WPQ lists the process, position and thickness you are qualified for. Keep using the process to keep it current.'))] };
+    }
+
+    if (id === 'codes') {
+      a.push(k.path('M0 196 Q120 186 240 194 T480 188 V230 H0 Z', C.earth, C.edge, 1));
+      a.push(k.path('M34 194 V44 H126 V194 M80 44 V194 M34 82 H126 M34 120 H126 M34 158 H126 M34 82 L80 44 M80 120 L126 82 M34 158 L80 120 M80 194 L126 158', null, C.edge, 5));
+      [[34, 82], [80, 82], [126, 82], [34, 120], [80, 120], [126, 120], [34, 158], [80, 158], [126, 158], [34, 44], [80, 44], [126, 44]].forEach(function (p) { a.push(k.circ(p[0], p[1], 5, C.hot, C.core, 1)); });
+      a.push(k.path('M186 96 Q186 66 236 66 Q286 66 286 96 V160 Q286 184 236 184 Q186 184 186 160 Z', C.steel, C.edge, 2), k.path('M186 98 Q236 114 286 98 M186 156 Q236 172 286 156', null, C.hot, 5), k.path('M200 180 V196 M272 180 V196', null, C.edge, 6), k.circ(236, 132, 13, C.bg, C.edge, 2), k.line(236, 132, 243, 124, C.hot, 2.5), k.path('M236 66 V48 M226 48 H246', null, C.edge, 5));
+      a.push(k.path('M322 160 H480', null, C.edge, 30, { strokeLinecap: 'butt' }), k.path('M322 160 H480', null, C.steel, 26, { strokeLinecap: 'butt' }), k.path('M352 146 Q358 160 352 174 M410 146 Q416 160 410 174 M464 146 Q470 160 464 174', null, C.hot, 5), k.path('M340 174 V194 M440 174 V194', null, C.edge, 6), k.path('M384 146 V122 M370 122 H398', null, C.edge, 5));
+      return { w: 480, h: 230, art: a, q: __alloT('stem.weldlab.wl2_cod_q', 'Which rulebook covers which weld?'),
+        say: __alloT('stem.weldlab.wl2_cod_say', 'A code is an agreed set of rules for making and judging welds. What you are building decides which one applies. Weld joints are orange.'),
+        parts: [
+          part([80, 22], null, __alloT('stem.weldlab.wl2_cod_p1', 'Steel structures: AWS D1.1'), __alloT('stem.weldlab.wl2_cod_d1', 'Buildings, towers and frames.')),
+          part([274, 34], [250, 62], __alloT('stem.weldlab.wl2_cod_p2', 'Boilers and pressure vessels: ASME Section IX'), __alloT('stem.weldlab.wl2_cod_d2', 'How weld procedures and welders are qualified for equipment that holds pressure.')),
+          part([428, 118], [412, 142], __alloT('stem.weldlab.wl2_cod_p3', 'Pipelines: API 1104'), __alloT('stem.weldlab.wl2_cod_d3', 'Oil and gas lines, including welds made in the field.'))] };
+    }
+
+    if (id === 'underwater') {
+      a.push(k.rect(0, 46, 480, 226, C.water), k.path('M0 46 Q20 38 40 46 T80 46 T120 46 T160 46 T200 46 T240 46 T280 46 T320 46 T360 46 T400 46 T440 46 T480 46', null, C.cool, 3));
+      a.push(k.path('M176 26 H304 L290 50 H190 Z', C.dark, C.edge, 2), k.rect(212, 10, 40, 16, C.steel, C.edge, 1.5), k.path('M206 50 Q150 80 116 122 M286 50 Q330 70 344 112', null, C.edge, 2.5));
+      a.push(k.rect(28, 226, 180, 18, C.steel, C.edge, 1.5), k.rect(152, 150, 18, 76, C.steel, C.edge, 1.5), k.path('M152 226 V214 L140 226 Z', C.hot));
+      a.push(k.circ(92, 128, 20, C.dark, C.edge, 2.5), k.oval(99, 128, 9, 11, C.cool, C.edge, 1.5), k.path('M66 214 Q58 156 90 150 Q112 152 110 178 L102 214 Z', C.cloth, C.edge, 2), k.path('M100 166 L122 190', null, C.edge, 13), k.path('M100 166 L122 190', null, C.cloth, 9), k.line(120, 188, 138, 214, C.hot, 5), k.circ(142, 216, 24, C.cool, C.cool, 1.5, { fillOpacity: isContrast ? 0 : 0.35 }), k.circ(140, 218, 7, C.core));
+      [[158, 184, 5], [150, 168, 4], [164, 142, 6], [148, 120, 4], [104, 98, 5], [112, 82, 3.5]].forEach(function (b) { a.push(k.circ(b[0], b[1], b[2], null, C.cool, 1.8)); });
+      a.push(k.path('M262 258 V146 Q262 112 296 112 H428 Q462 112 462 146 V258', isContrast ? '#000000' : '#e0f2fe', C.edge, 5), k.rect(238, 214, 242, 22, C.steel, C.edge, 1.5), k.rect(384, 164, 16, 50, C.steel, C.edge, 1.5), k.path('M384 214 V200 L370 214 Z', C.hot));
+      a.push(k.circ(320, 148, 14, C.dark, C.edge, 1.5), k.rect(322, 142, 12, 9, C.cool, C.edge, 1), k.path('M302 214 Q298 170 320 166 Q340 168 338 190 L334 214 Z', isContrast ? '#000000' : '#1e40af', C.edge, 1.5), k.path('M330 180 L354 194', null, isContrast ? '#ffffff' : '#1e40af', 9), k.path('M352 190 L370 206', null, C.dark === '#000000' ? '#ffffff' : C.dark, 7), k.circ(374, 208, 6, isContrast ? '#ffff00' : '#f59e0b'));
+      a.push(k.text(56, 74, __alloT('stem.weldlab.wl2_und_wet', 'WET'), C.ink, 16), k.text(424, 98, __alloT('stem.weldlab.wl2_und_dry', 'DRY'), C.ink, 16));
+      return { w: 480, h: 272, art: a, q: __alloT('stem.weldlab.wl2_und_q', 'How can an arc burn under water?'),
+        say: __alloT('stem.weldlab.wl2_und_say', 'Either the arc makes its own small gas bubble, or the crew brings a whole room of gas down to the joint.'),
+        parts: [
+          part([194, 190], [160, 212], __alloT('stem.weldlab.wl2_und_p1', 'Gas bubble'), __alloT('stem.weldlab.wl2_und_d1', 'Burning flux makes a bubble that holds water off the arc for a moment.')),
+          part([44, 256], [78, 236], __alloT('stem.weldlab.wl2_und_p2', 'Water-chilled steel'), __alloT('stem.weldlab.wl2_und_d2', 'Water pulls heat out so fast that steel can turn hard and brittle, and hydrogen from the water can crack it.')),
+          part([246, 128], [264, 146], __alloT('stem.weldlab.wl2_und_p3', 'Dry chamber (habitat)'), __alloT('stem.weldlab.wl2_und_d3', 'A box sealed around the joint. Gas inside is kept at the same pressure as the sea, so water stays out.')),
+          part([430, 188], [382, 206], __alloT('stem.weldlab.wl2_und_p4', 'Dry weld'), __alloT('stem.weldlab.wl2_und_d4', 'It cools more slowly in gas, so it can match a weld made on land.')),
+          part([328, 24], [300, 34], __alloT('stem.weldlab.wl2_und_p5', 'Support ship'), __alloT('stem.weldlab.wl2_und_d5', 'Sends down breathing gas, power and voice contact.'))] };
+    }
+
+    if (id === 'defectDiagnose') {
+      var names = { ok: __alloT('stem.weldlab.wl2_dia_ok', 'Good settings'), hot: __alloT('stem.weldlab.wl2_dia_hot', 'Too much heat'), cold: __alloT('stem.weldlab.wl2_dia_cold', 'Too little heat'), slow: __alloT('stem.weldlab.wl2_dia_slow', 'Too slow'), fast: __alloT('stem.weldlab.wl2_dia_fast', 'Too fast'), dirty: __alloT('stem.weldlab.wl2_dia_dirty', 'Dirty or no gas') };
+      var S = 128, th = 0.25 * S, dims = {};
+      WL2_CAUSE_BEADS.forEach(function (b, bi) {
+        var g = beadGeometry(b.V, b.A, b.TS, 'mig', 'steel', 0.25), px = 4 + (bi % 3) * 159, py = 4 + Math.floor(bi / 3) * 128;
+        var mx = px + 77, sy = py + 72, hw = g.width * S / 2, pen = Math.min(g.penetration, 0.25) * S, through = g.penetration >= 0.25;
+        dims[b.key] = g;
+        a.push(k.rect(px, py, 154, 122, C.panel, bi === 0 ? C.good : (isContrast ? '#ffffff' : null), bi === 0 ? 2.5 : 1, 10));
+        a.push(k.rect(px + 10, sy, 134, th, C.steel, C.edge, 1.2), k.line(px + 10, sy + th * 0.7, px + 144, sy + th * 0.7, isContrast ? '#00ffff' : '#1e293b', 1.4, { strokeDasharray: '4 4' }));
+        a.push(k.path('M' + (mx - hw) + ' ' + sy + ' Q' + mx + ' ' + (sy - 2 * g.reinf * S).toFixed(1) + ' ' + (mx + hw) + ' ' + sy + (through
+          ? ' L' + (mx + hw * 0.45) + ' ' + (sy + th) + ' Q' + mx + ' ' + (sy + th + 11) + ' ' + (mx - hw * 0.45) + ' ' + (sy + th) + ' Z'
+          : ' Q' + mx + ' ' + (sy + 2 * pen).toFixed(1) + ' ' + (mx - hw) + ' ' + sy + ' Z'), C.hot, C.core, 1.5));
+        if (b.pores) [[-10, -4, 3], [2, 4, 4], [10, -5, 2.6], [-3, -9, 2.4], [7, 10, 2.6]].forEach(function (p) { a.push(k.circ(mx + p[0], sy + p[1], p[2], '#0f172a', C.core, 1)); });
+        a.push(k.text(px + 34, py + 24, names[b.key], C.ink, 14, 'start'));
+      });
+      var pct = function (g) { return Math.round(100 * Math.min(1, g.penetration / 0.25)); };
+      var at = function (bi) { return [20 + (bi % 3) * 159, 23 + Math.floor(bi / 3) * 128]; };
+      return { w: 480, h: 256, cols: 3, art: a, q: __alloT('stem.weldlab.wl2_dia_q', 'What does each mistake do to a bead?'),
+        say: __alloT('stem.weldlab.wl2_dia_say', 'Same joint, one change at a time, cut open and drawn to scale by the Bead Lab model. The dashed line marks the depth you want: 70% of the plate.'),
+        parts: [
+          part(at(0), null, names.ok, __alloFill(__alloT('stem.weldlab.wl2_dia_d0', '180 A at 12 in/min. The weld goes {value1}% of the way through the plate.'), { value1: pct(dims.ok) })),
+          part(at(1), null, names.hot, pct(dims.hot) >= 100 ? __alloT('stem.weldlab.wl2_dia_d1', '290 A. The bead is wide and melts right through the plate.') : __alloFill(__alloT('stem.weldlab.wl2_dia_d1b', '290 A. The bead is wide and goes {value1}% through, close to melting out the back.'), { value1: pct(dims.hot) })),
+          part(at(2), null, names.cold, __alloFill(__alloT('stem.weldlab.wl2_dia_d2', '90 A. Only {value1}% through: the bead sits on the plate more than in it.'), { value1: pct(dims.cold) })),
+          part(at(3), null, names.slow, pct(dims.slow) >= 100 ? __alloT('stem.weldlab.wl2_dia_d3', '6 in/min. Metal and heat pile up: big, wide and melted through.') : __alloFill(__alloT('stem.weldlab.wl2_dia_d3b', '6 in/min. Metal and heat pile up: big, wide and {value1}% through.'), { value1: pct(dims.slow) })),
+          part(at(4), null, names.fast, __alloFill(__alloT('stem.weldlab.wl2_dia_d4', '26 in/min. A thin, narrow bead that goes only {value1}% through.'), { value1: pct(dims.fast) })),
+          part(at(5), null, names.dirty, __alloT('stem.weldlab.wl2_dia_d5', 'The shape is fine, but gas is trapped inside as pores.'))] };
+    }
+
+    if (id === 'rt') {
+      var film = isContrast ? '#000000' : '#4b5563', band = isContrast ? '#ffffff' : '#d1d5db', mark = '#0b1120';
+      a.push(k.circ(150, 24, 13, C.badge, C.edge, 1.5), k.circ(150, 24, 5, C.badgeInk));
+      [54, 86, 118, 150, 182, 214, 246].forEach(function (x) { a.push(k.arrow(x, 46, x, 72, C.badge, 2)); });
+      a.push(k.rect(24, 92, 252, 72, C.steel, C.edge, 1.5));
+      a.push(k.path('M88 92 Q150 70 212 92 L172 164 Q150 176 128 164 Z', C.hot, C.core, 1.5, { fillOpacity: isContrast ? 0 : 0.9 }));
+      var gap = isContrast ? '#ffffff' : mark;
+      [[116, 112, 5], [124, 122, 4], [115, 124, 3.5]].forEach(function (p) { a.push(k.circ(p[0], p[1], p[2], gap, C.ink, 1)); });
+      a.push(k.path('M166 96 L163 106 L169 116 L165 128', null, gap, 3.5), k.line(228, 128, 264, 128, gap, 4));
+      // What each flaw prints sits straight below it.
+      [[118, 130], [166, 132], [246, 134]].forEach(function (p) { a.push(k.line(p[0], p[1], p[0], 192, C.edge, 1.3, { strokeDasharray: '3 5' })); });
+      a.push(k.rect(24, 194, 252, 20, film, C.edge, 1.5), k.rect(88, 195, 124, 18, band), k.rect(111, 195, 15, 18, mark), k.rect(164, 195, 4.5, 18, mark));
+      // The same film turned to face you.
+      a.push(k.rect(316, 60, 148, 204, film, C.edge, 2, 4), k.rect(352, 61, 74, 202, band));
+      [[368, 112, 6], [378, 122, 4.5], [366, 126, 4]].forEach(function (p) { a.push(k.circ(p[0], p[1], p[2], mark)); });
+      a.push(k.path('M402 166 L399 184 L404 200 L400 222', null, mark, 3.5));
+      a.push(k.text(390, 46, __alloT('stem.weldlab.wl3_rt_film', 'The film, face on'), C.soft, 14), k.text(24, 240, __alloT('stem.weldlab.wl3_rt_edge', 'Film under the weld'), C.soft, 14, 'start'));
+      return { w: 480, h: 292, art: a, q: __alloT('stem.weldlab.wl3_rt_q', 'How does an X-ray show a flaw you cannot see?'),
+        say: __alloT('stem.weldlab.wl3_rt_say', 'Less metal in the way means a darker film. Follow each flaw straight down to see what it prints.'),
+        parts: [
+          part([196, 24], [166, 24], __alloT('stem.weldlab.wl3_rt_p1', 'Source'), __alloT('stem.weldlab.wl3_rt_d1', 'X-rays or gamma rays pass down through the weld. Everyone else stays far away.')),
+          part([446, 88], [418, 88], __alloT('stem.weldlab.wl3_rt_p2', 'Weld metal prints light'), __alloT('stem.weldlab.wl3_rt_d2', 'The bead is the thickest part. It stops more rays, so the film stays light there.')),
+          part([64, 116], [110, 116], __alloT('stem.weldlab.wl3_rt_p3', 'Pores print dark spots'), __alloT('stem.weldlab.wl3_rt_d3', 'A gas hole has no metal in it, so more rays get through.')),
+          part([206, 116], [172, 112], __alloT('stem.weldlab.wl3_rt_p4', 'Upright crack prints a thin line'), __alloT('stem.weldlab.wl3_rt_d4', 'It lines up with the rays, so they pass along its full height.')),
+          part([252, 104], [250, 124], __alloT('stem.weldlab.wl3_rt_p5', 'Flat flaw prints nothing'), __alloT('stem.weldlab.wl3_rt_d5', 'It lies across the rays and is only a hair thick. Ultrasound would find it.'))] };
+    }
+
+    if (id === 'cracking') {
+      [0, 240].forEach(function (ox, pi) {
+        var hot = pi === 0;
+        a.push(k.rect(ox + 6, 6, 228, 238, C.panel, isContrast ? '#ffffff' : null, 1, 12));
+        a.push(k.text(ox + 120, 32, hot ? __alloT('stem.weldlab.wl3_crk_hot', 'Hot') : __alloT('stem.weldlab.wl3_crk_cold', 'Cold'), C.ink, 18));
+        a.push(k.rect(ox + 18, 118, 204, 74, C.steel, C.edge, 1.5));
+        a.push(k.path('M' + (ox + 52) + ' 118 Q' + (ox + 62) + ' 188 ' + (ox + 120) + ' 190 Q' + (ox + 178) + ' 188 ' + (ox + 188) + ' 118 Z', C.haz, C.hazEdge, 1.5));
+        a.push(k.path('M' + (ox + 74) + ' 118 Q' + (ox + 120) + ' ' + (hot ? 106 : 84) + ' ' + (ox + 166) + ' 118 Q' + (ox + 152) + ' 172 ' + (ox + 120) + ' 174 Q' + (ox + 88) + ' 172 ' + (ox + 74) + ' 118 Z', hot ? C.hot : isContrast ? '#000000' : '#a8b3c4', hot ? C.core : C.edge, 2));
+      });
+      // Hot: grains meet in the middle and the last liquid tears there.
+      a.push(k.path('M88 130 L114 128 M92 146 L114 140 M102 162 L116 150 M152 130 L126 128 M148 146 L126 140 M138 162 L124 150', null, isContrast ? '#000000' : '#9a3412', 2));
+      a.push(k.path('M120 113 L117 124 L122 134 L118 146 L121 158', null, isContrast ? '#000000' : '#0b1120', 4.5));
+      [96, 120, 144].forEach(function (x) { a.push(k.path('M' + x + ' 100 Q' + (x - 7) + ' 90 ' + x + ' 81 Q' + (x + 7) + ' 72 ' + x + ' 63', null, C.hot, 3)); });
+      // Cold: the crack runs in the hard zone beside the weld, fed by hydrogen.
+      a.push(k.path('M412 123 L409 134 L405 143 L402 153 L394 163 L386 172', null, isContrast ? '#ffff00' : '#0b1120', 4.5));
+      [[340, 130], [356, 150], [368, 126]].forEach(function (p) { a.push(k.circ(p[0], p[1], 9, C.bg, C.cool, 2), k.text(p[0], p[1] + 5, 'H', C.cool, 13)); });
+      a.push(k.arrow(372, 142, 396, 150, C.cool, 2));
+      a.push(k.circ(360, 68, 17, C.bg, C.edge, 2.5), k.path('M360 58 V68 L368 73', null, C.cool, 3));
+      a.push(k.text(120, 224, __alloT('stem.weldlab.wl3_crk_secs', 'seconds'), C.hot, 15), k.text(360, 224, __alloT('stem.weldlab.wl3_crk_days', 'days'), C.cool, 15));
+      return { w: 480, h: 250, art: a, q: __alloT('stem.weldlab.wl3_crk_q', 'Which kind of crack is it?'),
+        say: __alloT('stem.weldlab.wl3_crk_say', 'Look at where the crack sits and when it opened. The two kinds need different fixes.'),
+        parts: [
+          part([48, 94], [115, 126], __alloT('stem.weldlab.wl3_crk_p1', 'Hot crack: down the middle of the bead'), __alloT('stem.weldlab.wl3_crk_d1', 'It opens within seconds. The middle freezes last, and the shrinking metal pulls that last thin liquid film apart.')),
+          part([436, 94], [408, 136], __alloT('stem.weldlab.wl3_crk_p2', 'Cold crack: beside the bead'), __alloT('stem.weldlab.wl3_crk_d2', 'It opens hours or days later, in the heat-affected zone. Fast cooling can leave that zone too hard and brittle to stretch.')),
+          part([296, 94], [335, 123], __alloT('stem.weldlab.wl3_crk_p3', 'Hydrogen (H)'), __alloT('stem.weldlab.wl3_crk_d3', 'It comes from damp rods, rust or oil. It drifts into the hard zone and helps the cold crack open.'))] };
+    }
+
+    if (id === 'careerDay') {
+      for (i = 0; i < 5; i++) a.push(k.rect(4 + i * 95.5, 30, 90, 144, C.panel, isContrast ? '#ffffff' : '#334155', 1.5, 10));
+      // 1: gantry crane over a hull
+      a.push(k.path('M16 148 V62 H82 V148', null, C.edge, 4), k.line(50, 62, 50, 92, C.cool, 2.5), k.path('M50 92 Q58 96 50 101', null, C.cool, 2.5), k.path('M22 116 H78 L70 142 H32 Z', C.steel, C.edge, 2), k.path('M10 154 Q20 148 30 154 T50 154 T70 154 T88 154', null, C.cool, 2.5));
+      // 2: helmet, respirator, glove
+      a.push(k.path('M122 104 V78 Q122 58 144 58 Q166 58 166 78 V104 L156 114 H132 Z', C.dark, C.edge, 2.5), k.rect(129, 76, 30, 14, isContrast ? '#000000' : '#052e2b', C.cool, 2.5, 2), k.path('M130 150 V136 Q130 126 144 126 Q158 126 158 136 V150 Z', C.cloth, C.edge, 2), k.circ(130, 142, 8, C.cool, C.edge, 2), k.circ(158, 142, 8, C.cool, C.edge, 2));
+      // 3: watching a pipe joint being welded
+      a.push(k.path('M204 84 Q240 50 276 84 Q240 116 204 84 Z', C.bg, C.ink, 2.5), k.circ(240, 84, 13, C.cool, C.ink, 1.5), k.circ(240, 84, 5, C.bg), k.path('M208 148 L268 120', null, C.edge, 17), k.path('M208 148 L268 120', null, C.steel === '#000000' ? '#000000' : C.steel, 13), k.path('M232 128 L243 143', null, C.hot, 6));
+      // 4: first arc on scrap, a lumpy bead
+      a.push(k.rect(299, 134, 76, 14, C.steel, C.edge, 2), k.path('M304 134 Q308 124 313 134 Q318 128 323 134 Q329 121 335 134 Z', C.hot, C.core, 1.5), k.path('M366 66 L346 118', null, C.edge, 11), k.path('M366 66 L346 118', null, C.dark, 7), k.circ(343, 128, 12, C.hot, null, 0, { opacity: 0.4 }), k.path('M345 118 L337 134 H349 Z', C.core), k.path('M326 112 L320 104 M334 106 L332 96 M356 118 L366 114', null, C.badge, 2.5));
+      // 5: whistle, and the bow section swinging to the dock
+      a.push(k.path('M398 66 H462 M406 66 V148', null, C.edge, 4), k.line(448, 66, 448, 88, C.cool, 2.5), k.path('M430 90 H466 L452 122 H440 Z', C.steel, C.edge, 2), k.circ(424, 138, 13, C.bg, C.edge, 2.5), k.path('M424 130 V138 H432', null, C.badge, 3));
+      var when = [__alloT('stem.weldlab.wl3_day_t1', '6:15 a.m.'), __alloT('stem.weldlab.wl3_day_t2', 'Morning'), __alloT('stem.weldlab.wl3_day_t3', 'By lunch'), __alloT('stem.weldlab.wl3_day_t4', 'Afternoon'), __alloT('stem.weldlab.wl3_day_t5', '3:00 p.m.')];
+      var what = [
+        __alloT('stem.weldlab.wl3_day_d1', 'You park under the gantry crane, early. The whistle goes at 6:30.'),
+        __alloT('stem.weldlab.wl3_day_d2', 'You get leathers, a helmet and a respirator. Your lead welder says to watch and touch nothing live.'),
+        __alloT('stem.weldlab.wl3_day_d3', 'No welding yet. You know where the eyewash and extinguishers are, and you have watched an expert weld pipe.'),
+        __alloT('stem.weldlab.wl3_day_d4', 'You strike your first arc on scrap. Your hands shake and the bead looks terrible.'),
+        __alloT('stem.weldlab.wl3_day_d5', 'The whistle goes. You know four names, and that this will take years to learn well.')];
+      return { w: 480, h: 180, cols: 5, art: a, q: __alloT('stem.weldlab.wl3_day_q', 'What is a first day really like?'),
+        say: __alloT('stem.weldlab.wl3_day_say', 'One new welder at Bath Iron Works, from the parking lot to the closing whistle.'),
+        parts: when.map(function (w, wi) { return part([49 + wi * 95.5, 28], null, w, what[wi]); }) };
+    }
+
+    if (id === 'burns') {
+      a.push(k.rect(0, 246, 480, 24, C.earth), k.line(0, 246, 480, 246, C.edge, 1.5));
+      // A helper with no screen in the way.
+      a.push(k.path('M28 246 L34 140 Q36 122 54 122 Q72 122 74 140 L80 246 Z', isContrast ? '#000000' : '#5b6b4a', C.edge, 2), k.circ(54, 98, 19, C.skin, C.edge, 2), k.circ(60, 95, 2.5, C.ink), k.path('M37 90 Q54 70 71 90 Z', isContrast ? '#000000' : '#ca8a04', C.edge, 1.5));
+      a.push(k.rect(98, 118, 12, 128, 'none', C.edge, 1.5, 0, { strokeDasharray: '5 5' }));
+      a.push(k.path('M250 150 L82 104 M250 158 L118 160', null, C.haz === '#000000' ? C.hazEdge : '#c4b5fd', 2.5, { strokeDasharray: '9 7' }));
+      // Welder: open collar, sleeve in the line of the sparks.
+      a.push(k.path('M136 246 L142 150 Q146 128 172 126 L190 126 L202 150 L196 246 Z', C.cloth, C.edge, 2), k.path('M164 128 L176 146 L186 128 L182 112 H168 Z', C.skin, C.edge, 1.5), k.path('M152 104 V82 Q152 60 175 60 Q198 60 198 82 V104 L188 114 H162 Z', isContrast ? '#000000' : '#1f2937', C.edge, 2.5), k.rect(174, 80, 24, 12, isContrast ? '#ffff00' : '#166534', C.edge, 1.5));
+      a.push(k.path('M190 142 L218 164 L252 156', null, C.edge, 18), k.path('M190 142 L218 164 L252 156', null, C.cloth, 14), k.path('M236 160 L254 156', null, isContrast ? '#ffff00' : '#a16207', 15));
+      a.push(k.rect(236, 180, 146, 12, C.dark, C.edge, 1.5), k.line(252, 192, 252, 246, C.edge, 5), k.line(366, 192, 366, 246, C.edge, 5), k.rect(250, 172, 40, 8, C.steel, C.edge, 1.2));
+      a.push(k.path('M252 150 L264 164', null, C.edge, 8), k.circ(270, 169, 7, C.hot, C.core, 2), k.path('M264 162 L250 140 M268 160 L262 132 M274 160 L280 134 M262 166 L236 152', null, C.hot, 2.5), k.circ(228, 148, 3, C.hot), k.circ(244, 134, 3, C.hot));
+      // A plate that looks cold but is not.
+      a.push(k.rect(312, 170, 54, 10, isContrast ? '#ffff00' : '#b45309', C.edge, 1.5), [322, 339, 356].map(function (x) { return k.path('M' + x + ' 162 q-7 -8 0 -15 t0 -15', null, C.hot, 2.5); }));
+      // Torch hose and the chained cylinder.
+      a.push(k.rect(424, 108, 34, 138, isContrast ? '#000000' : '#7f1d1d', C.edge, 2, 12), k.rect(434, 94, 14, 16, C.steel, C.edge, 1.5), k.path('M416 158 H466', null, C.badge, 4, { strokeDasharray: '7 4' }), k.line(470, 80, 470, 246, C.edge, 4));
+      a.push(k.path('M434 101 Q398 96 398 128 V214', null, C.cool, 4), k.rect(392, 126, 12, 18, C.good, C.edge, 1.5, 2), k.path('M398 214 L388 236', null, C.edge, 7));
+      return { w: 480, h: 270, art: a, q: __alloT('stem.weldlab.wl4_burn_q', 'Where do burns come from in a shop?'),
+        say: __alloT('stem.weldlab.wl4_burn_say', 'Six ways to get hurt in one shop. Find the one that can reach a person who is not even welding.'),
+        parts: [
+          part([222, 104], [228, 146], __alloT('stem.weldlab.wl4_burn_p1', 'Spatter'), __alloT('stem.weldlab.wl4_burn_d1', 'Drops of hot metal land on you. Wear long cotton, wool or leather sleeves. Polyester melts.')),
+          part([132, 124], [170, 134], __alloT('stem.weldlab.wl4_burn_p2', 'Arc light on skin'), __alloT('stem.weldlab.wl4_burn_d2', 'It burns like strong sun, in about 30 minutes of arc time. Button your collar and cuffs.')),
+          part([24, 60], [56, 92], __alloT('stem.weldlab.wl4_burn_p3', 'Eye flash'), __alloT('stem.weldlab.wl4_burn_d3', 'It hits people nearby too. Hood down before the arc starts, and set up a screen.')),
+          part([338, 108], [339, 168], __alloT('stem.weldlab.wl4_burn_p4', 'Hot metal'), __alloT('stem.weldlab.wl4_burn_d4', 'It burns you even when it no longer glows. Use tongs, and mark hot parts.')),
+          part([376, 76], [394, 128], __alloT('stem.weldlab.wl4_burn_p5', 'Torch backfire'), __alloT('stem.weldlab.wl4_burn_d5', 'Flame can run back into the hose. Check valves and flashback arrestors stop it.')),
+          part([440, 58], [441, 98], __alloT('stem.weldlab.wl4_burn_p6', 'Falling cylinder'), __alloT('stem.weldlab.wl4_burn_d6', 'If the valve breaks off, it flies like a torpedo. Chain it upright, and cap it before moving it.'))] };
+    }
+
+    if (id === 'storage') {
+      for (i = 0; i < 6; i++) a.push(k.rect(6 + (i % 3) * 158, 6 + Math.floor(i / 3) * 128, 152, 122, C.panel, isContrast ? '#ffffff' : '#334155', 1.5, 10));
+      // 1: a heated rod oven
+      a.push(k.rect(36, 34, 98, 78, C.dark, C.edge, 2.5, 6), k.rect(48, 62, 74, 40, isContrast ? '#000000' : '#431407', C.hot, 2, 3), [56, 68, 80, 92, 104].map(function (x) { return k.path('M' + (x + 4) + ' 98 V72 M' + (x + 4) + ' 72 V68', null, C.core, 5); }), k.text(85, 54, '250°F', C.hot, 15));
+      // 2: an open shelf with a rod box
+      a.push(k.line(184, 100, 300, 100, C.edge, 5), k.rect(204, 62, 78, 36, isContrast ? '#000000' : '#92703a', C.edge, 2, 3), k.text(243, 86, 'E6010', C.ink, 15), [212, 224, 236, 248, 260].map(function (x) { return k.line(x + 6, 62, x + 6, 46, C.core, 4); }));
+      // 3: a spool under a cover
+      a.push(k.circ(402, 78, 28, C.steel, C.edge, 2.5), k.circ(402, 78, 17, isContrast ? '#000000' : '#c2855a', C.edge, 1.5), k.circ(402, 78, 6, C.bg, C.edge, 2), k.path('M358 112 V72 Q358 36 402 36 Q446 36 446 72 V112 Z', isContrast ? 'none' : '#67e8f9', C.cool, 2.5, isContrast ? {} : { fillOpacity: 0.16 }));
+      // 4: rods in a capped tube
+      a.push(k.rect(36, 184, 92, 22, C.dark, C.edge, 2.5, 5), k.rect(126, 180, 12, 30, C.cool, C.edge, 1.5, 3), [189, 195, 201].map(function (y) { return k.line(24, y, 36, y, C.core, 3); }));
+      // 5: tungsten tip down in foam
+      a.push(k.rect(188, 206, 104, 32, isContrast ? '#000000' : '#475569', C.edge, 2, 4), [204, 222, 240, 258, 276].map(function (x) { return k.path('M' + (x - 3) + ' 166 H' + (x + 3) + ' V212 L' + x + ' 222 L' + (x - 3) + ' 212 Z', C.core, C.edge, 1); }));
+      // 6: two capped cylinders on a chain
+      a.push([376, 418].map(function (x) { return k.group({}, [k.rect(x, 178, 26, 68, isContrast ? '#000000' : '#166534', C.edge, 2, 9), k.path('M' + (x + 6) + ' 178 V170 Q' + (x + 13) + ' 162 ' + (x + 20) + ' 170 V178 Z', C.steel, C.edge, 1.5)]); }), k.line(356, 208, 462, 208, C.badge, 4, { strokeDasharray: '7 4' }));
+      return { w: 480, h: 262, cols: 3, art: a, q: __alloT('stem.weldlab.wl4_sto_q', 'Where does each one belong?'),
+        say: __alloT('stem.weldlab.wl4_sto_say', 'Damp and dirt get into the weld. Look for the one that needs heat, and the one that heat would ruin.'),
+        parts: [
+          part([24, 24], null, __alloT('stem.weldlab.wl4_sto_p1', 'Low-hydrogen rods (E7018)'), __alloT('stem.weldlab.wl4_sto_d1', 'In a heated oven, 250°F or hotter. Damp rods cause cold cracks.')),
+          part([182, 24], null, __alloT('stem.weldlab.wl4_sto_p2', 'E6010 and E6011 rods'), __alloT('stem.weldlab.wl4_sto_d2', 'On a dry shelf at room temperature. Baking ruins them.')),
+          part([340, 24], null, __alloT('stem.weldlab.wl4_sto_p3', 'MIG wire'), __alloT('stem.weldlab.wl4_sto_d3', 'Under a cover. An open spool can pick up rust within days.')),
+          part([24, 152], null, __alloT('stem.weldlab.wl4_sto_p4', 'TIG rods'), __alloT('stem.weldlab.wl4_sto_d4', 'In a tube or canister, off the dirty bench. Wipe them clean before use.')),
+          part([182, 152], null, __alloT('stem.weldlab.wl4_sto_p5', 'Tungsten'), __alloT('stem.weldlab.wl4_sto_d5', 'Tip down in foam, in a sturdy box. The points break easily.')),
+          part([340, 152], null, __alloT('stem.weldlab.wl4_sto_p6', 'Gas cylinders'), __alloT('stem.weldlab.wl4_sto_d6', 'Upright, chained and capped. Keep them out of the sun.'))] };
+    }
+
+    if (id === 'cwiExam') {
+      for (i = 0; i < 3; i++) a.push(k.rect(6 + i * 158, 6, 152, 158, C.panel, isContrast ? '#ffffff' : '#334155', 1.5, 10));
+      // A: closed book beside an answer sheet
+      a.push(k.path('M22 134 Q22 126 30 126 H74 V142 H30 Q22 142 22 134 Z', isContrast ? '#000000' : '#f8fafc', C.edge, 2), k.rect(22, 50, 52, 80, isContrast ? '#000000' : '#7f1d1d', C.edge, 2, 4), k.line(31, 52, 31, 128, C.edge, 2), k.path('M45 90 V82 Q45 74 53 74 Q61 74 61 82 V90', null, C.badge, 3.5), k.rect(41, 89, 24, 19, C.badge, C.badgeInk, 1, 3), k.rect(84, 46, 58, 84, isContrast ? '#000000' : '#f8fafc', C.edge, 2, 3));
+      [60, 78, 96, 114].forEach(function (y, r) { [98, 113, 128].forEach(function (x, c) { a.push(k.circ(x, y, 5, (r + c) % 3 === 0 ? (isContrast ? '#ffff00' : '#0f172a') : 'none', isContrast ? '#ffffff' : '#0f172a', 1.8)); }); });
+      // B: a gauge measuring a plastic replica
+      a.push(k.path('M180 124 H300 V108 H256 Q240 78 224 108 H180 Z', C.steel, C.edge, 2), k.path('M214 58 H266 V74 H246 V90 H234 V74 H214 Z', C.badge, C.badgeInk, 1.5), k.path('M220 58 V66 M230 58 V66 M240 58 V66 M250 58 V66 M260 58 V66', null, C.badgeInk, 1.8));
+      // C: an open, tabbed code book against the clock
+      a.push(k.path('M400 72 Q372 56 338 68 V128 Q372 116 400 132 Q428 116 462 128 V68 Q428 56 400 72 Z', isContrast ? '#000000' : '#f8fafc', C.edge, 2), k.line(400, 72, 400, 132, C.edge, 2));
+      a.push(k.path('M348 84 Q370 76 390 84 M348 98 Q370 90 390 98 M410 84 Q432 76 452 84 M410 98 Q432 90 452 98', null, isContrast ? '#ffffff' : '#475569', 2.2), k.rect(460, 78, 9, 10, C.hot), k.rect(460, 94, 9, 10, C.good), k.rect(460, 110, 9, 10, C.cool), k.circ(400, 40, 16, C.bg, C.edge, 2.5), k.path('M400 31 V40 L407 44', null, C.badge, 3));
+      return { w: 480, h: 170, cols: 3, art: a, q: __alloT('stem.weldlab.wl4_cwi_q', 'What does an inspector have to prove?'),
+        say: __alloT('stem.weldlab.wl4_cwi_say', 'Three tests, each scored on its own: what you know, what you can measure, and what you can look up.'),
+        parts: [
+          part([24, 24], null, __alloT('stem.weldlab.wl4_cwi_p1', 'Part A: know it'), __alloT('stem.weldlab.wl4_cwi_d1', 'The book stays closed. You answer from memory.')),
+          part([182, 24], null, __alloT('stem.weldlab.wl4_cwi_p2', 'Part B: measure it'), __alloT('stem.weldlab.wl4_cwi_d2', 'You put gauges on plastic copies of real welds and judge each one.')),
+          part([340, 24], null, __alloT('stem.weldlab.wl4_cwi_p3', 'Part C: look it up'), __alloT('stem.weldlab.wl4_cwi_d3', 'The code book is open, but the clock is running. Finding the rule fast is the skill.'))] };
+    }
+
+    if (id === 'home') {
+      a.push(k.rect(0, 178, 480, 72, C.steel), k.line(0, 178, 480, 178, C.edge, 2));
+      a.push(k.path('M0 178 H352 Q344 232 300 232 H0 Z', C.haz, C.hazEdge, 1.5), k.path('M0 178 H336 Q326 214 292 214 H0 Z', C.hot));
+      var cap = 'M0 178 V160';
+      for (i = 0; i < 11; i++) cap += ' Q' + (13 + i * 24) + ' 150 ' + (24 + i * 24) + ' 160';
+      a.push(k.path(cap + ' Q300 160 318 178 Z', isContrast ? '#000000' : '#a8b3c2', C.edge, 2));
+      for (i = 0; i < 10; i++) a.push(k.path('M' + (22 + i * 24) + ' 160 Q' + (32 + i * 24) + ' 168 ' + (24 + i * 24) + ' 177', null, isContrast ? '#ffffff' : '#64748b', 2));
+      a.push(k.path('M252 160 Q292 152 324 178 Q316 206 288 204 Q258 200 252 178 Z', isContrast ? '#ffff00' : '#fbbf24', C.core, 2), k.oval(304, 180, 15, 9, C.core));
+      a.push(k.path('M294 118 L244 176 H378 L340 124 Z', C.cool, null, 0, { opacity: isContrast ? 0 : 0.24 }), k.path('M294 118 L250 170 M340 124 L372 170', null, C.cool, 2, { strokeDasharray: '5 5' }));
+      if (!isContrast) a.push(k.circ(308, 164, 50, '#fde68a', null, 0, { opacity: 0.14 }), k.circ(308, 164, 30, '#fef3c7', null, 0, { opacity: 0.28 }));
+      a.push(k.path('M314 146 L298 178 H320 Z', C.core));
+      a.push(k.path('M296 -4 L356 2 L346 100 L338 126 L294 120 L290 92 Z', C.dark, C.edge, 2.5), k.path('M293 66 L351 72', null, C.edge, 2), k.line(324, 0, 313, 150, C.hot, 5, { strokeLinecap: 'butt' }));
+      a.push(k.path('M336 160 L352 146 M340 172 L362 166 M278 156 L262 140 M286 146 L280 130', null, C.hot, 3));
+      a.push(k.arrow(384, 206, 456, 206, C.ink, 4));
+      return { w: 480, h: 250, art: a, labels: [
+        [12, 124, __alloT('stem.weldlab.wl2_home_bead', 'Bead (frozen metal)'), 78, 156, 'start', 78], [196, 98, __alloT('stem.weldlab.wl2_home_pool', 'Melted pool'), 268, 168, 'middle'],
+        [468, 84, __alloT('stem.weldlab.wl2_home_gas', 'Shielding gas'), 355, 150, 'end', 410], [468, 142, __alloT('stem.weldlab.wl2_home_arc', 'Electric arc'), 321, 166, 'end', 424], [216, 34, __alloT('stem.weldlab.wl2_home_wire', 'Filler wire'), 319, 48, 'middle'], [468, 228, __alloT('stem.weldlab.wl2_home_travel', 'Torch moves'), null, null, 'end']] };
+    }
+    return null;
+  }
+
+  // A straight-beam ultrasonic probe on a 1 in. plate, simplified on purpose.
+  // `r` is how well a flaw sends sound straight back: a flat one facing the probe
+  // returns nearly all of it, round pores scatter most of it, and a crack standing
+  // on edge returns none, which is why a clean straight-beam scan proves so little.
+  var WL2_UT = { beam: 0.5, from: 0.5, to: 7.5, step: 0.25, flaws: [
+    { id: 'flat', x0: 2.25, x1: 3.75, z: 0.4, r: 1, shadow: 0.95 },
+    { id: 'pores', x0: 5, x1: 5.5, z: 0.65, r: 0.3, shadow: 0.25 },
+    { id: 'crack', x0: 6.97, x1: 7.03, z: 0.5, r: 0, shadow: 0.4 }] };
+  function wl2UtEcho(x) {
+    var half = WL2_UT.beam / 2, found = null, back = 1;
+    WL2_UT.flaws.forEach(function (f) {
+      var cover = clamp((Math.min(x + half, f.x1) - Math.max(x - half, f.x0)) / WL2_UT.beam, 0, 1);
+      back -= cover * f.shadow;
+      if (cover * f.r > 0.01 && (!found || cover * f.r > found.amp)) found = { id: f.id, z: f.z, amp: cover * f.r };
+    });
+    return { flaw: found, back: back };
+  }
+  function wl2UtStops() {
+    var out = [];
+    for (var v = WL2_UT.from; v <= WL2_UT.to + 1e-9; v += WL2_UT.step) out.push(Math.round(v * 100) / 100);
+    return out;
+  }
+
+  // A value on a line split into named zones. Names go in a key that wraps:
+  // inside the bar, long ones were cut off on phones.
+  function wl2ZoneScale(h, o) {
+    var ink = o.isContrast ? '#ffffff' : '#0f172a', span = o.max - o.min;
+    var pct = function (v) { return ((v - o.min) / span * 100).toFixed(1) + '%'; };
+    var at = o.value == null ? null : clamp(o.value, o.min, o.max);
+    return h('div', Object.assign({ role: 'img', 'aria-label': o.label, style: { maxWidth: 640, padding: '4px 18px', borderRadius: 10, background: o.isContrast ? '#000000' : '#ffffff', color: ink } }, o.attrs),
+      at == null ? null : h('div', { style: { position: 'relative', height: 40 } },
+        h('div', { style: { position: 'absolute', bottom: 13, left: pct(clamp(at, o.min + span * 0.14, o.min + span * 0.86)), width: 110, marginLeft: -55, textAlign: 'center', fontSize: 16, fontWeight: 900 } }, o.valueText),
+        h('div', { style: { position: 'absolute', bottom: 2, left: pct(at), marginLeft: -8, width: 0, height: 0, borderLeft: '8px solid transparent', borderRight: '8px solid transparent', borderTop: '11px solid ' + ink } })),
+      // Placed by percentage: the phone styles fold every grid into one column.
+      h('div', { style: { position: 'relative', height: 22, marginTop: at == null ? 6 : 0 } }, o.zones.map(function (z) {
+        var on = z.id === o.on;
+        return h('div', { key: z.id, style: { position: 'absolute', top: 0, bottom: 0, left: 'calc(' + pct(z.from) + ' + 1px)', width: 'calc(' + ((z.to - z.from) / span * 100).toFixed(1) + '% - 2px)', boxSizing: 'border-box', borderRadius: 5,
+          background: o.isContrast ? '#000000' : z.color, border: (on ? 3 : 1) + 'px solid ' + (o.isContrast && on ? '#ffff00' : ink) } });
+      })),
+      h('div', { style: { position: 'relative', height: 20, fontSize: 13 } }, o.ticks.map(function (t) {
+        return h('span', { key: t, style: { position: 'absolute', top: 2, left: pct(t), width: 36, marginLeft: -18, textAlign: 'center' } }, o.tickText ? o.tickText(t) : String(t));
+      })),
+      h('div', Object.assign({ style: { display: 'flex', flexWrap: 'wrap', gap: '4px 16px', padding: '4px 0', fontSize: 13 } }, o.keyAttrs), o.zones.map(function (z) {
+        var on = z.id === o.on;
+        return h('span', { key: z.id, style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: on ? 900 : 600, color: o.isContrast && on ? '#ffff00' : ink, textDecoration: on ? 'underline' : 'none' } },
+          o.isContrast ? null : h('span', { style: { width: 12, height: 12, flex: 'none', borderRadius: 3, background: z.color, border: '1px solid ' + ink } }), z.name);
+      })));
+  }
+
+  // Where each defect type lives on a weld. Places only, never the look of the
+  // flaw: finding out what it looks like is the point of the hunt.
+  var WL2_DEFECT_SPOTS = {
+    porosity: { at: [206, 24], to: [206, 76], r: 13 }, undercut: { at: [316, 24], to: [316, 53], r: 12 },
+    overlap: { at: [128, 138], to: [128, 105], r: 12 }, coldLap: { at: [24, 138], to: [62, 96], r: 12 },
+    craterCrack: { at: [448, 24], to: [412, 78], r: 15 }, lackOfFusion: { at: [146, 196], to: [222, 186], r: 12 }
+  };
+  function wl2DefectMap(h, keys, label, words, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], i;
+    a.push(k.rect(6, 40, 468, 78, C.steel, C.edge, 1.5));
+    a.push(k.path('M78 58 Q54 58 54 79 Q54 100 78 100 H404 Q430 100 430 79 Q430 58 404 58 Z', isContrast ? '#000000' : '#b6c2d2', C.edge, 2));
+    for (i = 0; i < 20; i++) a.push(k.path('M' + (80 + i * 16) + ' 61 Q' + (92 + i * 16) + ' 79 ' + (80 + i * 16) + ' 97', null, isContrast ? '#ffffff' : '#64748b', 1.5));
+    a.push(k.oval(412, 79, 13, 14, C.dark, C.edge, 1.5));
+    a.push(k.rect(178, 164, 176, 46, C.steel, C.edge, 1.5), k.path('M206 164 Q266 138 326 164 L290 210 H242 Z', isContrast ? '#000000' : '#b6c2d2', C.edge, 2));
+    a.push(k.text(178, 232, words.cut, C.soft, 14, 'start'), k.text(10, 56, words.start, C.badgeInk === '#000000' ? '#ffffff' : '#0f172a', 13, 'start'), k.text(470, 113, words.end, C.badgeInk === '#000000' ? '#ffffff' : '#0f172a', 13, 'end'));
+    keys.forEach(function (key, n) {
+      var p = WL2_DEFECT_SPOTS[key];
+      if (!p) return;
+      a.push(k.circ(p.to[0], p.to[1], p.r, null, isContrast ? '#000000' : '#0f172a', 5), k.circ(p.to[0], p.to[1], p.r, null, C.badge, 3), k.line(p.at[0], p.at[1], p.to[0] + (p.at[0] - p.to[0]) * 0.3, p.to[1] + (p.at[1] - p.to[1]) * 0.45, C.badge, 2));
+      a.push(k.circ(p.at[0], p.at[1], 14, C.badge, C.badgeInk, 1.5), k.text(p.at[0], p.at[1] + 5, String(n + 1), C.badgeInk, 15));
+    });
+    return h('svg', { viewBox: '0 0 480 240', role: 'img', 'aria-label': label, 'data-weld-defect-map': keys.length, className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, maxWidth: 720, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // The inspector's four questions, one small picture each. Decorative: the
+  // question beside each picture says the same thing.
+  function wl2AskIcon(h, n, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], bead = isContrast ? '#000000' : '#b6c2d2', dark = isContrast ? '#ffff00' : '#0b1120';
+    if (n === 0) a.push(k.rect(6, 38, 148, 34, C.steel, C.edge, 1.5), k.path('M34 38 Q32 58 42 58 Q52 58 50 38 Z', dark, C.ink, 1.2), k.circ(112, 32, 7, bead, C.ink, 1.5), k.circ(128, 34, 4.5, bead, C.ink, 1.5));
+    if (n === 1) a.push(k.rect(6, 38, 148, 34, C.steel, C.edge, 1.5), k.path('M50 38 Q80 12 118 34 Q126 40 116 40 H50 Z', bead, C.ink, 1.5), k.path('M36 37 Q42 52 50 37 Z', dark, C.ink, 1.2), k.arrow(42, 12, 42, 30, C.badge, 2.5), k.arrow(136, 14, 122, 29, C.badge, 2.5));
+    if (n === 2) { a.push(k.rect(6, 18, 148, 46, C.steel, C.edge, 1.5), k.path('M34 28 Q20 28 20 41 Q20 54 34 54 H124 Q138 54 138 41 Q138 28 124 28 Z', bead, C.ink, 1.5)); [[22, 41], [78, 41], [78, 55], [134, 41]].forEach(function (p) { a.push(k.circ(p[0], p[1], 7, null, isContrast ? '#ffff00' : '#0f172a', 5), k.circ(p[0], p[1], 7, null, C.badge, 2.5)); }); }
+    if (n === 3) a.push(k.rect(6, 42, 148, 30, C.steel, C.edge, 1.5), k.path('M60 42 Q64 10 80 10 Q96 10 100 42 Z', bead, C.ink, 1.5), k.line(80, 2, 80, 78, C.badge, 2.5, { strokeDasharray: '5 4' }), k.path('M66 42 L72 60 M94 42 L88 60', null, dark, 3));
+    return h('svg', { viewBox: '0 0 160 80', 'aria-hidden': 'true', focusable: 'false', 'data-weld-ask-icon': n + 1, className: 'block', style: { width: 128, height: 64, flex: 'none', background: C.bg, borderRadius: 10 } }, a);
+  }
+
+  // The deep-water question as a picture: the same weld twice, answers withheld.
+  function wl2DepthAsk(h, words, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [];
+    a.push(k.rect(0, 26, 480, 164, isContrast ? '#000000' : '#0c4a6e'), k.rect(0, 108, 480, 82, isContrast ? '#000000' : '#082f49'), k.path('M0 26 Q20 18 40 26 T80 26 T120 26 T160 26 T200 26 T240 26 T280 26 T320 26 T360 26 T400 26 T440 26 T480 26', null, C.cool, 2.5));
+    a.push(k.path('M206 10 H274 L262 26 H218 Z', C.steel, C.edge, 2), k.path('M222 26 Q214 46 160 56', null, C.badge, 2.5), k.path('M258 26 Q300 90 330 128', null, C.badge, 2.5));
+    [[118, 70, words.shallow], [360, 146, words.deep]].forEach(function (p) {
+      a.push(k.rect(p[0] - 62, p[1], 124, 16, C.steel, C.edge, 1.5), k.path('M' + (p[0] - 20) + ' ' + p[1] + ' Q' + p[0] + ' ' + (p[1] - 15) + ' ' + (p[0] + 20) + ' ' + p[1] + ' Q' + p[0] + ' ' + (p[1] + 13) + ' ' + (p[0] - 20) + ' ' + p[1] + ' Z', C.hot, C.core, 1.5));
+      a.push(k.circ(p[0] + 44, p[1] - 16, 12, C.badge, C.badgeInk, 1.5), k.text(p[0] + 44, p[1] - 11, '?', C.badgeInk, 16), k.text(p[0], p[1] + 34, p[2], isContrast ? '#ffffff' : '#f0f9ff', 14));
+    });
+    return h('svg', { viewBox: '0 0 480 192', role: 'img', 'aria-label': words.alt, 'data-weld-depth-ask': '', className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, maxWidth: 620, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // Which control moves the fume where, and whether it still crosses the welder's face.
+  var WL2_FUME_CONTROLS = ['none', 'fan', 'table', 'gun', 'hood', 'papr'];
+  var WL2_FUME_AIR = { none: 'thick', fan: 'thin', table: 'caught', gun: 'caught', hood: 'caught', papr: 'filtered' };
+  function wl2FumeArt(h, control, words, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], air = WL2_FUME_AIR[control];
+    var fume = isContrast ? '#ffffff' : '#a8a29e', pull = C.cool, ok = air === 'caught' || air === 'filtered';
+    var puff = function (d, w, o) { a.push(k.path(d, null, fume, w, { opacity: o })); };
+    a.push(k.rect(0, 246, 480, 24, C.earth), k.line(0, 246, 480, 246, C.edge, 1.5));
+    a.push(k.rect(226, 184, 196, 12, C.dark, C.edge, 1.5), k.line(244, 196, 244, 246, C.edge, 5), k.line(404, 196, 404, 246, C.edge, 5));
+    a.push(k.rect(296, 174, 82, 10, C.steel, C.edge, 1.5));
+    // Welder leaning over the work, the way people really stand.
+    a.push(k.path('M112 246 L124 168 Q132 126 184 108 L222 104 L230 134 L188 150 L176 246 Z', C.cloth, C.edge, 2));
+    a.push(k.path('M204 124 L256 158 L300 152', null, C.edge, 17), k.path('M204 124 L256 158 L300 152', null, C.cloth, 13), k.path('M280 155 L302 152', null, isContrast ? '#ffff00' : '#a16207', 15));
+    // The helmet goes in first, so fume that crosses the face is drawn over it.
+    a.push(k.path('M236 116 V88 Q236 62 262 62 Q288 62 288 90 L284 118 Q262 130 236 116 Z', isContrast ? '#000000' : '#1f2937', C.edge, 2.5), k.path('M270 82 L287 84 L286 98 L270 96 Z', isContrast ? '#ffff00' : '#166534', C.edge, 1.5));
+    if (air === 'thick' || air === 'thin' || air === 'filtered') {
+      if (control === 'fan') {
+        puff('M322 168 Q312 138 288 116 Q276 96 306 72 Q352 44 466 42', 9, 0.42); puff('M326 168 Q326 136 302 112 Q296 92 336 78 Q396 62 470 70', 8, 0.34); puff('M318 168 Q296 134 274 108 Q264 80 298 50 Q344 22 460 20', 7, 0.32);
+      } else {
+        puff('M322 168 Q316 138 284 114 Q262 90 276 58 Q286 34 268 10', 13, 0.55); puff('M318 168 Q294 140 264 116 Q244 88 256 52 Q262 28 246 8', 11, 0.45); puff('M326 168 Q334 132 302 106 Q284 78 296 46 Q304 28 292 8', 10, 0.45);
+      }
+    }
+    if (control === 'fan') a.push(k.circ(38, 84, 28, C.dark, C.edge, 2.5), k.path('M38 84 Q28 60 42 60 Z M38 84 Q62 82 58 96 Z M38 84 Q24 104 18 92 Z', C.steel, C.edge, 1.5), k.arrow(76, 66, 116, 58, pull, 3), k.arrow(76, 90, 104, 88, pull, 3));
+    if (control === 'table') {
+      [308, 326, 344, 362].forEach(function (x) { a.push(k.line(x, 187, x, 193, pull, 4)); });
+      puff('M320 168 Q316 150 300 156 Q288 164 290 186', 9, 0.6); puff('M326 168 Q340 146 366 156 Q390 164 386 186', 9, 0.6);
+      a.push(k.path('M262 196 H392 L356 224 H300 Z', C.dark, C.edge, 1.5), k.path('M328 224 V236 H470', null, C.edge, 9), k.path('M328 224 V236 H470', null, C.dark, 5), k.arrow(290, 200, 312, 214, pull, 2.5), k.arrow(366, 200, 346, 214, pull, 2.5), k.arrow(420, 236, 458, 236, pull, 2.5));
+    }
+    if (control === 'gun') {
+      puff('M330 170 Q344 152 326 148 Q314 146 306 152', 8, 0.65);
+      a.push(k.path('M296 146 Q264 160 236 156 Q190 152 168 180 Q140 214 60 226', null, pull, 7, { opacity: isContrast ? 1 : 0.55 }), k.rect(20, 206, 44, 40, C.dark, pull, 2.5, 5), k.arrow(150, 198, 124, 212, C.ink, 2.5));
+    }
+    if (control === 'hood') {
+      puff('M322 168 Q326 146 350 138 Q366 132 382 128', 12, 0.6); puff('M328 170 Q342 156 362 148 Q374 144 384 140', 9, 0.5);
+      a.push(k.path('M382 104 L418 118 V146 L382 160 Z', C.dark, pull, 3), k.path('M418 132 Q452 132 452 92 V0', null, C.edge, 17), k.path('M418 132 Q452 132 452 92 V0', null, C.dark, 12), k.arrow(452, 74, 452, 38, pull, 2.5));
+      a.push(k.path('M326 206 H384 M326 201 V211 M384 201 V211', null, C.badge, 2), k.text(355, 226, words.reach, C.badge, 14));
+    }
+    // Torch and arc on top of the arm.
+    a.push(k.path('M296 146 L314 160', null, C.edge, 9), k.path('M296 146 L314 160', null, C.dark, 5), k.circ(322, 170, 8, C.hot, C.core, 2));
+    if (control === 'papr') a.push(k.rect(128, 184, 30, 26, C.dark, C.good, 2.5, 4), k.path('M150 184 Q160 126 206 96 Q222 84 238 84', null, C.good, 6), k.arrow(214, 91, 234, 84, C.ink, 2));
+    a.push(k.circ(268, 104, 40, null, ok ? C.good : C.bad, 3.5, ok ? {} : { strokeDasharray: '7 6' }));
+    a.push(k.line(230, 92, 168, 40, ok ? C.good : C.bad, 2), k.text(16, 34, words.zone, ok ? C.good : C.bad, 15, 'start'));
+    return h('svg', { viewBox: '0 0 480 270', role: 'img', 'aria-label': words.alt, 'data-weld-fume-art': control, 'data-air': air, className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // Where each metal's fume does its harm. Only what the lesson text says.
+  var WL2_FUME_HITS = [['lungs', 'nerves'], ['lungs', 'skin'], ['body'], ['lungs'], ['lungs'], ['nerves', 'blood'], ['lungs']];
+  function wl2BodyArt(h, hits, names, alt, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], lit = function (id) { return hits.indexOf(id) !== -1; };
+    var glow = isContrast ? '#ffff00' : '#fb7185', skin = lit('body') || lit('skin');
+    var figure = 'M92 60 L92 70 Q58 74 50 98 L36 160 Q36 170 46 168 L62 118 L66 168 L62 250 H88 L94 180 H106 L112 250 H138 L134 168 L138 118 L154 168 Q164 170 164 160 L150 98 Q142 74 108 70 L108 60 Z';
+    a.push(k.path(figure, lit('body') && !isContrast ? '#7f1d1d' : C.panel, skin ? glow : C.edge, skin ? 5 : 2), k.circ(100, 38, 24, lit('body') && !isContrast ? '#7f1d1d' : C.panel, skin ? glow : C.edge, skin ? 5 : 2));
+    a.push(k.path('M95 88 Q74 92 72 126 Q72 140 84 138 Q95 136 95 122 Z M105 88 Q126 92 128 126 Q128 140 116 138 Q105 136 105 122 Z', lit('lungs') ? glow : 'none', lit('lungs') ? C.ink : C.soft, 1.8, { opacity: lit('lungs') ? 1 : 0.55 }));
+    a.push(k.path('M86 36 Q84 24 96 24 Q100 18 106 24 Q118 26 114 38 Q114 46 102 45 Q90 48 86 36 Z', lit('nerves') ? glow : 'none', lit('nerves') ? C.ink : C.soft, 1.8, { opacity: lit('nerves') ? 1 : 0.55 }));
+    if (lit('nerves')) a.push(k.path('M100 46 V166 M100 150 L78 236 M100 150 L122 236', null, glow, 3));
+    if (lit('blood')) a.push(k.path('M100 124 Q92 112 96 108 Q100 105 102 110 Q106 104 110 109 Q113 115 100 124 Z', glow, C.ink, 1.5), k.path('M84 146 V228 M116 146 V228 M58 108 L44 154 M142 108 L156 154', null, glow, 3, { strokeDasharray: '2 6' }));
+    var at = { nerves: [[114, 34], 34], lungs: [[126, 116], 116], blood: [[116, 196], 196], skin: [[153, 128], 160], body: [[150, 104], 104] };
+    hits.forEach(function (id) { var p = at[id]; a.push(k.line(p[0][0], p[0][1], 182, p[1], C.badge, 2), k.text(188, p[1] + 5, names[id], C.badge, 16, 'start')); });
+    return h('svg', { viewBox: '0 0 330 262', role: 'img', 'aria-label': alt, 'data-weld-body-art': hits.join(' '), className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, maxWidth: 420, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // Pay read out of the same line of text it sits under, so the two cannot disagree.
+  // `scale` is 'hour' ($0 to $60 an hour) or 'year' ($0 to $200K, hourly pay at full time).
+  function wl2Wage(text, scale, hoursPerYear) {
+    var m = /\$(\d+)\s*[-–]\s*(\d+)(K?)/.exec(String(text || '')), yearly = m && m[3] === 'K';
+    if (!m || (scale === 'hour' && yearly)) return null;
+    var f = scale === 'year' && !yearly ? hoursPerYear / 1000 : 1;
+    return { lo: +m[1] * f, hi: +m[2] * f };
+  }
+  function wl2WageBar(h, text, scale, hoursPerYear, isContrast, top) {
+    var w = wl2Wage(text, scale, hoursPerYear), max = top || (scale === 'hour' ? 60 : 200);
+    if (!w) return null;
+    var pct = function (v) { return (clamp(v, 0, max) / max * 100).toFixed(1) + '%'; };
+    var ticks = scale === 'hour' ? [0, 20, 40, 60, 80].filter(function (t) { return t <= max; }) : [0, 50, 100, 150, 200];
+    return h('div', { 'data-weld-wage-bar': scale, 'data-lo': Math.round(w.lo), 'data-hi': Math.round(w.hi), 'aria-hidden': 'true', style: { maxWidth: 520, margin: '6px 0 2px' } },
+      h('div', { style: { position: 'relative', height: 14, borderRadius: 7, background: isContrast ? '#000000' : '#e2e8f0', border: isContrast ? '1px solid #ffffff' : 'none' } },
+        h('div', { style: { position: 'absolute', top: 0, bottom: 0, left: pct(w.lo), width: ((clamp(w.hi, 0, max) - w.lo) / max * 100).toFixed(1) + '%', borderRadius: 7, background: isContrast ? '#ffff00' : '#047857' } })),
+      h('div', { style: { position: 'relative', height: 16, fontSize: 12, color: isContrast ? '#ffffff' : '#334155' } }, ticks.map(function (t, i) {
+        var end = i === ticks.length - 1;
+        return h('span', { key: t, style: { position: 'absolute', left: end ? 'auto' : t / max * 100 + '%', right: end ? 0 : 'auto', transform: i && !end ? 'translateX(-50%)' : 'none' } }, '$' + t + (scale === 'year' && t ? 'K' : ''));
+      })));
+  }
+
+  // Towns by latitude and longitude, so every map in the tool puts them in the same place.
+  var WL2_TOWNS = {
+    bath: [43.91, -69.82, 'Bath'], woolwich: [43.92, -69.8, 'Woolwich'], pittsfield: [44.78, -69.38, 'Pittsfield'], oldTown: [44.93, -68.65, 'Old Town'], portland: [43.66, -70.26, 'Portland'],
+    northBerwick: [43.3, -70.73, 'North Berwick'], eastBoothbay: [43.86, -69.59, 'East Boothbay'], thomaston: [44.08, -69.18, 'Thomaston'], raymond: [43.9, -70.47, 'Raymond'], belfast: [44.43, -69.01, 'Belfast'],
+    brooklin: [44.27, -68.57, 'Brooklin'], trenton: [44.44, -68.37, 'Trenton'], bangor: [44.8, -68.77, 'Bangor'], southPortland: [43.64, -70.24, 'South Portland'], calais: [45.18, -67.28, 'Calais'],
+    presqueIsle: [46.68, -68.02, 'Presque Isle'], westbrook: [43.68, -70.37, 'Westbrook'], skowhegan: [44.77, -69.72, 'Skowhegan', true], rumford: [44.55, -70.55, 'Rumford'], brunswick: [43.91, -69.97, 'Brunswick']
+  };
+  var WL2_MAINE_EDGE = [[43.08, -70.72], [43.35, -70.98], [43.57, -70.97], [44.3, -71.0], [45.3, -71.08], [45.24, -70.85], [45.42, -70.82], [45.5, -70.7], [45.4, -70.63], [45.67, -70.4], [45.8, -70.4], [45.94, -70.25], [46.2, -70.27], [46.42, -70.05], [46.7, -70.0], [47.46, -69.22],
+    [47.43, -69.04], [47.24, -69.05], [47.18, -68.9], [47.36, -68.38], [47.2, -68.0], [47.07, -67.79], [45.94, -67.78], [45.7, -67.8], [45.6, -67.45], [45.3, -67.47], [45.13, -67.3], [45.17, -67.15], [44.9, -66.98], [44.8, -66.96], [44.63, -67.25], [44.5, -67.6],
+    [44.38, -67.95], [44.4, -68.2], [44.22, -68.35], [44.15, -68.62], [44.4, -68.8], [44.45, -69.0], [44.1, -69.08], [43.95, -69.25], [43.82, -69.55], [43.74, -69.8], [43.8, -70.05], [43.6, -70.2], [43.4, -70.4], [43.15, -70.6]];
+  // stops: [{ n: 'numbers on the cards', at: town }]. Towns west of the middle are named on the left.
+  function wl2MaineMap(h, stops, words, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], K = 88, x0 = 275;
+    var X = function (lon) { return x0 + (lon + 69) * K * 0.705; }, Y = function (lat) { return 12 + (47.5 - lat) * K; };
+    var sea = isContrast ? '#000000' : '#0c4a6e', land = isContrast ? '#000000' : '#4d7c5b', near = isContrast ? '#000000' : '#334155';
+    // Neighbours are land, not water: the ocean only lies along the coast.
+    var coast = WL2_MAINE_EDGE.slice(WL2_MAINE_EDGE.findIndex(function (p) { return p[0] === 44.9; }));
+    a.push(k.path('M' + coast.concat([WL2_MAINE_EDGE[0]]).map(function (p) { return X(p[1]).toFixed(1) + ' ' + Y(p[0]).toFixed(1); }).join(' L') + ' L' + X(-70.82).toFixed(1) + ' 412 H560 V226 Z', sea));
+    a.push(k.path(WL2_MAINE_EDGE.map(function (p, i) { return (i ? 'L' : 'M') + X(p[1]).toFixed(1) + ' ' + Y(p[0]).toFixed(1); }).join(' ') + ' Z', land, C.edge, 2));
+    var list = stops.map(function (s) { var t = WL2_TOWNS[s.at]; return { n: s.n, name: t[2], x: X(t[1]), y: Y(t[0]), left: t[1] < -70 || !!t[3] }; });
+    [true, false].forEach(function (left) {
+      var side = list.filter(function (s) { return s.left === left; }).sort(function (p, q) { return p.y - q.y; }), gap = 27, i;
+      side.forEach(function (s, n) { s.ly = Math.max(s.y - (left ? 4 : 0), n ? side[n - 1].ly + gap : 24); });
+      for (i = side.length - 1; i >= 0; i--) side[i].ly = Math.min(side[i].ly, i === side.length - 1 ? 392 : side[i + 1].ly - gap);
+      side.forEach(function (s) {
+        var wide = 26 + Math.max(0, s.n.length - 1) * 7, bx = left ? 146 - wide / 2 + 13 : 418 + wide / 2 - 13, edge = left ? bx + wide / 2 : bx - wide / 2;
+        a.push(k.line(edge, s.ly, s.x, s.y, C.badge, 1.8), k.circ(s.x, s.y, 5, C.badge, C.badgeInk, 1.5));
+        a.push(k.rect(bx - wide / 2, s.ly - 12, wide, 24, C.badge, C.badgeInk, 1.5, 12), k.text(bx, s.ly + 5, s.n, C.badgeInk, 14));
+        a.push(k.group({ className: 'weldlab-map-name' }, [k.text(left ? bx - wide / 2 - 6 : bx + wide / 2 + 6, s.ly + 5, s.name, '#ffffff', 14, left ? 'end' : 'start')]));
+      });
+    });
+    return h('figure', { 'data-weld-maine-map': stops.length, className: 'weldlab-picture', style: { margin: 0 } },
+      h('div', null,
+        h('div', { className: 'weldlab-map-body' }, h('svg', { viewBox: '0 0 560 412', role: 'img', 'aria-label': words.alt + ' ' + list.map(function (s) { return s.n + ': ' + s.name; }).join('. ') + '.', className: 'block w-full h-auto', style: { background: near, borderRadius: 12, maxWidth: 640, border: isContrast ? '1px solid #ffffff' : 'none', fontFamily: 'system-ui, sans-serif' } }, a)),
+        h('div', { className: 'weldlab-map-list text-sm', 'aria-hidden': 'true' }, list.map(function (s, i) { return h('span', { key: i, style: { whiteSpace: 'nowrap' } }, h('strong', null, s.n), ' ' + s.name); })),
+        h('figcaption', { className: 'text-sm', style: { padding: '6px 2px 0', color: 'inherit' } }, words.caption)));
+  }
+  function wl2Num(h, n, isContrast) {
+    return h('span', { 'data-weld-card-number': n, style: { display: 'inline-block', boxSizing: 'border-box', width: 24, height: 24, lineHeight: '22px', borderRadius: 12, marginRight: 8, textAlign: 'center', fontSize: 13, fontWeight: 800, background: isContrast ? '#ffff00' : '#fde68a', color: isContrast ? '#000000' : '#0f172a', border: '1px solid ' + (isContrast ? '#ffff00' : '#0f172a') } }, String(n));
+  }
+
+  // One small picture per stick electrode: how deep it melts in, and which way up it welds.
+  function wl2RodArt(h, dig, flatOnly, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], deep = { deep: 34, medium: 22, shallow: 12 }[dig];
+    a.push(k.rect(6, 22, 92, 40, C.steel, C.edge, 1.5));
+    a.push(k.path('M' + (52 - 21) + ' 22 Q52 ' + (22 + deep * 2) + ' 73 22 Q52 2 31 22 Z', C.hot, C.core, 1.5));
+    ['F', 'H', 'V', 'OH'].forEach(function (p, i) {
+      var x = 116 + i * 38, on = !flatOnly || i < 2;
+      a.push(k.rect(x, 20, 32, 32, on ? (isContrast ? '#ffff00' : '#065f46') : 'none', on ? C.edge : C.soft, 1.5, 6, on ? {} : { strokeDasharray: '4 4' }), k.text(x + 16, 41, p, on ? (isContrast ? '#000000' : '#ffffff') : C.soft, 14));
+      if (!on) a.push(k.line(x + 5, 47, x + 27, 25, C.bad, 2.5));
+    });
+    return h('svg', { viewBox: '0 0 272 70', 'aria-hidden': 'true', focusable: 'false', 'data-weld-rod-art': dig, className: 'block', style: { width: 272, maxWidth: '100%', height: 'auto', background: C.bg, borderRadius: 10, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // A cut across the wire: solid all the way through, or a tube packed with flux.
+  function wl2WireArt(h, kind, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], tube = kind === 'gas' || kind === 'self';
+    var metal = isContrast ? '#000000' : { mild: '#c2855a', stainless: '#cbd5e1', aluminum: '#e5e7eb', gas: '#8492a6', self: '#8492a6' }[kind];
+    a.push(k.circ(24, 24, 17, metal, C.edge, 2.5));
+    if (tube) { a.push(k.circ(24, 24, 11, C.bg, C.edge, 1.5)); [[20, 20], [27, 19], [24, 25], [19, 28], [29, 27], [24, 31]].forEach(function (p) { a.push(k.circ(p[0], p[1], 2.4, C.badge)); }); }
+    return h('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true', focusable: 'false', 'data-weld-wire-art': kind, style: { width: 48, height: 48, flex: 'none', background: C.bg, borderRadius: 10 } }, a);
+  }
+  // One drawing unit is a thousandth of an inch, so the sizes compare truly.
+  function wl2WireSizes(h, uses, alt, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [];
+    [24, 30, 35, 45].forEach(function (d, i) {
+      var x = 62 + i * 119;
+      a.push(k.circ(x, 38, d / 2, isContrast ? '#ffff00' : '#c2855a', C.edge, 1), k.text(x, 84, '0.0' + d + ' in.', C.ink, 15), k.text(x, 104, uses[i], C.soft, 14));
+    });
+    return h('svg', { viewBox: '0 0 480 116', role: 'img', 'aria-label': alt, 'data-weld-wire-sizes': '', className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, maxWidth: 620, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // Loudness as a bar from 50 to 130 dBA with the two limits drawn through every row.
+  function wl2NoiseBar(h, text, isContrast) {
+    var m = /(\d+)(?:-(\d+))?/.exec(text), lo = +m[1], hi = m[2] ? +m[2] : lo, pct = function (v) { return (v - 50) / 80 * 100 + '%'; };
+    var ink = isContrast ? '#ffffff' : '#0f172a';
+    return h('div', { 'data-weld-noise-bar': lo + '-' + hi, 'aria-hidden': 'true', style: { position: 'relative', height: 14, borderRadius: 7, background: isContrast ? '#000000' : '#e2e8f0', border: isContrast ? '1px solid #ffffff' : 'none', margin: '3px 0 2px' } },
+      h('div', { style: { position: 'absolute', top: 0, bottom: 0, borderRadius: 7, left: lo === hi ? 'calc(' + pct(lo) + ' - 7px)' : pct(lo), width: lo === hi ? 14 : (hi - lo) / 80 * 100 + '%', background: isContrast ? '#ffff00' : hi <= 85 ? '#0f766e' : lo >= 95 ? '#be123c' : '#b45309' } }),
+      [85, 90].map(function (v) { return h('div', { key: v, style: { position: 'absolute', top: -3, bottom: -3, width: 0, left: pct(v), borderLeft: '2px ' + (v === 85 ? 'dashed ' : 'solid ') + ink } }); }));
+  }
+
+  // Drawings shrink with the page; this keeps their words readable on a phone.
+  function wl2Wide(h, svg) { return h('div', { className: 'weldlab-picture' }, h('div', { className: 'weldlab-art-wide' }, svg)); }
+
+  // The four underwater jobs at their true depths on one scale.
+  var WL2_DIVE_JOBS = [{ ft: 8, at: [92, 84], to: [118, 0] }, { ft: 300, at: [418, 196], to: [398, 0] }, { ft: 40, at: [196, 92], to: [228, 0] }, { ft: 50, at: [306, 100], to: [288, 0] }];
+  function wl2DiveJobs(h, words, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], y = function (ft) { return 44 + ft * 0.66; };
+    var shade = isContrast ? ['#000000', '#000000', '#000000'] : ['#0c4a6e', '#0a3a58', '#082f49'];
+    [0, 100, 200].forEach(function (ft, i) { a.push(k.rect(0, y(ft), 480, 66.5, shade[i])); });
+    a.push(k.rect(0, y(300), 480, 24, C.earth), k.path('M0 44 Q20 37 40 44 T80 44 T120 44 T160 44 T200 44 T240 44 T280 44 T320 44 T360 44 T400 44 T440 44 T480 44', null, C.cool, 2.5));
+    [0, 100, 200, 300].forEach(function (ft) { a.push(k.line(40, y(ft), 50, y(ft), C.ink, 2), k.text(36, y(ft) + 5, String(ft), C.ink, 14, 'end')); });
+    a.push(k.line(50, y(0), 50, y(300), C.ink, 2), k.text(6, 21, words.feet, C.ink, 14, 'start'));
+    a.push(k.path('M82 30 H158 L148 52 H96 Z', C.steel, C.edge, 2), k.path('M104 30 V16 H130 V30', C.dark, C.edge, 2));
+    a.push(k.line(228, 18, 228, y(300), C.edge, 7), k.line(228, 18, 228, y(300), C.steel, 4), k.line(348, 18, 348, y(300), C.edge, 7), k.line(348, 18, 348, y(300), C.steel, 4), k.rect(212, 10, 152, 12, C.steel, C.edge, 1.5));
+    a.push(k.line(228, y(50), 348, y(50), C.edge, 5), k.line(228, y(150), 348, y(150), C.edge, 4), k.line(228, y(50), 348, y(150), C.edge, 3));
+    a.push(k.line(364, y(300) - 3, 480, y(300) - 3, C.edge, 12), k.line(364, y(300) - 3, 480, y(300) - 3, C.steel, 8));
+    WL2_DIVE_JOBS.forEach(function (j, i) {
+      var ty = j.ft === 300 ? y(300) - 3 : y(j.ft);
+      a.push(k.line(j.at[0], j.at[1], j.to[0], ty, C.badge, 2.2), k.circ(j.to[0], ty, 5, C.badge, C.badgeInk, 1.5), k.circ(j.at[0], j.at[1], 14, C.badge, C.badgeInk, 1.5), k.text(j.at[0], j.at[1] + 5, String(i + 1), C.badgeInk, 15));
+    });
+    return h('svg', { viewBox: '0 0 480 266', role: 'img', 'aria-label': words.alt, 'data-weld-dive-jobs': '', className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, maxWidth: 680, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // The diver-welder path as stairs. The numbers match the list under it.
+  function wl2DiveStairs(h, notes, alt, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], i;
+    for (i = 0; i < 6; i++) {
+      var x = 6 + i * 91, top = 196 - i * 22, paid = i > 2;
+      a.push(k.rect(x, top, 91, 278 - top, isContrast ? '#000000' : paid ? '#14532d' : '#1e3a5f', C.edge, 1.5));
+      a.push(k.circ(x + 45, top + 22, 14, C.badge, C.badgeInk, 1.5), k.text(x + 45, top + 27, String(i + 1), C.badgeInk, 15));
+      if (notes[i]) { var cut = notes[i].indexOf(' '); a.push(k.text(x + 45, top + 52, notes[i].slice(0, cut), '#ffffff', 14), k.text(x + 45, top + 71, notes[i].slice(cut + 1), '#ffffff', 14)); }
+    }
+    // Torch, dive mask, certificate, tender's boat, diver, pressure chamber.
+    a.push(k.path('M30 190 L56 160', null, C.edge, 6), k.circ(28, 191, 6, C.hot, C.core, 1.5));
+    a.push(k.path('M120 140 H166 Q168 164 150 164 L143 156 L136 164 Q118 164 120 140 Z', isContrast ? '#000000' : '#155e75', C.cool, 3));
+    a.push(k.rect(208, 110, 52, 36, isContrast ? '#000000' : '#f8fafc', C.edge, 2, 3), k.path('M216 120 H240 M216 128 H234', null, isContrast ? '#ffffff' : '#334155', 2.5), k.circ(248, 134, 6, C.hot, C.edge, 1.5));
+    a.push(k.path('M292 104 H358 L346 122 H304 Z', C.steel, C.edge, 2), k.path('M312 104 V92 H332 V104', C.dark, C.edge, 2), k.path('M284 126 Q296 121 308 126 T332 126 T356 126 T364 126', null, C.cool, 2.5));
+    a.push(k.circ(416, 80, 19, C.dark, C.edge, 2.5), k.rect(406, 72, 21, 14, isContrast ? '#000000' : '#164e63', C.cool, 2.5, 5), k.path('M397 104 Q416 92 435 104', null, C.edge, 5));
+    a.push(k.rect(472, 46, 72, 32, C.steel, C.edge, 2.5, 16), k.circ(494, 62, 6, isContrast ? '#000000' : '#164e63', C.cool, 2), k.circ(520, 62, 6, isContrast ? '#000000' : '#164e63', C.cool, 2));
+    return h('svg', { viewBox: '0 0 558 284', role: 'img', 'aria-label': alt, 'data-weld-dive-stairs': '', className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, maxWidth: 760, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // Robot makers are easiest to spot by paint. Colours follow each card's own text.
+  function wl2RobotPaint(h, paint, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, c = isContrast ? '#ffffff' : paint;
+    return h('svg', { viewBox: '0 0 72 56', 'aria-hidden': 'true', focusable: 'false', 'data-weld-robot-paint': paint, style: { width: 72, height: 56, flex: 'none', background: C.bg, borderRadius: 10 } },
+      [k.rect(10, 44, 26, 7, C.dark, C.edge, 1.2, 2), k.path('M23 44 L20 24 L44 14 L56 26', null, C.edge, 11), k.path('M23 44 L20 24 L44 14 L56 26', null, c, 8), k.path('M56 26 L60 38', null, C.edge, 4), k.circ(61, 41, 3, C.hot), k.circ(20, 24, 3, C.dark), k.circ(44, 14, 3, C.dark)]);
+  }
+
+  // Locker-card icons. Decorative: the row beside each one says it in words.
+  function wl2RefIcon(h, id, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [];
+    if (id === 'shade') a.push(k.path('M9 26 V18 Q9 6 22 6 Q35 6 35 18 V26 L30 38 H14 Z', C.dark, C.edge, 2), k.rect(13, 16, 18, 9, isContrast ? '#ffff00' : '#166534', C.edge, 1.5));
+    if (id === 'radius') a.push(k.circ(22, 22, 17, null, C.badge, 2, { strokeDasharray: '4 4' }), k.circ(22, 22, 4, C.hot, C.core, 1), k.line(22, 22, 38, 22, C.badge, 2));
+    if (id === 'watch') a.push(k.circ(22, 24, 15, C.panel, C.edge, 2.5), k.path('M22 14 V24 L30 28', null, C.cool, 3), k.line(18, 5, 26, 5, C.edge, 3));
+    if (id === 'galv') a.push(k.rect(4, 24, 36, 12, C.steel, C.edge, 1.5), k.rect(16, 23, 12, 14, C.hot, C.core, 1), k.path('M22 20 L14 8 M22 20 L22 6 M22 20 L30 8', null, C.badge, 2.5));
+    if (id === 'ss') a.push(k.path('M20 10 Q8 14 8 30 Q8 38 15 36 Q20 34 20 28 Z M24 10 Q36 14 36 30 Q36 38 29 36 Q24 34 24 28 Z', isContrast ? '#000000' : '#be123c', C.edge, 2));
+    if (id === 'cs') a.push(k.rect(6, 14, 32, 24, C.dark, C.edge, 2, 10), k.circ(22, 26, 6, C.bg, C.cool, 2.5), k.line(22, 4, 22, 20, C.cool, 2.5));
+    if (id === 'mn') a.push(k.path('M10 22 Q8 8 20 9 Q26 3 32 10 Q38 14 34 24 Q32 32 22 30 Q12 32 10 22 Z', isContrast ? '#000000' : '#9d174d', C.edge, 2), k.path('M22 30 V40', null, C.edge, 3));
+    if (id === 'o3') a.push(k.circ(22, 14, 8, C.gas, C.cool, 2), k.circ(13, 28, 8, C.gas, C.cool, 2), k.circ(31, 28, 8, C.gas, C.cool, 2));
+    if (id === 'noise') a.push(k.path('M8 17 H15 L24 9 V35 L15 27 H8 Z', C.steel, C.edge, 2), k.path('M29 16 Q33 22 29 28 M34 11 Q41 22 34 33', null, C.badge, 2.5));
+    return h('svg', { viewBox: '0 0 44 44', 'aria-hidden': 'true', focusable: 'false', 'data-weld-ref-icon': id, style: { width: 44, height: 44, flex: 'none', background: C.bg, borderRadius: 10 } }, a);
+  }
+
+  // ═══ Pictures that move with the controls, and pictures for list cards ═══
+  function wl5Svg(h, box, kids, props) {
+    return h('svg', Object.assign({ viewBox: box, 'aria-hidden': 'true', focusable: 'false' }, props), kids);
+  }
+  // A gas flame and its tip. The arc heads come from wl2ProcessHead.
+  function wl5Flame(k) {
+    var C = k.C;
+    return [k.path('M66 130 L82 140 Q74 168 44 178 Q48 150 66 130 Z', C.cool, null, 0, { opacity: 0.45 }), k.path('M70 134 L79 140 L60 162 Z', C.core),
+      k.line(122, 62, 75, 135, C.edge, 14), k.line(122, 62, 75, 135, C.hot, 10), k.line(-14, 104, 46, 166, C.steel, 6), k.line(-14, 104, 46, 166, C.edge, 2)];
+  }
+  // Only the torch: wl2ProcessHead lists its plate and bead (and slag) first.
+  function wl5Torch(k, kind) {
+    return kind === 'oxy' ? wl5Flame(k) : wl2ProcessHead(k, kind, 0).slice(kind === 'stick' || kind === 'fcaw' ? 3 : 2);
+  }
+  // The working end of a process with the finished weld behind it.
+  function wl5Process(h, id, isContrast, box, extra) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], kind = { fcawg: 'fcaw', fcaws: 'fcaw' }[id] || id, slag = kind === 'stick' || kind === 'fcaw', x, rip = '';
+    if (kind === 'spot') {
+      a.push(k.rect(-500, 142, 1100, 13, C.steel, C.edge, 1.5), k.rect(-500, 155, 1100, 13, C.steel, C.edge, 1.5), k.oval(-34, 155, 19, 9, C.hot, C.core, 1.5), k.oval(-124, 155, 19, 9, C.hot, C.core, 1.5));
+      a = a.concat(wl2ProcessHead(k, 'spot', 0).filter(function (n, i) { return i !== 1 && i !== 2; }));
+    } else {
+      a.push(k.rect(-500, 172, 1100, 28, C.steel, C.edge, 1.5), k.path('M-500 161 H24 Q58 160 72 172 Q62 188 46 185 H-500 Z', C.hot));
+      for (x = -400; x < 20; x += 14) rip += 'M' + x + ' 162 Q' + (x + 7) + ' 168 ' + x + ' 174 ';
+      a.push(k.path(rip.trim(), null, isContrast ? '#000000' : '#9a3412', 1.6));
+      if (slag) a.push(k.path('M-500 155 H36 Q46 156 48 161 H-500 Z', C.cool, C.edge, 1));
+      if (id === 'fcawg') a.push(k.path('M34 128 L12 171 H102 L78 128 Z', C.cool, null, 0, { opacity: 0.3 }), k.path('M26 60 H86 V108 L79 130 H33 L26 108 Z', C.panel, C.edge, 2));
+      a = a.concat(wl5Torch(k, kind));
+    }
+    if (extra) a = a.concat(extra(k));
+    return wl5Svg(h, box || '-84 74 280 128', a, { 'data-weld-process-art': id, className: 'block w-full' + (box ? '' : ' weldlab-card-art'), style: box ? { height: 'auto', background: C.bg } : { background: C.bg } });
+  }
+
+  // The weld these exact settings make, from the numbers the page already prints.
+  // Left: along the joint, one inch marked. Right: cut across. Same scale both ways.
+  function wl5HeatWeld(h, o, words, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], S = 170, top = 138, th = o.th * S, w = o.width * S, r = o.reinf * S, p = Math.min(o.pen, o.th) * S, end = 228, x, bot = top + th, cx = 416;
+    a.push(k.text(14, 22, words.along, C.soft, 14, 'start'), k.text(cx, 22, words.across, C.soft, 14));
+    a.push(k.rect(10, top, 286, th, C.steel, C.edge, 1.5));
+    a.push(k.path('M10 ' + (top - r) + ' H' + (end - 10) + ' Q' + (end + 8) + ' ' + (top - r) + ' ' + (end + 12) + ' ' + top + ' Q' + (end + 6) + ' ' + (top + p) + ' ' + (end - 22) + ' ' + (top + p) + ' H10 Z', C.hot, C.core, 1.2));
+    var gap = Math.max(5, o.ripple * S);
+    for (x = end - 16; x > 14; x -= gap) a.push(k.path('M' + x.toFixed(1) + ' ' + (top - r + 1) + ' Q' + (x + 4).toFixed(1) + ' ' + (top - r / 2) + ' ' + x.toFixed(1) + ' ' + top, null, isContrast ? '#000000' : '#9a3412', 1.3));
+    a.push(k.group({ key: 'torch', 'data-weld-heat-torch': o.process, transform: 'translate(' + (end - 45) + ' ' + (top - 136) + ') scale(0.8)' }, wl5Torch(k, o.process)));
+    var by = bot + 14;
+    a.push(k.path('M' + (end - S) + ' ' + (by - 5) + ' V' + (by + 5) + ' M' + (end - S) + ' ' + by + ' H' + end + ' M' + end + ' ' + (by - 5) + ' V' + (by + 5), null, C.badge, 2.5), k.text(end - S / 2, by + 24, words.inch, C.badge, 15));
+    a.push(k.line(309, 34, 309, 262, C.edge, 1, { opacity: 0.4 }));
+    a.push(k.rect(cx - 92, top, 184, th, C.steel, C.edge, 1.5));
+    a.push(k.path('M' + (cx - w / 2) + ' ' + top + ' Q' + cx + ' ' + (top - 2 * r) + ' ' + (cx + w / 2) + ' ' + top + ' Q' + cx + ' ' + (top + 2 * p) + ' ' + (cx - w / 2) + ' ' + top + ' Z', C.hot, C.core, 1.5, { 'data-weld-heat-cut': '' }));
+    var wy = top - r - 14;
+    a.push(k.path('M' + (cx - w / 2) + ' ' + (wy - 5) + ' V' + (wy + 5) + ' M' + (cx - w / 2) + ' ' + wy + ' H' + (cx + w / 2) + ' M' + (cx + w / 2) + ' ' + (wy - 5) + ' V' + (wy + 5), null, C.badge, 2.5), k.text(cx, wy - 12, words.wide, C.badge, 15));
+    if (o.through) a.push(k.path('M' + (cx - 10) + ' ' + (bot - 2) + ' H' + (cx + 10) + ' Q' + (cx + 8) + ' ' + (bot + 14) + ' ' + cx + ' ' + (bot + 18) + ' Q' + (cx - 8) + ' ' + (bot + 14) + ' ' + (cx - 10) + ' ' + (bot - 2) + ' Z', C.hot, C.core, 1.5));
+    a.push(k.text(cx, bot + 38, words.deep, o.through ? C.bad : C.badge, 15));
+    return h('svg', { viewBox: '0 0 520 272', role: 'img', 'aria-label': words.alt, 'data-weld-heat-live': o.process, className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // One Live Bead Run joint: seen from above, then cut lengthwise. Everything is
+  // read from the tier's own numbers; where the gap and tack fall changes each run.
+  function wl5RunJoint(h, T, thick, thin, words, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], big = !!words, f = big ? 1.7 : 1, IN = 23.6 * f, D = 144 * f;
+    var x0 = big ? 62 : 8, x1 = x0 + T.L * IN, mid = (x0 + x1) / 2, y = big ? 78 : 6, tw = 28 * f, yc = y + tw / 2, cut = y + tw + 9 * f, t1 = thick * D, t2 = thin * D;
+    a.push(k.rect(x0, y, x1 - x0, tw, C.steel, C.edge, 1.5), k.line(x0, yc, x1, yc, isContrast ? '#ffffff' : '#1e293b', 1.5));
+    var gx = x0 + 0.18 * T.L * IN, gw = T.gapLen * IN, g = Math.max(2.5, T.gap * D / 2) * 1.4;
+    a.push(k.path('M' + gx + ' ' + yc + ' Q' + (gx + gw / 2) + ' ' + (yc - 2 * g) + ' ' + (gx + gw) + ' ' + yc + ' Q' + (gx + gw / 2) + ' ' + (yc + 2 * g) + ' ' + gx + ' ' + yc + ' Z', isContrast ? '#000000' : '#020617', isContrast ? '#ffff00' : C.edge, 1.2, { 'data-run-gap': T.gap }));
+    var tx = x0 + 0.72 * T.L * IN;
+    if (T.tack) a.push(k.oval(tx + 0.2 * IN, yc, 0.3 * IN, 5 * f, C.hot, C.core, 1.2, { 'data-run-tack': '' }));
+    a.push(k.path('M' + x0 + ' ' + cut + ' H' + x1 + ' V' + (cut + t2) + ' H' + mid + ' V' + (cut + t1) + ' H' + x0 + ' Z', C.steel, C.edge, 1.5));
+    [[x0, mid, t1], [mid, x1, t2]].forEach(function (s, i) {
+      a.push(k.rect(s[0], cut + (T.targetFrac - T.tolFrac) * s[2], s[1] - s[0], 2 * T.tolFrac * s[2], isContrast ? '#00ff00' : '#22c55e', isContrast ? '#ffffff' : '#052e16', 1, 0, { 'data-run-band': i }));
+    });
+    a.push(k.line(mid, y - 5 * f, mid, cut + t1 + 5 * f, isContrast ? '#ffff00' : '#facc15', 2.5, { strokeDasharray: '5 4' }));
+    if (big) {
+      a.push(k.group({ key: 'gun', transform: 'translate(' + (x0 + 14 - 36.4) + ' ' + (y + 8 - 110.5) + ') scale(0.65)' }, wl5Torch(k, 'mig')));
+      a.push(k.path('M' + (x0 - 14) + ' ' + (y - 17) + ' V' + (y + 4) + ' M' + (x0 - 20) + ' ' + (y - 17) + ' H' + (x0 - 8) + ' M' + (x0 - 20) + ' ' + (y + 4) + ' H' + (x0 - 8), null, C.badge, 2.5));
+      [[mid, y - 26, '1'], [gx + gw / 2 + 4, y - 18, '2'], T.tack ? [tx + 6, y - 18, '2'] : null, [x0 - 38, y - 7, '3'], [mid + (x1 - mid) / 2, cut + t1 - 4, '4']].forEach(function (b, i) {
+        if (!b) return;
+        if (b[2] === '2') a.push(k.line(b[0], b[1] + 10, b[0], yc - 6, C.badge, 2));
+        if (b[2] === '4') a.push(k.line(b[0], b[1] - 10, b[0], cut + T.targetFrac * t2, C.badge, 2));
+        a.push(k.circ(b[0], b[1], 13, C.badge, C.badgeInk, 1.5), k.text(b[0], b[1] + 5.5, b[2], C.badgeInk, 16));
+      });
+    }
+    return h('svg', Object.assign({ viewBox: big ? '0 0 552 212' : '0 0 300 92', 'data-weld-run-joint': T.id, className: 'block w-full h-auto', style: { background: C.bg, borderRadius: big ? 12 : 8, fontFamily: 'system-ui, sans-serif' } }, big ? { role: 'img', 'aria-label': words.alt } : { 'aria-hidden': 'true', focusable: 'false' }), a);
+  }
+
+  // Hot-work plan pieces, dark ink on a light tile so they read at phone size.
+  function wl5PlanPiece(k, id, cx, cy) {
+    var a = [], ink = '#0f172a', q = function (d, fill, sw) { a.push(k.path(d, fill || 'none', ink, sw || 1.6)); };
+    if (id === 'cardboard') q('M-13 0 H1 V12 H-13 Z M-7 0 V5 M1 -2 H13 V12 H1 Z M7 -2 V3 M-7 -13 H6 V-1 H-7 Z M0 -13 V-8', '#d6a06b');
+    if (id === 'ragBin') { q('M-10 -3 H10 L8 13 H-8 Z', '#94a3b8'); q('M-12 -4 Q0 -9 12 -4 Z', '#475569'); q('M2 -6 Q6 -15 10 -8 Q15 -8 12 0 Q8 4 5 -4 Z', '#b45309'); q('M-4 2 V9 M0 2 V9 M4 2 V9'); }
+    if (id === 'solventCan') { q('M-9 -5 L-5 -10 H5 L9 -5 V13 H-9 Z', '#e11d48'); q('M-3 -10 V-14 H3 V-10', '#475569'); q('M0 -3 Q6 3 4 7 Q0 12 -4 7 Q-5 4 -2 2 Q0 0 0 -3 Z', '#fde047', 1.2); }
+    if (id === 'sawdust') { q('M-15 11 Q-9 1 -4 1 Q0 -8 5 0 Q11 2 15 11 Z', '#e7b566'); a.push(k.circ(-7, -7, 1.6, ink), k.circ(1, -12, 1.6, ink), k.circ(9, -7, 1.6, ink), k.circ(-2, 6, 1.4, ink), k.circ(6, 6, 1.4, ink)); }
+    if (id === 'extinguisher') { q('M-6 -5 Q-6 -9 0 -9 Q6 -9 6 -5 V13 H-6 Z', '#dc2626'); q('M-3 -9 V-13 H4 L9 -11 M4 -13 L8 -16', null, 2); q('M-3 -12 Q-13 -10 -11 2', null, 2.2); q('M-5 1 H5 V7 H-5 Z', '#f8fafc', 1); }
+    if (id === 'fireWatch') { a.push(k.circ(0, -8, 5, '#fcd9b6', ink, 1.6)); q('M-10 13 Q-10 -2 0 -2 Q10 -2 10 13 Z', '#f97316'); q('M-5 0 V13 M5 0 V13', null, 2); q('M-6 -9 Q0 -17 6 -9 Z', '#facc15'); }
+    if (id === 'extractor') { q('M-14 13 V3 H-3 V13 Z', '#64748b'); q('M-9 3 Q-9 -12 4 -10', null, 7); q('M-9 3 Q-9 -12 4 -10', null, 3.4); q('M2 -14 L14 -7 L10 2 L-1 -6 Z', '#cbd5e1'); }
+    if (id === 'curtain') q('M-18 -10 H18 M-16 -10 V9 Q-12 12 -8 9 V-10 M-8 9 Q-4 12 0 9 V-10 M0 9 Q4 12 8 9 V-10 M8 9 Q12 12 16 9 V-10', null, 1.8);
+    return k.group({ key: 'pc' + id, transform: 'translate(' + cx + ' ' + cy + ')', 'data-plan-piece': id, style: { pointerEvents: 'none' } }, a);
+  }
+  function wl5PlanTile(k, id, comb, cx, cy, sel) {
+    var on = sel ? '#f8fafc' : null, sw = sel ? 3.5 : 1.6;
+    if (id === 'curtain') return k.rect(cx - 21, cy - 14, 42, 28, '#fb923c', on || '#7c2d12', sw, 3);
+    return comb ? k.rect(cx - 17, cy - 17, 34, 34, '#fecaca', on || '#7f1d1d', sw, 3) : k.circ(cx, cy, 19, '#bbf7d0', on || '#14532d', sw);
+  }
+  function wl5PlanIcon(h, id, comb) {
+    var k = wl2Kit(h, false);
+    return wl5Svg(h, '-23 -21 46 42', [wl5PlanTile(k, id, comb, 0, 0, false), wl5PlanPiece(k, id, 0, 0)], { style: { width: 46, height: 42, flex: 'none' } });
+  }
+
+  // What each PPE job looks like at the work.
+  function wl5JobArt(h, id, isContrast) {
+    var box = '-52 82 176 118', sparks = function (k, pts, c) { return pts.map(function (p) { return k.line(p[0], p[1], p[2], p[3], c, 2.5); }); };
+    var css = { width: 92, flex: 'none', borderRadius: 10, overflow: 'hidden', lineHeight: 0 }, art, k = wl2Kit(h, isContrast), C = k.C, a = [];
+    if (id === 'migIndoor') art = wl5Process(h, 'mig', isContrast, box);
+    else if (id === 'tigStainless') art = wl5Process(h, 'tig', isContrast, box);
+    else if (id === 'stickGalv') art = wl5Process(h, 'stick', isContrast, box, function (kk) { return [kk.path('M88 150 Q76 134 92 122 Q106 110 92 94 M106 156 Q96 142 108 130 Q118 118 108 104', null, isContrast ? '#ffff00' : '#f8fafc', 5, { opacity: 0.9 })]; });
+    else {
+      if (id === 'overheadStick') {
+        a.push(k.rect(-52, 84, 176, 24, C.steel, C.edge, 1.5), k.path('M-52 106 H30 Q44 116 24 118 H-52 Z', C.hot), k.path('M26 116 L52 116 L40 134 Z', C.core), k.line(40, 134, 66, 200, C.edge, 12), k.line(40, 134, 66, 200, C.cool, 8));
+        a = a.concat(sparks(k, [[20, 132, 12, 148], [4, 136, -8, 160], [28, 144, 24, 166], [10, 166, 4, 186], [-18, 146, -30, 172], [50, 130, 58, 138]], C.hot));
+      }
+      if (id === 'grinding') {
+        a.push(k.rect(-52, 172, 176, 28, C.steel, C.edge, 1.5), k.path('M-52 172 Q-40 160 -28 172 Z M-28 172 Q-16 160 -4 172 Z', C.hot, C.core, 1), k.rect(44, 96, 76, 30, C.dark, C.edge, 2, 10), k.path('M52 124 L30 142', null, C.edge, 12), k.line(-4, 170, 58, 124, C.edge, 9), k.line(-4, 170, 58, 124, isContrast ? '#ffff00' : '#a16207', 5));
+        a = a.concat(sparks(k, [[-10, 164, -34, 146], [-8, 158, -30, 126], [-4, 154, -16, 118], [-14, 168, -44, 160], [-26, 134, -40, 112]], C.badge));
+      }
+      if (id === 'oxyCut') {
+        a.push(k.rect(-52, 146, 82, 26, C.steel, C.edge, 1.5), k.rect(40, 146, 84, 26, C.steel, C.edge, 1.5), k.path('M24 82 H46 V108 L41 122 H29 L24 108 Z', C.dark, C.edge, 2), k.path('M29 122 H41 L38 146 H32 Z', C.cool), k.line(35, 126, 35, 176, C.core, 4));
+        a = a.concat(sparks(k, [[35, 178, 35, 198], [31, 178, 22, 198], [39, 178, 50, 198], [28, 176, 8, 194], [42, 176, 64, 192]], C.hot));
+      }
+      art = wl5Svg(h, box, a, { className: 'block w-full', style: { height: 'auto', background: C.bg } });
+    }
+    return h('span', { 'data-weld-job-art': id, 'aria-hidden': 'true', style: css }, art);
+  }
+
+  // Three ways to spend the years after 18. Shows time only, so it does not give
+  // away who earns the most.
+  function wl5Paths(h, d, ids, names, rates, words, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], halo = [], px = function (age) { return 14 + (age - 18) * 27.2; }, end = 36;
+    ids.forEach(function (id, i) {
+      var y = 62 + i * 68, s = 18 + d[id].years, work = isContrast ? '#000000' : '#166534', school = isContrast ? '#000000' : '#5b21b6';
+      halo.push(k.text(px(18), y - 7, names[id], C.ink, 15, 'start', { stroke: C.bg, strokeWidth: 7, paintOrder: 'stroke', strokeLinejoin: 'round' }));
+      if (d[id].years) {
+        a.push(k.rect(px(18), y, px(s) - px(18), 26, school, C.hazEdge, 1.5, 0, { 'data-weld-path-school': id }), k.text((px(18) + px(s)) / 2, y + 18, words.years[i], '#ffffff', 14));
+        if (d[id].tuition) a.push(k.rect(px(s), y + 29, px(s + 10) - px(s), 7, isContrast ? '#ffff00' : C.hot, null, 0, 0, { 'data-weld-path-loan': id }));
+      }
+      a.push(k.rect(px(s), y, px(end) - px(s), 26, work, C.good, 1.5, 0, { 'data-weld-path-work': id }));
+      halo.push(k.text(px(s) + 8, y + 18, rates[id], '#ffffff', 15, 'start', { stroke: work, strokeWidth: 5, paintOrder: 'stroke', strokeLinejoin: 'round' }));
+    });
+    [25, 35].forEach(function (age) { a.push(k.line(px(age), 31, px(age), 242, C.badge, 2.5, { strokeDasharray: '6 5' }), k.text(px(age), 23, words.age + ' ' + age, C.badge, 15, age === 35 ? 'end' : 'middle')); });
+    a.push(k.text(px(18), 23, words.age + ' 18', C.soft, 15, 'start'));
+    a = a.concat(halo);
+    return h('svg', { viewBox: '0 0 520 250', role: 'img', 'aria-label': words.alt, 'data-weld-paths': '', className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, maxWidth: 640, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // The five working positions again, small, ringed where the note beside them
+  // names a body part. No measurement is implied.
+  function wl5Posture(h, s, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], ring = isContrast ? '#ffff00' : '#fb7185', man = isContrast ? '#ffffff' : '#e2e8f0', thin = { opacity: 1 };
+    if (s.id === 'pipe') a.push(k.circ(430, 206, 72, C.dark, C.cool, 8), k.circ(430, 206, 46, C.bg, C.cool, 5));
+    if (s.id === 'confined') a.push(k.rect(182, 56, 300, 262, null, C.cool, 11, 34));
+    s.stock.forEach(function (r) { a.push(k.rect(Math.max(182, r[0]), r[1], Math.min(r[2], 318), r[3], C.dark, C.cool, 6)); });
+    a.push(k.path(s.torso, null, man, 22, thin), k.path(s.limbs, null, man, 16, thin), k.circ(s.head[0], s.head[1], 30, C.panel, man, 9), k.line(s.torch[0], s.torch[1], s.torch[2], s.torch[3], C.badge, 13));
+    if (s.id === 'overhead') a.push(k.oval(279, 200, 40, 30, null, ring, 11));
+    if (s.id === 'vertical') a.push(k.circ(259, 178, 27, null, ring, 11), k.circ(268, 244, 28, null, ring, 11));
+    if (s.id === 'pipe') a.push(k.path('M206 226 Q196 176 262 172 Q318 176 306 214', null, ring, 11), k.arrow(312, 196, 304, 224, ring, 11));
+    if (s.id === 'confined') a.push(k.path('M346 172 Q328 148 346 124 Q362 102 346 80 M386 172 Q368 148 386 124 Q402 102 386 80 M426 172 Q408 148 426 124 Q442 102 426 80', null, ring, 11));
+    if (s.id === 'flat') a.push(k.oval(348, 215, 46, 25, null, ring, 11));
+    return wl5Svg(h, '170 40 340 300', a, { 'data-weld-posture-card': s.id, style: { width: 84, height: 74, background: C.bg, borderRadius: 10 } });
+  }
+
+  // Electrical hazards and the confined-space steps, in the order of the text.
+  function wl5SafeIcon(h, id, size, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], red = isContrast ? '#ffff00' : '#fb7185', man = function (x, c) { a.push(k.circ(x, 17, 5, c, C.edge, 1.5), k.path('M' + (x - 8) + ' 40 Q' + (x - 8) + ' 25 ' + x + ' 25 Q' + (x + 8) + ' 25 ' + (x + 8) + ' 40 Z', c, C.edge, 1.5)); };
+    var bolt = function (x, y) { a.push(k.path('M' + (x + 5) + ' ' + y + ' L' + (x - 4) + ' ' + (y + 11) + ' H' + (x + 2) + ' L' + (x - 3) + ' ' + (y + 21) + ' L' + (x + 8) + ' ' + (y + 8) + ' H' + (x + 2) + ' Z', C.badge, C.badgeInk, 1)); };
+    if (id === 'ocv') { a.push(k.path('M4 38 L20 24 L25 29 L10 43 Z', C.dark, C.edge, 2), k.line(22, 27, 40, 9, C.steel, 6), k.line(22, 27, 40, 9, C.edge, 2)); bolt(37, 20); }
+    if (id === 'wet') { a.push(k.oval(24, 40, 20, 5, isContrast ? '#000000' : C.water, C.cool, 2), k.path('M16 14 H27 V28 L38 32 V38 H16 Z', C.dark, C.edge, 2)); [[8, 8], [36, 12], [6, 24]].forEach(function (p) { a.push(k.path('M' + p[0] + ' ' + p[1] + ' q5 7 0 9 q-5 -2 0 -9 Z', C.cool)); }); }
+    if (id === 'ground') a.push(k.rect(3, 26, 28, 7, C.steel, C.edge, 1.5), k.path('M10 18 L20 26 M10 41 L20 33 M4 15 L11 19 M4 44 L11 40', null, C.hot, 4), k.path('M38 10 V24 M30 24 H46 M33 29 H43 M36 34 H40', null, C.good, 3));
+    if (id === 'cable') a.push(k.path('M2 32 Q12 32 18 27', null, C.edge, 13), k.path('M2 32 Q12 32 18 27', null, C.dark, 9), k.path('M30 20 Q36 14 46 14', null, C.edge, 13), k.path('M30 20 Q36 14 46 14', null, C.dark, 9), k.path('M17 28 L31 19 M16 25 L29 16 M19 31 L33 22', null, C.hot, 2.5), k.path('M24 34 L27 41 M31 31 L37 37 M20 14 L17 7', null, C.badge, 2.5));
+    if (id === 'cylinder') { a.push(k.path('M10 20 Q10 12 18 12 Q26 12 26 20 V44 H10 Z', C.dark, C.edge, 2), k.rect(15, 5, 6, 7, C.steel, C.edge, 1.5)); bolt(33, 14); a.push(k.line(6, 6, 42, 42, red, 4)); }
+    if (id === 'permit') a.push(k.rect(11, 6, 26, 36, isContrast ? '#000000' : '#f8fafc', C.edge, 2, 3), k.path('M16 14 H32 M16 21 H32 M16 28 H25', null, isContrast ? '#ffffff' : '#475569', 2.5), k.path('M25 34 L29 38 L36 29', null, C.good, 3.5));
+    if (id === 'air') a.push(k.rect(12, 14, 24, 28, C.dark, C.edge, 2, 4), k.rect(16, 18, 16, 10, isContrast ? '#000000' : '#bbf7d0', C.edge, 1), k.text(24, 26.5, 'O2', isContrast ? '#ffffff' : '#052e16', 9), k.circ(18, 35, 2.5, C.good), k.circ(24, 35, 2.5, C.badge), k.circ(30, 35, 2.5, red), k.path('M24 14 V4', null, C.edge, 2.5));
+    if (id === 'fan') a.push(k.circ(17, 24, 13, C.panel, C.edge, 2), k.path('M17 24 Q10 14 18 13 Q22 18 17 24 Q28 20 28 28 Q22 31 17 24 Q15 35 8 30 Q8 24 17 24 Z', C.cool, C.edge, 1), k.arrow(33, 17, 45, 17, C.cool, 2.5), k.arrow(33, 30, 45, 30, C.cool, 2.5));
+    if (id === 'attendant') { man(15, isContrast ? '#000000' : '#f97316'); a.push(k.rect(29, 12, 17, 29, null, C.cool, 2.5, 6), k.circ(37.5, 18, 4, C.bg, C.cool, 2)); }
+    if (id === 'radio') a.push(k.rect(13, 16, 16, 27, C.dark, C.edge, 2, 3), k.line(17, 16, 17, 5, C.edge, 2.5), k.path('M17 24 H25 M17 29 H25', null, C.edge, 2), k.path('M33 14 Q38 20 33 27 M38 9 Q47 20 38 32', null, C.badge, 2.5));
+    if (id === 'pair') { man(15, isContrast ? '#000000' : C.cloth); man(33, isContrast ? '#000000' : '#f97316'); }
+    if (id === 'switch') a.push(k.rect(10, 7, 28, 34, C.dark, C.edge, 2, 4), k.rect(18, 13, 12, 21, C.panel, C.edge, 1.5, 3), k.rect(19, 23, 10, 10, red, C.edge, 1, 2));
+    return wl5Svg(h, '0 0 48 48', a, { 'data-weld-safe-icon': id, style: { width: size, height: size, flex: 'none', background: C.bg, borderRadius: 10, fontFamily: 'system-ui, sans-serif' } });
+  }
+
+  // Three ways to keep chromium in stainless steel: less heat, less carbon, or a
+  // metal that takes the carbon first.
+  function wl5Stainless(h, i, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], dot = function (x, y, s, fill, ink) { a.push(k.circ(x, y, s.length > 1 ? 13 : 11, fill, C.edge, 1.5), k.text(x, y + 5, s, ink, 13)); };
+    var cr = isContrast ? '#000000' : '#0f766e', cb = isContrast ? '#000000' : '#334155', ti = isContrast ? '#ffff00' : '#fde68a', tiInk = isContrast ? '#000000' : '#0f172a';
+    if (i === 0) {
+      a.push(k.group({ key: 't', transform: 'translate(58 -40) scale(0.62)' }, wl5Torch(k, 'tig')), k.rect(6, 66, 188, 26, C.steel, C.edge, 1.5), k.path('M6 66 Q14 58 26 58 H84 Q100 60 102 66 Q92 78 80 78 H6 Z', C.hot, C.core, 1), k.arrow(128, 44, 186, 44, C.badge, 4), k.arrow(140, 28, 178, 28, C.badge, 3));
+    } else {
+      a.push(k.rect(6, 6, 188, 88, isContrast ? '#000000' : '#1e293b', C.edge, 1.5, 8), k.path('M100 6 Q92 30 104 50 Q92 72 100 94', null, isContrast ? '#ffffff' : '#94a3b8', 3));
+      [[26, 28], [56, 24], [30, 72], [61, 66], [146, 24], [176, 34], [144, 76], [175, 72]].forEach(function (p) { dot(p[0], p[1], 'Cr', cr, '#ffffff'); });
+      if (i === 1) dot(101, 50, 'C', cb, '#ffffff');
+      if (i === 2) { dot(91, 32, 'Ti', ti, tiInk); dot(114, 32, 'C', cb, '#ffffff'); dot(91, 70, 'Nb', ti, tiInk); dot(114, 70, 'C', cb, '#ffffff'); }
+    }
+    return wl5Svg(h, '0 0 200 100', a, { 'data-weld-stainless-fix': i + 1, className: 'block w-full', style: { height: 'auto', background: C.bg, borderRadius: 10, fontFamily: 'system-ui, sans-serif' } });
+  }
+
+  // Round 5. A plain meaning, and where it helps a small picture, for the words the
+  // modules use. The fault-finding games leave out the fault names: those are the answers.
+  function wl6Words(__alloT) {
+    return {
+      arc: [__alloT('stem.weldlab.wl6_w_arc', 'Arc'), __alloT('stem.weldlab.wl6_m_arc', 'Electricity jumping across a small gap. It is hot enough to melt steel.')],
+      bead: [__alloT('stem.weldlab.wl6_w_bead', 'Bead'), __alloT('stem.weldlab.wl6_m_bead', 'The line of metal a weld leaves behind once it cools.')],
+      puddle: [__alloT('stem.weldlab.wl6_w_puddle', 'Weld pool, or puddle'), __alloT('stem.weldlab.wl6_m_puddle', 'The small pool of melted metal under the arc. It freezes into the bead.')],
+      base: [__alloT('stem.weldlab.wl6_w_base', 'Base metal'), __alloT('stem.weldlab.wl6_m_base', 'The pieces you are joining.')],
+      filler: [__alloT('stem.weldlab.wl6_w_filler', 'Filler metal'), __alloT('stem.weldlab.wl6_m_filler', 'Extra metal that melts into the joint from a rod or a wire.')],
+      electrode: [__alloT('stem.weldlab.wl6_w_electrode', 'Electrode'), __alloT('stem.weldlab.wl6_m_electrode', 'The part that carries electricity to the arc: a stick, a wire or a tungsten tip.')],
+      volts: [__alloT('stem.weldlab.wl6_w_volts', 'Volts (V)'), __alloT('stem.weldlab.wl6_m_volts', 'The electrical push across the arc. A longer arc needs more volts.')],
+      amps: [__alloT('stem.weldlab.wl6_w_amps', 'Amps (A)'), __alloT('stem.weldlab.wl6_m_amps', 'How much electricity is flowing. More amps melt deeper.')],
+      travel: [__alloT('stem.weldlab.wl6_w_travel', 'Travel speed'), __alloT('stem.weldlab.wl6_m_travel', 'How fast the torch moves along the joint, in inches per minute.')],
+      heatInput: [__alloT('stem.weldlab.wl6_w_heatInput', 'Heat input'), __alloT('stem.weldlab.wl6_m_heatInput', 'How much heat goes into each inch of weld, in kilojoules per inch (kJ/in).')],
+      efficiency: [__alloT('stem.weldlab.wl6_w_efficiency', 'Arc efficiency'), __alloT('stem.weldlab.wl6_m_efficiency', 'The share of the arc’s heat that goes into the metal. The rest is lost.')],
+      deposition: [__alloT('stem.weldlab.wl6_w_deposition', 'Deposition efficiency'), __alloT('stem.weldlab.wl6_m_deposition', 'The share of the filler you buy that ends up in the weld. The rest is lost as stubs, slag and spatter.')],
+      penetration: [__alloT('stem.weldlab.wl6_w_penetration', 'Penetration'), __alloT('stem.weldlab.wl6_m_penetration', 'How deep the weld melts into the base metal.')],
+      haz: [__alloT('stem.weldlab.wl6_w_haz', 'HAZ (heat-affected zone)'), __alloT('stem.weldlab.wl6_m_haz', 'Metal beside the weld that got hot enough to change inside but did not melt.')],
+      burnThrough: [__alloT('stem.weldlab.wl6_w_burnThrough', 'Burn-through'), __alloT('stem.weldlab.wl6_m_burnThrough', 'A hole melted right through the metal by too much heat.')],
+      spatter: [__alloT('stem.weldlab.wl6_w_spatter', 'Spatter'), __alloT('stem.weldlab.wl6_m_spatter', 'Drops of melted metal that fly out of the weld and stick nearby.')],
+      porosity: [__alloT('stem.weldlab.wl6_w_porosity', 'Porosity'), __alloT('stem.weldlab.wl6_m_porosity', 'Gas bubbles trapped in the weld.')],
+      undercut: [__alloT('stem.weldlab.wl6_w_undercut', 'Undercut'), __alloT('stem.weldlab.wl6_m_undercut', 'A groove melted into the base metal beside the bead and never filled.')],
+      fusion: [__alloT('stem.weldlab.wl6_w_fusion', 'Lack of fusion'), __alloT('stem.weldlab.wl6_m_fusion', 'Weld metal that rests against the base metal but never melted into it.')],
+      slagIncl: [__alloT('stem.weldlab.wl6_w_slagIncl', 'Slag inclusion'), __alloT('stem.weldlab.wl6_m_slagIncl', 'A piece of slag trapped inside the weld.')],
+      discontinuity: [__alloT('stem.weldlab.wl6_w_discontinuity', 'Discontinuity'), __alloT('stem.weldlab.wl6_m_discontinuity', 'Any break in the even structure of a weld. It is a defect only when the code says it is too much.')],
+      toe: [__alloT('stem.weldlab.wl6_w_toe', 'Toe'), __alloT('stem.weldlab.wl6_m_toe', 'The edge of the bead, where it meets the base metal.')],
+      stickout: [__alloT('stem.weldlab.wl6_w_stickout', 'Stickout'), __alloT('stem.weldlab.wl6_m_stickout', 'How far the wire sticks out past the contact tip of the gun.')],
+      tack: [__alloT('stem.weldlab.wl6_w_tack', 'Tack weld'), __alloT('stem.weldlab.wl6_m_tack', 'A small weld that holds parts in place before the real weld.')],
+      gap: [__alloT('stem.weldlab.wl6_w_gap', 'Root opening'), __alloT('stem.weldlab.wl6_m_gap', 'The space left between two parts at the bottom of a joint.')],
+      gmaw: [__alloT('stem.weldlab.wl6_w_gmaw', 'MIG (GMAW)'), __alloT('stem.weldlab.wl6_m_gmaw', 'Wire feeds through a gun and gas shields the weld. GMAW means gas metal arc welding.')],
+      gtaw: [__alloT('stem.weldlab.wl6_w_gtaw', 'TIG (GTAW)'), __alloT('stem.weldlab.wl6_m_gtaw', 'The arc comes from a tungsten tip that does not melt into the weld. GTAW means gas tungsten arc welding.')],
+      smaw: [__alloT('stem.weldlab.wl6_w_smaw', 'Stick (SMAW)'), __alloT('stem.weldlab.wl6_m_smaw', 'A coated rod melts into the weld. SMAW means shielded metal arc welding.')],
+      fcaw: [__alloT('stem.weldlab.wl6_w_fcaw', 'Flux-cored (FCAW)'), __alloT('stem.weldlab.wl6_m_fcaw', 'Like MIG, but the wire is a tube filled with flux. FCAW means flux-cored arc welding.')],
+      shieldGas: [__alloT('stem.weldlab.wl6_w_shieldGas', 'Shielding gas'), __alloT('stem.weldlab.wl6_m_shieldGas', 'Gas that flows over the weld pool to keep air out.')],
+      flux: [__alloT('stem.weldlab.wl6_w_flux', 'Flux'), __alloT('stem.weldlab.wl6_m_flux', 'Material on a rod or inside a wire that protects and cleans the weld. It leaves slag behind.')],
+      slag: [__alloT('stem.weldlab.wl6_w_slag', 'Slag'), __alloT('stem.weldlab.wl6_m_slag', 'The crust that flux leaves on top of the bead. You chip it off.')],
+      joint: [__alloT('stem.weldlab.wl6_w_joint', 'Joint'), __alloT('stem.weldlab.wl6_m_joint', 'The place where two pieces meet. The five types are butt, tee, lap, corner and edge.')],
+      fillet: [__alloT('stem.weldlab.wl6_w_fillet', 'Fillet weld'), __alloT('stem.weldlab.wl6_m_fillet', 'A triangle-shaped weld in the corner between two pieces.')],
+      groove: [__alloT('stem.weldlab.wl6_w_groove', 'Groove weld'), __alloT('stem.weldlab.wl6_m_groove', 'A weld that fills the space between two edges.')],
+      leg: [__alloT('stem.weldlab.wl6_w_leg', 'Leg'), __alloT('stem.weldlab.wl6_m_leg', 'The length of one side of a fillet weld, measured from the corner.')],
+      throat: [__alloT('stem.weldlab.wl6_w_throat', 'Throat'), __alloT('stem.weldlab.wl6_m_throat', 'The shortest path through a fillet weld, from the corner to the face.')],
+      bevel: [__alloT('stem.weldlab.wl6_w_bevel', 'Bevel'), __alloT('stem.weldlab.wl6_m_bevel', 'An edge cut at an angle, so the weld can reach the bottom of the joint.')],
+      position: [__alloT('stem.weldlab.wl6_w_position', 'Welding position'), __alloT('stem.weldlab.wl6_m_position', '1 is flat, 2 is horizontal, 3 is vertical and 4 is overhead. G means groove and F means fillet.')],
+      pipePos: [__alloT('stem.weldlab.wl6_w_pipePos', '5G and 6G'), __alloT('stem.weldlab.wl6_m_pipePos', 'Pipe that cannot be turned while you weld. In 5G it is level. In 6G it is tilted 45 degrees.')],
+      refLine: [__alloT('stem.weldlab.wl6_w_refLine', 'Reference line'), __alloT('stem.weldlab.wl6_m_refLine', 'The straight line in a weld symbol. Everything else is attached to it.')],
+      fieldWeld: [__alloT('stem.weldlab.wl6_w_fieldWeld', 'Field weld'), __alloT('stem.weldlab.wl6_m_fieldWeld', 'A weld made at the job site, not in the shop.')],
+      pitch: [__alloT('stem.weldlab.wl6_w_pitch', 'Pitch'), __alloT('stem.weldlab.wl6_m_pitch', 'In a row of short welds, the distance from the center of one to the center of the next.')],
+      ppe: [__alloT('stem.weldlab.wl6_w_ppe', 'PPE'), __alloT('stem.weldlab.wl6_m_ppe', 'Personal protective equipment: the gear you wear to stay safe.')],
+      shade: [__alloT('stem.weldlab.wl6_w_shade', 'Shade number'), __alloT('stem.weldlab.wl6_m_shade', 'How dark a lens is. A higher number lets less light through.')],
+      arcFlash: [__alloT('stem.weldlab.wl6_w_arcFlash', 'Arc flash, or arc eye'), __alloT('stem.weldlab.wl6_m_arcFlash', 'A burn on the surface of the eye from the arc’s UV light.')],
+      uv: [__alloT('stem.weldlab.wl6_w_uv', 'UV light'), __alloT('stem.weldlab.wl6_m_uv', 'Light you cannot see that burns skin and eyes, like strong sun.')],
+      nm: [__alloT('stem.weldlab.wl6_w_nm', 'Nanometer (nm)'), __alloT('stem.weldlab.wl6_m_nm', 'A billionth of a meter. It is used to tell one kind of light from another.')],
+      fr: [__alloT('stem.weldlab.wl6_w_fr', 'FR clothing'), __alloT('stem.weldlab.wl6_m_fr', 'Flame-resistant clothing. It is made so that it does not keep burning.')],
+      lev: [__alloT('stem.weldlab.wl6_w_lev', 'LEV'), __alloT('stem.weldlab.wl6_m_lev', 'Local exhaust ventilation: a hood or hose that pulls fume away right at the weld.')],
+      respirator: [__alloT('stem.weldlab.wl6_w_respirator', 'Respirator'), __alloT('stem.weldlab.wl6_m_respirator', 'A mask or hood that filters the air you breathe or brings you clean air.')],
+      hotWork: [__alloT('stem.weldlab.wl6_w_hotWork', 'Hot work'), __alloT('stem.weldlab.wl6_m_hotWork', 'Any job that makes sparks or flame, such as welding, cutting or grinding.')],
+      fireWatch: [__alloT('stem.weldlab.wl6_w_fireWatch', 'Fire watch'), __alloT('stem.weldlab.wl6_m_fireWatch', 'A person whose only job is to look for fire, during the work and after it.')],
+      pel: [__alloT('stem.weldlab.wl6_w_pel', 'PEL'), __alloT('stem.weldlab.wl6_m_pel', 'Permissible exposure limit: the most of a harmful thing the law lets a worker be around in a shift.')],
+      dba: [__alloT('stem.weldlab.wl6_w_dba', 'dBA'), __alloT('stem.weldlab.wl6_m_dba', 'Decibels, a measure of loudness. 10 more sounds about twice as loud.')],
+      ocv: [__alloT('stem.weldlab.wl6_w_ocv', 'Open-circuit voltage'), __alloT('stem.weldlab.wl6_m_ocv', 'The voltage waiting at the electrode when the machine is on but there is no arc.')],
+      confined: [__alloT('stem.weldlab.wl6_w_confined', 'Confined space'), __alloT('stem.weldlab.wl6_m_confined', 'A space you can get into but not easily out of, such as a tank. Bad air can build up inside.')],
+      osha: [__alloT('stem.weldlab.wl6_w_osha', 'OSHA'), __alloT('stem.weldlab.wl6_m_osha', 'The US agency that sets and enforces safety rules at work.')],
+      grain: [__alloT('stem.weldlab.wl6_w_grain', 'Grain'), __alloT('stem.weldlab.wl6_m_grain', 'One tiny crystal in the metal. Small grains usually make steel tougher.')],
+      martensite: [__alloT('stem.weldlab.wl6_w_martensite', 'Martensite'), __alloT('stem.weldlab.wl6_m_martensite', 'A very hard, brittle form of steel that can form when hot steel cools too fast.')],
+      ce: [__alloT('stem.weldlab.wl6_w_ce', 'Carbon equivalent (CE)'), __alloT('stem.weldlab.wl6_m_ce', 'One number for how easily a steel gets hard and cracks when it is welded.')],
+      preheat: [__alloT('stem.weldlab.wl6_w_preheat', 'Preheat'), __alloT('stem.weldlab.wl6_m_preheat', 'Warming the metal before welding, so that it cools more slowly.')],
+      pwht: [__alloT('stem.weldlab.wl6_w_pwht', 'PWHT'), __alloT('stem.weldlab.wl6_m_pwht', 'Post-weld heat treatment: heating the part after welding, often to relax locked-in stress.')],
+      hCrack: [__alloT('stem.weldlab.wl6_w_hCrack', 'Cold crack'), __alloT('stem.weldlab.wl6_m_hCrack', 'A crack caused by hydrogen that can open hours or days after welding.')],
+      sens: [__alloT('stem.weldlab.wl6_w_sens', 'Sensitization'), __alloT('stem.weldlab.wl6_m_sens', 'Heat damage in stainless steel. Beside the weld it loses its protection and can corrode.')],
+      wps: [__alloT('stem.weldlab.wl6_w_wps', 'WPS'), __alloT('stem.weldlab.wl6_m_wps', 'Welding procedure specification: the written recipe for a weld.')],
+      pqr: [__alloT('stem.weldlab.wl6_w_pqr', 'PQR'), __alloT('stem.weldlab.wl6_m_pqr', 'Procedure qualification record: the test results that prove the recipe works.')],
+      wpq: [__alloT('stem.weldlab.wl6_w_wpq', 'WPQ'), __alloT('stem.weldlab.wl6_m_wpq', 'Welder performance qualification: the record that a welder passed the test.')],
+      essential: [__alloT('stem.weldlab.wl6_w_essential', 'Essential variable'), __alloT('stem.weldlab.wl6_m_essential', 'A setting you cannot change past its limit without testing again.')],
+      coupon: [__alloT('stem.weldlab.wl6_w_coupon', 'Coupon'), __alloT('stem.weldlab.wl6_m_coupon', 'A test piece that is welded, then checked or cut up.')],
+      bend: [__alloT('stem.weldlab.wl6_w_bend', 'Bend test'), __alloT('stem.weldlab.wl6_m_bend', 'A strip cut across the weld is bent into a U, so that hidden flaws open up.')],
+      clause: [__alloT('stem.weldlab.wl6_w_clause', 'Clause'), __alloT('stem.weldlab.wl6_m_clause', 'A numbered section of a code book.')],
+      cjp: [__alloT('stem.weldlab.wl6_w_cjp', 'CJP'), __alloT('stem.weldlab.wl6_m_cjp', 'Complete joint penetration: the weld goes through the full thickness of the joint.')],
+      aws: [__alloT('stem.weldlab.wl6_w_aws', 'AWS'), __alloT('stem.weldlab.wl6_m_aws', 'American Welding Society. It writes welding codes, such as D1.1 for steel structures, and runs tests for welders.')],
+      asme: [__alloT('stem.weldlab.wl6_w_asme', 'ASME Section IX'), __alloT('stem.weldlab.wl6_m_asme', 'The code for testing welders and procedures used on boilers, pressure vessels and pipe.')],
+      passes: [__alloT('stem.weldlab.wl6_w_passes', 'Pass'), __alloT('stem.weldlab.wl6_m_passes', 'One trip along the joint. A thick joint is filled in order: root, hot, fill, then cap.')],
+      downhill: [__alloT('stem.weldlab.wl6_w_downhill', 'Downhill and uphill'), __alloT('stem.weldlab.wl6_m_downhill', 'Which way you travel. Downhill starts at the top, uphill starts at the bottom.')],
+      tieIn: [__alloT('stem.weldlab.wl6_w_tieIn', 'Tie-in'), __alloT('stem.weldlab.wl6_m_tieIn', 'Where one weld runs into another. On a pipeline, the weld that joins two finished sections.')],
+      orbital: [__alloT('stem.weldlab.wl6_w_orbital', 'Orbital welding'), __alloT('stem.weldlab.wl6_m_orbital', 'A machine carries a TIG torch around the pipe.')],
+      cell: [__alloT('stem.weldlab.wl6_w_cell', 'Robot cell'), __alloT('stem.weldlab.wl6_m_cell', 'The fenced or guarded area where a robot works.')],
+      pendant: [__alloT('stem.weldlab.wl6_w_pendant', 'Teach pendant'), __alloT('stem.weldlab.wl6_m_pendant', 'The hand controller used to move the robot and save its points.')],
+      cobot: [__alloT('stem.weldlab.wl6_w_cobot', 'Cobot'), __alloT('stem.weldlab.wl6_m_cobot', 'Collaborative robot: a lighter, slower robot made to work near people.')],
+      seam: [__alloT('stem.weldlab.wl6_w_seam', 'Seam tracking'), __alloT('stem.weldlab.wl6_m_seam', 'Sensors that keep the robot’s torch on the joint.')],
+      cwi: [__alloT('stem.weldlab.wl6_w_cwi', 'CWI'), __alloT('stem.weldlab.wl6_m_cwi', 'Certified Welding Inspector: a person AWS has tested to judge welds.')],
+      ndt: [__alloT('stem.weldlab.wl6_w_ndt', 'NDT'), __alloT('stem.weldlab.wl6_m_ndt', 'Nondestructive testing: checking a weld without cutting it up.')],
+      ndtKinds: [__alloT('stem.weldlab.wl6_w_ndtKinds', 'VT, PT, MT, UT and RT'), __alloT('stem.weldlab.wl6_m_ndtKinds', 'Ways to test a weld: by eye, with dye, with magnetism, with sound, and with X-rays or gamma rays.')],
+      consumable: [__alloT('stem.weldlab.wl6_w_consumable', 'Consumable'), __alloT('stem.weldlab.wl6_m_consumable', 'Anything that is used up while you weld, such as rods, wire and gas.')],
+      lowH: [__alloT('stem.weldlab.wl6_w_lowH', 'Low-hydrogen rod'), __alloT('stem.weldlab.wl6_m_lowH', 'A rod such as E7018, made to keep hydrogen out of the weld. It must stay dry.')],
+      cfh: [__alloT('stem.weldlab.wl6_w_cfh', 'CFH'), __alloT('stem.weldlab.wl6_m_cfh', 'Cubic feet per hour: how fast the shielding gas flows.')],
+      e7018: [__alloT('stem.weldlab.wl6_w_e7018', 'E7018'), __alloT('stem.weldlab.wl6_m_e7018', 'A rod code. 70 means 70,000 psi of strength. 1 means all positions. The last digits name the coating.')],
+      dcep: [__alloT('stem.weldlab.wl6_w_dcep', 'DC+ (DCEP)'), __alloT('stem.weldlab.wl6_m_dcep', 'The electrode is on the positive side. It is the usual setting for MIG and many stick rods.')],
+      hyper: [__alloT('stem.weldlab.wl6_w_hyper', 'Hyperbaric welding'), __alloT('stem.weldlab.wl6_m_hyper', 'Dry welding under water, inside a sealed chamber that keeps the water out.')],
+      sat: [__alloT('stem.weldlab.wl6_w_sat', 'Saturation diving'), __alloT('stem.weldlab.wl6_m_sat', 'Divers stay under pressure for days or weeks, then decompress once at the end.')],
+      knife: [__alloT('stem.weldlab.wl6_w_knife', 'Knife switch'), __alloT('stem.weldlab.wl6_m_knife', 'A switch at the surface that keeps the power off until the diver calls for it.')],
+      decomp: [__alloT('stem.weldlab.wl6_w_decomp', 'Decompression'), __alloT('stem.weldlab.wl6_m_decomp', 'Coming back to normal pressure slowly, so that gas leaves the body safely.')],
+      apprentice: [__alloT('stem.weldlab.wl6_w_apprentice', 'Apprentice'), __alloT('stem.weldlab.wl6_m_apprentice', 'A person who is paid to learn a trade on the job, with classes.')],
+      journey: [__alloT('stem.weldlab.wl6_w_journey', 'Journeyman'), __alloT('stem.weldlab.wl6_m_journey', 'A worker who has finished an apprenticeship.')],
+      union: [__alloT('stem.weldlab.wl6_w_union', 'Union local'), __alloT('stem.weldlab.wl6_m_union', 'The branch of a workers’ union for one area or workplace.')],
+      cte: [__alloT('stem.weldlab.wl6_w_cte', 'CTE'), __alloT('stem.weldlab.wl6_m_cte', 'Career and technical education: job-skill classes in high school.')],
+      perdiem: [__alloT('stem.weldlab.wl6_w_perdiem', 'Per diem'), __alloT('stem.weldlab.wl6_m_perdiem', 'Money for each day away from home, to pay for food and a place to stay.')],
+      overtime: [__alloT('stem.weldlab.wl6_w_overtime', 'Overtime (OT)'), __alloT('stem.weldlab.wl6_m_overtime', 'Hours past 40 in a week, usually paid at one and a half times the normal rate.')],
+      shutdown: [__alloT('stem.weldlab.wl6_w_shutdown', 'Shutdown'), __alloT('stem.weldlab.wl6_m_shutdown', 'A planned stop at a plant, so that repairs can be done.')],
+      tolerance: [__alloT('stem.weldlab.wl6_w_tolerance', 'Tolerance'), __alloT('stem.weldlab.wl6_m_tolerance', 'How far off a size can be and still pass.')]
+    };
+  }
+  var WL6_IN = {
+    heatInput: 'arc volts amps travel heatInput efficiency bead penetration haz fusion gmaw gtaw smaw wps',
+    beadLab: 'bead penetration haz burnThrough undercut coupon bend heatInput volts amps travel',
+    speedChallenge: 'bead puddle penetration stickout tack gap burnThrough porosity spatter amps volts travel heatInput wps',
+    metallurgy: 'haz bead filler grain martensite ce preheat hCrack lowH pwht sens heatInput',
+    processCompare: 'arc filler electrode slag spatter penetration gmaw gtaw smaw fcaw shieldGas flux consumable',
+    processSleuth: 'filler electrode slag spatter gmaw gtaw smaw fcaw shieldGas flux consumable',
+    consumables: 'electrode filler penetration spatter porosity burnThrough passes consumable gmaw fcaw shieldGas flux cfh lowH e7018 dcep deposition',
+    jointCatalog: 'joint fillet groove bevel gap penetration undercut puddle position pipePos',
+    symbolsReader: 'refLine fieldWeld pitch fillet groove bevel leg throat wps',
+    mathBlueprint: 'fillet leg throat bevel groove tack filler slag spatter tolerance deposition electrode travel',
+    defectHunt: 'bead joint fillet groove haz tack coupon cwi',
+    defectDiagnose: 'arc puddle bead base filler slag coupon travel amps volts shieldGas cwi',
+    defectCatalog: 'bead base porosity undercut fusion groove discontinuity cwi',
+    careerStories: 'apprentice journey union cte cwi overtime shutdown',
+    ppeSafety: 'arc spatter ppe shade arcFlash uv fr lev respirator hotWork fireWatch confined pel dba amps osha',
+    careerPaths: 'pipePos apprentice union cte cwi overtime',
+    underwater: 'electrode haz hyper sat decomp knife smaw gtaw flux journey perdiem',
+    qualPrep: 'groove fillet coupon bend passes undercut porosity fusion pipePos position discontinuity cjp wps wpq ndtKinds cwi aws asme',
+    pipeWelding: 'pipePos passes groove bevel gap puddle penetration slag downhill tieIn orbital position cjp wps lowH overtime perdiem',
+    robotic: 'arc cobot pendant cell seam',
+    inspection: 'porosity undercut fusion slagIncl toe fillet leg throat groove bevel discontinuity cwi ndt ndtKinds',
+    maineEcosystem: 'union apprentice journey cte cwi overtime shutdown perdiem smaw fcaw',
+    safetyHealth: 'spatter arcFlash uv nm shade ppe lev respirator pel dba confined hotWork fireWatch ocv osha',
+    codes: 'base filler groove coupon bend wps pqr wpq clause essential preheat ndtKinds aws asme'
+  };
+  // Yellow is always the thing the word names. 96 x 64, decorative: the meaning is beside it.
+  function wl6WordArt(h, id, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], Y = C.badge, E = C.edge, S = C.steel, W = isContrast ? '#000000' : '#b4530a', D = isContrast ? '#ffffff' : '#0f172a', K = isContrast ? '#000000' : '#0f172a', x;
+    var plate = function () { a.push(k.rect(4, 30, 88, 27, S, E, 1.2)); };
+    var nug = function () { a.push(k.path('M28 30 Q48 12 68 30 Q48 64 28 30 Z', W, E, 1.2)); };
+    var above = function () { a.push(k.rect(4, 8, 88, 48, S, E, 1.2), k.line(4, 32, 92, 32, D, 1.4)); };
+    var vee = function () { a.push(k.path('M4 18 H30 L43 52 H4 Z', S, E, 1.2), k.path('M92 18 H66 L53 52 H92 Z', S, E, 1.2)); };
+    var tee = function (fill) { a.push(k.rect(4, 44, 88, 15, S, E, 1.2), k.rect(24, 4, 14, 40, S, E, 1.2), k.path('M38 44 V18 L64 44 Z', fill, E, 1.2)); };
+    if (id === 'arc') a.push(k.rect(4, 42, 88, 16, S, E, 1.2), k.rect(43, 2, 10, 18, C.dark, E, 1.2), k.path('M46 20 H50 L63 42 H33 Z', Y));
+    else if (id === 'bead') { above(); a.push(k.path('M4 23 H72 Q86 32 72 41 H4 Z', Y, D, 1)); for (x = 14; x < 74; x += 10) a.push(k.path('M' + x + ' 24 Q' + (x + 6) + ' 32 ' + x + ' 40', null, (isContrast ? '#000000' : '#7c2d12'), 1.6)); }
+    else if (id === 'puddle') { above(); a.push(k.path('M4 23 H66 V41 H4 Z', W, E, 1), k.oval(68, 32, 15, 11, Y, D, 1)); }
+    else if (id === 'base') a.push(k.rect(4, 22, 40, 28, Y, D, 1), k.rect(52, 22, 40, 28, Y, D, 1), k.path('M42 22 Q48 12 54 22 V50 Q48 54 42 50 Z', W, E, 1.2));
+    else if (id === 'filler') a.push(k.rect(4, 40, 88, 18, S, E, 1.2), k.path('M26 40 Q42 30 58 40 Q42 56 26 40 Z', W, E, 1.2), k.line(88, 6, 54, 35, Y, 6));
+    else if (id === 'electrode') a.push(k.rect(4, 46, 88, 13, S, E, 1.2), k.path('M43 34 H51 L58 46 H34 Z', C.core), k.line(80, 0, 50, 32, E, 12, { strokeLinecap: 'butt' }), k.line(80, 0, 50, 32, Y, 9, { strokeLinecap: 'butt' }));
+    else if (id === 'penetration') { plate(); nug(); a.push(k.path('M48 31 V46 M43 36 L48 31 L53 36 M43 41 L48 46 L53 41', null, Y, 3)); }
+    else if (id === 'haz') { plate(); a.push(k.path('M16 30 Q48 80 80 30 Z', Y, D, 1)); nug(); }
+    else if (id === 'burnThrough') a.push(k.rect(4, 24, 34, 18, S, E, 1.2), k.rect(58, 24, 34, 18, S, E, 1.2), k.path('M36 24 Q48 20 60 24 Q58 34 56 42 Q55 60 48 60 Q41 60 40 42 Q38 34 36 24 Z', Y, D, 1));
+    else if (id === 'spatter') { plate(); nug(); [[13, 26, 3.5], [21, 20, 2.5], [10, 12, 2.5], [76, 25, 3.5], [84, 19, 3], [88, 27, 2.5], [74, 9, 2.5], [30, 8, 2.5]].forEach(function (p) { a.push(k.circ(p[0], p[1], p[2], Y)); }); }
+    else if (id === 'porosity') { plate(); nug(); [[41, 28, 3], [52, 25, 2.6], [57, 32, 3], [47, 37, 3.4]].forEach(function (p) { a.push(k.circ(p[0], p[1], p[2], K, Y, 2)); }); }
+    else if (id === 'undercut') { plate(); nug(); a.push(k.path('M18 29 Q24 44 31 29 Z', C.bg, Y, 2.5), k.path('M78 29 Q72 44 65 29 Z', C.bg, Y, 2.5)); }
+    else if (id === 'fusion') { plate(); a.push(k.path('M28 30 Q48 2 68 30 Z', W, E, 1.2), k.line(28, 30, 68, 30, Y, 4)); }
+    else if (id === 'slag') { plate(); nug(); a.push(k.path('M24 30 Q48 0 72 30 Q48 12 24 30 Z', Y, D, 1)); }
+    else if (id === 'slagIncl') { plate(); nug(); a.push(k.path('M40 32 L47 27 L56 31 L52 38 L44 38 Z', Y, D, 1)); }
+    else if (id === 'toe') { plate(); nug(); a.push(k.circ(28, 30, 7, 'none', Y, 3), k.circ(68, 30, 7, 'none', Y, 3)); }
+    else if (id === 'stickout') a.push(k.rect(4, 50, 88, 10, S, E, 1.2), k.path('M36 0 H60 V16 L54 22 H42 L36 16 Z', C.dark, E, 1.5), k.line(48, 23, 48, 47, Y, 6, { strokeLinecap: 'butt' }));
+    else if (id === 'tack') { above(); [16, 48, 80].forEach(function (t) { a.push(k.oval(t, 32, 8, 5.5, Y, D, 1)); }); }
+    else if (id === 'gap') { vee(); a.push(k.rect(43, 42, 10, 10, Y)); }
+    else if (id === 'joint') a.push(k.rect(4, 22, 43, 24, S, E, 1.2), k.rect(49, 22, 43, 24, S, E, 1.2), k.line(48, 14, 48, 54, Y, 4));
+    else if (id === 'fillet') tee(Y);
+    else if (id === 'leg') { tee(W); a.push(k.line(38, 18, 38, 44, Y, 5, { strokeLinecap: 'butt' })); }
+    else if (id === 'throat') { tee(W); a.push(k.line(39, 43, 51, 31, Y, 5, { strokeLinecap: 'butt' })); }
+    else if (id === 'groove') { vee(); a.push(k.path('M30 18 Q48 8 66 18 L53 52 Q48 56 43 52 Z', Y, D, 1)); }
+    else if (id === 'bevel') { vee(); a.push(k.path('M30 18 L43 52 M66 18 L53 52', null, Y, 5)); }
+    else if (id === 'pipePos') [[22, 0], [70, -45]].forEach(function (p) { a.push(k.group({ key: 'p' + p[0], transform: 'rotate(' + p[1] + ' ' + p[0] + ' 32)' }, [k.rect(p[0] - 20, 23, 40, 18, S, E, 1.2), k.rect(p[0] - 3, 21, 6, 22, Y)])); });
+    else if (id === 'refLine') a.push(k.line(20, 26, 8, 54, E, 2.5), k.path('M4 44 L7 57 L15 48 Z', E), k.path('M46 27 V46 L64 27', null, E, 2.5), k.line(20, 26, 88, 26, Y, 5));
+    else if (id === 'fieldWeld') a.push(k.path('M20 38 L8 58 M20 38 H88 M48 39 V56 L64 39', null, E, 2.5), k.path('M20 38 V6 L40 14 L20 22', Y, Y, 3));
+    else if (id === 'pitch') { a.push(k.rect(4, 30, 88, 24, S, E, 1.2)); [16, 48, 80].forEach(function (t) { a.push(k.rect(t - 9, 37, 18, 10, W, E, 1)); }); a.push(k.path('M16 8 V24 M48 8 V24 M18 16 H46 M23 11 L18 16 L23 21 M41 11 L46 16 L41 21', null, Y, 3)); }
+    else if (id === 'coupon') { above(); a.push(k.path('M4 24 H92 V40 H4 Z', W, E, 1), k.path('M34 4 V60 M62 4 V60', null, Y, 3, { strokeDasharray: '6 5' })); }
+    else if (id === 'bend') a.push(k.path('M24 4 V26 Q24 52 48 52 Q72 52 72 26 V4', null, E, 15, { strokeLinecap: 'butt' }), k.path('M24 4 V26 Q24 52 48 52 Q72 52 72 26 V4', null, S === '#000000' ? '#000000' : S, 12, { strokeLinecap: 'butt' }), k.path('M39 50.5 Q48 53 57 50.5', null, Y, 12, { strokeLinecap: 'butt' }));
+    else if (id === 'passes') { vee(); a.push(k.path('M30 18 Q48 8 66 18 L53 52 Q48 56 43 52 Z', Y, D, 1), k.path('M41 46 H55 M38 38 H58 M33.5 26 H62.5', null, K, 2.2)); }
+    else if (id === 'downhill') a.push(k.circ(48, 32, 20, S, E, 1.5), k.circ(48, 32, 14, C.bg, E, 1.2), k.arrow(82, 10, 82, 54, Y, 4), k.arrow(14, 54, 14, 10, E, 3));
+    else if (id === 'orbital') a.push(k.circ(48, 36, 15, S, E, 1.5), k.circ(48, 36, 10, C.bg, E, 1.2), k.path('M27 36 A21 21 0 1 1 40 55', null, Y, 3), k.path('M33 54 L42 56 L38 47', null, Y, 3), k.path('M42 4 H54 V14 L49 20 H47 L42 14 Z', Y, D, 1));
+    else return null;
+    return wl5Svg(h, '0 0 96 64', a, { 'data-weld-word-art': id, className: 'block', style: { width: 84, height: 56, flex: 'none', background: C.bg, borderRadius: 8 } });
+  }
+
+  // A pipeline joint, cut across. Bright metal is what this welder adds.
+  function wl6CrewArt(h, step, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], half = function (y) { return 6 + (62 - y) * 14 / 46; };
+    if (step === 4) {
+      a.push(k.rect(-4, 24, 60, 30, C.steel, C.edge, 1.5), k.rect(64, 24, 60, 30, C.steel, C.edge, 1.5), k.rect(55, 20, 10, 38, C.hot, C.core, 1.5), k.path('M10 58 L4 74 H22 L16 58 M104 58 L98 74 H116 L110 58', C.dark, C.edge, 1.5));
+    } else {
+      a.push(k.path('M4 16 H40 L54 62 H4 Z', C.steel, C.edge, 1.5), k.path('M116 16 H80 L66 62 H116 Z', C.steel, C.edge, 1.5));
+      [[62, 56], [56, 47], [47, 21], [21, 16]].forEach(function (b, i) {
+        if (i > step) return;
+        var w0 = half(b[0]), w1 = half(b[1]), now = i === step, fill = now ? C.hot : C.dark, rim = now ? C.core : C.edge;
+        if (i === 3) a.push(k.path('M' + (60 - w0) + ' 21 L' + (57 - w1) + ' 16 Q60 2 ' + (63 + w1) + ' 16 L' + (60 + w0) + ' 21 Z', fill, rim, 1.5));
+        else a.push(k.path('M' + (60 - w0) + ' ' + b[0] + ' L' + (60 - w1).toFixed(1) + ' ' + b[1] + ' H' + (60 + w1).toFixed(1) + ' L' + (60 + w0) + ' ' + b[0] + (i ? ' Z' : ' Q60 70 ' + (60 - w0) + ' 62 Z'), fill, rim, 1.5));
+        if (i === 2) a.push(k.path('M50 38.5 H70 M47.5 30 H72.5 M60 47 V38.5 M57 38.5 V30 M54 30 V21 M66 30 V21', null, now ? (isContrast ? '#000000' : '#7c2d12') : C.edge, 1.5));
+      });
+    }
+    return wl5Svg(h, '0 0 120 76', a, { 'data-weld-crew': step, className: 'block', style: { width: '100%', height: 'auto', background: C.bg, borderRadius: 10 } });
+  }
+
+  // Which way up each test holds the metal, or what goes into it.
+  function wl6QualArt(h, id, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [];
+    if (id === '4g') {
+      a.push(k.path('M4 14 H54 L42 38 H4 Z', C.steel, C.edge, 1.5), k.path('M116 14 H66 L78 38 H116 Z', C.steel, C.edge, 1.5), k.path('M54 14 H66 L72 28 H48 Z', C.hot, C.core, 1.2), k.path('M60 30 L52 42 H68 Z', C.core), k.line(60, 44, 88, 84, C.edge, 10), k.line(60, 44, 88, 84, C.cool, 7), k.path('M46 40 L38 56 M54 48 L48 66 M72 42 L76 50', null, C.hot, 2.5));
+    } else if (id === 'asme') {
+      a.push(k.path('M4 18 H36 L54 66 H4 Z', C.steel, C.edge, 1.5), k.path('M116 18 H84 L66 66 H116 Z', C.steel, C.edge, 1.5), k.path('M36 18 Q60 4 84 18 L69.8 56 H50.2 Z', C.hot, C.core, 1.2), k.path('M45.5 43 H74.5 M41 31 H79', null, (isContrast ? '#000000' : '#7c2d12'), 1.8), k.path('M50.2 56 H69.8 L66 66 Q60 74 54 66 Z', C.cool, C.core, 1.2));
+    } else {
+      a.push(k.line(6, 78, 52, 78, C.soft, 2, { strokeDasharray: '5 4' }), k.group({ key: 'pipe', transform: 'rotate(-45 60 42)' }, [k.rect(6, 28, 108, 28, C.steel, C.edge, 1.5), k.rect(56, 25, 8, 34, C.hot, C.core, 1.2)].concat(id === '6gr' ? [k.rect(70, 17, 8, 50, C.badge, C.badgeInk, 1.2, 2, { 'data-weld-restrict': '' })] : [])),
+        k.text(100, 78, '45°', C.ink, 15));
+    }
+    return wl5Svg(h, '0 0 120 84', a, { 'data-weld-qual-art': id, className: 'block', style: { width: '100%', height: 'auto', background: C.bg, borderRadius: 10, fontFamily: 'system-ui, sans-serif' } });
+  }
+
+  // How dark a shade is, as a swatch. Lighter to darker only; it is not a filter.
+  function wl6Shade(h, n, isContrast) {
+    var t = clamp((n - 3) / 11, 0, 1), mix = function (from, to) { return Math.round(from + (to - from) * t); };
+    return h('span', { 'data-weld-shade-swatch': n, 'aria-hidden': 'true', style: { display: 'inline-block', width: 24, height: 16, marginRight: 6, verticalAlign: 'middle', borderRadius: 4, border: '1.5px solid ' + (isContrast ? '#ffffff' : '#475569'), background: isContrast ? 'rgb(0,' + mix(230, 0) + ',0)' : 'rgb(' + mix(176, 8) + ',' + mix(214, 16) + ',' + mix(120, 6) + ')' } });
+  }
+  function wl6Helmet(h, alt, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], tag = function (n, x, y, tx, ty) { a.push(k.line(x, y, tx, ty, C.badge, 2.5), k.circ(x, y, 14, C.badge, C.badgeInk, 1.5), k.text(x, y + 5, String(n), C.badgeInk, 15)); };
+    a.push(k.path('M92 34 Q180 -2 268 34 L276 128 Q270 192 214 222 H146 Q90 192 84 128 Z', isContrast ? '#000000' : '#334155', C.edge, 3), k.path('M104 60 H256 L252 136 H108 Z', C.dark, C.edge, 2));
+    a.push(k.rect(122, 74, 116, 50, isContrast ? '#003300' : '#14532d', C.edge, 2.5, 4), k.path('M134 116 L160 82 M150 118 L172 90', null, isContrast ? '#00ff00' : '#86efac', 2.5, { opacity: 0.7 }), k.rect(142, 42, 76, 13, isContrast ? '#000000' : '#1e3a8a', C.cool, 1.8, 2), k.path('M161 42 V55 M180 42 V55 M199 42 V55', null, C.cool, 1.5));
+    [[113, 80], [247, 80], [113, 118], [247, 118]].forEach(function (p) { a.push(k.circ(p[0], p[1], 5, C.hot, C.core, 1.5)); });
+    a.push(k.circ(281, 152, 15, C.steel, C.edge, 2.5), k.line(281, 152, 290, 142, C.edge, 3));
+    tag(1, 180, 168, 180, 100); tag(2, 40, 104, 122, 104); tag(3, 40, 60, 112, 79); tag(4, 330, 190, 291, 160); tag(5, 330, 34, 219, 48);
+    return h('svg', { viewBox: '0 0 360 230', role: 'img', 'aria-label': alt, 'data-weld-helmet': '', className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, maxWidth: 460, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+  // Straight lines from the arc: they reach the neighbour, or they stop at the screen.
+  function wl6Screen(h, words, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], ray = C.hazEdge;
+    var person = function (x, up) { a.push(k.path('M' + (x - 17) + ' 150 L' + (x - 13) + ' 106 Q' + x + ' 92 ' + (x + 13) + ' 106 L' + (x + 17) + ' 150 Z', C.cloth, C.edge, 2), k.circ(x, 82, 14, C.skin, C.edge, 2)); if (up) a.push(k.path('M' + (x - 15) + ' 80 Q' + x + ' 56 ' + (x + 15) + ' 80 L' + (x + 13) + ' 94 H' + (x - 13) + ' Z', C.dark, C.edge, 2)); };
+    [0, 250].forEach(function (ox, i) {
+      a.push(k.text(ox + 115, 24, words.top[i], i ? C.good : C.bad, 16), k.line(ox + 8, 150, ox + 222, 150, C.edge, 2.5));
+      person(ox + 34, true); person(ox + 196, false);
+      a.push(k.rect(ox + 54, 128, 36, 6, C.steel, C.edge, 1.5), k.line(ox + 72, 134, ox + 72, 150, C.edge, 4));
+      [[196, 78], [184, 92], [190, 118]].forEach(function (p) {
+        var x = i ? 128 : p[0] - 14, y = i ? 118 + (p[1] - 118) * (128 - 76) / (p[0] - 76) : p[1];
+        a.push(k.line(ox + 76, 120, ox + x, y, ray, 2.5, { strokeDasharray: '7 5' }));
+      });
+      a.push(k.circ(ox + 74, 122, 7, C.hot, C.core, 2));
+      if (i) a.push(k.rect(ox + 128, 48, 12, 102, isContrast ? '#000000' : '#b45309', C.edge, 2, 0, { 'data-weld-screen-up': '' }));
+      else a.push(k.circ(ox + 196, 80, 21, 'none', C.bad, 3));
+    });
+    a.push(k.path('M34 166 H196 M41 160 L34 166 L41 172 M189 160 L196 166 L189 172', null, C.badge, 2.5), k.text(115, 188, words.far, C.badge, 15), k.line(240, 34, 240, 180, C.edge, 1, { opacity: 0.4 }));
+    return h('svg', { viewBox: '0 0 480 196', role: 'img', 'aria-label': words.alt, 'data-weld-screen': '', className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, maxWidth: 640, fontFamily: 'system-ui, sans-serif' } }, a);
+  }
+
+  // The job in each consumables question. Shows the work, never the filler.
+  function wl6ConsJob(h, i, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], Y = C.badge, earth = isContrast ? '#000000' : '#57412c', rail = isContrast ? '#ffffff' : C.steel;
+    if (i === 0) {
+      a.push(k.path('M0 44 H26 L38 122 H202 L214 44 H240 V130 H0 Z', earth, C.edge, 1.5), k.rect(38, 62, 80, 46, C.steel, C.edge, 2), k.rect(124, 62, 78, 46, C.steel, C.edge, 2), k.path('M112 62 L120 74 M130 62 L122 74', null, Y, 3), k.line(121, 74, 121, 108, Y, 2.5));
+      a.push(k.path('M20 14 H92 Q104 14 102 6 M46 26 H142 Q156 26 153 17 M130 12 H196 Q208 12 206 4', null, C.cool, 3));
+    } else if (i === 1) {
+      a.push(k.rect(30, 0, 14, 130, C.steel, C.edge, 1.5), k.rect(44, 0, 26, 130, C.dark, C.edge, 1), k.rect(70, 0, 14, 130, C.steel, C.edge, 1.5), k.rect(84, 34, 156, 11, C.steel, C.edge, 1.5), k.rect(84, 45, 156, 44, C.dark, C.edge, 1), k.rect(84, 89, 156, 11, C.steel, C.edge, 1.5));
+      a.push(k.path('M84 34 V20 L98 34 Z M84 89 V75 L98 89 Z', Y, C.badgeInk, 1));
+    } else if (i === 2) {
+      a.push(k.line(0, 114, 240, 114, C.edge, 2), k.path('M12 96 V62 H112 V56 L126 28 H174 L190 58 L226 66 V96 Z', isContrast ? '#000000' : '#33658a', C.edge, 2.5), k.path('M132 56 L141 36 H168 L179 56 Z', C.bg, C.edge, 1.5), k.line(112, 58, 112, 94, C.edge, 1.5), k.circ(56, 98, 19, isContrast ? '#000000' : '#0b1220', C.edge, 2.5), k.circ(56, 98, 8, C.steel), k.circ(192, 98, 19, isContrast ? '#000000' : '#0b1220', C.edge, 2.5), k.circ(192, 98, 8, C.steel));
+      a.push(k.path('M28 76 Q30 66 42 70 Q48 62 58 68 Q70 64 74 72 Q82 76 76 82 Q66 76 56 77 Q42 76 32 86 Q24 84 28 76 Z', isContrast ? '#ffff00' : '#c2570c', C.core, 1.5), k.path('M84 84 Q92 78 96 86 Q92 92 86 90 Z', isContrast ? '#ffff00' : '#c2570c', C.core, 1.2));
+    } else if (i === 3) {
+      a.push(k.path('M70 26 Q120 2 170 26 V94 Q120 114 70 94 Z', isContrast ? '#000000' : '#cbd5e1', C.edge, 2.5), k.rect(108, 4, 24, 9, C.steel, C.edge, 1.5), k.path('M82 98 V126 M158 98 V126 M120 105 V126', null, C.edge, 5), k.path('M70 64 Q120 80 170 64', null, isContrast ? '#ffffff' : '#64748b', 3));
+      a.push(k.circ(140, 71, 8, 'none', isContrast ? '#ffff00' : '#b91c1c', 3), k.path('M140 80 Q134 91 140 95 Q146 91 140 80 Z M141 102 Q136 111 141 115 Q146 111 141 102 Z', C.cool, isContrast ? null : '#0f172a', 1));
+    } else if (i === 4) {
+      a.push(k.path('M70 12 H90 V92 H190 V112 H70 Z', isContrast ? '#000000' : '#d7dee8', C.edge, 2.5), k.path('M90 40 L142 92 H90 Z', isContrast ? '#000000' : '#aab7c7', C.edge, 2), k.path('M90 42 V92 H140', null, Y, 5), k.circ(80, 26, 5, C.bg, C.edge, 1.5), k.circ(158, 102, 5, C.bg, C.edge, 1.5), k.circ(178, 102, 5, C.bg, C.edge, 1.5));
+    } else if (i === 5) {
+      a.push(k.line(0, 118, 240, 118, C.edge, 2), k.rect(18, 14, 14, 104, isContrast ? '#000000' : '#7c5a3a', C.edge, 2));
+      [30, 50, 70, 90].forEach(function (y) { a.push(k.line(52, y + 4, 158, y, rail, 6)); });
+      a.push(k.path('M52 30 V100 M158 26 V96', null, rail, 7), k.path('M32 34 H52', null, C.edge, 6), k.path('M32 92 L40 90 M46 96 L52 94', null, C.edge, 6), k.circ(43, 92, 12, 'none', Y, 3));
+      a.push(k.rect(182, 72, 46, 40, isContrast ? '#000000' : '#7f1d1d', C.edge, 2, 5), k.text(205, 92, 'AC', C.ink, 16), k.path('M190 72 Q205 58 220 72', null, C.edge, 3), k.path('M182 104 Q168 118 150 108', null, C.cool, 3), k.circ(196, 103, 3, C.edge), k.circ(214, 103, 3, C.edge));
+    } else if (i === 6) {
+      a.push(k.line(0, 120, 240, 120, C.edge, 2), k.path('M22 40 H206 Q222 40 230 30 Q220 84 176 94 H52 Q26 88 22 40 Z', isContrast ? '#000000' : '#cbd5e1', C.edge, 2.5), k.path('M24 54 H214', null, isContrast ? '#ffffff' : '#64748b', 2.5), k.path('M66 94 L56 120 M66 94 L78 120 M164 94 L154 120 M164 94 L176 120', null, C.edge, 5));
+      a.push(k.rect(98, 62, 34, 20, isContrast ? '#000000' : '#f1f5f9', Y, 3.5, 3), k.path('M70 40 V22 H128 L142 40', null, C.edge, 2.5));
+    } else {
+      a.push(k.path('M14 30 Q34 62 14 100 H206 Q226 62 206 30 Z', isContrast ? '#000000' : '#b45309', C.edge, 2.5), k.path('M52 30 Q72 62 52 100 M100 30 Q120 62 100 100 M148 30 Q168 62 148 100', null, C.edge, 2), k.path('M20 96 H208', null, Y, 6), k.path('M20 114 H208 M28 108 L20 114 L28 120 M200 108 L208 114 L200 120', null, C.ink, 2.5), k.rect(88, 105, 52, 18, C.bg), k.text(114, 120, '8 ft', C.ink, 16));
+    }
+    return wl5Svg(h, '0 0 240 130', a, { 'data-weld-cons-job': i, className: 'block', style: { width: '100%', height: 'auto', background: C.bg, borderRadius: 10, fontFamily: 'system-ui, sans-serif' } });
+  }
+
+  // What each Maine union builds or keeps running.
+  function wl6Trade(h, i, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [];
+    if (i === 0) a.push(k.path('M6 44 H78 L70 62 H18 Z', C.steel, C.edge, 2), k.path('M24 44 V32 H52 V44 M34 32 V18 H44 V32 M39 18 V8', C.dark, C.edge, 2), k.path('M2 68 Q12 62 22 68 T42 68 T62 68 T82 68', null, C.cool, 3));
+    else if (i === 1) a.push(k.path('M4 24 H44 Q62 24 62 42 V70', null, C.edge, 21, { strokeLinecap: 'butt' }), k.path('M4 24 H44 Q62 24 62 42 V70', null, C.steel, 16, { strokeLinecap: 'butt' }), k.rect(26, 9, 7, 30, C.hot, C.core, 1.2), k.rect(47, 50, 30, 7, C.hot, C.core, 1.2));
+    else if (i === 2) a.push(k.rect(12, 12, 60, 34, C.steel, C.edge, 2, 14), k.line(30, 13, 30, 45, C.edge, 2), k.line(54, 13, 54, 45, C.edge, 2), k.path('M24 70 Q16 58 28 50 Q28 60 36 56 Q40 64 32 70 Z M50 70 Q42 58 54 50 Q54 60 62 56 Q66 64 58 70 Z', C.hot, C.core, 1.2));
+    else if (i === 3) a.push(k.path('M16 6 H34 V70 H16 Z', C.steel, C.edge, 2), k.path('M34 24 H80 V32 H34 Z M34 46 H80 V54 H34 Z', C.steel, C.edge, 1.5), k.rect(34, 32, 46, 14, C.dark, C.edge, 1), k.path('M34 24 V16 L42 24 Z M34 54 V62 L42 54 Z', C.hot), k.path('M4 70 H80', null, C.edge, 2.5));
+    else a.push(k.path('M8 6 V44 Q8 60 24 60 H40', null, C.edge, 11, { strokeLinecap: 'butt' }), k.path('M8 6 V44 Q8 60 24 60 H40', null, C.steel, 7, { strokeLinecap: 'butt' }), k.rect(40, 44, 26, 30, C.dark, C.edge, 2, 3), k.path('M60 4 L42 28 H54 L46 42 L70 20 H58 L66 4 Z', C.badge, C.badgeInk, 1));
+    return wl5Svg(h, '0 0 84 76', a, { 'data-weld-trade': i, className: 'block', style: { width: '100%', height: 'auto', background: C.bg, borderRadius: 10 } });
+  }
+  function wl6Years(h, lo, hi, isContrast) {
+    return h('span', { 'data-weld-years': lo + '-' + hi, 'aria-hidden': 'true', style: { display: 'inline-flex', flexWrap: 'nowrap', gap: 4, verticalAlign: 'middle', marginLeft: 8 } }, [1, 2, 3, 4, 5].map(function (n) {
+      return h('span', { key: n, style: { width: 18, height: 12, borderRadius: 3, border: '1.5px ' + (n > lo && n <= hi ? 'dashed ' : 'solid ') + (isContrast ? '#ffffff' : n <= hi ? '#86198f' : '#cbd5e1'), background: n <= lo ? (isContrast ? '#ffff00' : '#86198f') : 'transparent' } });
+    }));
+  }
+
+  // One quiet picture for each part of working life.
+  function wl6MindArt(h, i, isContrast) {
+    var k = wl2Kit(h, isContrast), C = k.C, a = [], Y = C.badge;
+    var body = function (x, y, fill, hat) { a.push(k.path('M' + (x - 11) + ' 60 V' + (y + 20) + ' Q' + x + ' ' + (y + 6) + ' ' + (x + 11) + ' ' + (y + 20) + ' V60 Z', fill, C.edge, 1.8), k.circ(x, y, 8, C.skin, C.edge, 1.8)); if (hat) a.push(k.path('M' + (x - 11) + ' ' + (y - 2) + ' H' + (x + 11) + ' M' + (x - 8) + ' ' + (y - 2) + ' Q' + x + ' ' + (y - 17) + ' ' + (x + 8) + ' ' + (y - 2) + ' Z', hat, C.edge, 1.8)); };
+    if (i === 0) a.push(k.path('M14 42 V34 Q14 12 32 12 Q50 12 50 34 V42', null, C.edge, 5), k.rect(8, 36, 13, 20, Y, C.badgeInk, 1.2, 5), k.rect(43, 36, 13, 20, Y, C.badgeInk, 1.2, 5));
+    else if (i === 1) a.push(k.rect(12, 20, 26, 38, C.hot, C.core, 1.5, 4), k.rect(9, 9, 32, 11, C.edge, null, 0, 2), k.rect(12, 31, 26, 14, isContrast ? '#000000' : '#f8fafc', C.edge, 1), k.rect(42, 48, 18, 10, Y, C.badgeInk, 1.2, 5));
+    else if (i === 2) { body(22, 24, C.cloth); body(44, 24, isContrast ? '#000000' : '#166534'); a.push(k.path('M18 42 Q32 34 50 44', null, C.edge, 7), k.path('M18 42 Q32 34 50 44', null, isContrast ? '#ffff00' : C.cloth, 4)); }
+    else if (i === 3) a.push(k.path('M8 10 H56 V42 H30 L18 54 V42 H8 Z', isContrast ? '#000000' : '#f8fafc', C.edge, 2), k.path('M18 20 L28 32 M28 20 L18 32 M37 20 L47 32 M47 20 L37 32', null, isContrast ? '#ffff00' : '#b91c1c', 3.5));
+    else if (i === 4) { body(14, 32, isContrast ? '#000000' : '#7c3aed', isContrast ? '#000000' : '#ca8a04'); body(50, 32, isContrast ? '#000000' : '#166534', isContrast ? '#000000' : '#ca8a04'); body(32, 24, C.cloth, isContrast ? '#ffff00' : '#f8fafc'); }
+    else if (i === 5) a.push(k.path('M32 8 L54 20 L32 32 L10 20 Z', Y, C.badgeInk, 1.2), k.path('M10 20 L32 32 V58 L10 46 Z', C.cool, C.badgeInk, 1.2), k.path('M54 20 L32 32 V58 L54 46 Z', C.steel, C.edge, 1.2));
+    else a.push(k.path('M6 34 L24 16 L42 34 V56 H6 Z', C.cloth, C.edge, 2), k.rect(19, 40, 10, 16, Y), k.circ(46, 20, 13, C.bg, C.edge, 2.5), k.path('M46 12 V20 L52 23', null, Y, 3));
+    return wl5Svg(h, '0 0 64 64', a, { 'data-weld-mind': i, className: 'block', style: { width: '100%', height: 'auto', background: C.bg, borderRadius: 10 } });
+  }
+
+  // The eight Maine training routes on one time scale. Numbers match the cards.
+  var WL6_TRAIN = [['pay', 1, 2], ['pay', 2, 2], ['pay', 1, 2], ['pay', 1, 1], ['free', 2, 2], ['earn', 16 / 52, 16 / 52], ['free', 1, 1.5], ['earn', 3, 5]];
 
   window.StemLab.registerTool('weldLab', {
     name: 'WeldLab — Welding & Metal Joining',
@@ -7095,10 +8578,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       LabeledSlider = stableType('LabeledSlider', LabeledSlider);
       TeacherNotes = stableType('TeacherNotes', TeacherNotes);
       MainMenu = stableType('MainMenu', MainMenu);
+      WeldBigPicture = stableType('WeldBigPicture', WeldBigPicture);
+      WeldWords = stableType('WeldWords', WeldWords);
       HeatInputCalculator = stableType('HeatInputCalculator', HeatInputCalculator);
       CareerPathways = stableType('CareerPathways', CareerPathways);
       UnderwaterLab = stableType('UnderwaterLab', UnderwaterLab);
       ProcessSleuth = stableType('ProcessSleuth', ProcessSleuth);
+      WeldUtScan = stableType('WeldUtScan', WeldUtScan);
+      WeldFumeLab = stableType('WeldFumeLab', WeldFumeLab);
+      WeldShopBudget = stableType('WeldShopBudget', WeldShopBudget);
       DefectDiagnose = stableType('DefectDiagnose', DefectDiagnose);
       DefectCatalogView = stableType('DefectCatalogView', DefectCatalogView);
       MetallurgyDeepDive = stableType('MetallurgyDeepDive', MetallurgyDeepDive);
@@ -7365,15 +8853,374 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         );
       }
 
+      // ── Learning path ──
+      // Twenty-four equal cards gave a newcomer no order to work in. The path
+      // groups them into seven units, each led by a driving question, in the
+      // order a shop program teaches: safety before the arc, the arc before
+      // drawings, judging welds before codes and certification. Units use
+      // `key:` (not `id:`) so the card/badge parity test counts only real cards;
+      // tests/weldlab_physics pins that every BADGE_ID sits in exactly one unit.
+      var PATH_UNITS = [
+        { key: 'safety', icon: '🦺', title: __alloT('stem.weldlab.path_safety_title', 'Safety first'),
+          question: __alloT('stem.weldlab.path_safety_q', 'What can hurt you in a weld shop, and what stops it?'),
+          mods: ['ppeSafety', 'safetyHealth'] },
+        { key: 'arc', icon: '⚡', title: __alloT('stem.weldlab.path_arc_title', 'The physics of the arc'),
+          question: __alloT('stem.weldlab.path_arc_q', 'How do volts, amps and travel speed decide what a weld looks like inside?'),
+          mods: ['heatInput', 'beadLab', 'speedChallenge', 'metallurgy'] },
+        { key: 'process', icon: '⚖️', title: __alloT('stem.weldlab.path_process_title', 'Pick the right process'),
+          question: __alloT('stem.weldlab.path_process_q', 'Why would a pro choose TIG for one job and Stick for another?'),
+          mods: ['processCompare', 'processSleuth', 'consumables'] },
+        { key: 'drawing', icon: '📐', title: __alloT('stem.weldlab.path_drawing_title', 'Read the drawing'),
+          question: __alloT('stem.weldlab.path_drawing_q', 'How does a blueprint tell you exactly which weld goes where?'),
+          mods: ['jointCatalog', 'symbolsReader', 'mathBlueprint'] },
+        { key: 'judge', icon: '🔍', title: __alloT('stem.weldlab.path_judge_title', 'Judge the weld'),
+          question: __alloT('stem.weldlab.path_judge_q', 'How does an inspector tell a sound weld from a bad one, and trace the cause?'),
+          mods: ['defectHunt', 'defectDiagnose', 'defectCatalog', 'inspection'] },
+        { key: 'code', icon: '📜', title: __alloT('stem.weldlab.path_code_title', 'Codes and certification'),
+          question: __alloT('stem.weldlab.path_code_q', 'Who decides a weld is good enough, and how does a welder prove their skill?'),
+          mods: ['codes', 'qualPrep', 'pipeWelding'] },
+        { key: 'career', icon: '🚀', title: __alloT('stem.weldlab.path_career_title', 'Specialties and careers'),
+          question: __alloT('stem.weldlab.path_career_q', 'Where could welding take you, and what does each path really demand?'),
+          mods: ['robotic', 'underwater', 'careerPaths', 'maineEcosystem', 'careerStories'] }
+      ];
+      var PATH_ORDER = [];
+      PATH_UNITS.forEach(function (u) { PATH_ORDER = PATH_ORDER.concat(u.mods); });
+
+      // ─────────────────────────────────────────────────────
+      // BIG PICTURE + WAYFINDING
+      // ─────────────────────────────────────────────────────
+      var wlSkin = isContrast
+        ? { paper: '#000000', ink: '#ffffff', soft: '#ffffff', edge: '#ffffff', accent: '#ffff00', onAccent: '#000000', wash: '#000000' }
+        : isDark
+          ? { paper: '#0f172a', ink: '#f8fafc', soft: '#cbd5e1', edge: '#475569', accent: '#fdba74', onAccent: '#0f172a', wash: '#1e293b' }
+          : { paper: '#ffffff', ink: '#0f172a', soft: '#334155', edge: '#cbd5e1', accent: '#9a3412', onAccent: '#ffffff', wash: '#fff7ed' };
+
+      // One labelled drawing at the top of each module that used to open on
+      // paragraphs alone. The numbers are repeated in a real list beside it, so
+      // nothing is said only in the picture; choosing a part points it out.
+      function renderTrainRace() {
+        var money = { pay: __alloT('stem.weldlab.wl6_tr_pay', 'About $3,500 a year'), free: __alloT('stem.weldlab.wl6_tr_free', 'Free'), earn: __alloT('stem.weldlab.wl6_tr_earn', 'Free, and you earn wages') };
+        var hue = isContrast ? { pay: '#00ff00', free: '#00ffff', earn: '#ffff00' } : isDark ? { pay: '#fb923c', free: '#67e8f9', earn: '#4ade80' } : { pay: '#c2410c', free: '#0e7490', earn: '#047857' };
+        var rows = [
+          [__alloT('stem.weldlab.wl6_tr_n1', 'EMCC, Bangor'), __alloT('stem.weldlab.wl6_tr_t12', '1 or 2 years')], [__alloT('stem.weldlab.wl6_tr_n2', 'SMCC, South Portland'), __alloT('stem.weldlab.wl6_tr_t2', '2 years')],
+          [__alloT('stem.weldlab.wl6_tr_n3', 'WCCC, Calais'), __alloT('stem.weldlab.wl6_tr_t12', '1 or 2 years')], [__alloT('stem.weldlab.wl6_tr_n4', 'NMCC, Presque Isle'), __alloT('stem.weldlab.wl6_tr_t1', '1 year')],
+          [__alloT('stem.weldlab.wl6_tr_n5', 'High school CTE'), __alloT('stem.weldlab.wl6_tr_t2', '2 years')], [__alloT('stem.weldlab.wl6_tr_n6', 'BIW training'), __alloT('stem.weldlab.wl6_tr_t16', 'About 16 weeks')],
+          [__alloT('stem.weldlab.wl6_tr_n7', 'Job Corps, if you qualify'), __alloT('stem.weldlab.wl6_tr_t18', '12 to 18 months')], [__alloT('stem.weldlab.wl6_tr_n8', 'Union apprenticeship'), __alloT('stem.weldlab.wl6_tr_t35', '3 to 5 years')]];
+        var axis = h('div', { 'aria-hidden': 'true', className: 'text-xs font-bold', style: { position: 'relative', height: 18, color: wlSkin.soft } }, [0, 1, 2, 3, 4, 5].map(function (y) {
+          return h('span', { key: y, style: { position: 'absolute', left: y === 5 ? 'auto' : y * 20 + '%', right: y === 5 ? 0 : 'auto', transform: y && y < 5 ? 'translateX(-50%)' : 'none', whiteSpace: 'nowrap' } }, y);
+        }));
+        return h('section', { 'data-weld-train-race': '', 'aria-labelledby': 'weld-train-race-h', style: { background: wlSkin.paper, color: wlSkin.ink, border: '2px solid ' + wlSkin.edge, borderRadius: 16, padding: 16 } },
+          h('h4', { id: 'weld-train-race-h', className: 'text-lg font-black', style: { margin: 0, color: wlSkin.ink } }, __alloT('stem.weldlab.wl6_tr_h', 'How long does each one take, and who pays?')),
+          h('p', { className: 'text-sm', style: { margin: '2px 0 10px', color: wlSkin.soft } }, __alloT('stem.weldlab.wl6_tr_p', 'The scale runs from 0 to 5 years. A striped end means some students take longer. The numbers match the cards below.')),
+          h('div', { style: { maxWidth: 820 } }, axis,
+            h('ul', { style: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 } }, rows.map(function (r, i) {
+              var t = WL6_TRAIN[i], c = hue[t[0]];
+              return h('li', { key: i, 'data-weld-train': i + 1, 'data-lo': t[1], 'data-hi': t[2], 'data-money': t[0] },
+                h('div', { className: 'text-sm', style: { display: 'flex', flexWrap: 'wrap', columnGap: 10, alignItems: 'baseline', color: wlSkin.ink } },
+                  h('strong', { style: { color: wlSkin.ink } }, wl2Num(h, i + 1, isContrast), r[0]), h('span', { style: { color: wlSkin.ink } }, r[1]), h('strong', { style: { color: c } }, money[t[0]])),
+                h('div', { 'aria-hidden': 'true', style: { position: 'relative', height: 14, marginTop: 3, borderRadius: 4, background: 'repeating-linear-gradient(90deg,' + wlSkin.edge + ' 0 1px,transparent 1px 20%)', borderRight: '1px solid ' + wlSkin.edge } },
+                  h('span', { style: { position: 'absolute', left: 0, top: 0, bottom: 0, width: (t[2] * 20).toFixed(2) + '%', borderRadius: 4, border: '1.5px solid ' + c, boxSizing: 'border-box', background: 'repeating-linear-gradient(135deg,' + c + ' 0 4px,transparent 4px 9px)' } }),
+                  h('span', { 'data-weld-train-bar': '', style: { position: 'absolute', left: 0, top: 0, bottom: 0, width: (t[1] * 20).toFixed(2) + '%', borderRadius: 4, background: c } })));
+            }))));
+      }
+      function WeldBigPicture(props) {
+        var pinned = useState(-1), hovered = useState(-1);
+        var scene = wl2Scene(props.id, h, __alloT, __alloFill, isContrast);
+        if (!scene || !scene.parts) return null;
+        var k = wl2Kit(h, isContrast), C = k.C;
+        var on = hovered[0] >= 0 ? hovered[0] : pinned[0];
+        var titleId = 'weld-picture-' + props.id;
+        var toggle = function (i) { pinned[1](pinned[0] === i ? -1 : i); };
+        var badges = scene.parts.map(function (p, i) {
+          var lit = on === i, kids = [];
+          if (p.to) kids.push(k.line(p.at[0], p.at[1], p.to[0], p.to[1], C.badge, lit ? 4 : 2), k.circ(p.to[0], p.to[1], lit ? 8 : 3.5, lit ? 'none' : C.badge, C.badge, lit ? 3 : 0));
+          if (lit) kids.push(k.circ(p.at[0], p.at[1], 18, null, C.badge, 3));
+          kids.push(k.circ(p.at[0], p.at[1], 13, C.badge, C.badgeInk, 1.5), k.text(p.at[0], p.at[1] + 5, String(i + 1), C.badgeInk, 15));
+          return h('g', { key: 'badge' + i, 'data-weld-picture-badge': i + 1, onClick: function () { toggle(i); }, style: { cursor: 'pointer', opacity: on >= 0 && !lit ? 0.4 : 1 } }, kids);
+        });
+        var spoken = [scene.q, scene.say].concat(scene.parts.map(function (p, i) { return (i + 1) + '. ' + p.t + '. ' + p.d; })).join(' ');
+        return h('section', { 'data-weld-big-picture': props.id, 'aria-labelledby': titleId, className: 'weldlab-picture',
+          // Never borrow the card's colour: it stays white under a dark app theme.
+          style: props.bare ? { background: wlSkin.paper, color: wlSkin.ink, borderRadius: 12, padding: isDark || isContrast ? 14 : 0 } : { background: wlSkin.paper, color: wlSkin.ink, border: '2px solid ' + wlSkin.edge, borderRadius: 16, padding: 16 } },
+          h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+            h('div', { style: { flex: '1 1 260px', minWidth: 0 } },
+              h('h2', { id: titleId, className: 'text-lg font-black leading-tight', style: { color: wlSkin.ink, margin: 0 } }, scene.q),
+              h('p', { className: 'text-base leading-relaxed', style: { color: wlSkin.soft, margin: '4px 0 0', maxWidth: '68ch' } }, scene.say)),
+            renderReadAloudBtn({ text: spoken })),
+          h('div', { className: 'weldlab-picture-body' + (scene.cols ? ' weldlab-picture-cols' + scene.cols : '') },
+            h('svg', { viewBox: '0 0 ' + scene.w + ' ' + scene.h, role: 'img', className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, border: '1px solid ' + wlSkin.edge, fontFamily: 'system-ui, sans-serif' },
+              'aria-label': __alloFill(__alloT('stem.weldlab.wl2_pic_alt', 'Diagram: {value1} The numbered parts are explained in the list.'), { value1: scene.q }) },
+              h('g', null, scene.art), badges),
+            h('ol', { className: 'weldlab-picture-parts', 'aria-label': __alloT('stem.weldlab.wl2_pic_parts', 'Parts of the picture') },
+              scene.parts.map(function (p, i) {
+                var lit = on === i;
+                return h('li', { key: i },
+                  h('button', { type: 'button', 'data-weld-picture-part': i + 1, 'aria-pressed': pinned[0] === i ? 'true' : 'false',
+                    onClick: function () { toggle(i); }, onMouseEnter: function () { hovered[1](i); }, onMouseLeave: function () { hovered[1](-1); },
+                    className: 'weldlab-picture-part', style: { borderRadius: 10, background: lit ? wlSkin.wash : wlSkin.paper, color: wlSkin.ink, border: '2px solid ' + (lit ? wlSkin.accent : 'transparent') } },
+                    h('span', { 'aria-hidden': 'true', style: { flex: '0 0 26px', width: 26, height: 26, borderRadius: 13, display: 'grid', placeItems: 'center', fontSize: 14, fontWeight: 800, background: C.badge, color: C.badgeInk, border: '1.5px solid ' + C.badgeInk } }, String(i + 1)),
+                    h('span', { style: { minWidth: 0 } },
+                      h('span', { className: 'block text-sm font-black', style: { color: wlSkin.ink } }, p.t),
+                      h('span', { className: 'block text-sm leading-snug', style: { color: wlSkin.soft } }, p.d))));
+              }))));
+      }
+
+      function weldPick(id, name, on, onClick, attrs) {
+        return h('button', Object.assign({ key: id, type: 'button', 'aria-pressed': on ? 'true' : 'false', onClick: onClick, className: 'focus:outline-none focus:ring-4 ring-orange-500/50',
+          style: { minHeight: 44, padding: '8px 14px', borderRadius: 10, fontSize: 14, fontWeight: 800, textAlign: 'left', textDecoration: on ? 'underline' : 'none', border: '2px solid ' + wlSkin.accent, background: on ? wlSkin.accent : wlSkin.paper, color: on ? wlSkin.onAccent : wlSkin.ink } }, attrs), name);
+      }
+
+      // Two questions the fume page only answered in paragraphs: does this control keep
+      // the fume off your face, and where in the body does each metal's fume do harm?
+      function WeldFumeLab(props) {
+        var controlState = useState('none'), metalState = useState(0);
+        var control = controlState[0], mi = metalState[0], metal = props.metals[mi] || props.metals[0], hits = WL2_FUME_HITS[mi];
+        var names = { none: __alloT('stem.weldlab.wl4_fume_none', 'Nothing'), fan: __alloT('stem.weldlab.wl4_fume_fan', 'Room fan'), table: __alloT('stem.weldlab.wl4_fume_table', 'Downdraft table'),
+          gun: __alloT('stem.weldlab.wl4_fume_gun', 'Suction on the gun'), hood: __alloT('stem.weldlab.wl4_fume_hood', 'Fume hood'), papr: __alloT('stem.weldlab.wl4_fume_papr', 'Air-fed helmet') };
+        var says = {
+          none: __alloT('stem.weldlab.wl4_fume_s_none', 'The fume rises straight through the air you breathe.'),
+          fan: __alloT('stem.weldlab.wl4_fume_s_fan', 'The fan thins the fume in the room, but it still passes your face first. This is the least a shop should have.'),
+          table: __alloT('stem.weldlab.wl4_fume_s_table', 'The table pulls the fume down, away from your face. The part has to fit on the table.'),
+          gun: __alloT('stem.weldlab.wl4_fume_s_gun', 'The gun pulls the fume in right at the arc. The gun is heavier, and it drags a hose.'),
+          hood: __alloT('stem.weldlab.wl4_fume_s_hood', 'The hood catches the fume before it reaches your face. Move it as you weld, so it stays 6 to 12 inches from the arc.'),
+          papr: __alloT('stem.weldlab.wl4_fume_s_papr', 'A blower feeds your helmet filtered air. The fume still fills the room, so the people around you are not protected.')
+        };
+        var parts = { lungs: __alloT('stem.weldlab.wl4_hit_lungs', 'Lungs'), nerves: __alloT('stem.weldlab.wl4_hit_nerves', 'Brain, nerves'), skin: __alloT('stem.weldlab.wl4_hit_skin', 'Skin'), blood: __alloT('stem.weldlab.wl4_hit_blood', 'Blood'), body: __alloT('stem.weldlab.wl4_hit_body', 'Whole body') };
+        var shorts = [__alloT('stem.weldlab.wl4_metal_mild', 'Mild steel'), __alloT('stem.weldlab.wl4_metal_ss', 'Stainless steel'), __alloT('stem.weldlab.wl4_metal_galv', 'Galvanized steel'), __alloT('stem.weldlab.wl4_metal_al', 'Aluminum'),
+          __alloT('stem.weldlab.wl4_metal_cd', 'Cadmium-plated'), __alloT('stem.weldlab.wl4_metal_pb', 'Lead paint'), __alloT('stem.weldlab.wl4_metal_be', 'Beryllium-copper')];
+        var whens = [__alloT('stem.weldlab.wl4_when_mild', 'Harm builds up over years.'), __alloT('stem.weldlab.wl4_when_ss', 'Harm builds up over years.'), __alloT('stem.weldlab.wl4_when_galv', 'You feel sick 4 to 12 hours later.'), __alloT('stem.weldlab.wl4_when_al', 'Heavy exposure can hurt the same day.'),
+          __alloT('stem.weldlab.wl4_when_cd', 'Heavy exposure can kill within hours.'), __alloT('stem.weldlab.wl4_when_pb', 'Lead in the blood rises quickly and stays.'), __alloT('stem.weldlab.wl4_when_be', 'One strong exposure can affect you for life.')];
+        var card = { background: wlSkin.paper, color: wlSkin.ink, border: '2px solid ' + wlSkin.edge, borderRadius: 16, padding: 14 };
+        var title = function (id, text) { return h('h4', { id: id, className: 'text-lg font-black leading-tight', style: { color: wlSkin.ink, margin: 0 } }, text); };
+        var say = function (text) { return h('p', { className: 'text-base leading-relaxed', style: { color: wlSkin.soft, margin: '4px 0 0', maxWidth: '68ch' } }, text); };
+        var row = { display: 'flex', flexWrap: 'wrap', gap: 8 };
+        return h('div', { 'data-weld-fume-lab': control, 'data-metal': mi, className: 'space-y-4' },
+          h('section', { 'aria-labelledby': 'weld-fume-control-h', className: 'weldlab-picture', style: card },
+            title('weld-fume-control-h', __alloT('stem.weldlab.wl4_fume_q', 'What keeps the fume out of your face?')),
+            say(__alloT('stem.weldlab.wl4_fume_say', 'The ring marks the air you breathe. Try each one and watch where the fume goes.')),
+            h('div', { className: 'weldlab-picture-body' },
+              wl2FumeArt(h, control, { zone: __alloT('stem.weldlab.wl4_fume_zone', 'Air you breathe'), reach: __alloT('stem.weldlab.wl4_fume_reach', '6 to 12 in.'), alt: names[control] + '. ' + says[control] }, isContrast),
+              h('div', { style: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 } },
+                h('div', { role: 'group', 'aria-labelledby': 'weld-fume-control-h', style: row }, WL2_FUME_CONTROLS.map(function (id) {
+                  return weldPick(id, names[id], control === id, function () { controlState[1](id); }, { 'data-fume-control': id });
+                })),
+                h('p', { role: 'status', 'data-fume-reading': WL2_FUME_AIR[control], className: 'text-base leading-snug', style: { margin: 0, padding: 12, borderRadius: 10, background: wlSkin.wash, border: '1px solid ' + wlSkin.edge, color: wlSkin.ink, fontWeight: 700 } }, says[control])))),
+          h('section', { 'aria-labelledby': 'weld-fume-metal-h', className: 'weldlab-picture', style: card },
+            title('weld-fume-metal-h', __alloT('stem.weldlab.wl4_metal_q', 'What are you welding?')),
+            say(__alloT('stem.weldlab.wl4_metal_say', 'The metal decides what is in the fume, and which part of you it harms.')),
+            h('div', { role: 'group', 'aria-labelledby': 'weld-fume-metal-h', style: Object.assign({ marginTop: 10 }, row) }, shorts.map(function (name, i) {
+              return weldPick('m' + i, name, mi === i, function () { metalState[1](i); }, { 'data-fume-metal': i });
+            })),
+            h('div', { className: 'weldlab-picture-body' },
+              wl2BodyArt(h, hits, parts, __alloFill(__alloT('stem.weldlab.wl4_body_alt', '{value1} fume harms: {value2}.'), { value1: shorts[mi], value2: hits.map(function (x) { return parts[x]; }).join(', ') }), isContrast),
+              h('div', { role: 'status', 'data-fume-metal-card': mi, style: { minWidth: 0 } },
+                h('div', { className: 'text-base font-black', style: { color: wlSkin.ink } }, metal.metal),
+                h('p', { 'data-fume-when': mi, className: 'text-base font-bold', style: { margin: '6px 0', padding: '8px 12px', borderRadius: 10, background: wlSkin.wash, border: '1px solid ' + wlSkin.edge, color: wlSkin.ink } }, whens[mi]),
+                h('p', { className: 'text-sm', style: { margin: '0 0 6px', color: wlSkin.soft } }, h('strong', null, __alloT('stem.weldlab.fume_contains', 'Fume contains: ')), metal.fume),
+                h('p', { className: 'text-sm leading-relaxed', style: { margin: 0, color: wlSkin.ink } }, metal.risk)))));
+      }
+
+      // Start-up costs from the list above, turned into the question that decides it:
+      // how many hours must you bill before the gear has paid for itself?
+      function WeldShopBudget() {
+        var pickState = useState({ mig: 1, llc: 1, ins: 1 }), usedState = useState(false), rateState = useState(75);
+        var pick = pickState[0], used = usedState[0], rate = rateState[0];
+        var items = [
+          { id: 'mig', cost: 1350, gear: true, name: __alloT('stem.weldlab.wl4_shop_mig', 'MIG machine') }, { id: 'tig', cost: 2500, gear: true, name: __alloT('stem.weldlab.wl4_shop_tig', 'TIG and stick machine') },
+          { id: 'plasma', cost: 1000, gear: true, name: __alloT('stem.weldlab.wl4_shop_plasma', 'Plasma cutter') }, { id: 'oxy', cost: 500, gear: true, name: __alloT('stem.weldlab.wl4_shop_oxy', 'Oxy-acetylene rig') },
+          { id: 'ins', cost: 900, gear: false, name: __alloT('stem.weldlab.wl4_shop_ins', 'Insurance, first year') }, { id: 'llc', cost: 175, gear: false, name: __alloT('stem.weldlab.wl4_shop_llc', 'LLC filing') }];
+        var tint = ['#c2410c', '#0369a1', '#7c3aed', '#0f766e', '#475569', '#a16207'];
+        var priced = items.map(function (it, i) { return Object.assign({ tint: tint[i], price: Math.round(it.cost * (it.gear && used ? 0.6 : 1)) }, it); });
+        var chosen = priced.filter(function (it) { return pick[it.id]; }), total = chosen.reduce(function (sum, it) { return sum + it.price; }, 0), hours = Math.ceil(total / rate);
+        var usd = function (v) { return '$' + String(v).replace(/\B(?=(\d{3})+$)/g, ','); };
+        var most = 6500;
+        return h('section', { 'data-weld-shop-budget': total, 'data-hours': hours, 'aria-labelledby': 'weld-shop-budget-h', className: 'weldlab-picture', style: { background: wlSkin.paper, color: wlSkin.ink, border: '2px solid ' + wlSkin.edge, borderRadius: 16, padding: 14 } },
+          h('h4', { id: 'weld-shop-budget-h', className: 'text-lg font-black leading-tight', style: { color: wlSkin.ink, margin: 0 } }, __alloT('stem.weldlab.wl4_shop_q', 'How many hours until the gear pays for itself?')),
+          h('p', { className: 'text-base leading-relaxed', style: { color: wlSkin.soft, margin: '4px 0 0', maxWidth: '68ch' } }, __alloT('stem.weldlab.wl4_shop_say', 'Pick what you would buy first, then set your shop rate.')),
+          h('div', { className: 'weldlab-picture-body' },
+            h('div', { role: 'group', 'aria-labelledby': 'weld-shop-budget-h', style: { display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 } },
+              priced.map(function (it) {
+                return h('label', { key: it.id, style: { display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 10, minHeight: 44, padding: '4px 10px', borderRadius: 10, cursor: 'pointer', color: wlSkin.ink, background: pick[it.id] ? wlSkin.wash : wlSkin.paper, border: '1px solid ' + wlSkin.edge } },
+                  h('input', { type: 'checkbox', checked: !!pick[it.id], 'data-shop-item': it.id, style: { width: 20, height: 20, flex: 'none', accentColor: wlSkin.accent }, onChange: function () { var next = Object.assign({}, pick); next[it.id] = pick[it.id] ? 0 : 1; pickState[1](next); } }),
+                  isContrast ? null : h('span', { 'aria-hidden': 'true', style: { width: 14, height: 14, flex: 'none', borderRadius: 4, background: pick[it.id] ? it.tint : 'transparent', border: '2px solid ' + it.tint } }),
+                  h('span', { className: 'text-sm font-bold', style: { flex: '1 1 auto', minWidth: 0 } }, it.name), h('span', { className: 'text-sm font-mono font-bold', style: { flex: 'none', whiteSpace: 'nowrap' } }, usd(it.price)));
+              }),
+              h('label', { style: { display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 10, minHeight: 44, padding: '4px 10px', cursor: 'pointer', color: wlSkin.ink } },
+                h('input', { type: 'checkbox', checked: used, 'data-shop-used': '', style: { width: 20, height: 20, flex: 'none', accentColor: wlSkin.accent }, onChange: function () { usedState[1](!used); } }),
+                h('span', { className: 'text-sm font-bold' }, __alloT('stem.weldlab.wl4_shop_used', 'Buy the machines used (40% less here)')))),
+            h('div', { style: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 } },
+              h('div', null,
+                h('label', { htmlFor: 'weld-shop-rate', className: 'block text-base font-black', style: { color: wlSkin.ink } }, __alloFill(__alloT('stem.weldlab.wl4_shop_rate', 'You charge {value1} an hour'), { value1: usd(rate) })),
+                h('input', { id: 'weld-shop-rate', type: 'range', min: 60, max: 95, step: 5, value: rate, 'aria-valuetext': usd(rate), onChange: function (ev) { var v = Number(ev.target.value); if (isFinite(v)) rateState[1](clamp(v, 60, 95)); }, style: { display: 'block', width: '100%', height: 44, minHeight: 44, accentColor: wlSkin.accent } })),
+              h('div', { role: 'img', 'aria-label': __alloFill(__alloT('stem.weldlab.wl4_shop_alt', 'Total cost {value1}: {value2}.'), { value1: usd(total), value2: chosen.map(function (it) { return it.name + ' ' + usd(it.price); }).join(', ') || usd(0) }), 'data-shop-bar': chosen.length },
+                h('div', { style: { display: 'flex', height: 30, borderRadius: 8, overflow: 'hidden', background: isContrast ? '#000000' : wlSkin.wash, border: '1px solid ' + wlSkin.edge } }, chosen.map(function (it) {
+                  return h('div', { key: it.id, style: { width: (it.price / most * 100).toFixed(2) + '%', boxSizing: 'border-box', background: isContrast ? '#ffff00' : it.tint, borderRight: '2px solid ' + (isContrast ? '#000000' : '#ffffff') } });
+                }))),
+              h('p', { role: 'status', 'data-shop-answer': '', className: 'text-lg font-black leading-snug', style: { margin: 0, padding: 12, borderRadius: 10, background: wlSkin.wash, border: '1px solid ' + wlSkin.edge, color: wlSkin.ink } },
+                total ? __alloFill(__alloT('stem.weldlab.wl4_shop_answer', '{value1} ÷ {value2} an hour = {value3} billed hours'), { value1: usd(total), value2: usd(rate), value3: hours }) : __alloT('stem.weldlab.wl4_shop_none', 'Pick at least one thing to buy.')),
+              h('p', { className: 'text-sm leading-relaxed', style: { margin: 0, color: wlSkin.soft } }, __alloT('stem.weldlab.wl4_shop_note', 'Only hours a customer pays for count. Rent, power, taxes, small tools and your own pay come out of the same money, so the real wait is longer. Prices come from the list below, using the middle where it gives a range.')))));
+      }
+
+      // Slide a probe along a plate you cannot see into. Every stop leaves its echo
+      // on the plate, so the hidden inside is mapped by the learner, not shown to them.
+      // One flaw never answers: finding that out is the lesson.
+      function WeldUtScan() {
+        var posState = useState(WL2_UT.from), seenState = useState(function () { var s0 = {}; s0[WL2_UT.from] = 1; return s0; }), openState = useState(false);
+        var x = posState[0], seen = seenState[0], open = openState[0];
+        var k = wl2Kit(h, isContrast), C = k.C, art = [], stops = wl2UtStops(), echo = wl2UtEcho(x);
+        var px = function (v) { return 24 + v * 54; }, py = function (z) { return 66 + z * 76; }, sx = function (z) { return 46 + z * 330; };
+        var gap = isContrast ? '#ffffff' : '#0b1120', base = 268;
+        var mapped = stops.filter(function (v) { return seen[v]; }), full = mapped.length === stops.length;
+        function go(raw) {
+          var next = clamp(Math.round(Number(raw) * 4) / 4, WL2_UT.from, WL2_UT.to);
+          if (!isFinite(next)) return;
+          // A quick drag skips stops; the probe still passed over them.
+          var lo = Math.min(x, next), hi = Math.max(x, next), marks = Object.assign({}, seen);
+          stops.forEach(function (v) { if (v >= lo && v <= hi) marks[v] = 1; });
+          seenState[1](marks); posState[1](next);
+        }
+        art.push(k.text(24, 20, __alloT('stem.weldlab.wl3_ut_plate', 'Steel plate, from the side'), C.soft, 14, 'start'));
+        art.push(k.rect(24, 66, 432, 76, C.steel, C.edge, 1.5));
+        if (open) {
+          art.push(k.line(px(2.25), py(0.4), px(3.75), py(0.4), gap, 6));
+          [[5.08, 0.6, 5], [5.25, 0.7, 6], [5.42, 0.62, 4.5]].forEach(function (p) { art.push(k.circ(px(p[0]), py(p[1]), p[2], gap, C.ink, 1)); });
+          art.push(k.path('M' + px(7) + ' ' + py(0.28) + ' l-3 9 l6 8 l-5 9 l4 8', null, gap, 4));
+        }
+        art.push(k.path('M' + px(x - 0.25) + ' 66 H' + px(x + 0.25) + ' V142 H' + px(x - 0.25) + ' Z', C.cool, null, 0, { opacity: isContrast ? 0.35 : 0.28 }));
+        mapped.forEach(function (v) {
+          var e = wl2UtEcho(v);
+          art.push(k.rect(px(v) - 5.5, 136, 11, 5, C.ink, null, 0, 1, { opacity: Math.max(0.06, e.back) }));
+          if (e.flaw) art.push(k.circ(px(v), py(e.flaw.z), 2.5 + 4 * e.flaw.amp, C.cool, isContrast ? null : '#083344', 1));
+        });
+        art.push(k.rect(px(x) - 19, 36, 38, 30, isContrast ? '#000000' : '#0369a1', C.cool, 2.5, 5), k.path('M' + px(x) + ' 36 Q' + px(x) + ' 24 ' + (px(x) + (x > 4 ? -26 : 26)) + ' 28', null, C.cool, 3));
+        art.push(k.text(24, 172, __alloT('stem.weldlab.wl3_ut_screen', 'Probe screen: echoes by depth, in inches'), C.soft, 14, 'start'));
+        art.push(k.rect(24, 182, 432, 112, isContrast ? '#000000' : '#020617', C.edge, 1.5, 6));
+        var spike = function (z, ht) { return ' L' + (sx(z) - 4) + ' ' + base + ' L' + sx(z) + ' ' + (base - ht).toFixed(1) + ' L' + (sx(z) + 4) + ' ' + base; };
+        art.push(k.path('M38 ' + base + spike(0, 66) + (echo.flaw ? spike(echo.flaw.z, 60 * echo.flaw.amp) : '') + spike(1, 60 * Math.max(0.05, echo.back)) + ' L446 ' + base, null, C.good, 2.5));
+        [0, 0.25, 0.5, 0.75, 1].forEach(function (t) { art.push(k.line(sx(t), base, sx(t), base + 5, C.edge, 1.5), k.text(sx(t), base + 20, String(t), C.soft, 13)); });
+        if (echo.flaw) art.push(k.text(sx(echo.flaw.z), base - 60 * echo.flaw.amp - 7, __alloT('stem.weldlab.wl3_ut_flaw', 'Flaw'), C.good, 14));
+        art.push(k.text(sx(1), base - 60 * Math.max(0.05, echo.back) - 7, __alloT('stem.weldlab.wl3_ut_back', 'Back wall'), C.good, 14));
+
+        var depth = echo.flaw ? echo.flaw.z.toFixed(2) : '';
+        var reading = !echo.flaw ? __alloT('stem.weldlab.wl3_ut_r_none', 'Only the back wall answers, at 1.00 in. No flaw that this probe can hear.')
+          : echo.flaw.id === 'pores' ? __alloFill(__alloT('stem.weldlab.wl3_ut_r_weak', 'A small echo from {value1} in., and the back wall is still strong. Something small is scattering the sound.'), { value1: depth })
+          : echo.flaw.amp > 0.9 ? __alloFill(__alloT('stem.weldlab.wl3_ut_r_strong', 'A strong echo from {value1} in., and the back wall has nearly vanished. Something flat is blocking the sound.'), { value1: depth })
+          : __alloFill(__alloT('stem.weldlab.wl3_ut_r_edge', 'An echo from {value1} in. and a weaker back wall. The probe is on the edge of a flaw.'), { value1: depth });
+        // At either end the arrow stays focusable: a disabled button drops keyboard focus.
+        var btn = function (key, label, on, primary, extra) {
+          return h('button', Object.assign({ key: key, type: 'button', 'data-ut-scan-action': key, onClick: on, className: 'focus:outline-none focus:ring-4 ring-orange-500/50',
+            style: { minHeight: 44, minWidth: 44, padding: '8px 14px', borderRadius: 10, fontSize: 14, fontWeight: 800, border: '2px solid ' + wlSkin.accent, background: primary ? wlSkin.accent : wlSkin.paper, color: primary ? wlSkin.onAccent : wlSkin.ink } }, extra), label);
+        };
+        return h('section', { 'data-ut-scan': x, 'data-mapped': mapped.length, 'data-open': open ? 'true' : 'false', 'aria-labelledby': 'weld-ut-scan-title', className: 'weldlab-picture',
+          style: { background: wlSkin.paper, color: wlSkin.ink, border: '2px solid ' + wlSkin.edge, borderRadius: 16, padding: 14 } },
+          h('h4', { id: 'weld-ut-scan-title', className: 'text-lg font-black leading-tight', style: { color: wlSkin.ink, margin: 0 } }, __alloT('stem.weldlab.wl3_ut_q', 'Three flaws are hidden in this plate. Can you find them?')),
+          h('p', { className: 'text-base leading-relaxed', style: { color: wlSkin.soft, margin: '4px 0 0', maxWidth: '68ch' } }, __alloT('stem.weldlab.wl3_ut_say', 'Slide the probe along the top. Sound goes down, bounces off whatever it meets, and comes back. Each echo leaves a mark on the plate, so you draw the map.')),
+          h('div', { className: 'weldlab-picture-body' },
+            h('svg', { viewBox: '0 0 480 302', role: 'img', className: 'block w-full h-auto', style: { background: C.bg, borderRadius: 12, border: '1px solid ' + wlSkin.edge, fontFamily: 'system-ui, sans-serif' },
+              'aria-label': __alloFill(__alloT('stem.weldlab.wl3_ut_alt', 'Probe {value1} in. along the plate. {value2}'), { value1: x.toFixed(2), value2: reading }) }, art),
+            h('div', { style: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 } },
+              h('div', null,
+                h('label', { htmlFor: 'weld-ut-scan-pos', className: 'block text-base font-black', style: { color: wlSkin.ink } }, __alloFill(__alloT('stem.weldlab.wl3_ut_pos', 'Probe position: {value1} in.'), { value1: x.toFixed(2) })),
+                h('input', { id: 'weld-ut-scan-pos', type: 'range', min: WL2_UT.from, max: WL2_UT.to, step: WL2_UT.step, value: x, 'aria-valuetext': __alloFill(__alloT('stem.weldlab.wl3_ut_pos_val', '{value1} in.'), { value1: x.toFixed(2) }), onChange: function (ev) { go(ev.target.value); },
+                  style: { display: 'block', width: '100%', height: 44, minHeight: 44, accentColor: wlSkin.accent } }),
+                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+                  btn('left', '←', function () { go(x - WL2_UT.step); }, false, { 'aria-label': __alloT('stem.weldlab.wl3_ut_left', 'Move the probe left a quarter inch'), 'aria-disabled': x <= WL2_UT.from ? 'true' : 'false' }),
+                  btn('right', '→', function () { go(x + WL2_UT.step); }, false, { 'aria-label': __alloT('stem.weldlab.wl3_ut_right', 'Move the probe right a quarter inch'), 'aria-disabled': x >= WL2_UT.to ? 'true' : 'false' }))),
+              h('p', { role: 'status', 'data-ut-scan-reading': echo.flaw ? echo.flaw.id : 'none', className: 'text-base leading-snug', style: { margin: 0, padding: 12, borderRadius: 10, background: wlSkin.wash, border: '1px solid ' + wlSkin.edge, color: wlSkin.ink, fontWeight: 700 } }, reading),
+              h('p', { 'data-ut-scan-progress': full ? 'full' : 'partial', className: 'text-sm', style: { margin: 0, color: wlSkin.soft } }, full
+                ? __alloT('stem.weldlab.wl3_ut_full', 'You have mapped the whole plate. How many flaws did you find? Cut it open to check.')
+                : __alloFill(__alloT('stem.weldlab.wl3_ut_partial', 'Mapped {value1} of {value2} spots.'), { value1: mapped.length, value2: stops.length })),
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+                btn('open', open ? __alloT('stem.weldlab.wl3_ut_close', 'Close the plate') : __alloT('stem.weldlab.wl3_ut_open', 'Cut the plate open'), function () { openState[1](!open); }, true, { 'aria-pressed': open ? 'true' : 'false' }),
+                btn('reset', __alloT('stem.weldlab.wl3_ut_reset', 'Start over'), function () { var s0 = {}; s0[WL2_UT.from] = 1; seenState[1](s0); posState[1](WL2_UT.from); openState[1](false); }, false)))),
+          open && h('ul', { 'data-ut-scan-answers': 'true', className: 'text-base leading-relaxed', style: { margin: '12px 0 0', paddingLeft: 22, listStyle: 'disc', color: wlSkin.ink } },
+            h('li', null, h('strong', null, __alloT('stem.weldlab.wl3_ut_a1', 'Flat flaw, 0.40 in. deep: easy to hear. ')), __alloT('stem.weldlab.wl3_ut_a1b', 'It faces the probe, so it sends the sound straight back.')),
+            h('li', null, h('strong', null, __alloT('stem.weldlab.wl3_ut_a2', 'Pores, 0.65 in. deep: faint. ')), __alloT('stem.weldlab.wl3_ut_a2b', 'Round holes scatter the sound in every direction, so little comes back.')),
+            h('li', null, h('strong', null, __alloT('stem.weldlab.wl3_ut_a3', 'Upright crack at 7 in.: silent. ')), __alloT('stem.weldlab.wl3_ut_a3b', 'It stands on edge, so the sound slides past it. Inspectors aim an angled probe to catch cracks like this one.'))));
+      }
+
+      // Where a module sits in the learning path. The path used to exist only on
+      // the home screen, so inside a module there was no way to tell what it
+      // belonged to or what came next without going back out.
+      function weldPlace(id) {
+        for (var i = 0; i < PATH_UNITS.length; i++) {
+          var at = PATH_UNITS[i].mods.indexOf(id);
+          if (at !== -1) return { unit: PATH_UNITS[i], n: i + 1, at: at };
+        }
+        return null;
+      }
+      function renderUnitStrip() {
+        var place = weldPlace(view);
+        if (!place) return null;
+        return h(WeldWords, { key: view, view: view, unit: place.unit.key,
+          where: __alloFill(__alloT('stem.weldlab.wl2_nav_where', 'Unit {value1}: {value2} · module {value3} of {value4}'), { value1: place.n, value2: place.unit.title, value3: place.at + 1, value4: place.unit.mods.length }) });
+      }
+      // The strip, plus the words this module uses. Not offered during a class quiz.
+      function WeldWords(props) {
+        var open = useState(false), find = useState(''), btn = useRef(null);
+        var ids = (WL6_IN[props.view] || '').split(' ').filter(Boolean), can = ids.length > 0 && !ctx.quizMode;
+        var ink = isContrast ? '#ffff00' : '#fed7aa', dark = isContrast ? '#000000' : '#1c1917', panel = 'weld-words-' + props.view;
+        var strip = h('div', { className: 'weldlab-no-print', style: { display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 10, padding: can ? '2px 16px' : '7px 16px', background: dark } },
+          h('p', { 'data-weld-unit-strip': props.unit, style: { flex: '1 1 0', minWidth: 0, margin: 0, fontSize: 13, lineHeight: 1.4, fontWeight: 700, color: ink } }, props.where),
+          can && h('button', { ref: btn, type: 'button', 'data-weld-words-toggle': '', 'aria-expanded': open[0], 'aria-controls': open[0] ? panel : undefined, onClick: function () { open[1](!open[0]); find[1](''); }, className: 'text-sm font-bold',
+            style: { flex: 'none', minHeight: 44, padding: '6px 14px', borderRadius: 10, whiteSpace: 'nowrap', background: open[0] ? ink : dark, color: open[0] ? dark : ink, border: '2px solid ' + ink } },
+            h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, '📖'), __alloT('stem.weldlab.wl6_words_btn', 'Word help')));
+        if (!can || !open[0]) return strip;
+        var all = wl6Words(__alloT), q = find[0].trim().toLowerCase(), list = ids;
+        if (q) {
+          var named = [], said = [];
+          Object.keys(all).forEach(function (id) { if (all[id][0].toLowerCase().indexOf(q) !== -1) named.push(id); else if (all[id][1].toLowerCase().indexOf(q) !== -1) said.push(id); });
+          list = named.concat(said);
+        }
+        return h(React.Fragment, null, strip, h('section', { id: panel, 'data-weld-words': props.view, 'aria-labelledby': panel + '-h', className: 'weldlab-no-print',
+          style: { background: wlSkin.paper, color: wlSkin.ink, borderBottom: '3px solid ' + wlSkin.accent, padding: 16 } },
+          h('div', { style: { maxWidth: 1120, margin: '0 auto' } },
+            h('div', { className: 'flex flex-wrap items-start justify-between gap-2' },
+              h('div', { style: { flex: '1 1 260px', minWidth: 0 } },
+                h('h2', { id: panel + '-h', className: 'text-lg font-black', style: { margin: 0, color: wlSkin.ink } }, __alloT('stem.weldlab.wl6_words_h', 'Words used in this module')),
+                h('p', { className: 'text-sm', style: { margin: '2px 0 0', color: wlSkin.soft } }, __alloT('stem.weldlab.wl6_words_p', 'In each small picture, yellow is the thing the word names.'))),
+              renderReadAloudBtn({ text: list.map(function (id) { return all[id][0] + '. ' + all[id][1]; }).join(' ') })),
+            h('label', { htmlFor: panel + '-q', className: 'block text-sm font-bold', style: { marginTop: 10, color: wlSkin.ink } }, __alloT('stem.weldlab.wl6_words_find', 'Find any welding word')),
+            h('input', { id: panel + '-q', 'data-weld-words-find': '', type: 'search', value: find[0], maxLength: 40, autoComplete: 'off', onChange: function (e) { find[1](e.target.value); },
+              style: { width: '100%', maxWidth: 360, minHeight: 44, marginTop: 4, padding: '8px 12px', borderRadius: 10, border: '2px solid ' + wlSkin.edge, background: wlSkin.paper, color: wlSkin.ink, fontSize: 16 } }),
+            h('p', { role: 'status', className: 'text-sm', style: { margin: q ? '8px 0 0' : 0, color: wlSkin.soft } }, !q ? '' : list.length ? __alloFill(__alloT('stem.weldlab.wl6_words_n', 'Words found in all of WeldLab: {value1}'), { value1: list.length }) : __alloT('stem.weldlab.wl6_words_none', 'No word matches. Try a shorter part of the word.')),
+            h('ul', { className: 'weldlab-words' }, list.map(function (id) {
+              return h('li', { key: id, 'data-weld-word': id, style: { flexWrap: 'nowrap', padding: 8, borderRadius: 12, border: '1.5px solid ' + wlSkin.edge, background: wlSkin.paper } },
+                wl6WordArt(h, id, isContrast),
+                h('div', { style: { flex: '1 1 0', minWidth: 0 } },
+                  h('strong', { className: 'block text-base', style: { color: wlSkin.ink, lineHeight: 1.25 } }, all[id][0]),
+                  h('span', { className: 'block text-sm', style: { color: wlSkin.soft, lineHeight: 1.4 } }, all[id][1])));
+            })),
+            h('button', { type: 'button', 'data-weld-words-close': '', onClick: function () { open[1](false); find[1](''); if (btn.current) btn.current.focus(); }, className: 'text-sm font-bold',
+              style: { minHeight: 44, marginTop: 12, padding: '8px 16px', borderRadius: 10, background: wlSkin.accent, color: wlSkin.onAccent, border: '2px solid ' + wlSkin.accent } }, __alloT('stem.weldlab.wl6_words_close', 'Close word help')))));
+      }
+      function renderUnitNext() {
+        var place = weldPlace(view);
+        if (!place) return null;
+        var sets = weldModuleCards(), titles = {};
+        sets.big.concat(sets.mini).forEach(function (c) { titles[c.id] = c.title; });
+        var next = PATH_ORDER[PATH_ORDER.indexOf(view) + 1] || null;
+        var seen = d.weldBadges || {};
+        return h('nav', { 'data-weld-unit-nav': place.unit.key, 'aria-labelledby': 'weld-unit-nav-title', className: 'weldlab-no-print px-4 pt-5 max-w-5xl mx-auto' },
+          h('div', { style: { background: wlSkin.paper, color: wlSkin.ink, border: '2px solid ' + wlSkin.edge, borderRadius: 16, padding: 16 } },
+            h('h2', { id: 'weld-unit-nav-title', className: 'text-base font-black', style: { margin: 0, color: wlSkin.ink } },
+              __alloFill(__alloT('stem.weldlab.wl2_nav_unit', 'Unit {value1}: {value2}'), { value1: place.n, value2: place.unit.title })),
+            h('ul', { className: 'flex flex-wrap gap-2', style: { listStyle: 'none', margin: '10px 0 0', padding: 0 } }, place.unit.mods.map(function (m) {
+              var here = m === view, done = !!seen[m];
+              return h('li', { key: m }, h('button', { type: 'button', 'data-weld-unit-module': m, 'aria-current': here ? 'page' : undefined, onClick: function () { if (!here) goto(m); },
+                className: 'text-sm font-bold', style: { minHeight: 44, padding: '8px 14px', borderRadius: 10, background: here ? wlSkin.wash : wlSkin.paper, color: wlSkin.ink, border: here ? '3px solid ' + wlSkin.accent : '1.5px solid ' + wlSkin.edge, cursor: here ? 'default' : 'pointer' } },
+                titles[m] || m,
+                done && !here && h('span', { style: { marginLeft: 6 } }, h('span', { 'aria-hidden': 'true' }, '✓'), h('span', { className: 'sr-only' }, __alloT('stem.weldlab.card_explored_suffix', ' (explored)')))));
+            })),
+            h('button', { type: 'button', 'data-weld-next-module': next || 'menu', onClick: function () { goto(next || 'menu'); }, className: 'text-base font-black',
+              style: { minHeight: 48, marginTop: 14, padding: '10px 18px', borderRadius: 12, background: wlSkin.accent, color: wlSkin.onAccent, border: '2px solid ' + wlSkin.accent } },
+              next ? __alloFill(__alloT('stem.weldlab.wl2_nav_next', 'Next: {value1} →'), { value1: titles[next] || next }) : __alloT('stem.weldlab.wl2_nav_done', 'Back to the learning path'))));
+      }
+
       // ─────────────────────────────────────────────────────
       // MAIN MENU
       // ─────────────────────────────────────────────────────
-      function MainMenu() {
-        // BEGIN MODULE FINDER STATE
-        var menuQueryState = useState('');
-        var menuUnitState = useState('all');
-        var menuQueryRef = useRef(null);
-        // END MODULE FINDER STATE
+      function weldModuleCards() {
         var bigCards = [
           {
             id: 'heatInput', title: __alloT('stem.weldlab.heat_input_calculator', 'Heat Input Calculator'), icon: '⚡',
@@ -7575,47 +9422,24 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ready: true
           }
         ];
+        return { big: bigCards, mini: miniCards };
+      }
+      function MainMenu() {
+        // BEGIN MODULE FINDER STATE
+        var menuQueryState = useState('');
+        var menuUnitState = useState('all');
+        var menuQueryRef = useRef(null);
+        // END MODULE FINDER STATE
+        var cardSets = weldModuleCards(), bigCards = cardSets.big, miniCards = cardSets.mini;
 
         var badges = d.weldBadges || {};
         var visitedCount = BADGE_IDS.filter(function(id) { return badges[id]; }).length;
         var totalCount = BADGE_IDS.length;
         var allDone = visitedCount === totalCount;
 
-        // ── Learning path ──
-        // Twenty-four equal cards gave a newcomer no order to work in. The path
-        // groups them into seven units, each led by a driving question, in the
-        // order a shop program teaches: safety before the arc, the arc before
-        // drawings, judging welds before codes and certification. Units use
-        // `key:` (not `id:`) so the card/badge parity test counts only real cards;
-        // tests/weldlab_physics pins that every BADGE_ID sits in exactly one unit.
         var menuModeState = usePersistedState('menu_mode', 'path');
         var menuMode = menuModeState[0] === 'all' ? 'all' : 'path';
         var setMenuMode = menuModeState[1];
-        var PATH_UNITS = [
-          { key: 'safety', icon: '🦺', title: __alloT('stem.weldlab.path_safety_title', 'Safety first'),
-            question: __alloT('stem.weldlab.path_safety_q', 'What can hurt you in a weld shop, and what stops it?'),
-            mods: ['ppeSafety', 'safetyHealth'] },
-          { key: 'arc', icon: '⚡', title: __alloT('stem.weldlab.path_arc_title', 'The physics of the arc'),
-            question: __alloT('stem.weldlab.path_arc_q', 'How do volts, amps and travel speed decide what a weld looks like inside?'),
-            mods: ['heatInput', 'beadLab', 'speedChallenge', 'metallurgy'] },
-          { key: 'process', icon: '⚖️', title: __alloT('stem.weldlab.path_process_title', 'Pick the right process'),
-            question: __alloT('stem.weldlab.path_process_q', 'Why would a pro choose TIG for one job and Stick for another?'),
-            mods: ['processCompare', 'processSleuth', 'consumables'] },
-          { key: 'drawing', icon: '📐', title: __alloT('stem.weldlab.path_drawing_title', 'Read the drawing'),
-            question: __alloT('stem.weldlab.path_drawing_q', 'How does a blueprint tell you exactly which weld goes where?'),
-            mods: ['jointCatalog', 'symbolsReader', 'mathBlueprint'] },
-          { key: 'judge', icon: '🔍', title: __alloT('stem.weldlab.path_judge_title', 'Judge the weld'),
-            question: __alloT('stem.weldlab.path_judge_q', 'How does an inspector tell a sound weld from a bad one, and trace the cause?'),
-            mods: ['defectHunt', 'defectDiagnose', 'defectCatalog', 'inspection'] },
-          { key: 'code', icon: '📜', title: __alloT('stem.weldlab.path_code_title', 'Codes and certification'),
-            question: __alloT('stem.weldlab.path_code_q', 'Who decides a weld is good enough, and how does a welder prove their skill?'),
-            mods: ['codes', 'qualPrep', 'pipeWelding'] },
-          { key: 'career', icon: '🚀', title: __alloT('stem.weldlab.path_career_title', 'Specialties and careers'),
-            question: __alloT('stem.weldlab.path_career_q', 'Where could welding take you, and what does each path really demand?'),
-            mods: ['robotic', 'underwater', 'careerPaths', 'maineEcosystem', 'careerStories'] }
-        ];
-        var PATH_ORDER = [];
-        PATH_UNITS.forEach(function (u) { PATH_ORDER = PATH_ORDER.concat(u.mods); });
         var CARD_BY_ID = {};
         bigCards.concat(miniCards).forEach(function (c) { CARD_BY_ID[c.id] = c; });
 
@@ -7639,10 +9463,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var control = { minHeight: 44, boxSizing: 'border-box', width: '100%', minWidth: 0, padding: '8px 12px', border: '2px solid ' + edge,
             borderRadius: 9, background: paper, color: ink, fontSize: 16, lineHeight: 1.4 };
           var canClear = menuQueryState[0].length > 0 || menuUnit !== 'all';
-          return h('section', { 'data-weld-module-finder': '', 'aria-labelledby': 'weld-menu8-title', className: 'mb-4 rounded-xl border-2 p-4 space-y-3', style: { background: paper, color: ink, borderColor: edge } },
+          return h('section', { 'data-weld-module-finder': '', 'aria-labelledby': 'weld-menu8-title', className: 'mb-4 rounded-xl border-2 p-4 space-y-2', style: { background: paper, color: ink, borderColor: edge } },
             h('style', null, '[data-weld-module-finder] :is(input,select,button):focus-visible{outline:3px solid ' + edge + '!important;outline-offset:3px}'),
-            h('h2', { id: 'weld-menu8-title', className: 'text-lg font-black' }, __alloT('stem.weldlab.menu8_title', 'Find a module')),
-            h('p', { id: 'weld-menu8-help', className: 'text-base leading-relaxed', style: { color: soft } }, __alloT('stem.weldlab.menu8_help', 'Search module titles, descriptions and topics, or choose a unit. Matches include every word you enter.')),
+            h('h2', { id: 'weld-menu8-title', className: 'text-lg font-black', style: { margin: 0 } }, __alloT('stem.weldlab.menu8_title', 'Find a module')),
+            h('p', { id: 'weld-menu8-help', className: 'text-base leading-snug', style: { color: soft, margin: '2px 0 0' } }, __alloT('stem.weldlab.menu8_help', 'Search module titles, descriptions and topics, or choose a unit. Matches include every word you enter.')),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3', style: { minWidth: 0 } },
               h('div', { className: 'space-y-1', style: { minWidth: 0 } },
                 h('label', { htmlFor: 'weld-menu8-query', className: 'block text-base font-bold' }, __alloT('stem.weldlab.menu8_query', 'Search modules')),
@@ -7662,7 +9486,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         }
         function renderModuleResults() {
           return h('section', { 'data-weld-module-results': '', 'aria-labelledby': 'weld-menu8-results', className: 'space-y-3 mb-8', style: isContrast ? { background: '#000000', color: '#ffffff', padding: 12, borderRadius: 12 } : {} },
-            h('h2', { id: 'weld-menu8-results', className: 'text-lg font-black text-slate-800' + onHostInk }, __alloT('stem.weldlab.menu8_results', 'Matching modules')),
+            h('h2', { id: 'weld-menu8-results', className: 'text-lg font-black ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, __alloT('stem.weldlab.menu8_results', 'Matching modules')),
             matchingModules.length
               ? h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4', style: { minWidth: 0 } }, matchingModules.map(function (c) {
                   return h('div', { key: c.id, 'data-weld-module-result': c.id, style: { minWidth: 0, display: 'grid' } }, renderCard(c, bigCards.indexOf(c) >= 0));
@@ -7677,19 +9501,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         // opening them, without a canvas, image request or motion dependency.
         function renderModulePreview(id, compact, savedReport) {
           var kinds = {
-            heatInput: 'thermal', metallurgy: 'thermal', beadLab: 'bead', speedChallenge: 'bead', processCompare: 'bead',
-            defectHunt: 'defect', defectDiagnose: 'defect', defectCatalog: 'defect', inspection: 'defect',
-            jointCatalog: 'blueprint', symbolsReader: 'blueprint', mathBlueprint: 'blueprint', codes: 'blueprint', qualPrep: 'blueprint',
-            ppeSafety: 'safety', safetyHealth: 'safety', robotic: 'robot', underwater: 'underwater', pipeWelding: 'pipe',
-            consumables: 'consumables', processSleuth: 'consumables', careerPaths: 'career', maineEcosystem: 'career', careerStories: 'career'
+            metallurgy: 'thermal', beadLab: 'bead', defectHunt: 'defect', ppeSafety: 'safety', robotic: 'robot',
+            underwater: 'underwater', pipeWelding: 'pipe', consumables: 'consumables', careerPaths: 'career'
           };
           var kind = kinds[id] || 'bead';
+          var ownArt = savedReport ? null : wl2MenuArt(h, id, isContrast);
+          if (ownArt) kind = id;
           var ink = isContrast ? '#ffff00' : '#e2e8f0';
           var accent = isContrast ? '#ffff00' : '#fb923c';
           var cool = isContrast ? '#ffffff' : '#67e8f9';
           var plate = isContrast ? '#000000' : '#334155';
           var art;
-          if (kind === 'bead' || kind === 'defect') {
+          if (ownArt) {
+            art = ownArt;
+          } else if (kind === 'bead' || kind === 'defect') {
             var half = savedReport ? clamp(savedReport.width * 28, 5, 19) : 11;
             art = h('g', null,
               h('path', { d: 'M16 24 H224 V78 H16 Z', fill: plate, stroke: ink }),
@@ -7710,12 +9535,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('circle', { cx: 146, cy: 46, r: 5, fill: cool }),
                 h('path', { d: 'M137 34 L130 28 M158 42 L168 38 M140 55 L135 62', stroke: accent, strokeWidth: 2 })
               )
-            );
-          } else if (kind === 'blueprint') {
-            art = h('g', { fill: 'none', stroke: cool, strokeWidth: 1.5 },
-              h('path', { d: 'M25 67 V30 H88 V49 H147 V67 Z M34 59 H137 M78 30 V59 M157 24 H216 M157 24 L145 37 M178 24 V10 L192 24 M192 24 L207 15' }),
-              h('path', { d: 'M25 79 H147 M25 74 V84 M147 74 V84 M170 43 H217 V76 H170 Z M177 51 H210 M177 59 H200 M177 67 H206', stroke: ink }),
-              h('path', { d: 'M82 49 H96 V59 Z', fill: accent, stroke: accent })
             );
           } else if (kind === 'robot') {
             art = h('g', { stroke: ink, strokeWidth: 2 },
@@ -7785,18 +9604,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           if (!c) return null;
           var vis = !!badges[m];
           var grad = cardGradient(c.color);
-          return h('li', { key: m },
+          return h('li', { key: m, className: 'min-w-0' },
             h('button', { type: 'button',
               onClick: function () { goto(m); },
               'aria-label': vis ? __alloFill(__alloT('stem.weldlab.path_module_explored_aria', '{value1} (explored)'), { value1: c.title }) : c.title,
-              className: 'w-full h-full text-left rounded-xl border border-slate-300 bg-white hover:bg-orange-50 overflow-hidden transition-colors focus:outline-none focus:ring-4 ring-orange-500/40',
-              style: { borderLeft: '6px solid ' + grad.deep[0] }
+              className: 'weldlab-path-card w-full h-full min-w-0 text-left rounded-xl border border-slate-300 bg-white hover:bg-orange-50 overflow-hidden transition-colors focus:outline-none focus:ring-4 ring-orange-500/40',
+              style: { borderLeft: '6px solid ' + grad.deep[0], overflowWrap: 'anywhere' }
             },
               renderModulePreview(m, true),
-              h('span', { className: 'flex items-start gap-2 p-3' },
+              h('span', { className: 'flex items-start gap-2 p-3 min-w-0' },
                 h('span', { className: 'flex-1 min-w-0' },
-                  h('span', { className: 'block text-sm font-bold text-slate-800 leading-tight' }, c.title),
-                  h('span', { className: 'block text-xs text-slate-700 mt-0.5 leading-snug' }, c.subtitle)
+                  h('span', { className: 'block text-sm font-bold text-slate-800 leading-tight break-words', style: { overflowWrap: 'anywhere' } }, c.title),
+                  h('span', { className: 'block text-xs text-slate-700 mt-0.5 leading-snug break-words', style: { overflowWrap: 'anywhere' } }, c.subtitle)
                 ),
                 vis && h('span', { 'aria-hidden': true, className: 'text-xs font-black text-orange-800 rounded-full px-1.5', style: { border: '2px solid currentColor' } }, '✓')
               )
@@ -7826,18 +9645,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 : started
                   ? __alloFill(__alloT('stem.weldlab.path_continue_with', 'Continue: {value1}'), { value1: targetTitle })
                   : __alloFill(__alloT('stem.weldlab.path_start_with', 'Start with {value1}'), { value1: targetTitle });
-              return h('li', { key: u.key, className: 'relative', style: { paddingLeft: '3.5rem' } },
+              return h('li', { key: u.key, className: 'relative weldlab-path-unit' },
                 // Rail between unit nodes: solid once the unit above is done.
                 ui < PATH_UNITS.length - 1 && h('span', {
                   'aria-hidden': true,
-                  className: 'absolute top-12 w-0',
+                  className: 'weldlab-path-rail absolute top-12 w-0',
                   style: { left: '19px', bottom: '-1rem', borderLeft: '3px ' + (complete ? 'solid' : 'dashed') + ' #94a3b8' }
                 }),
                 // Unit node: fill AND border style carry the state, so it survives
                 // the contrast theme's blanket background override.
                 h('span', {
                   'aria-hidden': true,
-                  className: 'absolute left-0 top-1 w-10 h-10 rounded-full flex items-center justify-center text-sm font-black ' + (complete ? 'bg-orange-700 text-white' : 'bg-white text-slate-800'),
+                  className: 'weldlab-path-rail absolute left-0 top-1 w-10 h-10 rounded-full flex items-center justify-center text-sm font-black ' + (complete ? 'bg-orange-700 text-white' : 'bg-white text-slate-800'),
                   style: { border: (complete ? '3px solid' : started ? '3px dashed' : '2px dotted') + ' currentColor' }
                 }, complete ? '✓' : String(ui + 1)),
                 h('section', {
@@ -7845,12 +9664,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   className: 'bg-white rounded-2xl shadow p-4 border-2 ' + (isCurrent ? 'border-orange-600' : 'border-slate-200')
                 },
                   h('div', { className: 'flex items-start justify-between gap-3 flex-wrap' },
-                    h('div', { className: 'flex items-start gap-3 min-w-0 flex-1' },
-                      h('span', { 'aria-hidden': true, className: 'text-3xl leading-none' }, u.icon),
+                    h('div', { className: 'flex items-start gap-3 min-w-0', style: { flex: '1 1 230px', flexWrap: 'nowrap' } },
+                      h('span', { 'aria-hidden': true, className: 'text-3xl leading-none', style: { flex: 'none' } }, u.icon),
                       h('div', { className: 'min-w-0' },
                         h('div', { className: 'text-xs font-bold uppercase tracking-wider text-orange-800' },
                           __alloFill(__alloT('stem.weldlab.path_unit_n', 'Unit {value1}'), { value1: ui + 1 }),
-                          isCurrent && h('span', { className: 'ml-2 normal-case tracking-normal font-black text-slate-800 rounded-full px-2 py-0.5', style: { border: '2px solid currentColor' } },
+                          isCurrent && h('span', { className: 'ml-2 normal-case tracking-normal font-black bg-white text-slate-900 rounded-full px-2', style: { border: '2px solid currentColor', display: 'inline-block', marginBottom: 4 } },
                             __alloT('stem.weldlab.path_up_next', 'Up next'))
                         ),
                         h('h3', { id: 'weld-path-' + u.key, className: 'text-lg font-black text-slate-800 leading-tight' }, u.title),
@@ -8034,76 +9853,31 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         }
 
         return h('div', { className: (isEmbedded ? 'p-3' : 'p-6') + ' max-w-6xl mx-auto' },
-          h('div', { className: 'flex flex-wrap items-center gap-3 mb-4 px-1 relative' },
-            h('div', { className: 'text-3xl leading-none relative shrink-0', 'aria-hidden': true }, '🔥'),
-            h('div', { className: 'min-w-0 flex-1' },
-              h('h1', { className: 'text-xl sm:text-2xl font-black text-slate-800 leading-tight m-0 relative' + onHostInk }, 'WeldLab'),
-              h('p', { className: 'text-xs sm:text-sm text-slate-700 mt-0.5 mb-0 relative' + onHostInk },
-                __alloT('stem.weldlab.welding_metal_joining_heat_input_physi', 'Welding & metal joining — heat-input physics, bead geometry, defect ID, AWS symbols, OSHA-aligned safety, and Maine welding careers (Bath Iron Works, EMCC, AWS).'))
-            )
-          ),
-          // ── Welder's journey progress card ──
-          // Pulls the existing 13-module menu into a career-arc narrative
-          // so students see their visit progress as moving up a real-world
-          // welding ladder (apprentice → journeyman → master → AWS-certified)
-          // rather than a flat 0-of-11 counter. Surfaces the closest
-          // un-visited module by name with a direct jump button.
+          // ── One header ──
+          // This was three stacked blocks with three progress trackers and no line
+          // saying what welding is; the learning path began about 1,080 px down.
           (function () {
-            // ★ Was a hand-written map holding ELEVEN entries against 22 BADGE_IDS,
-            // so the "Try next" nudge rendered a BLANK module name for the other
-            // eleven — and it bit in the ordinary case, because the nudge names the
-            // first UNVISITED id, so every prompt after the first eleven modules was
-            // nameless: "→ Try next:" and then nothing, beside a working Open button.
-            // Measured by mounting the menu with eleven badges set: nudge text "".
-            // Derived from the cards now, which already carry a title for every id,
-            // so a new module cannot arrive with no name. It also picks up the
-            // translated title rather than a second English copy of it.
             var BADGE_LABELS = {};
             bigCards.concat(miniCards).forEach(function (c) { BADGE_LABELS[c.id] = c.title; });
-            // Progress tier from visit count — and it counts VISITS, so it is named
-            // for what it measures.
-            //
-            // This deliberately does NOT mirror the AWS ladder, which is what it used
-            // to do: opening all 22 modules announced "AWS Certified Master Welder",
-            // and eight of them announced "Broad expertise. N modules to AWS-certified."
-            // Apprentice and Journeyman are real classifications in a registered
-            // apprenticeship, and AWS certification is a third-party credential earned
-            // on a witnessed performance test to a written procedure, documented by a
-            // CWI. None of it can be earned by reading, and this tool tells students so
-            // itself — the Welder Qualification Prep module quizzes them on D1.1 and
-            // ASME IX, and the career stories describe multi-year paths. Handing out
-            // the credential for clicking contradicted the tool's own content, in a
-            // module whose entire job is helping teenagers judge a real career.
-            //
-            // Exploration is still worth encouraging, so the ladder stays; it just
-            // claims exploration rather than qualification, and the top rung points at
-            // what the real thing actually takes.
-            var tier, tierColor, tierIcon, tierBlurb;
+            // The tier counts VISITS, so it is named for exploring. It must never
+            // mirror the AWS ladder or apprenticeship ranks: those are earned on a
+            // witnessed weld test, and this tool says so itself.
+            var tier, tierBlurb;
             if (allDone) {
-              tier = 'Toured every station';
-              tierColor = 'text-orange-700';
-              tierIcon = '🗺️';
-              tierBlurb = 'You have opened every module in the shop. That is the reading done — real AWS certification is earned on a witnessed weld test. Welder Qualification Prep covers what that involves.';
+              tier = __alloT('stem.weldlab.wl2_tier_all', 'Toured every station');
+              tierBlurb = __alloT('stem.weldlab.wl2_tier_all_b', 'That is the reading done. Real AWS certification is earned on a witnessed weld test: Welder Qualification Prep covers what that involves.');
             } else if (visitedCount >= 8) {
-              tier = 'Knows the way around';
-              tierColor = 'text-orange-700';
-              tierIcon = '🔥';
-              tierBlurb = 'You have seen the breadth of the trade. ' + (totalCount - visitedCount) + ' module' + (totalCount - visitedCount === 1 ? '' : 's') + ' left to explore.';
+              tier = __alloT('stem.weldlab.wl2_tier_8', 'Knows the way around');
+              tierBlurb = __alloT('stem.weldlab.wl2_tier_8_b', 'You have seen the breadth of the trade.');
             } else if (visitedCount >= 4) {
-              tier = 'Finding your way around';
-              tierColor = 'text-amber-700';
-              tierIcon = '⚒️';
-              tierBlurb = 'Good spread so far. ' + (8 - visitedCount) + ' more to see the full breadth.';
+              tier = __alloT('stem.weldlab.wl2_tier_4', 'Finding your way around');
+              tierBlurb = __alloT('stem.weldlab.wl2_tier_4_b', 'Good spread so far.');
             } else if (visitedCount >= 1) {
-              tier = 'Looking around';
-              tierColor = 'text-yellow-700';
-              tierIcon = '🛠️';
-              tierBlurb = 'Just getting started. ' + (4 - visitedCount) + ' more modules to go.';
+              tier = __alloT('stem.weldlab.wl2_tier_1', 'Looking around');
+              tierBlurb = __alloT('stem.weldlab.wl2_tier_1_b', 'You have made a start.');
             } else {
-              tier = 'New to the shop';
-              tierColor = 'text-slate-700';
-              tierIcon = '👋';
-              tierBlurb = 'Start with Unit 1 below: in every real shop, safety comes before the arc. Or switch to All modules and explore in any order.';
+              tier = __alloT('stem.weldlab.wl2_tier_0', 'New to the shop');
+              tierBlurb = __alloT('stem.weldlab.wl2_tier_0_b', 'Start with Unit 1: in a real shop, safety comes before the arc.');
             }
             // Next un-visited module in LEARNING-PATH order (safety first),
             // then anything the path might miss, in badge order.
@@ -8113,42 +9887,65 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               if (!badges[nudgeOrder[bi]]) { nextBadgeId = nudgeOrder[bi]; break; }
             }
             var nextLabel = nextBadgeId ? BADGE_LABELS[nextBadgeId] : null;
-            return h('div', {
-              'aria-live': 'polite',
-              className: 'mb-6 p-4 rounded-2xl border-2 ' + (allDone ? 'bg-orange-50 border-orange-300' : 'bg-slate-50 border-slate-200')
-            },
-              h('div', { className: 'flex items-center justify-between gap-4 flex-wrap' },
-                h('div', { className: 'flex items-center gap-3 flex-1 min-w-[220px]' },
-                  h('span', { className: 'text-3xl' + (allDone ? ' weldlab-arc-pulse' : ''), 'aria-hidden': true }, tierIcon),
-                  h('div', null,
-                    h('div', { className: 'text-xs font-bold uppercase tracking-wider ' + tierColor + ' mb-0.5' }, __alloT('stem.weldlab.your_tier', 'Your tier')),
-                    h('div', { className: 'font-bold text-slate-800 text-lg leading-tight' }, tier),
-                    h('div', { className: 'text-xs text-slate-700 mt-0.5' }, tierBlurb)
-                  )
-                ),
-                h('div', { className: 'flex-shrink-0 w-36' },
-                  h('div', { className: 'text-xs text-slate-700 mb-1 text-right font-mono' }, visitedCount + ' / ' + totalCount + ' modules'),
-                  h('div', { className: 'w-full h-3 bg-slate-200 rounded-full overflow-hidden relative', style: BAR_TRACK_STYLE, 'aria-hidden': true },
-                    h('div', {
-                      className: 'h-full weldlab-stripe-anim ' + (allDone ? 'bg-orange-500' : 'bg-orange-400') + ' transition-all',
-                      style: barFillStyle(Math.round((visitedCount / totalCount) * 100))
-                    })
-                  )
-                )
-              ),
-              // Next-up nudge — only shown when there's a clear next module.
-              !allDone && nextBadgeId && h('div', { className: 'mt-3 pt-3 border-t border-slate-300/60 flex items-center justify-between gap-3 flex-wrap' },
-                h('div', { className: 'text-sm text-slate-700 flex-1 min-w-[180px]' },
-                  h('span', { className: 'font-bold text-slate-800' }, __alloT('stem.weldlab.try_next', '→ Try next: ')),
-                  h('span', null, nextLabel)
-                ),
-                h('button', { type: 'button',
-                  onClick: function () { goto(nextBadgeId); },
-                  className: 'px-3 py-1.5 rounded-lg bg-orange-700 text-white text-xs font-bold hover:bg-orange-800 focus:outline-none focus:ring-4 ring-orange-500/40 transition'
-                }, __alloT('stem.weldlab.open', 'Open →'))
-              )
-            );
+            var scene = isEmbedded ? null : wl2Scene('home', h, __alloT, __alloFill, isContrast);
+            var k = wl2Kit(h, isContrast);
+            var warm = isContrast ? '#ffff00' : '#fed7aa', soft = isContrast ? '#ffffff' : '#e7e5e4';
+            return h('section', { 'data-weldlab-hero': 'true', 'aria-labelledby': 'weld-home-title', className: 'weldlab-hero mb-5',
+              style: isContrast ? { background: '#000000', color: '#ffffff', border: '2px solid #ffff00' } : { background: '#1c1917', backgroundImage: 'linear-gradient(125deg, #0f172a 0%, #431407 60%, #7c2d12 100%)', color: '#ffffff' } },
+              h('div', { className: 'weldlab-hero-body' },
+                h('div', { className: 'weldlab-hero-copy' },
+                  h('h1', { id: 'weld-home-title', className: 'text-3xl sm:text-4xl font-black leading-tight', style: { color: '#ffffff', margin: 0 } }, 'WeldLab'),
+                  h('p', { className: 'text-lg font-bold leading-snug', style: { color: warm, margin: '4px 0 0' } }, __alloT('stem.weldlab.wl2_home_what', 'Welding melts metal so that two pieces become one.')),
+                  h('p', { className: 'text-base leading-relaxed', style: { color: soft, margin: '8px 0 0' } }, __alloT('stem.weldlab.wl2_home_do', 'Set the heat and speed, lay a bead, then cut it open to see whether it would hold.')),
+                  h('div', { 'aria-live': 'polite', style: { marginTop: 18 } },
+                    h('div', { className: 'flex items-end justify-between gap-3 flex-wrap' },
+                      h('div', { style: { flex: '1 1 200px', minWidth: 0 } },
+                        h('div', { className: 'text-sm font-bold', style: { color: warm } }, __alloT('stem.weldlab.your_tier', 'Your tier')),
+                        h('div', { className: 'text-lg font-black leading-tight', style: { color: '#ffffff' } }, tier),
+                        h('div', { className: 'text-sm', style: { color: soft, marginTop: 2 } }, tierBlurb)),
+                      h('div', { className: 'text-sm font-bold', style: { color: '#ffffff', whiteSpace: 'nowrap' } },
+                        __alloFill(__alloT('stem.weldlab.wl2_home_count', '{value1} / {value2} modules'), { value1: visitedCount, value2: totalCount }))),
+                    h('div', { 'aria-hidden': true, style: { height: 12, borderRadius: 6, marginTop: 8, overflow: 'hidden', border: '1.5px solid ' + (isContrast ? '#ffffff' : '#fdba74') } },
+                      h('div', { style: { height: '100%', width: Math.round((visitedCount / totalCount) * 100) + '%', background: isContrast ? '#ffff00' : '#fb923c' } }))),
+                  !allDone && nextBadgeId && h('div', { style: { marginTop: 18, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 } },
+                    h('button', { type: 'button', onClick: function () { goto(nextBadgeId); }, className: 'text-base font-black',
+                      style: { minHeight: 48, padding: '10px 18px', borderRadius: 12, textAlign: 'left', background: isContrast ? '#ffff00' : '#ffedd5', color: isContrast ? '#000000' : '#7c2d12', border: '2px solid ' + (isContrast ? '#ffff00' : '#ffedd5') } },
+                      h('span', { 'aria-hidden': true }, '→ '), h('span', null, __alloT('stem.weldlab.wl2_home_next', 'Try next: ')), h('span', null, nextLabel)))),
+                scene && h('div', { className: 'weldlab-hero-art' },
+                  h('svg', { viewBox: '0 0 ' + scene.w + ' ' + scene.h, role: 'img', className: 'block w-full h-auto', style: { borderRadius: 12, background: k.C.bg, border: isContrast ? '1px solid #ffffff' : 'none', fontFamily: 'system-ui, sans-serif' },
+                    'aria-label': __alloT('stem.weldlab.wl2_home_alt', 'A weld being made, cut open from the side. The electric arc melts the filler wire and the plate into a pool. Gas keeps air out. Behind the torch the pool freezes into a bead.') },
+                    h('g', null, scene.art),
+                    scene.labels.map(function (l, i) {
+                      return h('g', { key: 'label' + i }, l[3] != null && h('line', { x1: l[6] || l[0], y1: l[1] + 5, x2: l[3], y2: l[4], stroke: '#ffffff', strokeWidth: 1.5 }),
+                        h('text', { x: l[0], y: l[1], textAnchor: l[5], fontWeight: 700, fill: '#ffffff', style: { fontSize: 'calc(var(--weld-art-text, 1) * 15px)' } }, l[2]));
+                    })))));
           })(),
+          h('div', { 'data-weld-module-workspace': '' },
+          renderModuleFinder(),
+          h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.path_mode_aria', 'How to show the modules'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap items-center gap-2 mb-4' },
+            [['path', '🧭', __alloT('stem.weldlab.path_mode_path', 'Learning path')], ['all', '🗂️', __alloT('stem.weldlab.path_mode_all', 'All modules')]].map(function (o) {
+              var sel = menuMode === o[0];
+              return h('button', { type: 'button',
+                key: o[0], role: 'radio', 'aria-checked': sel ? 'true' : 'false',
+                onClick: function () { setMenuMode(o[0]); },
+                className: 'px-4 py-2 rounded-xl text-sm font-bold border-2 transition-colors focus:outline-none focus:ring-4 ring-orange-500/40 ' +
+                  (sel ? 'bg-orange-700 text-white border-orange-800' : 'bg-white text-slate-800 border-slate-300 hover:border-orange-400')
+              }, h('span', { 'aria-hidden': true, className: 'mr-1' }, o[1]), o[2]);
+            })
+          ),
+          menuFiltersActive && renderModuleResults(),
+          !menuFiltersActive && menuMode === 'path' && renderPath(),
+          !menuFiltersActive && menuMode === 'all' && h('div', null,
+            h('div', { className: 'text-xs font-bold uppercase tracking-widest mb-2 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, __alloT('stem.weldlab.core_simulators', 'Core Simulators')),
+            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8' },
+              bigCards.map(function(c) { return renderCard(c, true); })
+            ),
+            h('div', { className: 'text-xs font-bold uppercase tracking-widest mb-2 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, __alloT('stem.weldlab.quick_labs', 'Quick Labs')),
+            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' },
+              miniCards.map(function(c) { return renderCard(c, false); })
+            )
+          )
+          ),
           renderPracticePortfolio(),
           // ── Welder's Defect Catalog summary tile ──
           // Persistent count of unique defect types the student has identified
@@ -8208,36 +10005,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               )
             );
           })(),
-          h('div', { 'data-weld-module-workspace': '' },
-          renderModuleFinder(),
-          h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.path_mode_aria', 'How to show the modules'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap items-center gap-2 mb-4' },
-            [['path', '🧭', __alloT('stem.weldlab.path_mode_path', 'Learning path')], ['all', '🗂️', __alloT('stem.weldlab.path_mode_all', 'All modules')]].map(function (o) {
-              var sel = menuMode === o[0];
-              return h('button', { type: 'button',
-                key: o[0], role: 'radio', 'aria-checked': sel ? 'true' : 'false',
-                onClick: function () { setMenuMode(o[0]); },
-                className: 'px-4 py-2 rounded-xl text-sm font-bold border-2 transition-colors focus:outline-none focus:ring-4 ring-orange-500/40 ' +
-                  (sel ? 'bg-orange-700 text-white border-orange-800' : 'bg-white text-slate-800 border-slate-300 hover:border-orange-400')
-              }, h('span', { 'aria-hidden': true, className: 'mr-1' }, o[1]), o[2]);
-            })
-          ),
-          menuFiltersActive && renderModuleResults(),
-          !menuFiltersActive && menuMode === 'path' && renderPath(),
-          !menuFiltersActive && menuMode === 'all' && h('div', null,
-            h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-700 mb-2 px-1' + onHostInk }, __alloT('stem.weldlab.core_simulators', 'Core Simulators')),
-            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8' },
-              bigCards.map(function(c) { return renderCard(c, true); })
-            ),
-            h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-700 mb-2 px-1' + onHostInk }, __alloT('stem.weldlab.quick_labs', 'Quick Labs')),
-            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' },
-              miniCards.map(function(c) { return renderCard(c, false); })
-            )
-          )
-          ),
           // Count comes from BADGE_IDS, not a number typed into a sentence: this
           // line still read "All 10 modules live" with 22 of them on the screen
           // above it, and the progress card three rows up said "0 / 22".
-          h('div', { 'data-weld-menu-footer': '', className: 'mt-8 text-center text-xs text-slate-700 italic' + onHostInk, style: { background: isContrast ? '#000000' : '#f8fafc', color: isContrast ? '#ffffff' : '#334155', padding: 8, borderRadius: 8 } },
+          h('div', { 'data-weld-menu-footer': '', className: 'mt-8 text-center text-xs italic ' + (onHostInk ? onHostInk.trim() : 'text-slate-700'), style: { background: isContrast ? '#000000' : '#f8fafc', color: isContrast ? '#ffffff' : '#334155', padding: 8, borderRadius: 8 } },
             __alloFill(__alloT('stem.weldlab.all_modules_live_r2', 'All {value1} modules live. From heat-input physics to AWS welding symbols to Maine welding careers, plus the underwater specialty and the Live Bead Run: follow the learning path or explore in any order.'), { value1: BADGE_IDS.length }))
         );
       }
@@ -8489,6 +10260,34 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             msg: __alloT('stem.weldlab.tech2_hi_tier_excessive', 'Risk: severe warping, hot cracking, mechanical property degradation. Reduce amperage or speed up travel.')
           }
         };
+        // The tier used to be a word beside an emoji: a sound 1/4 in. bead showed a
+        // freezing face with no hint of where LOW ends. The scale shows both.
+        function renderTierGauge() {
+          var zones = [['LOW', 0, '#7dd3fc', __alloT('stem.weldlab.wl2_hi_low', 'Low')], ['MEDIUM', 25, '#4ade80', __alloT('stem.weldlab.wl2_hi_medium', 'Medium')], ['HIGH', 50, '#fbbf24', __alloT('stem.weldlab.wl2_hi_high', 'High')], ['EXCESSIVE', 75, '#fda4af', __alloT('stem.weldlab.wl2_hi_excessive', 'Excessive')]];
+          var at = clamp(net, 0, 100), ink = isContrast ? '#ffffff' : '#0f172a';
+          var pct = function (v) { return v.toFixed(1) + '%'; };
+          return h('div', { role: 'img', 'data-hi-tier-gauge': tier, style: { maxWidth: 640, padding: '4px 18px', borderRadius: 10, background: isContrast ? '#000000' : '#ffffff', color: ink },
+            'aria-label': __alloFill(__alloT('stem.weldlab.wl2_hi_gauge_alt', 'Heat input scale in kJ/in. Low is under 25, medium 25 to 50, high 50 to 75, excessive above 75. This weld is at {value1}.'), { value1: net.toFixed(1) }) },
+            h('div', { style: { position: 'relative', height: 40 } },
+              h('div', { style: { position: 'absolute', bottom: 13, left: pct(clamp(at, 14, 86)), width: 110, marginLeft: -55, textAlign: 'center', fontSize: 16, fontWeight: 900 } }, net.toFixed(1) + ' kJ/in'),
+              h('div', { style: { position: 'absolute', bottom: 2, left: pct(at), marginLeft: -8, width: 0, height: 0, borderLeft: '8px solid transparent', borderRight: '8px solid transparent', borderTop: '11px solid ' + ink } })),
+            // Placed by percentage: the phone styles fold every grid into one column.
+            h('div', { style: { position: 'relative', height: 22 } }, zones.map(function (z) {
+              var on = z[0] === tier;
+              return h('div', { key: z[0], style: { position: 'absolute', top: 0, bottom: 0, left: 'calc(' + z[1] + '% + 1px)', width: 'calc(25% - 2px)', boxSizing: 'border-box', borderRadius: 5,
+                background: isContrast ? '#000000' : z[2], border: (on ? 3 : 1) + 'px solid ' + (isContrast && on ? '#ffff00' : ink) } });
+            })),
+            h('div', { style: { position: 'relative', height: 20, fontSize: 13 } }, [0, 25, 50, 75, 100].map(function (v) {
+              return h('span', { key: v, style: { position: 'absolute', top: 2, left: v + '%', width: 36, marginLeft: -18, textAlign: 'center' } }, String(v));
+            })),
+            // Names sit in a key that wraps: inside the bar, long ones were cut off on phones.
+            h('div', { 'data-hi-tier-key': 'true', style: { display: 'flex', flexWrap: 'wrap', gap: '4px 16px', padding: '4px 0', fontSize: 13 } }, zones.map(function (z) {
+              var on = z[0] === tier;
+              return h('span', { key: z[0], style: { display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: on ? 900 : 600, color: isContrast && on ? '#ffff00' : ink, textDecoration: on ? 'underline' : 'none' } },
+                isContrast ? null : h('span', { style: { width: 12, height: 12, flex: 'none', borderRadius: 3, background: z[2], border: '1px solid ' + ink } }),
+                z[3] + ' ' + (z[1] === 75 ? '75+' : z[1] + '–' + (z[1] + 25)));
+            })));
+        }
         var tierColor = TIER_PRESENTATION[tier].color;
         var tierMsg = TIER_PRESENTATION[tier].msg;
 
@@ -8625,57 +10424,64 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
               h('div', { className: 'mt-2 text-xs text-slate-700' }, __alloFill(__alloT('stem.weldlab.tech2_hi_eff_line', 'Arc efficiency: {value1} — {value2}'), { value1: processInfo[P].eff, value2: processInfo[P].note }))
             ),
-            // Sliders
-            h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-4' },
-              h(LabeledSlider, {
-                label: __alloT('stem.weldlab.voltage', 'Voltage'), valueText: V.toFixed(1) + ' V',
-                min: 10, max: 40, step: 0.5, value: V, onChange: setV,
-                hint: __alloT('stem.weldlab.typical_mig_18_26v_tig_12_22v_stick_18', 'Typical: MIG 18-26V, TIG 12-22V, Stick 18-30V')
-              }),
-              h(LabeledSlider, {
-                label: __alloT('stem.weldlab.amperage', 'Amperage'), valueText: Math.round(A) + ' A',
-                min: 50, max: 350, step: 5, value: A, onChange: setA,
-                hint: __alloT('stem.weldlab.higher_amps_deeper_penetration_more_he', 'Higher amps = deeper penetration, more heat')
-              }),
-              h(LabeledSlider, {
-                label: __alloT('stem.weldlab.travel_speed', 'Travel Speed'), valueText: TS.toFixed(1) + ' in/min',
-                min: 3, max: 30, step: 0.5, value: TS, onChange: setTS,
-                hint: __alloT('stem.weldlab.faster_travel_lower_heat_input_per_inc', 'Faster travel = lower heat input per inch')
-              })
+            // The weld and its three controls, side by side
+            h('section', { 'data-weld-heat-bench': '', 'aria-labelledby': 'weld-heat-bench-h', className: 'bg-white rounded-2xl shadow border border-slate-300 p-4 sm:p-5 space-y-3' },
+              h('div', null,
+                h('h3', { id: 'weld-heat-bench-h', className: 'text-lg font-black text-slate-900' }, __alloT('stem.weldlab.wl5_heat_h', 'Change a setting, watch the weld')),
+                h('p', { className: 'text-sm text-slate-700' }, __alloT('stem.weldlab.wl5_heat_p', 'The bright metal is what melts. Slow down and more heat lands on every inch.'))),
+              h('div', { className: 'weldlab-brief' }, h('div', { className: 'weldlab-brief-body' },
+                wl2Wide(h, wl5HeatWeld(h, { process: P, th: hiTH, width: hiBead.width, reinf: hiBead.reinf, pen: hiBead.penetration, ripple: hiBead.rippleSp, through: hiBead.penetration >= hiTH }, {
+                  along: __alloT('stem.weldlab.wl5_heat_along', 'Along the joint'), across: __alloT('stem.weldlab.wl5_heat_across', 'Cut across'),
+                  inch: __alloFill(__alloT('stem.weldlab.wl5_heat_inch', '1 inch takes {value1} s'), { value1: (60 / TS).toFixed(1) }),
+                  wide: __alloFill(__alloT('stem.weldlab.wl5_heat_wide', '{value1} in. wide'), { value1: hiBead.width.toFixed(2) }),
+                  deep: hiBead.penetration >= hiTH ? __alloT('stem.weldlab.wl5_heat_through', 'Melts through') : __alloFill(__alloT('stem.weldlab.wl5_heat_deep', 'Melts {value1}% deep'), { value1: hiPenPct }),
+                  alt: __alloFill(__alloT('stem.weldlab.wl5_heat_alt', 'The weld at {value1} volts, {value2} amps and {value3} inches a minute on {value4} plate. The bead is {value5} inch wide and melts {value6}% of the way through. Each inch takes {value7} seconds.'), { value1: V, value2: Math.round(A), value3: TS, value4: hiThLabel(hiTH), value5: hiBead.width.toFixed(2), value6: Math.min(100, hiPenPct), value7: (60 / TS).toFixed(1) })
+                }, isContrast)),
+                h('div', { className: 'grid grid-cols-1 gap-3' },
+                  h(LabeledSlider, {
+                    label: __alloT('stem.weldlab.voltage', 'Voltage'), valueText: V.toFixed(1) + ' V',
+                    min: 10, max: 40, step: 0.5, value: V, onChange: setV,
+                    hint: __alloT('stem.weldlab.typical_mig_18_26v_tig_12_22v_stick_18', 'Typical: MIG 18-26V, TIG 12-22V, Stick 18-30V')
+                  }),
+                  h(LabeledSlider, {
+                    label: __alloT('stem.weldlab.amperage', 'Amperage'), valueText: Math.round(A) + ' A',
+                    min: 50, max: 350, step: 5, value: A, onChange: setA,
+                    hint: __alloT('stem.weldlab.higher_amps_deeper_penetration_more_he', 'Higher amps = deeper penetration, more heat')
+                  }),
+                  h(LabeledSlider, {
+                    label: __alloT('stem.weldlab.travel_speed', 'Travel Speed'), valueText: TS.toFixed(1) + ' in/min',
+                    min: 3, max: 30, step: 0.5, value: TS, onChange: setTS,
+                    hint: __alloT('stem.weldlab.faster_travel_lower_heat_input_per_inc', 'Faster travel = lower heat input per inch')
+                  })
+                )
+              )),
+              h('div', null,
+                h('h4', { className: 'text-sm font-black text-slate-900 mb-2' }, __alloT('stem.weldlab.wl5_heat_sum_h', 'The sum behind it: power, times time, times what reaches the weld')),
+                h('div', { 'data-weld-heat-chain': '', style: { display: 'flex', flexWrap: 'wrap', gap: 8 } }, [
+                  ['', __alloT('stem.weldlab.wl5_heat_power', 'Power'), (V * A / 1000).toFixed(2), 'kW', __alloT('stem.weldlab.wl5_heat_power_how', 'volts × amps')],
+                  ['×', __alloT('stem.weldlab.wl5_heat_time', 'Time on each inch'), (60 / TS).toFixed(2), 's', __alloT('stem.weldlab.wl5_heat_time_how', '60 ÷ travel speed')],
+                  ['=', __alloT('stem.weldlab.gross_heat_input', 'Gross Heat Input'), gross.toFixed(1), 'kJ/in', __alloT('stem.weldlab.wl5_heat_gross_how', 'made by the arc')],
+                  ['×', __alloT('stem.weldlab.arc_efficiency', 'Arc Efficiency'), Math.round(eta * 100) + '%', '', processInfo[P].label],
+                  ['=', __alloT('stem.weldlab.net_heat_input', 'Net Heat Input'), net.toFixed(1), 'kJ/in', __alloT('stem.weldlab.wl5_heat_net_how', 'goes into the weld')]
+                ].map(function (c, i) {
+                  var last = i === 4;
+                  return h('div', { key: i, 'data-weld-heat-step': i, style: { flex: '1 1 150px', display: 'flex', flexWrap: 'nowrap', alignItems: 'center', gap: 8 } },
+                    c[0] && h('span', { className: 'text-2xl font-black text-slate-700' }, c[0]),
+                    h('div', { className: 'rounded-xl border-2 p-2 text-center', style: { flex: '1 1 0', minWidth: 0, background: last ? wlSkin.accent : wlSkin.paper, borderColor: last ? wlSkin.accent : wlSkin.edge, color: last ? wlSkin.onAccent : wlSkin.ink } },
+                      h('div', { className: 'text-xs font-bold', style: { color: 'inherit' } }, c[1]),
+                      h('div', { className: 'text-xl font-black', style: { color: 'inherit', whiteSpace: 'nowrap' } }, c[2] + (c[3] ? ' ' + c[3] : '')),
+                      h('div', { className: 'text-xs', style: { color: 'inherit' } }, c[4])));
+                })))
             ),
-            // Results
-            h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3' },
-              h(StatCard, {
-                label: __alloT('stem.weldlab.gross_heat_input', 'Gross Heat Input'),
-                value: gross.toFixed(1),
-                unit: 'kJ/in',
-                color: 'text-slate-700'
-              }),
-              h(StatCard, {
-                label: __alloT('stem.weldlab.arc_efficiency', 'Arc Efficiency'),
-                value: Math.round(eta * 100) + '%',
-                unit: processInfo[P].label,
-                color: 'text-orange-700'
-              }),
-              h(StatCard, {
-                label: __alloT('stem.weldlab.net_heat_input', 'Net Heat Input'),
-                value: net.toFixed(1),
-                unit: 'kJ/in (to weld)',
-                color: 'text-red-700'
-              })
-            ),
-            // Tier
-            renderEnergyRun(),
+            // Tier, then the bead it makes, then where the energy goes
             h('div', {
               'aria-live': 'polite',
               className: 'rounded-2xl border-2 p-5 ' + tierColor
             },
-              h('div', { className: 'flex items-center gap-3 mb-2' },
-                h('span', { className: 'text-3xl' }, tier === 'LOW' ? '🥶' : tier === 'MEDIUM' ? '✅' : tier === 'HIGH' ? '🌡️' : '🔥'),
-                h('div', null,
-                  h('div', { className: 'text-xs font-bold uppercase tracking-widest opacity-80' }, __alloT('stem.weldlab.heat_input_tier', 'Heat Input Tier')),
-                  h('div', { className: 'text-2xl font-black' }, tier)
-                )
+              h('div', { className: 'mb-3' },
+                h('div', { className: 'text-xs font-bold uppercase tracking-widest' }, __alloT('stem.weldlab.heat_input_tier', 'Heat Input Tier')),
+                h('div', { className: 'text-2xl font-black mb-2' }, tier),
+                renderTierGauge()
               ),
               h('p', { className: 'text-sm leading-relaxed' }, tierMsg)
             ),
@@ -8716,6 +10522,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 ' ', h('strong', null, hiPenVerdict)),
               h('p', { className: 'text-xs text-slate-700' }, __alloT('stem.weldlab.tech2_hi_bead_note', 'Try it: double the travel speed. kJ/in halves, and the bead gets narrower, lower and shallower. Then raise only the voltage: the same metal spreads into a wider, flatter bead.'))
             ),
+            renderEnergyRun(),
             renderEqualHeatExchange(),
             // Worked example
             h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-5' },
@@ -14126,11 +15933,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             h('div', { className: 'bg-sky-50 border-2 border-sky-300 rounded-2xl p-4' },
               h('h2', { className: 'text-sm font-black text-sky-950 mb-1' }, __alloT('stem.weldlab.dh2_how_h', 'How an inspector reads a weld')),
-              h('ol', { className: 'list-decimal list-inside text-sm text-slate-800 space-y-0.5' },
-                h('li', null, __alloT('stem.weldlab.dh2_how_1', 'Is it IN the metal (a hole, groove or crack) or just ON the surface (droplets, colour, chalk, scale)?')),
-                h('li', null, __alloT('stem.weldlab.dh2_how_2', 'Is metal MISSING (a pit or a groove) or is there EXTRA metal (a lip or a lump)?')),
-                h('li', null, __alloT('stem.weldlab.dh2_how_3', 'Where is it: the crown, a toe, the start or the end crater?')),
-                h('li', null, __alloT('stem.weldlab.dh2_how_4', 'Some flaws never reach the surface. A narrow, humped stretch of bead is a reason to cut and etch there.'))
+              h('ol', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-800', style: { listStyle: 'none', margin: '8px 0 0', padding: 0 } },
+                h('li', { style: { display: 'flex', alignItems: 'center', gap: 12 } }, wl2AskIcon(h, 0, isContrast), h('span', { style: { minWidth: 0 } }, h('strong', null, '1. '), __alloT('stem.weldlab.dh2_how_1', 'Is it IN the metal (a hole, groove or crack) or just ON the surface (droplets, colour, chalk, scale)?'))),
+                h('li', { style: { display: 'flex', alignItems: 'center', gap: 12 } }, wl2AskIcon(h, 1, isContrast), h('span', { style: { minWidth: 0 } }, h('strong', null, '2. '), __alloT('stem.weldlab.dh2_how_2', 'Is metal MISSING (a pit or a groove) or is there EXTRA metal (a lip or a lump)?'))),
+                h('li', { style: { display: 'flex', alignItems: 'center', gap: 12 } }, wl2AskIcon(h, 2, isContrast), h('span', { style: { minWidth: 0 } }, h('strong', null, '3. '), __alloT('stem.weldlab.dh2_how_3', 'Where is it: the crown, a toe, the start or the end crater?'))),
+                h('li', { style: { display: 'flex', alignItems: 'center', gap: 12 } }, wl2AskIcon(h, 3, isContrast), h('span', { style: { minWidth: 0 } }, h('strong', null, '4. '), __alloT('stem.weldlab.dh2_how_4', 'Some flaws never reach the surface. A narrow, humped stretch of bead is a reason to cut and etch there.')))
               )
             ),
             h('div', { className: 'bg-slate-900 rounded-2xl shadow border-2 border-slate-700 p-3 space-y-3' },
@@ -15019,12 +16826,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('span', null, fmtPts(-limit)), h('span', null, '0'), h('span', null, fmtPts(limit)))
             );
           }
-          return h('div', { 'data-proc-ledger': selected, 'data-score-limit': scoreLimit, style: { color: ink, background: bg, border: '1px solid ' + border, borderRadius: 12, padding: 12 } },
+          return h('div', { 'data-proc-ledger': selected, 'data-score-limit': scoreLimit, className: 'weldlab-ledger', style: { color: ink, background: bg, border: '1px solid ' + border, borderRadius: 12, padding: 12 } },
             h('p', { style: { color: soft, fontSize: 13, lineHeight: 1.5, margin: '0 0 10px' } }, __alloT('stem.weldlab.proc4_ledger_intro', 'Select a process to trace its points back to the job choices. Every total uses the same scale; an exclusion keeps a process out even when its other choices earn points.')),
-            scale(scoreLimit, __alloT('stem.weldlab.proc4_total_scale', 'Total points · shared scale for all seven processes')),
+            h('div', { className: 'weldlab-ledger-scale' }, scale(scoreLimit, __alloT('stem.weldlab.proc4_total_scale', 'Total points · shared scale for all seven processes'))),
             h('ol', { style: { listStyle: 'none', margin: '6px 0 0', padding: 0, display: 'grid', gap: 8 } }, rank.map(function (r, i) {
               var on = r.id === selected, p = PT[r.id];
-              return h('li', { key: r.id, 'data-proc-ledger-row': r.id, 'data-score': r.score, 'data-out': r.out ? 'true' : 'false', 'data-rank': i + 1,
+              return h('li', { key: r.id, 'data-proc-ledger-row': r.id, 'data-score': r.score, 'data-out': r.out ? 'true' : 'false', 'data-rank': i + 1, 'data-on': on ? 'true' : 'false', className: 'weldlab-ledger-row',
                 style: { minWidth: 0, border: (on ? '2px solid ' + accent : '1px solid ' + border), borderRadius: 10, overflow: 'hidden', background: card } },
                 h('button', { type: 'button', 'data-proc-ledger-pick': r.id, 'aria-expanded': on ? 'true' : 'false', 'aria-controls': 'proc4-factor-' + r.id,
                   onClick: function () { ledgerProcessState[1](r.id); }, className: 'focus:outline-none focus:ring-4 ring-orange-500/50',
@@ -15033,11 +16840,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('span', { 'aria-hidden': 'true', style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 25, height: 25, borderRadius: '50%', border: '2px ' + (r.out ? 'dashed ' : 'solid ') + (on ? accent : soft), color: on ? accent : ink, fontWeight: 900 } }, r.out ? '×' : String(i + 1)),
                     h('span', { style: { fontWeight: 900, fontSize: 14 } }, p.name),
                     i === 0 && !r.out && h('span', { style: { color: accent, fontSize: 11, fontWeight: 900, border: '1px solid ' + accent, borderRadius: 4, padding: '2px 5px' } }, __alloT('stem.weldlab.proc2_m_best', 'Best match')),
+                    !on && h('span', { style: { color: soft, fontWeight: 700, fontSize: 12 } }, __alloT('stem.weldlab.proc4_inspect', 'Inspect this score ↓')),
                     h('span', { 'data-proc-ledger-total': r.id, style: { marginLeft: 'auto', color: r.out ? ink : (r.score < 0 ? negative : positive), fontSize: 12, fontWeight: 900 } }, r.out
                       ? __alloFill(__alloT('stem.weldlab.proc4_out_subtotal', 'Ruled out · subtotal {value1}'), { value1: fmtPts(r.score) })
-                      : __alloFill(__alloT('stem.weldlab.proc2_m_pts', '{value1} pts'), { value1: fmtPts(r.score) }))),
+                      : __alloFill(Math.abs(r.score) === 1 ? __alloT('stem.weldlab.wl3_pt_one', '{value1} pt') : __alloT('stem.weldlab.proc2_m_pts', '{value1} pts'), { value1: fmtPts(r.score) }))),
                   plot(r.score, scoreLimit, r.out, null),
-                  h('span', { style: { color: on ? accent : soft, fontWeight: 800, fontSize: 11 } }, on ? __alloT('stem.weldlab.proc4_tracing', 'Tracing these job choices ↓') : __alloT('stem.weldlab.proc4_inspect', 'Inspect this score ↓'))
+                  on && h('span', { style: { color: accent, fontWeight: 800, fontSize: 12 } }, __alloT('stem.weldlab.proc4_tracing', 'Tracing these job choices ↓'))
                 ),
                 h('div', { id: 'proc4-factor-' + r.id, hidden: !on, 'data-proc-ledger-breakdown': on ? r.id : undefined, 'data-factor-limit': factorLimit,
                   style: { padding: on ? '0 12px 12px' : undefined, color: ink } }, on && h('div', null,
@@ -15182,9 +16990,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 __alloT('stem.weldlab.proc2_intro2', 'Look inside each process first, then set up a job in the Job Matcher and watch the processes re-rank. The decision guide at the bottom asks you to predict before it tells you.'))
             ),
 
+            h('nav', { 'data-proc-jumps': '', 'aria-label': __alloT('stem.weldlab.wl3_proc_jump', 'Jump to a part of this page'), className: 'flex flex-wrap gap-2' }, [
+              ['proc2-explorer-h', __alloT('stem.weldlab.wl3_proc_j1', '1. Look inside')], ['proc2-ratings-h', __alloT('stem.weldlab.wl3_proc_j2', '2. Compare ratings')], ['proc2-matcher-h', __alloT('stem.weldlab.wl3_proc_j3', '3. Match a job')], ['proc2-guide-h', __alloT('stem.weldlab.wl3_proc_j4', '4. Predict')]
+            ].map(function (part) {
+              return h('button', { key: part[0], type: 'button', 'data-proc-jump': part[0], className: linkCls, style: { minHeight: 44 }, onClick: function () {
+                var at = document.getElementById(part[0]);
+                if (at) { if (at.scrollIntoView) at.scrollIntoView({ block: 'start' }); at.focus({ preventScroll: true }); }
+              } }, part[1]);
+            })),
+
             // ── 1. Process explorer ──
             h('section', { className: 'space-y-3', 'aria-labelledby': 'proc2-explorer-h' },
-              h('h3', { id: 'proc2-explorer-h', className: 'text-sm font-black uppercase tracking-wider text-slate-800' }, __alloT('stem.weldlab.proc2_explorer_h', '1 · Look inside each process')),
+              h('h3', { id: 'proc2-explorer-h', tabIndex: -1, style: { scrollMarginTop: 16 }, className: 'text-sm font-black uppercase tracking-wider text-slate-800' }, __alloT('stem.weldlab.proc2_explorer_h', '1 · Look inside each process')),
               h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.proc2_explorer_aria', 'Choose a process to look inside'), onKeyDown: radioGroupKeys, className: 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3' },
                 PROC2_IDS.map(function (pk) {
                   var p = PT[pk];
@@ -15209,6 +17026,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       h('div', { className: 'text-base font-black leading-tight' }, p.name),
                       h('div', { className: 'text-[0.6875rem] font-medium text-white mt-1 leading-snug' }, p.tagline)
                     ),
+                    wl5Process(h, pk, isContrast),
                     h('div', { className: 'mt-auto px-3 py-2 flex flex-wrap items-center gap-1 text-[0.6875rem] font-bold text-slate-800' },
                       on && h('span', { className: 'px-1.5 py-0.5 rounded border-2 border-orange-600 text-orange-900' }, __alloT('stem.weldlab.proc2_showing', 'Showing')),
                       badge && h('span', { className: 'px-1.5 py-0.5 rounded border border-slate-500' }, badge),
@@ -15276,7 +17094,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
             // ── 2. Ratings ──
             h('section', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-5 space-y-3', 'aria-labelledby': 'proc2-ratings-h' },
-              h('h3', { id: 'proc2-ratings-h', className: 'text-sm font-black uppercase tracking-wider text-slate-800' }, __alloT('stem.weldlab.proc2_ratings_h', '2 · Side-by-side ratings')),
+              h('h3', { id: 'proc2-ratings-h', tabIndex: -1, style: { scrollMarginTop: 16 }, className: 'text-sm font-black uppercase tracking-wider text-slate-800' }, __alloT('stem.weldlab.proc2_ratings_h', '2 · Side-by-side ratings')),
               h('p', { className: 'text-sm text-slate-800 p-3 rounded-lg border-2 border-slate-400' },
                 h('span', { className: 'font-black' }, __alloT('stem.weldlab.proc2_legend_dir_b', 'How to read it: ')),
                 __alloT('stem.weldlab.proc2_legend_dir', 'every row is scored so that MORE dots is BETTER for the welder: easier to learn, faster, cleaner, more wind-proof, easier to carry, cheaper to set up, more forgiving of dirty metal. Solid dots are filled, dashed rings are empty. These are representative classroom ratings, not measurements.')),
@@ -15287,7 +17105,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
             // ── 3. Job Matcher ──
             h('section', { id: 'proc2-matcher', className: 'bg-white rounded-2xl shadow border-2 border-orange-300 p-5 space-y-4', 'aria-labelledby': 'proc2-matcher-h' },
-              h('h3', { id: 'proc2-matcher-h', className: 'text-sm font-black uppercase tracking-wider text-orange-900' }, __alloT('stem.weldlab.proc2_matcher_h', '3 · Job Matcher')),
+              h('h3', { id: 'proc2-matcher-h', tabIndex: -1, style: { scrollMarginTop: 16 }, className: 'text-sm font-black uppercase tracking-wider text-orange-900' }, __alloT('stem.weldlab.proc2_matcher_h', '3 · Job Matcher')),
               h('p', { className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.proc2_matcher_p', 'Describe the job. Every choice adds or takes away points using the scoring table below, and the processes re-rank as you go. Read why each one rises or drops, then try to make a different process win.')),
               h('div', { className: 'flex flex-wrap items-center gap-2' },
                 h('span', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, __alloT('stem.weldlab.proc2_presets', 'Try a job:')),
@@ -15343,7 +17161,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
             // ── 4. Predict-then-reveal decision guide ──
             h('section', { className: 'bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 space-y-3', 'aria-labelledby': 'proc2-guide-h' },
-              h('h3', { id: 'proc2-guide-h', className: 'text-sm font-black uppercase tracking-wider text-emerald-900' }, __alloT('stem.weldlab.proc2_guide_h', '4 · Decision guide: predict first')),
+              h('h3', { id: 'proc2-guide-h', tabIndex: -1, style: { scrollMarginTop: 16 }, className: 'text-sm font-black uppercase tracking-wider text-emerald-900' }, __alloT('stem.weldlab.proc2_guide_h', '4 · Decision guide: predict first')),
               h('p', { className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.proc2_guide_p', 'For each job, commit to a process before the answer appears. Your first pick is the one that counts.')),
               h('div', { className: 'text-sm font-bold text-emerald-900', 'aria-live': 'off' },
                 __alloFill(__alloT('stem.weldlab.proc2_guide_score', 'First-try score: {value1} of {value2} answered'), { value1: rightN, value2: answeredN })),
@@ -17858,24 +19676,24 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         // ── Translatable tables ──
         var GEAR = {
-          adfHelmet: { icon: '🪖', name: __alloT('stem.weldlab.auto_darkening_welding_helmet', 'Auto-darkening welding helmet'), spec: __alloT('stem.weldlab.safe2_g_adf_spec', 'Variable lens, shade 5-13. Set the shade below.') },
-          helmet5: { icon: '⛑️', name: __alloT('stem.weldlab.safe2_g_helmet5', 'Helmet with a fixed shade-5 lens'), spec: __alloT('stem.weldlab.safe2_g_helmet5_spec', 'Passive lens, always shade 5.') },
-          safetyGlasses: { icon: '🥽', name: __alloT('stem.weldlab.safe2_g_glasses', 'Safety glasses (Z87+, side shields)'), spec: __alloT('stem.weldlab.safe2_g_glasses_spec', 'Clear impact-rated lenses.') },
-          sunglasses: { icon: '🕶️', name: __alloT('stem.weldlab.safe2_g_sunglasses', 'Sunglasses'), spec: __alloT('stem.weldlab.safe2_g_sunglasses_spec', 'Dark lenses for bright days.') },
-          faceShield: { icon: '🛡️', name: __alloT('stem.weldlab.safe2_g_shield', 'Clear face shield'), spec: __alloT('stem.weldlab.safe2_g_shield_spec', 'Full-face visor, worn over glasses.') },
-          frCap: { icon: '🧢', name: __alloT('stem.weldlab.safe2_g_cap', 'FR welding cap'), spec: __alloT('stem.weldlab.safe2_g_cap_spec', 'Flame-resistant cotton, covers the scalp.') },
-          frJacket: { icon: '🧥', name: __alloT('stem.weldlab.flame_resistant_fr_jacket_coveralls', 'Flame-resistant (FR) jacket / coveralls'), spec: __alloT('stem.weldlab.safe2_g_fr_spec', 'FR-treated cotton, long sleeves, collar closed.') },
-          leatherJacket: { icon: '🧥', name: __alloT('stem.weldlab.safe2_g_leather', 'Leather jacket, or cape and sleeves'), spec: __alloT('stem.weldlab.safe2_g_leather_spec', 'Split leather; sheds heavy spatter.') },
-          polyHoodie: { icon: '👕', name: __alloT('stem.weldlab.safe2_g_hoodie', 'Polyester hoodie'), spec: __alloT('stem.weldlab.safe2_g_hoodie_spec', 'Warm, soft and comfortable.') },
-          leatherGloves: { icon: '🧤', name: __alloT('stem.weldlab.leather_welding_gloves', 'Leather welding gloves'), spec: __alloT('stem.weldlab.safe2_g_gloves_spec', 'Gauntlet cuff covers the wrist.') },
-          cottonGloves: { icon: '🧤', name: __alloT('stem.weldlab.safe2_g_cotton', 'Cotton work gloves'), spec: __alloT('stem.weldlab.safe2_g_cotton_spec', 'Thin and flexible.') },
-          cufflessPants: { icon: '👖', name: __alloT('stem.weldlab.safe2_g_pants', 'Cuffless cotton work pants'), spec: __alloT('stem.weldlab.safe2_g_pants_spec', 'Legs hang over the boot tops.') },
-          cuffedJeans: { icon: '👖', name: __alloT('stem.weldlab.safe2_g_jeans', 'Jeans with rolled cuffs'), spec: __alloT('stem.weldlab.safe2_g_jeans_spec', 'Cuffs turned up twice.') },
-          leatherBoots: { icon: '🥾', name: __alloT('stem.weldlab.safe2_g_boots', 'Leather safety-toe boots'), spec: __alloT('stem.weldlab.safe2_g_boots_spec', 'ASTM F2413, high tops.') },
-          sneakers: { icon: '👟', name: __alloT('stem.weldlab.safe2_g_sneakers', 'Mesh sneakers'), spec: __alloT('stem.weldlab.safe2_g_sneakers_spec', 'Light and breathable.') },
-          earplugs: { icon: '👂', name: __alloT('stem.weldlab.safe2_g_plugs', 'Earplugs (noise-rated)'), spec: __alloT('stem.weldlab.safe2_g_plugs_spec', 'Foam plugs, flame-resistant.') },
-          earbuds: { icon: '🎧', name: __alloT('stem.weldlab.safe2_g_earbuds', 'Earbuds playing music'), spec: __alloT('stem.weldlab.safe2_g_earbuds_spec', 'Wireless, noise-cancelling.') },
-          respirator: { icon: '😷', name: __alloT('stem.weldlab.safe2_g_resp', 'Fit-tested respirator (P100 or PAPR)'), spec: __alloT('stem.weldlab.safe2_g_resp_spec', 'Particulate filter, fit-tested to you.') }
+          adfHelmet: { name: __alloT('stem.weldlab.auto_darkening_welding_helmet', 'Auto-darkening welding helmet'), spec: __alloT('stem.weldlab.safe2_g_adf_spec', 'Variable lens, shade 5-13. Set the shade below.') },
+          helmet5: { name: __alloT('stem.weldlab.safe2_g_helmet5', 'Helmet with a fixed shade-5 lens'), spec: __alloT('stem.weldlab.safe2_g_helmet5_spec', 'Passive lens, always shade 5.') },
+          safetyGlasses: { name: __alloT('stem.weldlab.safe2_g_glasses', 'Safety glasses (Z87+, side shields)'), spec: __alloT('stem.weldlab.safe2_g_glasses_spec', 'Clear impact-rated lenses.') },
+          sunglasses: { name: __alloT('stem.weldlab.safe2_g_sunglasses', 'Sunglasses'), spec: __alloT('stem.weldlab.safe2_g_sunglasses_spec', 'Dark lenses for bright days.') },
+          faceShield: { name: __alloT('stem.weldlab.safe2_g_shield', 'Clear face shield'), spec: __alloT('stem.weldlab.safe2_g_shield_spec', 'Full-face visor, worn over glasses.') },
+          frCap: { name: __alloT('stem.weldlab.safe2_g_cap', 'FR welding cap'), spec: __alloT('stem.weldlab.safe2_g_cap_spec', 'Flame-resistant cotton, covers the scalp.') },
+          frJacket: { name: __alloT('stem.weldlab.flame_resistant_fr_jacket_coveralls', 'Flame-resistant (FR) jacket / coveralls'), spec: __alloT('stem.weldlab.safe2_g_fr_spec', 'FR-treated cotton, long sleeves, collar closed.') },
+          leatherJacket: { name: __alloT('stem.weldlab.safe2_g_leather', 'Leather jacket, or cape and sleeves'), spec: __alloT('stem.weldlab.safe2_g_leather_spec', 'Split leather; sheds heavy spatter.') },
+          polyHoodie: { name: __alloT('stem.weldlab.safe2_g_hoodie', 'Polyester hoodie'), spec: __alloT('stem.weldlab.safe2_g_hoodie_spec', 'Warm, soft and comfortable.') },
+          leatherGloves: { name: __alloT('stem.weldlab.leather_welding_gloves', 'Leather welding gloves'), spec: __alloT('stem.weldlab.safe2_g_gloves_spec', 'Gauntlet cuff covers the wrist.') },
+          cottonGloves: { name: __alloT('stem.weldlab.safe2_g_cotton', 'Cotton work gloves'), spec: __alloT('stem.weldlab.safe2_g_cotton_spec', 'Thin and flexible.') },
+          cufflessPants: { name: __alloT('stem.weldlab.safe2_g_pants', 'Cuffless cotton work pants'), spec: __alloT('stem.weldlab.safe2_g_pants_spec', 'Legs hang over the boot tops.') },
+          cuffedJeans: { name: __alloT('stem.weldlab.safe2_g_jeans', 'Jeans with rolled cuffs'), spec: __alloT('stem.weldlab.safe2_g_jeans_spec', 'Cuffs turned up twice.') },
+          leatherBoots: { name: __alloT('stem.weldlab.safe2_g_boots', 'Leather safety-toe boots'), spec: __alloT('stem.weldlab.safe2_g_boots_spec', 'ASTM F2413, high tops.') },
+          sneakers: { name: __alloT('stem.weldlab.safe2_g_sneakers', 'Mesh sneakers'), spec: __alloT('stem.weldlab.safe2_g_sneakers_spec', 'Light and breathable.') },
+          earplugs: { name: __alloT('stem.weldlab.safe2_g_plugs', 'Earplugs (noise-rated)'), spec: __alloT('stem.weldlab.safe2_g_plugs_spec', 'Foam plugs, flame-resistant.') },
+          earbuds: { name: __alloT('stem.weldlab.safe2_g_earbuds', 'Earbuds playing music'), spec: __alloT('stem.weldlab.safe2_g_earbuds_spec', 'Wireless, noise-cancelling.') },
+          respirator: { name: __alloT('stem.weldlab.safe2_g_resp', 'Fit-tested respirator (P100 or PAPR)'), spec: __alloT('stem.weldlab.safe2_g_resp_spec', 'Particulate filter, fit-tested to you.') }
         };
         var ZONES = [
           { id: 'head', label: __alloT('stem.weldlab.safe2_z_head', 'Head and eyes'), items: ['adfHelmet', 'helmet5', 'safetyGlasses', 'sunglasses', 'faceShield', 'frCap'] },
@@ -17980,46 +19798,47 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         }
 
         function renderWelder() {
-          var S = '#c68642', k = 0, P = [];
+          var S = '#c68642', SHADE = '#a86f35', k = 0, P = [];
+          // Sleeves, trousers and torso share one outline each, whatever they are made of.
+          var ARM_L = 'M53 65 Q40 66 37 80 L36.5 134 Q37 140 44 140 Q51 140 51.5 134 L54 92 Z', ARM_R = 'M107 65 Q120 66 123 80 L123.5 134 Q123 140 116 140 Q109 140 108.5 134 L106 92 Z';
+          var TORSO = 'M66 63 Q80 70 94 63 Q105 65 108 72 L106 142 Q80 147 54 142 L52 72 Q55 65 66 63 Z';
+          function legs(fill, end) { add('path', { d: 'M54.5 140 Q80 146 105.5 140 L104 ' + end + ' H84 L80.5 168 L76 ' + end + ' H56 Z', fill: fill }); }
           function add(tag, props, child) { props.key = k++; P.push(child == null ? h(tag, props) : h(tag, props, child)); }
           add('rect', { x: 0, y: 0, width: 160, height: 260, rx: 12, fill: '#0f172a' });
           add('line', { x1: 12, y1: 244, x2: 148, y2: 244, stroke: '#64748b', strokeWidth: 2 });
           if (wornMap.polyHoodie) add('path', { d: 'M58 46 Q80 4 102 46 L104 66 L56 66 Z', fill: '#6b7280' });
-          add('rect', { x: 73, y: 52, width: 14, height: 14, fill: S });
-          add('circle', { cx: 80, cy: 38, r: 18, fill: S });
+          add('path', { d: 'M73 50 H87 V60 Q88 65 96 67 H64 Q72 65 73 60 Z', fill: SHADE });
+          add('circle', { cx: 62.5, cy: 40, r: 3.6, fill: SHADE });
+          add('circle', { cx: 97.5, cy: 40, r: 3.6, fill: SHADE });
+          add('path', { d: 'M62.5 34 Q62.5 19.5 80 19.5 Q97.5 19.5 97.5 34 L96.5 44 Q94 56.5 80 56.5 Q66 56.5 63.5 44 Z', fill: S });
+          if (!wornMap.frCap) add('path', { d: 'M61.5 35 Q59 16 80 16 Q101 16 98.5 35 Q95 27 88 26 Q74 28 66 26 Q63 29 61.5 35 Z', fill: '#3b2314' });
           add('circle', { cx: 73, cy: 36, r: 1.8, fill: '#1e293b' });
           add('circle', { cx: 87, cy: 36, r: 1.8, fill: '#1e293b' });
           add('path', { d: 'M74 46 Q80 49 86 46', stroke: '#1e293b', strokeWidth: 1.4, fill: 'none' });
-          var top = '#cbd5e1', arm = S;
-          if (wornMap.polyHoodie) { top = '#6b7280'; arm = '#6b7280'; }
-          if (wornMap.frJacket) { top = '#1e40af'; arm = '#1e40af'; }
-          if (wornMap.leatherJacket) { top = '#8b5a2b'; arm = '#8b5a2b'; }
-          add('rect', { x: 36, y: 66, width: 16, height: 72, rx: 7, fill: arm });
-          add('rect', { x: 108, y: 66, width: 16, height: 72, rx: 7, fill: arm });
-          add('rect', { x: 52, y: 64, width: 56, height: 80, rx: 8, fill: top });
+          var top = '#cbd5e1', arm = S, bare = true;
+          if (wornMap.polyHoodie) { top = '#6b7280'; arm = '#6b7280'; bare = false; }
+          if (wornMap.frJacket) { top = '#2563eb'; arm = '#1d4ed8'; bare = false; }
+          if (wornMap.leatherJacket) { top = '#9a6533'; arm = '#8b5a2b'; bare = false; }
+          add('path', { d: ARM_L, fill: arm });
+          add('path', { d: ARM_R, fill: arm });
+          if (bare) add('path', { d: 'M53 65 Q40 66 37 80 L36.6 96 L53.6 97 Z M107 65 Q120 66 123 80 L123.4 96 L106.4 97 Z', fill: '#b6c2d1' });
+          // legs go under the shirt hem
+          legs(S, 236);
+          if (!wornMap.cufflessPants && !wornMap.cuffedJeans) legs('#475569', 178);
+          if (wornMap.cufflessPants) legs('#4b5563', 236);
+          if (wornMap.cuffedJeans) legs('#2563eb', 222);
+          add('path', { d: TORSO, fill: top });
+          add('path', { d: 'M66 63 Q80 76 94 63 Q80 70 66 63 Z', fill: bare ? '#94a3b8' : '#0f172a', opacity: 0.55 });
           if (wornMap.leatherJacket) add('path', { d: 'M60 72 L60 136 M100 72 L100 136', stroke: '#d6b48a', strokeWidth: 1.2, strokeDasharray: '3 3', fill: 'none' });
           else if (wornMap.frJacket) add('path', { d: 'M80 66 L80 142 M70 64 L80 74 L90 64', stroke: '#bfdbfe', strokeWidth: 1.6, fill: 'none' });
           else if (wornMap.polyHoodie) add('rect', { x: 64, y: 112, width: 32, height: 16, rx: 4, fill: '#4b5563' });
           add('circle', { cx: 44, cy: 144, r: 7, fill: S });
           add('circle', { cx: 116, cy: 144, r: 7, fill: S });
-          // legs
-          add('rect', { x: 54, y: 140, width: 52, height: 24, rx: 4, fill: '#475569' });
-          add('rect', { x: 57, y: 160, width: 20, height: 72, fill: S });
-          add('rect', { x: 83, y: 160, width: 20, height: 72, fill: S });
-          if (wornMap.cufflessPants) {
-            add('rect', { x: 54, y: 140, width: 52, height: 22, rx: 4, fill: '#374151' });
-            add('rect', { x: 55, y: 156, width: 23, height: 78, fill: '#374151' });
-            add('rect', { x: 82, y: 156, width: 23, height: 78, fill: '#374151' });
-          }
           if (wornMap.cuffedJeans) {
-            add('rect', { x: 54, y: 140, width: 52, height: 22, rx: 4, fill: '#1d4ed8' });
-            add('rect', { x: 55, y: 156, width: 23, height: 66, fill: '#1d4ed8' });
-            add('rect', { x: 82, y: 156, width: 23, height: 66, fill: '#1d4ed8' });
             add('rect', { x: 53, y: 214, width: 27, height: 9, rx: 2, fill: '#93c5fd' });
             add('rect', { x: 80, y: 214, width: 27, height: 9, rx: 2, fill: '#93c5fd' });
           }
-          add('ellipse', { cx: 66, cy: 238, rx: 12, ry: 5, fill: '#e2e8f0' });
-          add('ellipse', { cx: 94, cy: 238, rx: 12, ry: 5, fill: '#e2e8f0' });
+          add('path', { d: 'M56 243 Q52 236 58 231 H76 V243 Z M104 243 Q108 236 102 231 H84 V243 Z', fill: '#e2e8f0' });
           if (wornMap.sneakers) {
             add('rect', { x: 52, y: 230, width: 27, height: 11, rx: 5, fill: '#f1f5f9' });
             add('rect', { x: 81, y: 230, width: 27, height: 11, rx: 5, fill: '#f1f5f9' });
@@ -18091,14 +19910,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     className: 'text-left p-3 rounded-xl transition focus:outline-none focus:ring-2 ring-orange-500/40 ' +
                       (sel ? 'border-4 border-orange-700 bg-orange-50 text-orange-900' : 'border-2 border-slate-300 bg-white text-slate-800 hover:border-orange-400')
                   },
-                    h('div', { className: 'text-sm font-black' }, (sel ? '✓ ' : '') + JOB_TEXT[j.id].title),
-                    h('div', { className: 'text-xs text-slate-700 mt-0.5' }, JOB_TEXT[j.id].detail)
+                    h('span', { style: { display: 'flex', flexWrap: 'nowrap', gap: 12, alignItems: 'center' } },
+                      wl5JobArt(h, j.id, isContrast),
+                      h('span', { style: { flex: '1 1 0', minWidth: 0 } },
+                        h('div', { className: 'text-sm font-black' }, (sel ? '✓ ' : '') + JOB_TEXT[j.id].title),
+                        h('div', { className: 'text-xs text-slate-700 mt-0.5' }, JOB_TEXT[j.id].detail)))
                   );
                 })
               )
             ),
             h('div', { className: 'grid grid-cols-1 lg:grid-cols-5 gap-4' },
-              h('div', { className: 'lg:col-span-2 bg-white rounded-2xl shadow border border-slate-300 p-4 space-y-2' },
+              h('div', { className: 'weldlab-stay lg:col-span-2 bg-white rounded-2xl shadow border border-slate-300 p-4 space-y-2' },
                 h('h3', { className: 'text-sm font-black text-slate-800' }, __alloT('stem.weldlab.safe2_g_figure', 'Your welder')),
                 h('div', { className: 'bg-slate-900 rounded-xl p-2' }, renderWelder()),
                 h('p', { className: 'text-xs text-slate-700' }, __alloFill(__alloT('stem.weldlab.safe2_g_count', '{value1} items on'), { value1: worn.length }))
@@ -18118,7 +19940,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                             className: 'w-full text-left px-3 py-2 rounded-xl transition focus:outline-none focus:ring-2 ring-orange-500/40 flex items-start gap-2 ' +
                               (on ? 'border-4 border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-2 border-slate-300 bg-white text-slate-800 hover:border-orange-400')
                           },
-                            h('span', { className: 'text-xl', 'aria-hidden': 'true' }, g.icon),
+                            wl2GearIcon(h, id, isContrast),
                             h('span', { className: 'flex-1 min-w-0' },
                               h('span', { className: 'block text-sm font-bold' }, g.name),
                               h('span', { className: 'block text-xs text-slate-700' }, g.spec)
@@ -18222,7 +20044,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('h3', { style: { margin: '0 0 6px', fontSize: '16px', fontWeight: 900, color: isContrast ? '#ffff00' : '#14532d' } }, __alloT('stem.weldlab.safe3_title', 'Explore how the shade bands change')),
             h('p', { style: { fontSize: '12px', lineHeight: 1.5, margin: '0 0 12px' } },
               __alloT('stem.weldlab.safe3_intro', 'Move between bands, then inspect either side of a table boundary. The solid line is the minimum; the dashed line is the suggested starting shade. A gap means no suggested shade is listed.')),
-            h('p', { style: { margin: '0 0 7px', fontSize: '11px', lineHeight: 1.5 } }, __alloT('stem.weldlab.safe3_chart_scroll_hint', 'On a narrow screen, scroll the chart sideways to keep the band labels readable.')),
+            h('p', { style: { margin: '0 0 7px', fontSize: '0.75rem', lineHeight: 1.5 } }, __alloT('stem.weldlab.safe3_chart_scroll_hint', 'On a narrow screen, scroll the chart sideways to keep the band labels readable.')),
             h('div', { role: 'region', tabIndex: 0, 'data-ppe-shade-scroll': true,
               'aria-label': __alloT('stem.weldlab.safe3_chart_scroll_region', 'Shade-band chart; scroll horizontally'),
               className: 'focus:outline-none focus:ring-4 focus:ring-green-400',
@@ -18256,7 +20078,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               res.sug != null && h('circle', { cx: px(val), cy: py(res.sug), r: 5, fill: sugInk, stroke: '#000000', strokeWidth: 1, 'data-ppe-shade-probe-suggested': res.sug }),
               h('text', { x: 336, y: 240, textAnchor: 'middle', fill: ink, fontSize: 12 }, gas ? __alloT('stem.weldlab.safe3_thickness_axis', 'Plate thickness (in.)') : __alloT('stem.weldlab.safe3_current_axis', 'Current (A)')))),
             h('p', { 'data-ppe-shade-reading': true, style: { margin: '9px 0', fontWeight: 900, fontSize: '13px', color: isContrast ? '#ffff00' : '#14532d' } }, reading),
-            h('p', { style: { margin: '0 0 10px', fontSize: '11px', lineHeight: 1.5 } },
+            h('p', { style: { margin: '0 0 10px', fontSize: '0.75rem', lineHeight: 1.5 } },
               __alloT('stem.weldlab.safe3_chart_note', 'This chart shows table values within the slider range. It does not simulate filter tint or establish eye protection. The full ranges remain in the table below.')),
             h('div', { role: 'group', 'aria-label': __alloT('stem.weldlab.safe3_band_group', 'Move the probe to a band'),
               style: { display: 'flex', flexWrap: 'wrap', gap: '7px' } }, bands.map(function (band, k) {
@@ -18281,7 +20103,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   'aria-pressed': active ? 'true' : 'false', onClick: function () { moveProbe(value); }, className: 'focus:outline-none focus:ring-4 focus:ring-green-400',
                   style: Object.assign({}, shadeWorkbenchButton(active), { flex: '1 1 150px' }) },
                   h('span', { style: { display: 'block' } }, (active ? '● ' : '○ ') + label + ' · ' + shadeValueText(value, shProc)),
-                  h('span', { style: { display: 'block', fontWeight: 500, marginTop: '4px', fontSize: '11px' } },
+                  h('span', { style: { display: 'block', fontWeight: 500, marginTop: '4px', fontSize: '0.75rem' } },
                     __alloFill(__alloT('stem.weldlab.safe3_step_result', 'Min {value1} · suggested {value2}'), { value1: result.min, value2: result.sug == null ? '—' : result.sug })));
               })));
         }
@@ -18456,13 +20278,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var grid = [];
           for (var gx = 10; gx < SAFE2_PLAN_W; gx += 10) grid.push(h('line', { key: 'gx' + gx, x1: X(gx), y1: 0, x2: X(gx), y2: X(SAFE2_PLAN_H), stroke: '#334155', strokeWidth: 1 }));
           for (var gy = 10; gy < SAFE2_PLAN_H; gy += 10) grid.push(h('line', { key: 'gy' + gy, x1: 0, y1: X(gy), x2: X(SAFE2_PLAN_W), y2: X(gy), stroke: '#334155', strokeWidth: 1 }));
+          var planKit = wl2Kit(h, false);
           var marks = PLAN_ORDER.map(function (id, i) {
             var it = p[id], cx = X(it.x), cy = X(it.y), sel = id === planSel;
             var comb = SAFE2_COMBUSTIBLES.indexOf(id) !== -1;
-            var shape;
-            if (id === 'curtain') shape = h('rect', { x: cx - 20, y: cy - 8, width: 40, height: 16, rx: 3, fill: '#fb923c', stroke: sel ? '#f8fafc' : '#7c2d12', strokeWidth: sel ? 3 : 1.5 });
-            else if (comb) shape = h('rect', { x: cx - 10, y: cy - 10, width: 20, height: 20, rx: 2, fill: '#fca5a5', stroke: sel ? '#f8fafc' : '#7f1d1d', strokeWidth: sel ? 3 : 1.5 });
-            else shape = h('circle', { cx: cx, cy: cy, r: 11, fill: '#86efac', stroke: sel ? '#f8fafc' : '#14532d', strokeWidth: sel ? 3 : 1.5 });
+            var shape = [wl5PlanTile(planKit, id, comb, cx, cy, sel), wl5PlanPiece(planKit, id, cx, cy)];
             return h('g', {
               key: id,
               style: { cursor: 'grab', touchAction: 'none' },
@@ -18475,8 +20295,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               }
             },
               shape,
-              id === 'cardboard' && it.covered && h('path', { d: 'M' + (cx - 13) + ' ' + (cy - 13) + ' L' + (cx + 13) + ' ' + (cy + 13) + ' M' + (cx + 13) + ' ' + (cy - 13) + ' L' + (cx - 13) + ' ' + (cy + 13), stroke: '#fde68a', strokeWidth: 3 }),
-              h('text', { x: cx, y: cy + 4, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: '#0f172a', style: { pointerEvents: 'none' } }, String(i + 1))
+              id === 'cardboard' && it.covered && h('rect', { x: cx - 16, y: cy - 16, width: 32, height: 32, fill: '#f8fafc', fillOpacity: 0.7, style: { pointerEvents: 'none' } }),
+              id === 'cardboard' && it.covered && h('path', { d: 'M' + (cx - 17) + ' ' + (cy - 17) + ' L' + (cx + 17) + ' ' + (cy + 17) + ' M' + (cx + 17) + ' ' + (cy - 17) + ' L' + (cx - 17) + ' ' + (cy + 17), stroke: '#0f172a', strokeWidth: 3.5, style: { pointerEvents: 'none' } }),
+              h('circle', { cx: cx - 17, cy: cy - 14, r: 9.5, fill: '#0f172a', stroke: '#f8fafc', strokeWidth: 1.2, style: { pointerEvents: 'none' } }),
+              h('text', { x: cx - 17, y: cy - 9, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: '#f8fafc', style: { pointerEvents: 'none' } }, String(i + 1))
             );
           });
           return h('div', { 'data-plan-ruler-workspace': '', className: 'space-y-4' },
@@ -18506,7 +20328,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
               h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4 space-y-3' },
                 h('h3', { className: 'text-sm font-black text-slate-800' }, __alloFill(__alloT('stem.weldlab.safe2_fp_moving', 'Move: {value1}'), { value1: PLAN_TEXT[planSel].name })),
-                h('div', { className: 'grid grid-cols-3 gap-2', style: { maxWidth: 192 } },
+                h('div', { className: 'weldlab-dpad' },
                   h('span', null),
                   h('button', { type: 'button', onClick: function () { nudge(0, -5); }, 'aria-label': __alloT('stem.weldlab.safe2_fp_up', 'Move up 5 ft'), style: { minHeight: 40 }, className: 'rounded-lg border-2 border-slate-400 bg-white text-slate-800 font-black' }, '↑'),
                   h('span', null),
@@ -18538,9 +20360,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                       className: 'w-full text-left px-2 py-1.5 rounded-lg text-sm transition focus:outline-none focus:ring-2 ring-orange-500/40 ' +
                         (sel ? 'border-4 border-orange-700 bg-orange-50 text-orange-900 font-bold' : 'border-2 border-slate-300 bg-white text-slate-800')
                     },
-                      h('span', { className: 'font-black mr-1' }, (i + 1) + '.'),
-                      PLAN_TEXT[id].name,
-                      h('span', { className: 'block text-xs text-slate-700' }, distText(p, id) + (id === 'cardboard' && p.cardboard.covered ? ' · ' + __alloT('stem.weldlab.safe2_fp_covered', 'covered') : ''))
+                      h('span', { style: { display: 'flex', flexWrap: 'nowrap', gap: 10, alignItems: 'center' } },
+                        wl5PlanIcon(h, id, SAFE2_COMBUSTIBLES.indexOf(id) !== -1),
+                        h('span', { style: { flex: '1 1 0', minWidth: 0 } },
+                          h('span', { className: 'font-black mr-1' }, (i + 1) + '.'),
+                          PLAN_TEXT[id].name,
+                          h('span', { className: 'block text-xs text-slate-700' }, distText(p, id) + (id === 'cardboard' && p.cardboard.covered ? ' · ' + __alloT('stem.weldlab.safe2_fp_covered', 'covered') : ''))))
                     );
                   })
                 )
@@ -18926,9 +20751,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-5' },
               h('h3', { className: 'text-base font-black text-slate-800 mb-3' }, __alloT('stem.weldlab.welding_safety_quick_reference_card', 'Welding-safety quick reference card')),
               h('div', { className: 'space-y-2' }, rows.map(function (row, i) {
-                return h('div', { key: i, className: 'p-3 bg-slate-50 rounded border border-slate-200 flex flex-wrap items-start gap-x-3 gap-y-1' },
+                return h('div', { key: i, className: 'p-3 bg-slate-50 rounded border border-slate-200', style: { display: 'flex', flexWrap: 'nowrap', gap: 12, alignItems: 'flex-start' } },
+                  wl2RefIcon(h, ['shade','radius','watch','galv','ss','cs','mn','o3','noise'][i], isContrast),
+                  h('div', { className: 'flex flex-wrap items-start gap-x-3 gap-y-1', style: { minWidth: 0, flex: '1 1 0' } },
                   h('div', { className: 'text-xs font-bold uppercase tracking-wider text-orange-800 w-48 flex-shrink-0' }, row.k),
-                  h('div', { className: 'text-sm text-slate-800 flex-1', style: { minWidth: 180 } }, row.v));
+                  h('div', { className: 'text-sm text-slate-800', style: { flex: '1 1 260px' } }, row.v)));
               }))
             ),
             h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-5' },
@@ -19444,6 +21271,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               value5: d.degree.years, value6: car2Money(d.degree.tuition), value7: d.loan, value8: car2Rate(d.degree.wage), value9: car2MoneyK(d.degree.wage * CAR2_HOURS),
               value10: d.apprentice.raise, value11: d.college.raise, value12: d.degree.raise, value13: d.ot
             })),
+            h('figure', { style: { margin: '16px 0 0' } },
+              wl2Wide(h, wl5Paths(h, d, CAR2_PATH_IDS, PATH_NAME, { apprentice: car2Rate(d.apprentice.wage) + '/hr', college: car2Rate(d.college.wage) + '/hr', degree: car2Rate(d.degree.wage) + '/hr' }, {
+                age: __alloT('stem.weldlab.wl5_paths_age', 'Age'),
+                years: CAR2_PATH_IDS.map(function (id) { return __alloFill(__alloT('stem.weldlab.wl5_paths_years', '{value1} yrs'), { value1: d[id].years }); }),
+                alt: __alloFill(__alloT('stem.weldlab.wl5_paths_alt', 'Three timelines from age 18. The apprentice works from day one. The college path has {value1} years of school first, the degree path {value2}. Both school paths then pay back a loan for 10 years. Lines mark ages 25 and 35.'), { value1: d.college.years, value2: d.degree.years })
+              }, isContrast)),
+              h('figcaption', { className: 'text-sm text-slate-800', style: { display: 'flex', flexWrap: 'wrap', gap: '4px 16px', paddingTop: 8 } }, [
+                [isContrast ? '#000000' : '#5b21b6', __alloT('stem.weldlab.wl5_paths_school', 'In school, no paycheck')],
+                [isContrast ? '#000000' : '#166534', __alloT('stem.weldlab.wl5_paths_work', 'Working, with first pay shown')],
+                [isContrast ? '#ffff00' : '#fb923c', __alloT('stem.weldlab.wl5_paths_loan', 'Paying back the school loan, 10 years')]
+              ].map(function (c, i) { return h('span', { key: i, style: { display: 'inline-flex', flexWrap: 'nowrap', alignItems: 'center', gap: 6 } }, h('span', { 'aria-hidden': 'true', style: { width: 22, height: i === 2 ? 7 : 14, background: c[0], border: '1px solid ' + (isContrast ? (i === 0 ? '#00ffff' : i === 1 ? '#00ff00' : '#ffff00') : '#334155') } }), c[1]); }))),
             [['a25', 25], ['a35', 35]].map(function (q) {
               var qLabel = q[1] === 25 ? __alloT('stem.weldlab.car2_pred_q25', 'Who has earned the most (after loan payments) by age 25?') : __alloT('stem.weldlab.car2_pred_q35', 'Who has earned the most (after loan payments) by age 35?');
               return h('div', { key: q[0], className: 'space-y-2' },
@@ -19781,7 +21619,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h(BackBar, { icon: '🛠️', title: __alloT('stem.weldlab.career_pathways_2', 'Career Pathways') }),
           h('div', { className: 'p-6 max-w-6xl mx-auto space-y-5' },
             // Hero
-            h('div', { className: 'bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl p-6 shadow-lg' },
+            view === 'overview' && h('div', { className: 'bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl p-6 shadow-lg' },
               h('div', { className: 'flex items-start gap-4' },
                 h('span', { className: 'text-5xl' }, '⚓'),
                 h('div', null,
@@ -19860,6 +21698,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('div', { className: 'text-lg font-black text-slate-800' }, __alloT('stem.weldlab.composite_bath_iron_works_maine', 'Composite — Bath Iron Works, Maine'))
                   )
                 ),
+                h(WeldBigPicture, { id: 'careerDay', bare: true }),
+                h('details', { 'data-weld-day-story': '', className: 'mt-3' },
+                  h('summary', { className: 'cursor-pointer text-base font-bold text-blue-800', style: { minHeight: 44, padding: '10px 0' } }, __alloT('stem.weldlab.wl3_day_full', 'Read the whole story')),
                 h('p', { className: 'text-sm text-slate-800 leading-relaxed mb-3' },
                   h('em', null, __alloT('stem.weldlab.composite_voice_drawn_from_biw_emcc_we', 'Composite voice drawn from BIW + EMCC welder accounts. Names changed; everything else is from the floor.'))
                 ),
@@ -19882,7 +21723,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     __alloT('stem.weldlab.after_lunch_she_lets_you_strike_your_f', 'After lunch she lets you strike your first arc on a piece of scrap. Your hands shake. The bead looks terrible. She nods once and says, "Better than mine on day one." You spend the rest of the afternoon practicing on scrap, stopping every fifteen minutes to drink water (the booth gets to 90 °F by 3 pm), watching the people around you do something that takes them about three years to learn well.')),
                   h('p', null,
                     __alloT('stem.weldlab.the_shift_whistle_goes_at_three_you_ha', 'The shift whistle goes at three. You have a small cut on your wrist where the leather glove rode up. You have not earned anything you could put on a wall. You have learned the layout of the bay, the names of four people, and that this work is going to be harder and slower than every YouTube video made it look. On the way to your car you see the gantry crane swing a bow section toward the dry dock. You will help build that, eventually. Not this week. Maybe not this year. Eventually.'))
-                ),
+                )),
                 h('div', { className: 'mt-4 pt-3 border-t border-blue-200 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-700' },
                   h('div', null,
                     h('div', { className: 'font-bold text-blue-700 uppercase tracking-wider mb-1' }, __alloT('stem.weldlab.what_this_captures', 'What this captures')),
@@ -19931,6 +21772,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         h('div', { className: 'text-sm font-bold text-emerald-700' }, car2LadderPay(c))
                       ),
                       c.first && h('div', { className: 'text-xs font-bold text-emerald-800 mb-1' }, __alloFill(__alloT('stem.weldlab.car2_lad_firstjob', 'First job with this cert: about {value1} ({value2} a year)'), { value1: car2RateText(CAR2_PAY.firstCert), value2: car2YearText(CAR2_PAY.firstCert) })),
+                      (function () {
+                        var lo = c.bandK ? c.bandK.lo : c.band.lo * CAR2_HOURS / 1000, hi = c.bandK ? c.bandK.hi : c.band.hi * CAR2_HOURS / 1000;
+                        return h('div', { 'data-weld-pay-bar': c.tier, 'data-lo': Math.round(lo), 'data-hi': Math.round(hi), 'aria-hidden': 'true', style: { maxWidth: 520, margin: '4px 0 8px' } },
+                          h('div', { style: { position: 'relative', height: 14, borderRadius: 7, background: isContrast ? '#000000' : '#e2e8f0', border: isContrast ? '1px solid #ffffff' : 'none' } },
+                            h('div', { style: { position: 'absolute', top: 0, bottom: 0, left: (lo / 2) + '%', width: ((hi - lo) / 2) + '%', borderRadius: 7, background: isContrast ? '#ffff00' : '#047857' } })),
+                          h('div', { style: { position: 'relative', height: 16, fontSize: 12, color: isContrast ? '#ffffff' : '#334155' } }, [0, 100, 200].map(function (t) {
+                            return h('span', { key: t, style: { position: 'absolute', left: t === 0 ? 0 : t === 100 ? '50%' : 'auto', right: t === 200 ? 0 : 'auto', transform: t === 100 ? 'translateX(-50%)' : 'none' } }, '$' + t + 'K');
+                          })));
+                      })(),
                       h('div', { className: 'text-[0.6875rem] uppercase tracking-wider text-slate-700 font-bold mb-1' }, c.time),
                       h('div', { className: 'text-sm text-slate-800 mb-2' }, c.what),
                       h('div', { className: 'text-xs text-slate-700' },
@@ -19948,10 +21798,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             view === 'paths' && renderEntryDesk(),
             view === 'employers' && h('div', { className: 'space-y-3' },
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-1' }, __alloT('stem.weldlab.maine_welding_employers_sample_of_wher', 'Maine welding employers — sample of where welders work in-state')),
+              h('div', { className: 'text-slate-800' }, wl2MaineMap(h, [{ n: '1', at: 'bath' }, { n: '2', at: 'pittsfield' }, { n: '3', at: 'oldTown' }, { n: '4', at: 'portland' }, { n: '5', at: 'northBerwick' }, { n: '6', at: 'woolwich' }], { alt: __alloT('stem.weldlab.wl4_map_alt', 'Map of Maine.'), caption: __alloT('stem.weldlab.wl4_map_cap', 'Numbers match the cards below. Places are approximate.') }, isContrast)),
               h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
                 ME_EMPLOYERS.map(function(e, i) {
                   return h('div', { key: i, className: 'bg-white rounded-2xl shadow border border-slate-300 p-4' },
-                    h('div', { className: 'text-base font-black text-slate-800' }, e.name),
+                    h('div', { className: 'text-base font-black text-slate-800' }, wl2Num(h, i + 1, isContrast), e.name),
                     h('div', { className: 'text-xs text-slate-700 mt-0.5' }, e.industry),
                     h('div', { className: 'text-sm text-slate-800 mt-2' }, e.size),
                     h('div', { className: 'text-[0.6875rem] font-mono text-blue-700 mt-1' }, e.site)
@@ -20192,6 +22043,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             return h('div', { className: 'bg-white rounded-2xl shadow border-2 border-cyan-400 p-5 space-y-3' },
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-cyan-800' }, __alloT('stem.weldlab.tech2_uw_pred_kicker', 'Predict first')),
               h('p', { ref: uwPredictionRef, tabIndex: -1, 'data-uw-prediction-prompt': '', className: 'text-sm font-bold text-slate-800 focus:outline-none focus:ring-4 ring-cyan-500/40' }, __alloT('stem.weldlab.tech2_uw_pred_q', 'A wet weld is made much deeper than it is now. What happens to how fast the weld metal cools?')),
+              wl2DepthAsk(h, { shallow: __alloT('stem.weldlab.wl3_ask_shallow', 'Near the surface'), deep: __alloT('stem.weldlab.wl3_ask_deep', 'Much deeper'), alt: __alloT('stem.weldlab.wl3_ask_alt', 'The same weld under water twice, once near the surface and once much deeper. How fast each one cools is marked with a question mark.') }, isContrast),
               h('div', { onKeyDown: radioGroupKeys, role: 'radiogroup', 'data-arrow-select': 'false', 'aria-label': __alloT('stem.weldlab.tech2_uw_pred_aria', 'Your prediction'), className: 'grid grid-cols-1 sm:grid-cols-3 gap-2' },
                 UW_PRED_OPTS.map(function (o) {
                   return h('button', {
@@ -20731,6 +22583,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 className: 'text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 ring-cyan-500/40'
               }, __alloT('stem.weldlab.tech2_uw_dec_reset', '↺ Reset decisions'))
             ),
+            h('figure', { 'data-weld-dive-figure': '', className: 'bg-white rounded-2xl shadow border border-slate-300 p-4', style: { margin: 0 } },
+              h('figcaption', { className: 'text-base font-black text-cyan-900 mb-2' }, __alloT('stem.weldlab.wl4_dive_q', 'How deep is each job?')),
+              wl2Wide(h, wl2DiveJobs(h, { feet: __alloT('stem.weldlab.wl4_dive_feet', 'Feet down'), alt: __alloT('stem.weldlab.wl4_dive_alt', 'Depth chart, drawn to scale. Job 1 is 8 feet down, on a tugboat. Job 3 is 40 feet and job 4 is 50 feet down, on an offshore platform. Job 2 is a pipeline 300 feet down.') }, isContrast))),
             uwDecisions.map(function (q, qi) {
               var picked = uwDec[qi] != null ? uwDec[qi] : null;
               var locked = picked != null;
@@ -20819,6 +22674,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               tabBtn('career', __alloT('stem.weldlab.tech2_uw_tab_career', '5. Career Reality'))
             ),
             h('div', { id: 'weld-underwater-panel', role: 'tabpanel', 'data-weld-tabpanel': 'underwater', 'aria-labelledby': 'weld-underwater-tab-' + view, tabIndex: 0, className: 'space-y-5 focus:outline-none focus:ring-4 ring-orange-500/50', style: { minWidth: 0 } },
+            view === 'intro' && h(WeldBigPicture, { id: 'underwater' }),
             view === 'intro' && h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
               h('div', { className: 'bg-white rounded-2xl shadow border-2 border-cyan-300 p-5' },
                 h('div', { className: 'flex items-center gap-3 mb-3' },
@@ -20972,7 +22828,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
               h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-5' },
                 h('h3', { className: 'text-base font-black text-slate-800 mb-3' }, __alloT('stem.weldlab.the_path_step_by_step', 'The path — step by step')),
-                h('ol', { className: 'space-y-3 text-sm text-slate-800' },
+                wl2Wide(h, wl2DiveStairs(h, [__alloT('stem.weldlab.wl4_stair_1', '1–2 years'), __alloT('stem.weldlab.wl4_stair_2', '6–9 months'), '', '$45–60K ' + __alloT('stem.weldlab.wl4_stair_year', 'a year'), '$70–100K ' + __alloT('stem.weldlab.wl4_stair_year', 'a year'), '$150K+ ' + __alloT('stem.weldlab.wl4_stair_year', 'a year')], __alloT('stem.weldlab.wl4_stair_alt', 'Six steps up. The first three are training: topside welding, dive school and an underwater welding certificate. The last three are paid diving jobs, from about 45 to 60 thousand dollars a year up to 150 thousand or more.'), isContrast)),
+                h('ol', { className: 'space-y-3 text-sm text-slate-800', style: { marginTop: 14 } },
                   [
                     ['1.', 'Get topside welding experience first', 'Most dive schools require AWS D1.1 cert or equivalent. Spend 1-2 years building solid welding fundamentals topside before adding the dive layer.'],
                     ['2.', 'Commercial dive school (6-9 months)', 'Schools include Divers Institute of Technology (Seattle), CDA Technical Institute (Florida), Santa Barbara City College program. ~$20-30K. Pell + GI Bill eligible.'],
@@ -21223,11 +23080,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
                   PROCESSES.map(function (pr) {
                     return h('div', { key: pr.id, style: { padding: '8px 10px', borderRadius: 8, background: pr.color + '15', border: '1px solid ' + pr.color + '55' } },
-                      h('div', { className: 'flex items-center gap-2 mb-1' },
-                        h('span', { style: { fontSize: 16 }, 'aria-hidden': 'true' }, pr.icon),
-                        h('span', { style: { color: inkOnWash(pr.color, '15'), fontWeight: 800, fontSize: 12 } }, pr.label)
-                      ),
-                      h('div', { className: 'text-xs text-slate-700 leading-relaxed' }, pr.def)
+                      h('div', { className: 'flex items-start gap-3', style: { flexWrap: 'nowrap' } },
+                        h('svg', { viewBox: '0 16 112 196', width: 72, height: 126, 'aria-hidden': 'true', focusable: 'false', 'data-sleuth-process-art': pr.id, style: { flexShrink: 0, borderRadius: 8, background: isContrast ? '#000000' : '#0f172a' } }, wl2ProcessHead(wl2Kit(h, isContrast), pr.id, 0)),
+                        h('div', { style: { minWidth: 0 } },
+                          h('div', { style: { color: inkOnWash(pr.color, '15'), fontWeight: 800, fontSize: 14, marginBottom: 4 } }, pr.label),
+                          h('div', { className: 'text-sm text-slate-700 leading-snug' }, pr.def)))
                     );
                   })
                 )
@@ -22058,6 +23915,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('p', { className: 'text-sm text-slate-800 leading-relaxed' },
                   __alloT('stem.weldlab.dh2_dd_intro', 'Defect Hunt trains your eye; this trains your judgment. Each defect comes with a picture of the weld and an etched section. Pick the main cause, and add a second cause if you think the physics supports one: full credit needs every cause that matters (up to two), and a wrong second guess costs a little. Where a dial can fix it, you then get the bad settings and have to fix them.'))
               ),
+              h(WeldBigPicture, { id: 'defectDiagnose' }),
               h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4' },
                 h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-700 mb-3' }, __alloT('stem.weldlab.dh2_dd_causes_h', 'The seven cause categories')),
                 causeCards()
@@ -22738,6 +24596,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         [0.1, 0.2].forEach(function (p) { ctx.fillText(p.toFixed(1), 2, Y(p)); });
+        // Named on the picture itself, where there is room; the trace is drawn over them.
+        if (tH >= 72 && sx >= 40) {
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.textBaseline = 'top';
+          ctx.fillText(__alloT('stem.weldlab.wl2_run_axis', 'Penetration (in.)'), X(0) + 4, ty0 + 3);
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText(__alloT('stem.weldlab.wl2_run_through', 'Melts through here'), X(L) - 6, Y(RUN_THIN) - 3);
+          var specLo = Y((Tt.targetFrac - Tt.tolFrac) * RUN_THIN), specHi = Y((Tt.targetFrac + Tt.tolFrac) * RUN_THIN);
+          ctx.fillStyle = '#bbf7d0';
+          if (specLo - specHi >= 14) { ctx.textBaseline = 'middle'; ctx.fillText(__alloT('stem.weldlab.wl2_run_spec', 'In spec'), X(L) - 6, (specLo + specHi) / 2); }
+          ctx.textAlign = 'left';
+        }
         for (var si = 1; si < slices.length; si++) {
           var s0 = slices[si - 1], s1 = slices[si];
           ctx.strokeStyle = s1.ok ? '#f1f5f9' : '#fb7185';
@@ -23217,7 +25090,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var ok = !iss;
           return h('div', {
             className: 'rounded-xl p-3 flex items-start gap-3 ' + (ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'),
-            style: { border: ok ? '2px solid currentColor' : '4px dashed currentColor' }
+            style: { border: ok ? '2px solid currentColor' : '4px dashed currentColor', flexWrap: 'nowrap' }
           },
             h('span', { className: 'text-2xl', 'aria-hidden': true }, ok ? '✅' : '⚠️'),
             h('div', { className: 'min-w-0' },
@@ -23585,7 +25458,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         isSel ? h('span', { className: 'ml-auto text-xs font-black' }, '✓') : null)
                     ),
                     h('div', { className: 'p-3 bg-white' },
-                      h('div', { className: 'text-xs text-slate-700 mb-2' }, ui.desc),
+                      wl5RunJoint(h, tp, RUN_THICK, RUN_THIN, null, isContrast),
+                      h('div', { className: 'text-xs text-slate-700 mb-2 mt-2' }, ui.desc),
                       h('div', { className: 'text-[0.6875rem] font-mono text-slate-800 space-y-0.5' },
                         h('div', null, __alloFill(__alloT('stem.weldlab.run_wps_line', 'Start: {value1} V · {value2} A · {value3} ipm'), { value1: tp.V, value2: tp.A, value3: tp.TS })),
                         h('div', null, __alloFill(__alloT('stem.weldlab.run_spec_line', 'Spec: penetration {value1}% ± {value2}% of plate'), { value1: Math.round(tp.targetFrac * 100), value2: Math.round(tp.tolFrac * 100) })),
@@ -23599,14 +25473,17 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     )
                   );
                 })
-              )
+              ),
+              h('p', { 'data-weld-run-key': '', className: 'text-sm text-slate-700 mt-3' }, __alloT('stem.weldlab.wl5_run_key', 'Each picture shows the joint from above, then cut lengthwise. Green band: how deep you must melt. The thinner the band, the harder the level.'))
             ),
             // Briefing + prediction (before a run)
             !running && !result && h('section', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4 sm:p-5 space-y-3' },
               h('h2', { ref: briefRef, tabIndex: -1, className: 'text-lg font-black text-slate-900 focus:outline-none focus:ring-4 ring-orange-400 rounded' },
                 __alloT('stem.weldlab.run_brief_h', '🧑‍🏭 Before you strike the arc')),
-              h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
-                h('ul', { className: 'space-y-1 text-sm text-slate-800 list-disc pl-5' },
+              h('div', { className: 'weldlab-brief' }, h('div', { className: 'weldlab-brief-body' },
+              h('div', { className: 'space-y-3' },
+                wl2Wide(h, wl5RunJoint(h, runTier(tier), RUN_THICK, RUN_THIN, { alt: __alloFill(__alloT('stem.weldlab.wl5_run_alt', 'The {value1} inch joint from above and cut lengthwise. 1: the plate gets thinner halfway along. 2: a gap{value2} on the seam. 3: the torch at the start. 4: a green band from {value3}% to {value4}% of the plate thickness.'), { value1: runTier(tier).L, value2: runTier(tier).tack ? __alloT('stem.weldlab.wl5_run_alt_tack', ' and a tack weld') : '', value3: Math.round((runTier(tier).targetFrac - runTier(tier).tolFrac) * 100), value4: Math.round((runTier(tier).targetFrac + runTier(tier).tolFrac) * 100) }) }, isContrast)),
+                h('ol', { className: 'space-y-1 text-sm text-slate-800 pl-5', style: { listStyle: 'decimal' } },
                   h('li', null, __alloT('stem.weldlab.run_brief_1', 'The plate thins from 1/4 in. to 1/8 in. at the yellow dashed line, halfway along.')),
                   h('li', null, __alloT('stem.weldlab.run_brief_2', 'Look along the joint for a fit-up gap (dark slit) and tack welds (bumps) before you start.')),
                   h('li', null, __alloT('stem.weldlab.run_brief_3', 'Stickout drift and heat build-up give no warning: watch the penetration trace under the plate and react.')),
@@ -23624,7 +25501,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('div', { className: 'rounded-xl border-2 border-orange-300 bg-orange-50 p-3' },
                 h('div', { className: 'text-sm font-black text-slate-900 mb-1' }, __alloT('stem.weldlab.run_pred_h', '🔮 Predict first')),
                 h('p', { className: 'text-sm text-slate-800 mb-2' }, curPred.q),
-                h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.run_pred_group', 'Your prediction'), onKeyDown: radioGroupKeys, className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
+                h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.run_pred_group', 'Your prediction'), onKeyDown: radioGroupKeys, className: 'grid grid-cols-1 gap-2' },
                   curPred.opts.map(function (o, k) {
                     var on = pick === k;
                     return h('button', { type: 'button', key: k, role: 'radio', 'aria-checked': on ? 'true' : 'false', onClick: function () { setPick(k); },
@@ -23634,7 +25511,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   })
                 ),
                 h('p', { className: 'text-xs text-slate-700 mt-2' }, __alloT('stem.weldlab.run_pred_hint', 'Your answer is checked against what actually happens in your run, in the review.'))
-              )
+              )))
             ),
             // Weld station
             h('section', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-3 sm:p-4 space-y-3' },
@@ -23654,24 +25531,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               ),
               h('div', { className: 'h-2 rounded-full overflow-hidden bg-slate-200 text-slate-700', style: BAR_TRACK_STYLE, 'aria-hidden': true },
                 h('div', { className: 'h-full bg-orange-600', style: barFillStyle(progressPct) })),
-              h('details', { className: 'text-xs text-slate-800' },
-                h('summary', { className: 'cursor-pointer font-bold text-slate-800' }, __alloT('stem.weldlab.run_lg_h', 'Reading the picture')),
-                h('ul', { className: 'mt-1 space-y-0.5 list-disc pl-5' },
-                  h('li', null, __alloT('stem.weldlab.run_lg_bead', 'The bead glows white-hot at the puddle and cools to grey behind the torch; ripples point the way it travelled.')),
-                  h('li', null, __alloT('stem.weldlab.run_lg_plate', 'Yellow dashed line: the plate thins from 1/4 in. to 1/8 in. Dark slit: fit-up gap. Bump: tack weld. Orange tint: plate heat.')),
-                  h('li', null, __alloT('stem.weldlab.run_lg_trace', 'Lower strip: penetration (line, thicker and red when out of spec) against the green spec band. Red dashes: the plate thickness, where the weld melts through.')),
-                  h('li', null, __alloT('stem.weldlab.run_lg_defects', 'On the bead: black holes are burn-through, dark grooves along the edges are undercut, black edge lines on a narrow ropey bead are lack of fusion, pinholes are porosity, light dots are spatter.')),
-                  h('li', null, __alloT('stem.weldlab.run_lg_markers', 'Numbered yellow circles mark events; the review lists them with the same numbers.'))
-                )
-              ),
-              !result || running ? h('div', { className: 'grid grid-cols-1 lg:grid-cols-3 gap-3 items-start' },
-                h('div', { className: 'space-y-2 min-w-0 lg:col-span-2' },
-                  statusPill(showHud, running),
-                  renderReadouts(showHud)
-                ),
-                h('div', null, renderXSection(showHud),
-                  h('p', { className: 'text-[0.6875rem] text-slate-700 mt-1' }, __alloT('stem.weldlab.run_xs_caption', 'Grey: plate and crown. Orange: melted zone. Green dashes: spec band. Red tip: melted through.')))
-              ) : null,
+              !result || running ? statusPill(showHud, running) : null,
               !result || running ? h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3' },
                 h(LabeledSlider, {
                   label: __alloT('stem.weldlab.run_sl_travel', 'Travel speed'),
@@ -23700,7 +25560,24 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   : h('button', { type: 'button', onClick: stopRun,
                       className: 'flex-1 px-5 py-3 rounded-xl bg-slate-700 text-white font-black text-lg shadow-lg hover:bg-slate-800 transition focus:outline-none focus:ring-4 ring-slate-500/40' },
                       __alloT('stem.weldlab.run_btn_stop', '⏹ Stop run (no score)'))
-              ) : null
+              ) : null,
+              !result || running ? h('div', { className: 'grid grid-cols-1 lg:grid-cols-3 gap-3 items-start' },
+                h('div', { className: 'space-y-2 min-w-0 lg:col-span-2' },
+                  renderReadouts(showHud)
+                ),
+                h('div', null, renderXSection(showHud),
+                  h('p', { className: 'text-[0.6875rem] text-slate-700 mt-1' }, __alloT('stem.weldlab.run_xs_caption', 'Grey: plate and crown. Orange: melted zone. Green dashes: spec band. Red tip: melted through.')))
+              ) : null,
+              h('details', { className: 'text-xs text-slate-800' },
+                h('summary', { className: 'cursor-pointer font-bold text-slate-800' }, __alloT('stem.weldlab.run_lg_h', 'Reading the picture')),
+                h('ul', { className: 'mt-1 space-y-0.5 list-disc pl-5' },
+                  h('li', null, __alloT('stem.weldlab.run_lg_bead', 'The bead glows white-hot at the puddle and cools to grey behind the torch; ripples point the way it travelled.')),
+                  h('li', null, __alloT('stem.weldlab.run_lg_plate', 'Yellow dashed line: the plate thins from 1/4 in. to 1/8 in. Dark slit: fit-up gap. Bump: tack weld. Orange tint: plate heat.')),
+                  h('li', null, __alloT('stem.weldlab.run_lg_trace', 'Lower strip: penetration (line, thicker and red when out of spec) against the green spec band. Red dashes: the plate thickness, where the weld melts through.')),
+                  h('li', null, __alloT('stem.weldlab.run_lg_defects', 'On the bead: black holes are burn-through, dark grooves along the edges are undercut, black edge lines on a narrow ropey bead are lack of fusion, pinholes are porosity, light dots are spatter.')),
+                  h('li', null, __alloT('stem.weldlab.run_lg_markers', 'Numbered yellow circles mark events; the review lists them with the same numbers.'))
+                )
+              )
             ),
             result && !running && renderReview(),
             h(TeacherNotes, {
@@ -23951,7 +25828,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 onClick: startReview,
                 'aria-disabled': foundKeys.length ? 'false' : 'true',
                 className: 'px-4 py-2 rounded-xl font-bold text-sm focus:outline-none focus:ring-4 ring-orange-500/40 ' + (foundKeys.length ? 'bg-orange-700 text-white hover:bg-orange-800' : 'bg-slate-200 text-slate-700 cursor-not-allowed')
-              }, __alloFill(__alloT('stem.weldlab.dh2_rv_start', '🃏 Start a {value1}-card review'), { value1: foundKeys.length })),
+              }, foundKeys.length ? __alloFill(__alloT('stem.weldlab.dh2_rv_start', '🃏 Start a {value1}-card review'), { value1: foundKeys.length }) : __alloT('stem.weldlab.wl3_rv_locked', '🃏 Card review (locked)')),
               h('span', { className: 'text-xs text-slate-700' }, foundKeys.length ? __alloT('stem.weldlab.dh2_rv_why', 'Recalling from memory builds the library faster than re-reading it.') : __alloT('stem.weldlab.dh2_rv_none', 'Find a defect in Defect Hunt first: you review what you have found.'))
             );
           }
@@ -24121,15 +25998,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('span', { 'aria-hidden': 'true' }, '🔎'),
                 __alloFill(__alloT('stem.weldlab.dh2_unfound_h', 'Still to find ({value1})'), { value1: unfoundKeys.length })
               ),
+              h('p', { className: 'text-base text-slate-800 mb-2' }, __alloT('stem.weldlab.wl3_map_say', 'This map shows where on a weld each one hides, not what it looks like. Match the numbers to the list.')),
+              h('div', { className: 'mb-3' }, wl2DefectMap(h, unfoundKeys, __alloFill(__alloT('stem.weldlab.wl3_map_alt', 'Map of a weld from above and cut across, with numbered places to look: {value1}.'), { value1: unfoundKeys.map(function (k, n) { return (n + 1) + ' ' + DEFECT_INFO[k].name; }).join(', ') }),
+                { cut: __alloT('stem.weldlab.wl3_map_cut', 'Cut across'), start: __alloT('stem.weldlab.wl3_map_start', 'Start'), end: __alloT('stem.weldlab.wl3_map_end', 'End') }, isContrast)),
               h('ul', { className: 'space-y-2 list-none p-0' },
-                unfoundKeys.map(function (k) {
+                unfoundKeys.map(function (k, n) {
                   var info = DEFECT_INFO[k];
                   return h('li', { key: k, className: 'rounded-xl border-2 border-dashed border-slate-400 bg-slate-50 p-3 flex items-start gap-3' },
                     h('div', {
                       'aria-hidden': 'true',
                       className: 'flex-shrink-0 text-2xl font-black text-slate-700 flex items-center justify-center bg-slate-200 border-2 border-dashed border-slate-500',
-                      style: { width: 56, height: 56, borderRadius: '50%' }
-                    }, '?'),
+                      style: { width: 44, height: 44, borderRadius: '50%' }
+                    }, String(n + 1)),
                     h('div', { className: 'flex-1 min-w-0' },
                       h('div', { className: 'flex items-baseline gap-2 flex-wrap' },
                         h('h3', { className: 'text-sm font-black text-slate-800' }, info.name),
@@ -25787,6 +27667,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   ),
                   h('p', { className: 'text-sm text-slate-800' }, band.text)
                 ),
+                wl2ZoneScale(h, { min: 0, max: 1, value: ceValue, valueText: ceValue.toFixed(2), on: riskName, isContrast: isContrast, attrs: { 'data-weld-ce-scale': ceValue.toFixed(3) }, ticks: [0, 0.4, 0.55, 0.7, 1], tickText: function (t) { return t === 1 ? '1+' : String(t); },
+                  label: __alloFill(__alloT('stem.weldlab.wl3_ce_scale', 'Carbon equivalent {value1} on a scale from 0 to 1. It falls in the {value2} band.'), { value1: ceValue.toFixed(2), value2: riskName }),
+                  zones: CE_BANDS.map(function (b, bi) { var stops = [0, 0.4, 0.55, 0.7, 1]; return { id: b.risk, name: b.risk, from: stops[bi], to: stops[bi + 1], color: ['#6ee7b7', '#fcd34d', '#fb923c', '#f87171'][bi] }; }) }),
                 cePredNow && h('p', { className: 'text-sm font-bold ' + (cePredNow.band === riskName ? 'text-emerald-800' : 'text-rose-800') },
                   cePredNow.band === riskName
                     ? __alloFill(__alloT('stem.weldlab.met2_ce_pred_right', '✅ You predicted {value1}, and it is {value2}.'), { value1: cePredNow.band, value2: riskName })
@@ -26432,16 +28315,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var content;
         if (section === 'overview') {
           content = h('div', { className: 'space-y-3' },
+            h(WeldBigPicture, { id: 'metallurgy', bare: true }),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.welding_metallurgy_is_the_science_of_w', 'Welding metallurgy is the science of what happens to metal when you heat it past its melting point, mix in filler, and let it cool. Most welding failures happen here — not in arc striking, not in technique — but in metallurgical changes the welder didn\'t understand. A skilled welder + bad metallurgy choices = cracked weld. A novice + correct procedure = sound weld.')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.this_module_covers_the_science_the_wel', 'This module covers the science. The Weld Bead Lab covers the technique. Codes + Standards covers the legal framework. All three are layers in becoming a qualified welder.')),
-            h('div', { className: 'bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4' },
-              h('div', { className: 'text-xs font-bold uppercase tracking-wider text-emerald-900 mb-2' }, __alloT('stem.weldlab.three_regions_every_weld_has', 'Three regions every weld has')),
-              h('ul', { className: 'space-y-1 text-sm text-slate-800' },
-                h('li', null, h('strong', { className: 'text-emerald-900' }, __alloT('stem.weldlab.1_fusion_zone_fz', '1. Fusion zone (FZ): ')), __alloT('stem.weldlab.the_metal_that_actually_melted_mixed_w', 'The metal that actually melted + mixed with filler + resolidified. Properties are partly base metal, partly filler metal (dilution).')),
-                h('li', null, h('strong', { className: 'text-emerald-900' }, __alloT('stem.weldlab.2_heat_affected_zone_haz', '2. Heat-Affected Zone (HAZ): ')), __alloT('stem.weldlab.base_metal_that_didn_t_melt_but_got_ho', 'Base metal that didn\'t melt but got hot enough to change microstructure. The most failure-prone region of any weld.')),
-                h('li', null, h('strong', { className: 'text-emerald-900' }, __alloT('stem.weldlab.3_unaffected_base_metal_bm', '3. Unaffected base metal (BM): ')), __alloT('stem.weldlab.cooler_region_original_properties_reta_r2', 'Far enough away that nothing changed: original properties retained. With matching filler and a sound weld, a tensile test usually breaks out here, in the base metal, not in the weld.'))
-              )
-            ),
             h('div', { className: 'bg-orange-50 border-2 border-orange-300 rounded-xl p-3 space-y-2' },
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-orange-900' }, __alloT('stem.weldlab.met2_ov_tools', '🧪 Four explorers in this module')),
               h('div', { className: 'flex flex-wrap gap-2' },
@@ -26491,6 +28367,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'rounded-xl border-2 p-3 space-y-2', style: { background: isContrast ? '#000000' : '#fff1f2', color: isContrast ? '#ffffff' : '#0f172a', borderColor: isContrast ? '#ffffff' : '#fda4af' } },
               h('h4', { className: 'text-sm font-bold', style: { color: isContrast ? '#ffff00' : '#881337' } }, __alloT('stem.weldlab.met4_sens_reducing', 'Reducing sensitization')),
               h('p', { className: 'text-sm' }, __alloT('stem.weldlab.welding_inherently_puts_the_haz_throug', 'Welding inherently puts the HAZ through this temperature range. The longer it stays there, the more sensitization.')),
+              h('div', { 'data-weld-stainless-fixes': '', 'aria-hidden': 'true', style: { display: 'flex', flexWrap: 'wrap', gap: 10 } }, [__alloT('stem.weldlab.wl5_ss_1', 'Less heat: weld fast, no preheat'), __alloT('stem.weldlab.wl5_ss_2', 'Less carbon: L grades'), __alloT('stem.weldlab.wl5_ss_3', 'Ti or Nb takes the carbon, so chromium stays')].map(function (t, i) {
+                return h('div', { key: i, style: { flex: '1 1 170px', maxWidth: 300 } }, wl5Stainless(h, i, isContrast), h('div', { className: 'text-sm font-bold', style: { marginTop: 4 } }, '(' + (i + 1) + ') ' + t));
+              })),
               h('p', { className: 'text-sm' }, __alloT('stem.weldlab.three_solutions_1_low_heat_input_weldi', 'Three solutions: (1) Low-heat-input welding (TIG, fast travel, no preheat). (2) "L-grade" stainless (304L, 316L) — low carbon (<0.03%) = less carbide formation. (3) "Stabilized" grades (321, 347) — contain Ti or Nb that form carbides preferentially, sparing Cr.'))
             ),
             h('div', { className: 'bg-slate-50 border-2 border-slate-300 rounded-xl p-3' },
@@ -26529,6 +28408,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.hot_cracking_vs_cold_cracking', '💥 Hot cracking vs cold cracking')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.welds_crack_two_distinct_ways_at_two_d', 'Welds crack two distinct ways at two distinct times. Confusing them = wrong fix = re-cracked weld.')),
+            h(WeldBigPicture, { id: 'cracking' }),
             h('div', { className: 'bg-orange-50 border-2 border-orange-300 rounded-xl p-4 space-y-2' },
               h('div', { className: 'text-base font-bold text-orange-900' }, __alloT('stem.weldlab.hot_cracking_solidification_cracking', '🔥 Hot Cracking (Solidification Cracking)')),
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.met2_lbl_when', 'When: ')), __alloT('stem.weldlab.during_solidification_while_metal_is_s', 'During solidification, while metal is still partially molten. Cracks appear immediately after welding.')),
@@ -27607,6 +29487,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 }, t.label);
               })
             ),
+            codesTab === 'read' && h(WeldBigPicture, { id: 'codes' }),
             body,
             h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4' },
               h('div', { className: 'text-xs font-bold uppercase text-slate-700 mb-2' }, __alloT('stem.weldlab.insp2_related', 'Keep going')),
@@ -27980,6 +29861,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               why: __alloT('stem.weldlab.pipe2_mq_asme_why', 'TIG root pass on stainless + carbon steel pipe = the gold standard of pipe welding.') }
           ];
           return h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-5 space-y-4' },
+            h(WeldBigPicture, { id: 'qualPrep', bare: true }),
             h('h3', { className: 'text-lg font-black text-sky-900' }, __alloT('stem.weldlab.what_is_welder_qualification', 'What is welder qualification?')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.welder_qualification_the_formal_proces', 'Welder qualification = the formal process of proving you can produce welds that meet a specific code (AWS, ASME, API) on specific materials in specific positions. Without current qualification, you cannot legally weld on most jobs that require code-quality work.')),
             h('h3', { className: 'text-base font-black text-sky-900' }, __alloT('stem.weldlab.the_test_process', '🎯 The test process')),
@@ -27992,16 +29874,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('li', null, h('strong', null, __alloT('stem.weldlab.pass_wpq_issued', 'Pass = WPQ issued: ')), __alloT('stem.weldlab.you_get_a_welder_performance_qualifica', 'You get a Welder Performance Qualification card good for 6 months (extends with documented continuous use).'))
             ),
             h('h3', { className: 'text-base font-black text-sky-900 mt-4' }, __alloT('stem.weldlab.most_marketable_qualifications', '🪈 Most marketable qualifications')),
+            h('p', { 'data-weld-qual-key': '', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl6_qual_key', 'Each picture shows how the metal is held, or what fills the joint. Green bars show pay for one hour, all on the same $0 to $80 scale.')),
             h('div', { className: 'space-y-2' },
               cards.map(function (q, i) {
-                return h('div', { key: i, className: 'bg-sky-50 border-2 border-sky-300 rounded-xl p-3' },
+                return h('div', { key: i, className: 'weldlab-side bg-sky-50 border-2 border-sky-300 rounded-xl p-3', style: { '--side': '112px' } },
                   h('div', { className: 'flex justify-between items-baseline mb-1 flex-wrap gap-2' },
                     h('span', { className: 'font-black text-sky-900' }, q.name),
                     h('span', { className: 'font-mono text-xs text-sky-800' }, q.pay)
-                  ),
+                  ), h('div', { className: 'weldlab-full', style: { minWidth: 0 } },
+                  wl2WageBar(h, q.pay, 'hour', CAR2_HOURS, isContrast, 80),
                   h('p', { className: 'text-xs text-slate-800' }, h('strong', null, __alloT('stem.weldlab.pipe2_where', 'Where: ')), q.who),
                   h('p', { className: 'text-xs text-slate-800' }, h('strong', null, __alloT('stem.weldlab.pipe2_why', 'Why: ')), q.why)
-                );
+                ), wl6QualArt(h, ['6g', '6gr', '4g', 'asme'][i], isContrast));
               })
             ),
             h('div', { className: 'flex flex-wrap gap-2 pt-2 border-t border-slate-200' },
@@ -28080,7 +29964,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('text', { x: 31, y: 26, textAnchor: 'middle', fill: '#000000', fontSize: 14, fontWeight: 900 }, pos),
               h('path', { d: 'M216 23H160V47', fill: 'none', stroke: weld, strokeWidth: 2, strokeDasharray: '4 3' }),
               h('text', { x: 220, y: 27, fill: ink, fontSize: 12 }, __alloT('stem.weldlab.qp3_weld', 'Weld'))),
-            h('figcaption', { style: { fontSize: '11px', marginTop: '5px', lineHeight: 1.45, color: isContrast ? '#ffffff' : '#475569' } },
+            h('figcaption', { style: { fontSize: '0.75rem', marginTop: '5px', lineHeight: 1.45, color: isContrast ? '#ffffff' : '#475569' } },
               __alloT('stem.weldlab.qp3_specimen_note', 'Joint family sketch, not an orientation or test setup. Read the named production position beside it.')));
         }
         function renderCoverageInspector(ids, scope, cell, pickCell, need, heldCount) {
@@ -30100,6 +31984,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var content;
         if (sect === 'overview') {
           content = h('div', { className: 'space-y-3' },
+            h(WeldBigPicture, { id: 'pipeWelding', bare: true }),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.pipe_welding_is_its_own_discipline_wit', 'Pipe welding is its own discipline within the welding trade. The geometry is different (curved surface, not flat), the technique demands constant adjustment as the bead climbs around the circumference, multiple passes build up the joint, and the consequences of a bad weld are higher — a pipe weld holding pressurized gas at 2,000 psi cannot leak.')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.a_welder_who_can_do_6g_on_small_diamet', 'A welder who can do 6G on small-diameter pipe (2-3" Sch 80) with X-ray-quality results is among the highest-paid skilled tradespeople in North America. Pipeline + nuclear + refinery work routinely pays $40-80/hr + per-diem + travel.')),
             h('div', { className: 'bg-indigo-50 border-2 border-indigo-300 rounded-xl p-4' },
@@ -30161,11 +32046,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.pipeline_welding_is_its_own_subculture', 'Pipeline welding is its own subculture within pipe welding. Cross-country (oil + gas transmission) pipelines run from gas fields/wellheads to refineries/distribution. The work is mobile (move along the right-of-way as construction progresses), outdoor, often remote, and pays exceptionally well.')),
             h('div', { className: 'bg-indigo-50 border-2 border-indigo-300 rounded-xl p-4 space-y-2' },
               h('div', { className: 'text-sm font-bold text-indigo-900' }, __alloT('stem.weldlab.the_pipeline_weld_crew_structure', '🔧 The pipeline weld crew structure')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.stringer_bead', 'Stringer bead: ')), __alloT('stem.weldlab.first_welder_lays_the_root_pass_on_the', 'First welder lays the root pass on the joint as soon as alignment clamps come off. Usually downhill stick (E6010 cellulosic electrode) for fast root.')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.hot_pass', 'Hot pass: ')), __alloT('stem.weldlab.second_welder_follows_immediately_adds', 'Second welder follows immediately + adds hot pass. Burns out any defects from root.')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.filler_hands', 'Filler hands: ')), __alloT('stem.weldlab.2_4_welders_add_fill_passes_simultaneo', '2-4 welders add fill passes simultaneously (different sides of the joint). Speed is critical — pipeline construction is paid per foot of pipe laid.')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.cap_hand', 'Cap hand: ')), __alloT('stem.weldlab.final_welder_does_cap_pass_cleanest_mo', 'Final welder does cap pass. Cleanest + most visible — also the welder whose work everyone sees.')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.tie_in_welder', 'Tie-in welder: ')), __alloT('stem.weldlab.specialist_who_joins_separate_pipeline', 'Specialist who joins separate pipeline sections together. Often the hardest welds (no alignment clamps, must fit existing pipe). Senior position.'))
+              h('p', { 'data-weld-crew-key': '', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl6_crew_key', 'Each picture is the joint cut across. Bright metal is what that welder adds. Darker metal was already there.')),
+              h('div', { className: 'weldlab-side', style: { '--side': '104px', alignItems: 'center' } }, h('div', { style: { minWidth: 0 } }, h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.stringer_bead', 'Stringer bead: ')), __alloT('stem.weldlab.first_welder_lays_the_root_pass_on_the', 'First welder lays the root pass on the joint as soon as alignment clamps come off. Usually downhill stick (E6010 cellulosic electrode) for fast root.'))), wl6CrewArt(h, 0, isContrast)),
+              h('div', { className: 'weldlab-side', style: { '--side': '104px', alignItems: 'center' } }, h('div', { style: { minWidth: 0 } }, h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.hot_pass', 'Hot pass: ')), __alloT('stem.weldlab.second_welder_follows_immediately_adds', 'Second welder follows immediately + adds hot pass. Burns out any defects from root.'))), wl6CrewArt(h, 1, isContrast)),
+              h('div', { className: 'weldlab-side', style: { '--side': '104px', alignItems: 'center' } }, h('div', { style: { minWidth: 0 } }, h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.filler_hands', 'Filler hands: ')), __alloT('stem.weldlab.2_4_welders_add_fill_passes_simultaneo', '2-4 welders add fill passes simultaneously (different sides of the joint). Speed is critical — pipeline construction is paid per foot of pipe laid.'))), wl6CrewArt(h, 2, isContrast)),
+              h('div', { className: 'weldlab-side', style: { '--side': '104px', alignItems: 'center' } }, h('div', { style: { minWidth: 0 } }, h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.cap_hand', 'Cap hand: ')), __alloT('stem.weldlab.final_welder_does_cap_pass_cleanest_mo', 'Final welder does cap pass. Cleanest + most visible — also the welder whose work everyone sees.'))), wl6CrewArt(h, 3, isContrast)),
+              h('div', { className: 'weldlab-side', style: { '--side': '104px', alignItems: 'center' } }, h('div', { style: { minWidth: 0 } }, h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.tie_in_welder', 'Tie-in welder: ')), __alloT('stem.weldlab.specialist_who_joins_separate_pipeline', 'Specialist who joins separate pipeline sections together. Often the hardest welds (no alignment clamps, must fit existing pipe). Senior position.'))), wl6CrewArt(h, 4, isContrast))
             ),
             h('div', { className: 'bg-slate-50 border-2 border-slate-300 rounded-xl p-3' },
               h('div', { className: 'text-xs font-bold uppercase text-slate-900 mb-1' }, __alloT('stem.weldlab.the_pay_reality', '💰 The pay reality')),
@@ -30195,6 +32081,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         } else if (sect === 'specialty') {
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.specialty_pipe_pay_scale', '⭐ Specialty pipe + pay scale')),
+            h('p', { 'data-weld-wage-key': 'year', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl4_wage_year', 'Green bars show a full-time year of pay, all on the same $0 to $200K scale. Hourly pay is counted as 2,080 hours, with no overtime or travel money.')),
             h('div', { className: 'space-y-2' },
               [{ name: __alloT('stem.weldlab.nuclear_pipe_welder', 'Nuclear pipe welder'), pay: '$55-95/hr + per-diem', what: 'ASME III Section requires extensive qualifications (Class 1 — primary reactor coolant; Class 2 — auxiliary; Class 3 — service). Every weld X-rayed + ultrasonically tested. Stop work for any irregularity. Among highest-paid welding work.' },
                { name: __alloT('stem.weldlab.pipeline_tie_in_welder', 'Pipeline tie-in welder'), pay: '$60-90/hr + per-diem', what: 'Joins separate pipeline sections — the hardest welds because there\'s no alignment + restricted access. Often the most experienced welder on a crew. Travel-heavy.' },
@@ -30207,6 +32094,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('span', { className: 'font-black text-indigo-900' }, s.name),
                     h('span', { className: 'font-mono text-xs text-indigo-700' }, s.pay)
                   ),
+                  wl2WageBar(h, s.pay, 'year', CAR2_HOURS, isContrast),
                   h('p', { className: 'text-sm text-slate-800' }, s.what)
                 );
               })
@@ -30793,7 +32681,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   className: 'w-full px-3 py-2 rounded-lg text-sm font-bold focus:outline-none focus:ring-2 ring-orange-500/50 ' + (robArc ? 'bg-orange-700 text-white border-4 border-orange-900' : 'bg-white text-slate-800 border-2 border-dashed border-slate-500') },
                   robArc ? __alloT('stem.weldlab.tech2_rob_arc_on_btn', '🔥 Arc ON for this move') : __alloT('stem.weldlab.tech2_rob_arc_off_btn', '○ Arc OFF for this move')),
                 h('div', { className: 'flex items-center gap-2 flex-wrap' },
-                  h('div', { className: 'grid grid-cols-3 gap-1', role: 'group', 'aria-label': __alloT('stem.weldlab.tech2_rob_dpad', 'Move the cursor') },
+                  h('div', { className: 'weldlab-dpad', role: 'group', 'aria-label': __alloT('stem.weldlab.tech2_rob_dpad', 'Move the cursor') },
                     h('span', null),
                     h('button', { type: 'button', onClick: function () { robMoveCursor(0, -1); }, 'aria-label': __alloT('stem.weldlab.tech2_rob_up', 'Cursor up'), className: 'w-9 h-9 rounded bg-white border border-slate-400 font-bold text-slate-800 focus:outline-none focus:ring-2 ring-zinc-500/50' }, '↑'),
                     h('span', null),
@@ -30801,7 +32689,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('button', { type: 'button', onClick: function () { robMoveCursor(0, 1); }, 'aria-label': __alloT('stem.weldlab.tech2_rob_down', 'Cursor down'), className: 'w-9 h-9 rounded bg-white border border-slate-400 font-bold text-slate-800 focus:outline-none focus:ring-2 ring-zinc-500/50' }, '↓'),
                     h('button', { type: 'button', onClick: function () { robMoveCursor(1, 0); }, 'aria-label': __alloT('stem.weldlab.tech2_rob_right', 'Cursor right'), className: 'w-9 h-9 rounded bg-white border border-slate-400 font-bold text-slate-800 focus:outline-none focus:ring-2 ring-zinc-500/50' }, '→')
                   ),
-                  h('div', { className: 'flex-1 min-w-[150px] space-y-1' },
+                  h('div', { className: 'space-y-1', style: { flex: '1 1 150px' } },
                     h('div', { className: 'text-xs font-mono text-slate-800' }, __alloFill(__alloT('stem.weldlab.tech2_rob_cursor_at', 'Cursor: x {value1}, y {value2} mm'), { value1: robMm(robCur.x), value2: robMm(robCur.y) })),
                     h('button', { type: 'button', onClick: function () { robAddPoint(robCur.x, robCur.y); }, className: 'w-full px-3 py-2 rounded-lg bg-zinc-800 text-white text-sm font-bold hover:bg-zinc-900 focus:outline-none focus:ring-4 ring-zinc-500/50' }, __alloT('stem.weldlab.tech2_rob_add', '＋ Teach point here'))
                   )
@@ -31287,6 +33175,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
         if (sect === 'overview') {
           content = h('div', { className: 'space-y-3' },
+            h(WeldBigPicture, { id: 'robotic', bare: true }),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.industrial_robotic_welding_has_been_tr', 'Industrial robotic welding has been transforming high-volume manufacturing since the 1980s. Automotive body assembly, appliance fabrication, structural steel, agricultural equipment, defense — all heavily robotic. A robot can weld 24/7 with consistent quality + speed manual welders can\'t match.')),
             h('div', { className: 'bg-zinc-50 border-2 border-zinc-300 rounded-xl p-4 space-y-2' },
               h('div', { className: 'text-sm font-bold text-zinc-900' }, __alloT('stem.weldlab.what_robots_do_better_than_humans', 'What robots do better than humans')),
@@ -31328,12 +33217,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { name: 'KUKA', country: __alloT('stem.weldlab.tech2_rob_germany', 'Germany (Midea-owned)'), share: __alloT('stem.weldlab.tech2_rob_big4', 'One of the "big four"'), notes: __alloT('stem.weldlab.tech2_rob_kuka', 'The orange robots. KR CYBERTECH for arc welding. KUKA.Sim simulation. Strong in German auto and aerospace.') },
                { name: __alloT('stem.weldlab.yaskawa_motoman', 'Yaskawa Motoman'), country: __alloT('stem.weldlab.tech2_rob_japan', 'Japan'), share: __alloT('stem.weldlab.tech2_rob_big4', 'One of the "big four"'), notes: __alloT('stem.weldlab.tech2_rob_yaskawa', 'Blue-painted robots. The Motoman arc-welding arms are common in US welding cells. MotoSim simulation.') },
                { name: __alloT('stem.weldlab.lincoln_esab_miller', 'Lincoln + ESAB + Miller'), country: 'USA', share: __alloT('stem.weldlab.tech2_rob_integrators', 'Welding-system makers'), notes: __alloT('stem.weldlab.tech2_rob_weldoems', 'These welding-equipment makers partner with robot makers to sell turn-key welding cells, supplying the power source, wire feeder and torch the robot carries.') }].map(function(b, i) {
-                return h('div', { key: i, className: 'bg-zinc-50 border-2 border-zinc-300 rounded-xl p-3' },
+                var paint = ['#facc15', '#f1f5f9', '#f97316', '#2563eb'][i];
+                return h('div', { key: i, className: 'bg-zinc-50 border-2 border-zinc-300 rounded-xl p-3', style: { display: 'flex', flexWrap: 'nowrap', gap: 12, alignItems: 'flex-start' } },
+                  paint && wl2RobotPaint(h, paint, isContrast),
+                  h('div', { style: { minWidth: 0, flex: '1 1 0' } },
                   h('div', { className: 'flex justify-between items-baseline mb-1 flex-wrap' },
                     h('span', { className: 'font-black text-zinc-900' }, b.name),
                     h('span', { className: 'text-xs font-mono text-zinc-700' }, b.country + ' · ' + b.share)
                   ),
-                  h('p', { className: 'text-sm text-slate-800' }, b.notes)
+                  h('p', { className: 'text-sm text-slate-800' }, b.notes))
                 );
               })
             )
@@ -31386,6 +33278,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         } else if (sect === 'careers') {
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.careers_in_robotic_automated_welding', '💼 Careers in robotic + automated welding')),
+            h('p', { 'data-weld-wage-key': 'year', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl4_wage_year', 'Green bars show a full-time year of pay, all on the same $0 to $200K scale. Hourly pay is counted as 2,080 hours, with no overtime or travel money.')),
             h('div', { className: 'space-y-2' },
               [{ role: 'Robot welding operator', pay: '$25-40/hr', desc: __alloT('stem.weldlab.loads_unloads_parts_monitors_cell_oper', 'Loads/unloads parts, monitors cell operation, performs minor adjustments + maintenance. Entry-level. Often a starting point.') },
                { role: 'Robot programmer/technician', pay: '$30-55/hr', desc: __alloT('stem.weldlab.programs_new_parts_teaches_paths_troub', 'Programs new parts + teaches paths + troubleshoots. Often a welder who learned programming. Strong demand.') },
@@ -31398,6 +33291,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('span', { className: 'font-black text-zinc-900' }, c.role),
                     h('span', { className: 'font-mono text-xs text-zinc-700' }, c.pay)
                   ),
+                  wl2WageBar(h, c.pay, 'year', CAR2_HOURS, isContrast),
                   h('p', { className: 'text-sm text-slate-800' }, c.desc)
                 );
               })
@@ -32418,10 +34312,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             )
           );
         }
-        function demoMt() {
-          var ferro = ndtMat === 'cs', els = [];
+        function demoMt(mat) {
+          var ferro = mat === 'cs', els = [];
           els.push(h('rect', { key: 'bg', x: 0, y: 0, width: 320, height: 160, rx: 10, fill: '#0f172a' }));
-          els.push(h('rect', { key: 'pl', x: 20, y: 30, width: 280, height: 104, fill: ndtMat === 'al' ? '#cbd5e1' : (ferro ? '#64748b' : '#a1a1aa') }));
+          els.push(h('rect', { key: 'pl', x: 20, y: 30, width: 280, height: 104, fill: mat === 'al' ? '#cbd5e1' : (ferro ? '#64748b' : '#a1a1aa') }));
           els.push(h('rect', { key: 'yb', x: 30, y: 8, width: 260, height: 12, fill: '#334155' }));
           els.push(h('rect', { key: 'yn', x: 30, y: 20, width: 26, height: 120, fill: '#b91c1c' }));
           els.push(h('rect', { key: 'ys', x: 264, y: 20, width: 26, height: 120, fill: '#1d4ed8' }));
@@ -32444,7 +34338,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             }
           }
           var aria = !ferro
-            ? __alloFill(__alloT('stem.weldlab.insp2_mt_aria_none', 'MT demo on {value1}: no magnetic field forms in the plate, so no particles gather at the crack.'), { value1: MAT_LBL[ndtMat] })
+            ? __alloFill(__alloT('stem.weldlab.insp2_mt_aria_none', 'MT demo on {value1}: no magnetic field forms in the plate, so no particles gather at the crack.'), { value1: MAT_LBL[mat] })
             : (across ? __alloT('stem.weldlab.insp2_mt_aria_across', 'MT demo: field lines run between the yoke poles and jump over a crack that crosses them; yellow particles pile up along the crack.')
               : __alloT('stem.weldlab.insp2_mt_aria_along', 'MT demo: the crack runs parallel to the field lines, which pass it undisturbed; no particles gather.'));
           return h('svg', { viewBox: '0 0 320 160', className: 'w-full h-auto rounded-xl', style: { display: 'block', maxWidth: '520px' }, role: 'img', 'aria-label': aria }, els);
@@ -32617,12 +34511,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           { id: 'ut', label: __alloT('stem.weldlab.insp2_d_ut', 'UT: A-scan') },
           { id: 'rt', label: __alloT('stem.weldlab.insp2_d_rt', 'RT: beam angle') }
         ];
-        function renderDemo() {
+        // `mat` is the plate being tested: the chooser passes the learner's pick, the
+        // lesson tab always tests carbon steel because it has no material switch.
+        function demoBody(which, mat) {
           var body;
-          if (ndtDemo === 'mt') {
-            var ferro = ndtMat === 'cs';
+          if (which === 'mt') {
+            var ferro = mat === 'cs';
             body = h('div', { className: 'space-y-2' },
-              demoMt(),
+              demoMt(mat),
               h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.insp2_mt_dir', 'Field direction'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
                 [['across', __alloT('stem.weldlab.insp2_mt_across', 'Field across the crack')], ['along', __alloT('stem.weldlab.insp2_mt_along', 'Field along the crack')]].map(function (o) {
                   var sel = mtField === o[0];
@@ -32631,13 +34527,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 })
               ),
               h('p', { className: 'text-sm text-slate-800' }, !ferro
-                ? __alloFill(__alloT('stem.weldlab.insp2_mt_cap_none', '{value1} is not ferromagnetic: the yoke cannot magnetise it, so nothing gathers at the crack. Switch the material to carbon steel to see MT work.'), { value1: MAT_LBL[ndtMat] })
+                ? __alloFill(__alloT('stem.weldlab.insp2_mt_cap_none', '{value1} is not ferromagnetic: the yoke cannot magnetise it, so nothing gathers at the crack. Switch the material to carbon steel to see MT work.'), { value1: MAT_LBL[mat] })
                 : (mtField === 'across'
                   ? __alloT('stem.weldlab.insp2_mt_cap_across', 'The field has to jump the gap, so flux leaks out of the surface and the particles pile up along the crack.')
                   : __alloT('stem.weldlab.insp2_mt_cap_along', 'The field runs parallel to the crack and barely notices it: no leakage, no indication. This is why MT is done in two directions at right angles.'))),
               h('p', { className: 'text-xs text-slate-700' }, __alloT('stem.weldlab.insp2_mt_legend', 'N, S: yoke poles · white lines: magnetic field · yellow dots: magnetic particles · black line: crack (top view).'))
             );
-          } else if (ndtDemo === 'pt') {
+          } else if (which === 'pt') {
             body = h('div', { className: 'space-y-2' },
               demoPt(),
               h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.insp2_pt_steps', 'Penetrant steps'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
@@ -32650,7 +34546,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('p', { className: 'text-sm text-slate-800' }, PT_STEPS[ptStep].c),
               h('p', { className: 'text-xs text-slate-700' }, __alloT('stem.weldlab.insp2_pt_legend', 'Side view: grey = steel, red = penetrant, white = developer. Crack at the centre, sealed pore on the right.'))
             );
-          } else if (ndtDemo === 'ut') {
+          } else if (which === 'ut') {
             var tf = insp2UtTof(utDepth, ndtMat), tb = insp2UtTof(1, ndtMat), v = INSP2_SOUND[ndtMat];
             body = h('div', { 'data-ut-flight-workspace': '', className: 'space-y-2' },
               demoUt(),
@@ -32678,6 +34574,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               renderRtAnglePair()
             );
           }
+          return body;
+        }
+        function renderDemo() {
+          var body = demoBody(ndtDemo, ndtMat);
           return h('div', { className: 'bg-white rounded-2xl shadow border border-slate-300 p-4 space-y-3' },
             h('div', { className: 'text-sm font-bold text-slate-900' }, __alloT('stem.weldlab.insp2_demo_h', '🔬 See how each method works')),
             h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.weldlab.insp2_demo_pick', 'Pick a method demo'), onKeyDown: radioGroupKeys, className: 'flex flex-wrap gap-2' },
@@ -32975,6 +34875,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = renderNdt();
         } else if (sect === 'overview') {
           content = h('div', { className: 'space-y-3' },
+            h(WeldBigPicture, { id: 'inspection', bare: true }),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.the_certified_welding_inspector_cwi_is_2', 'The Certified Welding Inspector (CWI) is the gatekeeper between a finished weld and the customer who accepts it. CWIs apply codes (AWS D1.1, ASME, API) to determine acceptance + rejection of welds, oversee non-destructive testing, audit welder qualifications, and sign off on completed work. Often the only path to certify a fabrication shop\'s output.')),
             h('div', { className: 'bg-amber-50 border-2 border-amber-300 rounded-xl p-4 space-y-2' },
               h('div', { className: 'text-sm font-bold text-amber-900' }, __alloT('stem.weldlab.cwi_pay_career', '💰 CWI pay + career')),
@@ -33008,6 +34909,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         } else if (sect === 'pt_mt') {
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.surface_defect_detection_pt_mt', '🪞 Surface defect detection — PT + MT')),
+            h('p', { className: 'text-base text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.wl3_surf_say', 'Both tests make a crack you can barely see turn into a mark you cannot miss. One uses dye, the other uses a magnet.')),
+            h('div', { 'data-weld-surface-tests': '', className: 'grid grid-cols-1 lg:grid-cols-2 gap-4' }, ['pt', 'mt'].map(function (which) {
+              return h('section', { key: which, 'data-weld-surface-test': which, 'aria-labelledby': 'weld-surface-' + which, className: 'bg-white border-2 border-slate-300 rounded-xl p-3 space-y-2', style: { minWidth: 0 } },
+                h('h4', { id: 'weld-surface-' + which, className: 'text-base font-black text-slate-900' }, which === 'pt' ? __alloT('stem.weldlab.wl3_surf_pt', 'Dye test (PT): walk through the five steps') : __alloT('stem.weldlab.wl3_surf_mt', 'Magnet test (MT): turn the field')),
+                demoBody(which, 'cs'));
+            })),
             h('div', { className: 'bg-purple-50 border-2 border-purple-300 rounded-xl p-4 space-y-2' },
               h('div', { className: 'text-sm font-bold text-purple-900' }, __alloT('stem.weldlab.pt_liquid_penetrant_testing', 'PT — Liquid Penetrant Testing')),
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, 'Process: '), __alloT('stem.weldlab.clean_surface_apply_colored_or_fluores', 'Clean surface → apply colored or fluorescent penetrant → let it seep into defects → wipe excess → apply developer (white powder) → defects show as colored or fluorescent lines.')),
@@ -33033,6 +34940,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.ultrasonic_testing_ut', '📡 Ultrasonic Testing (UT)')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.ut_uses_high_frequency_sound_waves_1_1_r2', 'UT sends high-frequency sound (typically 1-10 MHz) into the part from a transducer, through a couplant gel. Sound reflects off flaws and the back surface. Time of flight gives depth; echo height helps judge size. It is especially good at planar flaws (cracks, lack of fusion) that face the beam, and at measuring thickness.')),
+            h(WeldUtScan, null),
             h('div', { className: 'bg-cyan-50 border-2 border-cyan-300 rounded-xl p-4 space-y-2' },
               h('div', { className: 'text-sm font-bold text-cyan-900' }, __alloT('stem.weldlab.how_ut_works', '🔧 How UT works')),
               h('p', { className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.1_transducer_piezoelectric_crystal_pre', '1. Transducer (piezoelectric crystal) pressed against surface with couplant gel.')),
@@ -33055,6 +34963,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.radiographic_testing_rt', '☢ Radiographic Testing (RT)')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.rt_uses_x_rays_or_gamma_rays_to_image_', 'RT uses X-rays or gamma rays to image weld interiors. The part is placed between the radiation source + film/digital detector. Denser metal absorbs more radiation → shows as light areas on the film. Defects (less dense) appear as dark areas. The traditional gold standard for pipe weld inspection.')),
+            h(WeldBigPicture, { id: 'rt' }),
             h('div', { className: 'bg-amber-50 border-2 border-amber-300 rounded-xl p-4 space-y-2' },
               h('div', { className: 'text-sm font-bold text-amber-900' }, __alloT('stem.weldlab.two_source_types', '🔧 Two source types')),
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.x_ray_electronic', 'X-ray (electronic): ')), __alloT('stem.weldlab.x_rays_generated_by_accelerating_elect', 'X-rays generated by accelerating electrons. Source can be turned off when not in use. Used in shops + controlled environments. Better image quality.')),
@@ -33089,6 +34998,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.the_aws_cwi_exam', '📝 The AWS CWI Exam')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.the_cwi_exam_is_one_of_the_more_demand_r2', 'The CWI exam is one of the more demanding professional certifications in welding. It has three parts, each scored separately (check the current AWS exam guide for question counts and times):')),
+            h(WeldBigPicture, { id: 'cwiExam' }),
             h('div', { className: 'space-y-2' },
               [{ part: __alloT('stem.weldlab.insp2_part_a', 'Part A — Fundamentals'), desc: __alloT('stem.weldlab.150_multiple_choice_questions_welding__r2', 'Closed book. 150 multiple-choice questions: welding processes, metallurgy, weld design, distortion + residual stress, weld + base metal discontinuities, destructive + non-destructive examination, joint design, welding symbols, basic codes + standards.') },
                { part: __alloT('stem.weldlab.insp2_part_b', 'Part B — Practical'), desc: __alloT('stem.weldlab.46_multiple_choice_visual_inspection_o_r2', 'Hands-on. Measure plastic replicas of real welds with inspection gauges, identify discontinuities, and apply the acceptance criteria in the Book of Specifications supplied with the exam. The Inspector\'s Bench tab practises this skill.') },
@@ -34236,6 +36146,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var content;
         if (sect === 'overview') {
           content = h('div', { className: 'space-y-3' },
+            h(WeldBigPicture, { id: 'consumables', bare: true }),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.welding_consumables_electrodes_wires_r', 'Welding consumables (electrodes, wires, rods, gases, flux) are the variable cost of every weld. Picking the right consumable for the job is half the welder\'s skill — wrong electrode + same machine + same hands = bad weld + cracked joint + wasted time + rejected work.')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.this_module_covers_the_consumables_sys', 'This module covers the consumables system in depth: electrode classifications (what the numbers mean), wire selection, shielding gas mixes, storage requirements, cost economics. Every welder needs working fluency.')),
             h('div', { className: 'bg-fuchsia-50 border-2 border-fuchsia-300 rounded-xl p-4 space-y-2' },
@@ -34262,6 +36173,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             h('h4', { className: 'text-sm font-bold text-slate-800 mt-3' }, __alloT('stem.weldlab.the_major_stick_electrodes_you_ll_enco', 'The major stick electrodes you\'ll encounter:')),
             h('div', { className: 'space-y-2' },
+              h('p', { key: 'key', 'data-weld-rod-key': '', className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.wl4_rod_key', 'The orange shape shows how deep each rod melts in. The boxes show where it can weld: F flat, H horizontal, V vertical, OH overhead. A crossed box means no.')),
               [{ name: 'E6010', tens: '60 ksi', pos: 'All positions', current: 'DC+ only (cellulosic)', coating: 'High-cellulose sodium', use: 'Pipeline root pass, structural where penetration matters. Aggressive deep-penetrating arc, "digs" into base metal. Fast-freeze (works overhead). The pipeliner\'s electrode. Iconic for cross-country pipeline.' },
                { name: 'E6011', tens: '60 ksi', pos: 'All positions', current: 'AC, DC+', coating: 'High-cellulose potassium', use: 'Like 6010 but runs on AC machines too (small farm shop, transformer welder). Slightly less penetration than 6010. Rusty/dirty metal forgiving. The handyman\'s electrode.' },
                { name: 'E6013', tens: '60 ksi', pos: 'All positions', current: 'AC, DC+, DC-', coating: 'High-titania potassium', use: 'Easy-to-strike, smooth running, mild penetration. Beginner-friendly. Good for sheet metal + cosmetic welds. Less penetration = wrong choice for structural.' },
@@ -34280,6 +36192,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('p', { className: 'text-xs text-slate-700 mb-1' },
                     h('strong', null, __alloT('stem.weldlab.tech2_cons_coating', 'Coating: ')), e.coating, ' · ',
                     h('strong', null, __alloT('stem.weldlab.tech2_cons_position', 'Position: ')), e.pos),
+                  (function () {
+                    var dig = { E6010: 'deep', E6011: 'deep', E6013: 'shallow', E7024: 'shallow' }[e.name] || 'medium';
+                    return h('div', { className: 'flex flex-wrap items-center gap-3', style: { margin: '6px 0' } }, wl2RodArt(h, dig, e.name === 'E7024', isContrast),
+                      h('span', { className: 'text-sm font-bold text-slate-800' }, dig === 'deep' ? __alloT('stem.weldlab.wl4_dig_deep', 'Digs in deep') : dig === 'shallow' ? __alloT('stem.weldlab.wl4_dig_shallow', 'Melts in lightly') : __alloT('stem.weldlab.wl4_dig_medium', 'Medium depth')));
+                  })(),
                   h('p', { className: 'text-sm text-slate-800' }, e.use)
                 );
               })
@@ -34297,6 +36214,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             )
           );
         } else if (sect === 'mig_wires') {
+          var wireKind = function (name) { return /^ER70/.test(name) ? 'mild' : /^ER3/.test(name) ? 'stainless' : /^ER[45]/.test(name) ? 'aluminum' : /-1$/.test(name) ? 'gas' : 'self'; };
+          var wireFor = { mild: __alloT('stem.weldlab.wl4_wire_mild', 'Solid wire for mild steel'), stainless: __alloT('stem.weldlab.wl4_wire_ss', 'Solid wire for stainless steel'), aluminum: __alloT('stem.weldlab.wl4_wire_al', 'Solid wire for aluminum'),
+            gas: __alloT('stem.weldlab.wl4_wire_gas', 'Tube filled with flux, used with gas'), self: __alloT('stem.weldlab.wl4_wire_self', 'Tube filled with flux, no gas needed') };
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.mig_gmaw_fcaw_wire_classifications_aws', '🪢 MIG (GMAW) + FCAW wire classifications — AWS A5.18 / A5.20')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.mig_wires_are_solid_or_composite_fcaw_', 'MIG wires are solid or composite (FCAW). Both are continuous-feed from a spool. AWS classification looks like "ER70S-6":')),
@@ -34323,9 +36243,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { name: __alloT('stem.weldlab.er316_316l', 'ER316 / 316L'), desc: __alloT('stem.weldlab.stainless_mig_wire_for_316_316l_more_c', 'Stainless MIG wire for 316/316L (more corrosion-resistant grade — molybdenum added). For marine + chemical applications.') },
                { name: 'ER4043', desc: __alloT('stem.weldlab.aluminum_mig_wire_5_silicon_best_for_6', 'Aluminum MIG wire — 5% silicon. Best for: 6061 + 6063 aluminum (most extrusions). Easy to use; bead has darker tinge.') },
                { name: 'ER5356', desc: __alloT('stem.weldlab.aluminum_mig_wire_5_magnesium_best_for', 'Aluminum MIG wire — 5% magnesium. Best for: 5052 + 5083 + 6061 (some). Stronger than 4043, harder to use. Better for marine + structural.') }].map(function(w, i) {
-                return h('div', { key: i, className: 'bg-fuchsia-50 border-l-4 border-fuchsia-400 rounded-r-xl p-3' },
+                return h('div', { key: i, className: 'bg-fuchsia-50 border-l-4 border-fuchsia-400 rounded-r-xl p-3', style: { display: 'flex', flexWrap: 'nowrap', gap: 12, alignItems: 'flex-start' } },
+                  wl2WireArt(h, wireKind(w.name), isContrast),
+                  h('div', { style: { minWidth: 0, flex: '1 1 0' } },
                   h('div', { className: 'font-mono font-bold text-fuchsia-900 mb-1' }, w.name),
-                  h('p', { className: 'text-sm text-slate-800' }, w.desc)
+                  h('p', { className: 'text-sm text-slate-800' }, w.desc),
+                  h('div', { 'data-weld-wire-for': wireKind(w.name), className: 'text-sm font-bold text-slate-800', style: { marginTop: 4 } }, wireFor[wireKind(w.name)]))
                 );
               })
             ),
@@ -34335,15 +36258,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { name: 'E71T-1', desc: __alloT('stem.weldlab.like_e70t_1_but_all_positions_1_vs_0_i', 'Like E70T-1 but all-positions (1 vs 0 in classification = all-position). Common for structural fabrication.') },
                { name: 'E70T-11', desc: __alloT('stem.weldlab.self_shielded_fcaw_no_gas_needed_best_', 'Self-shielded FCAW (no gas needed). Best for: outdoor work, field repair, wind-affected environments. Less smooth bead than gas-shielded but no gas cylinder to lug around.') },
                { name: 'E71T-GS', desc: __alloT('stem.weldlab.self_shielded_all_positions_fcaw_used_', 'Self-shielded all-positions FCAW. Used in homeowner-grade MIG machines without gas. Cheap + tolerant but bead quality limited.') }].map(function(w, i) {
-                return h('div', { key: i, className: 'bg-purple-50 border-l-4 border-purple-400 rounded-r-xl p-3' },
+                return h('div', { key: i, className: 'bg-purple-50 border-l-4 border-purple-400 rounded-r-xl p-3', style: { display: 'flex', flexWrap: 'nowrap', gap: 12, alignItems: 'flex-start' } },
+                  wl2WireArt(h, wireKind(w.name), isContrast),
+                  h('div', { style: { minWidth: 0, flex: '1 1 0' } },
                   h('div', { className: 'font-mono font-bold text-purple-900 mb-1' }, w.name),
-                  h('p', { className: 'text-sm text-slate-800' }, w.desc)
+                  h('p', { className: 'text-sm text-slate-800' }, w.desc),
+                  h('div', { 'data-weld-wire-for': wireKind(w.name), className: 'text-sm font-bold text-slate-800', style: { marginTop: 4 } }, wireFor[wireKind(w.name)]))
                 );
               })
             ),
             h('div', { className: 'bg-amber-50 border-2 border-amber-300 rounded-xl p-3' },
               h('div', { className: 'text-xs font-bold uppercase text-amber-900 mb-1' }, __alloT('stem.weldlab.wire_diameter_selection', '💡 Wire diameter selection')),
-              h('p', { className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.0_024_thin_sheet_metal_autobody_22_ga_', '0.024" — thin sheet metal (autobody, 22 ga). 0.030" — light gauge (16-12 ga). 0.035" — most common general work (1/8"-3/8"). 0.045" — heavy plate (3/8"+) + production work. Bigger wire = more amperage required = more deposition rate but less control.'))
+              h('p', { className: 'text-sm text-slate-800', style: { marginBottom: 8 } }, __alloT('stem.weldlab.wl4_size_say', 'All four sizes are drawn to the same scale. A thicker wire needs more amps and lays metal faster.')),
+              wl2Wide(h, wl2WireSizes(h, [__alloT('stem.weldlab.wl4_size_1', 'thin sheet'), __alloT('stem.weldlab.wl4_size_2', 'light gauge'), __alloT('stem.weldlab.wl4_size_3', 'most jobs'), __alloT('stem.weldlab.wl4_size_4', 'heavy plate')], __alloT('stem.weldlab.wl4_size_alt', 'Four wires to scale: 0.024 inch for thin sheet, 0.030 for light gauge, 0.035 for most jobs and 0.045 for heavy plate.'), isContrast)),
+              h('p', { className: 'text-sm text-slate-800', style: { marginTop: 8 } }, __alloT('stem.weldlab.0_024_thin_sheet_metal_autobody_22_ga_', '0.024" — thin sheet metal (autobody, 22 ga). 0.030" — light gauge (16-12 ga). 0.035" — most common general work (1/8"-3/8"). 0.045" — heavy plate (3/8"+) + production work. Bigger wire = more amperage required = more deposition rate but less control.'))
             )
           );
         } else if (sect === 'decoder') {
@@ -34410,6 +36338,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.consumable_storage_handling_why_it_mat', '📦 Consumable storage + handling — why it matters')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.damp_consumables_cause_hydrogen_induce', 'Damp consumables cause hydrogen-induced cold cracking. Contaminated consumables cause weld defects. Most "the welder couldn\'t get good penetration" complaints are actually consumable problems.')),
+            h(WeldBigPicture, { id: 'storage' }),
+            h('p', { 'data-weld-match-key': '', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl6_match', 'The numbers match the picture above.')),
             h('div', { className: 'space-y-2' },
               [{ item: 'Low-hydrogen electrodes (E7018, E7028, E8018)', requirements: 'Hot storage at 250°F minimum. Once removed from sealed can, can be rebaked if back in oven within 4 hr; after that, may be permanently damaged. Many fabricators rebake at 700-800°F for 1-2 hr if reusing.' },
                { item: 'Standard cellulosic electrodes (E6010, E6011)', requirements: 'Dry storage at ambient temperature. The cellulose coating actually NEEDS some moisture to work. Don\'t bake these — you\'ll ruin them. Just keep them dry.' },
@@ -34418,7 +36348,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { item: 'Tungsten electrodes', requirements: 'Sturdy storage box. Tip is fragile (especially when ground to a point) + contamination = bad arc start. Keep ground tungstens tip-down in foam.' },
                { item: 'Shielding gas cylinders', requirements: 'Secured upright with chains. Capped when not in use. Out of sun (heat raises pressure, dangerous). Don\'t store full + empty mixed. Hydrostatic test every 5-10 years per CGA standards.' }].map(function(s, i) {
                 return h('div', { key: i, className: 'bg-fuchsia-50 border-l-4 border-fuchsia-400 rounded-r-xl p-3' },
-                  h('div', { className: 'font-bold text-fuchsia-900 mb-1' }, s.item),
+                  h('div', { className: 'font-bold text-fuchsia-900 mb-1' }, wl2Num(h, i + 1, isContrast), s.item),
                   h('p', { className: 'text-sm text-slate-800' }, s.requirements)
                 );
               })
@@ -34532,8 +36462,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { className: 'text-sm font-mono font-bold ' + (consScScore >= consN * 0.7 ? 'text-emerald-700' : consScScore >= consN * 0.4 ? 'text-amber-700' : 'text-slate-700') }, __alloFill(__alloT('stem.weldlab.tech2_cons_sc_score', 'Score: {value1} / {value2}'), { value1: consScScore, value2: consN }))
               ),
               h('h3', { ref: consQuestionRef, tabIndex: -1, className: 'text-lg font-black text-fuchsia-900 focus:outline-none focus:ring-4 ring-fuchsia-500/40' }, curScenario.title),
-              h('div', { className: 'bg-slate-50 border-2 border-slate-300 rounded-xl p-4' },
-                h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, curScenario.scenario)
+              h('div', { className: 'weldlab-side bg-slate-50 border-2 border-slate-300 rounded-xl p-4', style: { '--side': 'min(240px, calc(100% - 12px))', alignItems: 'center' } },
+                h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, curScenario.scenario), wl6ConsJob(h, consScIdx, isContrast)
               ),
               h('div', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.which_consumable_combination_best_fits', 'Which consumable combination best fits this job?')),
               h('div', { onKeyDown: radioGroupKeys, className: 'space-y-2', role: 'radiogroup', 'data-arrow-select': 'false', 'aria-label': __alloT('stem.weldlab.consumable_options', 'Consumable options') },
@@ -34816,6 +36746,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.maine_shipyards_boatbuilders_mid_coast', '⚓ Maine shipyards + boatbuilders — mid-coast cluster')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.beyond_biw_maine_s_mid_coast_has_one_o', 'Beyond BIW, Maine\'s mid-coast has one of the densest boatbuilding clusters in North America. Most are aluminum or steel construction; some composite. Welders here typically do TIG (aluminum + stainless), often work alongside designers + engineers, build everything from megayachts to Navy support craft.')),
+            h('div', { className: 'text-slate-800' }, wl2MaineMap(h, [{ n: '1, 8', at: 'eastBoothbay' }, { n: '2', at: 'thomaston' }, { n: '3', at: 'raymond' }, { n: '4', at: 'belfast' }, { n: '5, 7', at: 'brooklin' }, { n: '6', at: 'trenton' }], { alt: __alloT('stem.weldlab.wl4_map_alt', 'Map of Maine.'), caption: __alloT('stem.weldlab.wl4_map_cap', 'Numbers match the cards below. Places are approximate.') }, isContrast)),
+            h('p', { 'data-weld-wage-key': 'hour', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl4_wage_hour', 'Green bars show pay for one hour, all on the same $0 to $60 scale.')),
             h('div', { className: 'space-y-2' },
               [{ name: __alloT('stem.weldlab.hodgdon_yachts_east_boothbay', 'Hodgdon Yachts (East Boothbay)'), founded: '1816', focus: 'Megayachts (90-200 ft custom), Navy CCM (Combatant Craft Medium) for special operations', welders: 'Aluminum TIG primarily. Heavy custom fitting + structural.', pay: '$22-32/hr + benefits' },
                { name: __alloT('stem.weldlab.lyman_morse_thomaston', 'Lyman-Morse (Thomaston)'), founded: '1978', focus: 'Custom yachts (sail + power), composite + aluminum + steel', welders: 'TIG aluminum + stainless. Composite-metal interface work.', pay: '$22-30/hr + benefits' },
@@ -34827,12 +36759,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { name: __alloT('stem.weldlab.washburn_doughty_east_boothbay', 'Washburn & Doughty (East Boothbay)'), founded: '1977', focus: 'Steel commercial vessels — tugs, ferries, fireboats', welders: 'Heavy steel SMAW + FCAW. Marine survey-grade welds.', pay: '$23-32/hr + benefits' }].map(function(s, i) {
                 return h('div', { key: i, className: 'bg-fuchsia-50 border-2 border-fuchsia-200 rounded-xl p-3' },
                   h('div', { className: 'flex justify-between items-baseline mb-1 flex-wrap' },
-                    h('span', { className: 'font-bold text-fuchsia-900' }, s.name),
+                    h('span', { className: 'font-bold text-fuchsia-900' }, wl2Num(h, i + 1, isContrast), s.name),
                     h('span', { className: 'text-xs text-fuchsia-700' }, 'Est. ' + s.founded)
                   ),
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, 'Focus: '), s.focus),
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, __alloT('stem.weldlab.welders_do', 'Welders do: ')), s.welders),
-                  h('p', { className: 'text-sm font-mono text-emerald-700' }, s.pay)
+                  h('p', { className: 'text-sm font-mono text-emerald-700' }, s.pay),
+                  wl2WageBar(h, s.pay, 'hour', CAR2_HOURS, isContrast)
                 );
               })
             ),
@@ -34845,6 +36778,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.welder_training_pipelines_in_maine', '🎓 Welder training pipelines in Maine')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.multiple_training_paths_get_maine_stud', 'Multiple training paths get Maine students into paid welding work within 6 months to 2 years. Most options are inexpensive or free; some are paid-while-you-learn.')),
+            h('div', { className: 'text-slate-800' }, wl2MaineMap(h, [{ n: '1', at: 'bangor' }, { n: '2', at: 'southPortland' }, { n: '3', at: 'calais' }, { n: '4', at: 'presqueIsle' }, { n: '6', at: 'bath' }], { alt: __alloT('stem.weldlab.wl4_map_alt', 'Map of Maine.'), caption: __alloT('stem.weldlab.wl4_map_cap_train', 'Numbers match the cards below. 5, 7 and 8 are not on the map because they do not have one single place.') }, isContrast)),
+            renderTrainRace(),
             h('div', { className: 'space-y-2' },
               [{ name: __alloT('stem.weldlab.eastern_maine_community_college_emcc_b', 'Eastern Maine Community College (EMCC, Bangor)'), length: '2-yr Associate in Welding Technology + 1-yr Certificate options', cost: '~$3,500/yr Maine resident', certs: 'AWS qualification testing on-site. NCCER curriculum. Industry placement.', strength: 'Most established Maine welding program. Heavy industry employer connections.' },
                { name: __alloT('stem.weldlab.southern_maine_community_college_smcc_', 'Southern Maine Community College (SMCC, South Portland)'), length: '2-yr Associate in Welding/Metal Fabrication', cost: '~$3,500/yr Maine resident', certs: 'AWS quals, MIG/TIG/SMAW/FCAW.', strength: 'Coastal location — easier access to BIW + Portland fab shops.' },
@@ -34855,7 +36790,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { name: __alloT('stem.weldlab.job_corps_welding_programs', 'Job Corps welding programs'), length: '~12-18 months', cost: 'FREE + room/board if you qualify (income-based, 16-24)', certs: 'NCCER + AWS pre-quals.', strength: 'For students without family financial support who need stability. Maine Job Corps Center in Bangor.' },
                { name: __alloT('stem.weldlab.apprenticeship_union_sponsored', 'Apprenticeship (union sponsored)'), length: __alloT('stem.weldlab.car2_me_appr_len', '3-5 years (UA pipefitters: 5)'), cost: __alloT('stem.weldlab.car2_me_appr_cost', 'FREE + paid wages (start at about 50% of the journey rate, rising every year; UA Local 716 year 1 is about $22-26/hr)'), certs: 'Full UA, IAM, or IBEW pipefitter/welder apprenticeship. State journeyman card.', strength: 'No debt, paid from day 1, top pay at completion. Application windows competitive — check local UA Local 716 (pipefitters), Boilermakers Local 29, IAM S6.' }].map(function(t, i) {
                 return h('div', { key: i, className: 'bg-purple-50 border-2 border-purple-200 rounded-xl p-3' },
-                  h('div', { className: 'font-bold text-purple-900 mb-1' }, t.name),
+                  h('div', { className: 'font-bold text-purple-900 mb-1' }, wl2Num(h, i + 1, isContrast), t.name),
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, 'Length: '), t.length, ' · ', h('strong', null, 'Cost: '), t.cost),
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, 'Certifications: '), t.certs),
                   h('p', { className: 'text-sm text-slate-800' }, h('strong', null, 'Strength: '), t.strength)
@@ -34871,6 +36806,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.other_maine_welding_employers_beyond_s', '🏭 Other Maine welding employers beyond shipyards')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.maine_s_welding_workforce_extends_well', 'Maine\'s welding workforce extends well beyond shipbuilding. Heavy construction, paper/pulp, food processing, road maintenance, agriculture, custom fab — all hire welders, often year-round, often with shorter training requirements.')),
+            h('div', { className: 'text-slate-800' }, wl2MaineMap(h, [{ n: '1', at: 'pittsfield' }, { n: '2', at: 'woolwich' }, { n: '3, 5', at: 'westbrook' }, { n: '3', at: 'skowhegan' }, { n: '4', at: 'rumford' }, { n: '4', at: 'oldTown' }, { n: '6', at: 'northBerwick' }, { n: '8', at: 'brunswick' }], { alt: __alloT('stem.weldlab.wl4_map_alt', 'Map of Maine.'), caption: __alloT('stem.weldlab.wl4_map_cap_emp', 'Numbers match the cards below. 7, 9, 10 and 11 work in many places. Two pins with one number are two sites of the same company.') }, isContrast)),
+            h('p', { 'data-weld-wage-key': 'hour', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl4_wage_hour', 'Green bars show pay for one hour, all on the same $0 to $60 scale.')),
             h('div', { className: 'space-y-2' },
               [{ co: 'Cianbro (Pittsfield HQ, statewide)', industry: 'Heavy construction + module fab', what: 'Modular construction (built indoors, shipped to site). Power plants, refineries, hospitals. Welders work in-shop (climate-controlled).', pay: '$25-38/hr + per diem on travel jobs' },
                { co: 'Reed & Reed (Woolwich)', industry: 'Wind turbine erection + heavy structural', what: 'Wind farms, bridges, towers. Crane operations + structural welding.', pay: '$26-36/hr' },
@@ -34885,11 +36822,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { co: 'Hannaford / Shaw\'s distribution centers', industry: 'Food logistics', what: 'Maintenance welders for refrigeration + racking + equipment. Stable schedule.', pay: '$22-28/hr + benefits' }].map(function(e, i) {
                 return h('div', { key: i, className: 'bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3' },
                   h('div', { className: 'flex justify-between items-baseline mb-1 flex-wrap' },
-                    h('span', { className: 'font-bold text-emerald-900' }, e.co),
+                    h('span', { className: 'font-bold text-emerald-900' }, wl2Num(h, i + 1, isContrast), e.co),
                     h('span', { className: 'text-xs text-emerald-700' }, e.industry)
                   ),
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, 'Work: '), e.what),
-                  h('p', { className: 'text-sm font-mono text-emerald-800' }, e.pay)
+                  h('p', { className: 'text-sm font-mono text-emerald-800' }, e.pay),
+                  wl2WageBar(h, e.pay, 'hour', CAR2_HOURS, isContrast)
                 );
               })
             )
@@ -34898,21 +36836,25 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.unions_apprenticeships_in_maine', '🤝 Unions + apprenticeships in Maine')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.union_apprenticeships_pay_you_to_learn', 'Union apprenticeships pay you to learn — usually 3-5 years to journeyman. Top pay nationally is in union work; Maine is a moderate-density union state with several active welding-relevant locals.')),
+            h('p', { 'data-weld-wage-key': 'hour', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl4_wage_hour', 'Green bars show pay for one hour, all on the same $0 to $60 scale.')),
             h('div', { className: 'space-y-2' },
               [{ union: 'IAM Local S6 (Machinists)', covers: 'BIW (Bath)', members: '~4,000+ at BIW', wages: 'Top step ~$36-42/hr + pension + benefits', entry: 'Hired through BIW. Union membership begins at job start. No formal apprenticeship — internal training.' },
                { union: 'UA Local 716 (Pipefitters)', covers: 'Industrial + commercial piping statewide', members: '~700+ Maine pipefitters', wages: __alloT('stem.weldlab.car2_me_ua_wage', 'Top journeyman ~$42-48/hr + benefits + pension'), entry: '5-year apprenticeship. Application windows roughly annually. Competitive — usually 10-20 selected from 100+ applicants. Pipe welding cert during years 3-5.' },
                { union: 'Boilermakers Local 29', covers: 'Power plants, refineries, paper mills, shipyards (some)', members: 'Maine portion ~300+', wages: 'Top journeyman ~$40-50/hr + per diem + benefits + pension', entry: '4-year apprenticeship. Heavy travel for shutdown work. Top-tier welders in this trade.' },
                { union: 'Iron Workers Local 7', covers: 'Structural steel erection + fabrication', members: '~500 Maine + NH', wages: '$30-40/hr + benefits', entry: '3-4 year apprenticeship. Bridge + building structural.' },
                { union: 'IBEW Local 567 (Electrical Workers)', covers: 'Industrial electrical work', members: '~600 Maine electrical', wages: '$35-45/hr top step', entry: 'Welding is secondary skill (mostly conduit + grounding work). Some IBEW welders. 5-year apprenticeship.' }].map(function(u, i) {
-                return h('div', { key: i, className: 'bg-fuchsia-50 border-2 border-fuchsia-200 rounded-xl p-3' },
+                var yrs = [null, [5, 5], [4, 4], [3, 4], [5, 5]][i];
+                return h('div', { key: i, className: 'weldlab-side bg-fuchsia-50 border-2 border-fuchsia-200 rounded-xl p-3', style: { '--side': '76px' } },
                   h('div', { className: 'flex justify-between items-baseline mb-1 flex-wrap' },
                     h('span', { className: 'font-bold text-fuchsia-900' }, u.union),
                     h('span', { className: 'text-xs text-fuchsia-700' }, u.members)
-                  ),
+                  ), h('div', { className: 'weldlab-full', style: { minWidth: 0 } },
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, 'Covers: '), u.covers),
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, 'Wages: '), u.wages),
-                  h('p', { className: 'text-sm text-slate-800' }, h('strong', null, 'Entry: '), u.entry)
-                );
+                  wl2WageBar(h, u.wages, 'hour', CAR2_HOURS, isContrast),
+                  h('p', { className: 'text-sm text-slate-800' }, h('strong', null, 'Entry: '), u.entry),
+                  yrs && h('p', { 'data-weld-apprentice-years': '', className: 'text-sm text-slate-800', style: { marginTop: 6 } }, h('strong', null, yrs[0] === yrs[1] ? __alloFill(__alloT('stem.weldlab.wl6_un_years', 'Years of training: {value1}'), { value1: yrs[0] }) : __alloFill(__alloT('stem.weldlab.wl6_un_years2', 'Years of training: {value1} to {value2}'), { value1: yrs[0], value2: yrs[1] })), wl6Years(h, yrs[0], yrs[1], isContrast))
+                ), wl6Trade(h, i, isContrast));
               })
             ),
             h('div', { className: 'bg-amber-50 border-2 border-amber-300 rounded-xl p-3' },
@@ -34924,6 +36866,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.starting_your_own_welding_shop_in_main', '🛠 Starting your own welding shop in Maine')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.many_maine_welders_eventually_open_the', 'Many Maine welders eventually open their own shops — sometimes after 5-15 years industry experience, sometimes immediately from CTE/EMCC. Small shop welding is hard work but it is one of the lowest-barrier paths to small business ownership.')),
+            h(WeldShopBudget, null),
             h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.what_you_need_to_start', 'What you need to start')),
             h('div', { className: 'space-y-2' },
               [{ item: 'Equipment ($3,000-15,000 entry)', detail: __alloT('stem.weldlab.mig_machine_miller_211_lincoln_210mp_1', 'MIG machine (Miller 211 / Lincoln 210MP ~$1,200-1,500), TIG/stick combo (Miller Multimatic 220 ~$2,500), oxy-acetylene rig (~$500), grinder, plasma cutter (~$1,000), helmet, gloves, cart, vise, table. Used equipment cuts cost 30-50%.') },
@@ -36278,6 +38221,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { pos: 'Pipe welding 5G/6G fixed position', risk: 'Working AROUND the pipe — body twists into uncomfortable shapes. The 6G position (pipe at 45°) is considered the hardest qualification because it puts you through every angle.', mitigate: 'Use pipe stands at proper height. Rotate pipe rather than your body when possible. Pipe positioner ($1500-15000) for repeat work pays for itself in saved bodies.' },
                { pos: 'Confined space welding (tanks, hulls)', risk: 'Cramped position + heat + fume + ventilation issues. Compound stressor.', mitigate: 'Confined-space entry permit + atmosphere monitoring + ventilation + rescue plan. NEVER weld in confined space alone. Lots of breaks.' },
                { pos: 'Long flat welds (production)', risk: 'Repetitive strain on dominant wrist + forearm. Welder elbow (similar to tennis elbow).', mitigate: 'Switch hands periodically if you can. Anti-vibration gloves. Proper gun balance. Stretching breaks.' }];
+        var POSTURE_SCENES = [
+          { id: 'overhead', head: [276, 154], torso: 'M276 190 L290 256', limbs: 'M282 208 L246 168 L270 111 M282 208 L331 169 L360 111 M290 256 L264 324 M290 256 L325 324', torch: [360, 111, 387, 86], stock: [[165, 64, 300, 20]], seam: [366, 84, 405, 84] },
+          { id: 'vertical', head: [254, 120], torso: 'M254 156 L268 248', limbs: 'M259 180 L322 188 L385 173 M259 180 L301 215 L365 209 M268 248 L238 324 M268 248 L300 324', torch: [385, 173, 412, 188], stock: [[410, 96, 22, 206]], seam: [410, 142, 410, 236] },
+          { id: 'pipe', head: [236, 118], torso: 'M236 154 L284 239', limbs: 'M251 180 L299 204 L348 196 M251 180 L274 238 L342 249 M284 239 L246 324 M284 239 L327 324', torch: [348, 196, 372, 213], stock: [], seam: null },
+          { id: 'confined', head: [270, 146], torso: 'M270 182 L300 240', limbs: 'M279 201 L333 220 L383 215 M279 201 L310 243 L363 257 M300 240 L345 282 L401 298 M300 240 L256 287 L216 298', torch: [383, 215, 408, 235], stock: [[407, 196, 22, 102]], seam: [407, 219, 407, 268] },
+          { id: 'flat', head: [249, 115], torso: 'M249 151 L272 248', limbs: 'M257 180 L311 216 L369 215 M257 180 L290 231 L345 231 M272 248 L241 324 M272 248 L306 324', torch: [369, 215, 396, 238], stock: [[336, 239, 178, 13]], seam: [378, 238, 478, 238] }
+        ];
         function renderPostureStudy() {
           var index = Math.max(0, Math.min(POSTURE_CASES.length - 1, Math.floor(Number(postureCaseState[0]) || 0)));
           var current = POSTURE_CASES[index];
@@ -36285,14 +38235,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var edge = isContrast ? '#ffff00' : '#6b21a8', soft = isContrast ? '#ffffff' : '#475569';
           var body = '#e2e8f0', work = isContrast ? '#000000' : '#334155', workEdge = '#67e8f9', tool = '#fde047';
           var control = { minHeight: 44, padding: '8px 12px', borderRadius: 10, border: '2px solid ' + edge, background: paper, color: ink, fontSize: 16, fontWeight: 800 };
-          var scenes = [
-            { id: 'overhead', head: [276, 154], torso: 'M276 190 L290 256', limbs: 'M282 208 L246 168 L270 111 M282 208 L331 169 L360 111 M290 256 L264 324 M290 256 L325 324', torch: [360, 111, 387, 86], stock: [[165, 64, 300, 20]], seam: [366, 84, 405, 84] },
-            { id: 'vertical', head: [254, 120], torso: 'M254 156 L268 248', limbs: 'M259 180 L322 188 L385 173 M259 180 L301 215 L365 209 M268 248 L238 324 M268 248 L300 324', torch: [385, 173, 412, 188], stock: [[410, 96, 22, 206]], seam: [410, 142, 410, 236] },
-            { id: 'pipe', head: [236, 118], torso: 'M236 154 L284 239', limbs: 'M251 180 L299 204 L348 196 M251 180 L274 238 L342 249 M284 239 L246 324 M284 239 L327 324', torch: [348, 196, 372, 213], stock: [], seam: null },
-            { id: 'confined', head: [270, 146], torso: 'M270 182 L300 240', limbs: 'M279 201 L333 220 L383 215 M279 201 L310 243 L363 257 M300 240 L345 282 L401 298 M300 240 L256 287 L216 298', torch: [383, 215, 408, 235], stock: [[407, 196, 22, 102]], seam: [407, 219, 407, 268] },
-            { id: 'flat', head: [249, 115], torso: 'M249 151 L272 248', limbs: 'M257 180 L311 216 L369 215 M257 180 L290 231 L345 231 M272 248 L241 324 M272 248 L306 324', torch: [369, 215, 396, 238], stock: [[336, 239, 178, 13]], seam: [378, 238, 478, 238] }
-          ];
-          var scene = scenes[index];
+          var scene = POSTURE_SCENES[index];
           function choose(raw) {
             if (String(raw).trim() === '') return;
             var n = Number(raw);
@@ -36347,6 +38290,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var content;
         if (sect === 'overview') {
           content = h('div', { className: 'space-y-3' },
+            h(WeldBigPicture, { id: 'safetyHealth', bare: true }),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.welding_is_more_hazardous_than_most_pe', 'Welding is more hazardous than most people realize. The visible risks (arc flash, burns, fire) are real but actually less likely to disable you than the cumulative ones (fume inhalation, hearing loss, joint damage, vibration). PPE & Safety covered the basics. This module goes deeper into what welders actually get hurt by, and what protects you over a 40-year career.')),
             h('div', { className: 'bg-rose-50 border-2 border-rose-300 rounded-xl p-4 space-y-2' },
               h('div', { className: 'text-sm font-bold text-rose-900' }, __alloT('stem.weldlab.the_chronic_risks_will_affect_career_l', '⚠ The chronic risks (will affect career-long welders)')),
@@ -36377,25 +38321,29 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', { type: 'button', onClick: function () { upd('ps_view', 'gear'); goto('ppeSafety'); }, className: 'px-3 py-2 rounded-xl border-2 border-fuchsia-700 bg-white text-fuchsia-900 text-sm font-bold hover:bg-fuchsia-50' }, __alloT('stem.weldlab.safe2_x_ppe', 'Practice it: dress the welder in PPE & Safety →'))
           );
         } else if (sect === 'fume') {
-          content = h('div', { className: 'space-y-3' },
-            h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.welding_fume_what_s_in_it_why_it_matte', '☁ Welding fume — what\'s in it + why it matters')),
-            h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.safe2_sh_fume_intro', 'Welding fume is a complex chemical mix. What is in it depends on (1) the base metal, (2) the electrode or filler, (3) coatings and contamination, and (4) the shielding gas. OSHA sets the legal limits (PELs); NIOSH recommends limits (RELs) and ACGIH publishes guideline limits (TLVs), often much lower.')),
-            h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.major_fume_constituents_by_metal', 'Major fume constituents by metal')),
-            h('div', { className: 'space-y-2' },
-              [{ metal: 'Mild steel (carbon steel)', fume: 'Iron oxide (rust dust — main mass), some manganese, traces of silica + chrome from electrode coating', risk: 'Iron oxide irritates lungs (siderosis — benign but visible on X-ray). Manganese is the bigger long-term concern: cumulative neurotoxicity (Parkinson-like). OSHA PEL: 5 mg/m³ Mn as a ceiling. The ACGIH guideline (TLV) is 0.02 mg/m³ respirable, 250 times lower.' },
+          var fumeMetals = [{ metal: 'Mild steel (carbon steel)', fume: 'Iron oxide (rust dust — main mass), some manganese, traces of silica + chrome from electrode coating', risk: 'Iron oxide irritates lungs (siderosis — benign but visible on X-ray). Manganese is the bigger long-term concern: cumulative neurotoxicity (Parkinson-like). OSHA PEL: 5 mg/m³ Mn as a ceiling. The ACGIH guideline (TLV) is 0.02 mg/m³ respirable, 250 times lower.' },
                { metal: 'Stainless steel (300-series, 400-series)', fume: 'Hexavalent chromium (Cr-VI), nickel, manganese, iron oxide', risk: 'Cr-VI is CARCINOGENIC (Group 1, IARC). OSHA-regulated (29 CFR 1910.1026). Cancer risk + asthma + lung damage. Nickel also carcinogenic + dermatitis. OSHA requires the employer to assess Cr(VI) exposure; local exhaust comes first, and respirators are required when exposure stays above the PEL (5 µg/m³, 8-hour average).' },
                { metal: 'Galvanized steel', fume: 'Zinc oxide (high), plus regular steel fume', risk: 'Metal Fume Fever — flu-like symptoms 4-12 hours after exposure (chills, fever, muscle aches). Resolves in 24-48 hours but repeated exposure → chronic issues. PRE-GRIND galvanizing off the weld zone.' },
                { metal: 'Aluminum', fume: 'Aluminum oxide + ozone (arc UV turns oxygen in the surrounding air into ozone)', risk: 'Ozone is respiratory irritant — pulmonary edema in high exposure. Aluminum oxide is mild irritant. Ventilation matters.' },
                { metal: 'Cadmium-plated steel (older fasteners, some old parts)', fume: 'Cadmium oxide', risk: 'EXTREMELY TOXIC. Pulmonary edema → death in hours from high acute exposure. CARCINOGENIC chronically. Pre-remove all cadmium coating; if you must weld, full respirator + ventilation + medical surveillance.' },
                { metal: 'Lead-painted steel (old structural, old farm equipment)', fume: 'Lead vapor + lead oxide', risk: 'Neurotoxic. Cumulative. Lead blood levels rise quickly. STRIP PAINT before welding; even with stripping, residue remains a concern.' },
-               { metal: 'Beryllium-copper (some aerospace, some electrical)', fume: 'Beryllium oxide', risk: 'Chronic Beryllium Disease (CBD) — irreversible lung scarring. Genetic susceptibility varies (2-10% of people). Acute exposure can sensitize someone for life. Don\'t weld Be-Cu without specialized training + medical clearance.' }].map(function(m, i) {
+               { metal: 'Beryllium-copper (some aerospace, some electrical)', fume: 'Beryllium oxide', risk: 'Chronic Beryllium Disease (CBD) — irreversible lung scarring. Genetic susceptibility varies (2-10% of people). Acute exposure can sensitize someone for life. Don\'t weld Be-Cu without specialized training + medical clearance.' }];
+          content = h('div', { className: 'space-y-3' },
+            h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.welding_fume_what_s_in_it_why_it_matte', '☁ Welding fume — what\'s in it + why it matters')),
+            h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.safe2_sh_fume_intro', 'Welding fume is a complex chemical mix. What is in it depends on (1) the base metal, (2) the electrode or filler, (3) coatings and contamination, and (4) the shielding gas. OSHA sets the legal limits (PELs); NIOSH recommends limits (RELs) and ACGIH publishes guideline limits (TLVs), often much lower.')),
+            h(WeldFumeLab, { metals: fumeMetals }),
+            h('details', { 'data-weld-fume-all': '' },
+              h('summary', { className: 'cursor-pointer text-base font-bold text-slate-800', style: { minHeight: 44, padding: '10px 0' } }, __alloT('stem.weldlab.wl4_fume_all', 'Compare all seven metals')),
+              h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.major_fume_constituents_by_metal', 'Major fume constituents by metal')),
+            h('div', { className: 'space-y-2' },
+              fumeMetals.map(function(m, i) {
                 return h('div', { key: i, className: 'bg-rose-50 border-2 border-rose-200 rounded-xl p-3' },
                   h('div', { className: 'font-bold text-rose-900 mb-1' }, m.metal),
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, __alloT('stem.weldlab.fume_contains', 'Fume contains: ')), m.fume),
                   h('p', { className: 'text-sm text-slate-800' }, m.risk)
                 );
               })
-            ),
+            )),
             h('h4', { className: 'text-sm font-bold text-slate-800 mt-3' }, __alloT('stem.weldlab.ventilation_hierarchy_most_least_prote', 'Ventilation hierarchy (most → least protective)')),
             h('div', { className: 'bg-fuchsia-50 border-2 border-fuchsia-300 rounded-xl p-4 space-y-2' },
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.1_source_capture_lev', '1. Source capture LEV: ')), __alloT('stem.weldlab.fume_extractor_with_capture_hood_withi', 'Fume extractor with capture hood within 6-12" of the arc. REMOVES fume before it enters breathing zone. Gold standard. Examples: Lincoln X-Tractor, Miller FILTAIR. ~$1,500-5,000.')),
@@ -36413,47 +38361,49 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.safe8_radiation_intro_r2', 'The illustrated 200–1400 nm window shows a UV portion (200–400 nm), visible light (400–700 nm), and a near-IR portion (700–1400 nm). All three damage eyes. Damage from UV is the most common — arc flash (photokeratitis) feels like sand in your eyes 6-12 hours later. Repeated exposure → cataracts + retinal damage.')),
             renderWavelengthCompare(),
             h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.welding_helmet_shade_selection', 'Welding helmet shade selection')),
+            h('p', { 'data-weld-shade-key': '', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl6_shade_key', 'More amps make a brighter arc, so the lens must be darker. The green blocks only show lighter to darker. They are not real lenses, so never look at an arc through them.')),
             // Rows come from SAFE2_SHADE_TABLE, the model the PPE Lens Shade tab
             // and the dress-up both use, so the three can never disagree. The
             // old hand-typed list had MIG under 100 A at shade 10 and plasma
             // cutting at 11-14, neither of which matches the OSHA / AWS chart.
             h('div', { 'data-weld-reference-scroll': 'eye-shades', className: 'overflow-x-auto', tabIndex: 0, role: 'region', 'aria-labelledby': 'safe2-shade-table-caption' },
-              h('table', { className: 'w-full text-sm text-slate-800' },
+              h('table', { className: 'w-full text-sm text-slate-800', style: { maxWidth: 640 } },
                 h('caption', { id: 'safe2-shade-table-caption', className: 'text-left text-xs text-slate-700 pb-1' }, __alloT('stem.weldlab.safe2_sh_eyes_cap', 'Minimum shade = OSHA 29 CFR 1910.133(a)(5). Suggested starting shade = ANSI Z49.1 / AWS F2.2. Start darker, step lighter, never below the minimum.')),
                 h('thead', null, h('tr', { className: 'border-b-2 border-slate-400' },
-                  h('th', { scope: 'col', className: 'text-left p-1' }, __alloT('stem.weldlab.safe2_sh_col_proc', 'Process')),
-                  h('th', { scope: 'col', className: 'text-left p-1' }, __alloT('stem.weldlab.safe2_sh_col_range', 'Range')),
-                  h('th', { scope: 'col', className: 'text-left p-1' }, __alloT('stem.weldlab.safe2_sh_col_min', 'Minimum')),
-                  h('th', { scope: 'col', className: 'text-left p-1' }, __alloT('stem.weldlab.safe2_sh_col_sug', 'Suggested'))
+                  h('th', { scope: 'col', className: 'text-left p-1' }, __alloT('stem.weldlab.safe2_sh_col_proc', 'Process'), ' / ', __alloT('stem.weldlab.safe2_sh_col_range', 'Range')),
+                  h('th', { scope: 'col', className: 'text-left p-1' }, h('span', { style: { whiteSpace: 'nowrap', overflowWrap: 'normal', wordBreak: 'keep-all' } }, __alloT('stem.weldlab.safe2_sh_col_min', 'Minimum'))),
+                  h('th', { scope: 'col', className: 'text-left p-1' }, h('span', { style: { whiteSpace: 'nowrap', overflowWrap: 'normal', wordBreak: 'keep-all' } }, __alloT('stem.weldlab.safe2_sh_col_sug', 'Suggested')))
                 )),
-                h('tbody', null, SAFE2_SHADE_PROCS.reduce(function (acc, p) {
+                SAFE2_SHADE_PROCS.map(function (p) {
+                  var acc = [h('tr', { key: p, style: { background: wlSkin.wash } }, h('th', { scope: 'rowgroup', colSpan: 3, 'data-weld-shade-proc': p, className: 'text-left p-1 font-bold', style: { color: wlSkin.ink } }, SH_PROC_TEXT[p]))];
                   var t = SAFE2_SHADE_TABLE[p], unit = t.unit === 'A' ? ' A' : ' in.';
                   var fmt = function (v) { return t.unit === 'A' ? String(v) : ({ 0.125: '1/8', 0.5: '1/2' }[v] || String(v)); };
                   t.bands.forEach(function (b, k) {
                     var range = k === 0 ? '< ' + fmt(b[0]) + unit : (b[0] === Infinity ? '> ' + fmt(t.bands[k - 1][0]) + unit : (k === 1 ? '' : '> ') + fmt(t.bands[k - 1][0]) + '–' + fmt(b[0]) + unit);
                     acc.push(h('tr', { key: p + k, className: 'border-b border-slate-200' },
-                      h('td', { className: 'p-1 font-bold' }, k === 0 ? SH_PROC_TEXT[p] : ''),
-                      h('td', { className: 'p-1' }, range),
+                      h('td', { className: 'p-1 pl-2' }, range),
                       h('td', { className: 'p-1 font-mono' }, String(b[1])),
-                      h('td', { className: 'p-1 font-mono' }, b[2] != null ? String(b[2]) : '—')));
+                      h('td', { className: 'p-1 font-mono' }, b[2] != null ? h('span', { style: { whiteSpace: 'nowrap' } }, wl6Shade(h, b[2], isContrast), String(b[2])) : '—')));
                   });
-                  return acc;
-                }, []))
+                  return h('tbody', { key: p }, acc);
+                })
               )
             ),
             h('button', { type: 'button', onClick: function () { upd('ps_view', 'shade'); goto('ppeSafety'); }, className: 'px-3 py-2 rounded-xl border-2 border-fuchsia-700 bg-white text-fuchsia-900 text-sm font-bold hover:bg-fuchsia-50' }, __alloT('stem.weldlab.safe2_sh_xshade', 'Find your shade: PPE Lens Shade tab →')),
             h('h4', { className: 'text-sm font-bold text-slate-800 mt-3' }, __alloT('stem.weldlab.auto_darkening_helmets_features_that_m', 'Auto-darkening helmets — features that matter')),
-            h('div', { className: 'bg-purple-50 border-2 border-purple-300 rounded-xl p-4 space-y-2' },
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.switching_speed', 'Switching speed: ')), __alloT('stem.weldlab.safe2_sh_switch', '1/10,000 s or faster. A rated lens blocks UV and IR all the time, even when light, but a slow one lets a bright flash of visible light through at every strike, which tires your eyes over a shift.')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.viewing_area', 'Viewing area: ')), __alloT('stem.weldlab.bigger_better_visibility_4_3_minimum_4', 'Bigger = better visibility. 4×3" minimum; 4×4" or 5×4" preferred for pipe + structural work.')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.sensor_count', 'Sensor count: ')), __alloT('stem.weldlab.4_sensors_better_for_awkward_positions', '4 sensors = better for awkward positions. 2 sensors fine for bench work.')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.variable_shade', 'Variable shade: ')), __alloT('stem.weldlab.safe2_sh_varshade', 'A 9-13 range covers most arc welding. A 5-8 range adds oxy-fuel work and light plasma cutting, and grind mode turns the darkening off for grinding.')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.solar_battery', 'Solar + battery: ')), __alloT('stem.weldlab.solar_charges_battery_during_arc_time_', 'Solar charges battery during arc time. Replaceable batteries (lithium) are better than non-replaceable.')),
+            h('div', { className: 'weldlab-brief bg-purple-50 border-2 border-purple-300 rounded-xl p-4' }, h('div', { className: 'weldlab-brief-body' },
+              wl6Helmet(h, __alloT('stem.weldlab.wl6_hood_alt', 'A welding hood from the front. 1 is the lens that goes dark. 2 is the size of the window. 3 is one of four sensors around it. 4 is the shade knob on the side. 5 is the solar strip above the window.'), isContrast),
+              h('div', { className: 'space-y-2' },
+              h('p', { className: 'text-sm text-slate-800' }, wl2Num(h, 1, isContrast), h('strong', null, __alloT('stem.weldlab.switching_speed', 'Switching speed: ')), __alloT('stem.weldlab.safe2_sh_switch', '1/10,000 s or faster. A rated lens blocks UV and IR all the time, even when light, but a slow one lets a bright flash of visible light through at every strike, which tires your eyes over a shift.')),
+              h('p', { className: 'text-sm text-slate-800' }, wl2Num(h, 2, isContrast), h('strong', null, __alloT('stem.weldlab.viewing_area', 'Viewing area: ')), __alloT('stem.weldlab.bigger_better_visibility_4_3_minimum_4', 'Bigger = better visibility. 4×3" minimum; 4×4" or 5×4" preferred for pipe + structural work.')),
+              h('p', { className: 'text-sm text-slate-800' }, wl2Num(h, 3, isContrast), h('strong', null, __alloT('stem.weldlab.sensor_count', 'Sensor count: ')), __alloT('stem.weldlab.4_sensors_better_for_awkward_positions', '4 sensors = better for awkward positions. 2 sensors fine for bench work.')),
+              h('p', { className: 'text-sm text-slate-800' }, wl2Num(h, 4, isContrast), h('strong', null, __alloT('stem.weldlab.variable_shade', 'Variable shade: ')), __alloT('stem.weldlab.safe2_sh_varshade', 'A 9-13 range covers most arc welding. A 5-8 range adds oxy-fuel work and light plasma cutting, and grind mode turns the darkening off for grinding.')),
+              h('p', { className: 'text-sm text-slate-800' }, wl2Num(h, 5, isContrast), h('strong', null, __alloT('stem.weldlab.solar_battery', 'Solar + battery: ')), __alloT('stem.weldlab.solar_charges_battery_during_arc_time_', 'Solar charges battery during arc time. Replaceable batteries (lithium) are better than non-replaceable.')),
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.true_color_vs_amber', 'TRUE COLOR vs amber: ')), __alloT('stem.weldlab.true_color_1_1_1_1_or_1_1_1_2_optical_', 'True-color (1/1/1/1 or 1/1/1/2 optical class) = much easier to see puddle + edges. Worth the upgrade.')),
-              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.brands_worth_considering', 'Brands worth considering: ')), __alloT('stem.weldlab.lincoln_viking_3350_series_miller_digi', 'Lincoln Viking 3350 series, Miller Digital Infinity / Elite, Optrel Crystal 2.0, Speedglas 9100XXi. ~$200-500.'))
-            ),
+              h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.brands_worth_considering', 'Brands worth considering: ')), __alloT('stem.weldlab.lincoln_viking_3350_series_miller_digi', 'Lincoln Viking 3350 series, Miller Digital Infinity / Elite, Optrel Crystal 2.0, Speedglas 9100XXi. ~$200-500.'))))),
             h('div', { className: 'bg-amber-50 border-2 border-amber-300 rounded-xl p-3' },
               h('div', { className: 'text-xs font-bold uppercase text-amber-900 mb-1' }, __alloT('stem.weldlab.adjacent_welder_protection', '💡 Adjacent-welder protection')),
+              h('div', { style: { margin: '6px 0 8px' } }, wl2Wide(h, wl6Screen(h, { top: [__alloT('stem.weldlab.wl6_scr_no', 'No screen'), __alloT('stem.weldlab.wl6_scr_yes', 'Screen up')], far: __alloT('stem.weldlab.wl6_scr_far', 'Even 30 ft away'), alt: __alloT('stem.weldlab.wl6_scr_alt', 'Two pictures of a welder and a bystander. With no screen, light from the arc travels in straight lines to the bystander’s eyes, even 30 feet away. With a screen between them, the light stops at the screen.') }, isContrast))),
               h('p', { className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.a_welder_30_ft_away_from_your_arc_stil', 'A welder 30 ft away from your arc still gets flashed if line-of-sight. Use welding screens / curtains. If you walk into a shop where someone is welding without a screen, that\'s a real OSHA concern. Photokeratitis is acute + painful — most welders get it at least once early in their career.'))
             )
           );
@@ -36462,6 +38412,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.noise_exposure_hearing_loss_silent_car', '🔊 Noise exposure + hearing loss — silent career-killer')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.osha_action_level_is_85_dba_8_hr_time_', 'OSHA action level is 85 dBA (8-hr time-weighted). Above that = hearing conservation program required. Welding shops routinely exceed this from adjacent processes — not necessarily from welding itself.')),
             h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.typical_shop_noise_levels', 'Typical shop noise levels')),
+            h('p', { 'data-weld-noise-key': '', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl4_noise_key', 'Each bar runs from 50 to 130 dBA. The dashed line is 85, where a hearing program must start. The solid line is 90, the legal limit for 8 hours.')),
             h('div', { className: 'space-y-1' },
               [{ act: 'Conversational speech', db: '60 dBA' },
                { act: 'MIG welding (steady arc)', db: '70-85 dBA' },
@@ -36476,9 +38427,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { act: 'OSHA action level (8-hr exposure)', db: '85 dBA' },
                { act: 'OSHA PEL (8-hr)', db: '90 dBA' },
                { act: 'Pain threshold / immediate damage', db: '120 dBA + (jet engine close range)' }].map(function(n, i) {
-                return h('div', { key: i, className: 'flex justify-between bg-fuchsia-50 border-l-4 border-fuchsia-400 rounded-r px-3 py-1.5' },
+                return h('div', { key: i, className: 'bg-fuchsia-50 border-l-4 border-fuchsia-400 rounded-r px-3 py-1.5' },
+                  h('div', { className: 'flex flex-wrap justify-between gap-x-3' },
                   h('span', { className: 'text-sm text-slate-800' }, n.act),
-                  h('span', { className: 'text-sm font-mono font-bold text-fuchsia-900' }, n.db)
+                  h('span', { className: 'text-sm font-mono font-bold text-fuchsia-900' }, n.db)),
+                  wl2NoiseBar(h, n.db, isContrast)
                 );
               })
             ),
@@ -36503,7 +38456,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.burns_uv_thermal_injury', '🔥 Burns, UV, + thermal injury')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.safe2_sh_burns_intro', 'Direct burns from spatter and hot metal are the most common acute injury in welding. UV burns ("sunburn under your shirt") build up over a shift. IARC classes the UV from welding as a cause of eye melanoma, so cover skin and eyes as you would in strong sun.')),
+            h(WeldBigPicture, { id: 'burns' }),
             h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.burn_categories_you_ll_encounter', 'Burn categories you\'ll encounter')),
+            h('p', { 'data-weld-match-key': '', className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.wl6_match', 'The numbers match the picture above.')),
             h('div', { className: 'space-y-2' },
               [{ type: 'Spatter burns (1st-2nd degree)', cause: 'Hot spatter on bare skin or through synthetic clothing. Most common in MIG/FCAW.', prevent: 'Long-sleeve cotton/wool (never polyester — melts), leather welding jacket for sustained work, leather sleeves at minimum. Tuck pants over boots, button collar.' },
                { type: 'UV skin burn', cause: 'Arc UV penetrates thin/unbuttoned shirts within ~30 minutes of arc time. Worst on neck, wrists, exposed arms.', prevent: 'Cotton long sleeves buttoned at cuffs, leather collar protection, neck shield on helmet. SPF 30+ on any exposed skin if working outdoors.' },
@@ -36512,7 +38467,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { type: 'Cutting torch backfire', cause: 'Improper purging, wrong tip size, plugged tip. Loud pop + flame may travel back into hose.', prevent: 'Check valves + flashback arrestors. Oxy-acetylene lighting order: crack the acetylene valve open, light it with a striker, adjust it, then open the oxygen and adjust to a neutral flame. Shut down oxygen first, then acetylene (follow the torch maker\'s instructions). Never use leaking fittings.' },
                { type: 'Compressed gas cylinder accident', cause: 'Cylinder falls, valve breaks off → "torpedo" (cylinder can fly through cinderblock walls). Worst-case industrial accident.', prevent: 'ALWAYS chain cylinders upright. Valve caps on when moving. Cylinder cart with strap. Never roll on ground or drop.' }].map(function(b, i) {
                 return h('div', { key: i, className: 'bg-rose-50 border-2 border-rose-200 rounded-xl p-3' },
-                  h('div', { className: 'font-bold text-rose-900 mb-1' }, b.type),
+                  h('div', { className: 'font-bold text-rose-900 mb-1' }, wl2Num(h, i + 1, isContrast), b.type),
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, 'Cause: '), b.cause),
                   h('p', { className: 'text-sm text-slate-800' }, h('strong', null, 'Prevent: '), b.prevent)
                 );
@@ -36528,13 +38483,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.ergonomics_chronic_injury_the_slow_ero', '🦴 Ergonomics + chronic injury — the slow erosion')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.most_welders_who_leave_the_trade_early', 'Most welders who leave the trade early do so for orthopedic reasons, not acute injury. Welding positions (overhead, kneeling, bent over) accumulate damage over years. Smart welders protect themselves with deliberate ergonomics from day one.')),
             renderPostureStudy(),
-            h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.highest_risk_welding_positions', 'Highest-risk welding positions')),
+            h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.highest_risk_welding_positions', 'Highest-risk welding positions'), h('span', { 'aria-hidden': 'true', className: 'block font-normal text-slate-700' }, __alloT('stem.weldlab.wl5_posture_key', 'Marks in each picture show what its risk note is about.'))),
             h('div', { className: 'space-y-2' },
               POSTURE_CASES.map(function(p, i) {
-                return h('div', { key: i, className: 'bg-purple-50 border-2 border-purple-200 rounded-xl p-3' },
+                return h('div', { key: i, className: 'weldlab-side bg-purple-50 border-2 border-purple-200 rounded-xl p-3' },
                   h('div', { className: 'font-bold text-purple-900 mb-1' }, p.pos),
                   h('p', { className: 'text-xs text-slate-700 mb-1' }, h('strong', null, 'Risk: '), p.risk),
-                  h('p', { className: 'text-sm text-slate-800' }, h('strong', null, 'Mitigate: '), p.mitigate)
+                  h('p', { className: 'text-sm text-slate-800' }, h('strong', null, 'Mitigate: '), p.mitigate),
+                  wl5Posture(h, POSTURE_SCENES[i], isContrast)
                 );
               })
             ),
@@ -36563,9 +38519,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { haz: __alloT('stem.weldlab.safe7_hazard_title_r2', 'Work lead and equipment grounding'), detail: __alloT('stem.weldlab.safe7_hazard_detail_r2', 'The work (return) lead is part of the welding circuit; equipment frame grounding has a different protective role. These terms are not interchangeable. The actual grounding arrangements depend on the equipment and installation requirements.') },
                { haz: 'Cable damage', detail: __alloT('stem.weldlab.worn_welding_leads_exposing_copper_dam', 'Worn welding leads exposing copper, damaged work clamps, cracked electrode holders = direct contact path. Inspect every shift. Replace cables when insulation cracks (don\'t patch).') },
                { haz: 'Cylinder + arc proximity', detail: __alloT('stem.weldlab.never_strike_an_arc_on_a_compressed_ga', 'NEVER strike an arc on a compressed gas cylinder (even empty). Even a brief arc strike can cause failure under pressure.') }].map(function(e, i) {
-                return h('div', { key: i, className: 'bg-rose-50 border-l-4 border-rose-400 rounded-r-xl p-3' },
+                return h('div', { key: i, className: 'weldlab-side bg-rose-50 border-l-4 border-rose-400 rounded-r-xl p-3', style: { '--side': '60px' } },
                   h('div', { className: 'font-bold text-rose-900 mb-1' }, e.haz),
-                  h('p', { className: 'text-sm text-slate-800' }, e.detail)
+                  h('p', { className: 'text-sm text-slate-800' }, e.detail),
+                  wl5SafeIcon(h, ['ocv', 'wet', 'ground', 'cable', 'cylinder'][i], 60, isContrast)
                 );
               })
             ),
@@ -36574,6 +38531,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, 'Definition: '), __alloT('stem.weldlab.tanks_ship_hulls_boilers_storage_vesse', 'Tanks, ship hulls, boilers, storage vessels — enclosed spaces not designed for human occupancy with limited entry/exit.')),
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.osha_29_cfr_1910_146', 'OSHA 29 CFR 1910.146: ')), __alloT('stem.weldlab.permit_required_confined_space_atmosph', 'Permit-required confined space. Atmosphere testing (O2, LEL, toxics) before + during entry. Continuous ventilation. Rescue plan + standby attendant.')),
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.weldlab.welding_specific_issues', 'Welding-specific issues: ')), __alloT('stem.weldlab.shielding_gases_argon_co2_displace_oxy', 'Shielding gases (argon, CO2) DISPLACE oxygen — silent killer. Heavier-than-air gases pool in low spots. Fume + ozone accumulate fast. Sparks can ignite trapped vapors.')),
+              h('div', { 'data-weld-tank-steps': '', 'aria-hidden': 'true', style: { display: 'flex', flexWrap: 'wrap', gap: 8 } }, [
+                ['permit', __alloT('stem.weldlab.wl5_tank_1', 'Permit')], ['air', __alloT('stem.weldlab.wl5_tank_2', 'Test the air')], ['fan', __alloT('stem.weldlab.wl5_tank_3', 'Fresh air')], ['attendant', __alloT('stem.weldlab.wl5_tank_4', 'Attendant')], ['radio', __alloT('stem.weldlab.wl5_tank_5', 'Stay in touch')], ['pair', __alloT('stem.weldlab.wl5_tank_6', 'Never alone')], ['switch', __alloT('stem.weldlab.wl5_tank_7', 'Outside switch')]
+              ].map(function (st, i) {
+                return h('div', { key: st[0], className: 'bg-white border border-rose-300 rounded-xl', style: { flex: '1 1 84px', maxWidth: 130, padding: '8px 4px', textAlign: 'center' } },
+                  h('div', { style: { display: 'flex', justifyContent: 'center' } }, wl5SafeIcon(h, st[0], 48, isContrast)),
+                  h('div', { className: 'text-xs font-bold text-slate-900', style: { marginTop: 4 } }, (i + 1) + '. ' + st[1]));
+              })),
               h('p', { className: 'text-sm text-slate-800' }, h('strong', null, 'PROTOCOL: '), __alloT('stem.weldlab.1_confined_space_permit_2_atmospheric_', '(1) Confined space permit, (2) atmospheric testing, (3) forced ventilation, (4) standby attendant outside with rescue equipment, (5) communication (radio or signal rope), (6) NEVER alone, (7) machine ON/OFF accessible from outside.')),
               h('p', { className: 'text-sm text-slate-800 font-bold' }, __alloT('stem.weldlab.most_confined_space_fatalities_happen_', 'Most confined-space fatalities happen to the would-be rescuer who entered without PPE. If something goes wrong, signal — don\'t enter.'))
             ),
@@ -36583,6 +38547,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           content = h('div', { className: 'space-y-3' },
             h('h3', { className: 'text-base font-bold text-slate-800' }, __alloT('stem.weldlab.mental_health_workplace_dynamics_the_l', '🧠 Mental health, workplace dynamics, + the long career')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.welding_shops_shipyards_construction_s', 'Welding shops + shipyards + construction sites have distinct cultures. Some are welcoming + supportive; some are rough + exclusionary. Career-long welders need realistic strategies for the workplace itself, not just the welding.')),
+            h('section', { 'data-weld-help-first': '', 'aria-labelledby': 'weld-help-h', className: 'bg-emerald-50 border-2 border-emerald-600 rounded-xl p-4' },
+              h('h4', { id: 'weld-help-h', className: 'text-base font-black text-emerald-900 mb-2' }, __alloT('stem.weldlab.help_is_available_no_stigma_needed', '🟢 Help is available — no stigma needed')),
+              h('ul', { className: 'weldlab-help', style: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 8px))), 1fr))' } }, [
+                ['988', __alloT('stem.weldlab.wl4_help_988', 'Suicide & Crisis Lifeline. Call or text, any time, for yourself or a friend.')],
+                ['1-800-662-4357', __alloT('stem.weldlab.wl4_help_samhsa', 'SAMHSA National Helpline for drinking or drug problems. Free, day and night.')],
+                ['211', __alloT('stem.weldlab.wl4_help_211', 'Maine 211. Finds help with housing, food, bills and other needs.')],
+                ['EAP', __alloT('stem.weldlab.wl4_help_eap', 'Employee Assistance Program. Most unions and employers offer free, private counseling, usually 4 to 8 sessions.')]
+              ].map(function (row) {
+                return h('li', { key: row[0], 'data-weld-help': row[0], className: 'bg-white border-2 border-emerald-300 rounded-xl p-3' },
+                  h('div', { className: 'text-xl font-black text-emerald-900', style: { whiteSpace: 'nowrap' } }, row[0]), h('p', { className: 'text-sm text-slate-800 leading-snug' }, row[1]));
+              })),
+              h('p', { className: 'text-sm text-slate-800 mt-2' }, __alloT('stem.weldlab.wl4_help_note', 'Welders need this kind of help as much as anyone, and often more. Use it.'))),
             h('h4', { className: 'text-sm font-bold text-slate-800' }, __alloT('stem.weldlab.mental_emotional_realities_of_trade_wo', 'Mental + emotional realities of trade work')),
             h('div', { className: 'space-y-2' },
               [{ topic: 'Repetitive work + cognitive fatigue', detail: __alloT('stem.weldlab.production_welding_is_mentally_repetit', 'Production welding is mentally repetitive. Brain wants stimulation. Common coping: podcasts on Bluetooth bone-conduction headphones (compatible with hood), planning side projects in head, social conversation during breaks. Some welders take additional certifications (CWI inspector path) to add intellectual variety.') },
@@ -36592,15 +38568,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                { topic: 'Women + LGBTQ+ welders', detail: __alloT('stem.weldlab.safe2_mh_women', 'Nationally only about 6% of welding workers are women (BLS, 2023), and the share is slowly growing. Some shops are excellent; some still have culture work to do. Look for women-in-welding groups such as Women Who Weld and for union women\'s committees. LGBTQ+ welders: Pride At Work (an AFL-CIO group) has resources for union members.') },
                { topic: 'Neurodivergent welders', detail: __alloT('stem.weldlab.safe2_mh_neuro', 'Many welders are dyslexic, ADHD, autistic, or otherwise neurodivergent. Welding rewards visual-spatial thinking, focused attention and hands-on skill, so it is often a great fit. Reasonable accommodations are protected by the ADA. Common requests: written instructions, a quieter break area, a predictable schedule.') },
                { topic: 'Work-life sustainability', detail: __alloT('stem.weldlab.welding_pays_well_but_can_demand_long_', 'Welding pays well but can demand: long shifts, OT, travel for shutdown work. Many welders earn high incomes by working unsustainable hours. Plan early career around saving for shop equipment, education, real estate — assets that produce income beyond your body. The welders who do best long-term have a Plan B beyond their hands.') }].map(function(t, i) {
-                return h('div', { key: i, className: 'bg-fuchsia-50 border-2 border-fuchsia-200 rounded-xl p-3' },
+                return h('div', { key: i, className: 'weldlab-side bg-fuchsia-50 border-2 border-fuchsia-200 rounded-xl p-3', style: { '--side': '64px' } },
                   h('div', { className: 'font-bold text-fuchsia-900 mb-1' }, t.topic),
-                  h('p', { className: 'text-sm text-slate-800' }, t.detail)
+                  h('p', { className: 'text-sm text-slate-800' }, t.detail), wl6MindArt(h, i, isContrast)
                 );
               })
-            ),
-            h('div', { className: 'bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4' },
-              h('div', { className: 'text-sm font-bold text-emerald-900 mb-2' }, __alloT('stem.weldlab.help_is_available_no_stigma_needed', '🟢 Help is available — no stigma needed')),
-              h('p', { className: 'text-sm text-slate-800' }, __alloT('stem.weldlab.988_suicide_crisis_lifeline_call_or_te', '988 Suicide & Crisis Lifeline (call or text). SAMHSA National Helpline 1-800-662-4357 (substance use, free, 24/7). Maine 211 (any social service). Most union locals + employers have Employee Assistance Programs (EAPs) — free + confidential counseling, usually 4-8 sessions per issue. Use them. Welders need mental health resources as much as anyone — often more.'))
             )
           );
         }
@@ -36666,7 +38638,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('div', { className: 'h-full bg-fuchsia-600 transition-all', style: barFillStyle((overall.answered / overall.total) * 100) })
                 )
               ),
-              auditCategories.map(function(c, ci) {
+              h('details', { 'data-weld-audit-list': '' },
+                h('summary', { className: 'cursor-pointer text-base font-bold text-fuchsia-900', style: { minHeight: 44, padding: '10px 0' } }, __alloT('stem.weldlab.wl4_audit_all', 'See all 18 questions as one checklist')),
+                h('div', { className: 'space-y-4' }, auditCategories.map(function(c, ci) {
                 var sc = categoryScore(c.id);
                 var pct = sc.considered > 0 ? Math.round((sc.yes / sc.considered) * 100) : null;
                 return h('div', { key: c.id, className: 'bg-white rounded-2xl shadow border-2 border-slate-300 p-5' },
@@ -36688,7 +38662,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     })
                   )
                 );
-              }),
+              }))),
               auditComplete && h('div', { className: 'bg-fuchsia-100 border-4 border-fuchsia-500 rounded-2xl p-6 space-y-3' },
                 h('h3', { className: 'text-xl font-black text-fuchsia-900' }, '📊 Your shop score: ' + overall.pct + '%'),
                 h('div', { className: 'text-sm text-slate-800' },
@@ -37764,7 +39738,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { 'aria-hidden': true, className: 'text-xs font-mono', style: { color: soft, position: 'relative', height: 18 } }, [0, 25, 50, 75, 100, 125].map(function (n) { return h('span', { key: n, style: { position: 'absolute', top: 0, left: ((20 + n * 4.8) / 640 * 100) + '%', transform: 'translateX(-50%)' } }, n); }))); }
             )),
             h('p', { 'data-math-hour-formula': '', className: 'text-sm font-mono rounded-xl border-2 p-3', style: { borderColor: edge, background: paper, color: ink } },
-              __alloFill(__alloT('stem.weldlab.math6_formula', '{value1} in/min × 60 min ÷ 12 in/ft × {value2} arc-on share ÷ {value3} passes = {value4} ft of finished joint per paid hour'), { value1: fx(speed, 1), value2: fx(factor / 100, 2), value3: passes, value4: fx(finishedFeet, 2) })),
+              __alloFill(passes === 1 ? __alloT('stem.weldlab.wl3_hour_one', '{value1} in/min × 60 min ÷ 12 in/ft × {value2} arc-on share ÷ 1 pass = {value4} ft of finished joint per paid hour') : __alloT('stem.weldlab.math6_formula', '{value1} in/min × 60 min ÷ 12 in/ft × {value2} arc-on share ÷ {value3} passes = {value4} ft of finished joint per paid hour'), { value1: fx(speed, 1), value2: fx(factor / 100, 2), value3: passes, value4: fx(finishedFeet, 2) })),
             h('p', { className: 'text-xs', style: { color: soft } }, __alloT('stem.weldlab.math6_limit', 'This example repeats equal-length passes at the same speed and arc-on share. It is not a pipe-joint estimate or a bid; joint preparation, different passes and shop records can change the time.')),
             h('button', { type: 'button', 'data-math-hour-reset': '', onClick: function () { paidHourState[1]({ row: rowIndex, speed: (row.lo + row.hi) / 2, factor: Math.round(row.of * 100), passes: 1 }); }, style: controls, className: 'text-sm focus:outline-none focus:ring-4 ring-fuchsia-500/50' }, __alloT('stem.weldlab.math6_reset', 'Restore this process’s starting inputs'))
           );
@@ -37928,6 +39902,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var content;
         if (sect === 'overview') {
           content = h('div', { className: 'space-y-3' },
+            h(WeldBigPicture, { id: 'mathBlueprint', bare: true }),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.a_skilled_welder_reads_prints_does_sho', 'A skilled welder reads prints, does shop math, and works in fractions + decimals + angles without slowing down. Most failed welder qualifications + most rejected fabrications fail because of math/measurement errors, not bad welds.')),
             h('p', { className: 'text-sm text-slate-800 leading-relaxed' }, __alloT('stem.weldlab.this_module_covers_the_math_you_actual', 'This module covers the math you actually use: fractions in fab work, measurement tools + tolerance, geometry for cutting + fitting, blueprint conventions, weld symbol fluency, and estimating jobs.')),
             h('div', { className: 'bg-fuchsia-50 border-2 border-fuchsia-300 rounded-xl p-4 space-y-2' },
@@ -38720,7 +40695,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('h4', { className: 'text-base font-black' }, __alloFill(__alloT('stem.weldlab.car2_cs_name_age', '{value1}, age {value2}'), { value1: story.name, value2: age })),
             stage ? h(React.Fragment, null,
               h('p', { 'data-career-age-kind': stage.kind, className: 'font-bold' }, __alloFill(__alloT('stem.weldlab.story7_stage', 'Stage {value1}: {value2}'), { value1: selected.index + 1, value2: (KIND[stage.kind] || KIND.other).name })),
-              h('p', { 'data-career-age-span': '', 'data-from': stage.from, 'data-to': stage.to }, __alloFill(__alloT('stem.weldlab.story7_span', 'Recorded span: ages {value1}–{value2} ({value3} years)'), { value1: stage.from, value2: stage.to, value3: stage.to - stage.from })),
+              h('p', { 'data-career-age-span': '', 'data-from': stage.from, 'data-to': stage.to }, __alloFill(stage.to - stage.from === 1 ? __alloT('stem.weldlab.wl3_span_one', 'Recorded span: ages {value1}–{value2} (1 year)') : __alloT('stem.weldlab.story7_span', 'Recorded span: ages {value1}–{value2} ({value3} years)'), { value1: stage.from, value2: stage.to, value3: stage.to - stage.from })),
               selected.state === 'endpoint' && h('p', { 'data-career-age-endpoint': '', className: 'font-bold' }, __alloT('stem.weldlab.story7_endpoint', 'Final recorded age: showing the last stage.')),
               h('p', { 'data-career-age-pay': '', className: 'font-mono', style: { overflowWrap: 'anywhere' } }, h('strong', null, __alloT('stem.weldlab.story7_pay_context', 'Whole-stage pay context: ')), segPayText(stage))
             ) : h('p', { 'data-career-age-outside': '' }, selected.state === 'before'
@@ -39025,12 +41000,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           return { backgroundColor: active ? '#c2410c' : '#ffffff', color: active ? '#ffffff' : '#1e293b', border: '1px solid ' + (active ? '#9a3412' : '#94a3b8'), minHeight: 36 };
         }
 
-        var stationTag = activeView === 'heatInput' ? __t('stem.weldlab.comp_tag_hi', 'SI kJ/mm + WPS Setup Analyzer')
-          : activeView === 'qualPrep' || activeView === 'pipeWelding' ? __t('stem.weldlab.comp_tag_qual', 'AWS Exam 93-Distractor Reviewer + Pipe Qual')
-          : activeView === 'metallurgy' ? __t('stem.weldlab.comp_tag_met', 'Crack Detective & Preheat/t8/5 Coach')
-          : activeView === 'safetyHealth' || activeView === 'ppeSafety' ? __t('stem.weldlab.comp_tag_safe', 'NIOSH Hierarchy & OSHA Distractor Coach')
-          : activeView === 'symbolsReader' || activeView === 'mathBlueprint' ? __t('stem.weldlab.comp_tag_sym', 'AWS A2.4 Symbol Distractor Coach')
-          : __t('stem.weldlab.comp_tag_gen', 'Offline WPS, SI kJ/mm & 10-Defect Troubleshooter');
+        var stationTag = activeView === 'heatInput' ? __t('stem.weldlab.wl2_coach_tag_hi', 'Check a machine setup')
+          : activeView === 'qualPrep' || activeView === 'pipeWelding' ? __t('stem.weldlab.wl2_coach_tag_qual', 'Exam and pipe-test practice')
+          : activeView === 'metallurgy' ? __t('stem.weldlab.wl2_coach_tag_met', 'Cracks, preheat and cooling')
+          : activeView === 'safetyHealth' || activeView === 'ppeSafety' ? __t('stem.weldlab.wl2_coach_tag_safe', 'Safety controls practice')
+          : activeView === 'symbolsReader' || activeView === 'mathBlueprint' ? __t('stem.weldlab.wl2_coach_tag_sym', 'Weld symbol practice')
+          : __t('stem.weldlab.wl2_coach_tag_gen', 'Setup and defect help');
 
         var activeMode = modeState[0];
         var curExamQ = WeldLabPure.QUAL_EXAM_BANK[clamp(qIdxState[0], 0, WeldLabPure.QUAL_EXAM_BANK.length - 1)];
@@ -39059,7 +41034,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var symDiag = symPickState[0] ? WeldLabPure.explainDistractor('symbolChallenges', symIdState[0], symPickState[0]) : null;
 
         return h('aside', {
-          'aria-label': __t('stem.weldlab.comp_aside_aria', 'Master Welding Instructor and Station Companion'),
+          'aria-label': __t('stem.weldlab.wl2_coach_aside', 'Welding coach'),
           'data-weld-instructor-shell': activeView,
           className: 'px-4 pb-6 pt-2 max-w-5xl mx-auto'
         },
@@ -39067,14 +41042,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
               h('div', { className: 'min-w-0 flex-1' },
                 h('div', { className: 'flex flex-wrap items-center gap-2' },
-                  h('span', { className: 'text-sm font-black', style: { color: accentInk } }, __t('stem.weldlab.comp_title', '🎓 Master Welding Instructor (Offline)')),
+                  h('span', { className: 'text-sm font-black', style: { color: accentInk } }, __t('stem.weldlab.wl2_coach_title', '🎓 Welding coach')),
                   h('span', {
                     className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full',
                     style: { backgroundColor: cardBg, color: softInk, border: '1px solid ' + cardBorder }
                   }, stationTag)
                 ),
                 h('p', { className: 'text-xs mt-0.5', style: { color: softInk } },
-                  __alloFill(__t('stem.weldlab.comp_hi_strip', 'Live reference: {value1} kJ/in ({value2} kJ/mm) net · {value3} W arc · 100% deterministic offline engineering'), {
+                  __alloFill(__t('stem.weldlab.wl2_coach_strip', 'Ask about a defect, check a setup or practice exam questions. Your current settings give {value1} kJ/in ({value2} kJ/mm) from a {value3} W arc.'), {
                     value1: setupAnalysis.hi.netKjIn.toFixed(1),
                     value2: setupAnalysis.hi.netKjMm.toFixed(2),
                     value3: setupAnalysis.hi.arcPowerW
@@ -39090,20 +41065,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   onClick: function () { setCoachOpen(!coachOpen); },
                   style: pillStyle(coachOpen),
                   className: 'px-3.5 py-2 rounded-xl text-xs font-black focus:outline-none focus:ring-2 ring-orange-500/40'
-                }, coachOpen ? __t('stem.weldlab.comp_close', 'Hide Instructor Companion') : __t('stem.weldlab.comp_open', 'Open Instructor Companion'))
+                }, coachOpen ? __t('stem.weldlab.wl2_coach_close', 'Hide the coach') : __t('stem.weldlab.wl2_coach_open', 'Open the coach'))
               )
             ),
             coachOpen && h('div', { id: 'weldlab-instructor-panel', 'data-weld-instructor-panel': 'true', className: 'pt-3 border-t space-y-4', style: { borderColor: cardBorder } },
               // Mode tabs inside Companion
               h('div', {
                 role: 'group',
-                'aria-label': __t('stem.weldlab.comp_mode_group', 'Instructor Companion tools'),
+                'aria-label': __t('stem.weldlab.wl2_coach_tools', 'Coach tools'),
                 className: 'flex flex-wrap gap-2'
               }, [
-                ['coach', __t('stem.weldlab.comp_tab_coach', '🛠️ Defect & WPS Coach')],
-                ['setup', __t('stem.weldlab.comp_tab_setup', '⚡ SI kJ/mm & Setup Analyzer')],
-                ['exam', __t('stem.weldlab.comp_tab_exam', '📋 AWS Exam (93 Why-Nots) & Pipe Qual')],
-                ['bank', __t('stem.weldlab.comp_tab_bank', '🧭 Station Distractor Reviewer')]
+                ['coach', __t('stem.weldlab.wl2_coach_tab_ask', '🛠️ Ask about a defect')],
+                ['setup', __t('stem.weldlab.wl2_coach_tab_setup', '⚡ Check a setup')],
+                ['exam', __t('stem.weldlab.wl2_coach_tab_exam', '📋 Practice exam questions')],
+                ['bank', __t('stem.weldlab.wl2_coach_tab_bank', '🧭 Why wrong answers are wrong')]
               ].map(function (tab) {
                 return h('button', {
                   key: tab[0], type: 'button', 'aria-pressed': activeMode === tab[0] ? 'true' : 'false',
@@ -39124,16 +41099,16 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     setSelTopState('');
                     setSubmittedState(qTxt);
                     var res = WeldLabPure.buildOfflineWeldCoach({ query: qTxt, view: activeView });
-                    recordCoachXp(res.id);
+                    if (res.matched) recordCoachXp(res.id);
                   },
                   className: 'flex flex-wrap items-end gap-2'
                 },
                   h('div', { className: 'flex-1 min-w-[200px]' },
                     h('label', { htmlFor: 'weld-coach-query', className: 'block text-xs font-bold mb-1', style: { color: softInk } },
-                      __t('stem.weldlab.comp_query_label', 'Ask the offline welding instructor (defect, gas, polarity, kJ/mm, E7018, 6GR, symbol)')),
+                      __t('stem.weldlab.wl2_coach_q', 'Ask about a defect, heat, gas, polarity, test positions or symbols')),
                     h('input', {
                       id: 'weld-coach-query', type: 'text', value: queryState[0],
-                      placeholder: __t('stem.weldlab.comp_query_ph', 'e.g., porosity C25, aluminum AC, undercut 290A, 6GR, kJ/mm'),
+                      placeholder: __t('stem.weldlab.wl2_coach_q_ph', 'For example: why does my weld have holes in it?'),
                       onChange: function (e) { queryState[1](e.target.value); },
                       style: { backgroundColor: cardBg, color: isContrast ? '#ffffff' : isDark ? '#f8fafc' : '#0f172a', border: '1px solid ' + cardBorder, minHeight: 40 },
                       className: 'w-full rounded-lg px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 ring-orange-500/40'
@@ -39144,10 +41119,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     'data-weld-coach-submit': 'true',
                     style: { minHeight: 40 },
                     className: 'px-4 py-1.5 rounded-lg bg-orange-700 hover:bg-orange-800 text-white text-xs font-bold focus:outline-none focus:ring-2 ring-orange-500/40'
-                  }, __t('stem.weldlab.comp_query_btn', 'Diagnose Offline'))
+                  }, __t('stem.weldlab.wl2_coach_q_btn', 'Get an answer'))
                 ),
+                h('p', { role: 'status', 'data-weld-coach-status': !submittedState[0] ? 'idle' : coachBrief.matched ? 'found' : 'missed', className: 'text-sm font-bold',
+                  style: submittedState[0] && !coachBrief.matched ? { margin: 0, padding: '8px 12px', borderRadius: 10, border: '2px solid ' + accentInk, color: isContrast ? '#ffffff' : isDark ? '#f8fafc' : '#0f172a' } : { margin: 0, color: softInk } },
+                  !submittedState[0] ? '' : coachBrief.matched
+                    ? __alloFill(__alloT('stem.weldlab.wl2_coach_found', 'Best match: {value1}'), { value1: coachBrief.title })
+                    : __alloFill(__alloT('stem.weldlab.wl2_coach_missed', 'I have no answer for “{value1}”. Try a word such as holes, crack, gas or heat, or pick from the lists. The card below is only this station’s usual topic.'), { value1: submittedState[0] })),
                 h('details', { 'data-weld-coach-defects-details': 'true', className: 'space-y-1.5' },
-                  h('summary', { className: 'cursor-pointer text-[0.6875rem] font-extrabold uppercase tracking-wider', style: { color: softInk, listStylePosition: 'inside' } }, __t('stem.weldlab.comp_defects_h', '10 Weld Defects')),
+                  h('summary', { className: 'cursor-pointer text-[0.6875rem] font-extrabold uppercase tracking-wider', style: { color: softInk, listStylePosition: 'inside' } }, __t('stem.weldlab.wl2_coach_pick_defect', 'Or pick a defect')),
                   h('div', { className: 'flex flex-wrap gap-1.5 mt-1.5' }, WeldLabPure.DEFECT_KEYS.map(function (dk) {
                     var on = coachBrief.id === dk;
                     return h('button', {
@@ -39160,7 +41140,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   }))
                 ),
                 h('details', { 'data-weld-coach-topics-details': 'true', className: 'space-y-1.5' },
-                  h('summary', { className: 'cursor-pointer text-[0.6875rem] font-extrabold uppercase tracking-wider', style: { color: softInk, listStylePosition: 'inside' } }, __t('stem.weldlab.comp_topics_h', '7 Engineering Topics')),
+                  h('summary', { className: 'cursor-pointer text-[0.6875rem] font-extrabold uppercase tracking-wider', style: { color: softInk, listStylePosition: 'inside' } }, __t('stem.weldlab.wl2_coach_pick_topic', 'Or pick a topic')),
                   h('div', { className: 'flex flex-wrap gap-1.5 mt-1.5' }, WeldLabPure.TOPIC_KEYS.map(function (tk) {
                     var on = coachBrief.id === tk;
                     return h('button', {
@@ -39193,11 +41173,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   h('p', { className: 'text-xs font-mono rounded-lg px-2.5 py-1.5 border', style: { borderColor: cardBorder } }, coachBrief.physicsFormula),
                   h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 text-xs' },
                     h('div', null,
-                      h('div', { className: 'font-extrabold uppercase tracking-wider mb-1', style: { color: accentInk } }, __t('stem.weldlab.comp_causes', 'Root Causes')),
+                      h('div', { className: 'font-extrabold uppercase tracking-wider mb-1', style: { color: accentInk } }, __t('stem.weldlab.wl2_coach_causes', 'What causes it')),
                       h('ul', { className: 'list-disc pl-4 space-y-1' }, coachBrief.rootCauses.map(function (rc, i) { return h('li', { key: i }, rc); }))
                     ),
                     h('div', null,
-                      h('div', { className: 'font-extrabold uppercase tracking-wider mb-1', style: { color: accentInk } }, __t('stem.weldlab.comp_fixes', 'Corrective Adjustments')),
+                      h('div', { className: 'font-extrabold uppercase tracking-wider mb-1', style: { color: accentInk } }, __t('stem.weldlab.wl2_coach_fixes', 'How to fix it')),
                       h('ul', { className: 'list-disc pl-4 space-y-1' }, coachBrief.adjustments.map(function (ad, i) { return h('li', { key: i }, ad); }))
                     )
                   ),
@@ -39247,7 +41227,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   )
                 ),
                 h('div', { className: 'rounded-xl p-3 border text-xs space-y-1.5', style: { backgroundColor: cardBg, borderColor: cardBorder } },
-                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.setup_analysis_h', 'Deterministic Shop Setup Assessment')),
+                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.wl2_coach_setup_h', 'How your setup measures up')),
                   h('p', null, h('strong', null, 'Polarity: '), setupAnalysis.polarityNote),
                   h('p', null, h('strong', null, 'Gas: '), setupAnalysis.gasNote),
                   h('p', null, h('strong', null, 'Travel angle: '), setupAnalysis.angleNote),
@@ -39263,7 +41243,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('div', { className: 'rounded-xl p-3 border space-y-2.5', style: { backgroundColor: cardBg, borderColor: cardBorder } },
                   h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
                     h('label', { htmlFor: 'weld-exam-q-select', className: 'text-xs font-black', style: { color: accentInk } },
-                      __t('stem.weldlab.exam_coach_h', 'AWS Written Exam Distractor Breakdown (qz01–qz37 · all 93 missing why-nots covered)')),
+                      __t('stem.weldlab.wl2_coach_exam_h', 'Practice exam: why each wrong answer is wrong')),
                     h('div', { className: 'flex items-center gap-1.5' },
                       h('button', { type: 'button', 'aria-label': __t('stem.weldlab.exam_prev_q', 'Previous AWS exam question'), onClick: function () { qIdxState[1]((qIdxState[0] + WeldLabPure.QUAL_EXAM_BANK.length - 1) % WeldLabPure.QUAL_EXAM_BANK.length); qPickState[1](''); }, style: pillStyle(false), className: 'px-2.5 py-1 rounded text-xs font-bold' }, '←'),
                       h('select', {
@@ -39301,7 +41281,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   )
                 ),
                 h('div', { className: 'rounded-xl p-3 border space-y-2 text-xs', style: { backgroundColor: cardBg, borderColor: cardBorder } },
-                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.pipe_qual_checker_h', 'Pipe Qualification Missing-Position Checker (AWS D1.1 Table 6.10 / 10.13)')),
+                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.wl2_coach_pipe_h', 'Which pipe positions does a test cover? (AWS D1.1 Tables 6.10 and 10.13)')),
                   h('div', { className: 'flex flex-wrap gap-1.5' }, PIPE2_QUAL_SCENARIOS.map(function (ps) {
                     return h('button', { key: ps.id, type: 'button', 'aria-pressed': pipeScState[0] === ps.id ? 'true' : 'false', onClick: function () { pipeScState[1](ps.id); pipePickState[1](''); }, style: pillStyle(pipeScState[0] === ps.id), className: 'px-2.5 py-1 rounded-lg text-xs font-bold capitalize' }, ps.id);
                   })),
@@ -39317,7 +41297,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               // ── TAB 4: Station Distractor Reviewer (NIOSH HOC / Crack Detective / AWS Symbols) ──
               activeMode === 'bank' && h('div', { className: 'space-y-3 text-xs', 'data-weld-coach-section': 'bank' },
                 (activeView === 'safetyHealth' || activeView === 'ppeSafety') && h('div', { className: 'rounded-xl p-3 border space-y-2', style: { backgroundColor: cardBg, borderColor: cardBorder } },
-                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.hoc_rev_h', 'NIOSH Hierarchy of Controls Distractor Reviewer (10 Cards × 5 Tiers)')),
+                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.wl2_coach_hoc_h', 'Sorting safety controls: why each wrong tier is wrong (NIOSH hierarchy)')),
                   h('div', { className: 'flex flex-wrap gap-1.5' }, Object.keys(WeldLabPure.HOC_CARDS_META).map(function (hk) {
                     return h('button', { key: hk, type: 'button', 'aria-pressed': hocCardState[0] === hk ? 'true' : 'false', onClick: function () { hocCardState[1](hk); hocTierState[1](''); }, style: pillStyle(hocCardState[0] === hk), className: 'px-2 py-1 rounded text-xs font-bold' }, hk.toUpperCase());
                   })),
@@ -39329,7 +41309,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('strong', null, hocDiag.isCorrect ? '✓ ' : '✗ '), hocDiag.whyNot)
                 ),
                 activeView === 'metallurgy' && h('div', { className: 'rounded-xl p-3 border space-y-2', style: { backgroundColor: cardBg, borderColor: cardBorder } },
-                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.crack_rev_h', 'Crack Detective Failure-Mode Contrast (6 Cases)')),
+                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.wl2_coach_crack_h', 'Crack Detective: how each crack differs from its look-alikes')),
                   h('div', { className: 'flex flex-wrap gap-1.5' }, ['centerline', 'toe', 'lamellar', 'decay', 'crater', 'underbead'].map(function (ck) {
                     return h('button', { key: ck, type: 'button', 'aria-pressed': crackCaseState[0] === ck ? 'true' : 'false', onClick: function () { crackCaseState[1](ck); crackPickState[1](''); }, style: pillStyle(crackCaseState[0] === ck), className: 'px-2.5 py-1 rounded-lg text-xs font-bold capitalize' }, ck);
                   })),
@@ -39340,7 +41320,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     h('strong', null, crackDiag.isCorrect ? '✓ ' : '✗ '), crackDiag.whyNot)
                 ),
                 (activeView !== 'safetyHealth' && activeView !== 'ppeSafety' && activeView !== 'metallurgy') && h('div', { className: 'rounded-xl p-3 border space-y-2', style: { backgroundColor: cardBg, borderColor: cardBorder } },
-                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.sym_rev_h', 'AWS A2.4 Symbol & Blueprint Distractor Reviewer (ch1–ch6, c1–c4)')),
+                  h('div', { className: 'font-black', style: { color: accentInk } }, __t('stem.weldlab.wl2_coach_sym_h', 'Weld symbols: why each wrong reading is wrong (AWS A2.4)')),
                   h('div', { className: 'flex flex-wrap gap-1.5' }, Object.keys(symSamples).map(function (sk) {
                     return h('button', { key: sk, type: 'button', 'aria-pressed': symIdState[0] === sk ? 'true' : 'false', onClick: function () { symIdState[1](sk); symPickState[1](''); }, style: pillStyle(symIdState[0] === sk), className: 'px-2 py-1 rounded text-xs font-bold uppercase' }, sk);
                   })),
@@ -39383,109 +41363,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       else if (view === 'mathBlueprint') viewBody = h(MathBlueprintLab);
       else if (view === 'careerStories') viewBody = h(CareerStories);
       else viewBody = h(MainMenu);
-      var weldBadgesMap = (d.weldBadges && typeof d.weldBadges === 'object' && !Array.isArray(d.weldBadges)) ? d.weldBadges : {};
-      var weldVisitedCount = BADGE_IDS.filter(function(id) { return !!weldBadgesMap[id]; }).length;
-      var weldTotalCount = BADGE_IDS.length;
-      var weldPct = weldTotalCount > 0 ? Math.round((weldVisitedCount / weldTotalCount) * 100) : 0;
-      var weldFillW = Math.round((weldPct / 100) * 432);
-      var weldPresetsLocked = !!(ctx.quizMode || ctx.teacherLock || d._teacherLocked);
-      var weldQuickStations = [
-        { id: 'ppeSafety', label: '🦺 PPE & Safety' },
-        { id: 'heatInput', label: '⚡ Heat Input' },
-        { id: 'beadLab', label: '🔥 Weld Bead Lab' },
-        { id: 'defectHunt', label: '🔍 Defect Hunt' },
-        { id: 'metallurgy', label: '🧪 Metallurgy' },
-        { id: 'symbolsReader', label: '📐 AWS Symbols' }
-      ];
-      var weldWorkbenchBanner = (view === 'menu' && !isEmbedded) ? h('div', {
-        'data-weldlab-hero': 'true',
-        className: 'px-4 sm:px-6 pt-4 max-w-6xl mx-auto'
-      },
-        h('div', {
-          className: 'rounded-2xl p-4 sm:p-5',
-          style: isContrast
-            ? { backgroundColor: '#000000', color: '#ffffff', border: '2px solid #ffff00' }
-            : {
-                backgroundColor: '#1c1917',
-                backgroundImage: 'linear-gradient(128deg, #0f172a 0%, #431407 52%, #7c2d12 100%)',
-                color: '#ffffff',
-                border: '1px solid rgba(251,146,60,0.45)',
-                boxShadow: '0 14px 32px -14px rgba(15, 23, 42, 0.45)'
-              }
-        },
-          h('div', { className: 'flex flex-wrap items-center gap-3.5', style: { minWidth: 0 } },
-            h('svg', { width: 50, height: 50, viewBox: '0 0 56 56', 'aria-hidden': 'true', focusable: 'false', style: { flexShrink: 0 } },
-              h('rect', { x: 2, y: 2, width: 52, height: 52, rx: 14, fill: isContrast ? '#000000' : '#0f172a', stroke: isContrast ? '#ffff00' : '#fb923c', strokeWidth: 1.8 }),
-              h('path', { d: 'M16 12 L27 25 L23 28 L12 15 Z', fill: isContrast ? '#ffffff' : '#cbd5e1' }),
-              h('line', { x1: 25, y1: 26, x2: 30, y2: 33, stroke: isContrast ? '#ffff00' : '#fde047', strokeWidth: 2.2, strokeLinecap: 'round' }),
-              h('circle', { cx: 31, cy: 35, r: 5.5, fill: isContrast ? '#ffff00' : '#fb923c' }),
-              h('circle', { cx: 31, cy: 35, r: 2.5, fill: '#ffffff' }),
-              h('path', { d: 'M11 42 L45 42', stroke: isContrast ? '#00ffff' : '#94a3b8', strokeWidth: 3.5, strokeLinecap: 'round' }),
-              h('path', { d: 'M20 42 Q26 36 31 42 Q36 36 42 42', fill: 'none', stroke: isContrast ? '#ffff00' : '#fbbf24', strokeWidth: 2.4, strokeLinecap: 'round' }),
-              h('line', { x1: 37, y1: 26, x2: 43, y2: 20, stroke: isContrast ? '#ffff00' : '#fde047', strokeWidth: 1.6, strokeLinecap: 'round' }),
-              h('line', { x1: 39, y1: 31, x2: 45, y2: 29, stroke: isContrast ? '#00ffff' : '#fb923c', strokeWidth: 1.6, strokeLinecap: 'round' })
-            ),
-            h('div', { className: 'flex-1 min-w-0' },
-              h('div', { className: 'flex flex-wrap items-center gap-2' },
-                h('span', {
-                  className: 'rounded-full px-2.5 py-0.5 text-[0.6875rem] font-extrabold uppercase tracking-wider',
-                  style: { backgroundColor: isContrast ? '#000000' : 'rgba(234,88,12,0.34)', color: isContrast ? '#ffff00' : '#ffedd5', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(253,186,116,0.5)') }
-                }, 'Skilled Trades · Metallurgy & Arc Physics'),
-                h('span', {
-                  className: 'rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums',
-                  style: { backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.75)', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.28)') }
-                }, weldVisitedCount + ' / ' + weldTotalCount + ' Stations')
-              ),
-              h('div', { className: 'mt-1 text-base sm:text-lg font-black tracking-tight text-white' }, 'WeldLab Industrial Workbench')
-            ),
-            h('div', { className: 'flex flex-wrap items-center gap-2' },
-              h('span', {
-                className: 'rounded-full px-3 py-1 text-xs font-bold',
-                style: { backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.76)', color: isContrast ? '#ffff00' : '#fde68a', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(251,191,36,0.4)') }
-              }, 'MIG · TIG · Stick · Oxy-Fuel'),
-              h('span', {
-                className: 'rounded-full px-3 py-1 text-xs font-bold',
-                style: { backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.76)', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.28)') }
-              }, 'AWS D1.1 · OSHA 1910.252')
-            )
-          ),
-          h('div', {
-            className: 'mt-2 rounded-xl px-2.5 py-1.5',
-            style: { backgroundColor: isContrast ? '#000000' : 'rgba(2,6,23,0.52)', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(251,146,60,0.32)') }
-          },
-            h('svg', {
-              viewBox: '0 0 640 48',
-              className: 'w-full h-auto block',
-              style: { maxHeight: 42 },
-              role: 'img',
-              'aria-label': __alloFill(__t('stem.weldlab.hero_progress_aria', 'Shop floor exploration progress bar showing {value1} of {value2} stations visited'), { value1: weldVisitedCount, value2: weldTotalCount })
-            },
-              h('text', { x: 10, y: 18, fill: isContrast ? '#ffff00' : '#fdba74', fontSize: 11, fontWeight: 800 }, 'SHOP FLOOR COVERAGE'),
-              h('text', { x: 630, y: 18, textAnchor: 'end', fill: '#ffffff', fontSize: 11, fontWeight: 700 }, weldPct + '% (' + weldVisitedCount + '/' + weldTotalCount + ')'),
-              h('rect', { x: 10, y: 27, width: 432, height: 11, rx: 5, fill: '#1e293b', stroke: isContrast ? '#ffffff' : '#475569', strokeWidth: 1 }),
-              weldFillW > 0 && h('rect', { x: 10, y: 27, width: Math.max(8, weldFillW), height: 11, rx: 5, fill: isContrast ? '#ffff00' : '#f97316' }),
-              h('text', { x: 458, y: 37, fill: '#e2e8f0', fontSize: 11, fontWeight: 600 }, 'Q = (V × A × 60) / (TS × 1000)')
-            )
-          ),
-          !weldPresetsLocked && h('div', { className: 'mt-3 flex flex-wrap items-center gap-2', role: 'group', 'aria-label': __t('stem.weldlab.hero_quick_stations_aria', 'Quick-start welding stations') },
-            h('span', { className: 'text-xs font-bold uppercase tracking-wider mr-1', style: { color: isContrast ? '#ffff00' : '#fed7aa' } }, 'Quick Jump:'),
-            weldQuickStations.map(function (st) {
-              var done = !!weldBadgesMap[st.id];
-              return h('button', {
-                key: st.id,
-                type: 'button',
-                onClick: function () { goto(st.id); },
-                className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300',
-                style: isContrast
-                  ? { backgroundColor: done ? '#ffff00' : '#000000', color: done ? '#000000' : '#ffffff', border: '1px solid #ffff00' }
-                  : { backgroundColor: done ? 'rgba(249,115,22,0.34)' : 'rgba(15,23,42,0.72)', color: '#ffffff', border: '1px solid ' + (done ? '#fdba74' : 'rgba(255,255,255,0.28)') }
-              }, st.label + (done ? ' ✓' : ''));
-            })
-          )
-        )
-      ) : null;
-      if (weldWorkbenchBanner) viewBody = h(React.Fragment, null, weldWorkbenchBanner, viewBody);
-      else if (view !== 'menu') viewBody = h(React.Fragment, null, viewBody, h(WeldInstructorCompanion, { view: view }));
+      // Quizzes and teacher-locked sessions keep the location line but not the jumps.
+      var weldJumpsLocked = !!(ctx.quizMode || ctx.teacherLock || d._teacherLocked);
+      if (view !== 'menu') viewBody = h(React.Fragment, null, !isEmbedded && renderUnitStrip(), viewBody, !isEmbedded && !weldJumpsLocked && renderUnitNext(), h(WeldInstructorCompanion, { view: view }));
       var rootProps = { ref: viewRootRef, 'data-weld-view': view };
       if (isDark) rootProps['data-weld-dark'] = 'true';
       if (isReducedMotion) rootProps['data-weld-reduced-motion'] = 'true';

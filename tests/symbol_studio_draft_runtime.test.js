@@ -106,14 +106,47 @@ describe('Symbol Studio recoverable learner drafts', () => {
     expect(db.rows.get(studentB).payload.quickBoards.ftFirstLabel).toBe('B independent activity');
   });
 
+  it('keeps custom IDs and order on a reopened Quick Board without injecting default cards', async () => {
+    const cmItems = [cell('Sit by the door'),{...cell('Read together'),spokenText:'Can we read together?'}];
+    const db = memoryDrafts({ [studentA]:{quickBoards:{qbMode:'calming',cmItems}} });
+    await mount(db.storage);
+    const name = 'Name for saved Quick Board';
+    const labels = () => [...host.querySelectorAll('[aria-label="Calming item label"]')].map(i=>i.value);
+    expect(labels()).toEqual(cmItems.map(c=>c.label));
+    await input(name, 'Our reading break');
+    await click('Profile: Learner B');
+    expect(control(name).value).toBe('');
+    await input(name, 'B free time'); await click('Profile: Learner A');
+    expect(control(name).value).toBe('Our reading break');
+    await advance(); await remount();
+    expect(labels()).toEqual(cmItems.map(c=>c.label));
+    expect(control(name).value).toBe('Our reading break');
+    expect(db.rows.get(studentA).payload.quickBoards.cmItems).toMatchObject(cmItems);
+    await click('Clear current draft'); await decision('Clear draft');
+    expect(control(name).value).toBe('');
+    await click('Profile: Learner B');
+    expect(control(name).value).toBe('B free time');
+  });
+
+  it('reopens an unfinished Visual Pack name on its original learner only', async () => {
+    const db = memoryDrafts(), name='New Visual Pack name';
+    await mount(db.storage,'books');
+    await input(name,'A break time');
+    await click('Profile: Learner B');
+    expect(control(name).value).toBe('');
+    await input(name,'B classroom'); await advance(); await remount();
+    expect(control(name).value).toBe('B classroom');
+    await click('Profile: Learner A'); expect(control(name).value).toBe('A break time');
+    expect(db.rows.get(studentB).payload.packTitle).toBe('B classroom');
+  });
+
   it('restores authored support content but resets choice, reward, pain, and transition responses', async () => {
     const db = memoryDrafts({ [studentA]: { quickBoards: { qbMode: 'choice', cbItems: choices(), cbCount: 2, tokenTotal: 5, tokenLabel: 'Working together', tokenRewardLabel: 'Music' } } });
     await mount(db.storage);
-    await settle(() => control('Choice board option 1').parentElement.parentElement.click());
+    await click('Choose Option 1');
     expect(control('Reset')).toBeTruthy();
     await click('Token Economy Quick Board mode');
-    const token = Array.from(host.querySelectorAll('span')).find((node) => node.textContent === '○'); expect(token).toBeTruthy();
-    await settle(() => token.parentElement.click()); expect(host.textContent).toContain('1 / 5 tokens earned');
+    await click('Token 1 of 5'); expect(host.textContent).toContain('1 / 5 tokens earned');
     await click('Body Check Quick Board mode'); await click('Pain level 5, Moderate');
     expect(control('Pain level 5, Moderate').getAttribute('aria-pressed')).toBe('true');
     await click('Transition Quick Board mode'); await click('Next transition step'); expect(host.textContent).toContain('Current Step 2 of');
@@ -236,7 +269,13 @@ describe('Symbol Studio recoverable learner drafts', () => {
       [studentB]: { quickBoards: { qbMode: 'firstthen', ftFirstLabel: 'Keep the other learner content' } },
     });
     await mount(db.storage); await input('First activity', 'Pending edit before learner deletion');
-    await click('Profile: Learner A'); await click('Delete profile Learner A'); await advance();
+    await click('Profile: Learner A'); await click('Remove profile for Learner A');
+    expect(document.activeElement.textContent).toBe('Keep profile');
+    expect(document.querySelector('[data-symbol-studio-dialog] h2').textContent).toContain('Learner A');
+    await decision('Keep profile');
+    expect(db.storage.remove).not.toHaveBeenCalled();
+    expect(JSON.parse(localStorage.getItem('alloStudentProfiles'))).toHaveLength(2);
+    await click('Remove profile for Learner A'); await decision('Remove profile'); await advance();
     expect(db.storage.remove).toHaveBeenCalledWith(studentA); expect(db.rows.has(studentA)).toBe(false);
     expect(control('First activity').value).toBe('Keep the other learner content');
     expect(JSON.parse(localStorage.getItem('alloStudentProfiles')).map((profile) => profile.id)).toEqual([studentB]);

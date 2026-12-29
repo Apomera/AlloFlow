@@ -34,7 +34,7 @@ const SkillFinder=(()=>{
   mathLabel('math',model.math,model.reading);
   statement('show',show);
   mathLabel('proof',model.proof);
-  $('art').innerHTML=SheetView.visual(model);
+  setSafeDom($('art'),SheetView.visual(model));
   mathLabel('task',first.q,first.reading);
   statement('ask',ask);
   $('look').open=false;

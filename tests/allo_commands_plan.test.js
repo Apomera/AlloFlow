@@ -580,20 +580,61 @@ describe('honest failure attribution for generation steps', () => {
     expect(pr.reason).toContain("isn’t available right now"); // the misleading message
   });
 
-  it('both ANTI copies pass rethrowErrors from every generation ctx binding', () => {
-    // The Video Studio demo props (onPlanDemo/onRunDemoPlan) were extracted from ANTI into the host
-    // bridge view module; the 5-minute demo timeout is pinned there.
+  it('routes configurable generation through the same error-reporting handler in both ANTI copies', () => {
     const hostBridge = readFileSync('video_studio_host_bridge_source.jsx', 'utf-8');
+    expect(hostBridge).toContain('timeoutMs: 300000');
+    // The test host inlines the command bindings below __live. Verify the
+    // shared helper above that boundary in its source and both built files.
+    for (const file of ['allo_command_context_source.js', 'allo_command_context_module.js',
+      'desktop/web-app/public/allo_command_context_module.js']) {
+      expect(readFileSync(file, 'utf-8'), file).toMatch(/return handleGenerate\(type, null, false, null, \{\s*rethrowErrors: true,/);
+    }
     for (const path of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt']) {
       const app = readFileSync(path, 'utf-8');
-      expect(app, path).toContain("generateQuiz: () => handleGenerate('quiz', null, false, null, { rethrowErrors: true })");
-      expect(app, path).toContain("generateGlossary: () => handleGenerate('glossary', null, false, null, { rethrowErrors: true })");
-      expect(app, path).toContain("generateSimplified: (cfg) => handleGenerate('simplified', null, false, null, Object.assign({ rethrowErrors: true }, cfg || {}))");
-      expect(app, path).toContain("generateSentenceFrames: () => handleGenerate('sentence-frames', null, false, null, { rethrowErrors: true })");
+      const bindings = {
+        generateQuiz: 'quiz', generateGlossary: 'glossary', generateSimplified: 'simplified',
+        generateSentenceFrames: 'sentence-frames', generateFaq: 'faq', generateMathPractice: 'math',
+        generateNoteTaking: 'note-taking'
+      };
+      for (const [key, type] of Object.entries(bindings)) {
+        expect(app, path + ' ' + key).toContain(key + ": options => generateResource('" + type + "', options)");
+      }
       expect(app, path).toContain("generateAnalysis: () => handleGenerate('analysis', null, false, null, { rethrowErrors: true })");
-      // Demo steps get 5 minutes, not the 3-minute default that killed
-      // slow-but-honest generations mid-recording.
-      expect(hostBridge).toContain('timeoutMs: 300000');
+    }
+  });
+
+  it('keeps failed generation steps observable with and without one-time preferences', async () => {
+    loadAlloModule('allo_command_context_module.js');
+    const failure = new Error('Could not finish this resource');
+    const handleGenerate = vi.fn(async (_type, _topic, _batch, _id, options) => {
+      if (options?.rethrowErrors) throw failure;
+    });
+    const source = { type: 'analysis', id: 'a', data: { originalText: 'A river carries water.' } };
+    const ctx = window.AlloModules.AlloCommandContext({
+      __live: {}, _alloVoiceInputAvailable: () => false, _alloIsStudentSafeResource: () => true,
+      _alloStudentSafeResources: () => [], _contextualSuggestionRef: {}, _alloCmdCtxRef: { current: null },
+      history: [source], inputText: source.data.originalText, generatedContent: source, activeView: source.type,
+      isTeacherMode: true, isStudentLinkMode: false, isIndependentMode: false, isParentMode: false,
+      activeSessionCode: null, isProcessing: false, gradeLevel: '7th Grade', targetStandards: [],
+      hasSourceOrAnalysis: true, handleGenerate, setGradeLevel: vi.fn(), setShowUDLGuide: vi.fn(), t: key => key
+    });
+    for (const [key, type, profile] of [
+      ['generateQuiz', 'quiz', { choices: 3 }],
+      ['generateGlossary', 'glossary', { examples: 'add' }],
+      ['generateSimplified', 'simplified', { length: 'keep' }],
+      ['generateSentenceFrames', 'sentence-frames', { support: 'full frames' }],
+      ['generateFaq', 'faq', { depth: 'brief' }],
+      ['generateMathPractice', 'math', { guidance: 'starting cue' }],
+      ['generateNoteTaking', 'note-taking', { bank: 'show' }],
+      ['generateAnalysis', 'analysis']
+    ]) {
+      for (const options of profile ? [profile, undefined] : [undefined]) {
+        await expect(ctx[key](options)).rejects.toBe(failure);
+        const call = handleGenerate.mock.calls.at(-1);
+        expect(call.slice(0, 4)).toEqual([type, null, false, null]);
+        expect(call[4].rethrowErrors).toBe(true);
+        expect(call[4].resourcePreferences).toEqual(options);
+      }
     }
   });
 

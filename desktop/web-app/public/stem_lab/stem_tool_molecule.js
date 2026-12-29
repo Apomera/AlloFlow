@@ -5337,7 +5337,52 @@ window.StemLab = window.StemLab || {
                   ),
                   React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
                     discovered.length > 0 && React.createElement("span", { className: "mol-telemetry-pill" }, "\uD83E\uDDEA " + discovered.length + "/" + COMPOUNDS.length + " " + __alloT('stem.molecule.discovered_word', 'discovered')),
-                    totalRP > 0 && React.createElement("span", { className: "mol-telemetry-pill" }, "⭐ " + totalRP + " RP")
+                    totalRP > 0 && React.createElement("span", { className: "mol-telemetry-pill" }, "⭐ " + totalRP + " RP"),
+                    React.createElement("button", {
+                      type: "button",
+                      "data-molecule-export": "sheet",
+                      "aria-label": __alloT('stem.molecule.export_sheet_aria', 'Export Molecule Lab Sheet as printable HTML'),
+                      onClick: function() {
+                        var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                        var curMol = (typeof selectedMol === 'string' && selectedMol) ? selectedMol : 'H2O';
+                        var rows = [
+                          ['Active Station', molModeLabel],
+                          ['Display Style', moleculeDisplayStyle === 'spheres' ? 'Space-Filling (CPK)' : 'Ball & Stick'],
+                          ['Selected Molecule', curMol],
+                          ['Compounds Discovered', discovered.length + ' / ' + COMPOUNDS.length],
+                          ['Research Points', String(totalRP || 0) + ' RP']
+                        ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+                        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                          '<meta name="referrer" content="no-referrer"><title>Molecule &amp; Bonding Lab Sheet</title>' +
+                          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#1d4ed8;margin:0 0 6px;}h2{color:#1e40af;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eff6ff;width:36%;}.box{border:1.5px solid #2563eb;border-radius:8px;padding:12px;background:#eff6ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                          '<h1>AlloFlow Molecule &amp; Bonding Lab Sheet</h1><p>Zero-PII printable offline chemistry lab sheet.</p>' +
+                          '<table><tbody>' + rows + '</tbody></table>' +
+                          '<h2>Molecular Geometry &amp; Polarity Table</h2><table><thead><tr><th>Formula</th><th>Bond Type</th><th>VSEPR Geometry</th><th>Polar / Nonpolar</th></tr></thead><tbody>' +
+                          '<tr><td>H\u2082O</td><td>Polar covalent</td><td>Bent (~104.5\u00B0)</td><td>Polar</td></tr>' +
+                          '<tr><td>CO\u2082</td><td>Polar covalent</td><td>Linear (180\u00B0)</td><td>Nonpolar</td></tr>' +
+                          '<tr><td>CH\u2084</td><td>Covalent</td><td>Tetrahedral (109.5\u00B0)</td><td>Nonpolar</td></tr>' +
+                          '</tbody></table>' +
+                          '<div class="box"><strong>Student Evidence Reflection</strong><p>1. How do lone pairs on a central atom change bond angles and overall molecular polarity?<br>________________________________________________________________________</p>' +
+                          '<p>2. Compare covalent electron sharing with ionic electron transfer using one compound you built:<br>________________________________________________________________________</p></div></body></html>';
+                        try {
+                          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                            var u = URL.createObjectURL(blob);
+                            var a = document.createElement('a');
+                            a.href = u;
+                            a.download = 'molecule-lab-sheet.html';
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                            if (typeof announceToSR === 'function') announceToSR(__alloT('stem.molecule.sheet_exported_sr', 'Downloaded printable Molecule & Bonding Lab Sheet (.html).'));
+                            if (typeof addToast === 'function') addToast(__alloT('stem.molecule.sheet_exported_toast', 'Molecule Lab Sheet (.html) downloaded'), 'success');
+                          }
+                        } catch (_) {}
+                      },
+                      className: "min-h-[44px] rounded-lg border border-sky-300/60 bg-sky-900/60 px-3 py-1.5 text-xs font-bold text-sky-50 hover:bg-sky-800/80 transition-colors"
+                    }, '\u2B07 ' + __alloT('stem.molecule.export_sheet_btn', 'Export Lab Sheet (.html)'))
                   )
                 ),
                 React.createElement("div", { id: "molecule-pathways", hidden: !modeDeckOpen },

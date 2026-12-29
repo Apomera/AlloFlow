@@ -39,11 +39,16 @@ describe('extracted view localization catalog', () => {
     // 139 after the 11-14..11-22 Assignment Center passes (274914f9d6..1f75aef80a: 131,
     // 3886848bbf: 137, 0a7ad5f051: 139); the catalog still equals the call sites below.
     expect(assignmentKeys).toHaveLength(139);
-    // 40 since 1f75aef80a (11-21) added eight Directions call sites (catalog follows them).
-    expect(directionKeys).toHaveLength(40);
+    // Three distinct messages cover manual, automatic, and mixed goal lists.
+    expect(directionKeys).toHaveLength(42);
+    const notes = ['directions.goals_manual_note', 'directions.goals_automatic_note', 'directions.goals_device_note'];
+    expect(directionKeys).toEqual(expect.arrayContaining(notes));
+    const defaults = flatten(JSON.parse(read('i18n_src/en/core/_shared.json')));
+    for (const key of notes) expect(english[key], key).toBe(defaults[key]);
+    expect(new Set(notes.map(key => english[key])).size).toBe(3);
     expect(catalog.ASSIGNMENT_KEYS).toEqual(assignmentKeys);
     expect(catalog.DIRECTION_KEYS).toEqual(directionKeys);
-    expect(catalog.EXTRACTED_VIEW_KEYS).toHaveLength(179);
+    expect(catalog.EXTRACTED_VIEW_KEYS).toHaveLength(181);
     expect(flatten(manifest.ENGLISH_ADDITIONS)).toEqual(expect.objectContaining(english));
   });
 

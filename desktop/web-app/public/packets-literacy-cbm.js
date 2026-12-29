@@ -18,6 +18,94 @@
   var said = function (err) { return err && err.message ? String(err.message) : String(err || 'unknown error'); };
 
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+  var LIT_CBM_CVD_KEY = 'alloflow_lit_cbm_cvd_v1';
+  var cvdPalette = false;
+
+  function ensureSrStatus() {
+    var node = $('lit-cbm-sr-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'lit-cbm-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      doc.body.appendChild(node);
+    }
+    return node;
+  }
+  function announce(msg) {
+    var text = msg == null ? '' : String(msg);
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = text;
+  }
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+  function applyCvdPalette(on) {
+    cvdPalette = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('lit-cbm-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+  function readLitCvdPref() {
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : null;
+      return !!(ls && typeof ls.getItem === 'function' && ls.getItem(LIT_CBM_CVD_KEY) === '1');
+    } catch (_) {
+      return false;
+    }
+  }
+  function writeLitCvdPref(on) {
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : null;
+      if (!ls) return;
+      if (on && typeof ls.setItem === 'function') ls.setItem(LIT_CBM_CVD_KEY, '1');
+      else if (!on && typeof ls.removeItem === 'function') ls.removeItem(LIT_CBM_CVD_KEY);
+    } catch (_) {}
+  }
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdPalette);
+    writeLitCvdPref(cvdPalette);
+    announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function mountCvdPaletteToggle() {
+    if ($('lit-cbm-cvd-toggle') || !doc) return $('lit-cbm-cvd-toggle');
+    var anchor = ($('lit-cbm-timer-bar') && $('lit-cbm-timer-bar').querySelector('.ws-ie-toolbar'))
+      || ($('lit-cbm-download') && $('lit-cbm-download').parentNode)
+      || $('cbm-workspace');
+    if (!anchor) return null;
+    var btn = el('button', 'btn btn-small', cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'lit-cbm-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    anchor.appendChild(btn);
+    applyCvdPalette(cvdPalette);
+    return btn;
+  }
 
   function studioHelpers() {
     return (typeof window !== 'undefined' && window.AlloPacketStudioHelpers) ? window.AlloPacketStudioHelpers : null;
@@ -60,14 +148,630 @@
     return has(PRINT_FONTS, k) ? k : 'arial';
   };
   var printFontEntry = function (raw) { return PRINT_FONTS[normalizePrintFont(raw)] || PRINT_FONTS.arial; };
-  var applyLitHtmlFont = function (html, fontId) {
+  var applyLitHtmlFont = function (html, fontId, useCvd) {
+    if (!html) return html;
     var entry = printFontEntry(fontId);
-    if (!html || entry.id === 'arial') return html;
-    return String(html).replace('</style>', '\nbody,table,th,td,p,li{font-family:' + entry.css + '!important}</style>');
+    var out = String(html);
+    var extraCss = [];
+    if (entry.id !== 'arial') extraCss.push('body,table,th,td,p,li{font-family:' + entry.css + '!important}');
+    if (!/:focus-visible\s*\{/i.test(out)) {
+      extraCss.push(':focus-visible{outline:3px solid #000000;outline-offset:2px}');
+    }
+    if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)/i.test(out)) {
+      extraCss.push('@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}');
+    }
+    if (!/@media\s*\(forced-colors:\s*active\)/i.test(out)) {
+      extraCss.push('@media (forced-colors:active){body,table,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}}');
+    }
+    if (useCvd) {
+      out = out.replace(/<html(\b[^>]*)>/i, function (m, attrs) {
+        return /data-cvd-palette=/i.test(attrs) ? m : ('<html' + attrs + ' data-cvd-palette="okabe-ito">');
+      });
+      extraCss.push(
+        ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}',
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}',
+        ':root[data-cvd-palette="okabe-ito"] h1,:root[data-cvd-palette="okabe-ito"] h2{border-bottom-color:#0072B2}',
+        ':root[data-cvd-palette="okabe-ito"] th{border-bottom:2px solid #0072B2}',
+        '@media print{:root[data-cvd-palette="okabe-ito"] body{color:#000;background:#fff}}'
+      );
+    }
+    if (extraCss.length) out = out.replace('</style>', '\n' + extraCss.join('\n') + '</style>');
+    return out;
   };
 
   var builder = null;
   var litCatalog = null;
+
+  // ==================== 18 GRADE 1-6 SEASONAL ORF BENCHMARK PASSAGES (FALL / WINTER / SPRING) ====================
+  // Original Maine & diverse Lexile-calibrated passages with exact word counts and
+  // Hasbrouck & Tindal (2017) 50th-percentile WCPM instructional reference targets.
+  var HASBROUCK_TINDAL_50TH = Object.freeze({
+    '1': Object.freeze({ Fall: 29, Winter: 29, Spring: 60 }),
+    '2': Object.freeze({ Fall: 50, Winter: 84, Spring: 100 }),
+    '3': Object.freeze({ Fall: 83, Winter: 97, Spring: 112 }),
+    '4': Object.freeze({ Fall: 94, Winter: 120, Spring: 133 }),
+    '5': Object.freeze({ Fall: 121, Winter: 133, Spring: 146 }),
+    '6': Object.freeze({ Fall: 132, Winter: 145, Spring: 146 }),
+  });
+
+  function makeBenchmarkOrf(cfg) {
+    var cleanText = String(cfg.text || '').replace(/\s+/g, ' ').trim();
+    var words = cleanText ? cleanText.split(' ') : [];
+    var targetWcpm = HASBROUCK_TINDAL_50TH[cfg.grade] ? HASBROUCK_TINDAL_50TH[cfg.grade][cfg.season] : null;
+    return Object.freeze({
+      id: cfg.id,
+      grade: cfg.grade,
+      form: cfg.form,
+      season: cfg.season,
+      level: cfg.level,
+      lexile: cfg.lexile,
+      title: cfg.title,
+      wordCount: words.length,
+      hasbrouckTindal50th: targetWcpm,
+      text: cleanText,
+      questions: cfg.questions || [],
+    });
+  }
+
+  var BENCHMARK_ORF_PASSAGES = Object.freeze([
+    // Grade 1 (Fall, Winter, Spring)
+    makeBenchmarkOrf({
+      id: 'orf-g1-fall', grade: '1', form: 'A', season: 'Fall', level: 'E', lexile: '220L',
+      title: 'Red Apples in the Basket',
+      text: 'Sam and Mia walk to the farm stand on a cool fall morning. They see big red apples in a brown wood box. Mia picks two round apples and puts them in a blue bag. Sam finds a small green apple with a stem on top. The farmer smiles and hands them a cup of warm cider. On the walk home, they see bright yellow leaves fall from a tall maple tree. At home, they wash the apples and share a crisp snack at the table.',
+      questions: [
+        { question: 'Where do Sam and Mia walk?', options: ['To the farm stand', 'To the library', 'To the beach', 'To the gym'], answer: 'To the farm stand' },
+        { question: 'What does the farmer hand them?', options: ['A cup of warm cider', 'A loaf of bread', 'A jar of honey', 'A paper hat'], answer: 'A cup of warm cider' },
+        { question: 'What do they do when they get home?', options: ['Wash and share the apples', 'Go right to sleep', 'Paint the table', 'Feed a pony'], answer: 'Wash and share the apples' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g1-winter', grade: '1', form: 'B', season: 'Winter', level: 'G', lexile: '290L',
+      title: 'Boots in the Fresh Snow',
+      text: 'Snow fell all night on Pine Street. In the morning, Leo puts on his thick mittens, warm hat, and tall boots. He steps outside and hears the white snow crunch under his feet. His sister Nora brings a flat red sled to the little hill by the park. They pull the sled up the path and slide down fast. Snow puffs up like soft clouds around their coats. When their cheeks turn pink from the cold wind, they walk back inside to warm their hands and sip hot soup.',
+      questions: [
+        { question: 'When did the snow fall?', options: ['All night', 'At noon', 'Last summer', 'After lunch'], answer: 'All night' },
+        { question: 'What does Nora bring to the hill?', options: ['A flat red sled', 'A wooden shovel', 'A jump rope', 'A soccer ball'], answer: 'A flat red sled' },
+        { question: 'What do Leo and Nora do when they go inside?', options: ['Warm their hands and sip hot soup', 'Take a bike ride', 'Water the lawn', 'Wash the sled'], answer: 'Warm their hands and sip hot soup' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g1-spring', grade: '1', form: 'C', season: 'Spring', level: 'I', lexile: '350L',
+      title: 'Puddles After the Spring Rain',
+      text: 'Warm spring rain tapped on the classroom window all morning. By lunch time, the gray clouds moved away and bright sun warmed the playground. Ava and Devon put on yellow boots and stepped outside to explore. Near the oak tree, a wide puddle held a clear picture of the blue sky. Devon folded a tiny boat from scrap paper and set it gently on the water. A light breeze pushed the paper boat across the puddle while two robins hopped along the wet grass looking for earthworms.',
+      questions: [
+        { question: 'What happened to the weather by lunch time?', options: ['Clouds moved away and the sun came out', 'Heavy snow began to fall', 'A thunderstorm started', 'The wind froze the puddle'], answer: 'Clouds moved away and the sun came out' },
+        { question: 'What did Devon set on the puddle?', options: ['A tiny paper boat', 'A plastic duck', 'A maple leaf', 'A small stone'], answer: 'A tiny paper boat' },
+        { question: 'What were the two robins looking for?', options: ['Earthworms', 'Pinecones', 'Seeds', 'Twigs'], answer: 'Earthworms' },
+      ],
+    }),
+
+    // Grade 2 (Fall, Winter, Spring)
+    makeBenchmarkOrf({
+      id: 'orf-g2-fall', grade: '2', form: 'A', season: 'Fall', level: 'K', lexile: '420L',
+      title: 'The Harbor Ferry to Peaks Island',
+      text: 'Every Friday afternoon, Maya rides the green and white ferry across Casco Bay with her grandmother. Before the boat leaves the Portland dock, deckhands pull up the heavy ropes and blow one loud horn blast. Maya stands near the rail and watches white gulls glide beside the upper deck. In the distance, she spots red and green buoys bobbing in the dark blue waves. Her grandmother points out a lobster boat heading back toward the wharf with stacked wooden traps on its stern. Fifteen minutes later, the ferry slows smoothly beside the island pier. Maya carries her canvas tote down the ramp and waves to the captain before walking up the quiet lane.',
+      questions: [
+        { question: 'Where do Maya and her grandmother ride the ferry?', options: ['Across Casco Bay to Peaks Island', 'Up a mountain river', 'Across a frozen pond', 'To a train museum'], answer: 'Across Casco Bay to Peaks Island' },
+        { question: 'What does the ferry crew do before leaving the dock?', options: ['Pull up heavy ropes and blow the horn', 'Drop an anchor in the bay', 'Paint the upper deck', 'Close the island pier'], answer: 'Pull up heavy ropes and blow the horn' },
+        { question: 'How long does the ferry trip take?', options: ['Fifteen minutes', 'Two hours', 'Five minutes', 'One full day'], answer: 'Fifteen minutes' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g2-winter', grade: '2', form: 'B', season: 'Winter', level: 'L', lexile: '480L',
+      title: 'Tracks Along the Cedar Trail',
+      text: 'After a fresh January snowfall, Mr. Haddad took his second-year nature club out to the cedar woods behind the school. He asked each pair of students to carry a wooden ruler and a small clipboard. Near a fallen birch log, Omar noticed two neat rows of tiny prints leading toward a hollow stump. Next to them sat wide, fuzzy tracks that looked like miniature snowshoes. Mr. Haddad explained that snowshoe hares grow extra fur on their back feet in winter so they can hop across deep drifts without sinking. The students sketched the tracks carefully and measured the space between each leap. Back inside the warm hallway, they hung their drawings on a wildlife map for other classes to study.',
+      questions: [
+        { question: 'What tools did each pair of students carry?', options: ['A wooden ruler and a small clipboard', 'A compass and a lantern', 'A net and a bucket', 'Binoculars and a whistle'], answer: 'A wooden ruler and a small clipboard' },
+        { question: 'How do snowshoe hares avoid sinking in deep snow?', options: ['They grow extra fur on their back feet', 'They fly between birch trees', 'They dig tunnels under roads', 'They sleep all winter'], answer: 'They grow extra fur on their back feet' },
+        { question: 'What did the club do back inside the school?', options: ['Hung their drawings on a wildlife map', 'Built a birdhouse', 'Baked muffins', 'Measured the hallway'], answer: 'Hung their drawings on a wildlife map' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g2-spring', grade: '2', form: 'C', season: 'Spring', level: 'M', lexile: '540L',
+      title: 'Buckets on the Sugar Maples',
+      text: 'When March brings frosty nights and sunny afternoons, sap begins to flow inside Maine sugar maple trees. Hana visited her uncle’s sugarhouse on a muddy Saturday morning to watch how maple syrup is made. Out in the grove, silver metal buckets hung from tiny spouts tapped into thick gray trunks. Hana listened to the steady plink of clear, watery sap dripping into each pail. Later, her uncle poured the sap into a long flat pan over a glowing wood stove. Thick white steam drifted up through the roof vent as water boiled away. It takes about forty gallons of thin tree sap to make just one gallon of sweet amber syrup. Before Hana left, her uncle spooned warm syrup over clean snow for a chewy spring treat.',
+      questions: [
+        { question: 'What kind of weather starts the sap flowing in March?', options: ['Frosty nights and sunny afternoons', 'Hot humid evenings', 'Heavy August storms', 'Dry windy weeks'], answer: 'Frosty nights and sunny afternoons' },
+        { question: 'About how much sap is needed to make one gallon of maple syrup?', options: ['Forty gallons', 'Four gallons', 'Ten gallons', 'Two hundred gallons'], answer: 'Forty gallons' },
+        { question: 'How did Hana’s uncle make a spring treat?', options: ['Spooned warm syrup over clean snow', 'Mixed sap with orange juice', 'Baked maple cookies', 'Froze apples in a pail'], answer: 'Spooned warm syrup over clean snow' },
+      ],
+    }),
+
+    // Grade 3 (Fall, Winter, Spring)
+    makeBenchmarkOrf({
+      id: 'orf-g3-fall', grade: '3', form: 'A', season: 'Fall', level: 'O', lexile: '580L',
+      title: 'Harvesting Wild Maine Blueberries',
+      text: 'Across the rolling barrens of Washington County, wild lowbush blueberries grow close to the rocky ground. Unlike tall garden bushes planted in neat rows, these native plants spread naturally across fields shaped by ancient glaciers thousands of years ago. Every August and early September, families and seasonal crews gather along the hills with curved metal rakes that look like wide combs. Workers sweep the rakes gently through the low stems so ripe dusty-blue berries roll into the back pocket while leaves stay behind. At the edge of the field, sorting machines blow away stray twigs and pack the fruit into clean wooden crates. Many of the berries are frozen within hours of picking to lock in their fresh flavor for winter pancakes, muffins, and school lunches across New England. Growers also mow or prune half their acreage each year so fresh shoots can rest and bloom strongly the following season.',
+      questions: [
+        { question: 'How do wild lowbush blueberries differ from garden blueberry bushes?', options: ['They grow close to the rocky ground and spread naturally', 'They grow on tall trees', 'They only grow indoors', 'They ripen in January'], answer: 'They grow close to the rocky ground and spread naturally' },
+        { question: 'What tool do crews use to sweep berries off the low stems?', options: ['Curved metal rakes that look like wide combs', 'Long wooden ladders', 'Electric clippers', 'Glass jars'], answer: 'Curved metal rakes that look like wide combs' },
+        { question: 'Why do growers mow or prune half their fields each year?', options: ['So fresh shoots can rest and bloom strongly the next season', 'To clear space for parking cars', 'To keep snow off the hills', 'To plant apple orchards'], answer: 'So fresh shoots can rest and bloom strongly the next season' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g3-winter', grade: '3', form: 'B', season: 'Winter', level: 'P', lexile: '640L',
+      title: 'The Neighborhood Seed Library',
+      text: 'In the middle of a freezing February week, the public library on Congress Street opened a wooden cabinet filled with tiny paper envelopes. Instead of books, every drawer held labeled packets of tomato, marigold, squash, and sweet pea seeds donated by local gardeners. Librarian Ms. Okafor invited students to borrow up to four packets for their home balconies or community garden plots. Each envelope listed planting depth, sunlight needs, and the number of days until sprouts appear. Borrowers do not pay a fee to check out seeds. Instead, gardeners who have a strong summer harvest are encouraged to dry a few seeds from their healthiest plants and return them in autumn. That simple cycle keeps heirloom varieties adapted to Maine’s short growing season circulating through the neighborhood. By April, the cabinet drawers were nearly empty, and children were lining sunny windowsills with recycled yogurt cups waiting for tiny green stems to push through the soil.',
+      questions: [
+        { question: 'What did the wooden cabinet at the library hold?', options: ['Labeled packets of vegetable and flower seeds', 'Old winter coats and mittens', 'Board games and puzzles', 'Postcards from other cities'], answer: 'Labeled packets of vegetable and flower seeds' },
+        { question: 'How do borrowers help restock the seed library?', options: ['By drying and returning seeds from their healthiest summer plants', 'By paying a monthly fee', 'By bringing potted trees in winter', 'By donating library books'], answer: 'By drying and returning seeds from their healthiest summer plants' },
+        { question: 'Why are returned local seeds especially useful?', options: ['They are adapted to Maine’s short growing season', 'They grow without any water', 'They bloom in freezing snow', 'They never need sunlight'], answer: 'They are adapted to Maine’s short growing season' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g3-spring', grade: '3', form: 'C', season: 'Spring', level: 'Q', lexile: '700L',
+      title: 'Life Inside a Rocky Tide Pool',
+      text: 'Twice every day along the Maine coast, the ocean retreats and reveals shallow pockets of seawater trapped inside granite ledges. At first glance, a tide pool looks calm and empty, yet crouching closely uncovers a busy neighborhood of hardy ocean creatures. Gray barnacles cement themselves tightly to stone walls and shut their trapdoors whenever dry air blows across the rocks. Beneath wet curtains of olive rockweed, periwinkle snails graze on microscopic algae while tiny green crabs dart under pebbles at the slightest shadow. Bright orange sea stars cling stubbornly to shaded crevices with hundreds of suction-tipped tube feet. Living between dry land and pounding waves requires remarkable toughness because water temperatures and salt levels can shift sharply within a single sunny afternoon. Young visitors learn to observe tide pools with gentle hands, turning over small stones slowly and placing them right back down so hidden animals stay cool until the incoming tide returns.',
+      questions: [
+        { question: 'How often does the retreating ocean uncover coastal tide pools?', options: ['Twice every day', 'Once every month', 'Only in winter', 'Once a week'], answer: 'Twice every day' },
+        { question: 'How do sea stars hold onto granite crevices?', options: ['With hundreds of suction-tipped tube feet', 'By building mud nests', 'By swimming in circles', 'With wooden shells'], answer: 'With hundreds of suction-tipped tube feet' },
+        { question: 'Why should visitors place turned stones gently back down?', options: ['So hidden animals stay cool until the tide returns', 'So waves cannot reach the beach', 'To dry out the seaweed faster', 'To trap crabs inside'], answer: 'So hidden animals stay cool until the tide returns' },
+      ],
+    }),
+
+    // Grade 4 (Fall, Winter, Spring)
+    makeBenchmarkOrf({
+      id: 'orf-g4-fall', grade: '4', form: 'A', season: 'Fall', level: 'R', lexile: '740L',
+      title: 'How the Presumpscot River Opened Again',
+      text: 'For nearly two hundred years, concrete and timber dams stretched across rivers throughout southern Maine to power lumber mills and paper factories. While those dams supplied steady energy for early towns, they also blocked millions of migrating sea-run fish from reaching their traditional upstream spawning lakes. Every spring, silvery river herring called alewives crowded beneath tall stone walls unable to swim farther inland. Starting in the early two thousands, engineers, river conservationists, and local towns began removing outdated dams and installing stepped fishways around working stations. Within just a few seasons after the barriers came down along the Presumpscot River, volunteer counters leaning over wooden walkways recorded tens of thousands of alewives surging upstream in shimmering silver ribbons. The returning fish brought fresh life to the entire watershed. Ospreys, bald eagles, snapping turtles, and coastal cod all rely on river herring for food during spring and summer. Students who once saw a quiet, empty stream behind their neighborhood now gather every May to count migrating fish and watch a centuries-old natural highway flow freely once more.',
+      questions: [
+        { question: 'Why were dams originally built across southern Maine rivers?', options: ['To power lumber mills and paper factories', 'To create ice skating rinks', 'To block ocean tides', 'To store drinking water for ships'], answer: 'To power lumber mills and paper factories' },
+        { question: 'What happened after outdated dams were removed and fishways added?', options: ['Tens of thousands of alewives returned upstream', 'The river dried up in summer', 'Ospreys left the watershed', 'Volunteer counters stopped visiting'], answer: 'Tens of thousands of alewives returned upstream' },
+        { question: 'Which animals benefit from the return of river herring?', options: ['Ospreys, bald eagles, snapping turtles, and coastal cod', 'Polar bears and penguins', 'Desert lizards and hawks', 'Moose and porcupines only'], answer: 'Ospreys, bald eagles, snapping turtles, and coastal cod' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g4-winter', grade: '4', form: 'B', season: 'Winter', level: 'S', lexile: '790L',
+      title: 'Crafting Birchbark Canoes on the Penobscot',
+      text: 'Long before roads crossed northern New England, Wabanaki craftspeople engineered one of the lightest and fastest river vessels ever built: the birchbark canoe. Using materials gathered directly from surrounding forests, builders selected tall paper birch trees with smooth, flexible outer bark free of deep knots. They split slender white cedar strips to form the inner ribs and gunwales, steaming the wood over hot stones so each curve bent cleanly without snapping. Instead of iron nails, which would split thin bark and add heavy weight, builders sewed seams tightly using boiled spruce roots soaked until pliable like leather laces. Finally, they sealed every stitch with warm pine pitch blended with wood ash to create a waterproof shell. A finished canoe weighed little enough for a single traveler to lift onto their shoulders and carry around rocky rapids, yet it could glide smoothly through shallow streams carrying several people and supplies. Today, master Wabanaki artists continue teaching apprentices how to read forest trees, harvest respectfully, and keep centuries of river engineering thriving along the Penobscot.',
+      questions: [
+        { question: 'What material did canoe builders use to sew birchbark seams tightly?', options: ['Boiled spruce roots', 'Copper wire', 'Cotton string', 'Iron nails'], answer: 'Boiled spruce roots' },
+        { question: 'Why was warm pine pitch blended with wood ash applied to the stitches?', options: ['To seal seams and create a waterproof shell', 'To paint bright stripes on the bow', 'To make the canoe heavier', 'To attract river fish'], answer: 'To seal seams and create a waterproof shell' },
+        { question: 'What major advantage did the canoe’s light weight give travelers?', options: ['One traveler could carry it around rocky rapids', 'It could sail across deep oceans in storms', 'It required no paddles', 'It never needed repairs'], answer: 'One traveler could carry it around rocky rapids' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g4-spring', grade: '4', form: 'C', season: 'Spring', level: 'S', lexile: '840L',
+      title: 'Rain Gardens That Protect City Streams',
+      text: 'When a heavy spring thunderstorm sweeps across a neighborhood paved with driveways, rooftops, and wide streets, rainwater has nowhere to soak into the ground. Instead, fast-moving runoff races down gutters, picking up motor oil, road salt, and loose grit before pouring straight into storm drains that empty into nearby streams and bays. To slow that rush of polluted water, students and city planners are installing shallow planted basins called rain gardens beside school parking lots and sidewalks. A rain garden is not a permanent pond; its layered bed of sandy soil, compost, and deep-rooted native plants absorbs storm surges within twenty-four to forty-eight hours. As rainwater filters downward through the roots of blue flag iris, switchgrass, and milkweed, soil microbes break down oil droplets and trap fine sediment naturally. Because water drains quickly, mosquitoes do not have enough standing water to breed. Meanwhile, neighborhoods gain colorful patches of flowers that support native bees and keep local creeks noticeably cleaner after every downpour.',
+      questions: [
+        { question: 'Why does rainwater race down gutters in paved neighborhoods?', options: ['Paved surfaces prevent water from soaking into the ground', 'City trees push rain away', 'Storm drains pull water uphill', 'Sidewalks absorb all the rainfall'], answer: 'Paved surfaces prevent water from soaking into the ground' },
+        { question: 'How quickly does a properly built rain garden absorb storm water?', options: ['Within twenty-four to forty-eight hours', 'After three full weeks', 'Only during winter snowmelt', 'Within five seconds'], answer: 'Within twenty-four to forty-eight hours' },
+        { question: 'How do rain gardens help clean storm runoff?', options: ['Deep roots and soil microbes filter oil and trap sediment', 'Metal pumps boil the water', 'Plastic covers block rain from landing', 'Salt dissolves all the grit'], answer: 'Deep roots and soil microbes filter oil and trap sediment' },
+      ],
+    }),
+
+    // Grade 5 (Fall, Winter, Spring)
+    makeBenchmarkOrf({
+      id: 'orf-g5-fall', grade: '5', form: 'A', season: 'Fall', level: 'T', lexile: '860L',
+      title: 'Beacons of Granite: How Fresnel Lenses Guided Ships',
+      text: 'Before radar and satellite navigation existed, captains steering cargo schooners along Maine’s jagged coastline relied on lighthouses perched on wave-swept islands and rocky headlands. Early nineteenth-century lighthouses burned whale oil or lard lamps backed by curved brass mirrors, yet much of that glow scattered harmlessly into the sky or down onto the rocks below. In 1822, French physicist Augustin-Jean Fresnel unveiled a remarkable glass assembly built like a giant crystal beehive. Instead of using one thick, heavy slab of glass, Fresnel arranged concentric rings of angled glass prisms around a central magnifying bull’s-eye. Every angled prism bent stray rays of light into a single narrow, horizontal beam visible nearly twenty miles across dark ocean water. Lighthouse keepers wound clockwork weights every few hours so heavy bronze chariots rotated the lens steadily on brass rollers, giving each coastal station its own signature flash pattern. Mariners consulting nautical charts could tell Portland Head Light apart from Seguin Island simply by timing the seconds between bright flashes. Although automated LED beacons have replaced oil flames today, several original Fresnel lenses still gleam in Maine museums as monuments to precision optics.',
+      questions: [
+        { question: 'What problem did early mirror-backed lighthouse lamps have?', options: ['Much of their light scattered into the sky or onto rocks below', 'They could only shine during daylight hours', 'They were too bright for mariners to see', 'They worked only on calm freshwater lakes'], answer: 'Much of their light scattered into the sky or onto rocks below' },
+        { question: 'How did Fresnel’s prism rings improve lighthouse visibility?', options: ['They bent stray rays into one focused horizontal beam', 'They burned twice as much whale oil', 'They floated directly on the waves', 'They sent radio signals to ships'], answer: 'They bent stray rays into one focused horizontal beam' },
+        { question: 'How could sailors tell one coastal lighthouse from another at night?', options: ['By timing each station’s unique flash pattern', 'By listening for different bells', 'By measuring the height of the waves', 'By checking the color of the tower'], answer: 'By timing each station’s unique flash pattern' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g5-winter', grade: '5', form: 'B', season: 'Winter', level: 'U', lexile: '910L',
+      title: 'Testing Bridge Trusses in the Robotics Lab',
+      text: 'Every January, fifth-year STEM teams across the district compete to build the strongest model bridge using nothing more than twenty basswood sticks and white wood glue. At the start of the unit, most teams instinctively glue beams into wide rectangular frames because squares look neat and familiar. Yet when students place a test bucket of dry sand on the center deck, rectangular frames quickly tilt sideways and snap at the joints. After studying real steel railroad spans, teams notice a repeating geometric secret: triangles. Unlike a four-sided rectangle, which can lean into a parallelogram under pressure, a triangle cannot change shape unless one of its sides actually stretches or breaks. By dividing their bridge sides into connected triangular trusses, students distribute the downward pull of the sand evenly across compression members along the top chord and tension members along the bottom. During load testing, teams record total mass held divided by bridge weight to calculate structural efficiency. Often a carefully triangulated truss weighing less than forty grams supports more than ten kilograms of sand, proving that smart geometry outperforms sheer bulk.',
+      questions: [
+        { question: 'Why do rectangular model bridge frames fail early under load?', options: ['Four-sided shapes can lean sideways and snap at the joints', 'Basswood sticks cannot be glued at right angles', 'Dry sand slips through square openings', 'Glue dries too slowly on wide frames'], answer: 'Four-sided shapes can lean sideways and snap at the joints' },
+        { question: 'Why are triangles effective in bridge trusses?', options: ['They resist changing shape unless a side stretches or breaks', 'They require no glue at the corners', 'They weigh half as much as single sticks', 'They bend smoothly like rubber bands'], answer: 'They resist changing shape unless a side stretches or breaks' },
+        { question: 'How do teams calculate structural efficiency?', options: ['By dividing total mass held by the bridge’s own weight', 'By counting the number of sticks left over', 'By measuring the bridge height in centimeters', 'By timing how fast the sand pours'], answer: 'By dividing total mass held by the bridge’s own weight' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g5-spring', grade: '5', form: 'C', season: 'Spring', level: 'V', lexile: '950L',
+      title: 'From Potato Barns to Solar Microgrids in Aroostook',
+      text: 'Far in northern Maine, Aroostook County’s wide rolling fields have long produced one of the largest potato harvests in the United States. Keeping millions of pounds of tubers crisp and fresh from October until spring requires insulated storage barns equipped with powerful ventilation fans and steady climate controls. For decades, rural farms faced unpredictable electricity bills whenever winter storms damaged long transmission lines stretching across forested miles. In recent years, agricultural cooperatives have started pairing hillside solar arrays and modern battery banks directly with cold-storage warehouses. Although winter days in northern Maine are short, crisp cold air actually improves solar panel efficiency, and bright sunlight bouncing off clean snowfields boosts light hitting bifacial glass panels from both sides. Stored daytime electricity helps run barn fans during peak evening rates and keeps backup power available if ice weighs down distant utility poles. Students touring these upgraded farms discover that modern agriculture blends soil science, electrical engineering, and careful energy accounting to keep rural towns thriving through every season.',
+      questions: [
+        { question: 'Why do Aroostook potato barns need reliable electricity all winter?', options: ['To run ventilation fans and climate controls that keep tubers fresh', 'To heat outdoor fields for winter planting', 'To run irrigation sprinklers in January', 'To freeze potatoes solid'], answer: 'To run ventilation fans and climate controls that keep tubers fresh' },
+        { question: 'How does clean snow actually help bifacial solar panels?', options: ['Sunlight bounces off bright snow onto both sides of the panels', 'Snow melts into fuel for batteries', 'Snow blocks cold air from touching the glass', 'Snow doubles the length of winter days'], answer: 'Sunlight bounces off bright snow onto both sides of the panels' },
+        { question: 'What extra benefit do battery banks provide during winter ice storms?', options: ['Backup power when distant utility lines are damaged', 'Automatic snow plowing around the barn', 'Faster potato harvesting in spring', 'Higher utility peak rates'], answer: 'Backup power when distant utility lines are damaged' },
+      ],
+    }),
+
+    // Grade 6 (Fall, Winter, Spring)
+    makeBenchmarkOrf({
+      id: 'orf-g6-fall', grade: '6', form: 'A', season: 'Fall', level: 'W', lexile: '970L',
+      title: 'Reading Ocean Temperatures with Autonomous Gliders',
+      text: 'Stretching from Cape Cod to Nova Scotia, the Gulf of Maine warms faster than most other ocean basins on Earth because shifting deep-water currents bring warmer Atlantic water through the Northeast Channel while cold Arctic inflows taper off. Traditional research ships can measure temperature and salinity only along narrow paths during costly multi-week voyages, leaving vast seasonal gaps in scientists’ records. To gather continuous data even during fierce November gales, oceanographers now launch sleek, yellow underwater gliders shaped like six-foot winged torpedoes. Instead of spinning noisy propellers that drain batteries quickly, a glider moves by pumping a few ounces of oil in and out of an external bladder, changing its buoyancy just enough to sink slowly downward and then glide upward in a gentle sawtooth pattern. Fixed wings convert vertical motion into steady forward travel, allowing a single battery pack to power months of silent underwater patrols. Every few hours, the glider surfaces briefly, lifts its tail antenna above the swell, and transmits temperature, depth, and chlorophyll measurements to coastal labs. Scientists and fishing communities examine those profiles together to track shifting habitats for northern shrimp, Atlantic cod, and endangered right whales.',
+      questions: [
+        { question: 'How does an autonomous ocean glider propel itself without spinning propellers?', options: ['By shifting buoyancy with oil and gliding forward on fixed wings', 'By burning diesel fuel near the surface', 'By riding ocean currents without steering', 'By pulling itself along seafloor cables'], answer: 'By shifting buoyancy with oil and gliding forward on fixed wings' },
+        { question: 'What advantage do gliders offer over traditional research ships?', options: ['They gather continuous seasonal data even during severe storms', 'They carry entire laboratory crews underwater', 'They travel faster than airplanes', 'They warm the Northeast Channel'], answer: 'They gather continuous seasonal data even during severe storms' },
+        { question: 'How do coastal labs receive measurements from a glider at sea?', options: ['The glider surfaces briefly and transmits data through its tail antenna', 'Divers swim out each week to collect paper logs', 'Fishing boats haul the glider aboard every afternoon', 'Undersea cables connect every glider to shore'], answer: 'The glider surfaces briefly and transmits data through its tail antenna' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g6-winter', grade: '6', form: 'B', season: 'Winter', level: 'X', lexile: '1010L',
+      title: 'How the 1938 Hurricane Reshaped New England Forests',
+      text: 'On the afternoon of September 21, 1938, a fast-moving hurricane roared northward up the Atlantic seaboard with almost no modern satellite warning, striking New England at nearly sixty miles per hour. While coastal towns bore catastrophic storm surges, inland forests across Massachusetts, New Hampshire, and southern Maine experienced an equally dramatic transformation. Saturated autumn soils could not anchor tall white pines and old-growth hemlocks against gusts exceeding one hundred miles per hour. Within six hours, the storm toppled an estimated two billion board feet of standing timber, tangling rural roads and filling hillsides with dry fallen trunks that posed an enormous wildfire hazard. In response, the United States Forest Service organized one of the largest timber salvage operations in American history, employing thousands of local loggers to mill downed trunks and store logs in freshwater ponds where water kept beetles and rot away until sawmills could process them. Ecologists studying permanent forest plots in the decades since discovered something unexpected: the sunlit gaps opened by fallen pines allowed shade-intolerant oaks, birches, and red maples to flourish. Today’s diverse hardwood canopy across much of New England stands as a living reminder of how sudden natural disturbances reshape ecosystems across generations.',
+      questions: [
+        { question: 'Why did inland trees topple so easily during the 1938 hurricane?', options: ['Saturated autumn soils could not anchor tall trees against hurricane gusts', 'A severe drought had killed all the pines earlier', 'Loggers had cut half the roots beforehand', 'Snow weighed down the branches'], answer: 'Saturated autumn soils could not anchor tall trees against hurricane gusts' },
+        { question: 'Why were salvaged logs stored in freshwater ponds before milling?', options: ['Water kept beetles and rot away until sawmills could process them', 'Ponds froze the logs into solid ice', 'Water dyed the timber darker brown', 'Ponds floated the logs straight to Europe'], answer: 'Water kept beetles and rot away until sawmills could process them' },
+        { question: 'How did the sunlit openings created by the storm change forest ecology?', options: ['They allowed oaks, birches, and red maples to flourish', 'They turned New England into a treeless desert', 'They prevented any new seedlings from growing', 'They caused hemlocks to double in height overnight'], answer: 'They allowed oaks, birches, and red maples to flourish' },
+      ],
+    }),
+    makeBenchmarkOrf({
+      id: 'orf-g6-spring', grade: '6', form: 'C', season: 'Spring', level: 'Y', lexile: '1050L',
+      title: 'Restoring Dark Skies Over Maine’s North Woods',
+      text: 'Drive two hours north of Bangor after sunset and the familiar orange dome of city streetlamps gradually fades until the Milky Way arches crisply from horizon to horizon. In 2020, the Katahdin Woods and Waters National Monument earned recognition as an International Dark Sky Sanctuary, joining only a handful of protected regions worldwide where artificial light pollution remains extraordinarily low. Astronomers are not the only ones working to preserve natural darkness. Biologists studying nocturnal ecosystems have documented that glaring, unshielded blue-white streetlights disorient migrating songbirds, pull nocturnal moths away from native wildflowers they pollinate, and disrupt sleep hormones in both wildlife and humans. Fortunately, reducing light pollution does not require turning towns completely dark. Municipal engineers across Maine are replacing globe-shaped fixtures with full-cutoff LED lamps that aim warm amber light strictly downward onto sidewalks and crosswalks rather than spilling glare into bedroom windows or the night sky. Towns that adopt shielded fixtures often trim municipal electric bills while improving pedestrian visibility by eliminating harsh shadows. By balancing practical evening illumination with thoughtful fixture design, rural and coastal communities demonstrate that modern towns can keep streets welcoming while keeping starlight visible for future generations.',
+      questions: [
+        { question: 'How does unshielded blue-white artificial light affect wildlife?', options: ['It disorients migrating songbirds and draws nocturnal moths away from wildflowers', 'It helps songbirds navigate faster at night', 'It increases daytime rainfall over northern Maine', 'It makes tree bark grow thicker'], answer: 'It disorients migrating songbirds and draws nocturnal moths away from wildflowers' },
+        { question: 'How do full-cutoff fixtures reduce light pollution without leaving streets dark?', options: ['They aim warm light strictly downward onto sidewalks and crosswalks', 'They shut off every town streetlight at sunset', 'They shine spotlights straight into the clouds', 'They use mirrors to bounce light into windows'], answer: 'They aim warm light strictly downward onto sidewalks and crosswalks' },
+        { question: 'What practical benefit do towns often gain from shielded LED fixtures?', options: ['Lower electric bills and clearer visibility with less glare', 'Twice as many power lines needed', 'Brighter orange sky domes', 'Higher maintenance costs each month'], answer: 'Lower electric bills and clearer visibility with less glare' },
+      ],
+    }),
+  ]);
+
+  function getMergedLitBanks() {
+    var baseOrf = (typeof window !== 'undefined' && window.ORF_SCREENING_PASSAGES && typeof window.ORF_SCREENING_PASSAGES === 'object')
+      ? window.ORF_SCREENING_PASSAGES
+      : {};
+    var mergedOrf = Object.create(null);
+    Object.keys(baseOrf).forEach(function (gKey) {
+      var gObj = baseOrf[gKey];
+      if (!gObj || typeof gObj !== 'object') return;
+      mergedOrf[gKey] = Object.assign({}, gObj);
+    });
+    BENCHMARK_ORF_PASSAGES.forEach(function (p) {
+      if (!mergedOrf[p.grade]) mergedOrf[p.grade] = {};
+      mergedOrf[p.grade][p.form] = [{
+        id: p.id,
+        grade: p.grade,
+        season: p.season,
+        level: p.level,
+        lexile: p.lexile,
+        title: p.title,
+        wordCount: p.wordCount,
+        hasbrouckTindal50th: p.hasbrouckTindal50th,
+        text: p.text,
+        questions: p.questions,
+      }];
+    });
+    return {
+      NWF_PROBE_BANKS: typeof window !== 'undefined' ? window.NWF_PROBE_BANKS : undefined,
+      LNF_PROBE_BANKS: typeof window !== 'undefined' ? window.LNF_PROBE_BANKS : undefined,
+      RAN_PROBE_BANKS: typeof window !== 'undefined' ? window.RAN_PROBE_BANKS : undefined,
+      ORF_SCREENING_PASSAGES: mergedOrf,
+    };
+  }
+
+  function findBenchmarkPassage(grade, form) {
+    var g = String(grade || '').trim();
+    var f = String(form || '').trim().toUpperCase();
+    for (var i = 0; i < BENCHMARK_ORF_PASSAGES.length; i += 1) {
+      if (BENCHMARK_ORF_PASSAGES[i].grade === g && BENCHMARK_ORF_PASSAGES[i].form === f) {
+        return BENCHMARK_ORF_PASSAGES[i];
+      }
+    }
+    return null;
+  }
+
+  function buildBenchmarkReference(bm) {
+    if (!bm || !bm.hasbrouckTindal50th) return null;
+    return {
+      source: 'Hasbrouck & Tindal (2017) 50th pct',
+      grade: bm.grade,
+      season: bm.season,
+      wcpm: bm.hasbrouckTindal50th,
+      lexile: bm.lexile,
+      label: 'Instructional reference \u2014 not a screening cutoff',
+      displayText: 'Instructional reference (Hasbrouck & Tindal 50th pct, Grade ' + bm.grade + ' ' + bm.season + ', ' + bm.lexile + '): ~' + bm.hasbrouckTindal50th + ' WCPM \u2014 not a screening cutoff',
+    };
+  }
+
+  // ==================== PRIVATE IN-MEMORY VOICE RECORDER (ZERO UPLOAD / ZERO STORAGE) ====================
+  var recState = {
+    enabled: false,
+    recording: false,
+    stream: null,
+    recorder: null,
+    chunks: [],
+    blobUrl: '',
+    mimeType: '',
+    lastClearReason: '',
+    revokedCount: 0,
+    stoppedTracksCount: 0,
+    unavailableReason: '',
+  };
+
+  function isMicRecorderSupported() {
+    return !!(
+      typeof window !== 'undefined' &&
+      typeof window.MediaRecorder === 'function' &&
+      window.navigator &&
+      window.navigator.mediaDevices &&
+      typeof window.navigator.mediaDevices.getUserMedia === 'function'
+    );
+  }
+
+  function setRecStatus(msg) {
+    var node = $('lit-cbm-rec-status');
+    if (!node) return;
+    node.textContent = String(msg || '');
+    node.hidden = !msg;
+  }
+
+  function stopStreamTracksOnly() {
+    if (recState.stream && typeof recState.stream.getTracks === 'function') {
+      try {
+        recState.stream.getTracks().forEach(function (track) {
+          if (track && typeof track.stop === 'function') {
+            try { track.stop(); recState.stoppedTracksCount += 1; } catch (_) {}
+          }
+        });
+      } catch (_) {}
+    }
+    recState.stream = null;
+  }
+
+  function getUdlPlaybackRate() {
+    var api = typeof window !== 'undefined' ? window.AlloPacketUdl : null;
+    if (api && typeof api.getPlaybackRate === 'function') {
+      var r = Number(api.getPlaybackRate());
+      if (isFinite(r) && r > 0 && r < 1) return r;
+    }
+    var rootEl = doc && doc.documentElement;
+    return (rootEl && rootEl.getAttribute('data-udl-slow') === '1') ? 0.85 : 1;
+  }
+
+  function applyUdlAudioRate(audioEl) {
+    if (!audioEl) return;
+    var rate = getUdlPlaybackRate();
+    try {
+      audioEl.defaultPlaybackRate = rate;
+      audioEl.playbackRate = rate;
+      if ('preservesPitch' in audioEl) audioEl.preservesPitch = true;
+      else if ('webkitPreservesPitch' in audioEl) audioEl.webkitPreservesPitch = true;
+    } catch (_) {}
+  }
+
+  function bindUdlAudioRate(audioEl) {
+    if (!audioEl || audioEl.getAttribute('data-udl-rate-bound') === '1') return;
+    audioEl.setAttribute('data-udl-rate-bound', '1');
+    audioEl.addEventListener('play', function () {
+      var btn = audioEl.id === 'lit-cbm-model-audio' ? $('lit-cbm-model-rate') : null;
+      if (btn && btn.getAttribute('aria-pressed') === 'true') {
+        try {
+          audioEl.defaultPlaybackRate = 0.85;
+          audioEl.playbackRate = 0.85;
+          if ('preservesPitch' in audioEl) audioEl.preservesPitch = true;
+        } catch (_) {}
+        return;
+      }
+      applyUdlAudioRate(audioEl);
+    });
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('alloflow-udl-change', function () {
+        applyUdlAudioRate(audioEl);
+        if (audioEl.id === 'lit-cbm-model-audio' && $('lit-cbm-model-rate')) {
+          $('lit-cbm-model-rate').setAttribute('aria-pressed', getUdlPlaybackRate() < 1 ? 'true' : 'false');
+        }
+      });
+    }
+    applyUdlAudioRate(audioEl);
+  }
+
+  function syncRecorderUi() {
+    var panel = $('lit-cbm-recorder-panel');
+    var startBtn = $('lit-cbm-rec-start');
+    var stopBtn = $('lit-cbm-rec-stop');
+    var againBtn = $('lit-cbm-rec-again');
+    var clearBtn = $('lit-cbm-rec-clear');
+    var audioEl = $('lit-cbm-rec-audio');
+    var hasClip = !!recState.blobUrl;
+    var showPanel = !!(recState.enabled || recState.recording || hasClip);
+    if (panel) panel.hidden = !showPanel;
+    if (startBtn) startBtn.hidden = !(recState.enabled && !recState.recording && !hasClip);
+    if (stopBtn) stopBtn.hidden = !recState.recording;
+    if (againBtn) againBtn.hidden = !(hasClip && !recState.recording);
+    if (clearBtn) clearBtn.hidden = !(hasClip || recState.recording);
+    if (audioEl) {
+      audioEl.hidden = !hasClip;
+      bindUdlAudioRate(audioEl);
+      if (hasClip && audioEl.src !== recState.blobUrl) {
+        audioEl.src = recState.blobUrl;
+        applyUdlAudioRate(audioEl);
+      } else if (hasClip) {
+        applyUdlAudioRate(audioEl);
+      } else if (!hasClip) {
+        try { if (typeof audioEl.pause === 'function') audioEl.pause(); } catch (_) {}
+        try { audioEl.removeAttribute('src'); } catch (_) {}
+        try { if (typeof audioEl.load === 'function') audioEl.load(); } catch (_) {}
+      }
+    }
+  }
+
+  function clearCbmRecording(reason) {
+    var hadAnything = !!(recState.recording || recState.recorder || recState.stream || recState.blobUrl || recState.chunks.length);
+    var activeRec = recState.recorder;
+    recState.recorder = null;
+    recState.recording = false;
+    if (activeRec) {
+      try { activeRec.ondataavailable = null; } catch (_) {}
+      try { activeRec.onstop = null; } catch (_) {}
+      try { activeRec.onerror = null; } catch (_) {}
+      try {
+        if (activeRec.state !== 'inactive' && typeof activeRec.stop === 'function') {
+          activeRec.stop();
+        }
+      } catch (_) {}
+    }
+    stopStreamTracksOnly();
+    if (recState.blobUrl) {
+      var oldUrl = recState.blobUrl;
+      recState.blobUrl = '';
+      if (typeof window !== 'undefined' && window.URL && typeof window.URL.revokeObjectURL === 'function') {
+        try {
+          window.URL.revokeObjectURL(oldUrl);
+          recState.revokedCount += 1;
+        } catch (_) {}
+      }
+    }
+    recState.chunks = [];
+    recState.mimeType = '';
+    if (reason) recState.lastClearReason = String(reason);
+    syncRecorderUi();
+    if (hadAnything && reason) {
+      var labelMap = {
+        clear: 'In-memory audio cleared and released.',
+        reset: 'Timer reset: in-memory audio cleared.',
+        passage: 'New passage selected: previous in-memory audio cleared.',
+        record_again: 'Previous in-memory audio cleared for new take.',
+        pagehide: 'Leaving page: in-memory audio cleared.',
+        visibilitychange: 'Tab hidden: in-memory audio automatically cleared for privacy.',
+        toggle_off: 'In-memory recording turned off and cleared.',
+        next_student: 'Next Student reset: in-memory audio cleared and released.',
+      };
+      if (has(labelMap, reason)) setRecStatus(labelMap[reason]);
+    }
+  }
+
+  function stopCbmRecording(keepPlayback) {
+    if (!recState.recording && !recState.recorder) {
+      stopStreamTracksOnly();
+      syncRecorderUi();
+      return;
+    }
+    var activeRec = recState.recorder;
+    recState.recording = false;
+    if (!keepPlayback) {
+      clearCbmRecording('clear');
+      return;
+    }
+    if (activeRec && activeRec.state !== 'inactive' && typeof activeRec.stop === 'function') {
+      try {
+        activeRec.stop();
+      } catch (_) {
+        stopStreamTracksOnly();
+        recState.recorder = null;
+        syncRecorderUi();
+      }
+    } else {
+      stopStreamTracksOnly();
+      recState.recorder = null;
+      syncRecorderUi();
+    }
+  }
+
+  function startCbmRecording(reason) {
+    if (!isMicRecorderSupported()) {
+      recState.unavailableReason = 'unsupported';
+      setRecStatus('Microphone recording is unavailable in this browser. Live WCPM timer and tap scoring continue normally.');
+      syncRecorderUi();
+      return Promise.resolve(false);
+    }
+    // Always purge any prior recording before starting a new take
+    clearCbmRecording(reason || 'record_again');
+    recState.unavailableReason = '';
+    setRecStatus('Requesting local microphone access (in-memory only)...');
+    try {
+      return Promise.resolve(window.navigator.mediaDevices.getUserMedia({ audio: true }))
+        .then(function (stream) {
+          if (!recState.enabled) {
+            if (stream && typeof stream.getTracks === 'function') {
+              stream.getTracks().forEach(function (t) { try { t.stop(); recState.stoppedTracksCount += 1; } catch (_) {} });
+            }
+            return false;
+          }
+          recState.stream = stream;
+          recState.chunks = [];
+          var mime = '';
+          if (typeof window.MediaRecorder.isTypeSupported === 'function') {
+            if (window.MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+            else if (window.MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm';
+            else if (window.MediaRecorder.isTypeSupported('audio/mp4')) mime = 'audio/mp4';
+          }
+          recState.mimeType = mime;
+          var recorder = mime ? new window.MediaRecorder(stream, { mimeType: mime }) : new window.MediaRecorder(stream);
+          recState.recorder = recorder;
+          recState.recording = true;
+          recorder.ondataavailable = function (ev) {
+            if (ev && ev.data && (ev.data.size == null || ev.data.size > 0)) {
+              recState.chunks.push(ev.data);
+            }
+          };
+          recorder.onerror = function () {
+            clearCbmRecording('error');
+            setRecStatus('Microphone recording stopped unexpectedly. Live WCPM scoring continues normally.');
+          };
+          recorder.onstop = function () {
+            var chunksSnap = recState.chunks.slice();
+            var finalMime = recState.mimeType || (recorder && recorder.mimeType) || 'audio/webm';
+            recState.recording = false;
+            recState.recorder = null;
+            stopStreamTracksOnly();
+            if (!recState.enabled) {
+              recState.chunks = [];
+              syncRecorderUi();
+              return;
+            }
+            if (chunksSnap.length && typeof window !== 'undefined' && typeof window.Blob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
+              try {
+                var blob = new window.Blob(chunksSnap, { type: finalMime });
+                recState.blobUrl = window.URL.createObjectURL(blob);
+                setRecStatus('In-memory reading clip ready for local replay (zero upload, zero storage). Click Clear Recording or Reset when done.');
+              } catch (_) {
+                setRecStatus('Recording finished, but local audio playback could not be created.');
+              }
+            } else {
+              setRecStatus('Recording stopped (no audio captured).');
+            }
+            recState.chunks = [];
+            syncRecorderUi();
+          };
+          recorder.start();
+          setRecStatus('Recording in tab memory only (zero upload, zero storage). Press Pause, Stop, or Stop Mic to replay.');
+          syncRecorderUi();
+          return true;
+        })
+        .catch(function (err) {
+          stopStreamTracksOnly();
+          recState.recording = false;
+          recState.recorder = null;
+          recState.unavailableReason = (err && err.name) ? String(err.name) : 'denied';
+          setRecStatus('Microphone permission was declined or unavailable. Live WCPM timer and tap scoring continue without audio.');
+          syncRecorderUi();
+          return false;
+        });
+    } catch (_) {
+      stopStreamTracksOnly();
+      recState.recording = false;
+      recState.unavailableReason = 'error';
+      setRecStatus('Microphone recording could not start on this device. Live WCPM scoring continues normally.');
+      syncRecorderUi();
+      return Promise.resolve(false);
+    }
+  }
+
+  function onMicToggleChange() {
+    var box = $('f-lit-record-mic');
+    recState.enabled = !!(box && box.checked);
+    if (!recState.enabled) {
+      clearCbmRecording('toggle_off');
+      return;
+    }
+    if (!isMicRecorderSupported()) {
+      recState.unavailableReason = 'unsupported';
+      setRecStatus('Microphone recording is unavailable in this browser. Live WCPM timer and tap scoring continue normally.');
+      syncRecorderUi();
+      return;
+    }
+    setRecStatus('In-memory recording armed: audio records automatically when you press Start (zero upload, zero storage; auto-clears on Reset, New Passage, or tab switch).');
+    syncRecorderUi();
+  }
+
+  function onVisibilityPurge() {
+    if (doc.hidden || doc.visibilityState === 'hidden') {
+      if (recState.recording || recState.blobUrl || recState.stream) {
+        clearCbmRecording('visibilitychange');
+      }
+    }
+  }
   var litLive = {
     formData: null,
     missedMap: Object.create(null),
@@ -221,6 +925,7 @@
       else if (litLive.running) tState = (stopAt && (stopAt - litLive.elapsedSec) <= 10) ? 'warning' : 'running';
       else if (litLive.elapsedSec > 0) tState = 'paused';
       disp.setAttribute('data-timer-state', tState);
+      disp.setAttribute('data-cvd-cue', tState);
     }
     if ($('lit-cbm-timer-start')) $('lit-cbm-timer-start').disabled = !!litLive.running;
     if ($('lit-cbm-timer-pause')) $('lit-cbm-timer-pause').disabled = !litLive.running;
@@ -287,13 +992,22 @@
       var unit = fd.kind === 'ORF' ? 'words' : (fd.kind === 'NWF' ? 'pseudowords' : (fd.kind === 'LNF' ? 'letters' : 'items'));
       var progress = 'Reached ' + reached + ' of ' + totalItems + ' ' + unit + ' (' + pct + '%)';
       if (fd.kind === 'ORF' && scored && typeof scored.accuracyPct === 'number') {
+        var tierCue = scored.accuracyPct >= 97 ? 'independent' : (scored.accuracyPct >= 90 ? 'instructional' : 'support');
+        var tierSym = scored.accuracyPct >= 97 ? '\u2713 ' : (scored.accuracyPct >= 90 ? '\u25D0 ' : '\u25B2 ');
         var tier = scored.accuracyPct >= 97
           ? 'Independent 97\u2013100%'
           : (scored.accuracyPct >= 90 ? 'Instructional 90\u201396%' : 'Needs decoding support, under 90%');
-        progress += ' \u00b7 ' + scored.accuracyPct + '% accuracy (' + tier + ')';
+        progress += ' \u00b7 ' + scored.accuracyPct + '% accuracy (' + tierSym + tier + ')';
+        node.setAttribute('data-cbm-band-cue', tierCue);
+        node.setAttribute('data-cvd-cue', tierCue);
+      } else {
+        node.setAttribute('data-cbm-band-cue', 'active');
+        node.setAttribute('data-cvd-cue', 'active');
       }
       node.textContent = base + ' ' + progress + '.';
     } else {
+      node.setAttribute('data-cbm-band-cue', 'ready');
+      node.setAttribute('data-cvd-cue', 'ready');
       node.textContent = base;
     }
     node.hidden = false;
@@ -332,12 +1046,14 @@
       var btn = el('button', 'btn btn-small', label);
       btn.type = 'button';
       btn.setAttribute('data-lit-mode', key);
+      btn.setAttribute('data-cvd-cue', key);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.classList.toggle('btn-primary', active);
       btn.classList.toggle('is-on', active);
       btn.addEventListener('click', function () {
         litLive.mode = key;
         drawLitModeBar();
+        announce('Tap scoring mode: ' + label + '.');
       });
       host.appendChild(btn);
     });
@@ -380,8 +1096,14 @@
       btn.classList.toggle('is-on', isSc || isWwr);
       btn.classList.toggle('is-last', isLast);
       btn.classList.toggle('btn-primary', isLast);
-      if (miscueAttr) btn.setAttribute('data-miscue', miscueAttr);
-      else btn.removeAttribute('data-miscue');
+      if (miscueAttr) {
+        btn.setAttribute('data-miscue', miscueAttr);
+        btn.setAttribute('data-cvd-cue', miscueAttr);
+      } else {
+        btn.removeAttribute('data-miscue');
+        if (isLast) btn.setAttribute('data-cvd-cue', 'last');
+        else btn.removeAttribute('data-cvd-cue');
+      }
       if (clsMissed != null && clsMissed > 0) btn.setAttribute('data-cls-missed', String(clsMissed));
       else btn.removeAttribute('data-cls-missed');
       btn.setAttribute('aria-pressed', (isErr || isSc || isWwr || isLast) ? 'true' : 'false');
@@ -484,8 +1206,11 @@
     });
     refreshLitGridButtons();
   }
-  function resetLitLiveCompanion(syncInputs) {
+  function resetLitLiveCompanion(syncInputs, clearReason) {
     stopLitTimer();
+    if (recState.recording || recState.blobUrl || recState.stream) {
+      clearCbmRecording(clearReason || 'reset');
+    }
     litLive.missedMap = Object.create(null);
     litLive.lastAttemptedIndex = -1;
     litLive.elapsedSec = 0;
@@ -513,13 +1238,50 @@
     drawLitLiveGrid();
     drawLitLiveSummary(!!syncInputs, !!syncInputs);
   }
+  function resetForNextStudent() {
+    if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    clearCbmRecording('next_student');
+    recState.enabled = false;
+    if ($('f-lit-record-mic')) $('f-lit-record-mic').checked = false;
+    syncRecorderUi();
+    resetLitLiveCompanion(true, 'next_student');
+    if ($('f-lit-learner')) $('f-lit-learner').value = '';
+    ['f-lit-attempted', 'f-lit-errors', 'f-lit-sub', 'f-lit-om', 'f-lit-ins', 'f-lit-sc', 'f-lit-told'].forEach(function (id) {
+      if ($(id)) $(id).value = '0';
+    });
+    if ($('f-lit-seconds')) $('f-lit-seconds').value = litKindNow() === 'RAN' ? '' : '60';
+    lastSyncedMiscueSum = 0;
+    setText('lit-cbm-problem', '');
+    setText('lit-cbm-copy-score-said', '');
+    updateLitScorePreview();
+    var confirmMsg = 'Screen cleared for the next student. Timer, miscues, scores, and in-memory audio reset.';
+    setText('cbm-reset-status', confirmMsg);
+    setText('lit-cbm-timer-status', confirmMsg);
+    announce(confirmMsg);
+    scrollIntoViewRespectingMotion($('cbm-workspace'), { block: 'start' });
+  }
   function loadLitLiveForm(resetInputs) {
     if (!builder || typeof builder.getLiteracyCbmFormData !== 'function') return;
     var kind = litKindNow(), grade = litGradeNow(), form = litFormNow();
     if (!grade || !form) { litLive.formData = null; return; }
-    try { litLive.formData = builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form, ranType: ranTypeNow() }); }
+    try {
+      litLive.formData = builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form, ranType: ranTypeNow(), banks: getMergedLitBanks() });
+      if (kind === 'ORF' && litLive.formData) {
+        var bm = findBenchmarkPassage(grade, form);
+        if (bm) {
+          litLive.formData.lexile = bm.lexile;
+          litLive.formData.season = bm.season;
+          litLive.formData.hasbrouckTindal50th = bm.hasbrouckTindal50th;
+          litLive.formData.passage = bm.text;
+          var bmRef = buildBenchmarkReference(bm);
+          if (bmRef) litLive.formData.instructionalReference = bmRef;
+        }
+      }
+    }
     catch (_) { litLive.formData = null; }
-    resetLitLiveCompanion(!!resetInputs);
+    resetLitLiveCompanion(!!resetInputs, 'passage');
   }
   function onLitClockStep() {
     if (!litLive.running) return;
@@ -529,6 +1291,7 @@
     if (limit && litLive.elapsedSec >= limit) {
       litLive.elapsedSec = limit;
       stopLitTimer();
+      if (recState.recording) stopCbmRecording(true);
       clearLitHesitation();
       litLive.mode = 'last';
       drawLitModeBar();
@@ -554,10 +1317,14 @@
     litLive.running = true;
     litLive.saved = false;
     litLive.timerId = window.setInterval(onLitClockStep, 1000);
+    if (recState.enabled && !recState.recording) {
+      startCbmRecording('record_again');
+    }
     drawLitTimerDisplay();
   }
   function pauseLitTimer() {
     stopLitTimer();
+    if (recState.recording) stopCbmRecording(true);
     clearLitHesitation();
     drawLitTimerDisplay();
     drawLitLiveSummary(true);
@@ -570,6 +1337,11 @@
     litLive.running = true;
     litLive.saved = false;
     litLive.timerId = window.setInterval(onLitClockStep, 1000);
+    if (recState.enabled) {
+      startCbmRecording('record_again');
+    } else if (recState.blobUrl || recState.recording) {
+      clearCbmRecording('record_again');
+    }
     var fd = litLive.formData;
     var shown = (fd && fd.timeLimitS) ? formatClockSec(fd.timeLimitS) : '00:00';
     setText('lit-cbm-timer-status', 'Timer restarted at ' + shown + '; recorded taps kept.');
@@ -578,6 +1350,7 @@
   }
   function stopAndMarkLitLast() {
     stopLitTimer();
+    if (recState.recording) stopCbmRecording(true);
     clearLitHesitation();
     litLive.mode = 'last';
     drawLitTimerDisplay();
@@ -632,6 +1405,7 @@
       grade: grade,
       form: form,
       ranType: ranTypeNow(),
+      banks: getMergedLitBanks(),
       learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
       examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
       date: ($('f-lit-date') && $('f-lit-date').value) || '',
@@ -771,6 +1545,17 @@
     } else if (chLive) {
       chLive.hidden = true;
     }
+    var wkLink = $('lit-cbm-week-planner');
+    if (cbmLearner || missedWords.length) {
+      wkLink = ensureLiveLink('lit-cbm-week-planner', 'data-lit-cbm-week-planner', 'Schedule in Weekly Rotation');
+      var wkParams = ['domain=reading'];
+      if (cbmLearner) wkParams.push('learners=' + encodeURIComponent(cbmLearner));
+      if (missedWords.length) wkParams.push('words=' + encodeURIComponent(missedWords.slice(0, 12).join(',')));
+      wkLink.href = 'packets-week-planner.html#' + wkParams.join('&');
+      wkLink.hidden = false;
+    } else if (wkLink) {
+      wkLink.hidden = true;
+    }
   }
   function updateLitScorePreview() {
     if (!builder || typeof builder.buildLiteracyCbmResultJson !== 'function') return;
@@ -807,7 +1592,10 @@
       return [g, g === 'K' ? 'Kindergarten' : ('Grade ' + g)];
     }), !!keepGrade);
     var forms = litFormsFor(kind, grade);
-    var form = fillSelect($('f-lit-form'), forms.map(function (f) { return [f.form, 'Form ' + f.form]; }), true);
+    var form = fillSelect($('f-lit-form'), forms.map(function (f) {
+      var seasonLabel = (kind === 'ORF' && f.season) ? (' (' + f.season + ')') : '';
+      return [f.form, 'Form ' + f.form + seasonLabel];
+    }), true);
     var chosen = forms.filter(function (f) { return f.form === form; })[0] || forms[0];
     var ranTypeSel = $('f-lit-ran-type');
     if (kind === 'RAN' && ranTypeSel && !ranTypePicked) ranTypeSel.value = (builder.RAN_TYPE_FOR_GRADE && builder.RAN_TYPE_FOR_GRADE[grade]) || 'letters';
@@ -816,7 +1604,11 @@
       setText('lit-cbm-info', 'RAN form ' + form + ': ' + chosen.totalCount + ' ' + (ranTypeNow() || 'items') + '. Stopwatch' + (ranStopNow() ? ', stops at ' + ranStopWords(ranStopNow()) + ' if not done' : ', scored in seconds') + '.');
     } else if (chosen) {
       var timeNote = chosen.timeLimitS ? (chosen.timeLimitS + ' seconds') : 'Untimed (record total seconds)';
-      setText('lit-cbm-info', chosen.title + ' \u00b7 ' + chosen.totalCount + ' max (' + chosen.unitLabel + ') \u00b7 ' + timeNote + '.');
+      var bmInfo = kind === 'ORF' ? findBenchmarkPassage(grade, form) : null;
+      var extraMeta = bmInfo
+        ? (' \u00b7 ' + bmInfo.season + ' \u00b7 ' + bmInfo.lexile + ' \u00b7 Target ~' + bmInfo.hasbrouckTindal50th + ' WCPM (H&T 50th)')
+        : '';
+      setText('lit-cbm-info', chosen.title + ' \u00b7 ' + chosen.totalCount + ' max (' + chosen.unitLabel + ') \u00b7 ' + timeNote + extraMeta + '.');
     } else {
       setText('lit-cbm-info', '');
     }
@@ -829,8 +1621,33 @@
         ? 'Make Read-Along practice'
         : (kind === 'NWF' ? 'Make phonics and sound practice' : 'Make quick-naming practice');
     }
+    var bmModelPanel = $('lit-cbm-model-audio-panel');
+    var bmModelAudio = $('lit-cbm-model-audio');
+    var bmModelLabel = $('lit-cbm-model-audio-label');
+    if (bmModelPanel && bmModelAudio) {
+      var activeBm = kind === 'ORF' ? findBenchmarkPassage(grade, form) : null;
+      if (activeBm && activeBm.id) {
+        var nextSrc = 'orf_model_audio/' + activeBm.id + '.mp3';
+        bmModelPanel.hidden = false;
+        if (bmModelLabel) bmModelLabel.textContent = 'Model Fluency (Echo Read — ' + activeBm.season + '):';
+        if (bmModelAudio.getAttribute('src') !== nextSrc) {
+          try { if (typeof bmModelAudio.pause === 'function') bmModelAudio.pause(); } catch (_) {}
+          bmModelAudio.setAttribute('src', nextSrc);
+        }
+        var rateBtn = $('lit-cbm-model-rate');
+        var calmOn = !!(rateBtn && rateBtn.getAttribute('aria-pressed') === 'true');
+        try { bmModelAudio.playbackRate = calmOn ? 0.85 : 1.0; } catch (_) {}
+      } else {
+        bmModelPanel.hidden = true;
+        try { if (typeof bmModelAudio.pause === 'function') bmModelAudio.pause(); } catch (_) {}
+        try { bmModelAudio.removeAttribute('src'); } catch (_) {}
+      }
+    }
     loadLitLiveForm(!!resetInputs);
     updateLitScorePreview();
+    if (resetInputs) {
+      announce('Selected ' + kind + ' Grade ' + grade + ' Form ' + form + '.');
+    }
   }
   function downloadLitExaminerSheet() {
     setText('lit-cbm-problem', '');
@@ -844,17 +1661,19 @@
         date: ($('f-lit-date') && $('f-lit-date').value) || '',
         stopAtS: ranStopNow(),
         ranType: ranTypeNow(),
+        banks: getMergedLitBanks(),
       });
-      var styledHtml = applyLitHtmlFont(sheet.html, fontEntry.id);
+      var styledHtml = applyLitHtmlFont(sheet.html, fontEntry.id, cvdPalette);
       var sh = studioHelpers();
       if (sh && typeof sh.downloadBlob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
         sh.downloadBlob(doc, window, sheet.filename, styledHtml, 'text/html;charset=utf-8', { revokeMs: 10000 });
       } else {
         var url = URL.createObjectURL(new Blob([styledHtml], { type: 'text/html;charset=utf-8' }));
         downloadUrl(url, sheet.filename);
-        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
       }
       setText('lit-cbm-info', 'Downloaded ' + sheet.filename + ' (' + sheet.lines.length + ' lines, max ' + sheet.totalCount + ' ' + sheet.unitLabel + ').');
+      announce('Downloaded ' + sheet.filename + '.');
     } catch (error) {
       setText('lit-cbm-problem', 'Could not build the examiner sheet (' + said(error) + ').');
     }
@@ -868,7 +1687,7 @@
     }
     try {
       var kind = litKindNow(), grade = litGradeNow(), form = litFormNow(), pageSize = litPageSizeNow(), fontEntry = printFontEntry(litFontNow());
-      var formData = typeof builder.getLiteracyCbmFormData === 'function' ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form, ranType: ranTypeNow() }) : null;
+      var formData = typeof builder.getLiteracyCbmFormData === 'function' ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form, ranType: ranTypeNow(), banks: getMergedLitBanks() }) : null;
       var result = docxMod.buildLiteracyCbmDocx({
         kind: kind,
         grade: grade,
@@ -884,6 +1703,7 @@
       var ok = typeof docxMod.downloadDocx === 'function' ? docxMod.downloadDocx(result, window, doc) : false;
       if (!ok) { setText('lit-cbm-problem', 'This browser cannot save Word files from a page.'); return; }
       setText('lit-cbm-info', 'Downloaded ' + result.filename + '.');
+      announce('Downloaded ' + result.filename + '.');
     } catch (error) {
       setText('lit-cbm-problem', 'Could not build the Word examiner sheet (' + said(error) + ').');
     }
@@ -898,10 +1718,11 @@
       } else {
         var url = URL.createObjectURL(new Blob([exported.json], { type: 'application/json;charset=utf-8' }));
         downloadUrl(url, exported.filename);
-        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
       }
       litLive.saved = true;
       setText('lit-cbm-score-preview', 'Saved ' + exported.filename + '. Drop it into Add up results.');
+      announce('Saved ' + exported.filename + '.');
     } catch (error) {
       setText('lit-cbm-problem', 'Could not export the scored result (' + said(error) + ').');
     }
@@ -1089,7 +1910,16 @@
     ['rw', 'Family note: Kinyarwanda / Ikinyarwanda'],
     ['rn', 'Family note: Kirundi / Ikirundi'],
     ['ps', 'Family note: Pashto / \u067e\u069a\u062a\u0648'],
+    ['uk', 'Family note: Ukrainian / \u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430'],
+    ['ru', 'Family note: Russian / \u0420\u0443\u0441\u0441\u043a\u0438\u0439'],
+    ['hi', 'Family note: Hindi / \u0939\u093f\u0928\u094d\u0926\u0940'],
+    ['bn', 'Family note: Bengali / \u09ac\u09be\u0982\u09b2\u09be'],
+    ['ur', 'Family note: Urdu / \u0627\u0631\u062f\u0648'],
+    ['ne', 'Family note: Nepali / \u0928\u0947\u092a\u093e\u0932\u0940'],
+    ['ko', 'Family note: Korean / \ud55c\uad6d\uc5b4'],
+    ['tl', 'Family note: Tagalog / Tagalog'],
   ];
+  var LIT_RTL_LANGS = { ar: true, fa: true, ps: true, ur: true };
   var LIT_CBM_DI_CUES = {
     ORF: 'I do: Preview tricky words and model phrased reading aloud. We do: Echo-read and choral-read the passage together. You do: Student rereads the passage aloud independently.',
     NWF: 'I do: Point under each letter, stretch continuous sounds smoothly, and blend the word. We do: Sound and blend CVC words together. You do: Student reads the target row solo.',
@@ -1227,6 +2057,7 @@
         var opt = doc.createElement('option');
         opt.value = pair[0];
         opt.textContent = pair[1];
+        if (pair[0]) opt.setAttribute('data-lang-dir', LIT_RTL_LANGS[pair[0]] ? 'rtl' : 'ltr');
         langSel.appendChild(opt);
       });
       try {
@@ -1279,7 +2110,43 @@
       return;
     }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (key === 'Escape') {
+      if (litLive.mode === 'last') {
+        ev.preventDefault();
+        litLive.mode = litLive.formData.kind === 'ORF' ? 'sub' : 'missed';
+        drawLitModeBar();
+        announce('Exited Set Last Item mode.');
+        return;
+      }
+      if ($('lit-cbm-timer-alert') && !$('lit-cbm-timer-alert').hidden) {
+        ev.preventDefault();
+        clearLitTimerAlert();
+        announce('Dismissed timer alert.');
+        return;
+      }
+      if ($('lit-cbm-hesitation') && !$('lit-cbm-hesitation').hidden) {
+        ev.preventDefault();
+        clearLitHesitation();
+        announce('Dismissed hesitation notice.');
+        return;
+      }
+      var scFold = $('lit-cbm-shortcuts');
+      if (scFold && scFold.open && doc.activeElement && scFold.contains(doc.activeElement)) {
+        ev.preventDefault();
+        scFold.open = false;
+        var scSum = scFold.querySelector('summary');
+        if (scSum && typeof scSum.focus === 'function') scSum.focus();
+        announce('Collapsed keyboard shortcuts.');
+        return;
+      }
+      return;
+    }
     if (isEditableTarget(ev.target)) return;
+    if (lower === 'c') {
+      ev.preventDefault();
+      toggleCvdPalette();
+      return;
+    }
     if (lower === 'p' || lower === 't' || ((key === ' ' || key === 'Spacebar') && !isInteractiveTarget(ev.target))) {
       ev.preventDefault();
       if (litLive.running) pauseLitTimer();
@@ -1297,6 +2164,7 @@
         ? (litLive.formData.kind === 'ORF' ? 'sub' : 'missed')
         : 'last';
       drawLitModeBar();
+      announce(litLive.mode === 'last' ? 'Tap scoring mode: Set Last Item.' : 'Exited Set Last Item mode.');
       return;
     }
     if (/^[1-6]$/.test(key)) {
@@ -1306,6 +2174,7 @@
         ev.preventDefault();
         litLive.mode = modes[idx][0];
         drawLitModeBar();
+        announce('Tap scoring mode: ' + modes[idx][1] + '.');
       }
     }
   }
@@ -1382,7 +2251,7 @@
       return;
     }
     var fd = litLive.formData || (builder && typeof builder.getLiteracyCbmFormData === 'function'
-      ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form, ranType: ranTypeNow() }) : null);
+      ? builder.getLiteracyCbmFormData({ kind: kind, grade: grade, form: form, ranType: ranTypeNow(), banks: getMergedLitBanks() }) : null);
     var learner = String(($('f-lit-learner') && $('f-lit-learner').value) || '').replace(/\s+/g, ' ').trim().slice(0, 40);
     var studentCodes = learner ? [learner] : [];
     var liveScore = fd ? currentLitLiveScore() : null;
@@ -1499,9 +2368,14 @@
       if (v) map[k] = v;
     });
     if (map.learners) {
-      var firstCode = String(map.learners).split(/[\r\n,;]+/).map(cleanCbmLearnerCode).filter(function (c) { return c && c !== 'SmallGroup'; })[0] || '';
+      var allCodes = String(map.learners).split(/[\r\n,;]+/).map(cleanCbmLearnerCode).filter(function (c) { return c && c !== 'SmallGroup'; });
+      var firstCode = allCodes[0] || '';
       if (firstCode && $('f-lit-learner')) {
         $('f-lit-learner').value = firstCode;
+      }
+      var sh = studioHelpers();
+      if (allCodes.length && sh && typeof sh.mountLearnersRibbon === 'function') {
+        sh.mountLearnersRibbon(doc, { learners: allCodes, label: 'Screening roster' });
       }
       if (window.history && typeof window.history.replaceState === 'function' && window.location) {
         var nextHash = remaining.length ? ('#' + remaining.join('&')) : '';
@@ -1530,6 +2404,26 @@
     }
   }
 
+  function setupLiteracyDraft() {
+    var h = window.AlloPacketTeacherDrafts;
+    if (!h) return;
+    h.mount({ editor: 'literacy-cbm', fields: 'f-lit-ran-type f-lit-ran-stop f-lit-page-size f-lit-font f-lit-mute',
+      clear: 'f-lit-learner f-lit-examiner f-lit-date',
+      capture: function () { return { kind: litKindNow(), grade: litGradeNow(), form: litFormNow() }; },
+      validate: function (s) {
+        return h.shape(s, { kind: '', grade: '', form: '' }) && /^(ORF|NWF|LNF|RAN)$/.test(s.kind) &&
+          litFormsFor(s.kind, s.grade).some(function (f) { return f.form === s.form; });
+      },
+      beforeOpen: function () { h.check(!hasUnsavedLitWork(), 'Finish and save the current observation before opening another setup.'); },
+      apply: function (s) {
+        $('f-lit-kind').value = s.kind;
+        ranTypePicked = true;
+        fillSelect($('f-lit-grade'), [[s.grade, s.grade]]);
+        fillSelect($('f-lit-form'), [[s.form, s.form]]);
+        syncLitCbmControls(true, true);
+      },
+      note: 'This saves the measure, form and print options. Keep observation markings, names and timers in the separate assessment record.' });
+  }
   function start() {
     builder = window.AlloPacketChecks;
     if (!builder || typeof builder.listLiteracyCbmForms !== 'function') {
@@ -1537,13 +2431,93 @@
       show('load-problem', true);
       return;
     }
-    litCatalog = builder.listLiteracyCbmForms();
+    litCatalog = builder.listLiteracyCbmForms(getMergedLitBanks());
     var any = ['ORF', 'NWF', 'LNF', 'RAN'].some(function (k) { return litCatalog[k] && litCatalog[k].available; });
     if (!any) {
       show('cbm-workspace', false);
       show('load-problem', true);
       return;
     }
+    if (typeof window !== 'undefined') {
+      window.AlloLitCbmBenchmarks = Object.freeze({
+        PASSAGES: BENCHMARK_ORF_PASSAGES,
+        HASBROUCK_TINDAL_50TH: HASBROUCK_TINDAL_50TH,
+        findPassage: findBenchmarkPassage,
+        getMergedBanks: getMergedLitBanks,
+        getByGrade: function (grade) {
+          var g = String(grade || '').trim();
+          return BENCHMARK_ORF_PASSAGES.filter(function (p) { return p.grade === g; });
+        },
+        getBySeason: function (season) {
+          var s = String(season || '').trim().toLowerCase();
+          return BENCHMARK_ORF_PASSAGES.filter(function (p) { return p.season.toLowerCase() === s; });
+        },
+      });
+      window.AlloLitCbmRecorder = {
+        isSupported: isMicRecorderSupported,
+        start: function () { recState.enabled = true; if ($('f-lit-record-mic')) $('f-lit-record-mic').checked = true; return startCbmRecording('record_again'); },
+        stop: function () { stopCbmRecording(true); },
+        clear: function (reason) { clearCbmRecording(reason || 'clear'); },
+        getState: function () {
+          return {
+            enabled: recState.enabled,
+            recording: recState.recording,
+            hasBlobUrl: !!recState.blobUrl,
+            blobUrl: recState.blobUrl,
+            lastClearReason: recState.lastClearReason,
+            revokedCount: recState.revokedCount,
+            stoppedTracksCount: recState.stoppedTracksCount,
+            unavailableReason: recState.unavailableReason,
+          };
+        },
+      };
+      window.AlloLitCbmPrint = {
+        buildExaminerHtml: function (overrides) {
+          var o = overrides && typeof overrides === 'object' ? overrides : {};
+          var fontEntry = printFontEntry(o.fontFamily || litFontNow());
+          var useCvd = o.cvdPalette != null ? !!o.cvdPalette : cvdPalette;
+          var sheet = builder.buildLiteracyCbmExaminerHtml(
+            o.kind || litKindNow(),
+            (o.grade || litGradeNow()) + '-' + (o.form || litFormNow()),
+            {
+              pageSize: o.pageSize || litPageSizeNow(),
+              fontFamily: fontEntry.docx,
+              learner: ($('f-lit-learner') && $('f-lit-learner').value) || '',
+              examiner: ($('f-lit-examiner') && $('f-lit-examiner').value) || '',
+              date: ($('f-lit-date') && $('f-lit-date').value) || '',
+              stopAtS: ranStopNow(),
+              ranType: ranTypeNow(),
+              banks: getMergedLitBanks(),
+            }
+          );
+          return applyLitHtmlFont(sheet.html, fontEntry.id, useCvd);
+        },
+      };
+    }
+    ensureSrStatus();
+    cvdPalette = readLitCvdPref();
+    mountCvdPaletteToggle();
+    if ($('f-lit-record-mic')) $('f-lit-record-mic').addEventListener('change', onMicToggleChange);
+    if ($('lit-cbm-rec-start')) $('lit-cbm-rec-start').addEventListener('click', function () { startCbmRecording('record_again'); });
+    if ($('lit-cbm-rec-stop')) $('lit-cbm-rec-stop').addEventListener('click', function () { stopCbmRecording(true); });
+    if ($('lit-cbm-rec-again')) $('lit-cbm-rec-again').addEventListener('click', function () { startCbmRecording('record_again'); });
+    if ($('lit-cbm-rec-clear')) $('lit-cbm-rec-clear').addEventListener('click', function () { clearCbmRecording('clear'); });
+    if ($('lit-cbm-model-rate')) $('lit-cbm-model-rate').addEventListener('click', function () {
+      var btn = $('lit-cbm-model-rate');
+      var audio = $('lit-cbm-model-audio');
+      var nextOn = !(btn && btn.getAttribute('aria-pressed') === 'true');
+      if (btn) btn.setAttribute('aria-pressed', nextOn ? 'true' : 'false');
+      if (audio) {
+        try {
+          audio.defaultPlaybackRate = nextOn ? 0.85 : 1.0;
+          audio.playbackRate = nextOn ? 0.85 : 1.0;
+          if ('preservesPitch' in audio) audio.preservesPitch = true;
+        } catch (_) {}
+      }
+    });
+    bindUdlAudioRate($('lit-cbm-rec-audio'));
+    bindUdlAudioRate($('lit-cbm-model-audio'));
+    doc.addEventListener('visibilitychange', onVisibilityPurge);
     if ($('f-lit-kind')) $('f-lit-kind').addEventListener('change', function () { syncLitCbmControls(false, true); });
     if ($('f-lit-grade')) $('f-lit-grade').addEventListener('change', function () { syncLitCbmControls(true, true); });
     if ($('f-lit-ran-type')) $('f-lit-ran-type').addEventListener('change', function () { ranTypePicked = true; syncLitCbmControls(true, true); });
@@ -1555,6 +2529,7 @@
     if ($('lit-cbm-timer-pause')) $('lit-cbm-timer-pause').addEventListener('click', pauseLitTimer);
     if ($('lit-cbm-timer-restart')) $('lit-cbm-timer-restart').addEventListener('click', restartLitTimerOnly);
     if ($('lit-cbm-timer-reset')) $('lit-cbm-timer-reset').addEventListener('click', function () { resetLitLiveCompanion(true); });
+    if ($('cbm-next-student-btn')) $('cbm-next-student-btn').addEventListener('click', resetForNextStudent);
     if ($('lit-cbm-timer-stop-mark')) $('lit-cbm-timer-stop-mark').addEventListener('click', stopAndMarkLitLast);
     if ($('lit-cbm-undo')) $('lit-cbm-undo').addEventListener('click', undoLitTap);
     if ($('lit-cbm-export-json')) $('lit-cbm-export-json').addEventListener('click', exportLitResultJson);
@@ -1564,6 +2539,21 @@
     if ($('lit-cbm-open-script')) $('lit-cbm-open-script').addEventListener('click', openLitCbmScript);
     mountCopyScoreButton();
     mountLitShortcutsLegend();
+    var wireLitRovingBar = function (bar) {
+      if (!bar) return;
+      bar.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+        var btns = Array.prototype.filter.call(bar.querySelectorAll('button'), function (b) { return !b.hidden && !b.disabled; });
+        if (!btns.length) return;
+        var cur = btns.indexOf(doc.activeElement);
+        if (cur < 0) return;
+        ev.preventDefault();
+        var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+        if (btns[nextIdx] && typeof btns[nextIdx].focus === 'function') btns[nextIdx].focus();
+      });
+    };
+    wireLitRovingBar($('lit-cbm-mode-bar'));
+    wireLitRovingBar($('lit-cbm-timer-bar') && $('lit-cbm-timer-bar').querySelector('.ws-ie-toolbar'));
     doc.addEventListener('keydown', onLitKeydown);
     var syncErrorsFromMiscues = function () {
       var subV = Math.max(0, Math.round(Number(($('f-lit-sub') && $('f-lit-sub').value) || 0) || 0));
@@ -1592,6 +2582,7 @@
     syncLitCbmControls(false);
     applySeededLitForm();
     applyHashSelection();
+    setupLiteracyDraft();
     window.addEventListener('beforeunload', function (ev) {
       if (!hasUnsavedLitWork()) return;
       ev.preventDefault();
@@ -1600,7 +2591,9 @@
     });
     window.addEventListener('pagehide', function () {
       stopLitTimer();
+      clearCbmRecording('pagehide');
       doc.removeEventListener('keydown', onLitKeydown);
+      doc.removeEventListener('visibilitychange', onVisibilityPurge);
     });
   }
 

@@ -18,6 +18,7 @@ const initial = {
 };
 const firstAnchor = { x: .5, y: .38 };
 const lastAnchor = { x: .6, y: .18 };
+const eyelidPin = { x: .588, y: .188 }, eardrumPin = { x: .629, y: .226 };
 const captureStyle = '.diss-next-action {position:static!important;}';
 
 test.describe.configure({ retries: 0, timeout: 240000 });
@@ -141,13 +142,13 @@ for (const c of layouts) test(`point workflow layout ${c.name}`, async ({ page }
 
 test('keyboard annotations browse anchors without inspection and undo the last point', async ({ page }) => {
   test.skip(baseline); await mount(page, {}, 320); const before = await proof(page); await activate(page, 'Annotate'); await focusCanvasFromGuide(page);
-  for (const [key, commit, expected] of [['Home', 'Enter', firstAnchor], ['End', 'Space', lastAnchor], ['ArrowLeft', 'Enter', { x: .65, y: .24 }]] as const) {
+  for (const [key, commit, expected] of [['Home', 'Enter', firstAnchor], ['End', 'Space', eyelidPin], ['ArrowLeft', 'Enter', eardrumPin]] as const) {
     const prior = await points(page); await page.keyboard.press(key); expect(await points(page)).toEqual(prior); expect(await proof(page)).toEqual(before);
     if (key === 'Home') await captureCanvas(page, 'keyboard-anchor-phone');
     await page.keyboard.press(commit); const after = (await points(page)).annotations; expect(after.length).toBe(prior.annotations.length + 1); pointMatches(after.at(-1), expected); expect(await proof(page)).toEqual(before);
   }
   const undo = guide(page).locator('[data-diss-point-undo]'); await undo.focus(); await page.keyboard.press('Space'); await expect(undo).toBeFocused();
-  const afterUndo = await points(page); expect(afterUndo.annotations).toHaveLength(2); pointMatches(afterUndo.annotations.at(-1), lastAnchor);
+  const afterUndo = await points(page); expect(afterUndo.annotations).toHaveLength(2); pointMatches(afterUndo.annotations.at(-1), eyelidPin);
   await focusCanvasFromGuide(page); await page.keyboard.press('Escape'); await expect(canvas(page)).toBeFocused(); expect((await state(page)).annotateMode).toBe(false); expect(await points(page)).toEqual(afterUndo); expect(await proof(page)).toEqual(before);
   await guide(page).screenshot({ path: `${out}/annotation-exit.png`, style: captureStyle });
 });
@@ -156,10 +157,10 @@ test('keyboard ruler explains first point completion restart clear and retained 
   test.skip(baseline); await mount(page); const before = await proof(page); await activate(page, 'Ruler', 'Space'); await focusCanvasFromGuide(page);
   await expect(guide(page).locator('[data-pointer-guide-instruction]')).toContainText(/first/i); await page.keyboard.press('Home'); expect(await proof(page)).toEqual(before); await page.keyboard.press('Enter');
   pointMatches((await points(page)).start, firstAnchor); expect((await points(page)).end).toBeNull(); await expect(guide(page).locator('[data-pointer-guide-instruction]')).toContainText(/second/i);
-  await page.keyboard.press('End'); expect(await proof(page)).toEqual(before); await page.keyboard.press('Space'); pointMatches((await points(page)).end, lastAnchor);
-  await expect(pointStatus(page)).toContainText('Approximate model distance: 1.8 cm'); await expect(guide(page).locator('[data-pointer-guide-instruction]')).toContainText(/new measurement/i);
+  await page.keyboard.press('End'); expect(await proof(page)).toEqual(before); await page.keyboard.press('Space'); pointMatches((await points(page)).end, eyelidPin);
+  await expect(pointStatus(page)).toContainText('Approximate model distance: 1.7 cm'); await expect(guide(page).locator('[data-pointer-guide-instruction]')).toContainText(/new measurement/i);
   const completed = await points(page); await guide(page).locator('[data-diss-point-exit]').focus(); await page.keyboard.press('Enter'); await expect(canvas(page)).toBeFocused();
-  expect((await state(page)).rulerMode).toBe(false); expect(await points(page)).toEqual(completed); await expect(pointStatus(page)).toContainText('Approximate model distance: 1.8 cm'); expect(await proof(page)).toEqual(before);
+  expect((await state(page)).rulerMode).toBe(false); expect(await points(page)).toEqual(completed); await expect(pointStatus(page)).toContainText('Approximate model distance: 1.7 cm'); expect(await proof(page)).toEqual(before);
   await activate(page, 'Ruler'); await focusCanvasFromGuide(page); await page.keyboard.press('Home'); await page.keyboard.press('Enter');
   pointMatches((await points(page)).start, firstAnchor); expect((await points(page)).end).toBeNull();
   await guide(page).locator('[data-diss-measurement-clear]').focus(); await page.keyboard.press('Space'); expect((await state(page)).rulerMode).toBe(true); expect((await points(page)).start).toBeNull(); expect((await points(page)).end).toBeNull();

@@ -12166,6 +12166,12 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
       // Aliases — maps ctx properties to original variable names
       var React = ctx.React;
       var h = React.createElement;
+      var _ptReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+      var _ptDispCur = _ptReactInt && ((_ptReactInt.ReactCurrentDispatcher && _ptReactInt.ReactCurrentDispatcher.current) || _ptReactInt.H);
+      var _ptHasDisp = !!(_ptDispCur && typeof _ptDispCur.useState === 'function' && _ptDispCur.useState !== _ptDispCur.useEffect);
+      var _ptCvdState = _ptHasDisp ? React.useState(false) : [false, null];
+      var ptCvdSafe = !!(_ptCvdState[0] || (ctx.toolData && ctx.toolData.plateTectonics && ctx.toolData.plateTectonics._cvdPalette));
+      var setPtCvdSafe = _ptCvdState[1];
       var labToolData = ctx.toolData;
       var setLabToolData = ctx.setToolData;
       var setStemLabTool = ctx.setStemLabTool;
@@ -19195,15 +19201,50 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
             }
           }
 
+          var ptRootRef = React.useRef(null);
+          React.useEffect(function() {
+            var el = ptRootRef.current;
+            if (!el || typeof window === 'undefined') return;
+            function syncPtInset() {
+              var link = document.querySelector('[role=complementary] > a[href="/app/"]');
+              var note = link && link.parentElement;
+              if (!note) {
+                el.removeAttribute('data-pt-inset');
+                el.style.paddingBottom = '';
+                el.style.removeProperty('--pt-stage-room');
+                return;
+              }
+              var noteRect = note.getBoundingClientRect();
+              var hPx = Math.max(64, Math.ceil(noteRect.height) + 24);
+              var stageEl = el.querySelector('.pt-primary-canvas');
+              var topRef = stageEl ? Math.max(0, Math.min(220, Math.round(stageEl.getBoundingClientRect().top))) : 140;
+              var room = Math.max(240, Math.round(Math.min(window.innerHeight, noteRect.top) - topRef - 12));
+              el.style.paddingBottom = hPx + 'px';
+              el.style.setProperty('--pt-stage-room', room + 'px');
+              el.setAttribute('data-pt-inset', 'true');
+            }
+            syncPtInset();
+            var mo = typeof MutationObserver === 'function' && document.body ? new MutationObserver(syncPtInset) : null;
+            if (mo) mo.observe(document.body, { childList: true, subtree: true });
+            window.addEventListener('resize', syncPtInset);
+            return function() {
+              if (mo) mo.disconnect();
+              window.removeEventListener('resize', syncPtInset);
+            };
+          }, []);
+
           return React.createElement("div", {
+              ref: ptRootRef,
               className: "pt-sim-shell max-w-6xl mx-auto",
               style: isContrast ? { background: palette.bg, color: palette.text } : (isDark ? { background: '#0f172a', color: '#f1f5f9', borderRadius: 16, padding: 12 } : undefined),
               'data-plate-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
+              'data-cvd-palette': ptCvdSafe ? 'okabe-ito' : 'standard',
               role: "region",
               "aria-label": __alloT('stem.platetectonics.plate_tectonics_keyboard_shortcuts_1_t', "Plate Tectonics. Keyboard shortcuts: 1 through 4 switch tabs, L toggles labels, C toggles convection currents. On the simulation canvas, up and down arrows pick a plate and left and right arrows move it."),
               tabIndex: 0,
               onKeyDown: onPtKey
             },
+            React.createElement("style", null, '.pt-sim-shell[data-pt-inset="true"] .pt-primary-canvas:not(:fullscreen){min-height:0!important;height:clamp(220px,calc(var(--pt-stage-room,360px) - 24px),360px)!important}'),
 
             ptHasCrisis && _ptCrisisBanner(React.createElement, isDark && !isContrast, isContrast),
 
@@ -19230,35 +19271,68 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                     )
                   ),
                   React.createElement("div", { className: "pt-hero-pills", 'aria-label': __alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram') },
+                    React.createElement("button", {
+                      type: "button",
+                      'data-cvd-toggle': '1',
+                      'aria-pressed': ptCvdSafe ? 'true' : 'false',
+                      onClick: function() {
+                        var nextCvd = !ptCvdSafe;
+                        if (typeof setPtCvdSafe === 'function') setPtCvdSafe(nextCvd);
+                        upd({ _cvdPalette: nextCvd });
+                        if (typeof announceToSR === 'function') {
+                          announceToSR(__alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram') + ' Okabe-Ito: ' + (nextCvd ? __alloT('stem.platetectonics.sr_on', 'on') : __alloT('stem.platetectonics.sr_off', 'off')));
+                        }
+                      },
+                      style: ptCvdSafe
+                        ? { background: '#0072B2', color: '#ffffff', border: '1.5px solid #56B4E9', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer', minHeight: 36 }
+                        : { background: '#0f172a', color: '#f8fafc', border: '1.5px solid #94a3b8', borderRadius: 8, padding: '6px 10px', fontSize: 12, fontWeight: 800, cursor: 'pointer', minHeight: 36 }
+                    }, (ptCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette'),
                     React.createElement("span", { className: "pt-telemetry-pill" }, __alloT('stem.platetectonics.explorer', 'Explorer'), " ", React.createElement("strong", null, String(Object.keys(d.tabsViewed || {}).length))),
                     React.createElement("span", { className: "pt-telemetry-pill" }, __alloT('stem.platetectonics.speed', '⏱ Speed:'), " ", React.createElement("strong", null, speed.toFixed(1) + "×")),
                     d.selectedPlate && React.createElement("span", { className: "pt-telemetry-pill" }, __alloT('stem.platetectonics.rpt_plate', 'Plate'), " ", React.createElement("strong", null, String(d.selectedPlate)))
                   )
                 ),
                 (simTab !== 'quiz' && simTab !== 'review') && React.createElement("div", { className: "pt-boundary-ribbon" },
-                  React.createElement("svg", { viewBox: "0 0 460 36", width: "100%", height: "auto", role: "img", 'aria-label': __alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram'), style: { display: 'block', maxHeight: 40 } },
+                  React.createElement("svg", { viewBox: "0 0 460 36", width: "100%", role: "img", 'aria-label': __alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram'), style: { display: 'block', height: 'auto', maxHeight: 40 } },
                     React.createElement("g", null,
-                      React.createElement("line", { x1: 18, y1: 18, x2: 40, y2: 18, stroke: isContrast ? "#00ff00" : "#f87171", strokeWidth: 2.2 }),
-                      React.createElement("path", { d: "M35 14 L41 18 L35 22", fill: "none", stroke: isContrast ? "#00ff00" : "#f87171", strokeWidth: 2 }),
-                      React.createElement("line", { x1: 68, y1: 18, x2: 46, y2: 18, stroke: isContrast ? "#00ff00" : "#f87171", strokeWidth: 2.2 }),
-                      React.createElement("path", { d: "M51 14 L45 18 L51 22", fill: "none", stroke: isContrast ? "#00ff00" : "#f87171", strokeWidth: 2 }),
-                      React.createElement("text", { x: 74, y: 22, fill: isContrast ? "#ffffff" : "#fecaca", fontSize: 10, fontWeight: 800 }, __alloT('stem.platetectonics.b_convergent', 'Convergent'))
+                      React.createElement("line", { x1: 18, y1: 18, x2: 40, y2: 18, stroke: isContrast ? "#00ff00" : (ptCvdSafe ? "#D55E00" : "#f87171"), strokeWidth: ptCvdSafe ? 2.6 : 2.2 }),
+                      React.createElement("path", { d: "M35 14 L41 18 L35 22", fill: "none", stroke: isContrast ? "#00ff00" : (ptCvdSafe ? "#D55E00" : "#f87171"), strokeWidth: 2 }),
+                      React.createElement("line", { x1: 68, y1: 18, x2: 46, y2: 18, stroke: isContrast ? "#00ff00" : (ptCvdSafe ? "#D55E00" : "#f87171"), strokeWidth: ptCvdSafe ? 2.6 : 2.2 }),
+                      React.createElement("path", { d: "M51 14 L45 18 L51 22", fill: "none", stroke: isContrast ? "#00ff00" : (ptCvdSafe ? "#D55E00" : "#f87171"), strokeWidth: 2 }),
+                      React.createElement("text", { x: 74, y: 22, fill: isContrast ? "#ffffff" : (ptCvdSafe ? "#fed7aa" : "#fecaca"), fontSize: 10, fontWeight: 800 }, (ptCvdSafe ? '\u25B6\u25C0 ' : '') + __alloT('stem.platetectonics.b_convergent', 'Convergent'))
                     ),
                     React.createElement("g", null,
-                      React.createElement("line", { x1: 196, y1: 18, x2: 174, y2: 18, stroke: isContrast ? "#ffff00" : "#38bdf8", strokeWidth: 2.2 }),
-                      React.createElement("path", { d: "M179 14 L173 18 L179 22", fill: "none", stroke: isContrast ? "#ffff00" : "#38bdf8", strokeWidth: 2 }),
-                      React.createElement("line", { x1: 204, y1: 18, x2: 226, y2: 18, stroke: isContrast ? "#ffff00" : "#38bdf8", strokeWidth: 2.2 }),
-                      React.createElement("path", { d: "M221 14 L227 18 L221 22", fill: "none", stroke: isContrast ? "#ffff00" : "#38bdf8", strokeWidth: 2 }),
-                      React.createElement("text", { x: 232, y: 22, fill: isContrast ? "#ffffff" : "#bae6fd", fontSize: 10, fontWeight: 800 }, __alloT('stem.platetectonics.b_divergent', 'Divergent'))
+                      React.createElement("line", { x1: 196, y1: 18, x2: 174, y2: 18, stroke: isContrast ? "#ffff00" : (ptCvdSafe ? "#56B4E9" : "#38bdf8"), strokeWidth: ptCvdSafe ? 2.6 : 2.2, strokeDasharray: ptCvdSafe ? "5 3" : undefined }),
+                      React.createElement("path", { d: "M179 14 L173 18 L179 22", fill: "none", stroke: isContrast ? "#ffff00" : (ptCvdSafe ? "#56B4E9" : "#38bdf8"), strokeWidth: 2 }),
+                      React.createElement("line", { x1: 204, y1: 18, x2: 226, y2: 18, stroke: isContrast ? "#ffff00" : (ptCvdSafe ? "#56B4E9" : "#38bdf8"), strokeWidth: ptCvdSafe ? 2.6 : 2.2, strokeDasharray: ptCvdSafe ? "5 3" : undefined }),
+                      React.createElement("path", { d: "M221 14 L227 18 L221 22", fill: "none", stroke: isContrast ? "#ffff00" : (ptCvdSafe ? "#56B4E9" : "#38bdf8"), strokeWidth: 2 }),
+                      React.createElement("text", { x: 232, y: 22, fill: isContrast ? "#ffffff" : "#bae6fd", fontSize: 10, fontWeight: 800 }, (ptCvdSafe ? '\u25C0\u25B6 ' : '') + __alloT('stem.platetectonics.b_divergent', 'Divergent'))
                     ),
                     React.createElement("g", null,
-                      React.createElement("line", { x1: 326, y1: 13, x2: 356, y2: 13, stroke: isContrast ? "#00ff00" : "#fbbf24", strokeWidth: 2 }),
-                      React.createElement("path", { d: "M351 9 L357 13 L351 17", fill: "none", stroke: isContrast ? "#00ff00" : "#fbbf24", strokeWidth: 1.8 }),
-                      React.createElement("line", { x1: 356, y1: 23, x2: 326, y2: 23, stroke: isContrast ? "#00ff00" : "#fbbf24", strokeWidth: 2 }),
-                      React.createElement("path", { d: "M331 19 L325 23 L331 27", fill: "none", stroke: isContrast ? "#00ff00" : "#fbbf24", strokeWidth: 1.8 }),
-                      React.createElement("text", { x: 364, y: 22, fill: isContrast ? "#ffffff" : "#fde68a", fontSize: 10, fontWeight: 800 }, __alloT('stem.platetectonics.b_transform', 'Transform'))
+                      React.createElement("line", { x1: 326, y1: 13, x2: 356, y2: 13, stroke: isContrast ? "#00ff00" : (ptCvdSafe ? "#E69F00" : "#fbbf24"), strokeWidth: ptCvdSafe ? 2.4 : 2, strokeDasharray: ptCvdSafe ? "6 2 2 2" : undefined }),
+                      React.createElement("path", { d: "M351 9 L357 13 L351 17", fill: "none", stroke: isContrast ? "#00ff00" : (ptCvdSafe ? "#E69F00" : "#fbbf24"), strokeWidth: 1.8 }),
+                      React.createElement("line", { x1: 356, y1: 23, x2: 326, y2: 23, stroke: isContrast ? "#00ff00" : (ptCvdSafe ? "#E69F00" : "#fbbf24"), strokeWidth: ptCvdSafe ? 2.4 : 2, strokeDasharray: ptCvdSafe ? "6 2 2 2" : undefined }),
+                      React.createElement("path", { d: "M331 19 L325 23 L331 27", fill: "none", stroke: isContrast ? "#00ff00" : (ptCvdSafe ? "#E69F00" : "#fbbf24"), strokeWidth: 1.8 }),
+                      React.createElement("text", { x: 364, y: 22, fill: isContrast ? "#ffffff" : "#fde68a", fontSize: 10, fontWeight: 800 }, (ptCvdSafe ? '\u21C4 ' : '') + __alloT('stem.platetectonics.b_transform', 'Transform'))
                     )
                   )
+                ),
+                ptCvdSafe && React.createElement("div", {
+                  'data-platetectonics-cvd-legend': '1',
+                  role: 'note',
+                  'aria-label': __alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram') + ' (Okabe-Ito)',
+                  style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+                },
+                  [
+                    { k: 'conv', txt: '\u25B6\u25C0 Convergent \u2014 Solid Line (Subduction/Uplift)', bg: '#D55E00', fg: '#ffffff' },
+                    { k: 'div', txt: '\u25C0\u25B6 Divergent \u2014 Dashed Line (Spreading Ridge)', bg: '#0072B2', fg: '#ffffff' },
+                    { k: 'trans', txt: '\u21C4 Transform \u2014 Dash-Dot Line (Strike-Slip)', bg: '#E69F00', fg: '#0f172a' }
+                  ].map(function(item) {
+                    return React.createElement('span', {
+                      key: item.k,
+                      style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+                    }, item.txt);
+                  })
                 ),
                 (simTab !== 'quiz' && simTab !== 'review') && React.createElement("div", {
                   className: "pt-starter-bar",

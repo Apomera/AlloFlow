@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "ks-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ks-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ks-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ks-visual-living",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ks-visual-needs",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ks-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ks-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ks-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ks-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ks-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ks-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ks-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,90 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1irb-5c26dd37",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "sunflower",
+                  "x": 19,
+                  "y": 36,
+                  "label": "Growing sunflower",
+                  "description": "This tall sunflower is a living plant—it grows from a seed and uses sunlight, water, and air.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "living-traits"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "living-traits"
+                  },
+                  "practice": {
+                    "question": "A seed becomes a tall sunflower. What did it do?",
+                    "first": "It rolled.",
+                    "second": "It grew.",
+                    "correctIndex": 1,
+                    "hint": "Look at the stem reaching up."
+                  },
+                  "reading": {
+                    "resourceRef": "ks-reading",
+                    "cue": "like sunflowers, bunnies",
+                    "glossaryRef": "ks-glossary",
+                    "term": "Living Thing"
+                  }
+                },
+                {
+                  "id": "bunny",
+                  "x": 36,
+                  "y": 66,
+                  "label": "Hopping bunny",
+                  "description": "This brown bunny is a living animal—it needs food, water, air, and safe shelter to grow.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "living-traits"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "living-traits"
+                  },
+                  "practice": {
+                    "question": "Which thing does the bunny need each day?",
+                    "first": "Water",
+                    "second": "Wheels",
+                    "correctIndex": 0,
+                    "hint": "Think about what a thirsty bunny looks for."
+                  }
+                },
+                {
+                  "id": "wagon",
+                  "x": 81,
+                  "y": 60,
+                  "label": "Red toy wagon",
+                  "description": "Even though wheels can roll when pulled, the wagon is nonliving because it never eats, drinks, or grows.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "nonliving-wagon"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "nonliving-wagon"
+                  },
+                  "practice": {
+                    "question": "The wagon rolls. Does that mean it is alive?",
+                    "first": "No",
+                    "second": "Yes",
+                    "correctIndex": 0,
+                    "hint": "Can a wagon grow up?"
+                  },
+                  "reading": {
+                    "resourceRef": "ks-reading",
+                    "cue": "wooden toy wagons",
+                    "glossaryRef": "ks-glossary",
+                    "term": "Nonliving Thing"
+                  }
+                }
               ]
             },
             {
@@ -252,6 +382,106 @@
                   "position": "bottom-center",
                   "anchorX": 50,
                   "anchorY": 84
+                }
+              ],
+              "explore": {
+                "imageHash": "img-y3b-049d5b16",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "sunlight",
+                  "x": 17,
+                  "y": 19,
+                  "label": "Warm sunlight",
+                  "description": "Green leaves soak up sunlight to help the plant make its own food.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "plant-sunlight"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "plant-sunlight"
+                  },
+                  "practice": {
+                    "question": "What helps these leaves make food?",
+                    "first": "Light from the sun",
+                    "second": "Shade from a box",
+                    "correctIndex": 0,
+                    "hint": "Follow the bright rays."
+                  },
+                  "reading": {
+                    "resourceRef": "ks-reading",
+                    "cue": "leaves soak up warm sunlight",
+                    "glossaryRef": "ks-glossary",
+                    "term": "Sunlight"
+                  }
+                },
+                {
+                  "id": "air",
+                  "x": 22,
+                  "y": 56,
+                  "label": "Fresh air",
+                  "description": "Air blows around the stems and leaves so the plant can take in what it needs to make food.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "living-traits"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "plant-sunlight"
+                  },
+                  "practice": {
+                    "question": "What is all around the leaves even when it is still?",
+                    "first": "Soil",
+                    "second": "Air",
+                    "correctIndex": 1,
+                    "hint": "Think of what you feel when the wind blows."
+                  }
+                },
+                {
+                  "id": "rain",
+                  "x": 79,
+                  "y": 25,
+                  "label": "Fresh water",
+                  "description": "Raindrops soak into the soil so the plant can drink water and stay upright.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "plant-care"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "plant-care"
+                  },
+                  "practice": {
+                    "question": "What reaches the roots when rain falls?",
+                    "first": "Water",
+                    "second": "Sunshine",
+                    "correctIndex": 0,
+                    "hint": "Follow a drop down into the soil."
+                  }
+                },
+                {
+                  "id": "roots-soil",
+                  "x": 50,
+                  "y": 82,
+                  "label": "Roots and soil space",
+                  "description": "Roots spread through the soil to hold the plant steady and soak up water and nutrients.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "plant-care"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "plant-sunlight"
+                  },
+                  "practice": {
+                    "question": "Which part holds the plant in the soil?",
+                    "first": "Roots",
+                    "second": "Flowers",
+                    "correctIndex": 0,
+                    "hint": "Look below the stem."
+                  }
                 }
               ]
             }
@@ -368,6 +598,92 @@
                   "anchorX": 89,
                   "anchorY": 48
                 }
+              ],
+              "explore": {
+                "imageHash": "img-2dvv-297f5980",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "fawn-food",
+                  "x": 16,
+                  "y": 61,
+                  "label": "Fawn eating berries",
+                  "description": "Animals cannot make food from sunlight, so the fawn eats berries and leaves for energy.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "plant-sunlight"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "animal-shelter"
+                  },
+                  "practice": {
+                    "question": "How does the fawn get food?",
+                    "first": "It catches sunlight.",
+                    "second": "It eats plants.",
+                    "correctIndex": 1,
+                    "hint": "Look near the fawn’s mouth."
+                  },
+                  "reading": {
+                    "resourceRef": "ks-reading",
+                    "cue": "Energy from eating plants",
+                    "glossaryRef": "ks-glossary",
+                    "term": "Food"
+                  }
+                },
+                {
+                  "id": "raccoon-water",
+                  "x": 60,
+                  "y": 74,
+                  "label": "Raccoon drinking stream water",
+                  "description": "Fresh stream water helps woodland animals stay hydrated inside their habitat.",
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "animal-shelter"
+                  },
+                  "practice": {
+                    "question": "The raccoon is thirsty. Where can it go?",
+                    "first": "To the dry path",
+                    "second": "To the stream",
+                    "correctIndex": 1,
+                    "hint": "Find the flowing water."
+                  },
+                  "reading": {
+                    "resourceRef": "ks-reading",
+                    "cue": "Fresh water to drink",
+                    "glossaryRef": "ks-glossary",
+                    "term": "Water"
+                  }
+                },
+                {
+                  "id": "oak-shelter",
+                  "x": 88,
+                  "y": 56,
+                  "label": "Hollow oak tree shelter",
+                  "description": "A cozy tree hollow and shaded roots give forest animals safe shelter from weather and danger.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "animal-shelter"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "animal-shelter"
+                  },
+                  "practice": {
+                    "question": "Rain is falling. Where is a dry hiding place?",
+                    "first": "Inside the hollow tree",
+                    "second": "On the open path",
+                    "correctIndex": 0,
+                    "hint": "Find a spot with a roof."
+                  },
+                  "reading": {
+                    "resourceRef": "ks-reading",
+                    "cue": "a hollow oak trunk",
+                    "glossaryRef": "ks-glossary",
+                    "term": "Shelter"
+                  }
+                }
               ]
             },
             {
@@ -399,6 +715,60 @@
                   "position": "bottom-left",
                   "anchorX": 28,
                   "anchorY": 56
+                }
+              ],
+              "explore": {
+                "imageHash": "img-ssz-b264b460",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "healthy-planter",
+                  "x": 28,
+                  "y": 42,
+                  "label": "Healthy cared-for sprouts",
+                  "description": "With regular water and warm sunlight, these green sprouts stand tall in dark, moist soil.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "plant-care"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "plant-sunlight"
+                  },
+                  "practice": {
+                    "question": "Which sprouts look healthy?",
+                    "first": "Pale droopy ones",
+                    "second": "Tall green ones",
+                    "correctIndex": 1,
+                    "hint": "Check the stems and leaves."
+                  }
+                },
+                {
+                  "id": "wilted-planter",
+                  "x": 72,
+                  "y": 52,
+                  "label": "Dry wilted sprouts",
+                  "description": "Without water and sunlight, the soil cracks dry and the plant’s stems droop and turn yellow.",
+                  "check": {
+                    "resourceRef": "ks-quiz",
+                    "itemKey": "plant-care"
+                  },
+                  "explain": {
+                    "resourceRef": "ks-frames",
+                    "itemKey": "plant-sunlight"
+                  },
+                  "practice": {
+                    "question": "Dry soil and droopy leaves. What could you give this plant?",
+                    "first": "More dry soil",
+                    "second": "A little water",
+                    "correctIndex": 1,
+                    "hint": "Look at the cracks in the soil."
+                  },
+                  "reading": {
+                    "resourceRef": "ks-reading",
+                    "cue": "healthy green sprout droops"
+                  }
                 }
               ]
             }
@@ -660,7 +1030,15 @@
               "They both sit still without changing over time"
             ],
             "correctAnswer": "They both grow and need water, air, and energy",
-            "conceptLabel": "living vs nonliving clues"
+            "conceptLabel": "living vs nonliving clues",
+            "studyKey": "living-traits",
+            "optionFeedback": [
+              "Color and softness can belong to toys too—look for what both living things do to stay alive.",
+              "Sunflowers stay rooted in one spot! Plants are still living even when they do not run.",
+              "Yes! Both the sunflower and the bunny grow and need water, air, and energy to live.",
+              "Living things grow and change over time—sitting unchanged is a clue for something nonliving."
+            ],
+            "transferPrompt": "How do you know a classroom goldfish and a potted bean sprout are BOTH living things even though they look very different?"
           },
           {
             "type": "mcq",
@@ -672,7 +1050,15 @@
               "Acorns and red berries found on bushes"
             ],
             "correctAnswer": "Sunlight shining on their green leaves",
-            "conceptLabel": "plant needs"
+            "conceptLabel": "plant needs",
+            "studyKey": "plant-sunlight",
+            "optionFeedback": [
+              "Right! Green leaves use sunlight, air, and water to make food—animals have to eat food instead.",
+              "A wooden wagon is a nonliving toy—plants do not use toys to make food.",
+              "Nests give baby birds safe shelter, but green plants make food using sunlight on their leaves.",
+              "Animals eat acorns and berries for food, while green plants use sunlight to make their own food."
+            ],
+            "transferPrompt": "Why do people put houseplants near a bright sunny window instead of inside a dark closet?"
           },
           {
             "type": "mcq",
@@ -684,7 +1070,15 @@
               "For safe shelter from harsh weather and danger"
             ],
             "correctAnswer": "For safe shelter from harsh weather and danger",
-            "conceptLabel": "animal shelter"
+            "conceptLabel": "animal shelter",
+            "studyKey": "animal-shelter",
+            "optionFeedback": [
+              "Birds and foxes are animals, not plants—they do not grow roots to soak up sunlight.",
+              "Nests and hollow trees do not make rain; think about how they protect young animals.",
+              "Pebbles are nonliving rocks and never turn into fruit. What does a cozy nest keep out?",
+              "Exactly! Nests and hollow tree dens give animals safe shelter from rain, wind, cold, and predators."
+            ],
+            "transferPrompt": "What kind of safe shelter might a rabbit or a turtle use when a thunderstorm rolls through the park?"
           },
           {
             "type": "mcq",
@@ -696,7 +1090,15 @@
               "Extra toy buckets stacked around the box"
             ],
             "correctAnswer": "Warm sunlight and regular fresh water",
-            "conceptLabel": "observing plant care evidence"
+            "conceptLabel": "observing plant care evidence",
+            "studyKey": "plant-care",
+            "optionFeedback": [
+              "Plants do not need music or plastic blocks—check the healthy planter vs. the dry wilted planter.",
+              "Spot on! The wilted planter had dry, cracked soil and lacked sunlight and regular water.",
+              "Putting a heavy boulder on leaves would block sunlight and crush the plant.",
+              "Toy buckets are nonliving objects and cannot feed or water a thirsty plant."
+            ],
+            "transferPrompt": "You notice your family’s potted herb has drooping leaves and dry soil. What two things will you check first to help it recover?"
           },
           {
             "type": "mcq",
@@ -708,7 +1110,15 @@
               "No, because only animals with fur are living"
             ],
             "correctAnswer": "No, because it does not eat, drink, or grow",
-            "conceptLabel": "movement misconception"
+            "conceptLabel": "movement misconception",
+            "studyKey": "nonliving-wagon",
+            "optionFeedback": [
+              "A wagon only rolls when someone pushes or pulls it—moving alone does not make something alive.",
+              "Rocks and benches stay outdoors in parks too, yet they are nonliving.",
+              "Yes! A toy wagon does not eat, drink water, breathe air, or grow bigger, so it is nonliving.",
+              "Plants, birds, fish, and frogs are living things even though they do not have fur!"
+            ],
+            "transferPrompt": "A kite flies high in the wind across the park. Is the kite living or nonliving, and how do you know?"
           },
           {
             "type": "mcq",
@@ -720,7 +1130,15 @@
               "It hides the frog from every drop of water"
             ],
             "correctAnswer": "It gives the frog water, food, air, and safe shelter",
-            "conceptLabel": "habitats meet needs"
+            "conceptLabel": "habitats meet needs",
+            "studyKey": "frog-habitat",
+            "optionFeedback": [
+              "Yes! A sunny forest pond gives the frog fresh water, insects to eat, air, and safe places to hide.",
+              "Frogs need moist water and pond plants—a completely dry place would not meet their needs.",
+              "Toy wagons and buckets are nonliving playthings, not survival needs for a frog.",
+              "Frogs need water to keep their skin moist and lay eggs—hiding from water would hurt them."
+            ],
+            "transferPrompt": "Would a dry sandy parking lot be a good habitat for a frog? Tell which survival needs are missing."
           },
           {
             "type": "shortAnswer",
@@ -755,22 +1173,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "I know a ____ is a living thing because it ____ and needs ____."
+            "text": "I know a ____ is a living thing because it ____ and needs ____.",
+            "studyKey": "living-traits"
           },
           {
-            "text": "I know a ____ is nonliving because it does NOT ____."
+            "text": "I know a ____ is nonliving because it does NOT ____.",
+            "studyKey": "nonliving-wagon"
           },
           {
-            "text": "To grow healthy and tall, a plant needs ____, ____, ____, and ____."
+            "text": "To grow healthy and tall, a plant needs ____, ____, ____, and ____.",
+            "studyKey": "plant-sunlight"
           },
           {
-            "text": "To stay alive, an animal needs ____, ____, ____, and ____."
+            "text": "To stay alive, an animal needs ____, ____, ____, and ____.",
+            "studyKey": "animal-shelter"
           },
           {
-            "text": "Both plants and animals need ____ and ____ to survive."
+            "text": "Both plants and animals need ____ and ____ to survive.",
+            "studyKey": "plant-care"
           },
           {
-            "text": "A ____ is a good habitat for a ____ because it has ____."
+            "text": "A ____ is a good habitat for a ____ because it has ____.",
+            "studyKey": "frog-habitat"
           }
         ],
         "rubric": "| Skill | 1 — Getting Started | 3 — Growing Observer | 5 — Super Nature Scientist |\n|---|---|---|---|\n| Living vs. Nonliving | Sorts by movement or size alone | Identifies living and nonliving examples with clues | Explains why moving toys/rocks are nonliving while plants and animals are living |\n| Plant & Animal Needs | Names 1 need like water or food | Names most plant needs and animal needs | Compares shared needs (water, air) and distinct needs (sunlight for plants vs. food/shelter for animals) |\n| Habitat Match | Names a place without linking to needs | Matches an animal or plant to its home | Explains clearly how a habitat supplies water, energy, air, and safety |"

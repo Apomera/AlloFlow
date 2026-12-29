@@ -16,6 +16,38 @@
   var RECHECK_GAP = 2;
   var MAX_PROBLEMS = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
 
   var PRESETS = [
     {
@@ -269,9 +301,10 @@
   function drawAnalogClock(doc, parent, cx, cy, r, time, opts) {
     var o = opts || {};
     var showScaffold = !!o.showScaffold;
+    var cvd = !!o.cvdPalette;
     var label = o.label || '';
 
-    parent.appendChild(svgEl(doc, 'circle', { cx: cx, cy: cy, r: r, fill: '#ffffff', stroke: '#124e45', 'stroke-width': 2.8 }));
+    parent.appendChild(svgEl(doc, 'circle', { cx: cx, cy: cy, r: r, fill: '#ffffff', stroke: cvd ? OKABE_ITO.blue : '#124e45', 'stroke-width': cvd ? 3.2 : 2.8 }));
 
     // Optional shaded hour zone wedge (defeats the near-hour trap!)
     if (showScaffold && time) {
@@ -280,7 +313,13 @@
       var p1 = polar(cx, cy, r - 3, a1);
       var p2 = polar(cx, cy, r - 3, a2);
       var d = 'M ' + cx + ' ' + cy + ' L ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) + ' A ' + (r - 3) + ' ' + (r - 3) + ' 0 0 1 ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1) + ' Z';
-      parent.appendChild(svgEl(doc, 'path', { d: d, fill: '#bfdbfe', opacity: 0.55 }));
+      var wedgeAttrs = { d: d, fill: cvd ? 'url(#tm-cvd-zone)' : '#bfdbfe', opacity: cvd ? 0.85 : 0.55 };
+      if (cvd) {
+        wedgeAttrs.stroke = OKABE_ITO.blue;
+        wedgeAttrs['stroke-width'] = 1.6;
+        wedgeAttrs['stroke-dasharray'] = '5 2';
+      }
+      parent.appendChild(svgEl(doc, 'path', wedgeAttrs));
     }
 
     // 60 minute ticks
@@ -310,7 +349,7 @@
         var minLbl = ':' + String((n % 12) * 5).padStart(2, '0');
         parent.appendChild(svgEl(doc, 'text', {
           x: mp.x.toFixed(1), y: (mp.y + 4).toFixed(1),
-          'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#b91c1c'
+          'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: cvd ? OKABE_ITO.vermillion : '#b91c1c'
         }, minLbl));
       }
     }
@@ -322,16 +361,18 @@
       var minuteLength = numeralRadius - (r > 75 ? 14 : 11);
       var hrTip = polar(cx, cy, minuteLength * 0.64, hrAngle);
       var minTip = polar(cx, cy, minuteLength, minAngle);
-      // Hour hand (cobalt, shorter, thicker)
+      // Hour hand (shorter, thicker, solid)
       parent.appendChild(svgEl(doc, 'line', {
         x1: cx, y1: cy, x2: hrTip.x.toFixed(1), y2: hrTip.y.toFixed(1),
-        stroke: '#1d4ed8', 'stroke-width': r > 75 ? 5.5 : 4, 'stroke-linecap': 'round'
+        stroke: cvd ? OKABE_ITO.blue : '#1d4ed8', 'stroke-width': r > 75 ? 5.8 : 4.2, 'stroke-linecap': 'round'
       }));
-      // Minute hand (crimson, longer)
-      parent.appendChild(svgEl(doc, 'line', {
+      // Minute hand (longer; dashed when CVD active for non-color cue)
+      var minAttrs = {
         x1: cx, y1: cy, x2: minTip.x.toFixed(1), y2: minTip.y.toFixed(1),
-        stroke: '#b91c1c', 'stroke-width': r > 75 ? 3.5 : 2.6, 'stroke-linecap': 'round'
-      }));
+        stroke: cvd ? OKABE_ITO.vermillion : '#b91c1c', 'stroke-width': r > 75 ? 3.6 : 2.8, 'stroke-linecap': 'round'
+      };
+      if (cvd) minAttrs['stroke-dasharray'] = '8 2.5';
+      parent.appendChild(svgEl(doc, 'line', minAttrs));
     }
 
     parent.appendChild(svgEl(doc, 'circle', { cx: cx, cy: cy, r: 4.5, fill: '#0f172a' }));
@@ -354,48 +395,63 @@
     var o = opts || {};
     var showScaffold = stage === 'scaffold';
     var revealAnswer = !!o.revealAnswer;
+    var cvd = isCvdActive(doc, o);
     var W = 640;
     var H = prob.mode === 'tell' ? 276 : 284;
 
-    var svg = svgEl(doc, 'svg', {
+    var svgAttrs = {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'tm-visual-svg',
       role: 'img',
       'aria-label': prob.mode === 'tell'
         ? 'Analog clock face showing a mystery time'
         : ('Elapsed-time clocks and open number line for ' + prob.taskText)
-    });
+    };
+    if (cvd) svgAttrs['data-cvd-palette'] = 'okabe-ito';
+    var svg = svgEl(doc, 'svg', svgAttrs);
 
-    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    if (cvd) {
+      var defs = svgEl(doc, 'defs', {});
+      var pat = svgEl(doc, 'pattern', { id: 'tm-cvd-zone', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+      pat.appendChild(svgEl(doc, 'rect', { width: 8, height: 8, fill: '#E6F4FA' }));
+      pat.appendChild(svgEl(doc, 'line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: OKABE_ITO.sky, 'stroke-width': 3.5 }));
+      defs.appendChild(pat);
+      svg.appendChild(defs);
+    }
+
+    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: cvd ? OKABE_ITO.blue : '#cbd5e1', 'stroke-width': cvd ? 2 : 1.5 }));
 
     if (prob.mode === 'tell') {
       if (o.independent) {
         svg.setAttribute('aria-label', 'Analog clock. ' + describeHands(prob.start));
-        drawAnalogClock(doc, svg, W / 2, H / 2, 111, prob.start, { showScaffold: false });
+        drawAnalogClock(doc, svg, W / 2, H / 2, 111, prob.start, { showScaffold: false, cvdPalette: cvd });
         return svg;
       }
-      drawAnalogClock(doc, svg, 210, 126, 86, prob.start, { showScaffold: showScaffold });
+      drawAnalogClock(doc, svg, 210, 126, 86, prob.start, { showScaffold: showScaffold, cvdPalette: cvd });
       // Legend card on right side
-      svg.appendChild(svgEl(doc, 'rect', { x: 356, y: 42, width: 256, height: 156, rx: 10, fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+      svg.appendChild(svgEl(doc, 'rect', { x: 356, y: 42, width: 256, height: 156, rx: 10, fill: '#f8fafc', stroke: cvd ? OKABE_ITO.blue : '#cbd5e1', 'stroke-width': cvd ? 1.6 : 1.2 }));
       svg.appendChild(svgEl(doc, 'text', { x: 374, y: 68, 'font-size': 14, 'font-weight': 800, fill: '#0f172a' }, 'How to read this clock:'));
-      svg.appendChild(svgEl(doc, 'line', { x1: 374, y1: 92, x2: 404, y2: 92, stroke: '#1d4ed8', 'stroke-width': 5, 'stroke-linecap': 'round' }));
-      svg.appendChild(svgEl(doc, 'text', { x: 414, y: 96, 'font-size': 13, 'font-weight': 700, fill: '#1e3a8a' }, 'Short hand = Hour zone'));
-      svg.appendChild(svgEl(doc, 'line', { x1: 374, y1: 124, x2: 412, y2: 124, stroke: '#b91c1c', 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
-      svg.appendChild(svgEl(doc, 'text', { x: 420, y: 128, 'font-size': 13, 'font-weight': 700, fill: '#991b1b' }, 'Long hand = Minutes (×5)'));
-      svg.appendChild(svgEl(doc, 'text', { x: 374, y: 162, 'font-size': 12.2, 'font-weight': 600, fill: '#475569' }, showScaffold ? 'Blue wedge = current hour zone.' : 'Press V for hour-zone & :05 ring.'));
-      svg.appendChild(svgEl(doc, 'text', { x: 374, y: 182, 'font-size': 12.2, 'font-weight': 700, fill: '#065f46' }, revealAnswer ? ('Digital time: ' + prob.answerText) : 'Digital time:  __:__'));
+      svg.appendChild(svgEl(doc, 'line', { x1: 374, y1: 92, x2: 404, y2: 92, stroke: cvd ? OKABE_ITO.blue : '#1d4ed8', 'stroke-width': 5, 'stroke-linecap': 'round' }));
+      svg.appendChild(svgEl(doc, 'text', { x: 414, y: 96, 'font-size': 13, 'font-weight': 700, fill: cvd ? '#003B5C' : '#1e3a8a' }, 'Short hand = Hour zone'));
+      var legMinAttrs = { x1: 374, y1: 124, x2: 412, y2: 124, stroke: cvd ? OKABE_ITO.vermillion : '#b91c1c', 'stroke-width': 3.5, 'stroke-linecap': 'round' };
+      if (cvd) legMinAttrs['stroke-dasharray'] = '8 2.5';
+      svg.appendChild(svgEl(doc, 'line', legMinAttrs));
+      svg.appendChild(svgEl(doc, 'text', { x: 420, y: 128, 'font-size': 13, 'font-weight': 700, fill: cvd ? '#7A2E00' : '#991b1b' }, 'Long hand = Minutes (×5)'));
+      svg.appendChild(svgEl(doc, 'text', { x: 374, y: 162, 'font-size': 12.2, 'font-weight': 600, fill: '#475569' }, showScaffold ? 'Shaded wedge = current hour zone.' : 'Press V for hour-zone & :05 ring.'));
+      svg.appendChild(svgEl(doc, 'text', { x: 374, y: 182, 'font-size': 12.2, 'font-weight': 700, fill: cvd ? '#004D38' : '#065f46' }, revealAnswer ? ('Digital time: ' + prob.answerText) : 'Digital time:  __:__'));
     } else {
       // Elapsed time layout: Start clock (left), End clock (right, blank if mode==='add' && !revealAnswer), Open Number Line across bottom!
-      drawAnalogClock(doc, svg, 118, 84, 58, prob.start, { showScaffold: false, label: 'Start: ' + formatClock(prob.start.totalMin) });
+      drawAnalogClock(doc, svg, 118, 84, 58, prob.start, { showScaffold: false, cvdPalette: cvd, label: 'Start: ' + formatClock(prob.start.totalMin) });
       var showEndHands = prob.mode === 'diff' || revealAnswer;
       drawAnalogClock(doc, svg, 522, 84, 58, showEndHands ? prob.end : null, {
         showScaffold: false,
+        cvdPalette: cvd,
         label: showEndHands ? ('End: ' + formatClock(prob.end.totalMin)) : 'End: ?:??'
       });
 
       // Center title badge between clocks
-      svg.appendChild(svgEl(doc, 'rect', { x: 204, y: 42, width: 232, height: 64, rx: 10, fill: '#eef6f3', stroke: '#124e45', 'stroke-width': 1.4 }));
-      svg.appendChild(svgEl(doc, 'text', { x: 320, y: 67, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#124e45' },
+      svg.appendChild(svgEl(doc, 'rect', { x: 204, y: 42, width: 232, height: 64, rx: 10, fill: cvd ? '#E6F4FA' : '#eef6f3', stroke: cvd ? OKABE_ITO.blue : '#124e45', 'stroke-width': cvd ? 1.8 : 1.4 }));
+      svg.appendChild(svgEl(doc, 'text', { x: 320, y: 67, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: cvd ? '#003B5C' : '#124e45' },
         prob.mode === 'add' ? ('Add ' + formatDuration(prob.elapsedMin)) : 'How much time elapsed?'));
       svg.appendChild(svgEl(doc, 'text', { x: 320, y: 90, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#334155' },
         o.independent ? 'Show how you know.' : 'Mountain = +1 hr · Hill = +5/+10m · Rock = +1m'));
@@ -403,7 +459,7 @@
       // Open Number Line track (y = 216)
       var lx1 = 54, lx2 = 586, ly = 218;
       svg.appendChild(svgEl(doc, 'line', { x1: lx1, y1: ly, x2: lx2, y2: ly, stroke: '#1e293b', 'stroke-width': 2.5 }));
-      svg.appendChild(svgEl(doc, 'circle', { cx: lx1, cy: ly, r: 4.5, fill: '#124e45' }));
+      svg.appendChild(svgEl(doc, 'circle', { cx: lx1, cy: ly, r: 4.5, fill: cvd ? OKABE_ITO.blue : '#124e45' }));
       svg.appendChild(svgEl(doc, 'text', { x: lx1, y: ly + 19, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 800, fill: '#0f172a' }, formatClock(prob.start.totalMin)));
 
       if (showScaffold && prob.jumps.length) {
@@ -414,11 +470,16 @@
           var xB = lx1 + (idx + 1) * span;
           var mid = (xA + xB) / 2;
           var peakY = j.kind === 'mountain' ? (ly - 54) : (j.kind === 'hill' ? (ly - 38) : (ly - 24));
-          var stroke = j.kind === 'mountain' ? '#0f766e' : (j.kind === 'hill' ? '#1d4ed8' : '#d97706');
+          var stroke = cvd
+            ? (j.kind === 'mountain' ? OKABE_ITO.blue : (j.kind === 'hill' ? OKABE_ITO.vermillion : OKABE_ITO.green))
+            : (j.kind === 'mountain' ? '#0f766e' : (j.kind === 'hill' ? '#1d4ed8' : '#d97706'));
           var pathD = j.kind === 'mountain'
             ? ('M ' + xA.toFixed(1) + ' ' + ly + ' L ' + mid.toFixed(1) + ' ' + peakY + ' L ' + xB.toFixed(1) + ' ' + ly)
             : ('M ' + xA.toFixed(1) + ' ' + ly + ' Q ' + mid.toFixed(1) + ' ' + (peakY - 12) + ' ' + xB.toFixed(1) + ' ' + ly);
-          svg.appendChild(svgEl(doc, 'path', { d: pathD, fill: 'none', stroke: stroke, 'stroke-width': 2.8 }));
+          var jumpAttrs = { d: pathD, fill: 'none', stroke: stroke, 'stroke-width': cvd ? 3.2 : 2.8 };
+          if (cvd && j.kind === 'hill') jumpAttrs['stroke-dasharray'] = '6 3';
+          else if (cvd && j.kind === 'rock') jumpAttrs['stroke-dasharray'] = '2.5 2';
+          svg.appendChild(svgEl(doc, 'path', jumpAttrs));
           svg.appendChild(svgEl(doc, 'text', { x: mid.toFixed(1), y: (peakY - 4).toFixed(1), 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800, fill: stroke }, j.label));
           svg.appendChild(svgEl(doc, 'circle', { cx: xB.toFixed(1), cy: ly, r: 4.5, fill: stroke }));
           var isLast = idx === nJ - 1;
@@ -426,7 +487,7 @@
           svg.appendChild(svgEl(doc, 'text', { x: xB.toFixed(1), y: ly + 19, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 800, fill: '#0f172a' }, tickLabel));
         });
       } else {
-        svg.appendChild(svgEl(doc, 'circle', { cx: lx2, cy: ly, r: 4.5, fill: '#124e45' }));
+        svg.appendChild(svgEl(doc, 'circle', { cx: lx2, cy: ly, r: 4.5, fill: cvd ? OKABE_ITO.blue : '#124e45' }));
         svg.appendChild(svgEl(doc, 'text', { x: lx2, y: ly + 19, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 800, fill: '#0f172a' },
           showEndHands ? formatClock(prob.end.totalMin) : '?:??'));
         svg.appendChild(svgEl(doc, 'text', { x: (lx1 + lx2) / 2, y: ly - 16, 'text-anchor': 'middle', 'font-size': 12.2, 'font-weight': 600, fill: '#64748b' },
@@ -437,18 +498,27 @@
     var bannerText = revealAnswer
       ? ('Answer: ' + prob.answerText + '  (' + prob.tag + ')')
       : (showScaffold
-        ? (prob.mode === 'tell' ? 'Blue hour zone & crimson :05 minute ring shown — name the exact time!' : 'Add up the jump arcs along the open number line!')
+        ? (prob.mode === 'tell' ? 'Shaded hour zone & :05 minute ring shown — name the exact time!' : 'Add up the jump arcs along the open number line!')
         : 'Estimate first, then press V for the visual scaffold.');
 
-    svg.appendChild(svgEl(doc, 'rect', {
+    var bFill = cvd
+      ? (revealAnswer ? '#D6F5EB' : (showScaffold ? '#E6F4FA' : '#FFF4D6'))
+      : (revealAnswer ? '#d1fae5' : (showScaffold ? '#e0f2fe' : '#fef3c7'));
+    var bStroke = cvd
+      ? (revealAnswer ? OKABE_ITO.green : (showScaffold ? OKABE_ITO.blue : OKABE_ITO.orange))
+      : (revealAnswer ? '#047857' : (showScaffold ? '#0284c7' : '#d97706'));
+    var bText = cvd
+      ? (revealAnswer ? '#004D38' : (showScaffold ? '#003B5C' : '#5C3800'))
+      : (revealAnswer ? '#065f46' : (showScaffold ? '#0c4a6e' : '#78350f'));
+    var bannerAttrs = {
       x: 16, y: H - 36, width: W - 32, height: 26, rx: 7,
-      fill: revealAnswer ? '#d1fae5' : (showScaffold ? '#e0f2fe' : '#fef3c7'),
-      stroke: revealAnswer ? '#047857' : (showScaffold ? '#0284c7' : '#d97706'),
-      'stroke-width': 1.2
-    }));
+      fill: bFill, stroke: bStroke, 'stroke-width': cvd ? 1.8 : 1.2
+    };
+    if (cvd && !revealAnswer) bannerAttrs['stroke-dasharray'] = '5 2';
+    svg.appendChild(svgEl(doc, 'rect', bannerAttrs));
     svg.appendChild(svgEl(doc, 'text', {
       x: W / 2, y: H - 19, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700,
-      fill: revealAnswer ? '#065f46' : (showScaffold ? '#0c4a6e' : '#78350f')
+      fill: bText
     }, bannerText));
 
     return svg;
@@ -636,6 +706,7 @@
     var list = Array.isArray(problems) ? problems : [];
     var title = cleanStr(o.title || 'Analog Clocks & Elapsed Time Worksheet', 100);
     var learners = parseLearnerCodes(o.learners).join(', ');
+    var useCvd = !!o.cvdPalette;
 
     var cards = list.map(function (p, i) {
       var track = p.mode === 'tell'
@@ -651,17 +722,30 @@
       return '<li><strong>' + (i + 1) + '. ' + escHtml(p.taskText + ' ' + p.answerText) + '</strong> — ' + escHtml(p.proof) + '</li>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' +
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+        ':root[data-cvd-palette="okabe-ito"] .card{border:2px solid #0072B2}' +
+        ':root[data-cvd-palette="okabe-ito"] .rule{border-bottom:2.5px dashed #D55E00}' +
+        ':root[data-cvd-palette="okabe-ito"] .end{color:#0072B2}' +
+        ':root[data-cvd-palette="okabe-ito"] .key{border-top:2px dashed #009E73}'
+      : '';
+
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:20px auto;max-width:780px;line-height:1.45}' +
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.9rem;color:#333;margin:0 0 14px}' +
       '.card{border:1.5px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:14px;page-break-inside:avoid}' +
       '.prob{margin:0 0 10px}.eq{font-size:1.15rem;font-weight:800}.tag{font-size:.85rem;color:#333}' +
       '.line-box{display:flex;align-items:flex-end;gap:10px;height:66px;margin:6px 0 10px}.rule{flex:1;border-bottom:2px solid #111;margin-bottom:6px}.end{font-weight:800;font-size:.95rem}' +
       '.q{margin:0;font-size:.92rem}.key{margin-top:24px;border-top:2px dashed #333;padding-top:12px;page-break-before:always}ol{padding-left:1.3rem}' +
-      '@media print{body{margin:10px}}</style>\n' +
+      ':focus-visible{outline:3px solid #124e45;outline-offset:2px}' +
+      cvdCss +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
+      '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Remember: 60 minutes = 1 hour. Jump to the friendly :00 hour first!</p>\n' +
@@ -700,6 +784,64 @@
     var activeTitle = PRESETS[0].title;
     var waitTimer = null;
     var pendingGroupMarks = {};
+    var cvdPalette = isCvdActive(doc);
+
+    function ensureSrStatus() {
+      var node = $('tm-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'tm-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var text = msg == null ? '' : String(msg);
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = text;
+    }
+
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('tm-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+    }
+
+    function mountCvdToggle() {
+      if ($('tm-cvd-toggle')) return $('tm-cvd-toggle');
+      var host = ($('tm-board-toggle') && $('tm-board-toggle').parentNode) || $('tm-setup');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.id = 'tm-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        if (session && !session.done()) renderLive();
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+
+    ensureSrStatus();
+    mountCvdToggle();
 
     PRESETS.forEach(function (p) {
       var opt = doc.createElement('option');
@@ -784,7 +926,10 @@
     }
 
     presetSel.addEventListener('change', function () {
-      if (presetSel.value !== '__custom__') applyPreset(presetSel.value);
+      if (presetSel.value !== '__custom__') {
+        applyPreset(presetSel.value);
+        announce('Loaded preset: ' + activeTitle + '.');
+      }
     });
     $('tm-problems').addEventListener('input', function () {
       presetSel.value = '__custom__';
@@ -808,6 +953,7 @@
         $('tm-problems').value = res.lines.join('\n');
         $('tm-problems').dispatchEvent(new win.Event('input', { bubbles: true }));
         if ($('tm-gen-status')) $('tm-gen-status').textContent = 'Built: ' + res.summary;
+        announce('Built custom clock problems: ' + res.summary);
       };
       $('tm-gen-build').addEventListener('click', function () { tmGenSeed = 20261218; runTmGen(false); });
       $('tm-gen-next').addEventListener('click', function () { runTmGen(true); });
@@ -1005,8 +1151,10 @@
 
       $('tm-live').hidden = true;
       $('tm-done').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('tm-done'), { block: 'start' });
       var total = lastSummary.outcomes.length;
       $('tm-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' clock/time problem' : ' clock/time problems') + ' (' + activeTitle + '). Save the CSV for Add up results, print the worksheet, or launch Google Form Builder.';
+      announce('Clock and elapsed-time lesson complete. Taught ' + total + (total === 1 ? ' problem.' : ' problems.'));
       var stats = $('tm-stats');
       stats.replaceChildren();
       [
@@ -1056,15 +1204,18 @@
       $('tm-done').hidden = true;
       $('tm-live').hidden = false;
       renderLive();
+      scrollIntoViewRespectingMotion(win, $('tm-live'), { block: 'start' });
+      announce('Started live clock and elapsed-time lesson: ' + activeTitle + '.');
     });
 
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parseTimeLines($('tm-problems').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
-      var html = buildTimeWorksheetHtml(entries, { title: activeTitle, learners: $('tm-learner').value });
+      var html = buildTimeWorksheetHtml(entries, { title: activeTitle, learners: $('tm-learner').value, cvdPalette: cvdPalette });
       var name = 'Packets-clock-elapsed-worksheet-' + todayIso() + '.html';
       downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (printable clock & open number-line worksheet).';
+      announce('Downloaded printable clock worksheet ' + name + '.');
     }
     $('tm-print-sheet').addEventListener('click', function () { downloadSheet(null, $('tm-setup-status')); });
     $('tm-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('tm-done-status')); });
@@ -1117,28 +1268,70 @@
       copyOrDownloadFormLines(doc, win, buildTimeFormLines(list), list.length, $('tm-done-status'));
     });
 
-    $('tm-toggle-scaffold').addEventListener('click', function () { if (session) { session.toggleScaffold(); renderLive(); } });
-    $('tm-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
-    $('tm-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
-    $('tm-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
-    $('tm-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('tm-toggle-scaffold').addEventListener('click', function () {
+      if (!session) return;
+      var shown = session.toggleScaffold();
+      renderLive();
+      announce(shown ? 'Showing visual time scaffold.' : 'Hiding visual time scaffold.');
+    });
+    $('tm-next-phase').addEventListener('click', function () {
+      if (!session) return;
+      var nextPh = session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Moved to ' + (nextPh === 'model' ? 'Step 2: Visual scaffold and strategy.' : (nextPh === 'check' ? 'Step 3: Write time and explain.' : 'next step.')));
+    });
+    $('tm-reveal').addEventListener('click', function () {
+      if (!session) return;
+      session.reveal();
+      var cur = session.current();
+      renderLive();
+      announce(cur && cur.entry ? ('Revealed answer: ' + cur.entry.answerText + '.') : 'Revealed answer.');
+    });
+    $('tm-got-it').addEventListener('click', function () {
+      if (!session) return;
+      session.mark(true);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Got it.');
+    });
+    $('tm-not-yet').addEventListener('click', function () {
+      if (!session) return;
+      session.mark(false);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Not yet. Review visual time steps.');
+    });
     $('tm-save-group-turn').addEventListener('click', function () {
       if (!session) return;
-      session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+      session.markGroup(pendingGroupMarks);
+      resetGroupMarks();
+      renderLive();
+      announce('Recorded small-group marks.');
     });
-    $('tm-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('tm-fix-continue').addEventListener('click', function () {
+      if (!session) return;
+      session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Continuing to next problem.');
+    });
     if ($('tm-undo')) {
       $('tm-undo').addEventListener('click', function () {
-        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); }
       });
     }
     $('tm-finish-early').addEventListener('click', function () { if (session) finishSession(); });
     $('tm-cancel').addEventListener('click', function () {
       stopWaitTimer(); doc.body.classList.remove('tm-board-mode');
       $('tm-live').hidden = true; $('tm-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('tm-setup'), { block: 'start' });
+      announce('Returned to clock and elapsed-time setup.');
     });
     $('tm-teach-again').addEventListener('click', function () {
       $('tm-done').hidden = true; $('tm-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('tm-setup'), { block: 'start' });
+      announce('Ready to choose another clock deck.');
     });
     if ($('tm-reteach-missed')) {
       $('tm-reteach-missed').addEventListener('click', function () {
@@ -1157,44 +1350,88 @@
         $('tm-setup').hidden = true;
         $('tm-live').hidden = false;
         renderLive();
+        scrollIntoViewRespectingMotion(win, $('tm-live'), { block: 'start' });
+        announce('Started re-teach session for ' + missedEntries.length + ' missed problem(s).');
       });
     }
     CORE.mountShortcutToggle(doc, $('tm-board-toggle') && $('tm-board-toggle').parentNode, { toggleId: 'tm-board-toggle' });
     $('tm-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('tm-board-mode');
       $('tm-board-toggle').setAttribute('aria-pressed', String(on));
+      announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
     });
     if ($('tm-text-size')) {
       $('tm-text-size').addEventListener('click', function () {
         var on = doc.body.classList.toggle('tm-text-lg');
         $('tm-text-size').setAttribute('aria-pressed', String(on));
         $('tm-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
 
+    function navigateControlGroup(tgt, key) {
+      if (!tgt || typeof tgt.closest !== 'function') return false;
+      var group = tgt.closest('.tm-board-tools, .tm-controls, #tm-group-marks');
+      if (!group || typeof group.querySelectorAll !== 'function') return false;
+      var items = Array.prototype.filter.call(group.querySelectorAll('button, a[href]'), function (el) {
+        return el && !el.hidden && !el.disabled && !el.closest('[hidden]');
+      });
+      var idx = items.indexOf(tgt);
+      if (idx < 0 || items.length < 2) return false;
+      var nextIdx = idx;
+      if (key === 'arrowright') nextIdx = (idx + 1) % items.length;
+      else if (key === 'arrowleft') nextIdx = (idx - 1 + items.length) % items.length;
+      else if (key === 'home') nextIdx = 0;
+      else if (key === 'end') nextIdx = items.length - 1;
+      else return false;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+      return true;
+    }
+
     doc.addEventListener('keydown', function (ev) {
-      if ($('tm-live').hidden || !session) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var tgt = ev.target;
       var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
+
       if (k === 'escape' && doc.body.classList.contains('tm-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'tm-board-toggle' }); return; }
+      if (k === 'escape') {
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+          return;
+        }
+        return;
+      }
+
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        if (navigateControlGroup(tgt, k)) { ev.preventDefault(); return; }
+      }
+
+      if ($('tm-live').hidden || !session) return;
+      var ph = session.phase();
       if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'a' && $('tm-text-size')) { ev.preventDefault(); $('tm-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('tm-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'inspect' || ph === 'model' || ph === 'check')) { ev.preventDefault(); session.toggleScaffold(); renderLive(); return; }
+      if (k === 'c' && $('tm-cvd-toggle')) { ev.preventDefault(); $('tm-cvd-toggle').click(); return; }
+      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); } return; }
+      if (k === 'v' && (ph === 'inspect' || ph === 'model' || ph === 'check')) { ev.preventDefault(); $('tm-toggle-scaffold').click(); return; }
       if (k === ' ' || k === 'enter') {
         if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'inspect' || ph === 'model' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+        if (ph === 'inspect' || ph === 'model') { ev.preventDefault(); $('tm-next-phase').click(); }
+        else if (ph === 'fix') { ev.preventDefault(); $('tm-fix-continue').click(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
+        ev.preventDefault(); $('tm-reveal').click();
       } else if (k === 'g' && ph === 'check') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('tm-got-it').click();
       } else if (k === 'n' && ph === 'check') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('tm-not-yet').click();
       }
     });
 
@@ -1204,6 +1441,7 @@
       var name = 'Packets-clock-elapsed-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
       $('tm-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+      announce('Saved clock results CSV ' + name + '.');
     });
     $('tm-open-results').addEventListener('click', function () {
       if (!lastSummary) return;

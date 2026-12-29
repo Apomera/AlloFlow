@@ -65,9 +65,11 @@ function parseCsvText(raw) {
   const headers = rows[0].map((h) => h.trim());
   const out = [];
   for (let r = 1; r < rows.length; r += 1) {
-    const obj = {};
+    const obj = Object.create(null);
     for (let c = 0; c < headers.length; c += 1) {
-      obj[headers[c]] = (rows[r][c] || '').trim();
+      const key = headers[c];
+      if (!key || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+      obj[key] = (rows[r][c] || '').trim();
     }
     out.push(obj);
   }
@@ -99,10 +101,12 @@ function parseOneRosterBundle(files = {}, options = {}) {
   const userRows = parseCsvText(files.usersCsv || '');
   const enrollRows = parseCsvText(files.enrollmentsCsv || '');
 
+  const isDeleted = (row) => String((row && row.status) || '').trim().toLowerCase() === 'tobedeleted';
+
   const schools = [];
   const schoolById = new Map();
   for (const r of orgRows) {
-    if (!r.sourcedId) continue;
+    if (!r.sourcedId || isDeleted(r)) continue;
     const rec = { id: r.sourcedId, name: r.name || r.sourcedId };
     schools.push(rec);
     schoolById.set(r.sourcedId, rec);
@@ -112,7 +116,7 @@ function parseOneRosterBundle(files = {}, options = {}) {
   const teacherByClass = new Map();
   const studentEnrollments = new Map();
   for (const e of enrollRows) {
-    if (!e.classSourcedId || !e.userSourcedId) continue;
+    if (!e.classSourcedId || !e.userSourcedId || isDeleted(e)) continue;
     const role = String(e.role || '').toLowerCase();
     if (role === 'teacher' && !teacherByClass.has(e.classSourcedId)) {
       teacherByClass.set(e.classSourcedId, e.userSourcedId);
@@ -127,7 +131,7 @@ function parseOneRosterBundle(files = {}, options = {}) {
   const classes = [];
   const classById = new Map();
   for (const c of classRows) {
-    if (!c.sourcedId) continue;
+    if (!c.sourcedId || isDeleted(c)) continue;
     const schoolId = c.schoolSourcedId || (schools[0] ? schools[0].id : 'default_school');
     const rec = {
       id: c.sourcedId,
@@ -145,7 +149,7 @@ function parseOneRosterBundle(files = {}, options = {}) {
   const usedCodes = new Set();
 
   for (const u of userRows) {
-    if (!u.sourcedId) continue;
+    if (!u.sourcedId || isDeleted(u)) continue;
     const role = String(u.role || '').toLowerCase();
     if (role && role !== 'student') continue;
     const enr = studentEnrollments.get(u.sourcedId) || {};
@@ -153,15 +157,16 @@ function parseOneRosterBundle(files = {}, options = {}) {
     const classId = enr.classId || (classes[0] ? classes[0].id : 'default_class');
     const schoolId = enr.schoolId || (cls && cls.schoolId) || (schools[0] ? schools[0].id : 'default_school');
 
-    let code = pseudonymousOnly
+    const baseCode = String(pseudonymousOnly
       ? deriveFriendlyCode(u.sourcedId, salt)
-      : (u.username || u.sourcedId);
+      : (u.username || u.sourcedId)).slice(0, 36);
+    let code = baseCode;
     let suffix = 1;
-    while (usedCodes.has(code)) {
-      code = code + String(suffix);
+    while (usedCodes.has(code.toLowerCase())) {
+      code = baseCode + String(suffix);
       suffix += 1;
     }
-    usedCodes.add(code);
+    usedCodes.add(code.toLowerCase());
 
     const alias = pseudonymousOnly
       ? code

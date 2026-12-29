@@ -40,7 +40,7 @@
     <ul>
       <li>This page enforces <code>connect-src 'none'</code>: your district domain, OAuth client ID, and optional RTI recovery keypair never leave this browser tab.</li>
       <li>No client secret is ever requested or stored. Private RTI recovery keys (<code>AFSK1…</code>) are downloaded separately and never placed inside <code>district-config.json</code>.</li>
-      <li>All generated files match the schema expected by <code>dev-tools/build_district_release.cjs</code> and <code>dev-tools/verify_district_build.cjs</code>, including the full K–12 suite (Grades 6–12 Comprehension, Morphology, Grammar, My Progress, and static audio shard folders such as <code>packets_comp_audio_shards/</code> served strictly same-origin).</li>
+      <li>All generated files match the schema expected by <code>dev-tools/build_district_release.cjs</code> and <code>dev-tools/verify_district_build.cjs</code>, including the full K–12 suite (Guided Reading Steps 1–16, Guided Math Steps 1–20, Story Trail, Grades 6–12 Comprehension, Morphology, Grammar, My Progress, unified 22-language + 4-RTL (<code>ar, fa, ps, ur</code>) family/IEP/caregiver parity with Slower voice 0.85x, embedded <code>math-studio/</code>, and static audio shard folders such as <code>packets_comp_audio_shards/</code>, <code>packets_pathway_book_audio/</code>, and <code>packets_math_pathway_audio/</code> served strictly same-origin). Optional CLI flags include <code>--slim-voices</code> (~837 MiB Mode A Slim site plan / ~877 MiB Mode A Slim full release with Math Studio and reading kit / ~945 MiB Standard site plan, keeping the default 2.19 MiB Heart Fast ONNX voice and omitting 9 optional voice weights) and opt-in <code>--allow-loopback-hub</code> for local District Hub hosting. Verified builds enforce <code>microphone=(self)</code> on 6 pages only (<code>pae-study.html</code>, <code>packets-make.html</code>, <code>packets-read-along.html</code>, <code>packets-pathway.html</code>, <code>packets-literacy-cbm.html</code>, <code>packets-story-trail.html</code>), Mode B 7-page Domain Lock, Apps Script Hub Reading/Math domain separation with 49,000-char cell and 512 KB <code>doPost</code> guards, and WCAG 2.2 AA contrast across 77/77 Packets + root pages and 25/25 embedded <code>math-studio/</code> runs (0 live <code>.innerHTML</code> sinks, 0 strict-CSP inline styles).</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
       <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
@@ -61,12 +61,12 @@
         <label class="ds-mode-card">
           <input type="radio" name="ds-mode" id="ds-mode-a" value="offline">
           <strong>Mode A · Zero-Google Offline</strong>
-          <span>Air-gapped static build (<code>--offline-only</code>). Zero external domains, Chromebook folders &amp; Sealed QR only.</span>
+          <span>Air-gapped static build (<code>--offline-only</code>; optional <code>--slim-voices</code> ~837 MiB Slim plan / ~877 MiB Slim full release / ~945 MiB Standard and opt-in <code>--allow-loopback-hub</code>). Zero external domains, Chromebook folders &amp; Sealed QR only.</span>
         </label>
         <label class="ds-mode-card">
           <input type="radio" name="ds-mode" id="ds-mode-b" value="apps-script" checked>
           <strong>Mode B · School Apps Script</strong>
-          <span>Domain-locked Class Mailbox or <code>DOMAIN</code> Student Portal. Allowlist only <code>script.google.com</code> + <code>script.googleusercontent.com</code>.</span>
+          <span>7-page Domain-Locked Class Mailbox, Reading/Math Hub (49k/512 KB guards), or <code>DOMAIN</code> Student Portal. Allowlist only <code>script.google.com</code> + <code>script.googleusercontent.com</code>.</span>
         </label>
         <label class="ds-mode-card">
           <input type="radio" name="ds-mode" id="ds-mode-c" value="oauth">
@@ -91,6 +91,20 @@
         <label for="ds-domain">Google Workspace domain to lock Class Mailboxes (optional for open mode)</label>
         <input type="text" id="ds-domain" maxlength="120" autocomplete="off" spellcheck="false" placeholder="school.k12.us">
         <p class="hint">When set, built Packets pages refuse personal <code>/macros/s/</code> URLs and allow only <code>/a/macros/&lt;domain&gt;/s/…/exec</code>.</p>
+      </div>
+
+      <div class="field" id="ds-hub-mode-wrap">
+        <label for="ds-hub-mode">Optional District Progress Hub</label>
+        <select id="ds-hub-mode">
+          <option value="none">No Hub connection</option>
+          <option value="apps_script">Google Workspace · Apps Script</option>
+          <option value="self_hosted">District-hosted Hub</option>
+        </select>
+        <div id="ds-hub-url-wrap" hidden>
+          <label for="ds-hub-url">Public Hub HTTPS address</label>
+          <input id="ds-hub-url" type="url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+          <p class="hint">Use the deployed /exec address or the base of your district server. Never enter a token, private badge or learner code.</p>
+        </div>
       </div>
 
       <div id="ds-oauth-wrap" hidden>
@@ -146,6 +160,31 @@
         <button type="button" class="btn" id="ds-copy-email">Copy IT / Principal Approval Email</button>
       </div>
 
+      <h3 id="ds-chromebook">Chromebook+ · Managed bookmarks</h3>
+      <p>Give a pilot group six student shortcuts. The IT kit includes the bookmark policy, an Admin setup list and a one-page principal guide when you supply the hosted folder.</p>
+      <div class="field">
+        <label for="ds-chromebook-origin">Hosted Packets folder</label>
+        <input id="ds-chromebook-origin" type="url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://learn.school.edu/packets/">
+      </div>
+      <div class="field">
+        <label for="ds-chromebook-app">Full AlloFlow app folder for Typing Practice</label>
+        <input id="ds-chromebook-app" type="url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://learn.school.edu/app/">
+        <p class="hint">Leave blank for the app/ subfolder of your Packets folder. A Packets-only build needs a separately hosted app. Check both addresses before rollout.</p>
+      </div>
+      <p class="hint" role="status" id="ds-chromebook-status"></p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ds-download-chromebook-kit">Download Chromebook+ IT kit (.zip)</button>
+        <button type="button" class="btn" id="ds-download-chromebook-policy">Download ManagedBookmarks.json</button>
+        <button type="button" class="btn" id="ds-copy-chromebook-bookmarks">Copy policy value</button>
+        <button type="button" class="btn" id="ds-principal-sheet">Principal sheet (.html)</button>
+      </div>
+      <details id="ds-chromebook-preview">
+        <summary>Review shortcuts and Google Admin steps</summary>
+        <pre id="ds-chromebook-steps" class="ds-code-box"></pre>
+        <label for="ds-chromebook-bookmarks-json">ManagedBookmarks policy value</label>
+        <textarea id="ds-chromebook-bookmarks-json" class="ds-code-box" rows="10" readonly spellcheck="false"></textarea>
+      </details>
+
       <h3>One-command verified build</h3>
       <pre id="ds-cmd-preview" class="ds-code-box"></pre>
       <div class="actions">
@@ -176,8 +215,9 @@
             <option value="nginx">Nginx (server / location block)</option>
             <option value="apache">Apache (.htaccess)</option>
             <option value="iis">Windows IIS (web.config)</option>
-            <option value="cloudflare">Cloudflare Pages / Netlify (_headers — already auto-bundled)</option>
+            <option value="cloudflare">Cloudflare Pages (_headers preview)</option>
           </select>
+          <p class="hint">On Netlify, keep the complete <code>site/_headers</code> file supplied with your build. Test QR scanning and optional local recording in a managed profile.</p>
         </div>
         <pre id="ds-headers-preview" class="ds-code-box"></pre>
         <div class="actions">

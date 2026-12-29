@@ -46,7 +46,7 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
 .part { border-top: 1px solid var(--line); }
 .part > summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.75rem clamp(1.1rem, 3.5vw, 1.75rem); cursor: pointer; list-style: none; color: var(--ink); font-size: 1.125rem; font-weight: 700; }
 .part > summary::-webkit-details-marker { display: none; }
-.part > summary::before { content: ""; flex: none; width: 0.55rem; height: 0.55rem; margin-right: 0.15rem; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+.part > summary::before { content: ""; flex: none; width: 0.55rem; height: 0.55rem; margin-inline-end: 0.15rem; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
 .part[open] > summary::before { transform: rotate(45deg); }
 .part > summary:hover .part-title { text-decoration: underline; text-underline-offset: 0.18em; }
 .part > summary:focus-visible { outline-offset: -4px; }
@@ -74,7 +74,7 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
 
 /* A table on a wide screen; on a narrow one each row folds into a block with its labels */
 .grid { width: 100%; margin-top: 0.75rem; border-collapse: collapse; font-size: 0.9375rem; background: var(--surface); border: 1px solid var(--line); }
-.grid th, .grid td { padding: 0.55rem 0.8rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.grid th, .grid td { padding: 0.55rem 0.8rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
 .grid thead th { font-size: 0.8125rem; color: var(--ink); background: var(--note); border-bottom: 1px solid var(--line-strong); }
 .grid tbody tr:last-child td { border-bottom: 0; }
 .grid code { font-size: 0.8125rem; }
@@ -96,7 +96,7 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
 .guide .steps-list { margin-top: 1rem; }
 .guide-go { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
 .facts-table { width: 100%; margin-top: 1rem; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line-strong); }
-.facts-table th, .facts-table td { padding: 0.7rem 0.9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.facts-table th, .facts-table td { padding: 0.7rem 0.9rem; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
 .facts-table tr:last-child th, .facts-table tr:last-child td { border-bottom: 0; }
 .facts-table th { width: 30%; min-width: 9rem; font-weight: 700; color: var(--ink); background: var(--note); }
 .facts-table p + p { margin-top: 0.5rem; }
@@ -143,7 +143,25 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
   .drop, .part > summary::before { transition: none !important; }
 }
 
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.drop, .report, .hashes, .grid, .facts-table, .decision, .copy-text) {
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) :is(.drop, .report, .hashes, .grid, .facts-table, .decision, .copy-text) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) :is(.limits, .part-it) {
+    background: var(--note);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) .report[data-result="look"] .part-count {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+:is(html[data-udl-warm="1"], html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.drop, .report, .hashes, .grid, .facts-table, .decision, .copy-text) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
@@ -161,14 +179,14 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
   color: var(--on-accent);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.drop, .limits, .report, .part-it, .hashes, .grid, .facts-table, .decision, .copy-text) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.drop, .limits, .report, .part-it, .hashes, .grid, .facts-table, .decision, .copy-text) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
   box-shadow: none;
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .report[data-result="look"] .part-count {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .report[data-result="look"] .part-count {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
@@ -233,9 +251,9 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
   .guide-section > h2 { font-size: 9pt; padding-bottom: 0; border-bottom: 1px solid #000000; }
   .guide-section > p { margin-top: 0.15rem; max-width: none; }
   .guide .steps-list, .guide .plain-list { margin-top: 0.15rem; }
-  .guide .steps-list li, .guide .plain-list li { max-width: none; padding-left: 1.3rem; }
+  .guide .steps-list li, .guide .plain-list li { max-width: none; padding-inline-start: 1.3rem; }
   .guide .steps-list li + li, .guide .plain-list li + li { margin-top: 0.06rem; }
-  .guide .plain-list li { padding-left: 0.9rem; }
+  .guide .plain-list li { padding-inline-start: 0.9rem; }
   .guide code { font-size: 7pt; }
   .guide-two { column-count: 2; column-gap: 6mm; }
   .guide-three { column-count: 3; column-gap: 5mm; }

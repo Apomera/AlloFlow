@@ -22,7 +22,9 @@ describe('Symbol Studio session summaries and reports',()=>{
   it('counts only this session’s wishes, including those older than two minutes',async()=>{
     await mount();
     await click('Toggle saved boards gallery');await click('Use board in AAC mode');
-    await click('Plant a wish seed — record a word the student wanted');
+    await act(async()=>host.querySelector('.ss-use-tools-toggle').click());
+    expect(host.querySelector('#ss-use-tools').hidden).toBe(false);
+    await click('Note a missing word');
     const input=control('Wish seed word');
     await act(async()=>{
       Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(input,'Session wish');
@@ -49,12 +51,20 @@ describe('Symbol Studio session summaries and reports',()=>{
     expect(host.textContent).not.toContain('Session Complete!');
     expect(host.querySelector('.ss-main-modal')).toBeTruthy();
   });
-  it('excludes other learners and unassigned wishes from the printed practice report',async()=>{
+  it('prints this learner’s activity while keeping wish words for planning only',async()=>{
+    const ts=new Date().toISOString();
+    set('alloSymbolPracticeLog__a',[{id:'own',profileId:'a',kind:'practice',label:'Water',correct:true,ts},
+      {id:'other',profileId:'b',kind:'practice',label:'Private B activity',correct:true,ts}]);
     await mount('garden');
+    expect(host.querySelector('[data-planned-wishes]').textContent).toContain('Old A wish');
+    expect(host.querySelector('[data-planned-wishes]').textContent).not.toContain('Private B wish');
     let html='';
     vi.spyOn(window,'open').mockReturnValue({document:{write:value=>{html=value;},close:vi.fn()},print:vi.fn()});
     await click('Print practice report');
-    expect(html).toContain('Old A wish');
+    expect(html).toContain('Water');
+    expect(html).toContain('1 / 1');
+    expect(html).not.toContain('Private B activity');
+    expect(html).not.toContain('Old A wish');
     expect(html).not.toContain('Private B wish');
     expect(html).not.toContain('Unassigned wish');
     expect(html).not.toContain('used spontaneously everywhere');

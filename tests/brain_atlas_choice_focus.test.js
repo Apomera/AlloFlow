@@ -58,8 +58,22 @@ describe('brainAtlas choices keep keyboard focus after answering', () => {
     const headline = sliceBetween(src, 'data-brainatlas-headline-choice', 'data-brainatlas-headline-feedback', { file: FILE });
     expect(headline).toMatch(/if \(hlShow\) return;[\s\S]{0,120}mythHeadlineFeedback/);
     // stimulation lab: same shape
-    const stimAt = indexOfOrThrow(src, "upd('stimFeedback'", { file: FILE });
+    const stimAt = indexOfOrThrow(src, "upd('stimFeedback', { chosen", { file: FILE });
     const stim = src.slice(Math.max(0, stimAt - 200), stimAt + 80);
     expect(stim).toContain('if (show) return;');
+  });
+
+  it('touching an answered electrode place again keeps its answer; another place starts fresh', () => {
+    const src = readFileSync(FILE, 'utf8');
+    const body = sliceBetween(src, 'function brainAtlasStimSites() {', '// Split-brain test', { file: FILE });
+    const place = (d, index) => {
+      const writes = {};
+      new Function('d', 'upd', 't', 'announceToSR', `${body}\nplaceBrainAtlasElectrode(${index});`)(d, (key, value) => { writes[key] = value; }, (key, fallback) => fallback, () => {});
+      return writes;
+    };
+    const answered = { stimIdx: 3, stimFeedback: { chosen: 1, correct: false } };
+    expect(place(answered, 3)).toEqual({});
+    expect(place(answered, 4)).toEqual({ stimIdx: 4, stimFeedback: null, selectedRegion: null });
+    expect(place({ stimIdx: 3 }, 3)).toMatchObject({ stimIdx: 3, stimFeedback: null });
   });
 });

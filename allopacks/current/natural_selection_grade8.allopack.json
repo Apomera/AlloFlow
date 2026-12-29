@@ -106,6 +106,48 @@
             "label": "I caught myself using the wrong version and rewrote it",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ns-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ns-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ns-outline",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ns-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ns-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ns-notes",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ns-quiz",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ns-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "ns-faq",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "ns-challenge",
+            "instruction": 10
+          }
         ]
       },
       "meta": "8th Grade • 4 goals • bring an organism that looks perfectly built"
@@ -140,7 +182,61 @@
               "decorative": false,
               "imagenPrompt": "Square educational image for a middle-school AlloPack. Field-guide linocut and colored-pencil illustrations. A small group of six beetles of the SAME general species-like body form on plain tan ground, naturally varying from pale tan to dark brown. All have six legs and two antennae, no cartoon faces, no predators or death. Illustrate variation within a population, not a sequence or transformation. Generous margins and clear focal subject. Warm ivory background unless habitat is specified. No text, letters, numbers, labels, watermark, diagrams with annotations, arrows, logos or people. Avoid photographic realism, glossy 3D and anthropomorphic expressions.",
               "caption": "Beetles vary in color in this field-guide illustration. A visible difference is not automatically heritable; inheritance and reproductive outcomes need evidence.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1gk3-b3e34a3c",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "colors-in-one-habitat",
+                  "label": "Colors in one habitat",
+                  "description": "The beetles differ in color before we make any claim about which one leaves more young.",
+                  "x": 17,
+                  "y": 31,
+                  "check": {
+                    "resourceRef": "ns-quiz",
+                    "itemKey": "question-a1d42b190d"
+                  },
+                  "reading": {
+                    "resourceRef": "ns-reading",
+                    "cue": "different colors",
+                    "glossaryRef": "ns-glossary",
+                    "term": "Variation"
+                  },
+                  "practice": {
+                    "question": "What can this snapshot establish on its own?",
+                    "first": "The paler beetles are fitter",
+                    "second": "The beetles have different colors",
+                    "correctIndex": 1,
+                    "hint": "Count the color patterns. Look for any evidence of offspring numbers."
+                  }
+                },
+                {
+                  "id": "an-existing-variant",
+                  "label": "An existing variant",
+                  "description": "Imagine these beetles on light soil before a fire darkens it. Some already have dark shells.",
+                  "x": 83,
+                  "y": 73,
+                  "check": {
+                    "resourceRef": "ns-quiz",
+                    "itemKey": "question-9cf8bde34f"
+                  },
+                  "reading": {
+                    "resourceRef": "ns-reading",
+                    "cue": "already be present",
+                    "glossaryRef": "ns-glossary",
+                    "term": "Mutation"
+                  },
+                  "practice": {
+                    "question": "Why might a dark variant spread after the fire?",
+                    "first": "Existing dark beetles leave more offspring",
+                    "second": "The fire directs mutations toward dark shells",
+                    "correctIndex": 0,
+                    "hint": "Ask whether every beetle had to acquire a new color after the fire."
+                  }
+                }
+              ]
             },
             {
               "id": "nsx-lesson-2",
@@ -309,7 +405,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Three rows each contain eight beetle symbols; dark beetles increase from two to four to six down the rows.",
               "caption": "Illustrative generations, top to bottom: 2 of 8, 4 of 8, then 6 of 8 are dark. The row proportions change; the same beetles are not repainting themselves. These invented counts demonstrate frequency, not measured data or an inevitable rate of selection.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-18tf-3993bf28",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "count-the-first-generation",
+                  "label": "Count the first generation",
+                  "description": "Two of the eight pictured beetles are dark. Each row stands for a different generation.",
+                  "x": 23,
+                  "y": 26,
+                  "check": {
+                    "resourceRef": "ns-quiz",
+                    "itemKey": "question-b74412f227"
+                  },
+                  "reading": {
+                    "resourceRef": "ns-reading",
+                    "cue": "rows of eight beetles",
+                    "glossaryRef": "ns-glossary",
+                    "term": "Frequency"
+                  },
+                  "practice": {
+                    "question": "What fraction of the first row is dark?",
+                    "first": "One half",
+                    "second": "One quarter",
+                    "correctIndex": 1,
+                    "hint": "Count dark beetles in just the top row and divide by all eight in that row."
+                  }
+                },
+                {
+                  "id": "compare-equal-totals",
+                  "label": "Compare equal totals",
+                  "description": "The last row has six dark beetles out of eight. The model uses new individuals in each row.",
+                  "x": 65,
+                  "y": 73,
+                  "check": {
+                    "resourceRef": "ns-quiz",
+                    "itemKey": "question-b74412f227"
+                  },
+                  "reading": {
+                    "resourceRef": "ns-reading",
+                    "cue": "same beetles changing color",
+                    "glossaryRef": "ns-glossary",
+                    "term": "Generation"
+                  },
+                  "practice": {
+                    "question": "Which change does the model actually show?",
+                    "first": "The share of dark beetles rose",
+                    "second": "Four pale adults turned darker",
+                    "correctIndex": 0,
+                    "hint": "Use one row per generation and compare the color counts."
+                  }
+                }
+              ]
             },
             {
               "id": "nsx-lesson-4",
@@ -322,7 +472,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: A larger pale beetle has one offspring symbol below it; a smaller dark beetle has three.",
               "caption": "An illustrative outcome: the smaller individual leaves more surviving offspring here. Biological fitness concerns relative reproductive contribution, not strength, size or personal worth. One small family sample does not establish a general fitness difference.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-f7b-6b046702",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "size-and-success",
+                  "label": "Size and success",
+                  "description": "The larger beetle has one offspring in this example. Size alone cannot tell you how many genes reach the next generation.",
+                  "x": 27,
+                  "y": 25,
+                  "check": {
+                    "resourceRef": "ns-quiz",
+                    "itemKey": "question-5f678d1999"
+                  },
+                  "reading": {
+                    "resourceRef": "ns-reading",
+                    "cue": "strength, health or personal worth",
+                    "glossaryRef": "ns-glossary",
+                    "term": "Fitness"
+                  },
+                  "practice": {
+                    "question": "Which data would help compare reproductive success?",
+                    "first": "Number of surviving offspring",
+                    "second": "Length of each adult’s shell",
+                    "correctIndex": 0,
+                    "hint": "Follow the arrows from both adults to the next generation."
+                  }
+                },
+                {
+                  "id": "contributions-to-the-next-generation",
+                  "label": "Contributions to the next generation",
+                  "description": "The dark adult leaves three young in this model. One family gives us a clue to investigate.",
+                  "x": 72,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "ns-quiz",
+                    "itemKey": "question-5f678d1999"
+                  },
+                  "reading": {
+                    "resourceRef": "ns-reading",
+                    "cue": "number of offspring produced",
+                    "glossaryRef": "ns-glossary",
+                    "term": "Fitness"
+                  },
+                  "practice": {
+                    "question": "What would strengthen the claim that dark color is favored here?",
+                    "first": "A closer look at this one adult’s color",
+                    "second": "A similar advantage across many families",
+                    "correctIndex": 1,
+                    "hint": "Consider whether a single family could be unusual by chance."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -626,7 +830,38 @@
               "altSource": "vision",
               "altHash": "img-2qr-17dc52d0",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-2qr-17dc52d0",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "growth-in-one-lifetime",
+                  "label": "Growth in one lifetime",
+                  "description": "One beetle grows larger. That change alone says little about the genes its offspring receive.",
+                  "x": 75,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "ns-quiz",
+                    "itemKey": "question-7cd1db9b45"
+                  },
+                  "reading": {
+                    "resourceRef": "ns-reading",
+                    "cue": "Individuals can grow",
+                    "glossaryRef": "ns-glossary",
+                    "term": "Acquired"
+                  },
+                  "practice": {
+                    "question": "What would be needed to study evolution instead of growth?",
+                    "first": "Repeated measurements of this one adult",
+                    "second": "Inherited differences tracked across generations",
+                    "correctIndex": 1,
+                    "hint": "Ask which measurements would include the next generation."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -888,7 +1123,8 @@
               "The environment changes to suit the species living in it"
             ],
             "correctAnswer": "The proportion carrying a heritable trait changes across generations",
-            "conceptLabel": "populations, not individuals"
+            "conceptLabel": "populations, not individuals",
+            "studyKey": "question-b74412f227"
           },
           {
             "type": "mcq",
@@ -900,7 +1136,8 @@
               "The environment gives parents the exact DNA changes they need"
             ],
             "correctAnswer": "Variants can exist already or arise later, without direction by need",
-            "conceptLabel": "variation comes first"
+            "conceptLabel": "variation comes first",
+            "studyKey": "question-a1d42b190d"
           },
           {
             "type": "mcq",
@@ -912,7 +1149,8 @@
               "The gained muscle itself, but no ability to maintain it"
             ],
             "correctAnswer": "Not an automatic DNA copy of the muscle gained by training",
-            "conceptLabel": "heritable versus acquired"
+            "conceptLabel": "heritable versus acquired",
+            "studyKey": "question-7cd1db9b45"
           },
           {
             "type": "mcq",
@@ -936,7 +1174,8 @@
               "Being able to survive in the widest range of places"
             ],
             "correctAnswer": "Leaving more surviving offspring in this environment",
-            "conceptLabel": "what fitness means"
+            "conceptLabel": "what fitness means",
+            "studyKey": "question-5f678d1999"
           },
           {
             "type": "mcq",
@@ -960,7 +1199,8 @@
               "It is made on purpose when an organism needs a particular trait"
             ],
             "correctAnswer": "It can help, harm or have little effect, depending on the setting",
-            "conceptLabel": "mutations are not requested"
+            "conceptLabel": "mutations are not requested",
+            "studyKey": "question-9cf8bde34f"
           },
           {
             "type": "shortAnswer",
@@ -1044,7 +1284,37 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free scientific diagram: Two rows of six DNA-symbol blocks differ at one position, marked gold in the lower row.",
               "caption": "A mutation changes a DNA sequence; the gold block marks one change. The symbols are not a literal sequence or a promise of benefit. Mutation effects depend on context and are not directed toward what an organism needs.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-7uf-fc84bf76",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-changed-sequence",
+                  "label": "A changed sequence",
+                  "description": "One position in the lower row differs. This simple model locates a change without specifying its effect.",
+                  "x": 55,
+                  "y": 68,
+                  "check": {
+                    "resourceRef": "ns-quiz",
+                    "itemKey": "question-9cf8bde34f"
+                  },
+                  "reading": {
+                    "resourceRef": "ns-reading",
+                    "cue": "which is a change in DNA",
+                    "glossaryRef": "ns-glossary",
+                    "term": "Mutation"
+                  },
+                  "practice": {
+                    "question": "What detail would you still need to call this mutation useful?",
+                    "first": "How it affects reproduction in this environment",
+                    "second": "Which block in the diagram changed color",
+                    "correctIndex": 0,
+                    "hint": "The picture locates a difference. Look for data on the trait and its effects."
+                  }
+                }
+              ]
             },
             {
               "id": "nsx-lesson-8",

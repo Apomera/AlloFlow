@@ -19,6 +19,27 @@
   var DIVER = { yaw: -Math.PI / 2 + 0.82, pitch: 0.85, dist: 1.35 };
   function clamp(v, lo, hi) { if (!isFinite(v)) return v > 0 ? hi : lo; return v < lo ? lo : v > hi ? hi : v; }
   function damp(rate, dt) { return 1 - Math.exp(-rate * dt); }
+
+  function ensureReef3DEngineA11yCss(doc) {
+    var d = doc || (global && global.document) || (typeof document !== 'undefined' ? document : null);
+    if (!d || !d.head || typeof d.getElementById !== 'function' || d.getElementById('allo-reef3d-engine-w24-a11y-css')) return;
+    var st = d.createElement('style');
+    st.id = 'allo-reef3d-engine-w24-a11y-css';
+    st.textContent = [
+      'canvas[data-reef3d-canvas]:focus-visible, [data-reef3d-canvas]:focus-visible, .reef-3d-canvas:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) {',
+      '  [data-reef3d-canvas], [data-reef3d-canvas] *, .reef-3d-canvas {',
+      '    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important;',
+      '  }',
+      '}',
+      '@media (forced-colors: active) {',
+      '  canvas[data-reef3d-canvas], [data-reef3d-canvas], .reef-3d-canvas { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  canvas[data-reef3d-canvas]:focus-visible, [data-reef3d-canvas]:focus-visible, .reef-3d-canvas:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }',
+      '}'
+    ].join('\n');
+    d.head.appendChild(st);
+  }
+  ensureReef3DEngineA11yCss();
   function num(v, fallback) { if (v === null || v === undefined || v === '') return fallback; v = Number(v); return isFinite(v) ? v : fallback; }
   function hashString(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
   function wrapAngle(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
@@ -415,7 +436,13 @@
     if (!Habitat || typeof Habitat.create !== 'function' || typeof Habitat.normalizeLayout !== 'function') throw new Error('The reef habitat did not finish loading. Please retry.');
     if (canvas._reef3d && typeof canvas._reef3d.dispose === 'function') canvas._reef3d.dispose();
     var doc = canvas.ownerDocument || global.document || null;
-    var quality = selectQuality(options.quality), high = quality === 'high', reducedMotion = !!options.reducedMotion;
+    ensureReef3DEngineA11yCss(doc);
+    var reduceMq = null;
+    try {
+      if (global && typeof global.matchMedia === 'function') reduceMq = global.matchMedia('(prefers-reduced-motion: reduce)');
+    } catch (ignore) { reduceMq = null; }
+    var quality = selectQuality(options.quality), high = quality === 'high';
+    var reducedMotion = options.reducedMotion !== undefined ? !!options.reducedMotion : !!(reduceMq && reduceMq.matches);
     var layout = Habitat.normalizeLayout(options.layout), points = layout.points, L = layout.lengthM, belt = layout.beltHalfWidthM;
     var fishDefs = normalizeFish(options.layout && options.layout.fish, layout);
     var scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(55, 1, 0.05, 80), renderer = null, habitat = null;
@@ -942,7 +969,7 @@
         var dt = lastStamp === null ? 0 : clamp((stamp - lastStamp) / 1000, 0, 0.1); lastStamp = stamp;
         var animating = !paused && !reducedMotion;
         if (animating) { elapsed += dt; updateFish(elapsed); habitat.update(dt, elapsed); }
-        var moving = applyCamera(Math.max(dt, 0.016), false);
+        var moving = applyCamera(Math.max(dt, 0.016), reducedMotion);
         if (animating) {
           var pulse = 0.68 + 0.27 * Math.sin(elapsed * 3);
           ringThin.material.opacity = pulse;
@@ -1144,10 +1171,21 @@
         notify(true);
       });
       listen(doc, 'visibilitychange', function () { lastStamp = null; var was = slowReset(); if (hidden()) { stopLoop(); if (was) notify(true); } else refresh(); });
+      if (reduceMq) {
+        var onReduceChange = function (ev) { setReducedMotion(!!(ev && ev.matches)); };
+        if (typeof reduceMq.addEventListener === 'function') {
+          reduceMq.addEventListener('change', onReduceChange);
+          listeners.push(function () { reduceMq.removeEventListener('change', onReduceChange); });
+        } else if (typeof reduceMq.addListener === 'function') {
+          reduceMq.addListener(onReduceChange);
+          listeners.push(function () { if (typeof reduceMq.removeListener === 'function') reduceMq.removeListener(onReduceChange); });
+        }
+      }
       if (typeof global.ResizeObserver === 'function') { resizeObserver = new global.ResizeObserver(function () { resize(); }); resizeObserver.observe(canvas); }
       else listen(global, 'resize', resize);
 
       canvas._reef3d = controller;
+      if (typeof canvas.setAttribute === 'function') canvas.setAttribute('data-reef3d-canvas', 'true');
       if (canvas.tabIndex < 0) canvas.tabIndex = 0;
       if (canvas.style) canvas.style.touchAction = 'none';
       if (staged) loadTimer = setTimer(pump, 0); else firstFrame();

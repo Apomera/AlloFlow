@@ -38,6 +38,37 @@ window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
 
+  // ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-funcgrapher-forced-colors-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-funcgrapher-forced-colors-css';
+    var scopes = ['[data-stem-tool-shell="funcGrapher"]', '[data-funcgrapher-command]', '[data-funcgrapher-graph]'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // ── Cinema-grade live-motion SVG keyframes (GPU-composited, zero-GC, contrast & reduced-motion safe) ──
   (function() {
     if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function') return;
@@ -1235,6 +1266,34 @@ window.StemLab = window.StemLab || {
         ];
       }
     };
+  function FuncGrapherSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e1b4b', color: '#e0e7ff', border: '1px solid #818cf8', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#eef2ff', color: '#3730a3', border: '1px solid #4f46e5', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-funcgrapher-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 4px', marginTop: 10, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-funcgrapher-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('funcGrapher', {
     icon: '📈',
     label: 'Function Grapher',
@@ -1257,6 +1316,12 @@ window.StemLab = window.StemLab || {
       // Aliases — maps ctx properties to original variable names
       var React = ctx.React;
       var h = React.createElement;
+      var _fgReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+      var _fgDispCur = _fgReactInt && ((_fgReactInt.ReactCurrentDispatcher && _fgReactInt.ReactCurrentDispatcher.current) || _fgReactInt.H);
+      var _fgHasDisp = !!(_fgDispCur && typeof _fgDispCur.useState === 'function' && _fgDispCur.useState !== _fgDispCur.useEffect);
+      var _fgCvdState = _fgHasDisp ? React.useState(false) : [false, null];
+      var fgCvdSafe = !!(_fgCvdState[0] || (ctx.toolData && ctx.toolData.funcGrapher && ctx.toolData.funcGrapher._cvdPalette));
+      var setFgCvdSafe = _fgCvdState[1];
       var labToolData = ctx.toolData;
       var setLabToolData = ctx.setToolData;
       var setStemLabTool = ctx.setStemLabTool;
@@ -1685,10 +1750,10 @@ window.StemLab = window.StemLab || {
           var fgPoints = fgDesc ? GA.explorePoints(fgSamples, fgDesc, __alloT) : [];
           var fgGaIdx = typeof d._gaIdx === 'number' && d._gaIdx >= 0 && d._gaIdx < fgPoints.length ? d._gaIdx : -1;
           var fgGaPoint = fgGaIdx >= 0 ? fgPoints[fgGaIdx] : null;
-          // The main curve keeps its long-standing indigo (6.3:1 on white, 6.9:1 on slate); yellow in contrast.
-          var fgCurve = { color: isContrast ? '#ffff00' : isDark ? '#818cf8' : '#4f46e5', dash: [] };
-          var fgDerivCurve = fgPal ? fgPal.curve(3) : { color: '#f59e0b', dash: [6, 3] };
-          var fgCompareCurve = fgPal ? fgPal.curve(5) : { color: '#c2410c', dash: [8, 4] };
+          // The main curve keeps its long-standing indigo (6.3:1 on white, 6.9:1 on slate); yellow in contrast; Okabe-Ito when CVD palette is active.
+          var fgCurve = (fgCvdSafe && !isContrast) ? { color: '#0072B2', dash: [] } : { color: isContrast ? '#ffff00' : isDark ? '#818cf8' : '#4f46e5', dash: [] };
+          var fgDerivCurve = (fgCvdSafe && !isContrast) ? { color: '#E69F00', dash: [6, 3] } : (fgPal ? fgPal.curve(3) : { color: '#f59e0b', dash: [6, 3] });
+          var fgCompareCurve = (fgCvdSafe && !isContrast) ? { color: '#D55E00', dash: [8, 3, 2, 3] } : (fgPal ? fgPal.curve(5) : { color: '#c2410c', dash: [8, 4] });
           var fgGridInk = fgPal ? fgPal.grid : (isDark ? '#1e293b' : '#e2e8f0');
           var fgLabelInk = fgPal ? fgPal.label : (isDark ? '#94a3b8' : '#64748b');
           var fgAxisInk = fgPal ? fgPal.axis : (isDark ? '#94a3b8' : '#64748b');
@@ -2283,6 +2348,8 @@ window.StemLab = window.StemLab || {
           }
           return React.createElement("div", {
               ref: _fgRootRef,
+              "data-funcgrapher-tool": "true",
+              "data-cvd-palette": fgCvdSafe ? "okabe-ito" : "standard",
               className: "max-w-5xl mx-auto animate-in fade-in duration-200" + (reduceMotion ? " fg-reduce-motion" : ""),
               role: "region",
               "aria-label": __alloT('stem.funcgrapher.function_grapher_keyboard_shortcuts_1_', "Function Grapher. Keyboard shortcuts: 1 through 9 pick a function type, D derivative, A area, T table, L learn."),
@@ -2297,16 +2364,35 @@ window.StemLab = window.StemLab || {
                     React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
                       !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: () => setStemLabTool(null), className: "shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300", 'aria-label': __alloT('stem.funcgrapher.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 }))) : null),
                       React.createElement("span", { className: "rounded-full bg-cyan-300/15 px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.18em] text-cyan-100 ring-1 ring-cyan-200/30" }, __alloT('stem.funcgrapher.subject_badge', 'Mathematics · Graph Exploration Console')),
-                      !hideFamilyAnswer && React.createElement("span", { className: "rounded-full bg-white/10 px-2.5 py-1 text-xs font-mono font-bold text-cyan-100 ring-1 ring-white/20" }, eqStr)
+                      !hideFamilyAnswer && React.createElement("span", { className: "rounded-full bg-white/10 px-2.5 py-1 text-xs font-mono font-bold text-cyan-100 ring-1 ring-white/20" }, eqStr),
+                      React.createElement("button", {
+                        type: "button",
+                        "data-cvd-toggle": "1",
+                        "aria-pressed": fgCvdSafe ? "true" : "false",
+                        onClick: function() {
+                          var nextCvd = !fgCvdSafe;
+                          if (typeof setFgCvdSafe === 'function') setFgCvdSafe(nextCvd);
+                          upd('_cvdPalette', nextCvd);
+                          if (typeof announceToSR === 'function') {
+                            announceToSR(nextCvd
+                              ? 'Okabe-Ito colorblind-safe multi-function curve palette with dash and marker cues enabled.'
+                              : 'Standard function grapher curve palette restored.');
+                          }
+                        },
+                        className: "rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors",
+                        style: fgCvdSafe
+                          ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9', minHeight: 32 }
+                          : { background: '#0f172a', color: '#f8fafc', borderColor: '#94a3b8', minHeight: 32 }
+                      }, (fgCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette')
                     ),
                     React.createElement("div", { className: "mt-3 flex items-center gap-3" },
                       React.createElement("svg", { width: 44, height: 44, viewBox: "0 0 44 44", "aria-hidden": "true", style: { flexShrink: 0, display: 'block' } },
-                        React.createElement("rect", { x: 1.5, y: 1.5, width: 41, height: 41, rx: 11, fill: "#0f172a", stroke: "#67e8f9", strokeWidth: 1.4 }),
+                        React.createElement("rect", { x: 1.5, y: 1.5, width: 41, height: 41, rx: 11, fill: "#0f172a", stroke: fgCvdSafe ? "#56B4E9" : "#67e8f9", strokeWidth: 1.4 }),
                         React.createElement("line", { x1: 7, y1: 22, x2: 37, y2: 22, stroke: "#64748b", strokeWidth: 1.2 }),
                         React.createElement("line", { x1: 22, y1: 7, x2: 22, y2: 37, stroke: "#64748b", strokeWidth: 1.2 }),
-                        React.createElement("path", { d: "M8 31 Q15 9 22 22 T36 13", fill: "none", stroke: "#38bdf8", strokeWidth: 2.4, strokeLinecap: "round" }),
-                        React.createElement("path", { d: "M9 12 Q22 36 35 12", fill: "none", stroke: "#c084fc", strokeWidth: 1.8, strokeDasharray: "3 2.5", strokeLinecap: "round" }),
-                        React.createElement("circle", { cx: 22, cy: 22, r: 3, fill: "#fbbf24" })
+                        React.createElement("path", { d: "M8 31 Q15 9 22 22 T36 13", fill: "none", stroke: fgCvdSafe ? "#56B4E9" : "#38bdf8", strokeWidth: 2.4, strokeLinecap: "round" }),
+                        React.createElement("path", { d: "M9 12 Q22 36 35 12", fill: "none", stroke: fgCvdSafe ? "#D55E00" : "#c084fc", strokeWidth: 1.8, strokeDasharray: "3 2.5", strokeLinecap: "round" }),
+                        React.createElement("circle", { cx: 22, cy: 22, r: 3, fill: fgCvdSafe ? "#E69F00" : "#fbbf24" })
                       ),
                       React.createElement("div", { className: "min-w-0" },
                         React.createElement("h2", { className: "mt-3 text-xl font-black tracking-tight sm:text-2xl" }, __alloT('stem.funcgrapher.function_grapher', "\uD83D\uDCC8 Function Grapher")),
@@ -2341,6 +2427,24 @@ window.StemLab = window.StemLab || {
                       React.createElement("span", { className: "allo-fg-step-num flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-300 font-black text-slate-950" }, step.n),
                       React.createElement("span", null, React.createElement("strong", { className: "block text-white" }, step.title), React.createElement("span", { className: "text-indigo-200" }, step.detail))
                     );
+                  })
+                ),
+                fgCvdSafe && React.createElement("div", {
+                  "data-funcgrapher-cvd-legend": "1",
+                  role: "note",
+                  "aria-label": 'Okabe-Ito multi-function curve key with dash and marker styles',
+                  style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 12, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+                },
+                  [
+                    { k: 'main', txt: '\u25CF Primary f(x) \u2014 Solid Curve', bg: '#0072B2', fg: '#ffffff' },
+                    { k: 'deriv', txt: '\u25B2 Derivative f\u2032(x) \u2014 Dashed Curve', bg: '#E69F00', fg: '#0f172a' },
+                    { k: 'cmp', txt: '\u25A0 Compare g(x) \u2014 Dash-Dot Curve', bg: '#D55E00', fg: '#ffffff' },
+                    { k: 'pts', txt: '\u25C6 Intercepts & Extrema \u2014 Distinct Markers', bg: '#009E73', fg: '#ffffff' }
+                  ].map(function(item) {
+                    return React.createElement("span", {
+                      key: item.k,
+                      style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+                    }, item.txt);
                   })
                 )
               )
@@ -2964,7 +3068,7 @@ window.StemLab = window.StemLab || {
 
                   React.createElement("label", { className: "text-xs font-bold text-indigo-600" }, s.label + " = " + d[s.k]),
 
-                  React.createElement("input", { type: "range", min: s.min, max: s.max, step: s.step, value: d[s.k], onChange: e => upd(s.k, parseFloat(e.target.value)), className: "w-full accent-indigo-600", "aria-label": fgFill(t('stem.funcgrapher.parameter_aria', 'Parameter {name}'), { name: s.label }) })
+                  React.createElement("input", { type: "range", min: Math.min(s.min, Math.floor(d[s.k])), max: Math.max(s.max, Math.ceil(d[s.k])), step: s.step, value: d[s.k], onChange: e => upd(s.k, parseFloat(e.target.value)), className: "w-full accent-indigo-600", "aria-label": fgFill(t('stem.funcgrapher.parameter_aria', 'Parameter {name}'), { name: s.label }) })
 
                 )
 
@@ -2991,7 +3095,7 @@ window.StemLab = window.StemLab || {
               [{ k: 'compareA', label: 'a\u2082', min: -5, max: 5, step: 0.1 }, { k: 'compareB', label: 'b\u2082', min: -5, max: 5, step: 0.1 }, { k: 'compareC', label: 'c\u2082', min: -5, max: 5, step: 0.1 }].map(function(s) {
                 return React.createElement("div", { key: s.k, className: "text-center bg-orange-50 rounded-lg p-2 border border-orange-200" },
                   React.createElement("label", { className: "text-xs font-bold text-orange-700" }, s.label + ' = ' + (d[s.k] || 0)),
-                  React.createElement("input", { type: 'range', min: s.min, max: s.max, step: s.step, value: d[s.k] || 0, onChange: function(e) { upd(s.k, parseFloat(e.target.value)); }, className: 'w-full accent-orange-500', 'aria-label': fgFill(t('stem.funcgrapher.compare_parameter_aria', 'Compare parameter {name}'), { name: s.label }) })
+                  React.createElement("input", { type: 'range', min: Math.min(s.min, Math.floor(d[s.k])), max: Math.max(s.max, Math.ceil(d[s.k])), step: s.step, value: d[s.k] || 0, onChange: function(e) { upd(s.k, parseFloat(e.target.value)); }, className: 'w-full accent-orange-500', 'aria-label': fgFill(t('stem.funcgrapher.compare_parameter_aria', 'Compare parameter {name}'), { name: s.label }) })
                 );
               })
             ),
@@ -4421,7 +4525,66 @@ window.StemLab = window.StemLab || {
             fgStage === 'practice' && fgRenderTfLab(true),
             fgStage === 'practice' && GA && GA.workedPanel(React, { id: 'fg-worked', t: __alloT, state: d.we && typeof d.we === 'object' ? d.we : {}, onSet: function(st) { upd('we', st); }, announce: announceToSR, styles: fgCoreStyles }),
             fgStage === 'teacher' && fgRenderTeacher()
-            )
+            ),
+            h(FuncGrapherSheetExportBar, {
+              React: React,
+              isDark: !!(ctx.isDark || ctx.theme === 'dark'),
+              isContrast: isContrast,
+              onExport: function() {
+                var esc = function(s) {
+                  return String(s == null ? '' : s)
+                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                };
+                var fam = String(d.type || 'linear');
+                var overlays = [];
+                if (d.showDeriv) overlays.push("Derivative f'(x)");
+                if (d.showArea) overlays.push('Area / Integral');
+                if (d.showTable) overlays.push('Value Table');
+                if (d.compare) overlays.push('Compare g(x): ' + String(d.compareType || 'linear'));
+                var metaRows = [
+                  ['Function Family', fam],
+                  ['Parameters', 'a = ' + String(d.a) + ', b = ' + String(d.b) + ', c = ' + String(d.c)],
+                  ['Trace Point x', String(d.traceX != null ? d.traceX : 0)],
+                  ['Active Overlays', overlays.length ? overlays.join(', ') : 'Primary curve f(x)'],
+                  ['Colorblind-Safe Palette', fgCvdSafe ? 'Okabe-Ito CVD Active' : 'Standard Palette']
+                ].map(function(r) {
+                  return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                }).join('');
+                var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                  '<meta name="referrer" content="no-referrer"><title>Function Grapher Lab Sheet</title>' +
+                  '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+                  '<h1>AlloFlow Function Grapher Lab Sheet</h1>' +
+                  '<p>Zero-PII printable offline mathematics lab sheet \u00B7 Function families, parameter transformations, derivatives, and area under a curve.</p>' +
+                  '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+                  '<table><tbody>' + metaRows + '</tbody></table>' +
+                  '<h2>Function Transformation Guide</h2><table><thead><tr><th>Parameter</th><th>Graphical Effect</th></tr></thead><tbody>' +
+                  '<tr><td><strong>a (Vertical Scale / Reflection)</strong></td><td>Stretches or compresses vertically; negative values reflect across the x-axis.</td></tr>' +
+                  '<tr><td><strong>b, c (Shift / Frequency)</strong></td><td>Controls horizontal/linear behavior and vertical translation (y-intercept).</td></tr>' +
+                  '</tbody></table>' +
+                  '<div class="box"><strong>Student Function Analysis Reflection</strong>' +
+                  '<p>1. For the ' + esc(fam) + ' family with a = ' + esc(String(d.a)) + ', b = ' + esc(String(d.b)) + ', c = ' + esc(String(d.c)) + ', describe the key intercepts and end behavior:<br>________________________________________________________________________</p>' +
+                  '<p>2. How does changing parameter a from positive to negative affect the derivative f\'(x)?<br>________________________________________________________________________</p></div>' +
+                  '</main></body></html>';
+                try {
+                  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                  var url = URL.createObjectURL(blob);
+                  var a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'alloflow-funcgrapher-lab-sheet.html';
+                  a.rel = 'noopener noreferrer';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                  var srMsg = __alloT('stem.funcgrapher.sr_sheet_exported', 'Exported printable zero-PII Function Grapher Lab Sheet (.html).');
+                  if (typeof announceToSR === 'function') announceToSR(srMsg);
+                  if (typeof addToast === 'function') addToast(__alloT('stem.funcgrapher.toast_sheet_exported', 'Function Grapher Lab Sheet (.html) downloaded'), 'success');
+                } catch (_) {}
+              },
+              ariaLabel: __alloT('stem.funcgrapher.export_lab_sheet_aria', 'Export printable zero-PII Function Grapher Lab Sheet HTML'),
+              label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.funcgrapher.export_lab_sheet', 'Lab Sheet (.html)')
+            })
           )
       })();
     }

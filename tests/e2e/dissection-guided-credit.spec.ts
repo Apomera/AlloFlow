@@ -10,9 +10,9 @@ test.afterEach(async ({ page }) => harness.unmount(page));
 
 const cues: Record<string, RegExp> = {
   dorsal_skin: /Green-brown pigmented surface/i,
-  ventral_skin: /Lighter, thinner ventral surface/i,
-  tympanum: /External eardrum behind eye/i,
-  nictitating: /Transparent third eyelid/i,
+  ventral_skin: /A pale, smooth surface with few spots/i,
+  tympanum: /A flat round disc, about as wide as the eye/i,
+  nictitating: /A thin clear fold tucked against the edge of the eyeball/i,
 };
 async function awards(page: Page) {
   return page.evaluate(() => (window as any).__guidedAwards);

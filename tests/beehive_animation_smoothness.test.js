@@ -40,7 +40,7 @@ function phaseRates(text) {
   return text.split('\n').flatMap((line, i) => {
     if (line.trim().startsWith('//')) return [];   // comments quote the old code on purpose
     if (FLICKER.test(line)) return [];
-    return [...line.matchAll(/Math\.(?:sin|cos)\s*\(\s*t2\s*\*\s*([\d.]+)/g)].map((m) => ({
+    return [...line.matchAll(/Math\.(?:sin|cos)\s*\(\s*(?:t2|e\.t)\s*\*\s*([\d.]+)/g)].map((m) => ({
       line: i + 1,
       k: parseFloat(m[1]),
       src: line.trim().slice(0, 110),
@@ -53,6 +53,8 @@ describe('beehive canvas animation smoothness', () => {
 
   it('finds t2-driven oscillations to check (guards against the regex silently matching nothing)', () => {
     expect(rates.length).toBeGreaterThan(8);
+    // The live scene's painter reads the same clock as e.t.
+    expect(rates.filter((r) => /e\.t \*/.test(r.src)).length).toBeGreaterThan(8);
   });
 
   it('has no oscillation the frame rate cannot represent', () => {
@@ -66,7 +68,8 @@ describe('beehive canvas animation smoothness', () => {
   it('keeps the fanning-bee wings a smear rather than a fast oscillation', () => {
     // The specific regression: a +/-5px positional swing on the wing ovals.
     expect(SRC).not.toMatch(/var wBlur\s*=\s*Math\.sin\(t2 \* 1\.5/);
-    expect(SRC).toMatch(/wShimmer/);
+    // The fanners now use the painter's 'blur' wings: one still, see-through sweep, with no swing at all.
+    expect(SRC).toMatch(/dgBee\('worker', 'blur', [^;]*\); \} *\/\/ fanners|dgBee\('worker', 'blur', [^;]*\); \/\/ fanners/);
   });
 
   it('keeps the waggle dance legible without changing the taught tempo', () => {

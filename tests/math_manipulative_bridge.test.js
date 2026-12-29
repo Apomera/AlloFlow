@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // Regression guard for the math-problem <-> manipulative bridge grading
 // (view_math_source.jsx "Check My Manipulative"). A duplicated calculus/wave/cell
@@ -81,6 +82,42 @@ describe('step 2/3: inline parametric diagram renderer (_renderDiagramSvg, canon
   it('the renderer exists in source', () => {
     expect(m).toBeTruthy();
   });
+  const host = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+  const policy = sliceBetween(host, '// __ALLO_SANITIZE_HTML_BEGIN__', '// __ALLO_SANITIZE_HTML_END__', { file: 'AlloFlowANTI.txt' });
+  const accept = new Function(policy + '\nreturn sanitizeSvgGraph;')();
+  it.each([
+    ['base10', { mode: 'tenFrame', count: 7 }],
+    ['base10', { mode: 'counters', value: -4 }],
+    ['base10', { thousands: 1, hundreds: 2, tens: 3, ones: 4 }],
+    ['base10', { mode: 'fracBars', numerator: 5, denominator: 6 }],
+    ['numberline', { range: { min: 0, max: 3 }, markers: [{ value: 2, label: 'Q & A' }] }],
+    ['coordinate', { points: [{ x: 5, y: 5, label: 'P' }] }],
+    ['fractions', { numerator: 8, denominator: 6 }],
+    ['protractor', { angle: 105 }],
+    ['protractor', { angle: 400 }],
+  ])('renders %s with the same static drawing restrictions as the worksheet', (tool, state) => {
+    for (const title of ['Count the groups', 'Draw & compare <two> models']) {
+      const svg = render(tool, state, title);
+      expect(accept(svg)).toBe(svg);
+      expect(svg).toContain('<desc>');
+      expect(svg).not.toContain('<two>');
+      expect(accept(svg.replace('<svg ', '<svg style="max-width:360px" '))).toBe('');
+    }
+  });
+
+  it('uses numeric as well as labeled positions, without adding a zero for an absent marker', () => {
+    const svg = render('numberline', { markers: [null, -2, 0, 3.5, { value: 12, label: 'Q & A' }] }, 'Trail');
+    expect(accept(svg)).toBe(svg);
+    expect(svg.match(/<circle /g)).toHaveLength(4);
+    expect(svg).toContain('Number line from -2 to 12. Marked: -2, 0, 3.5, Q &amp; A at 12.');
+  });
+
+  it('points edge labels toward the inside of the grid', () => {
+    const svg = render('coordinate', { points: [{ x: 5, y: 5, label: 'P' }, { x: -5, y: -5, label: 'Q' }] }, 'Corners');
+    expect(svg).toMatch(/text-anchor="end" y="30"[^>]*>P \(5, 5\)/);
+    expect(svg).toMatch(/text-anchor="start" y="217"[^>]*>Q \(-5, -5\)/);
+  });
+
   it('numberline → accessible SVG with title/desc/role + the marker label', () => {
     const svg = render('numberline', { range: { min: 0, max: 10 }, markers: [{ value: 5, label: 'A' }] }, 'My line');
     expect(svg).toContain('<svg');

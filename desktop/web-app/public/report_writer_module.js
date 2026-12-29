@@ -9129,6 +9129,7 @@ Return ONLY valid JSON:
         }
         if (ready) return h(api.Boundary, {
             React, feature: 'report-writer', onClose: props.onClose,
+            setupDialog: true,
             practiceDoor: {
                 title: __alloT('report_writer.practice_door_title', 'Just learning or practicing?'),
                 description: __alloT('report_writer.practice_door_desc', 'Try the built-in ADHD-Combined or SLD-Reading sample case with no password, recovery key, or backup. Nothing is saved after you close this tab.'),

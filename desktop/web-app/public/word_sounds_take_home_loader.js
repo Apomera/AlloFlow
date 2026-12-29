@@ -60,6 +60,7 @@
     start: 'Start',
     continue: 'Continue where I left off',
     continue_whose: 'Answers so far by: {name}.',
+    different_learner: 'This code does not match the saved work. Use the original code to continue. For a new turn, let the last learner save first, then choose Start over.',
     start_over: 'Start over',
     start_over_confirm: 'Starting over erases the answers so far.',
     keep_going: 'Keep my answers',
@@ -409,6 +410,7 @@
     // and some of the wording (packets_qr_crypto.js compactResult); a result too long for one code is refused.
     qr_trimmed: 'Every question is counted in this QR code. To fit in one code, some details are left out (the time on each question, or the words of some questions). The saved results file has all of them.',
     qr_too_long: 'This result is too long for one QR code. Save the results file and hand that in instead.',
+    qr_writing_short: 'QR summary only. Your writing does not fit in the code. Save your complete results file and give it to your teacher before leaving.',
     qr_error: 'Could not make the QR code in this browser. Save the results file instead.',
     qr_about: 'QR results: enabled for teacher key {fp} (X25519 + HKDF-SHA-256 + ChaCha20-Poly1305). The code is locked on this device; the file holds only a lock-only key, and the teacher opens the code with their QR password. Nothing is sent over the internet.',
     qr_about_key: 'QR results: enabled for teacher key {fp} (X25519 + HKDF-SHA-256 + ChaCha20-Poly1305). The code is locked on this device; the file holds only a lock-only key, and only the teacher\'s private key file opens the code. Nothing is sent over the internet.',
@@ -578,7 +580,30 @@
   // summary and the text the integrity value covers. Uses only its argument (a
   // result object, as saved): it is embedded in the learner's file with
   // toString() and also checks returned files in the app.
-  function packetCsv(result) {
+  // Optional Guided Reading provenance columns for packetCsv. Embedded only in
+  // reading/pathway packets; always active on the host via resultsCsv().
+  function packetCsvReading(r, list, text, count) {
+    var reading = r.pathwayEvidence && r.pathwayEvidence.route === 'full' ? r.pathwayEvidence : null;
+    var header = reading ? ['route', 'content_version', 'scoring_rule', 'attempted_at', 'new_item', 'story_form', 'story_passed',
+      'attempt_number', 'review_key', 'item_prompt', 'item_stimulus', 'step_coverage'] : [];
+    var observations = reading && list.some(function (it) { return it && (it.oral_use || it.writing_support); })
+      ? 'recorded_at writing_support oral_use oral_rule oral_form oral_confirmed oral_timing passage_words oral_phrasing oral_expression oral_retell words_read oral_errors self_corrections accuracy_pct untimed oral_seconds wcpm practice_wcpm earlier_wcpm'.split(' ') : [];
+    header = header.concat(observations);
+    return {
+      header: header,
+      isPractice: function (activity) { return activity === 'pathway_oral_wcpm' || activity === 'pathway_cer_write'; },
+      reflected: function (it, activity) { return activity === 'comp_reflect' && it.practice === 'practice' && Array.isArray(it.responses) && /^'/.test(it.responses[0]); },
+      quoteResp: function (v, activity, reflected) { return reflected || (observations.length && activity === 'pathway_cer_write') ? text(v).replace(/^'/, "''") : text(v); },
+      cells: function (it, i) {
+        return (reading ? [text(reading.route), text(reading.contentVersion), text(it.rule || reading.rule), text(it.timestamp),
+          it.newItem == null ? '' : (it.newItem ? 1 : 0), text(it.storyForm), it.storyPassed ? 1 : 0, count(it.sequence),
+          text(it.reviewKey), text(it.prompt), text(it.stimulus), i === 0 ? text(reading.coverage) : ''] : [])
+          .concat(observations.map(function (k) { return text(k === 'recorded_at' ? it.recordedAt : it[k]); }));
+      },
+    };
+  }
+
+  function packetCsv(result, extra) {
     var r = result || {};
     var packet = r.packet && typeof r.packet === 'object' ? r.packet : {};
     var text = function (v) { return v == null ? '' : typeof v === 'string' ? v : typeof v === 'object' ? JSON.stringify(v) : String(v); };
@@ -611,6 +636,8 @@
     // activity a follow-up item came from, or which sound a missed first-pass item was for. Files without them are unchanged.
     var hasTeachDetail = list.some(function (it) { return it && (it.teachKind || it.taughtFrom || it.missedSound); });
     if (hasTeachDetail) header.push('teach_kind', 'taught_from', 'missed_sound');
+    var rx = typeof extra === 'function' ? extra(r, list, text, count) : null;
+    if (rx && rx.header.length) header = header.concat(rx.header);
     var summary = { itemsGiven: 0, attempted: 0, correct: 0, firstTry: 0, accuracyPct: 0, byActivity: [] };
     var by = {};
     // 2026-11-17: the recall times of the facts that were right at the first try from memory (item.recallMs).
@@ -618,7 +645,7 @@
     var rows = list.map(function (it, i) {
       it = it && typeof it === 'object' ? it : {};
       var activity = text(it.activity);
-      var practice = !!it.practice || activity === 'letter_tracing' || it.part === 'teaching';
+      var practice = !!it.practice || activity === 'letter_tracing' || it.part === 'teaching' || !!(rx && rx.isPractice(activity));
       var a = by['a:' + activity];
       if (!a) { a = by['a:' + activity] = { activity: activity, items: 0, correct: 0, firstTry: 0 }; summary.byActivity.push(a); }
       if (!practice) {
@@ -629,19 +656,22 @@
         if (it.firstTry && it.recallMs != null && isFinite(Number(it.recallMs)) && Number(it.recallMs) >= 0) recall.push(Math.round(Number(it.recallMs)));
       }
       var supports = it.supports && typeof it.supports === 'object' ? Object.keys(it.supports).map(function (k) { return k + ':' + text(it.supports[k]); }).join(';') : '';
+      var reflected = !!(rx && rx.reflected(it, activity));
+      if (reflected) supports += (supports ? ';' : '') + 'csv_quote_v1';
       var teachObj = it.teach && typeof it.teach === 'object' ? it.teach : null;
       var taughtSound = text(it.taughtSound || (teachObj && teachObj.sound));
       var pickedSound = text(it.pickedSound || (teachObj && teachObj.picked));
       var teachSupports = Array.isArray(it.supportsUsed) ? it.supportsUsed.join('>') : (teachObj && Array.isArray(teachObj.supports) ? teachObj.supports.join('>') : '');
       return ['alloflow-packet-result/1', session, text(packet.id), text(packet.version), text(packet.form), text(packet.mode), learner,
         text(r.startedLocal), text(r.finishedLocal), seconds, Number(it.n) || i + 1, text(it.itemId), activity, Object.prototype.hasOwnProperty.call(titles, activity) ? text(titles[activity]) : '',
-        practice ? 0 : 1, text(it.word), text(it.target), (Array.isArray(it.responses) ? it.responses : []).map(text).join(' | '),
+        practice ? 0 : 1, text(it.word), text(it.target), (Array.isArray(it.responses) ? it.responses : []).map(rx ? function (v) { return rx.quoteResp(v, activity, reflected); } : text).join(' | '),
         it.correct ? 1 : 0, it.firstTry ? 1 : 0, Number(it.attempts) || 0, Math.max(0, Math.round(Number(it.ms) || 0)), supports, text(it.flag)]
         .concat(probe ? [count(it.digitsCorrect), count(it.digitsPossible)] : [])
         .concat(hasHelp ? [text(it.helpMode || packet.helpMode), it.helpLevel == null ? '' : count(it.helpLevel),
           Array.isArray(it.stepsSeen) ? it.stepsSeen.join('>') : '', it.modeledFirst ? 1 : 0, text(it.soundSource), text(it.phase || packet.phase || r.phase)] : [])
         .concat(hasDynamicParts ? [text(it.part), taughtSound, pickedSound, teachSupports, text(it.transferType), count(it.itemsAfterTeaching)] : [])
-        .concat(hasTeachDetail ? [text(it.teachKind), text(it.taughtFrom), text(it.missedSound)] : []);
+        .concat(hasTeachDetail ? [text(it.teachKind), text(it.taughtFrom), text(it.missedSound)] : [])
+        .concat(rx ? rx.cells(it, i) : []);
     });
     // Empty when nothing is scored (a read-along, Letter Trace alone): 0 would read as a result.
     summary.accuracyPct = summary.itemsGiven ? Math.round(summary.correct / summary.itemsGiven * 100) : '';
@@ -719,6 +749,8 @@
     };
   }
 
+  function resultsCsv(result) { return packetCsv(result, packetCsvReading); }
+
   // Class Mailbox send: embedded ONLY in a file that has a mailbox. The pack
   // capability (id + k) and chunked `putsubmission` protocol a hosted homework
   // link uses. Plain-text POST, so there is no preflight.
@@ -728,7 +760,7 @@
       var ctrl = typeof win.AbortController === 'function' ? new win.AbortController() : null;
       var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
       var clear = function () { if (timer !== null) { clearTimeout(timer); timer = null; } };
-      var init = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' };
+      var init = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow', credentials: 'omit', referrerPolicy: 'no-referrer' };
       if (ctrl) init.signal = ctrl.signal;
       return win.fetch(target.url, init)
         .then(function (r) { if (r && r.ok === false) throw new Error('HTTP ' + r.status); return r.json(); })
@@ -739,7 +771,50 @@
       for (var at = 0; at < payload.length; at += 60000) parts.push(payload.slice(at, at + 60000));
       return parts.reduce(function (chain, data, i) {
         return chain.then(function () { return post({ a: 'putsubmission', id: target.packId, k: target.secret, sid: sid, part: i + 1, of: parts.length, data: data }); });
-      }, Promise.resolve(null));
+      }, Promise.resolve(null)).then(function (receipt) {
+        if (!receipt || typeof receipt.filename !== 'string' || !receipt.filename.trim()) throw new Error('Missing receipt');
+        return receipt;
+      });
+    };
+  }
+
+  // The sandboxed Lite player has no network permission or room key. Only
+  // its own trusted parent can encrypt the work and confirm the final send.
+  function takeHomeLiteMailbox(win, target, bridge) {
+    var sequence = 0;
+    return function (sid, payload) {
+      return new Promise(function (resolve, reject) {
+        var link = bridge();
+        if (!link || !link.origin || link.origin === '*' || win.parent === win) { reject(new Error('Missing lesson host')); return; }
+        var id = sid + '-' + (++sequence);
+        var received = false, acknowledge;
+        function clear() {
+          win.removeEventListener('message', reply);
+          win.clearTimeout(timer);
+        }
+        function reply(event) {
+          var msg = event.data;
+          if (event.source !== win.parent || event.origin !== link.origin || !msg || msg.reqId !== id) return;
+          if (received && msg.kind === 'alloflow-packet-lite-collected') {
+            clear();
+            acknowledge(true);
+          } else if (!received && msg.kind === 'alloflow-packet-lite-submit-reply') {
+            if (msg.ok !== true || msg.filename !== 'lite-' + sid + '.json') {
+              clear();
+              reject(new Error('Missing receipt'));
+              return;
+            }
+            received = true;
+            win.clearTimeout(timer);
+            timer = win.setTimeout(clear, 125000);
+            resolve({ filename: msg.filename, collected: new Promise(function (done) { acknowledge = done; }) });
+          }
+        }
+        var timer = win.setTimeout(function () { clear(); reject(new Error('Turn-in timed out')); }, 90000);
+        win.addEventListener('message', reply);
+        try { link.tell({ kind: 'alloflow-packet-lite-submit', reqId: id, sid: sid, payload: payload }); }
+        catch (err) { clear(); reject(err); }
+      });
     };
   }
 
@@ -763,6 +838,12 @@
         run.sent = receipt.filename.slice(0, 120);
         view.save();
         view.show(L.auto_received, 'ok');
+        if (receipt.collected) receipt.collected.then(function () {
+          if (view.run !== run || !view.active()) return;
+          run.collected = true;
+          view.save();
+          view.show(L.auto_collected, 'ok');
+        });
       }).catch(function () {
         if (pending === run) pending = null;
         if (view.run === run && view.active()) view.show(L.auto_wait, 'warn', true);
@@ -13804,7 +13885,8 @@
       // Only a Google Apps Script web app can be a send target: that is all
       // the file's network policy allows, and all a Class Mailbox ever is.
       submit: opts.submit && /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(str(opts.submit.url)) && /^PK-[0-9a-f-]{36}$/i.test(str(opts.submit.packId))
-        ? Object.assign({ url: str(opts.submit.url), packId: str(opts.submit.packId), secret: str(opts.submit.secret).slice(0, 64), expiresAt: str(opts.submit.expiresAt).slice(0, 40) }, opts.submit.auto === true ? { auto: true } : {}) : null,
+        ? Object.assign({ url: str(opts.submit.url), packId: str(opts.submit.packId), secret: str(opts.submit.secret).slice(0, 64), expiresAt: str(opts.submit.expiresAt).slice(0, 40) },
+          opts.submit.auto === true ? { auto: true } : {}, opts.submit.lite === true ? { lite: true } : {}) : null,
     };
     if (normHelpPlan) lesson.helpPlan = normHelpPlan;
     if (teachData) lesson.teach = teachData;
@@ -14462,7 +14544,6 @@
       }
     }, true);
     win.addEventListener('pagehide', stopScan);
-    win.addEventListener('unload', stopScan);
     win.addEventListener('scroll', queue, true);
     win.addEventListener('resize', function () { copy = null; queue(); if (p.focus && text) paint(); });
     groups.choices.box.hidden = !o.choices;
@@ -14494,6 +14575,7 @@
     apply();
     return {
       item: function (r) { rec = r && !r.done ? r : null; if (p.bold) paintBold(); scan(); mark(); if (p.scan && rec) syncScan(); },
+      set: set,
       stopScan: stopScan,
       reset: function (d) { rec = null; clean(d); apply(); more.open = false; panel.classList.remove('lt-m'); showPanel(false); },
       dock: function (h) { h.parentNode.insertBefore(bar, h.nextSibling); h.parentNode.insertBefore(panel, bar.nextSibling); },
@@ -15458,6 +15540,820 @@
   // two_tabs. Nothing is shared where the storage refuses (the open page's frame). A SAVE says "Your browser is saving" (saving_file): a download
   // cannot be seen to finish. A SOUND that does not play is said on the item too (sound_failed), and a clip with no
   // progress for 5 s settles, so Hear all and an opening never stay stuck. screen() clears #live.
+  // Optional practice-only Sound Warm-Up and Vocab Preview ("Learn the words
+  // first") decks: embedded only when lesson.soundWarmup or lesson.previewWords
+  // is present, never in Check/Probe files.
+  function takeHomeWarmup(opts) {
+    var win = opts.win, lesson = opts.lesson, L = opts.L, kit = opts.kit, el = opts.el, fmt = opts.fmt;
+    var screen = opts.screen, announce = opts.announce, playAll = opts.playAll, stop = opts.stop;
+    var save = opts.save, renderItem = opts.next;
+    var hasSoundWarmup = function () {
+      var st = opts.state();
+      return lesson.soundWarmup && Array.isArray(lesson.soundWarmup.sounds) && lesson.soundWarmup.sounds.length > 0
+        && st && !st.soundWarmupDone && (st.index || 0) === 0;
+    };
+    var hasVocabPreview = function () {
+      var st = opts.state();
+      return lesson.previewWords && Array.isArray(lesson.previewWords.rows) && lesson.previewWords.rows.length > 0
+        && st && !st.previewDone && (st.index || 0) === 0;
+    };
+    var renderVocabPreview = function (idx) {
+      var rows = lesson.previewWords && Array.isArray(lesson.previewWords.rows) ? lesson.previewWords.rows : [];
+      var st = opts.state(), tools = opts.tools();
+      if (!rows.length) {
+        if (st) { st.previewDone = true; save(); }
+        renderItem();
+        return;
+      }
+      var at = Math.max(0, Math.min(rows.length - 1, Math.floor(Number(idx) || 0)));
+      var row = rows[at];
+      var previewVoice = kit.deviceVoice ? kit.deviceVoice(win, lesson.language || 'en', function () {
+        var r = tools && tools.speedRate ? tools.speedRate() : 1;
+        if (tools && tools.getExtra && tools.getExtra('audioSpeed') && r > 0.75) r = 0.75;
+        return r;
+      }) : null;
+      var stopPreviewAudio = function () {
+        stop(true);
+        if (previewVoice && typeof previewVoice.stop === 'function') { try { previewVoice.stop(); } catch (_) {} }
+      };
+      var finishPreview = function () {
+        stopPreviewAudio();
+        if (st) { st.previewDone = true; save(); }
+        renderItem();
+      };
+      var title = L.vocab_preview_title || 'Learn the words first';
+      var intro = L.vocab_preview_intro || 'Read or listen to each word before practice starts.';
+      var means = row.def ? fmt(L.vocab_teach_means || 'It means: {meaning}', { meaning: row.def }) : '';
+      var example = row.example ? fmt(L.vocab_teach_example || 'For example: {sentence}', { sentence: row.example }) : '';
+      var picSrc = row.image && lesson.images && lesson.images[row.image] ? lesson.images[row.image] : null;
+      var wordClip = row.wordAudio && lesson.audio && lesson.audio[row.wordAudio] ? row.wordAudio : '';
+      var defClip = row.defAudio && lesson.audio && lesson.audio[row.defAudio] ? row.defAudio : '';
+      var canVoice = !!(previewVoice && typeof previewVoice.available === 'function' && previewVoice.available());
+      var hearBtn = (wordClip || defClip || canVoice) ? el('button', {
+        type: 'button',
+        'data-vocab-preview-hear': '1',
+        style: 'min-height:48px',
+        on: {
+          click: function () {
+            stopPreviewAudio();
+            var clips = [];
+            if (wordClip) clips.push(wordClip);
+            if (defClip) clips.push(defClip);
+            if (clips.length) {
+              playAll(clips);
+            } else if (previewVoice && typeof previewVoice.speak === 'function') {
+              previewVoice.speak(row.word + (row.def ? '. ' + row.def : '') + (row.example ? '. ' + row.example : ''));
+            }
+          }
+        },
+        text: L.vocab_preview_hear || 'Hear word'
+      }) : null;
+      var isLast = at >= rows.length - 1;
+      var navRow = el('div', { class: 'row', style: 'margin-top:14px;gap:10px;flex-wrap:wrap' }, [
+        at > 0 ? el('button', {
+          type: 'button',
+          'data-vocab-preview-prev': '1',
+          on: { click: function () { stopPreviewAudio(); renderVocabPreview(at - 1); } },
+          text: L.vocab_preview_prev || 'Previous word'
+        }) : null,
+        !isLast ? el('button', {
+          type: 'button',
+          class: 'primary',
+          'data-vocab-preview-next': '1',
+          on: { click: function () { stopPreviewAudio(); renderVocabPreview(at + 1); } },
+          text: L.vocab_preview_next || 'Next word'
+        }) : null,
+        el('button', {
+          type: 'button',
+          class: isLast ? 'primary' : '',
+          'data-vocab-preview-start': '1',
+          on: { click: finishPreview },
+          text: L.vocab_preview_start || 'Start practice'
+        }),
+      ]);
+      screen(title, [
+        el('div', { class: 'card', 'data-vocab-preview': '1', role: 'region', 'aria-label': title }, [
+          el('p', { class: 'muted', style: 'margin:0 0 4px', 'data-vocab-preview-count': '1', text: fmt(L.vocab_preview_count || 'Word {n} of {total}', { n: at + 1, total: rows.length }) }),
+          el('p', { class: 'muted', style: 'margin:0 0 12px', text: intro }),
+          el('div', { style: 'padding:14px 16px;border:2px solid var(--accent);border-radius:12px;background:var(--soft)' }, [
+            picSrc ? el('div', { style: 'margin:0 0 8px' }, [el('img', { src: picSrc, alt: '', style: 'max-width:160px;max-height:140px;object-fit:contain;border-radius:10px;display:block' })]) : null,
+            el('p', { class: 'letters', lang: lesson.language || 'en', 'data-vocab-preview-word': '1', style: 'font-size:1.85rem;margin:4px 0 8px', text: row.word }),
+            means ? el('p', { lang: lesson.language || 'en', 'data-vocab-preview-def': '1', style: 'margin:6px 0;font-size:1.15rem;line-height:1.5', text: means }) : null,
+            example ? el('p', { lang: lesson.language || 'en', 'data-vocab-preview-example': '1', style: 'margin:6px 0;font-size:1.1rem;line-height:1.5', text: example }) : null,
+            hearBtn ? el('div', { class: 'row', style: 'margin-top:10px' }, [hearBtn]) : null,
+          ]),
+          navRow,
+        ]),
+      ], false, false);
+      announce(title + '. ' + fmt(L.vocab_preview_count || 'Word {n} of {total}', { n: at + 1, total: rows.length }) + '. ' + row.word + (means ? '. ' + means : ''));
+    };
+    var renderSoundWarmup = function (idx) {
+      var rows = lesson.soundWarmup && Array.isArray(lesson.soundWarmup.sounds) ? lesson.soundWarmup.sounds : [];
+      var st = opts.state(), tools = opts.tools();
+      if (!rows.length) {
+        if (st) { st.soundWarmupDone = true; save(); }
+        if (hasVocabPreview()) renderVocabPreview(0); else renderItem();
+        return;
+      }
+      var at = Math.max(0, Math.min(rows.length - 1, Math.floor(Number(idx) || 0)));
+      var row = rows[at];
+      var wVoice = kit.deviceVoice ? kit.deviceVoice(win, lesson.language || 'en', function () {
+        var r = tools && tools.speedRate ? tools.speedRate() : 1;
+        if (tools && tools.getExtra && tools.getExtra('audioSpeed') && r > 0.75) r = 0.75;
+        return r;
+      }) : null;
+      var stopWarmupAudio = function () {
+        stop(true);
+        if (wVoice && typeof wVoice.stop === 'function') { try { wVoice.stop(); } catch (_) {} }
+      };
+      var finishWarmup = function () {
+        stopWarmupAudio();
+        if (st) { st.soundWarmupDone = true; save(); }
+        if (hasVocabPreview()) renderVocabPreview(0); else renderItem();
+      };
+      var title = L.sound_warmup_title || 'Warm up target sounds';
+      var intro = L.sound_warmup_intro || 'Watch, listen, and say each sound out loud before practice starts.';
+      var soundClip = row.audio && lesson.audio && lesson.audio[row.audio] ? row.audio : '';
+      var exClip = row.exampleAudio && lesson.audio && lesson.audio[row.exampleAudio] ? row.exampleAudio : '';
+      var canVoice = !!(wVoice && typeof wVoice.available === 'function' && wVoice.available());
+      var hearBtn = (soundClip || exClip || canVoice) ? el('button', {
+        type: 'button',
+        'data-sound-warmup-hear': '1',
+        style: 'min-height:48px',
+        on: {
+          click: function () {
+            stopWarmupAudio();
+            var clips = [];
+            if (soundClip) clips.push(soundClip);
+            if (exClip) clips.push(exClip);
+            if (clips.length) playAll(clips);
+            else if (wVoice && typeof wVoice.speak === 'function') wVoice.speak(row.sound + (row.example ? ', as in ' + row.example : ''));
+          }
+        },
+        text: L.sound_warmup_hear || 'Hear sound'
+      }) : null;
+      var isLast = at >= rows.length - 1;
+      var navRow = el('div', { class: 'row', style: 'margin-top:14px;gap:10px;flex-wrap:wrap' }, [
+        at > 0 ? el('button', {
+          type: 'button',
+          'data-sound-warmup-prev': '1',
+          on: { click: function () { stopWarmupAudio(); renderSoundWarmup(at - 1); } },
+          text: L.sound_warmup_prev || 'Previous sound'
+        }) : null,
+        !isLast ? el('button', {
+          type: 'button',
+          class: 'primary',
+          'data-sound-warmup-next': '1',
+          on: { click: function () { stopWarmupAudio(); renderSoundWarmup(at + 1); } },
+          text: L.sound_warmup_next || 'Next sound'
+        }) : null,
+        el('button', {
+          type: 'button',
+          class: isLast ? 'primary' : '',
+          'data-sound-warmup-start': '1',
+          on: { click: finishWarmup },
+          text: L.sound_warmup_start || 'Start practice'
+        }),
+      ]);
+      screen(title, [
+        el('div', { class: 'card', 'data-sound-warmup': '1', role: 'region', 'aria-label': title }, [
+          el('p', { class: 'muted', style: 'margin:0 0 4px', 'data-sound-warmup-count': '1', text: fmt(L.sound_warmup_count || 'Sound {n} of {total}', { n: at + 1, total: rows.length }) }),
+          el('p', { class: 'muted', style: 'margin:0 0 12px', text: intro }),
+          el('div', { style: 'padding:14px 16px;border:2px solid var(--accent);border-radius:12px;background:var(--soft)' }, [
+            el('p', { class: 'letters', lang: lesson.language || 'en', 'data-sound-warmup-sound': '1', style: 'font-size:2.2rem;margin:4px 0 8px', text: row.label || ('/' + row.sound + '/') }),
+            row.example ? el('p', { lang: lesson.language || 'en', style: 'margin:6px 0;font-size:1.2rem;font-weight:700', text: 'As in: ' + row.example }) : null,
+            el('p', { class: 'muted', style: 'margin:6px 0;font-size:1.05rem', text: row.cue || '1. Watch & listen. 2. Say it together. 3. Say it on your own.' }),
+            hearBtn ? el('div', { class: 'row', style: 'margin-top:10px' }, [hearBtn]) : null,
+          ]),
+          navRow,
+        ]),
+      ], false, false);
+      announce(title + '. ' + (row.label || row.sound) + (row.example ? ', as in ' + row.example : ''));
+    };
+    if (hasSoundWarmup()) { renderSoundWarmup(0); return true; }
+    if (hasVocabPreview()) { renderVocabPreview(0); return true; }
+    return false;
+  }
+
+  // Reading/grammar/morphology/placement rules: embedded only when those
+  // activities are in the lesson, keeping check and phonics files lean.
+  function takeHomeReadingRules(el, L) {
+    return {
+      prepItem: function (check, entry, item, rec) {
+        var shownExample = !check && item.modeledInLesson === true && /^(?:gram_|morph_)/.test(entry.activity);
+        if (shownExample || (!check && entry.activity === 'morph_meaning' && item.isTransferSlot === true && item.practice === true)) {
+          rec.practice = 'practice';
+          if (shownExample) {
+            rec.supports = rec.supports || {};
+            rec.supports.model = 1;
+          }
+        }
+        return shownExample;
+      },
+      exampleNote: function () {
+        return el('p', { class: 'muted', 'data-practice-example': '', text: ({
+          es: 'Practica con el ejemplo que viste. Esta respuesta no cuenta para la puntuación.',
+          fr: 'Entraîne-toi avec l’exemple que tu as vu. Cette réponse ne compte pas dans le score.',
+          pt: 'Pratique com o exemplo que você viu. Esta resposta não conta para a pontuação.'
+        })[String(L.lang || '').slice(0, 2)] || 'Try the example you saw. This practice turn does not count toward your score.' });
+      },
+      isSummary: function (e) { return e.activity === 'hs_placement_summary'; },
+      skipHalfway: function (he) {
+        return he.activity === 'hs_placement_summary' || /^(?:gram|morph|comp)_model$/.test(he.activity) ||
+          !!(he.item && (he.item.modeledInLesson || (he.item.isTransferSlot && he.item.practice)));
+      },
+      recordReflect: function (rec, response, o, feedback, finishPractice) {
+        if (rec.activity !== 'comp_reflect') return false;
+        rec.attempts++; rec.practice = 'practice';
+        rec.responses = [String(response || '').slice(0, 1400)];
+        feedback.className = 'status ok'; feedback.textContent = o.correctText || 'Saved for teacher review.';
+        finishPractice();
+        return true;
+      },
+    };
+  }
+
+  // Keep the storage implementation out of reading files entirely. Ordinary
+  // take-home packets continue to use their existing per-packet browser place.
+  function takeHomeBrowserPlace(win, storageKey) {
+    return {
+      write: function (text) { if (text != null) win.localStorage.setItem(storageKey, text); else win.localStorage.removeItem(storageKey); },
+      read: function () { return win.localStorage.getItem(storageKey); }
+    };
+  }
+
+  // Serialized into both ordinary practice and Guided Reading. A new lock
+  // belongs to one copy only. No credentials, draft or unlock session pass
+  // through the results, launcher bridge, teacher keys or browser storage.
+  function takeHomeStudentPause(win, doc, parse) {
+    var preferLock = false, cancelPanel = null, changed = null, confirmed = null;
+    var protection = 'alloflow-student-lock/1';
+    function node(tag, text, attrs) {
+      var n = doc.createElement(tag);
+      if (text) n.textContent = text;
+      Object.keys(attrs || {}).forEach(function (key) { n.setAttribute(key, attrs[key]); });
+      return n;
+    }
+    function button(text, key) {
+      var b = node('button', text, { type: 'button' });
+      b.setAttribute('data-pause-' + key, '');
+      return b;
+    }
+    function field(box, title, type, key) {
+      var label = node('label', title + ' ', { style: 'display:block;margin:.5em 0' });
+      var input = node('input', '', { type: type, autocomplete: type === 'password' ? 'new-password' : 'off',
+        style: 'max-width:100%;box-sizing:border-box', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' });
+      input.setAttribute('data-pause-' + key, '');
+      if (type === 'password') input.maxLength = 256;
+      label.appendChild(input);
+      box.appendChild(label);
+      return input;
+    }
+    function say(note, message) { note.textContent = message; note.focus(); }
+    function cryptoReady() { return win.crypto && win.crypto.subtle && win.TextEncoder && win.TextDecoder; }
+    function utf8(value) { return new win.TextEncoder().encode(value); }
+    function random(n) { return win.crypto.getRandomValues(new win.Uint8Array(n)); }
+    function pack(raw) {
+      var bytes = new win.Uint8Array(raw), out = '';
+      for (var i = 0; i < bytes.length; i += 8192) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+      return win.btoa(out);
+    }
+    function unpack(raw, size) {
+      if (typeof raw !== 'string' || !raw) throw new Error('Missing data');
+      var binary = win.atob(raw);
+      if (size && binary.length !== size) throw new Error('Incomplete copy');
+      var bytes = new win.Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+    function wrapAlgorithm(kind, key, iv) {
+      return { name: 'AES-GCM', iv: iv, additionalData: utf8(protection + '|' + kind + '|' + key) };
+    }
+    function passwordKey(value, salt, use) {
+      var api = win.crypto.subtle;
+      return api.importKey('raw', utf8(value), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+        return api.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: salt }, base,
+          { name: 'AES-GCM', length: 256 }, false, [use]);
+      });
+    }
+    function recoveryKey(code, use) {
+      var clean = code.toUpperCase().replace(/[\s-]/g, '');
+      if (!/^[A-F0-9]{32}$/.test(clean)) throw new Error('Check recovery code');
+      var bytes = new win.Uint8Array(clean.match(/../g).map(function (b) { return parseInt(b, 16); }));
+      return win.crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, [use]);
+    }
+    async function lock(kind, text, password) {
+      var api = win.crypto.subtle, salt = random(16), passIv = random(12), codeIv = random(12), iv = random(12);
+      var code = Array.from(random(16), function (n) { return ('0' + n.toString(16)).slice(-2); }).join('').toUpperCase().match(/..../g).join('-');
+      var contents = await api.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+      var pw = await passwordKey(password, salt, 'wrapKey');
+      var backup = await recoveryKey(code, 'wrapKey');
+      return { code: code, wire: { kind: kind, protection: protection, salt: pack(salt), passIv: pack(passIv), codeIv: pack(codeIv), iv: pack(iv),
+        passwordKey: pack(await api.wrapKey('raw', contents, pw, wrapAlgorithm(kind, 'password', passIv))),
+        recoveryKey: pack(await api.wrapKey('raw', contents, backup, wrapAlgorithm(kind, 'code', codeIv))),
+        work: pack(await api.encrypt(wrapAlgorithm(kind, 'work', iv), contents, utf8(text))) } };
+    }
+    async function unlock(wire, secret, useCode) {
+      var api = win.crypto.subtle;
+      var wrapping = useCode ? await recoveryKey(secret, 'unwrapKey') : await passwordKey(secret, unpack(wire.salt, 16), 'unwrapKey');
+      var tag = useCode ? 'code' : 'password';
+      var wrapped = unpack(useCode ? wire.recoveryKey : wire.passwordKey, 48);
+      var iv = unpack(useCode ? wire.codeIv : wire.passIv, 12);
+      var contents = await api.unwrapKey('raw', wrapped, wrapping, wrapAlgorithm(wire.kind, tag, iv), 'AES-GCM', false, ['decrypt']);
+      var bytes = await api.decrypt(wrapAlgorithm(wire.kind, 'work', unpack(wire.iv, 12)), contents, unpack(wire.work));
+      return parse(new win.TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    }
+    function reset() {
+      if (cancelPanel) cancelPanel();
+      preferLock = false;
+      confirmed = changed = cancelPanel = null;
+    }
+    function readCopy(wire, kind, box, note, accept, current) {
+      box.textContent = '';
+      if (!wire || !Object.prototype.hasOwnProperty.call(wire, 'protection')) { accept(wire); return; }
+      if (wire.kind !== kind || wire.protection !== protection) {
+        say(note, 'This file needs a matching, up-to-date activity. Keep the original copy and ask your teacher for help.'); return;
+      }
+      if (!cryptoReady()) {
+        say(note, 'This browser cannot open protected copies. Keep your file and ask your teacher for a supported browser.'); return;
+      }
+      var useCode = field(box, 'Use my recovery code', 'checkbox', 'use-code');
+      var input = field(box, 'Password or recovery code', 'password', 'secret');
+      var openButton = button('Open protected copy', 'unlock');
+      box.appendChild(openButton);
+      box.appendChild(node('p', 'If you forgot your password, use the code saved with this copy. You can ask a teacher you entrusted with it. Your learner code cannot unlock the file.'));
+      function live() { return current() && doc.body.contains(input); }
+      function fail() {
+        if (!live()) return;
+        openButton.disabled = false;
+        say(note, 'Could not open this copy. Check the password or recovery code and try again. Keep your original file. Nothing was replaced.');
+        input.focus();
+      }
+      openButton.addEventListener('click', function () {
+        if (!input.value || !live()) { input.focus(); return; }
+        var attempt = unlock(wire, input.value, useCode.checked);
+        input.value = '';
+        openButton.disabled = true;
+        note.textContent = 'Opening your copy…';
+        attempt.then(function (data) {
+          if (!live()) return;
+          if (!data || data.kind !== kind) { fail(); return; }
+          preferLock = true;
+          box.textContent = '';
+          accept(data);
+        }, fail);
+      });
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); openButton.click(); } });
+      useCode.onchange = function () { input.value = ''; input.focus(); };
+      note.textContent = 'Enter the password for this file, or choose to use your recovery code.';
+      input.focus();
+    }
+    // The browser cannot confirm a download. Keep the warning until the
+    // learner selects that exact copy and it opens with the same answers.
+    function panel(opts) {
+      if (cancelPanel) cancelPanel();
+      var save = opts.save, note = opts.note, pending = null, token = 0;
+      var box = node('div', '', { 'data-private-pause': '', style: 'overflow-wrap:anywhere' });
+      var protect = field(box, 'Protect with a password', 'checkbox', 'protect');
+      var passwordBox = node('div');
+      var password = field(passwordBox, 'New password (8 or more characters)', 'password', 'password');
+      var repeat = field(passwordBox, 'Repeat password', 'password', 'repeat');
+      passwordBox.appendChild(node('p', 'Keep the recovery code separately. You may write it down privately for a trusted teacher. Anyone with both the code and this file can read your work. If you lose both ways to unlock it, we cannot recover this copy.'));
+      box.appendChild(passwordBox);
+      protect.checked = preferLock;
+      passwordBox.hidden = !preferLock;
+      var codeBox = node('div', '', { hidden: '', role: 'group', 'aria-label': 'Private recovery code' });
+      codeBox.appendChild(node('p', 'Write down this recovery code for this copy now. Keep it away from the file. No teacher gets a copy automatically.'));
+      var code = node('strong', '', { 'data-pause-recovery': '', style: 'display:block;user-select:all;letter-spacing:.08em' });
+      codeBox.appendChild(code);
+      var hide = button('I wrote it down. Hide code', 'hide-code');
+      codeBox.appendChild(hide);
+      box.appendChild(codeBox);
+      var check = node('div');
+      var retry = button('Retry download', 'retry');
+      retry.hidden = true;
+      check.appendChild(retry);
+      var verify = field(check, 'Verify saved copy', 'file', 'verify');
+      verify.accept = opts.extension;
+      var prompt = node('div');
+      check.appendChild(prompt);
+      box.appendChild(check);
+      var warning = 'Unsaved changes. Your work is still open. Save again and verify the newest copy before closing.';
+      var blocked = 'Your work is still open. A blocked download or full disk can prevent saving. Retry or ask a teacher for help saving privately or on paper before you close this tab.';
+      function hideCode() { code.textContent = ''; codeBox.hidden = true; }
+      function clean() { password.value = repeat.value = ''; hideCode(); prompt.textContent = ''; verify.value = ''; }
+      function live(ticket) { return token === ticket && doc.body.contains(box); }
+      function forget() { ++token; pending = null; retry.hidden = true; save.disabled = false; clean(); }
+      cancelPanel = forget;
+      function dirty() {
+        if (!doc.body.contains(box)) return;
+        var stamp = opts.stamp();
+        if ((pending && pending.stamp !== stamp) || (confirmed !== null && confirmed !== stamp)) {
+          forget(); confirmed = null; note.textContent = warning;
+        }
+      }
+      changed = dirty;
+      hide.onclick = function () { hideCode(); verify.focus(); };
+      protect.onchange = function () {
+        forget();
+        preferLock = protect.checked;
+        passwordBox.hidden = !preferLock;
+        if (preferLock) password.focus();
+        note.textContent = 'Earlier downloads stay as they were. Keep every copy private.';
+      };
+      function download() {
+        if (!pending || !pending.blob || opts.stamp() !== pending.stamp) { dirty(); return; }
+        var a = node('a', '', { download: pending.name }), url;
+        try {
+          if (!('download' in a)) throw new Error('Download unavailable');
+          url = win.URL.createObjectURL(pending.blob);
+          a.setAttribute('href', url);
+          doc.body.appendChild(a);
+          a.click();
+          say(note, 'Download requested. Check that ' + pending.name + ' is in your private folder. Use Verify saved copy before closing. If it is missing, retry or ask a teacher for help.');
+        } catch (_) { say(note, blocked); }
+        finally {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          if (url) win.setTimeout(function () { win.URL.revokeObjectURL(url); }, 30000);
+        }
+      }
+      retry.onclick = download;
+      save.addEventListener('click', function () {
+        var locked = protect.checked, value = password.value;
+        if (locked && !cryptoReady()) { say(note, 'This browser cannot protect this copy. Your work is still open. Ask your teacher for help. No file was made.'); return; }
+        if (locked && (value.trim().length < 8 || value.trim().toLowerCase() === opts.learner().trim().toLowerCase())) {
+          say(note, 'Choose a password of at least 8 characters, different from your learner code.'); password.focus(); return;
+        }
+        if (locked && value !== repeat.value) { say(note, 'The passwords do not match. Please enter them again.'); repeat.value = ''; repeat.focus(); return; }
+        var data;
+        try { data = opts.capture(locked); } catch (_) { say(note, blocked); return; }
+        if (!data) return;
+        forget();
+        confirmed = null;
+        var ticket = token;
+        function failed() {
+          if (!live(ticket)) return;
+          forget();
+          say(note, locked ? 'Could not protect this copy. Nothing was saved. Your work is still open. Retry or ask your teacher for help.' : blocked);
+        }
+        function ready(wire, recovery) {
+          if (!live(ticket)) return;
+          if (opts.stamp() !== pending.stamp) { dirty(); return; }
+          save.disabled = false;
+          try {
+            pending.wire = wire;
+            pending.text = opts.serialize(wire);
+            pending.blob = new win.Blob([pending.text], { type: opts.mime });
+            if (pending.blob.size > opts.limit) {
+              forget();
+              say(note, 'This copy is too large to reopen. Your work is still open. Ask a teacher for help before closing.');
+              return;
+            }
+            if (recovery) { code.textContent = recovery; codeBox.hidden = false; }
+            retry.hidden = false;
+            download();
+          } catch (_) { failed(); }
+        }
+        try {
+          pending = { stamp: opts.stamp(), name: opts.name(), plain: JSON.stringify(data) };
+          if (!locked) { ready(parse(pending.plain), ''); return; }
+          save.disabled = true;
+          note.textContent = 'Protecting this copy…';
+          lock(opts.kind, pending.plain, value).then(function (result) { ready(result.wire, result.code); }, failed);
+        } catch (_) { failed(); }
+      });
+      verify.onchange = function () {
+        var file = verify.files && verify.files[0], expected = pending;
+        verify.value = '';
+        if (!file) return;
+        if (!expected || !expected.blob || expected.stamp !== opts.stamp()) { say(note, warning); return; }
+        var ticket = ++token;
+        prompt.textContent = '';
+        function current() { return live(ticket) && pending === expected && opts.stamp() === expected.stamp; }
+        function mismatch() { if (current()) say(note, 'This is not the newest complete copy. It may be older or damaged. Choose the latest download or save again. Your work is still open.'); }
+        if (file.size > opts.limit || !String(file.name).toLowerCase().endsWith(opts.extension)) { mismatch(); return; }
+        try {
+          var reader = new win.FileReader();
+          reader.onerror = reader.onabort = mismatch;
+          reader.onload = function () {
+            if (!current()) return;
+            if (reader.result !== expected.text) { mismatch(); return; }
+            try {
+              readCopy(expected.wire, opts.kind, prompt, note, function (value) {
+                if (!current()) return;
+                if (JSON.stringify(value) !== expected.plain) { mismatch(); return; }
+                confirmed = expected.stamp;
+                retry.hidden = true;
+                pending = null;
+                say(note, 'Verified. This copy opens with your current work. Keep the file private. Clear your turn before someone else starts.');
+              }, current);
+            } catch (_) { mismatch(); }
+          };
+          reader.readAsText(file);
+        } catch (_) { mismatch(); }
+      };
+      return box;
+    }
+    return { panel: panel, readCopy: readCopy, reset: reset,
+      changed: function () { if (changed) changed(); },
+      verified: function (stamp) { return confirmed !== null && stamp === confirmed; } };
+  }
+
+  // Reading practice opens in a clean tab. A learner who wants to continue
+  // carries an explicit data file. Never package the lesson, keys or a roster
+  // in that file. A code check prevents a mix-up, it does not authenticate.
+  function takeHomeReadingPlace(win, storageKey, lesson, doc, el, safeParse, edition, studentPause) {
+    var memory = null, serial = 0, draft = null, step = 0;
+    var kind = 'alloflow-reading-pause/1';
+    var currentKind = 'alloflow-reading-pause/2', limit = 2 * 1024 * 1024;
+    var files = studentPause(win, doc, safeParse);
+    var stamp = function () { return (memory || '') + JSON.stringify(draft); };
+    var cacheKeys = ['compMarks', 'compTransferPending', 'compWinStreak', 'compMissStreak',
+      'gramTransferPending', 'gramWinStreak', 'gramMissStreak', 'morphTransferPending', 'morphWinStreak', 'morphMissStreak'];
+    var validCode = function (v) { return typeof v === 'string' && v.trim().length > 0 && v.length <= 60; };
+    var report = function (node, text) { node.textContent = text; node.focus(); };
+    var message = function () { return el('p', { role: 'status', tabindex: '-1', style: 'overflow-wrap:anywhere;margin:6px 0' }); };
+    var cacheOf = function (current, restoring) {
+      var values = {};
+      cacheKeys.forEach(function (k) {
+        if (current && Object.prototype.hasOwnProperty.call(current, k)) values[k] = current[k];
+      });
+      // A later word can refer back to a missed one. Carry only the source
+      // word, never the choices or the target of the follow-up question.
+      if (restoring && current && Array.isArray(current.morphSources)) {
+        values.morphTransferQueue = [];
+        current.morphSources.slice(0, 100).forEach(function (from) {
+          lesson.blocks.some(function (block) {
+            if (block.activity !== 'morph_meaning') return false;
+            var q = block.items.find(function (it) { return it.word === from && it.transferItem; });
+            if (!q) return false;
+            values.morphTransferQueue.push(Object.assign({}, q.transferItem, { fromWord: from }));
+            return true;
+          });
+        });
+      } else if (current && Array.isArray(current.morphTransferQueue)) {
+        values.morphSources = current.morphTransferQueue.map(function (q) { return q.fromWord; });
+      }
+      return values;
+    };
+    // Keep only a reference to any extra question. Reload it from this
+    // lesson's own bank, so a pause does not carry the exercise or its key.
+    var compact = function (work) {
+      if (!work.adaptive) return;
+      var queue = work.adaptive.inserted.map(function (ins) {
+        var e = ins.entry;
+        return { at: ins.at, id: e.item.id, bi: e.bi, n: e.n, ad: e.ad };
+      });
+      work.adaptive = Object.assign({}, work.adaptive, { inserted: queue });
+    };
+    var expand = function (work) {
+      if (work.transferInserted || work.again || work.assignment) return false;
+      if (!work.adaptive) return true;
+      var a = work.adaptive;
+      if (!lesson.adaptiveScaffold || !Array.isArray(a.inserted) || a.inserted.length > 200) return false;
+      var count = lesson.blocks.reduce(function (n, b) { return n + b.items.length; }, 0);
+      var used = Object.create(null);
+      a.inserted = a.inserted.map(function (ref) {
+        var b = lesson.blocks[ref.bi], item, total, list, origin;
+        if (!b || !Number.isInteger(ref.bi) || !Number.isInteger(ref.n) || ref.n < 1 ||
+            !Number.isInteger(ref.at) || ref.at < 0 || ref.at > count++ || typeof ref.id !== 'string' || used[ref.id]) throw new Error('Invalid extra question');
+        used[ref.id] = true;
+        if (ref.ad === 'stretch') {
+          list = lesson.stretchItems || {};
+          list = (Array.isArray(list) ? list : list[b.activity] || []).filter(function (q) {
+            return (!q.activity || q.activity === b.activity) && (q.blockIndex == null || Number(q.blockIndex) === ref.bi);
+          });
+          item = list[ref.n - 1];
+          total = list.length;
+        } else if (ref.ad === 'reinforce') {
+          origin = b.items.find(function (q) { return q.id + '-reinforce-' + ref.n === ref.id; });
+          if (origin) item = Object.assign({}, origin, { id: ref.id });
+          total = ref.n;
+        }
+        if (!item || item.id !== ref.id) throw new Error('Missing extra question');
+        return { at: ref.at, entry: { activity: b.activity, item: item, n: ref.n, total: total, bi: ref.bi, ad: ref.ad } };
+      });
+      return true;
+    };
+    var readable = function (s) {
+      return s && validCode(s.name) && typeof s.sessionId === 'string' && /^[a-f0-9-]{36}$/i.test(s.sessionId) &&
+        typeof s.startedAt === 'string' && isFinite(Date.parse(s.startedAt)) && !s.finishedAt && !s.sent && !s.savedFile &&
+        Array.isArray(s.items) && s.items.length <= 1500 && Number.isInteger(s.index) && s.index >= 0 && s.index < s.items.length &&
+        s.items.every(function (v) {
+          return v && typeof v.activity === 'string' && typeof v.itemId === 'string' &&
+            typeof v.done === 'boolean' && typeof v.correct === 'boolean' && typeof v.firstTry === 'boolean' &&
+            Array.isArray(v.responses) && v.responses.every(function (r) { return typeof r === 'string'; }) &&
+            Number.isInteger(v.attempts) && v.attempts >= 0 && v.supports && typeof v.supports === 'object' && !Array.isArray(v.supports);
+        });
+    };
+    // A draft has no score or responses. Only the current unanswered task
+    // can own it. Resolve every choice against this exact lesson's arrays.
+    function validDraft(part, entry, work) {
+      if (part == null) return true;
+      var rec = work.items[work.index], value = part.value, item = entry.item;
+      if (rec.done || part.index !== work.index || part.activity !== entry.activity || part.itemId !== item.id) return false;
+      function option(n, list) { return Number.isInteger(n) && n >= -1 && Array.isArray(list) && n < list.length; }
+      function distinct(list, choices, max) {
+        return Array.isArray(list) && list.length <= max && list.every(function (n, i) {
+          return option(n, choices) && (n < 0 || list.indexOf(n) === i);
+        });
+      }
+      if (entry.activity === 'comp_reflect') return typeof value === 'string' && value.length <= 1400;
+      if (entry.activity === 'comp_organizer') return !!value && distinct(value.slots, item.chips, item.slots.length) &&
+        value.slots.length === item.slots.length && option(value.picked, item.chips);
+      if (entry.activity === 'gram_spot') return !!value && option(value.segment, item.segments) && option(value.fix, item.fixChoices);
+      if (entry.activity === 'gram_paragraph_edit') return !!value && value.active >= 0 && option(value.active, item.errors) &&
+        distinct(value.segments, item.segments, item.errors.length) && value.segments.length === item.errors.length &&
+        Array.isArray(value.fixes) && value.fixes.length === item.errors.length &&
+        value.fixes.every(function (n, i) { return option(n, item.errors[i].choices); });
+      return entry.activity === 'morph_build' && distinct(value, item.tiles, item.tiles.length) && value.indexOf(-1) < 0;
+    }
+    function forStep(work, entry, rec) {
+      var here = ++step;
+      if (draft && !validDraft(draft, entry, work)) draft = null;
+      if (rec.done || !/^(comp_reflect|comp_organizer|gram_spot|gram_paragraph_edit|morph_build)$/.test(entry.activity)) return null;
+      return {
+        value: draft && draft.value,
+        set: function (value) {
+          if (here !== step || rec.done || rec !== work.items[work.index]) return;
+          draft = { index: work.index, activity: entry.activity, itemId: entry.item.id, value: value };
+          files.changed();
+        }
+      };
+    }
+    var start = function (name, resume) {
+      var note = message();
+      var prompt = el('div');
+      var input = el('input', { type: 'file', accept: '.json,application/json', 'data-reading-resume': '',
+        id: 'reading-resume', style: 'max-width:100%;box-sizing:border-box' });
+      var wrap = el('details', { style: 'margin-top:14px;overflow-wrap:anywhere' }, [
+        el('summary', { text: 'Continue from a pause file' }),
+        el('p', { text: 'Enter the same code above. Choose your private Reading-pause JSON for this activity. Ask your teacher if you are unsure which file to use.' }),
+        el('label', { for: 'reading-resume', text: 'My pause file' }), input, prompt, note
+      ]);
+      name.addEventListener('input', function () { ++serial; prompt.textContent = note.textContent = ''; });
+      input.addEventListener('change', function () {
+        var file = input.files && input.files[0], turn = ++serial, entered = name.value.trim();
+        input.value = '';
+        prompt.textContent = '';
+        if (!file) return;
+        if (!validCode(entered)) { report(note, 'Enter your code above first. Then choose your pause file again.'); return; }
+        if (file.size > limit || !/\.json$/i.test(file.name)) { report(note, 'Choose a Reading-pause JSON file made by this activity (up to 2 MiB).'); return; }
+        var current = function () { return serial === turn && doc.body.contains(input) && name.value.trim() === entered; };
+        var failed = function () { if (current()) report(note, 'This pause file could not be opened. Check the activity, form, code and file with your teacher.'); };
+        function accept(fileData) {
+          if (!current()) return;
+          try {
+            if (!fileData || (fileData.kind !== kind && fileData.kind !== currentKind) ||
+                (fileData.kind === kind ? fileData.draft !== undefined : fileData.draft === undefined) ||
+                fileData.id !== lesson.lessonId || fileData.version !== lesson.revision ||
+                fileData.edition !== edition || !readable(fileData.work) || fileData.work.name.trim().toLowerCase() !== entered.toLowerCase()) {
+              failed(); return;
+            }
+            var work = fileData.work;
+            delete work.tab; delete work.ping;
+            if (!expand(work) || !resume(work, cacheOf(fileData.cache, true), fileData.draft)) failed();
+          } catch (_) { failed(); }
+        }
+        var reader = new win.FileReader();
+        reader.onerror = reader.onabort = failed;
+        reader.onload = function () {
+          if (!current()) return;
+          try {
+            var wire = safeParse(reader.result);
+            if (wire && /^alloflow-reading-pause\//.test(wire.kind) && wire.kind !== kind && wire.kind !== currentKind) {
+              report(note, 'This pause needs a newer activity. Keep the file and ask your teacher for a matching copy.'); return;
+            }
+            files.readCopy(wire, currentKind, prompt, note, accept, current);
+          } catch (_) { failed(); }
+        };
+        try { reader.readAsText(file); } catch (_) { failed(); }
+      });
+      return wrap;
+    };
+    var controls = function (state, cache, capture, clear) {
+      var note = message();
+      var code = el('input', { type: 'text', id: 'pause-code', autocomplete: 'off', maxlength: '60', spellcheck: 'false', style: 'max-width:100%;box-sizing:border-box' });
+      var unnamed = !validCode(state.name);
+      var saveButton = el('button', { type: 'button', 'data-reading-pause': '', text: 'Save and Continue Later' });
+      var close = el('button', { type: 'button', 'data-reading-clear': '', text: 'Clear this turn' });
+      var cancel = el('button', { type: 'button', text: 'Keep working' });
+      var confirm = el('button', { type: 'button', 'data-reading-confirm': '', text: 'Clear and return to start' });
+      var confirmBox = el('div', { hidden: true, class: 'status warn' }, [
+        el('p', { text: 'Unsaved answers will be lost. Check that you have the right file first. Downloads stay on this device until you remove them.' }),
+        el('div', { class: 'row' }, [cancel, confirm])
+      ]);
+      close.addEventListener('click', function () { confirmBox.hidden = false; cancel.focus(); });
+      cancel.addEventListener('click', function () { confirmBox.hidden = true; close.focus(); });
+      confirm.addEventListener('click', clear);
+      var panel = files.panel({
+        save: saveButton, note: note, kind: currentKind, stamp: stamp,
+        limit: limit, mime: 'application/json', extension: '.json', serialize: JSON.stringify,
+        learner: function () { return unnamed ? code.value : state.name; },
+        name: function () { return 'Reading-pause-' + state.sessionId.slice(0, 8) + '-step-' + (state.index + 1) + '.json'; },
+        capture: function (locked) {
+          if (unnamed) {
+            if (!validCode(code.value)) { report(note, 'Enter a code to match your pause file. Use a code you can enter again.'); code.focus(); return; }
+            state.name = code.value.trim();
+          }
+          capture();
+          if (!readable(state)) throw new Error('Incomplete work');
+          var copy = Object.assign({}, state);
+          delete copy.tab; delete copy.ping; delete copy.tools;
+          compact(copy);
+          var part = !state.items[state.index].done && draft;
+          var data = { kind: part || locked ? currentKind : kind, id: lesson.lessonId, version: lesson.revision,
+            edition: edition, work: copy, cache: cacheOf(cache) };
+          if (data.kind === currentKind) data.draft = part || null;
+          return data;
+        }
+      });
+      return el('div', { class: 'card', 'data-reading-handoff': '' }, [
+        el('p', { text: 'Work stays in this tab. Save your place, submitted answers and help. Unfinished writing, organizer slots, grammar edits and word tiles also carry over. Reopen this same activity and choose your pause file.' }),
+        el('p', { text: 'Save in your own private folder. Anyone with an unprotected copy can read it. If Downloads is shared, use a password or ask a teacher for help. A new password does not change older downloads.' }),
+        unnamed ? el('label', { for: 'pause-code', text: 'Choose a code if you need to pause. Avoid names.' }) : null,
+        unnamed ? code : null,
+        panel,
+        el('div', { class: 'row' }, [saveButton, close]), note, confirmBox
+      ]);
+    };
+    var api = {
+      read: function () { return memory; },
+      write: function (s) {
+        memory = s;
+        if (!s) { ++serial; ++step; draft = null; files.reset(); }
+        else files.changed();
+      },
+      start: start, controls: controls, forStep: forStep,
+      tabNotice: function () {
+        return el('p', { 'data-reading-tab': '', text: 'Use your own code. Avoid names. This tab starts fresh. Save a pause file to continue later. Save your results for your teacher when you finish. Keep both files private.' });
+      },
+      clear: function (h) {
+        if (h.link && h.link.readingTurn) {
+          h.link.keepReadingScore = false;
+          h.link.tell({ kind: 'alloflow-packet-store', key: storageKey, value: null, clearReading: true });
+        }
+        h.reset();
+      },
+      resume: function (work, cache, part, h) {
+        var previous = api.read(), resumed, profile = [];
+        try {
+          api.write(JSON.stringify(work));
+          resumed = h.load();
+          if (!resumed || !resumed.items.every(function (rec, i) {
+            var entry = h.items[i], q = entry.item;
+            if (rec.itemId !== q.id || rec.activity !== entry.activity) return false;
+            if (entry.activity !== 'hs_placement_item') return true;
+            if ((i < resumed.index && !rec.done) || (i > resumed.index && rec.done)) return false;
+            if (!rec.done) return !rec.responses.length && rec.attempts === 0;
+            var answer = rec.responses[0], at = q.choices.findIndex(function (value) { return String(value).slice(0, 80) === answer; });
+            if (at < 0 || rec.attempts !== 1 || rec.responses.length !== 1) return false;
+            var right = q.optionIds && q.targetId ? q.optionIds[at] === q.targetId : q.choices[at] === q.target;
+            if (rec.correct !== right || rec.firstTry !== right) return false;
+            profile.push({ id: q.id, strand: q.strand, zone: q.zone, correct: right });
+            return true;
+          }) || !api.restore(part, h.items[resumed.index], resumed)) throw new Error('Mismatched reading task');
+        } catch (_) {
+          api.write(previous);
+          h.rst();
+          return false;
+        }
+        Object.keys(cache).forEach(function (k) { h.sessionCache[k] = cache[k]; });
+        if (profile.length) h.sessionCache.hsPlacementScores = profile;
+        h.accept(resumed);
+        return true;
+      },
+      onClock: function (rec, again, feedback) {
+        var carry = again || (rec.shown && Number.isFinite(rec.ms) && rec.ms >= 0);
+        if (rec.shown && !again) {
+          if (!rec.flag) rec.flag = 'resumed';
+          if (rec.attempts > 0) {
+            feedback.className = 'status warn';
+            feedback.textContent = 'Your first try is saved. Use the clue or review your work and try again.';
+          }
+        }
+        return carry;
+      },
+      boot: function (onClear, getState) {
+        win.addEventListener('pagehide', function (e) { if (e.persisted && getState()) onClear(); });
+        win.addEventListener('pageshow', function (e) { if (e.persisted) onClear(); });
+        win.addEventListener('beforeunload', function (e) {
+          var s = getState();
+          if (!s || s.savedFile || files.verified(stamp())) return;
+          e.preventDefault();
+          e.returnValue = '';
+        });
+      },
+      restore: function (part, entry, work) {
+        if (!validDraft(part, entry, work)) return false;
+        draft = part || null;
+        return true;
+      },
+      unsaved: function () { return !files.verified(stamp()); }
+    };
+    return api;
+  }
+
   function takeHomeShell(doc, win, lesson, L, matches, renders, kit) {
     var safeParse = function (raw) {
       return JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
@@ -15478,7 +16374,7 @@
     if (classPreview) givenName = '(Teacher preview)';
     var assignedPractice = !!(givenName && (kit.assignment || kit.assignedPractice));
     if (givenName) storageKey += ':' + encodeURIComponent(givenName.toLowerCase());
-    var sendNow = kit.mailbox ? kit.mailbox(win, lesson.submit) : null;
+    var sendNow = kit.mailbox ? kit.mailbox(win, lesson.submit, function () { return linked(); }) : null;
     var autoReturn = kit.autoReturn && kit.autoReturn(win, lesson.submit, L);
     var main = doc.getElementById('app');
     var live = doc.getElementById('live');
@@ -15613,11 +16509,16 @@
     var linked = function () {
       if (link !== undefined) return link;
       link = null;
-      try { var snap = win.parent !== win && safeParse(doc.getElementById('packet-store-snapshot').textContent); if (snap && snap.kind === 'alloflow-packet-store' && snap.items && typeof snap.items === 'object') { var targetOrigin = validParentOrigin(snap.parentOrigin) || '*'; link = { items: snap.items, nav: typeof snap.nav === 'string' && snap.nav.length >= 16 ? snap.nav : '', tell: function (message) { win.parent.postMessage(message, targetOrigin); } }; } } catch (_) {}
+      try { var snap = win.parent !== win && safeParse(doc.getElementById('packet-store-snapshot').textContent); if (snap && snap.kind === 'alloflow-packet-store' && snap.items && typeof snap.items === 'object') { var targetOrigin = validParentOrigin(snap.parentOrigin) || '*'; var snapRate = Number(snap.playbackRate); link = { origin: targetOrigin, items: snap.items, readingTurn: snap.readingTurn === true, keepReadingScore: snap.keepReadingScore === true, udlSlow: snap.udlSlow === true, playbackRate: (isFinite(snapRate) && snapRate > 0 && snapRate <= 2) ? snapRate : 1, nav: typeof snap.nav === 'string' && snap.nav.length >= 16 ? snap.nav : '', tell: function (message) { win.parent.postMessage(message, targetOrigin); } }; } } catch (_) {}
       return link; };
     // The one place the file keeps (every read and write of it is here).
-    var writePlace = function (text) { if (text != null) win.localStorage.setItem(storageKey, text); else win.localStorage.removeItem(storageKey); };
-    var readPlace = function () { return win.localStorage.getItem(storageKey); };
+    var workPlace = kit.place(win, storageKey, lesson, doc, el, safeParse, kit.readingEdition, kit.studentPause);
+    var readingFile = !!kit.readingEdition;
+    var rr = kit.readingRules ? kit.readingRules(el, L) : null;
+    // A current Open launcher can hand over a finished result without
+    // restoring any prior browser work. Older launchers use direct downloads.
+    if (readingFile && win.parent !== win && win.origin === 'null' && linked() && !link.readingTurn && !link.nav) link = null;
+    var writePlace = workPlace.write, readPlace = workPlace.read;
     // Two tabs of this file: this copy's id and claim (n), whether it holds the file (owner) and has written since it opened.
     var tab = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), n: 1, owner: true, wrote: false, opening: false, held: null, took: false };
     var holderOf = function (raw) { var m = typeof raw === 'string' && /"tab":\{"id":"([0-9a-z]{1,40})","n":(\d{1,12})\}/.exec(raw); return m ? { id: m[1], n: Number(m[2]) } : null; };
@@ -16025,7 +16926,8 @@
       nodes.forEach(function (n) { if (n) main.appendChild(n); });
       // Storage refused or full: said on every screen until the finish screen, which says it itself.
       if (!storeOk && !(state && state.finishedAt)) { var off = statusLine(L.saved_device_off, 'warn'); off.setAttribute('data-store-off', ''); main.appendChild(off); }
-      if (!silentFocus) h.focus();
+      // Open puts focus on its iframe. Move focus inside on the first action.
+      if (!silentFocus && !(readingFile && screenId === 1 && win.parent !== win)) h.focus();
     };
     // How to play (ctx.howTo): the whole text, or, after an activity's first question, text that Fewer words folds behind a ?.
     var howToNode = function (text, fold) {
@@ -16155,6 +17057,20 @@
     var classNote = function (node, key) {
       return assignedPractice && bi && key && kit.classNote ? kit.classNote(el, node, key) : node;
     };
+    var clearReading = function () {
+      if (!readingFile) return;
+      workPlace.clear({ link: link, reset: function () {
+        put(null); state = null; namePrompted = false; clockedHere = Object.create(null);
+        if (bi) { if (bi.reset) bi.reset(); else bi.setLang(''); }
+        if (tools) tools.reset(lesson.defaultTools);
+        renderStart();
+      } });
+    };
+    var resumeReading = function (work, cache, part) {
+      if (!readingFile || state) return false;
+      return workPlace.resume(work, cache, part, { load: load, items: items, rst: rst, sessionCache: sessionCache,
+        accept: function (resumed) { state = resumed; save(); renderItem(); } });
+    };
     var renderStart = function () {
       bonusRetry = null;
       halfwayShown = false;
@@ -16220,8 +17136,10 @@
       aniSel.addEventListener('keydown', onStartKey);
       nameInput.addEventListener('keydown', onStartKey);
       var hasPlace = !!(prior && Array.isArray(prior.items) && prior.items[prior.index || 0] && Number(prior.items[prior.index || 0].place) > 0);
-      // The very first item can already hold answers. A personal copy can safely offer to resume it.
-      var resumable = prior && (prior.index > 0 || hasPlace || (assignedPractice && prior.startedAt)) && !prior.finishedAt;
+      // A shared file can already hold a response before the first Next.
+      var first = prior && prior.items && prior.items[0];
+      var answered = first && (first.done || first.attempts > 0 || (Array.isArray(first.responses) && first.responses.length));
+      var resumable = prior && (prior.index > 0 || hasPlace || answered || (assignedPractice && prior.startedAt)) && !prior.finishedAt;
       // A finished run is still here: it can be seen (and saved) again. Unsaved results are never erased without asking.
       var finished = !!(prior && prior.finishedAt && Array.isArray(prior.items) && prior.items.length);
       var unsaved = finished ? !(prior.sent || prior.savedFile) : resumable;
@@ -16235,11 +17153,34 @@
           el('button', { type: 'button', 'data-name-prompt-skip': '', on: { click: function () { begin(promptKeep); } }, text: L.name_prompt_skip }),
         ]),
       ]);
-      var begin = function (keep) {
-        // The place as it is stored now: another copy of the file may have moved it on since this screen was drawn.
+      var mismatch = el('p', { class: 'status warn', hidden: true, tabindex: '-1', 'data-different-learner': '', text: L.different_learner });
+      var editedName = function () { mismatch.hidden = true; };
+      nameInput.addEventListener('input', editedName);
+      adjSel.addEventListener('change', editedName);
+      aniSel.addEventListener('change', editedName);
+      modeBtn.addEventListener('click', editedName);
+      // A second tab can replace the attempt after we show whose work it is.
+      // Repaint on a handoff instead of applying an older Continue or erase choice.
+      var currentAttempt = function (keep) {
         var latest = load();
-        if (latest) prior = latest;
-        var typed = assignedPractice ? given : String(nameInput.value || (keep && prior ? prior.name : '') || '').trim();
+        if (!!latest !== !!prior || (latest && (latest.sessionId !== prior.sessionId || latest.name !== prior.name ||
+            !!latest.finishedAt !== !!prior.finishedAt))) {
+          renderStart();
+          return false;
+        }
+        prior = latest;
+        var entered = String(nameInput.value || '').trim();
+        if (keep && prior && !assignedPractice && entered &&
+            entered.toLowerCase() !== String(prior.name || '').trim().toLowerCase()) {
+          mismatch.hidden = false;
+          mismatch.focus();
+          return false;
+        }
+        return true;
+      };
+      var begin = function (keep) {
+        if (!currentAttempt(keep)) return;
+        var typed = keep && prior ? String(prior.name || '') : (assignedPractice ? given : String(nameInput.value || '').trim());
         // 2026-11-29: Continue goes on with answers already started. A student who chose no name for them is not asked
         // again after a refresh (namePrompted lasts one opening of the file, and the stored name is empty).
         if (!typed && !namePrompted && !(keep && prior && prior.startedAt)) {
@@ -16254,9 +17195,7 @@
         if (!state.sessionId) state.sessionId = uuid();
         save();
         if (check) check.begin(prior);
-        else if (hasSoundWarmup()) renderSoundWarmup(0);
-        else if (hasVocabPreview()) renderVocabPreview(0);
-        else renderItem();
+        else if (!runWarmup()) renderItem();
       };
       // Start over asks first when it would erase answers that were not saved: an in-page panel, as on the finish screen.
       var overText = el('p', { id: 'start-over-text', tabindex: '-1', style: 'margin:0 0 8px', text: finished ? L.practice_again_confirm : L.start_over_confirm });
@@ -16264,7 +17203,7 @@
       var overBox = el('div', { class: 'status warn', role: 'group', 'aria-labelledby': 'start-over-text', hidden: true, 'data-start-over-confirm': '',
         on: { keydown: function (e) { if ((e.key === 'Escape' || e.key === 'Esc') && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); overKeep.click(); } } } }, [
         overText, el('div', { class: 'row' }, [overKeep, el('button', { type: 'button', 'data-start-over-yes': '', on: { click: function () { begin(false); } }, text: L.start_over })])]);
-      if (finished) buttons.push(el('button', { class: 'primary', type: 'button', 'data-see-results': '', on: { click: function () { state = load() || prior; renderFinish(); } }, text: L.finish }));
+      if (finished) buttons.push(el('button', { class: 'primary', type: 'button', 'data-see-results': '', on: { click: function () { if (currentAttempt(true)) { state = prior; renderFinish(); } } }, text: L.finish }));
       else if (resumable) buttons.push(el('button', { class: 'primary', type: 'button', 'data-continue': '', on: { click: function () { begin(true); } }, text: L.continue }));
       buttons.push(finished || resumable
         ? el('button', { type: 'button', 'data-start-over': '', on: { click: function () { if (!unsaved) { begin(false); return; } overBox.hidden = false; overText.focus(); } }, text: L.start_over })
@@ -16282,7 +17221,7 @@
           typing = true;
         }
       }
-      setTyping(typing, false);
+      setTyping(typing || readingFile, false);
       var info = about();
       if (assignedPractice) {
         nameInput.hidden = true;
@@ -16313,11 +17252,14 @@
             !assignedPractice && prior.name && items.length ? ' ' : null,
             items.length ? el('span', { 'data-continue-progress': '', text: fmt(items.every(function (e) { return e.activity === 'read_along'; }) ? L.continue_page : L.continue_question, { n: Math.min((prior.index || 0) + 1, items.length), total: items.length }) }) : null,
           ]) : null,
+          readingFile ? workPlace.tabNotice() : null,
           assignedPractice ? null : nameLabel,
           assignedPractice ? null : picker, nameInput, assignedPractice ? null : cnNote,
           assignedPractice ? null : el('div', {}, [modeBtn]),
           assignedPractice ? null : namePrompt,
+          assignedPractice ? null : mismatch,
           el('div', { class: 'row', style: 'margin-top:16px' }, buttons), overBox,
+          readingFile ? workPlace.start(nameInput, resumeReading) : null,
           introAfterStart ? introLine : null,
           assignedPractice && bi && bi.v('start'),
           assignedPractice ? el('div', { class: 'row', style: 'margin-top:12px' }, [info.button]) : null,
@@ -16327,191 +17269,11 @@
       main.appendChild(info.panel);
     };
 
-    // 2026-12-13 (P4a): Optional Phonics Practice Sound Warm-Up (Watch · Say · Try) before Question 1.
-    // Practice only; never runs in Check/Probe mode and never counts toward scores.
-    var hasSoundWarmup = function () {
-      return !check && lesson.mode !== 'probe'
-        && lesson.soundWarmup && Array.isArray(lesson.soundWarmup.sounds) && lesson.soundWarmup.sounds.length > 0
-        && state && !state.soundWarmupDone && (state.index || 0) === 0;
-    };
-    var renderSoundWarmup = function (idx) {
-      var rows = lesson.soundWarmup && Array.isArray(lesson.soundWarmup.sounds) ? lesson.soundWarmup.sounds : [];
-      if (!rows.length || check || lesson.mode === 'probe') {
-        if (state) { state.soundWarmupDone = true; save(); }
-        if (hasVocabPreview()) renderVocabPreview(0); else renderItem();
-        return;
-      }
-      var at = Math.max(0, Math.min(rows.length - 1, Math.floor(Number(idx) || 0)));
-      var row = rows[at];
-      var wVoice = kit.deviceVoice ? kit.deviceVoice(win, lesson.language || 'en', function () {
-        var r = tools && tools.speedRate ? tools.speedRate() : 1;
-        if (tools && tools.getExtra && tools.getExtra('audioSpeed') && r > 0.75) r = 0.75;
-        return r;
-      }) : null;
-      var stopWarmupAudio = function () {
-        stop(true);
-        if (wVoice && typeof wVoice.stop === 'function') { try { wVoice.stop(); } catch (_) {} }
-      };
-      var finishWarmup = function () {
-        stopWarmupAudio();
-        if (state) { state.soundWarmupDone = true; save(); }
-        if (hasVocabPreview()) renderVocabPreview(0); else renderItem();
-      };
-      var title = L.sound_warmup_title || 'Warm up target sounds';
-      var intro = L.sound_warmup_intro || 'Watch, listen, and say each sound out loud before practice starts.';
-      var soundClip = row.audio && lesson.audio && lesson.audio[row.audio] ? row.audio : '';
-      var exClip = row.exampleAudio && lesson.audio && lesson.audio[row.exampleAudio] ? row.exampleAudio : '';
-      var canVoice = !!(wVoice && typeof wVoice.available === 'function' && wVoice.available());
-      var hearBtn = (soundClip || exClip || canVoice) ? el('button', {
-        type: 'button',
-        'data-sound-warmup-hear': '1',
-        style: 'min-height:48px',
-        on: {
-          click: function () {
-            stopWarmupAudio();
-            var clips = [];
-            if (soundClip) clips.push(soundClip);
-            if (exClip) clips.push(exClip);
-            if (clips.length) playAll(clips);
-            else if (wVoice && typeof wVoice.speak === 'function') wVoice.speak(row.sound + (row.example ? ', as in ' + row.example : ''));
-          }
-        },
-        text: L.sound_warmup_hear || 'Hear sound'
-      }) : null;
-      var isLast = at >= rows.length - 1;
-      var navRow = el('div', { class: 'row', style: 'margin-top:14px;gap:10px;flex-wrap:wrap' }, [
-        at > 0 ? el('button', {
-          type: 'button',
-          'data-sound-warmup-prev': '1',
-          on: { click: function () { stopWarmupAudio(); renderSoundWarmup(at - 1); } },
-          text: L.sound_warmup_prev || 'Previous sound'
-        }) : null,
-        !isLast ? el('button', {
-          type: 'button',
-          class: 'primary',
-          'data-sound-warmup-next': '1',
-          on: { click: function () { stopWarmupAudio(); renderSoundWarmup(at + 1); } },
-          text: L.sound_warmup_next || 'Next sound'
-        }) : null,
-        el('button', {
-          type: 'button',
-          class: isLast ? 'primary' : '',
-          'data-sound-warmup-start': '1',
-          on: { click: finishWarmup },
-          text: L.sound_warmup_start || 'Start practice'
-        }),
-      ]);
-      screen(title, [
-        el('div', { class: 'card', 'data-sound-warmup': '1', role: 'region', 'aria-label': title }, [
-          el('p', { class: 'muted', style: 'margin:0 0 4px', 'data-sound-warmup-count': '1', text: fmt(L.sound_warmup_count || 'Sound {n} of {total}', { n: at + 1, total: rows.length }) }),
-          el('p', { class: 'muted', style: 'margin:0 0 12px', text: intro }),
-          el('div', { style: 'padding:14px 16px;border:2px solid var(--accent);border-radius:12px;background:var(--soft)' }, [
-            el('p', { class: 'letters', lang: lesson.language || 'en', 'data-sound-warmup-sound': '1', style: 'font-size:2.2rem;margin:4px 0 8px', text: row.label || ('/' + row.sound + '/') }),
-            row.example ? el('p', { lang: lesson.language || 'en', style: 'margin:6px 0;font-size:1.2rem;font-weight:700', text: 'As in: ' + row.example }) : null,
-            el('p', { class: 'muted', style: 'margin:6px 0;font-size:1.05rem', text: row.cue || '1. Watch & listen. 2. Say it together. 3. Say it on your own.' }),
-            hearBtn ? el('div', { class: 'row', style: 'margin-top:10px' }, [hearBtn]) : null,
-          ]),
-          navRow,
-        ]),
-      ], false, false);
-      announce(title + '. ' + (row.label || row.sound) + (row.example ? ', as in ' + row.example : ''));
-    };
-
-    // 2026-12-12: Optional Vocabulary Practice "Learn the words first" (I Do) study deck before Question 1.
-    // Practice only; never runs in Check mode and never counts toward scores.
-    var hasVocabPreview = function () {
-      return !check && lesson.mode !== 'probe'
-        && lesson.previewWords && Array.isArray(lesson.previewWords.rows) && lesson.previewWords.rows.length > 0
-        && state && !state.previewDone && (state.index || 0) === 0;
-    };
-    var renderVocabPreview = function (idx) {
-      var rows = lesson.previewWords && Array.isArray(lesson.previewWords.rows) ? lesson.previewWords.rows : [];
-      if (!rows.length || check || lesson.mode === 'probe') {
-        if (state) { state.previewDone = true; save(); }
-        renderItem();
-        return;
-      }
-      var at = Math.max(0, Math.min(rows.length - 1, Math.floor(Number(idx) || 0)));
-      var row = rows[at];
-      var previewVoice = kit.deviceVoice ? kit.deviceVoice(win, lesson.language || 'en', function () {
-        var r = tools && tools.speedRate ? tools.speedRate() : 1;
-        if (tools && tools.getExtra && tools.getExtra('audioSpeed') && r > 0.75) r = 0.75;
-        return r;
-      }) : null;
-      var stopPreviewAudio = function () {
-        stop(true);
-        if (previewVoice && typeof previewVoice.stop === 'function') { try { previewVoice.stop(); } catch (_) {} }
-      };
-      var finishPreview = function () {
-        stopPreviewAudio();
-        if (state) { state.previewDone = true; save(); }
-        renderItem();
-      };
-      var title = L.vocab_preview_title || 'Learn the words first';
-      var intro = L.vocab_preview_intro || 'Read or listen to each word before practice starts.';
-      var means = row.def ? fmt(L.vocab_teach_means || 'It means: {meaning}', { meaning: row.def }) : '';
-      var example = row.example ? fmt(L.vocab_teach_example || 'For example: {sentence}', { sentence: row.example }) : '';
-      var picSrc = row.image && lesson.images && lesson.images[row.image] ? lesson.images[row.image] : null;
-      var wordClip = row.wordAudio && lesson.audio && lesson.audio[row.wordAudio] ? row.wordAudio : '';
-      var defClip = row.defAudio && lesson.audio && lesson.audio[row.defAudio] ? row.defAudio : '';
-      var canVoice = !!(previewVoice && typeof previewVoice.available === 'function' && previewVoice.available());
-      var hearBtn = (wordClip || defClip || canVoice) ? el('button', {
-        type: 'button',
-        'data-vocab-preview-hear': '1',
-        style: 'min-height:48px',
-        on: {
-          click: function () {
-            stopPreviewAudio();
-            var clips = [];
-            if (wordClip) clips.push(wordClip);
-            if (defClip) clips.push(defClip);
-            if (clips.length) {
-              playAll(clips);
-            } else if (previewVoice && typeof previewVoice.speak === 'function') {
-              previewVoice.speak(row.word + (row.def ? '. ' + row.def : '') + (row.example ? '. ' + row.example : ''));
-            }
-          }
-        },
-        text: L.vocab_preview_hear || 'Hear word'
-      }) : null;
-      var isLast = at >= rows.length - 1;
-      var navRow = el('div', { class: 'row', style: 'margin-top:14px;gap:10px;flex-wrap:wrap' }, [
-        at > 0 ? el('button', {
-          type: 'button',
-          'data-vocab-preview-prev': '1',
-          on: { click: function () { stopPreviewAudio(); renderVocabPreview(at - 1); } },
-          text: L.vocab_preview_prev || 'Previous word'
-        }) : null,
-        !isLast ? el('button', {
-          type: 'button',
-          class: 'primary',
-          'data-vocab-preview-next': '1',
-          on: { click: function () { stopPreviewAudio(); renderVocabPreview(at + 1); } },
-          text: L.vocab_preview_next || 'Next word'
-        }) : null,
-        el('button', {
-          type: 'button',
-          class: isLast ? 'primary' : '',
-          'data-vocab-preview-start': '1',
-          on: { click: finishPreview },
-          text: L.vocab_preview_start || 'Start practice'
-        }),
-      ]);
-      screen(title, [
-        el('div', { class: 'card', 'data-vocab-preview': '1', role: 'region', 'aria-label': title }, [
-          el('p', { class: 'muted', style: 'margin:0 0 4px', 'data-vocab-preview-count': '1', text: fmt(L.vocab_preview_count || 'Word {n} of {total}', { n: at + 1, total: rows.length }) }),
-          el('p', { class: 'muted', style: 'margin:0 0 12px', text: intro }),
-          el('div', { style: 'padding:14px 16px;border:2px solid var(--accent);border-radius:12px;background:var(--soft)' }, [
-            picSrc ? el('div', { style: 'margin:0 0 8px' }, [el('img', { src: picSrc, alt: '', style: 'max-width:160px;max-height:140px;object-fit:contain;border-radius:10px;display:block' })]) : null,
-            el('p', { class: 'letters', lang: lesson.language || 'en', 'data-vocab-preview-word': '1', style: 'font-size:1.85rem;margin:4px 0 8px', text: row.word }),
-            means ? el('p', { lang: lesson.language || 'en', 'data-vocab-preview-def': '1', style: 'margin:6px 0;font-size:1.15rem;line-height:1.5', text: means }) : null,
-            example ? el('p', { lang: lesson.language || 'en', 'data-vocab-preview-example': '1', style: 'margin:6px 0;font-size:1.1rem;line-height:1.5', text: example }) : null,
-            hearBtn ? el('div', { class: 'row', style: 'margin-top:10px' }, [hearBtn]) : null,
-          ]),
-          navRow,
-        ]),
-      ], false, false);
-      announce(title + '. ' + fmt(L.vocab_preview_count || 'Word {n} of {total}', { n: at + 1, total: rows.length }) + '. ' + row.word + (means ? '. ' + means : ''));
+    var runWarmup = function () {
+      if (!kit.warmup || check || lesson.mode === 'probe') return false;
+      return kit.warmup({ win: win, lesson: lesson, L: L, kit: kit, el: el, fmt: fmt, screen: screen, announce: announce,
+        playAll: playAll, stop: stop, state: function () { return state; }, tools: function () { return tools; },
+        save: save, next: renderItem });
     };
     var renderItem = function () {
       Array.prototype.forEach.call(doc.querySelectorAll('[data-drag-ghost]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
@@ -16592,6 +17354,7 @@
       var skipDirections = entry.n > 1 && (!ownOrder || (!!prevEntry && prevEntry.activity === entry.activity)) && !!(tools && tools.directionsOnce && tools.directionsOnce());
       var item = entry.item;
       var rec = state.items[state.index];
+      var shownExample = !!(rr && rr.prepItem(check, entry, item, rec));
       warmSlow([item, items[state.index + 1] ? items[state.index + 1].item : null]);
       // 2026-12-07: the file was closed while a teaching moment was open. The step was saved as seen but the
       // teaching was not given: take the step back, so the next miss on this question teaches.
@@ -16626,7 +17389,7 @@
       // the packet's own questions.
       var isFollowUp = function (e) { return !!(e && (e.transfer || e.posttest)); };
       var ownAt = 0, ownTotal = 0;
-      for (var oi = 0; oi < items.length; oi++) { if (!isFollowUp(items[oi])) { ownTotal++; if (oi <= state.index) ownAt++; } }
+      for (var oi = 0; oi < items.length; oi++) { if (!isFollowUp(items[oi]) && !(rr && rr.isSummary(items[oi]))) { ownTotal++; if (oi <= state.index) ownAt++; } }
       var render = renders[entry.activity];
       var feedback = statusLine('', '');
       feedback.setAttribute('data-feedback', '');
@@ -16661,7 +17424,7 @@
           var scoredTotal = 0, scoredDone = 0;
           for (var hi = 0; hi < items.length; hi++) {
             var he = items[hi], hr = state.items[hi];
-            if (!he || he.again || he.ad) continue;
+            if (!he || he.again || he.ad || (rr && rr.skipHalfway(he))) continue;
             if ((hr && hr.practice) || he.activity === 'letter_tracing' || he.activity === 'read_along' || he.activity === 'playlist_roadmap' || /^sel_/.test(he.activity || '')) continue;
             scoredTotal++;
             if (hr && hr.done) scoredDone++;
@@ -16704,6 +17467,8 @@
         // Never folded in a check: nothing a check needs is put away.
         howTo: function (text) { return howToNode(text, !(hl && hl.plan && hl.plan.mode === 'check') && items.slice(0, state.index).some(function (e) { return e.activity === entry.activity; })); },
         sessionCache: sessionCache, nav: navOpts, goto: gotoPage, bilingual: bi && bi.ctx, assignedPractice: assignedPractice,
+        readingDraft: readingFile ? workPlace.forStep(state, entry, rec) : null,
+        sharedReadingStation: readingFile && !!st,
         helpPlan: lesson.helpPlan || null,
         // 2026-12-08: a Check file is a check in every activity, so an activity hides its hints as in a check file.
         check: !!(hl && hl.plan && hl.plan.mode === 'check'),
@@ -16817,6 +17582,9 @@
         },
         isDone: function () { return rec.done; },
         attempts: function () { return rec.attempts; },
+        // Restore the same clue and disabled choice after a reading pause.
+        // Do not repeat the answer or add a second help event.
+        triedChoice: function (index) { return readingFile && !rec.done && rec.attempts > 0 && rec.triedChoice === index; },
         // Practice that is never scored: 'traced' or 'skipped' (Letter Trace), 'read' (a page of a read-along).
         // 2026-11-23: and 'played', a read-along page the file turned to and read out by itself (Auto-advance, Auto
         // pace). 'read' is kept for a page the child started. A 'played' page the child reads later becomes 'read'.
@@ -16854,6 +17622,7 @@
           if (rec.done) return rec.correct ? 'correct' : 'missed';
           var o = options || {}, fb = lesson.feedback || {};
           if (o.flag && !rec.flag) rec.flag = String(o.flag).slice(0, 40);
+          if (rr && rr.recordReflect(rec, response, o, feedback, finishPractice)) return 'recorded';
           // Section 2: Fixed, rule-based help ladder (Practice, Dynamic practice, Check, Custom).
           if (hl && hl.active(entry.activity)) {
             // A student can answer before the model or its handoff finishes.
@@ -17077,6 +17846,7 @@
             return 'correct';
           }
           if (rec.attempts < max) {
+            if (readingFile && Number.isInteger(o.choiceIndex)) rec.triedChoice = o.choiceIndex;
             feedback.className = 'status warn'; feedback.textContent = o.retryText || L.try_again;
             // On a phone the line can be below the choices, out of sight: bring it just into view (no animation).
             try { if (typeof feedback.scrollIntoView === 'function') feedback.scrollIntoView({ block: 'nearest' }); } catch (_) {}
@@ -17158,12 +17928,14 @@
       screen(entry.again ? fmt(L.again_of, { n: entry.n, total: entry.total })
         : isFollowUp(entry) ? fmt(L.quick_check_of || 'Quick check: {n} of {total}', { n: entry.n, total: entry.total })
         : fmt(L.item_of, { activity: activityTitle(entry.activity), n: entry.n, total: entry.total }), [
-        !isFollowUp(entry) && entry.total < ownTotal ? el('p', { class: ownOrder ? 'fw-sr' : 'muted fw-sr', 'data-progress': '', style: ownOrder ? 'margin:0;font-weight:700' : 'margin:0',
+        !isFollowUp(entry) && !(rr && rr.isSummary(entry)) && entry.total < ownTotal ? el('p', { class: ownOrder ? 'fw-sr' : 'muted fw-sr', 'data-progress': '', style: ownOrder ? 'margin:0;font-weight:700' : 'margin:0',
           text: ownOrder ? fmt(L.progress_own, { n: ownAt, total: ownTotal, activity: activityTitle(entry.activity) }) : fmt(L.progress_all, { n: ownAt, total: ownTotal }) }) : null,
         progressHost,
+        shownExample ? rr.exampleNote() : null,
         teachSlot,
         cardEl,
       ], false, true);
+      if (readingFile) main.appendChild(workPlace.controls(state, sessionCache, function () { clockLap(); save(); }, clearReading));
       keyItem = { area: area, item: item, activity: entry.activity, shownAt: shownAt, replay: function () { ctx.support('questionReplays'); } };
       try { handle = render(item, ctx) || null; } catch (err) { area.appendChild(statusLine(L.audio_missing, 'warn')); }
       activeHandle = handle;
@@ -17178,10 +17950,10 @@
         else if (again) clockStart(rec, rec.ms);
       }
       else {
-        // Shown before in an earlier opening of the file: the time counts from now.
-        if (rec.shown && !again) rec.flag = 'resumed';
-        rec.shown = true; if (!again) rec.ms = 0;
-        clockStart(rec, again ? rec.ms : 0);
+        var carryTime = readingFile ? workPlace.onClock(rec, again, feedback) : again;
+        if (!readingFile && rec.shown && !again) rec.flag = 'resumed';
+        rec.shown = true; if (!carryTime) rec.ms = 0;
+        clockStart(rec, carryTime ? rec.ms : 0);
         clockedHere[clockKey] = true;
         if (willModelFirst) {
           if (handle && typeof handle.stop === 'function') handle.stop();
@@ -17369,7 +18141,7 @@
       };
       if (lesson.phase) out.phase = lesson.phase;
       if (check) check.result(out);
-      var table = kit.csv(out);
+      var table = kit.csv(out, kit.csvExtra);
       out.summary = out.summary || summarize();
       Object.keys(table.summary).forEach(function (k) { out.summary[k] = table.summary[k]; });
       if (!sealed || sealed.basis !== table.basis) sealed = { basis: table.basis, method: 'fnv1a', value: kit.hash(table.basis) };
@@ -17576,19 +18348,20 @@
       var sendClosed = !state.sent && isFinite(closesAt) && closesAt <= Date.now();
       var hasQrTurnIn = !!(kit.qr && kit.qrLib && lesson.qr && lesson.qr.k);
       var hasMailboxTurnIn = !!(sendNow && !sendClosed && (!autoReturn || (state.assignment === kit.assignment && state.items.every(function (r) { return r.done; }))));
-      var csvIsPrimary = !state.sent && !hasQrTurnIn && !hasMailboxTurnIn;
+      var lite = !!(lesson.submit && lesson.submit.lite);
+      var csvIsPrimary = lite || (!state.sent && !hasQrTurnIn && !hasMailboxTurnIn);
       var saveButton = el('button', { type: 'button', 'data-save-json': '', on: { click: function () {
         var file = resultFile();
-        saveAs(kit.csv(file).stem + '.json', JSON.stringify(file, null, 2), 'application/json');
+        saveAs(kit.csv(file, kit.csvExtra).stem + '.json', JSON.stringify(file, null, 2), 'application/json');
       } }, text: L.save });
       // In a practice file this is the one big button, "Save my work", unless Mailbox or Sealed QR is the primary turn-in.
       var csvButton = el('button', { class: [csvIsPrimary ? 'primary' : '', (!check && csvIsPrimary) ? 'big' : ''].filter(Boolean).join(' ') || false, type: 'button', 'data-save-csv': '', on: { click: function () {
-        var file = resultFile(), table = kit.csv(file);
+        var file = resultFile(), table = kit.csv(file, kit.csvExtra);
         saveAs(table.stem + '.csv', table.text(file.integrity), 'text/csv;charset=utf-8');
       } } }, check ? [L.save_csv] : [el('span', { class: 'save-icon', 'aria-hidden': 'true' }), L.save_work]);
       // For devices where a download goes nowhere: the same table, to paste.
       var copyButton = el('button', { type: 'button', 'data-copy-tsv': '', on: { click: function () {
-        var tsv = kit.csv(resultFile()).tsv();
+        var tsv = kit.csv(resultFile(), kit.csvExtra).tsv();
         var done = function () { fileStatus.className = 'status ok'; fileStatus.textContent = L.copied; announce(L.copied); };
         var manual = function () { showText(L.copy_manual, tsv); };
         var fallback = function () {
@@ -17631,7 +18404,7 @@
           sendButton.setAttribute('aria-disabled', 'true');
           fileStatus.className = 'status'; fileStatus.textContent = L.sending; announce(L.sending);
           send().then(function (data) {
-            state.sent = String((data && data.filename) || 'ok').slice(0, 120); save(); hideLast();
+            state.sent = data.filename.slice(0, 120); save(); hideLast();
             fileStatus.className = 'status ok'; fileStatus.textContent = fmt(L.sent, { receipt: state.sent }); announce(fileStatus.textContent);
           }, function () {
             sendButton.removeAttribute('aria-disabled');
@@ -17641,6 +18414,7 @@
         if (state.sent) sendButton.setAttribute('aria-disabled', 'true');
       }
       var startOver = function (stn) {
+        if (readingFile) { clearReading(); return; }
         bonusRetry = null;
         put(null); state = null;
         if (stn) { namePrompted = false; bi && (bi.reset ? bi.reset() : bi.setLang('')); tools && tools.reset(lesson.defaultTools); }
@@ -17658,11 +18432,11 @@
         el('div', { class: 'row' }, [keepButton, el('button', { type: 'button', 'data-practice-start-over': '', on: { click: function () { startOver(); } }, text: L.start_over })]),
       ]);
       var againButton = el('button', { type: 'button', 'data-practice-again': '', on: { click: function () {
-        if (state.sent || state.savedFile) { startOver(); return; }
+        if ((state.sent && (!lite || state.collected)) || state.savedFile) { startOver(); return; }
         confirmBox.hidden = false; confirmText.focus();
       } }, text: L.practice_again });
       var biEnd = bi && bi.v('finish'), su = st && st.finish(resultFile, function () { startOver(1); });
-      if (link && state && !state._progressPosted) {
+      if (link && state && !state._progressPosted && (!readingFile || link.keepReadingScore)) {
         state._progressPosted = true;
         var rf = resultFile(), rSum = rf && rf.summary ? rf.summary : {};
         var acts = lesson.blocks.map(function (b) { return String(b.activity || ''); }).filter(Boolean);
@@ -17890,14 +18664,14 @@
       ]);
       var returnStatus = function (text) {
         fileStatus.textContent = text;
-        classNote(fileStatus, text === L.auto_received ? 'received' : text === L.auto_wait ? 'wait' : text === L.auto_closed ? 'auto_closed' : '');
-        if (assignedPractice && state.sent) {
+        classNote(fileStatus, text === L.auto_received && !lite ? 'received' : text === L.auto_wait ? 'wait' : text === L.auto_closed ? 'auto_closed' : '');
+        if (assignedPractice && state.sent && !lite) {
           // A receipt is the end of the task. A second copy remains available for an adult.
           var extra = main.querySelector('[data-grown-ups] .row');
           if (extra && csvButton.parentNode !== extra) { extra.insertBefore(csvButton, saveButton); handInRow.hidden = true; }
         }
       };
-      if (autoReturn && state.sent) returnStatus(L.auto_received);
+      if (autoReturn && state.sent) returnStatus(state.collected && L.auto_collected || L.auto_received);
       if (autoReturn && sendButton) {
         var attempt = state;
         autoReturn({ run: attempt, retry: sendButton, opening: tab.opening, send: send, save: save,
@@ -17912,8 +18686,14 @@
     };
     // The reading tools, before the check's flow: their keys come first.
     var savedTools = (stored() || {}).tools;
+    var bootLink = linked();
+    var initToolsPrefs = savedTools !== undefined ? savedTools : (lesson.defaultTools && typeof lesson.defaultTools === 'object' ? lesson.defaultTools : undefined);
+    if (bootLink && bootLink.udlSlow) {
+      initToolsPrefs = Object.assign({}, initToolsPrefs && typeof initToolsPrefs === 'object' ? initToolsPrefs : {}, { speed: 1, audioSpeed: 1 });
+      if (doc.documentElement) doc.documentElement.setAttribute('data-udl-slow', '1');
+    }
     var tools = kit.tools ? kit.tools({ doc: doc, win: win, L: L, el: el, page: doc.querySelector('main') || main.parentNode, app: main,
-      prefs: savedTools !== undefined ? savedTools : (lesson.defaultTools && typeof lesson.defaultTools === 'object' ? lesson.defaultTools : undefined), store: function () { storePrefs(); }, save: function () { save(); },
+      prefs: initToolsPrefs, store: function () { storePrefs(); }, save: function () { save(); },
       // Read the choices: in a file whose choices are read by the device voice, or whose opening does not play its sound choices.
       choices: lesson.blocks.some(function (b) { return /^(isolation|segmentation|mapping|syllable_blending)$/.test(b.activity) || b.items.some(function (it) { return it.read === true; }); }),
       // 2026-12-09: starts On where Find Sounds or Break it Down hides its letters (sound choices show nothing to read).
@@ -17992,9 +18772,10 @@
         }
       } finally { silentFocus = false; }
     };
-    openTabs();
+    if (!readingFile) openTabs();
+    else workPlace.boot(clearReading, function () { return state; });
     var priorBoot = load();
-    if (lesson.skipStartScreen === true && !autoReturn && !assignedPractice && !check && !st && !(priorBoot && (priorBoot.finishedAt || priorBoot.index > 0))) {
+    if (!readingFile && lesson.skipStartScreen === true && !autoReturn && !assignedPractice && !check && !st && !(priorBoot && (priorBoot.finishedAt || priorBoot.index > 0))) {
       namePrompted = true;
       state = fresh();
       if (givenName) state.name = String(givenName).slice(0, 60);
@@ -18003,11 +18784,13 @@
       state.startedLocal = localIso(began0);
       state.sessionId = uuid();
       save();
-      if (hasSoundWarmup()) renderSoundWarmup(0); else if (hasVocabPreview()) renderVocabPreview(0); else renderItem();
+      if (!runWarmup()) renderItem();
     } else {
       renderStart();
     }
-    var navGate = false;
+    // A reading file has no persistent store to refuse. Only accept a
+    // preview token in a frame with an opaque origin, never in the main tab.
+    var navGate = readingFile && win.parent !== win && win.origin === 'null';
     try { readPlace(); } catch (_) { navGate = true; }
     var navToken = navGate && linked() && link.nav ? link.nav : '';
     if (navToken) win.addEventListener('message', function (e) {
@@ -18207,6 +18990,7 @@
         fpLine.textContent = 'Key ID: ' + sealed.fingerprint;
         noteLine.textContent = fmt(noteText, { fp: sealed.fingerprint });
         trimLine.hidden = !sealed.truncated;
+        trimLine.textContent = sealed.writingShort && L.qr_writing_short || L.qr_trimmed;
         codeBox.textContent = sealed.code;
         if (typeof opts.onSealed === 'function') opts.onSealed(sealed);
         opts.announce(fmt(L.qr_alt, { fp: sealed.fingerprint }));
@@ -18258,7 +19042,14 @@
       codeFold, fpLine,
       status,
     ]);
-    var wrap = el('div', { class: 'qr-wrap', 'data-qr-wrap': '' }, [toggleBtn, panel]);
+    var curRes = opts.getResult();
+    var longWriting = curRes && Array.isArray(curRes.items) && curRes.items.some(function (it) {
+      return it && Array.isArray(it.responses) && it.responses.some(function (answer) { return typeof answer === 'string' && answer.length > 260; });
+    });
+    var wrap = el('div', { class: 'qr-wrap', 'data-qr-wrap': '' }, [
+      toggleBtn, panel,
+      longWriting ? el('p', { class: 'status warn', 'data-writing-file-needed': '', text: L.qr_writing_short }) : null,
+    ]);
     // Drawn now, once the results screen holds it (a reload of the screen draws it again).
     setVisible(true);
     return wrap;
@@ -18311,6 +19102,7 @@
             queue[i].code = preSealed.code;
             queue[i].fp = preSealed.fingerprint || queue[i].fp;
             queue[i].truncated = !!preSealed.truncated;
+            queue[i].writingShort = !!preSealed.writingShort;
           }
           return { ok: true, duplicate: true, count: queue.length, entry: queue[i] };
         }
@@ -18324,6 +19116,7 @@
         code: sealed.code,
         fp: sealed.fingerprint || qr.fp || '',
         truncated: !!sealed.truncated,
+        writingShort: !!sealed.writingShort,
         label: label + ' \u00b7 ' + shortTime(resultObj && resultObj.finishedLocal),
       };
       queue.push(entry);
@@ -18376,6 +19169,7 @@
         frame.appendChild(lib.qrImgEl(doc, entry.code, fmt(L.qr_alt || 'Sealed QR {fp}', { fp: entry.fp })));
         fpLine.textContent = 'Key ID: ' + entry.fp;
         trimLine.hidden = !entry.truncated;
+        trimLine.textContent = entry.writingShort && L.qr_writing_short || L.qr_trimmed || '';
         codeBox.textContent = entry.code;
         prevBtn.disabled = idx <= 0;
         nextBtn.disabled = idx >= queue.length - 1;
@@ -18534,7 +19328,9 @@
       var list = Array.isArray(raw)
         ? raw.filter(function (it) { return it && typeof it === 'object' && (!it.activity || it.activity === activity) && (it.blockIndex == null || Number(it.blockIndex) === blockIndex); })
         : (typeof raw === 'object' && Array.isArray(raw[activity]) ? raw[activity] : []);
-      return list.filter(function (it) { return it && typeof it === 'object'; });
+      return list.filter(function (it) {
+        return it && typeof it === 'object' && (it.blockIndex == null || Number(it.blockIndex) === blockIndex);
+      });
     };
     var ensureState = function (st) {
       if (!st.adaptive || typeof st.adaptive !== 'object') {
@@ -18553,6 +19349,7 @@
       a.inserted.forEach(function (ins) {
         if (!ins || !ins.entry || typeof ins.at !== 'number') return;
         var pos = Math.max(0, Math.min(items.length, Math.floor(ins.at)));
+        if (ins.entry.ad === 'reinforce' && !ins.entry.adaptiveHint) ins.entry.adaptiveHint = hintDataFor(ins.entry);
         items.splice(pos, 0, ins.entry);
       });
     };
@@ -20978,7 +21775,42 @@
     if (readClips) lesson = Object.assign({}, lesson, { readAloudClips: readClips });
     var mailbox = lesson.submit && /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(str(lesson.submit.url));
     var autoReturn = mailbox && lesson.submit.auto === true && !probe && !stationOn && !isCheckBilingual;
+    var liteReturn = mailbox && lesson.submit.lite === true;
+    if (mailbox && lesson.submit.secret === 'lite' && !liteReturn) throw new Error('Missing encrypted Lite turn-in settings.');
+    if (liteReturn && !autoReturn) throw new Error('Lite turn-in requires a connected practice link.');
     var classCopy = opts.assignedPractice === true && !mailbox && !isCheckBilingual && !stationOn;
+    var readingCopy = !isCheckBilingual && !classCopy && !mailbox && !helpPlan && !lesson.repeatMissed &&
+      (!stationOn || used.some(function (id) { return /^(comp_|gram_|morph_)/.test(id); })) &&
+      used.some(function (id) { return /^(hs_placement_item|comp_|gram_|morph_)/.test(id); }) &&
+      used.every(function (id) { return /^(hs_placement_|playlist_roadmap$|maze_reading$|comp_|gram_|morph_)/.test(id); });
+    var hasReadingRules = used.some(function (id) { return /^(?:hs_placement_|comp_|gram_|morph_)/.test(id); });
+    var hasReadingCsv = readingCopy || hasReadingRules || used.some(function (id) { return /^pathway_/.test(id); });
+    var hasWarmup = !probe && ((lesson.soundWarmup && Array.isArray(lesson.soundWarmup.sounds) && lesson.soundWarmup.sounds.length > 0)
+      || (lesson.previewWords && Array.isArray(lesson.previewWords.rows) && lesson.previewWords.rows.length > 0));
+    sharedParts += 'kit.place=' + stripSrc(readingCopy ? takeHomeReadingPlace : takeHomeBrowserPlace) + ';\n';
+    if (hasWarmup) sharedParts += 'kit.warmup=' + stripSrc(takeHomeWarmup) + ';\n';
+    if (hasReadingRules) sharedParts += 'kit.readingRules=' + stripSrc(takeHomeReadingRules) + ';\n';
+    if (hasReadingCsv) sharedParts += 'kit.csvExtra=' + stripSrc(packetCsvReading) + ';\n';
+    if (readingCopy) {
+      var pauseEdition = sha256(JSON.stringify([lesson.blocks, lesson.sequence, lesson.stretchItems]));
+      if (!pauseEdition) throw new Error('Cannot identify the reading activity for a pause file.');
+      sharedParts += 'kit.studentPause=' + stripSrc(takeHomeStudentPause) + ';\n';
+      sharedParts += 'kit.readingEdition=' + safeJson(pauseEdition.hex) + ';\n';
+      labels.intro = given.intro || (used.indexOf('hs_placement_item') >= 0
+        ? 'Choose one answer for each of 24 questions. Your teacher will use your work to help choose what to practice.'
+        : 'Read each step at your own pace. You can ask for help as you practice.');
+      labels.progress_all = 'Step {n} of {total} in all';
+      labels.progress_own = 'Step {n} of {total} ({activity})';
+      labels.learner_label = 'Your own code or code name';
+      labels.name_type_instead = 'Type a code instead';
+      labels.name_prompt = 'Use a code you can enter again if you need to pause. Avoid names.';
+      labels.name_prompt_add = 'Add my code';
+      labels.name_prompt_skip = 'Continue without a code';
+      labels.saved_device = 'Save the result for your teacher before closing. This tab does not keep it after you leave.';
+      labels.about_stores = 'This reading file keeps your place in the open tab only. A pause file contains your code, answers, time and help in plain text. Keep it private. Closing the tab does not delete downloads.';
+      labels.practice_again = 'Clear this turn';
+      labels.practice_again_confirm = 'Save your results and check your download before clearing this turn. Unsaved answers will be lost.';
+    }
     if (hasVocab && (lesson.syllables || lesson.blocks.some(function (b) { return b.items.some(function (i) { return i.syllables; }); })))
       sharedParts += 'var takeHomeVocabSyllables=' + stripSrc(takeHomeVocabSyllables) + ';\n';
     if ((autoReturn || classCopy) && hasVocab) sharedParts += 'var takeHomeClassHint=' + stripSrc(takeHomeClassHint) + ';\n';
@@ -21004,12 +21836,18 @@
       labels.auto_closed = given.auto_closed || 'Sending is closed. Save your work and give the file to your teacher.';
       labels.about_mailbox = given.auto_about || 'When you finish, your results go automatically to your teacher’s class mailbox at {host}. If a receipt is missing, this page can retry when you reconnect or reopen it.';
     }
-    var connect = mailbox ? 'https://script.google.com https://script.googleusercontent.com' : "'none'";
+    if (liteReturn) {
+      labels.auto_intro = 'Your work goes to a temporary class mailbox. Save a copy until your teacher confirms receipt.';
+      labels.auto_received = 'Sent to the temporary mailbox. Save your work until your teacher confirms receipt.';
+      labels.auto_collected = 'Your teacher’s tab received your work. Keep a copy until it is saved.';
+      labels.send_note = labels.auto_intro;
+    }
+    var connect = mailbox && !liteReturn ? 'https://script.google.com https://script.googleusercontent.com' : "'none'";
     // The mailbox code travels only in a file that has a mailbox. Line ends are
     // made \n because the browser reads them so, and the script is allowed by
     // its exact hash. The reading tools go in every file, without their indentation (1 KB less).
     var script = ('\n(function(){"use strict";\nvar lesson=' + safeJson(lesson) + ';\nvar labels=' + safeJson(labels) + ';\nvar matches=' + (hasCore ? core.soundAnswerMatches.toString() : 'null')
-      + ';\nvar renders=' + renders + ';\nvar kit={csv:' + stripSrc(packetCsv) + ',\nhash:' + stripSrc(hashText) + ',\nslowSpeech:' + (slowOn ? stripSrc(slowSpeech) : 'null') + ',\ntools:' + stripSrc(takeHomeTools) + ',\nmailbox:' + (mailbox ? stripSrc(takeHomeMailbox) : 'null')
+      + ';\nvar renders=' + renders + ';\nvar kit={csv:' + stripSrc(packetCsv) + ',\nhash:' + stripSrc(hashText) + ',\nslowSpeech:' + (slowOn ? stripSrc(slowSpeech) : 'null') + ',\ntools:' + stripSrc(takeHomeTools) + ',\nmailbox:' + (mailbox ? stripSrc(liteReturn ? takeHomeLiteMailbox : takeHomeMailbox) : 'null')
       + '};\n' + sharedParts + checkParts + pictureParts + adaptiveParts + helpLadderParts + bilingualParts + qrParts + stationParts + '(' + stripSrc(takeHomeShell) + ')(document,window,lesson,labels,matches,renders,kit);\n})();\n').replace(/\r\n?/g, '\n');
     var digest = sha256(script);
     var feedbackMotion = wordWins ? '\n' + WORD_WINS_CSS : '';
@@ -21029,7 +21867,7 @@
     var csp = "default-src 'none'; script-src " + (digest ? "'sha256-" + digest.base64 + "'" : "'unsafe-inline'") + "; style-src 'unsafe-inline'; media-src data: blob:; img-src data:" + (FONT_CSS ? '; font-src data:' : '')
       + "; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; connect-src " + connect;
     // What a reviewer (or a parent, behind "About this file") can check.
-    var stem = packetCsv({ lessonTitle: lesson.title, learner: 'LEARNER' }).stem + '__DATE';
+    var stem = resultsCsv({ lessonTitle: lesson.title, learner: 'LEARNER' }).stem + '__DATE';
     var manifest = {
       kind: 'alloflow-packet-manifest', engine: PACKET_ENGINE, player: PLAYER, title: lesson.title,
       packet: { id: lesson.lessonId, version: lesson.revision, form: probe ? str(lesson.form) : '', mode: probe ? 'check' : 'practice' },
@@ -21047,6 +21885,11 @@
       integrity: 'Each saved file carries a check value (SHA-256, or FNV-1a where the browser cannot make SHA-256). It detects accidental edits, not deliberate ones.',
       csp: csp, scriptSha256: digest ? digest.hex : '', licence: 'AGPL-3.0', licenceUrl: 'gnu.org/licenses/agpl-3.0.html', source: 'github.com/Apomera/AlloFlow', attributions: Array.isArray(opts.attributions) ? opts.attributions.map(str) : [], fonts: FONT_CREDIT || undefined,
     };
+    if (readingCopy) {
+      manifest.stores = [{ where: 'tab memory', holds: 'your current responses and tools', until: 'Clear this turn or leave this page' }];
+      manifest.saves.push({ file: 'Reading-pause-SESSION-step-N.json', format: 'alloflow-reading-pause/2' });
+      manifest.saves.push({ file: 'Reading-pause-SESSION-step-N.json', format: 'alloflow-reading-pause/1' });
+    }
     if (qrSpec) {
       manifest.qr = { keyFingerprint: qrSpec.fingerprint, algorithm: 'X25519+HKDF-SHA256+ChaCha20-Poly1305', network: 'none' };
     }
@@ -21274,7 +22117,7 @@
     var saved = data.integrity && typeof data.integrity === 'object' ? data.integrity : null;
     if (saved && saved.value) {
       try {
-        var basis = packetCsv(data).basis;
+        var basis = resultsCsv(data).basis;
         var digest = saved.method === 'sha256' ? sha256(basis) : null;
         var value = saved.method === 'sha256' ? (digest && digest.hex) : saved.method === 'fnv1a' ? hashText(basis) : null;
         if (value !== null) integrity = value && value === str(saved.value) ? 'ok' : 'changed';
@@ -21293,7 +22136,7 @@
         // answers to its "Check your understanding" questions: up to 6 more lines, of up to 260 characters each.
         practice: it && (it.practice === 'traced' || it.practice === 'skipped' || it.practice === 'practice' || it.practice === 'read' || it.practice === 'played' || it.practice === 'teaching') ? it.practice : null,
         typed: it && /^-?[0-9]{1,20}$/.test(String(it.typed || '')) ? String(it.typed) : undefined,
-        responses: Array.isArray(it && it.responses) ? it.responses.slice(0, it.activity === 'read_along' ? 8 : 6).map(function (r) { return str(r).slice(0, it.activity === 'read_along' ? 260 : 80); }) : [],
+        responses: Array.isArray(it && it.responses) ? it.responses.slice(0, it.activity === 'read_along' ? 8 : 6).map(function (r) { return str(r).slice(0, it.activity === 'comp_reflect' ? 1400 : it.activity === 'pathway_cer_write' ? 400 : it.activity === 'read_along' ? 260 : 80); }) : [],
         // Supports used (replays, hints): counts only, a bounded set of names.
         supports: (function (s) {
           var out = {};
@@ -21303,6 +22146,9 @@
           });
           return out;
         })(it && it.supports) };
+      if (/^(comp_reflect|pathway_cer_write|pathway_oral_wcpm)$/.test(parsedItem.activity)) {
+        parsedItem.correct = parsedItem.firstTry = false; parsedItem.practice = 'practice';
+      }
       if (it && typeof it.adaptiveReason === 'string' && it.adaptiveReason.trim()) parsedItem.adaptiveReason = str(it.adaptiveReason).slice(0, 80);
       if (it && /^(pretest|teaching|posttest|transfer)$/.test(str(it.part))) parsedItem.part = str(it.part);
       if (it && it.teach && typeof it.teach === 'object' && it.teach.sound) {
@@ -21530,7 +22376,7 @@
     LESSON_SCHEMA: LESSON_SCHEMA, RESULT_KIND: RESULT_KIND, PLAYER: PLAYER, ORDINAL_KEYS: ORDINAL_KEYS, DEFAULT_LABELS: DEFAULT_LABELS,
     ADAPTERS: ADAPTERS, activities: activities,
     lessonFromPack: lessonFromPack, buildHtml: buildHtml, parseResult: parseResult, portableAudio: portableAudio,
-    PACKET_ENGINE: PACKET_ENGINE, resultsCsv: packetCsv, sha256: sha256,
+    PACKET_ENGINE: PACKET_ENGINE, resultsCsv: resultsCsv, sha256: sha256,
     // Check mode (lesson.mode 'probe'): see takeHomeCheck.
     CHECK_ADAPTERS: CHECK_ADAPTERS, CHECK_LABELS: CHECK_LABELS, CHECK_ROUNDS: CHECK_ROUNDS, checkCodec: checkCodec, checkScore: checkScore, _check: takeHomeCheck,
     // Word pictures: when each activity shows one (see PICTURE_RULE), and the words for it.
@@ -21539,6 +22385,7 @@
     QR_LABELS: QR_LABELS, attachQrKey: attachQrKey, _qr: takeHomeQr,
     // Station Mode and Deterministic Adaptive Scaffolding (opt-in).
     STATION_MAX_QUEUE: STATION_MAX_QUEUE, STATION_LABELS: STATION_LABELS, _station: takeHomeStation,
+    _studentPause: takeHomeStudentPause,
     ADAPTIVE_LABELS: ADAPTIVE_LABELS, _adaptive: takeHomeAdaptive,
     HELP_LADDER: HELP_LADDER, HELP_LADDER_LABELS: HELP_LADDER_LABELS, _helpLadder: takeHomeHelpLadder,
     TEACH_LABELS: TEACH_LABELS, TEACH_CSS: TEACH_CSS, SOUND_TEACH_LINES: SOUND_TEACH_LINES,

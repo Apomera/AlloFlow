@@ -19,7 +19,7 @@
 .with-test .digital-workspace{grid-template-columns:minmax(20rem,36%) minmax(0,1fr);flex:1}
 #digital-test{
  min-width:0;min-height:0;display:flex;flex-direction:column;gap:.55rem;
- padding:1rem 1.25rem;background:#eaf0e9;border-left:1px solid #c9d6cc
+ padding:1rem 1.25rem;background:#eaf0e9;border-inline-start:1px solid #c9d6cc
 }
 .test-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
 .test-controls h3{flex:auto;font-size:1.1rem;margin:0}
@@ -34,7 +34,7 @@
 @media(max-width:900px){
  .with-test .digital-workspace{grid-template-columns:minmax(0,1fr)}
  .with-test #digital-start{display:none}
- #digital-test{border-left:none;padding:.7rem}
+ #digital-test{border-inline-start:none;padding:.7rem}
 }
 @media(max-width:540px){
  #digital-dialog .student-start{padding:.8rem}
@@ -55,3 +55,14 @@
  #digital-test{padding:.45rem;gap:.3rem;overflow:auto}
  #test-slot{min-height:9rem}
 }
+@media screen and (prefers-color-scheme:dark){
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(#digital-dialog #test-digital,#digital-test){background:#1b302d;color:#e6f2ee;border-color:#355650}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) #digital-dialog fieldset{background:#162624;color:#e6f2ee;border-color:#355650}
+}
+@media screen{
+ :root[data-udl-warm="1"] :is(#digital-dialog #test-digital,#digital-test){background:#efe5ce;color:#2c2416}
+ :root[data-udl-warm="1"] #digital-dialog fieldset{background:#fcf7ea;color:#2c2416}
+ :root[data-udl-hc="1"] :is(#digital-dialog #test-digital,#digital-test,#digital-dialog fieldset){background:#000;color:#fff;border:2px solid #ff0}
+ :root[data-udl-hc="1"] #digital-dialog #test-digital[aria-expanded=true]{background:#ff0;color:#000}
+}
+@media (prefers-reduced-motion:reduce){#digital-dialog,#digital-dialog *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

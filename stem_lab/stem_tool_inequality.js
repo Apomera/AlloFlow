@@ -39,7 +39,10 @@
     '[data-inequality-root] .iq-sweep-reveal{animation:iqFadeIn 0.45s ease-out both}',
     '[data-inequality-root] .iq-flip-drop{animation:iqFlipDrop 0.8s ease-in-out both}',
     '[data-inequality-root] .iq-flip-arrow{animation:iqDrawOn 0.7s ease-out both}',
-    '@media (prefers-reduced-motion:reduce){[data-inequality-root] .iq-sweep-pop,[data-inequality-root] .iq-sweep-reveal,[data-inequality-root] .iq-flip-drop,[data-inequality-root] .iq-flip-arrow{animation:none!important}[data-inequality-root] .iq-sweep-probe{display:none!important}}'
+    '@media (prefers-reduced-motion:reduce){[data-inequality-root] .iq-sweep-pop,[data-inequality-root] .iq-sweep-reveal,[data-inequality-root] .iq-flip-drop,[data-inequality-root] .iq-flip-arrow{animation:none!important}[data-inequality-root] .iq-sweep-probe{display:none!important}}',
+    '[data-inequality-root] :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible,[data-stem-tool-shell="inequality"] :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid #c026d3!important;outline-offset:2px!important;box-shadow:0 0 0 5px rgba(192,38,211,0.22)!important}',
+    '.theme-contrast [data-inequality-root] :focus-visible,.theme-contrast [data-stem-tool-shell="inequality"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important;box-shadow:none!important}',
+    '@media (forced-colors: active){[data-inequality-root] :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible,[data-stem-tool-shell="inequality"] :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important;box-shadow:none!important}[data-inequality-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-inequality-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
   ].join('\n');
   document.head.appendChild(style);
 })();
@@ -103,6 +106,7 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-inequality-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-inequality-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"inequality\"],[data-stem-tool-shell=\"inequality\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"inequality\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"inequality\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"inequality\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"inequality\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"inequality\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"inequality\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"inequality\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   // Contrast theme: hovered buttons, owned by this tool (allo-inequality-hc-extra-css).
   (function() {
@@ -281,6 +285,82 @@ window.StemLab = window.StemLab || {
     return out;
   }
 
+  // ── Secret Number rules (no React, no randomness) ──
+  // A hidden whole number x. Each question is an inequality; the answer keeps only the numbers
+  // that still fit. "No" to x > 3 means x ≤ 3, which is the idea the game teaches.
+  var IQ_SECRET = (function() {
+    // The sizes are powers of 2, so halving finds x in exactly par questions every time.
+    var LEVELS = [{ lo: 1, hi: 8, say: false }, { lo: -8, hi: 7, say: true }, { lo: -16, hi: 15, say: true }, { lo: -32, hi: 31, say: true }];
+    var OPS = ['<', '<=', '>', '>='], NEG = { '<': '>=', '<=': '>', '>': '<=', '>=': '<' };
+    function isOp(op) { return OPS.indexOf(op) >= 0; }
+    function level(n) { return LEVELS[n - 1] || LEVELS[0]; }
+    function par(n) { var L = level(n); return Math.ceil(Math.log(L.hi - L.lo + 1) / Math.LN2 - 1e-9); }
+    function pick(n, r) { var L = level(n); return L.lo + Math.min(L.hi - L.lo, Math.max(0, Math.floor(r * (L.hi - L.lo + 1)))); }
+    function holds(x, q) { return q.op === '<' ? x < q.v : q.op === '<=' ? x <= q.v : q.op === '>' ? x > q.v : x >= q.v; }
+    // What an answer tells you: the question itself after Yes, its opposite after No.
+    function truth(q) { return { op: q.yes ? q.op : NEG[q.op], v: q.v }; }
+    // The whole numbers that fit every answer, with the clue that sets each end.
+    function left(n, qs) {
+      var L = level(n), r = { lo: L.lo, hi: L.hi, loClue: { op: '>=', v: L.lo }, hiClue: { op: '<=', v: L.hi } };
+      qs.forEach(function(q) {
+        var c = truth(q), end = c.op === '>' ? c.v + 1 : c.op === '<' ? c.v - 1 : c.v;
+        if (c.op.charAt(0) === '>') { if (end > r.lo) { r.lo = end; r.loClue = c; } }
+        else if (end < r.hi) { r.hi = end; r.hiClue = c; }
+      });
+      r.n = Math.max(0, r.hi - r.lo + 1);
+      return r;
+    }
+    // How many numbers each answer would leave.
+    function split(r, q) {
+      var y = q.op === '<' ? q.v - r.lo : q.op === '<=' ? q.v - r.lo + 1 : q.op === '>' ? r.hi - q.v : r.hi - q.v + 1;
+      y = Math.max(0, Math.min(r.n, y));
+      return { yes: y, no: r.n - y };
+    }
+    // The question whose worse answer kept the largest share. Null when every cut was as even as it could be.
+    function mostUneven(n, qs) {
+      var worst = null;
+      qs.forEach(function(q, i) {
+        var r = left(n, qs.slice(0, i)), c = split(r, q), big = Math.max(c.yes, c.no);
+        if (big > Math.ceil(r.n / 2) && (!worst || big / r.n > worst.big / worst.all)) worst = { i: i, q: q, big: big, all: r.n };
+      });
+      return worst;
+    }
+    // A saved or damaged game, made safe. Answers are worked out again from x, never trusted.
+    function clean(raw) {
+      var s = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+      var lv = LEVELS[s.lv - 1] && Math.floor(s.lv) === s.lv ? s.lv : 1, L = level(lv);
+      var inRange = function(v) { return typeof v === 'number' && Math.floor(v) === v && v >= L.lo && v <= L.hi; };
+      var x = inRange(s.x) ? s.x : null, qs = [];
+      if (x != null && Array.isArray(s.qs)) {
+        s.qs.slice(0, 64).forEach(function(q) {
+          if (!q || typeof q !== 'object' || !isOp(q.op) || !inRange(q.v)) return;
+          var c = split(left(lv, qs), q);
+          if (c.yes && c.no) qs.push({ op: q.op, v: q.v, yes: holds(x, q) });
+        });
+      }
+      var last = qs[qs.length - 1];
+      return {
+        lv: lv, x: x, qs: qs,
+        say: s.say === true && L.say && !!last && !last.yes,
+        tried: Array.isArray(s.tried) ? s.tried.filter(isOp).slice(-4) : [],
+        op: isOp(s.op) ? s.op : '>',
+        v: typeof s.v === 'string' ? s.v.slice(0, 6) : '',
+        guess: typeof s.guess === 'string' ? s.guess.slice(0, 6) : '',
+        note: s.note === 'num' || s.note === 'same' ? s.note : '',
+        badGuess: typeof s.badGuess === 'number' && isFinite(s.badGuess) ? s.badGuess : null,
+        hint: s.hint === true,
+        done: s.done === true && x != null && left(lv, qs).n === 1
+      };
+    }
+    function whole(text) { return /^\s*[-−]?\d{1,4}\s*$/.test(String(text)) ? parseInt(String(text).replace('−', '-'), 10) : null; }
+    return { LEVELS: LEVELS, OPS: OPS, NEG: NEG, level: level, par: par, pick: pick, holds: holds, truth: truth, left: left, split: split, mostUneven: mostUneven, clean: clean, whole: whole };
+  })();
+
+  function iqSecretLevels(d) {
+    var m = d && d.secretSolved && typeof d.secretSolved === 'object' && !Array.isArray(d.secretSolved) ? d.secretSolved : {};
+    return IQ_SECRET.LEVELS.filter(function(_, i) { return m['L' + (i + 1)] === true; }).length;
+  }
+
   // ── Badge definitions ──
   var BADGES = [
     { id: 'firstSolve',   icon: '\u2B50',       label: 'First Solve',      desc: 'Answer your first quiz correctly' },
@@ -292,7 +372,8 @@ window.StemLab = window.StemLab || {
     { id: 'absValue',     icon: '\uD83D\uDD0D', label: 'Abs Value',        desc: 'Graph an absolute value inequality' },
     { id: 'compound',     icon: '\uD83D\uDD17', label: 'Compound',         desc: 'Graph a compound inequality' },
     { id: 'graphBoth',    icon: '\uD83D\uDCCA', label: 'Dual Grapher',     desc: 'Use both 1D and 2D graph modes' },
-    { id: 'quizChamp',    icon: '\uD83C\uDFC6', label: 'Quiz Champ',       desc: 'Get 20 total quiz answers correct' }
+    { id: 'quizChamp',    icon: '\uD83C\uDFC6', label: 'Quiz Champ',       desc: 'Get 20 total quiz answers correct' },
+    { id: 'detective',    icon: '\uD83D\uDD75\uFE0F', label: 'Number Detective', desc: 'Find the secret number on all 4 levels' }
   ];
 
   // ═══════════════════════════════════════════
@@ -2144,17 +2225,137 @@ window.StemLab = window.StemLab || {
       ];
     }
   };
+  function IneqGraphAccessBar(props) {
+    var React = props.React, h = React.createElement;
+    var samples = Array.isArray(props.samples) ? props.samples : [];
+    var scopeId = String(props.scopeId || '1d');
+    var stepState = React.useState(-1); var stepIdx = stepState[0], setStepIdx = stepState[1];
+    var openState = React.useState(false); var descOpen = openState[0], setDescOpen = openState[1];
+    var playState = React.useState(false); var playing = playState[0], setPlaying = playState[1];
+
+    React.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && g.isPlaying('ineq-ga-' + scopeId) && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, [scopeId]);
+
+    if (samples.length < 2) return null;
+    var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(samples, { name: props.name || 'Inequality graph' })
+      : { text: props.summary || '', points: [] };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var explorePts = samples.map(function (p) {
+      return { x: p.x, y: p.y, kind: p.kind || '', feature: p.label ? String(p.label) : '' };
+    });
+    var activePt = stepIdx >= 0 && stepIdx < explorePts.length ? explorePts[stepIdx] : null;
+    var activeLabel = activePt
+      ? ((activePt.feature ? activePt.feature : (ga && typeof ga.pointText === 'function' ? ga.pointText(activePt) : ('x=' + activePt.x + ', y=' + activePt.y))))
+      : 'Focus & press Left/Right arrows';
+
+    var isContrast = !!props.isContrast, isDark = !!props.isDark;
+    var btnBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+    var btnInk = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#1e293b');
+    var btnBorder = isContrast ? '#ffff00' : (isDark ? '#a21caf' : '#d946ef');
+    var mkStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (isContrast ? '#ffff00' : '#a21caf') : btnBg,
+        color: on ? (isContrast ? '#000000' : '#ffffff') : btnInk,
+        border: '1px solid ' + btnBorder
+      };
+    };
+
+    var togglePlay = function () {
+      var k = 'ineq-ga-' + scopeId;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(k)) {
+        if (ga.stop) ga.stop();
+        setPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(samples, props.sonifyOpts || {});
+      if (plan) {
+        setPlaying(true);
+        var hd = ga.playPlan(plan, { key: k, onEnd: function () { setPlaying(false); } });
+        if (!hd) setPlaying(false);
+      }
+    };
+
+    var onStepKey = function (e) {
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, { points: explorePts, index: stepIdx, announce: props.announce, onMove: function (idx) { setStepIdx(idx); } });
+        return;
+      }
+      if (!explorePts.length) return;
+      var next = stepIdx;
+      if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, stepIdx + 1);
+      else if (e.key === 'ArrowLeft') next = stepIdx < 0 ? 0 : Math.max(0, stepIdx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = explorePts.length - 1;
+      else return;
+      e.preventDefault();
+      setStepIdx(next);
+      if (props.announce) props.announce(explorePts[next].feature || ('x=' + explorePts[next].x + ', y=' + explorePts[next].y));
+    };
+
+    return h('div', {
+      'data-inequality-graph-access': scopeId,
+      style: { marginTop: 8, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + btnBorder, background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#fdf4ff'), display: 'flex', flexDirection: 'column', gap: 6 }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+        h('button', {
+          type: 'button', 'data-ineq-ga-describe': scopeId, 'aria-expanded': descOpen ? 'true' : 'false',
+          style: mkStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+            if (next && ga && typeof ga.speak === 'function') ga.speak(fullDesc, props.callTTS);
+          }
+        }, descOpen ? 'Hide region summary' : 'Describe solution region'),
+        h('button', {
+          type: 'button', 'data-ineq-ga-sonify': scopeId, 'aria-pressed': playing ? 'true' : 'false',
+          style: mkStyle(playing),
+          onClick: togglePlay
+        }, playing ? 'Stop audio' : 'Hear solution curve'),
+        h('button', {
+          type: 'button', 'data-ineq-ga-step': scopeId, style: mkStyle(stepIdx >= 0),
+          onKeyDown: onStepKey,
+          onClick: function () {
+            if (!explorePts.length) return;
+            var next = (stepIdx + 1) % explorePts.length;
+            setStepIdx(next);
+            var msg = explorePts[next].feature || (ga && typeof ga.pointText === 'function' ? ga.pointText(explorePts[next]) : ('x=' + explorePts[next].x + ', y=' + explorePts[next].y));
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, props.announce);
+            else if (props.announce) props.announce(msg);
+          }
+        }, 'Step values (' + (stepIdx >= 0 ? (stepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeLabel)
+      ),
+      descOpen ? h('p', { 'data-ineq-ga-summary': scopeId, style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: btnInk } }, fullDesc) : null
+    );
+  }
+
   window.StemLab.registerTool('inequality', {
     icon: '\u2265', label: 'Inequality Grapher',
     desc: 'Visualize inequalities on a number line with notation, quiz, solver, badges & AI tutor.',
     color: 'fuchsia', category: 'math',
     _engine: INEQUALITY_ENGINE,
+    _secret: IQ_SECRET,
     questHooks: [
       // A graph the student BUILT (dot, open/closed, shading) also counts.
       { id: 'graph_first', label: 'Graph any inequality', icon: '\uD83C\uDFA8', check: function(d) { return !!((d.expr && d.studentGraphed) || d.builtGraph); }, progress: function(d) { return (d.expr && d.studentGraphed) || d.builtGraph ? 'Done' : 'Pick a preset or type one'; } },
       { id: 'quiz_5_correct', label: 'Answer 5 challenges correctly', icon: '\uD83E\uDDE0', check: function(d) { return (d.quizCorrectTotal || 0) >= 5; }, progress: function(d) { return (d.quizCorrectTotal || 0) + '/5 correct'; } },
       { id: 'both_modes', label: 'Graph in both 1D and 2D modes', icon: '\uD83D\uDCCA', check: function(d) { var m = d.modesUsed || {}; return !!(m['1d'] && m['2d']); }, progress: function(d) { var m = d.modesUsed || {}; return ((m['1d'] ? 1 : 0) + (m['2d'] ? 1 : 0)) + '/2 modes'; } },
-      { id: 'solver_3', label: 'Solve 3 inequalities step-by-step', icon: '\uD83E\uDDEA', check: function(d) { return (d.solverCount || 0) >= 3; }, progress: function(d) { return (d.solverCount || 0) + '/3 solved'; } }
+      { id: 'solver_3', label: 'Solve 3 inequalities step-by-step', icon: '\uD83E\uDDEA', check: function(d) { return (d.solverCount || 0) >= 3; }, progress: function(d) { return (d.solverCount || 0) + '/3 solved'; } },
+      { id: 'secret_2', label: 'Find the secret number on 2 levels', icon: '\uD83D\uDD75\uFE0F', check: function(d) { return iqSecretLevels(d) >= 2; }, progress: function(d) { return Math.min(2, iqSecretLevels(d)) + '/2 levels'; } }
     ],
     render: function(ctx) {
       // The hint line, the range readout, the tips toggle and the shortcut
@@ -2194,7 +2395,9 @@ window.StemLab = window.StemLab || {
         'Dual Grapher': __alloT('stem.inequality.badge_dual_grapher_label', 'Dual Grapher'),
         'Use both 1D and 2D graph modes': __alloT('stem.inequality.badge_dual_grapher_desc', 'Use both 1D and 2D graph modes'),
         'Quiz Champ': __alloT('stem.inequality.badge_quiz_champ_label', 'Quiz Champ'),
-        'Get 20 total quiz answers correct': __alloT('stem.inequality.badge_quiz_champ_desc', 'Get 20 total quiz answers correct')
+        'Get 20 total quiz answers correct': __alloT('stem.inequality.badge_quiz_champ_desc', 'Get 20 total quiz answers correct'),
+        'Number Detective': __alloT('stem.inequality.badge_detective_label', 'Number Detective'),
+        'Find the secret number on all 4 levels': __alloT('stem.inequality.badge_detective_desc', 'Find the secret number on all 4 levels')
       };
       var _bt = function (s) { return Object.prototype.hasOwnProperty.call(_badgeT, s) ? _badgeT[s] : s; };
       var ArrowLeft = ctx.icons.ArrowLeft;
@@ -3519,14 +3722,14 @@ window.StemLab = window.StemLab || {
       // ════════════════════════════════
       // ═══ RENDER ═══
       // ════════════════════════════════
-      var inequalityModeLabel = graphMode === '2d' ? '2D region' : 'Number line';
+      var inequalityModeLabel = graphMode === '2d' ? __alloT('stem.inequality.view_2d', '2D region') : __alloT('stem.inequality.view_1d', 'Number line');
       var inequalityNext = !d.expr
-        ? 'Choose or enter an inequality, then predict the boundary and shading before graphing.'
+        ? __alloT('stem.inequality.next_choose', 'Choose or enter an inequality, then predict the boundary and shading before graphing.')
         : testCount === 0
-          ? 'Test one value inside and one value outside the proposed solution set.'
+          ? __alloT('stem.inequality.next_test', 'Test one value inside and one value outside the proposed solution set.')
           : solverCount === 0
-            ? 'Solve symbolically and compare each algebra step with the graph.'
-            : 'Justify the boundary style and shading direction in words.';
+            ? __alloT('stem.inequality.next_solve', 'Solve symbolically and compare each algebra step with the graph.')
+            : __alloT('stem.inequality.next_justify', 'Justify the boundary style and shading direction in words.');
       var inequalityTabKeyDown = function(e, index) {
         var nextIndex = -1;
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIndex = (index + 1) % 2;
@@ -3555,7 +3758,7 @@ window.StemLab = window.StemLab || {
       var solverRevealIdx = (typeof d.solverRevealIdx === 'number' && isFinite(d.solverRevealIdx) && d.solverRevealIdx >= 0) ? Math.floor(d.solverRevealIdx) : 0;
       // A persisted array loses its .solution property, so the solution is kept beside it.
       var solverSolution = solverSteps ? ((typeof solverSteps.solution === 'string' ? solverSteps.solution : null) || (typeof d.solverSolution === 'string' ? d.solverSolution : null)) : null;
-      var oneDMode = ['explore', 'build', 'read'].indexOf(d.oneDMode) >= 0 ? d.oneDMode : 'explore';
+      var oneDMode = ['explore', 'build', 'read', 'secret'].indexOf(d.oneDMode) >= 0 ? d.oneDMode : 'explore';
       var twoDMode = d.twoDMode === 'system' ? 'system' : 'single';
       var exploring = graphMode === '2d' ? twoDMode === 'single' : oneDMode === 'explore';
       var mergeIneq = function(patchFn) {
@@ -3583,7 +3786,7 @@ window.StemLab = window.StemLab || {
       var subModeBar = function() {
         var opts = graphMode === '2d'
           ? [['single', __alloT('stem.inequality.mode2d_single', 'One inequality')], ['system', __alloT('stem.inequality.mode2d_system', 'System: feasible region')]]
-          : [['explore', __alloT('stem.inequality.mode1d_explore', 'Explore')], ['build', __alloT('stem.inequality.mode1d_build', 'Build the graph')], ['read', __alloT('stem.inequality.mode1d_read', 'Read a graph')]];
+          : [['explore', __alloT('stem.inequality.mode1d_explore', 'Explore')], ['build', __alloT('stem.inequality.mode1d_build', 'Build the graph')], ['read', __alloT('stem.inequality.mode1d_read', 'Read a graph')], ['secret', '\uD83D\uDD75\uFE0F ' + __alloT('stem.inequality.mode1d_secret', 'Secret number')]];
         var cur = graphMode === '2d' ? twoDMode : oneDMode;
         return h('div', { role: 'group', 'aria-label': __alloT('stem.inequality.activity_group', 'Activity'), className: 'flex flex-wrap gap-1.5 mb-3', 'data-inequality-activities': graphMode },
           opts.map(function(op) {
@@ -4008,7 +4211,23 @@ window.StemLab = window.StemLab || {
               onClick: function() { setIqSweep(null); setIqTrail(null); if (testVal !== '') upd('testVal', ''); } }, __alloT('stem.inequality.vis_clear_marks', 'Clear marks')),
             sweepOn && h('p', { key: 'sw' + iqSweep.run, 'data-iq-sweep-summary': 'true', className: 'text-xs font-semibold ' + hostText + (sweepDelay ? ' iq-sweep-reveal' : ''),
               style: { flex: '1 1 14rem', minWidth: 0, animationDelay: sweepDelay ? sweepDelay + 'ms' : undefined } }, sweepText)),
-          readBlock(readSentence, 'main'));
+          readBlock(readSentence, 'main'),
+          ineq && h(IneqGraphAccessBar, {
+            React: React, scopeId: '1d', name: '1D inequality number line (' + (d.expr || '') + ')',
+            summary: readSentence,
+            samples: (function() {
+              var out = [];
+              var steps = 20, span = (range.max - range.min) || 1;
+              for (var si = 0; si <= steps; si++) {
+                var xv = Math.round((range.min + (span * si) / steps) * 100) / 100;
+                var holds = iqTestOne(ineq, xv) === true;
+                out.push({ x: xv, y: holds ? 1 : 0, label: 'x = ' + iqNumFmt(xv) + ': ' + (holds ? 'in solution set (shaded)' : 'outside solution set') });
+              }
+              return out;
+            })(),
+            sonifyOpts: { ymin: -0.2, ymax: 1.2 },
+            announce: iqAnnounce, callTTS: ctx.callTTS, isDark: isDark, isContrast: isContrast
+          }));
       };
 
       // ── Build the graph (keyboard: the number box, the step buttons and the toggles) ──
@@ -4174,6 +4393,190 @@ window.StemLab = window.StemLab || {
               : '❌ ' + __alloT('stem.inequality.read_not_quite', 'Not quite.') + ' ' + rg.fb));
       };
 
+      // ── Secret Number: ask inequality questions until one number is left ──
+      var secretPanel = function() {
+        var sc = IQ_SECRET.clean(d.secret), L = IQ_SECRET.level(sc.lv), par = IQ_SECRET.par(sc.lv), playing = sc.x != null;
+        // While the student works out what "No" means, the picture waits: it would give the answer away.
+        var known = sc.say ? sc.qs.slice(0, -1) : sc.qs, r = IQ_SECRET.left(sc.lv, known), asked = sc.qs.length, last = sc.qs[asked - 1];
+        var solved = (d.secretSolved && typeof d.secretSolved === 'object' && !Array.isArray(d.secretSolved)) ? d.secretSolved : {};
+        var stmt = function(q) { return 'x ' + iqOpText(q.op) + ' ' + q.v; };
+        var numsLeft = function(n) { return n === 1 ? __alloT('stem.inequality.secret_left_one', '1 number left') : iqFill(__alloT('stem.inequality.secret_left_many', '{n} numbers left'), { n: n }); };
+        var knownText = r.loClue.v + ' ' + (r.loClue.op === '>' ? '<' : '≤') + ' x ' + iqOpText(r.hiClue.op) + ' ' + r.hiClue.v;
+        var setS = function(patch) { mergeIneq(function(cur) { return { secret: Object.assign({}, IQ_SECRET.clean(cur.secret), patch) }; }); };
+        var start = function(lv) {
+          var nl = IQ_SECRET.level(lv);
+          setS({ lv: lv, x: IQ_SECRET.pick(lv, Math.random()), qs: [], say: false, tried: [], op: '>', v: String(nl.lo + 1), guess: '', note: '', badGuess: null, hint: false, done: false });
+          iqAnnounce(iqFill(__alloT('stem.inequality.secret_started', 'New secret number: a whole number from {lo} to {hi}.'), { lo: nl.lo, hi: nl.hi }));
+        };
+        var curV = IQ_SECRET.whole(sc.v), draft = curV != null && curV >= L.lo && curV <= L.hi ? { op: sc.op, v: curV } : null;
+        var asking = playing && !sc.say && !sc.done && r.n > 1;
+        var heard = function(q, rest) {
+          var c = IQ_SECRET.truth(q);
+          return (q.yes ? iqFill(__alloT('stem.inequality.secret_heard_yes', 'Yes, {s} is true.'), { s: stmt(c) }) : iqFill(__alloT('stem.inequality.secret_heard_no', 'No, so {s}.'), { s: stmt(c) })) + ' ' + numsLeft(rest);
+        };
+        var ask = function() {
+          if (!asking) return;
+          if (!draft) { setS({ note: 'num' }); iqAnnounce(iqFill(__alloT('stem.inequality.secret_note_num', 'Type a whole number from {lo} to {hi}.'), { lo: L.lo, hi: L.hi })); return; }
+          var c = IQ_SECRET.split(r, draft);
+          if (!c.yes || !c.no) { setS({ note: 'same' }); iqAnnounce(sameText); return; }
+          var q = { op: draft.op, v: draft.v, yes: IQ_SECRET.holds(sc.x, draft) }, qs = sc.qs.concat([q]), needSay = L.say && !q.yes;
+          mergeIneq(function(cur) {
+            var was = IQ_SECRET.clean(cur.secret);
+            return was.qs.length !== asked ? {} : { secret: Object.assign({}, was, { qs: qs, say: needSay, tried: [], note: '', badGuess: null, guess: '' }) };
+          });
+          iqAnnounce(needSay ? iqFill(__alloT('stem.inequality.secret_say_prompt', 'No, {q} is not true. So what must be true?'), { q: stmt(q) }) : heard(q, IQ_SECRET.left(sc.lv, qs).n));
+        };
+        var sameText = iqFill(__alloT('stem.inequality.secret_note_same', 'Every number that is left gives the same answer, so this question tells you nothing new. It was not counted. The numbers left go from {lo} to {hi}.'), { lo: r.lo, hi: r.hi });
+        // Why a wrong meaning of "No" is wrong, using the boundary number itself.
+        var whyNot = function(op) {
+          var q = last, right = IQ_SECRET.NEG[q.op];
+          if (op === q.op) return iqFill(__alloT('stem.inequality.secret_why_asked', '{p} is what you asked, and the answer was No.'), { p: stmt(q) });
+          if (op.charAt(0) === q.op.charAt(0)) return iqFill(__alloT('stem.inequality.secret_why_side', '{p} goes in the same direction as your question. Those numbers would have been a Yes.'), { p: stmt({ op: op, v: q.v }) });
+          return right.length === 1
+            ? iqFill(__alloT('stem.inequality.secret_why_keep', 'Very close! {p} still allows {v}. But {v} {o} {v} is true, so {v} would have been a Yes. Leave {v} out.'), { p: stmt({ op: op, v: q.v }), v: q.v, o: iqOpText(q.op) })
+            : iqFill(__alloT('stem.inequality.secret_why_drop', 'Very close! {p} leaves out {v}. But {v} {o} {v} is false, so {v} is a No as well. Keep {v} in.'), { p: stmt({ op: op, v: q.v }), v: q.v, o: iqOpText(q.op) });
+        };
+        var say = function(op) {
+          if (!sc.say) return;
+          if (op === IQ_SECRET.NEG[last.op]) { setS({ say: false, tried: [] }); playSound('correct'); iqAnnounce(heard(last, IQ_SECRET.left(sc.lv, sc.qs).n)); }
+          else { setS({ tried: sc.tried.filter(function(o) { return o !== op; }).concat([op]) }); playSound('wrong'); iqAnnounce(whyNot(op)); }
+        };
+        var badText2 = function(n) {
+          if (n < L.lo || n > L.hi) return iqFill(__alloT('stem.inequality.secret_note_num', 'Type a whole number from {lo} to {hi}.'), { lo: L.lo, hi: L.hi });
+          var broken = n < r.lo ? r.loClue : r.hiClue;
+          return iqFill(__alloT('stem.inequality.secret_bad_guess', '{n} does not fit {s}. Look for the number that fits every clue.'), { n: n, s: stmt(broken) });
+        };
+        var finish = function() {
+          if (!playing || sc.done || r.n !== 1) return;
+          var g = IQ_SECRET.whole(sc.guess);
+          if (g == null) { setS({ badGuess: L.hi + 1 }); iqAnnounce(badText2(L.hi + 1)); return; }
+          if (g !== r.lo) { setS({ badGuess: g }); playSound('wrong'); iqAnnounce(badText2(g)); return; }
+          var key = 'L' + sc.lv, isNew = solved[key] !== true, inPar = asked <= par;
+          mergeIneq(function(cur) {
+            var m = Object.assign({}, cur.secretSolved && typeof cur.secretSolved === 'object' && !Array.isArray(cur.secretSolved) ? cur.secretSolved : {});
+            m[key] = true; if (inPar) m[key + 'par'] = true;
+            return { secret: Object.assign({}, IQ_SECRET.clean(cur.secret), { done: true, badGuess: null }), secretSolved: m };
+          });
+          playSound('correct');
+          if (isNew) awardXpOnce('secret:' + key, 10, 'Secret Number');
+          var after = Object.assign({}, solved); after[key] = true;
+          if (iqSecretLevels({ secretSolved: after }) === IQ_SECRET.LEVELS.length) checkBadges({ detective: true });
+          iqAnnounce(iqFill(__alloT('stem.inequality.secret_found', 'You found it: x = {x}.'), { x: sc.x }) + ' ' + resultText());
+        };
+        var resultText = function() {
+          var m = { n: asked, par: par }, first = asked < par
+            ? iqFill(__alloT('stem.inequality.secret_result_under', 'Questions used: {n}. That was partly luck, because halving can only promise {par}.'), m)
+            : asked === par ? iqFill(__alloT('stem.inequality.secret_result_par', 'Questions used: {n}. No plan can promise fewer than {par}.'), m)
+            : iqFill(__alloT('stem.inequality.secret_result_over', 'Questions used: {n}. Cutting the numbers in half each time always works in {par}.'), m);
+          var u = asked > par ? IQ_SECRET.mostUneven(sc.lv, sc.qs) : null;
+          return first + (u ? ' ' + iqFill(__alloT('stem.inequality.secret_uneven', 'Question {i} ({q}) was the most uneven cut: one answer would have left {big} of {all} numbers.'), { i: u.i + 1, q: stmt(u.q), big: u.big, all: u.all }) : '');
+        };
+
+        // Picture: every whole number is a dot; the ones that still fit are filled. Below it, one bar per
+        // question shows how much was left, so a good cut looks like a staircase of halves.
+        var PW = iqLineW(26), span = L.hi - L.lo, ppu = (PW - 32) / (span + 1), pl = 22 + ppu / 2, yL = 40, rowY = 84, rowH = 15;
+        var px = function(v) { return pl + (v - L.lo) * ppu; };
+        var pInk = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569'), fit = isContrast ? '#00ff00' : (isDark ? '#e879f9' : '#a21caf'), gone = isContrast ? '#ffffff' : (isDark ? '#64748b' : '#94a3b8');
+        var cut = isContrast ? '#ffffff' : (isDark ? '#7dd3fc' : '#0369a1'), paper = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+        var lblStep = iqNiceStep(span, ppu, Math.max(26, String(L.lo).length * 8 + 8), 1), pk = [], dotR = Math.max(1.5, Math.min(6, ppu * 0.36));
+        var PH = rowY + known.length * rowH + 6;
+        pk.push(h('rect', { key: 'band', 'data-iq-secret-band': r.lo + ',' + r.hi, x: px(r.lo) - ppu / 2, y: yL - 13, width: Math.max(2, r.n * ppu), height: 26, rx: 6, fill: fit, opacity: isContrast ? 0.3 : 0.16 }));
+        pk.push(h('line', { key: 'axis', x1: 18, x2: PW - 6, y1: yL, y2: yL, stroke: pInk, strokeWidth: 1.4 }));
+        for (var n0 = L.lo; n0 <= L.hi; n0++) {
+          var alive = n0 >= r.lo && n0 <= r.hi;
+          pk.push(h('circle', { key: 'n' + n0, cx: px(n0), cy: yL, r: alive ? dotR : dotR * 0.6, fill: alive ? fit : paper, stroke: alive ? fit : gone, strokeWidth: 1 }));
+        }
+        for (var t1 = Math.ceil(L.lo / lblStep) * lblStep; t1 <= L.hi; t1 += lblStep) pk.push(h('text', { key: 't' + t1, x: px(t1), y: yL + 28, textAnchor: 'middle', fill: pInk, style: { fontSize: '13px', fontWeight: t1 === 0 ? 'bold' : 'normal' } }, t1));
+        if (asking && draft) {
+          // The cut runs beside the boundary number, on the side that leaves it with its own answer.
+          var cx0 = px(draft.v) + (draft.op === '>' || draft.op === '<=' ? 1 : -1) * ppu / 2, dir = draft.op.charAt(0) === '>' ? 1 : -1;
+          pk.push(h('line', { key: 'cut', 'data-iq-secret-cut': stmt(draft), x1: cx0, x2: cx0, y1: 14, y2: yL + 15, stroke: cut, strokeWidth: 2, strokeDasharray: '4,3' }));
+          pk.push(h('path', { key: 'cutA', d: 'M' + cx0 + ',14 h' + dir * 14 + ' m' + dir * -5 + ',-4 l' + dir * 5 + ',4 l' + dir * -5 + ',4', fill: 'none', stroke: cut, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }));
+        }
+        known.forEach(function(q, i) {
+          var ri = IQ_SECRET.left(sc.lv, known.slice(0, i + 1)), y = rowY + i * rowH;
+          pk.push(h('text', { key: 'rn' + i, x: 2, y: y + 9, fill: pInk, style: { fontSize: '12px', fontWeight: 'bold' } }, i + 1));
+          pk.push(h('rect', { key: 'rt' + i, x: px(L.lo) - ppu / 2, y: y, width: (span + 1) * ppu, height: 9, rx: 4, fill: 'none', stroke: gone, strokeWidth: 0.8 }));
+          pk.push(h('rect', { key: 'rb' + i, 'data-iq-secret-row': ri.n, x: px(ri.lo) - ppu / 2, y: y, width: Math.max(2, ri.n * ppu), height: 9, rx: 4, fill: fit }));
+        });
+        var picLabel = iqFill(__alloT('stem.inequality.secret_svg_label', 'Number line from {lo} to {hi}. The numbers that still fit: {known}.'), { lo: L.lo, hi: L.hi, known: knownText }) + ' ' + numsLeft(r.n);
+        var picClick = function(e) {
+          if (!asking) return;
+          var box = e.currentTarget.getBoundingClientRect(); if (!box.width) return;
+          setS({ v: String(Math.max(L.lo, Math.min(L.hi, Math.round(((e.clientX - box.left) / box.width * PW - pl) / ppu + L.lo)))), note: '' });
+        };
+
+        var cardCls = isContrast ? 'border-yellow-300 bg-black text-white' : (isDark ? 'border-fuchsia-700 bg-slate-900 text-slate-100' : 'border-fuchsia-300 bg-white text-slate-800');
+        var headCls = isContrast ? 'text-yellow-300' : (isDark ? 'text-fuchsia-300' : 'text-fuchsia-800');
+        var goCls = 'px-4 py-2 rounded-lg text-sm font-bold bg-fuchsia-700 text-white', inputCls = 'w-20 px-2 py-1 border-2 border-fuchsia-600 rounded-lg font-mono text-base text-center';
+        var tall = { minHeight: 40 };
+        var step = function(by) { setS({ v: String(Math.max(L.lo, Math.min(L.hi, (curV == null ? L.lo : curV) + by))), note: '' }); };
+        var c2 = asking && draft && sc.hint ? IQ_SECRET.split(r, draft) : null;
+        return h('div', { className: 'mb-3 rounded-xl border p-3 space-y-3 ' + cardCls, 'data-inequality-secret': 'true' },
+          h('h3', { className: 'text-base font-black ' + headCls }, '🕵️ ' + __alloT('stem.inequality.secret_title', 'Find the secret number')),
+          h('p', { className: 'text-sm' }, __alloT('stem.inequality.secret_intro', 'x is a hidden whole number. Ask questions such as "Is x > 3?" and use each answer to rule numbers out. Try to use as few questions as you can.')),
+          h('div', { role: 'group', 'aria-label': __alloT('stem.inequality.secret_level_group', 'Level'), className: 'flex flex-wrap gap-1.5' },
+            IQ_SECRET.LEVELS.map(function(lv, i) {
+              var k = 'L' + (i + 1), won = solved[k] === true, star = solved[k + 'par'] === true;
+              return h('button', { key: k, type: 'button', style: tall, 'aria-pressed': playing && sc.lv === i + 1, className: pressCls(playing && sc.lv === i + 1), onClick: function() { start(i + 1); } },
+                iqFill(__alloT('stem.inequality.secret_level', '{lo} to {hi}'), { lo: lv.lo, hi: lv.hi }),
+                won && h('span', null, star ? ' ★' : ' ✓', h('span', { className: 'sr-only' }, ' ' + (star ? __alloT('stem.inequality.secret_star', 'found with the fewest questions') : __alloT('stem.inequality.secret_won', 'found')))));
+            })),
+          !playing && h('button', { type: 'button', style: tall, className: goCls, onClick: function() { start(sc.lv); } }, __alloT('stem.inequality.secret_start', 'Start')),
+          playing && h('p', { className: 'text-sm font-bold', 'data-iq-secret-known': r.n },
+            __alloT('stem.inequality.secret_known', 'What you know:') + ' ', h('span', { className: 'font-mono' }, knownText), ' · ' + numsLeft(r.n)),
+          playing && h('svg', { viewBox: '0 0 ' + PW + ' ' + PH, role: 'img', 'aria-label': picLabel, onClick: picClick, className: 'w-full rounded-lg border ' + (isContrast ? 'bg-black border-yellow-300' : (isDark ? 'bg-slate-900 border-fuchsia-800' : 'bg-white border-fuchsia-200')), style: { cursor: asking ? 'pointer' : 'default' } }, pk),
+
+          asking && h('div', { className: 'space-y-2' },
+            h('p', { id: 'iq-secret-ask', className: 'text-sm font-bold' }, iqFill(__alloT('stem.inequality.secret_question', 'Question {n}: is this true?'), { n: asked + 1 })),
+            h('div', { role: 'group', 'aria-labelledby': 'iq-secret-ask', className: 'flex flex-wrap items-center gap-1.5' },
+              h('span', { className: 'font-mono text-base font-bold', 'aria-hidden': 'true' }, 'x'),
+              IQ_SECRET.OPS.map(function(o) {
+                return h('button', { key: o, type: 'button', style: { minHeight: 40, flex: '0 0 42px' }, 'aria-pressed': sc.op === o, 'aria-label': 'x ' + iqOpText(o), className: pressCls(sc.op === o) + ' font-mono', onClick: function() { setS({ op: o, note: '' }); } }, iqOpText(o));
+              }),
+              h('button', { type: 'button', style: { minHeight: 40, flex: '0 0 42px' }, className: pressCls(false), 'aria-label': __alloT('stem.inequality.secret_less', '1 less'), onClick: function() { step(-1); } }, '◀'),
+              h('input', { type: 'number', inputMode: 'numeric', step: 1, min: L.lo, max: L.hi, value: sc.v, style: Object.assign({ minHeight: 40 }, fieldStyle), 'aria-label': __alloT('stem.inequality.secret_number', 'Number to compare x with'), className: inputCls,
+                onChange: function(e) { setS({ v: e.target.value, note: '' }); }, onKeyDown: function(e) { if (e.key === 'Enter') ask(); } }),
+              h('button', { type: 'button', style: { minHeight: 40, flex: '0 0 42px' }, className: pressCls(false), 'aria-label': __alloT('stem.inequality.secret_more', '1 more'), onClick: function() { step(1); } }, '▶'),
+              h('button', { type: 'button', style: tall, className: goCls, onClick: ask }, draft ? iqFill(__alloT('stem.inequality.secret_ask', 'Ask: is {q}?'), { q: stmt(draft) }) : __alloT('stem.inequality.secret_ask_plain', 'Ask'))),
+            sc.note && h('p', { className: 'text-sm font-semibold', style: { color: badText }, 'data-iq-secret-note': sc.note }, sc.note === 'num' ? iqFill(__alloT('stem.inequality.secret_note_num', 'Type a whole number from {lo} to {hi}.'), { lo: L.lo, hi: L.hi }) : sameText),
+            !sc.hint && h('button', { type: 'button', className: pressCls(false), style: tall, onClick: function() { setS({ hint: true }); } }, '💡 ' + __alloT('stem.inequality.secret_hint', 'Hint')),
+            sc.hint && h('p', { className: 'text-sm', 'data-iq-secret-hint': 'true' }, '💡 ' + iqFill(__alloT('stem.inequality.secret_hint_half', 'Aim for a cut that leaves about half the numbers either way. There are {n} left now.'), { n: r.n })
+              + (c2 ? ' ' + iqFill(__alloT('stem.inequality.secret_hint_split', 'If you ask {q}, Yes leaves {a} and No leaves {b}.'), { q: stmt(draft), a: c2.yes, b: c2.no }) : ''))),
+
+          sc.say && h('div', { className: 'space-y-2', 'data-iq-secret-say': 'true' },
+            h('p', { id: 'iq-secret-say', className: 'text-sm font-bold' }, iqFill(__alloT('stem.inequality.secret_say_prompt', 'No, {q} is not true. So what must be true?'), { q: stmt(last) })),
+            h('div', { role: 'group', 'aria-labelledby': 'iq-secret-say', className: 'flex flex-wrap gap-1.5' },
+              IQ_SECRET.OPS.map(function(o) {
+                var no = sc.tried.indexOf(o) >= 0;
+                return h('button', { key: o, type: 'button', style: tall, disabled: no, className: pressCls(false) + ' font-mono', onClick: function() { say(o); } }, (no ? '✗ ' : '') + stmt({ op: o, v: last.v }));
+              })),
+            sc.tried.length > 0 && h('p', { role: 'status', className: 'text-sm font-semibold', style: { color: badText } }, whyNot(sc.tried[sc.tried.length - 1]))),
+
+          playing && !sc.say && !sc.done && r.n === 1 && h('div', { className: 'space-y-2' },
+            h('label', { htmlFor: 'iq-secret-guess', className: 'block text-sm font-bold' }, __alloT('stem.inequality.secret_final', 'Only one whole number fits every clue. What is x?')),
+            h('div', { className: 'flex flex-wrap items-center gap-2' },
+              h('span', { className: 'font-mono text-base font-bold', 'aria-hidden': 'true' }, 'x ='),
+              h('input', { id: 'iq-secret-guess', type: 'number', inputMode: 'numeric', step: 1, value: sc.guess, style: Object.assign({ minHeight: 40 }, fieldStyle), className: inputCls,
+                onChange: function(e) { setS({ guess: e.target.value, badGuess: null }); }, onKeyDown: function(e) { if (e.key === 'Enter') finish(); } }),
+              h('button', { type: 'button', style: tall, className: goCls, onClick: finish }, __alloT('stem.inequality.secret_check', 'Check'))),
+            sc.badGuess != null && h('p', { role: 'status', className: 'text-sm font-semibold', style: { color: badText } }, badText2(sc.badGuess))),
+
+          sc.done && h('div', { role: 'status', className: 'rounded-lg border-2 p-3 space-y-1', style: { borderColor: okText }, 'data-iq-secret-done': 'true' },
+            h('p', { className: 'text-base font-black', style: { color: okText } }, '🎉 ' + iqFill(__alloT('stem.inequality.secret_found', 'You found it: x = {x}.'), { x: sc.x })),
+            h('p', { className: 'text-sm' }, resultText())),
+          sc.done && h('div', { className: 'flex flex-wrap gap-2' },
+            h('button', { type: 'button', style: tall, className: goCls, onClick: function() { start(sc.lv); } }, __alloT('stem.inequality.secret_again', 'New number')),
+            sc.lv < IQ_SECRET.LEVELS.length && h('button', { type: 'button', style: tall, className: pressCls(false), onClick: function() { start(sc.lv + 1); } }, __alloT('stem.inequality.secret_next', 'Next level') + ' →')),
+
+          known.length > 0 && h('div', null,
+            h('p', { className: 'text-sm font-bold ' + headCls }, __alloT('stem.inequality.secret_clues', 'Your clues')),
+            h('ol', { className: 'list-decimal pl-6 text-sm space-y-0.5', 'data-iq-secret-clues': known.length },
+              known.map(function(q, i) {
+                return h('li', { key: i }, h('span', { className: 'font-mono' }, stmt(q) + '?'), ' ' + heard(q, IQ_SECRET.left(sc.lv, known.slice(0, i + 1)).n));
+              }))));
+      };
+
       // ── Explore, 2D: one inequality ──
       var ineq2d = graphMode === '2d' ? parse2D(d.expr) : null;
       var tp2d = ineq2d ? pickTestPoint(ineq2d) : null;
@@ -4186,7 +4589,26 @@ window.StemLab = window.StemLab || {
             label: ineq2d ? iqFill(__alloT('stem.inequality.aria_plane_described', 'Coordinate plane graph of {expr}. {desc}'), { expr: d.expr, desc: read2D }) : __alloT('stem.inequality.a11y_2d_inequality_graph', '2D inequality graph'),
             points: test2d ? [{ x: tp2d.x, y: tp2d.y, ok: test2d.holds, label: pt2(tp2d.x, tp2d.y) + (test2d.holds ? ' ✓' : ' ✗') }] : []
           }),
-          readBlock(read2D, 'plane'));
+          readBlock(read2D, 'plane'),
+          ineq2d && h(IneqGraphAccessBar, {
+            React: React, scopeId: '2d', name: '2D half-plane boundary (' + (d.expr || '') + ')',
+            summary: read2D,
+            samples: (function() {
+              var out = [];
+              if (ineq2d.vertical) {
+                var vx = qVal(ineq2d.qx);
+                for (var yi = -10; yi <= 10; yi += 2) out.push({ x: yi, y: vx, label: 'Boundary x = ' + iqNumFmt(vx) + ' at y = ' + yi });
+              } else {
+                var m2 = qVal(ineq2d.qm), k2 = qVal(ineq2d.qk);
+                for (var xi = -10; xi <= 10; xi += 1) {
+                  var yv = Math.round((m2 * xi + k2) * 100) / 100;
+                  out.push({ x: xi, y: yv, label: 'Boundary (' + xi + ', ' + iqNumFmt(yv) + '), shaded ' + sideText2D(ineq2d) });
+                }
+              }
+              return out;
+            })(),
+            announce: iqAnnounce, callTTS: ctx.callTTS, isDark: isDark, isContrast: isContrast
+          }));
       };
 
       // ── Systems: feasible region, corners, objective, point tests ──
@@ -4334,6 +4756,33 @@ window.StemLab = window.StemLab || {
           render2DPlane(cons, { id: 'system', label: svgLabel, labels: labels, corners: corners,
             points: tested.map(function(r) { return { x: r.x, y: r.y, ok: r.ok }; }),
             onPick: function(x, y) { testPoint(String(x), String(y)); } }),
+          cons.length > 0 && h(IneqGraphAccessBar, {
+            React: React, scopeId: 'system', name: '2D feasible region system',
+            summary: regionText,
+            samples: (function() {
+              var pts = [];
+              if (corners && corners.length >= 2) {
+                var sc = corners.slice().sort(function(a, b) { return qVal(a.qx) - qVal(b.qx); });
+                for (var ci = 0; ci < sc.length; ci++) {
+                  var cx = qVal(sc[ci].qx), cy = qVal(sc[ci].qy);
+                  if (!pts.length || cx > pts[pts.length - 1].x) {
+                    pts.push({ x: Math.round(cx * 100) / 100, y: Math.round(cy * 100) / 100, label: 'Corner ' + cornerName(sc[ci], ci) });
+                  }
+                }
+              }
+              if (pts.length < 2 && cons[0]) {
+                pts = [];
+                var c0 = cons[0];
+                var m0 = c0.vertical ? 0 : qVal(c0.qm), k0 = c0.vertical ? qVal(c0.qx) : qVal(c0.qk);
+                for (var xi = -10; xi <= 10; xi += 2) {
+                  var yv = Math.round((m0 * xi + k0) * 100) / 100;
+                  pts.push({ x: xi, y: yv, label: 'Constraint 1 boundary (' + xi + ', ' + iqNumFmt(yv) + ')' });
+                }
+              }
+              return pts;
+            })(),
+            announce: iqAnnounce, callTTS: ctx.callTTS, isDark: isDark, isContrast: isContrast
+          }),
           h('div', { className: 'flex flex-wrap items-end gap-2' },
             h('div', null,
               h('label', { htmlFor: 'iq-sys-px', className: 'block text-[0.6875rem] font-bold ' + sysHostCls }, 'x'),
@@ -5163,6 +5612,54 @@ window.StemLab = window.StemLab || {
 
       var safeExprText = typeof d.expr === 'string' ? d.expr : '';
 
+      var exportInequalitySheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var activeExpr = safeExprText || 'x > 3';
+        var intervalLabel = (ineq && intervalStr) ? intervalStr : '—';
+        var boundaryNote = /[≤≥]|<=|>=/.test(activeExpr)
+          ? 'Closed circle (\u25CF) / solid line — boundary value IS included in the solution set.'
+          : 'Open circle (\u25CB) / dashed line — boundary value is NOT included in the solution set.';
+        var metaRows = [
+          ['Active Inequality', activeExpr],
+          ['Interval Notation', intervalLabel],
+          ['Active View', String(inequalityModeLabel || '1D Number Line')],
+          ['Boundary Convention', boundaryNote],
+          ['Test Values Checked', String(testCount || 0)],
+          ['Inequalities Solved', String(solverCount || 0)]
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Inequality Grapher Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#701a75;margin:0 0 6px;}h2{color:#86198f;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fdf4ff;}.box{border:1.5px solid #a21caf;border-radius:8px;padding:12px;background:#fdf4ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+          '<h1>AlloFlow Inequality Grapher Lab Sheet</h1><p>Zero-PII printable offline algebra lab sheet \u00B7 Solution-set notation, boundary inclusion, and value-testing evidence.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Boundary &amp; Sign-Flip Reference</h2><table><thead><tr><th>Symbol</th><th>Number Line</th><th>2D Boundary</th></tr></thead><tbody>' +
+          '<tr><td>&lt; or &gt;</td><td>Open circle (\u25CB)</td><td>Dashed line</td></tr>' +
+          '<tr><td>\u2264 or \u2265</td><td>Closed circle (\u25CF)</td><td>Solid line</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Evidence Reflection</strong>' +
+          '<p>1. Pick one value inside the shaded solution set and one outside. Show how substituting each proves the direction:<br>________________________________________________________________________</p>' +
+          '<p>2. Why does multiplying or dividing both sides of an inequality by a negative number flip the inequality sign?<br>________________________________________________________________________</p></div>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-inequality-lab-sheet.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          if (typeof announceToSR === 'function') announceToSR(__alloT('stem.inequality.sr_sheet_exported', 'Exported printable zero-PII Inequality Grapher Lab Sheet HTML.'));
+        } catch (_) {}
+      };
+
       return h('div', { ref: iqRootRef, className: 'max-w-5xl mx-auto animate-in fade-in duration-200', 'data-inequality-root': 'true' },
 
         // ── Header ──
@@ -5174,7 +5671,14 @@ window.StemLab = window.StemLab || {
                   !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-fuchsia-300', 'aria-label': __alloT('stem.inequality.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
                   h('span', { className: 'rounded-full bg-fuchsia-300/15 px-2.5 py-1 text-[0.625rem] font-black uppercase tracking-[0.18em] text-fuchsia-100 ring-1 ring-fuchsia-200/30' }, __alloT('stem.inequality.solution_set_studio', 'Solution-set studio')),
                   earnedCount > 0 && h('button', { type: 'button', onClick: function() { upd('showBadges', !showBadges); }, className: 'rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-amber-100' }, '\uD83C\uDFC5 ' + earnedCount + '/' + BADGES.length),
-                  h('button', { type: 'button', onClick: askAI, className: 'rounded-full border border-violet-300/40 bg-violet-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-violet-100' }, '\uD83E\uDDE0 AI')
+                  h('button', { type: 'button', onClick: askAI, className: 'rounded-full border border-violet-300/40 bg-violet-300/15 px-2.5 py-1 text-[0.625rem] font-bold text-violet-100' }, '\uD83E\uDDE0 AI'),
+                  h('button', {
+                    type: 'button',
+                    'data-inequality-export': 'sheet',
+                    onClick: exportInequalitySheetHtml,
+                    className: 'min-h-[34px] rounded-full border border-fuchsia-300/50 bg-white/15 px-3 py-1 text-[0.6875rem] font-bold text-white hover:bg-white/25 transition',
+                    'aria-label': __alloT('stem.inequality.export_lab_sheet_aria', 'Export printable zero-PII Inequality Lab Sheet HTML')
+                  }, '\uD83D\uDDA8\uFE0F ' + __alloT('stem.inequality.export_lab_sheet', 'Lab Sheet'))
                 ),
                 h('h3', { className: 'mt-3 text-xl font-black tracking-tight sm:text-2xl' }, '\uD83C\uDFA8 ' + __alloT('stem.inequality.inequality_grapher', 'Inequality Grapher')),
                 h('p', { className: 'mt-1 max-w-2xl text-sm leading-6 text-fuchsia-100' }, __alloT('stem.inequality.tool_intro_blurb', 'Test values, represent solution sets, and justify boundaries with algebraic and graphical evidence.')),
@@ -5205,9 +5709,9 @@ window.StemLab = window.StemLab || {
             ),
             h('ol', { className: 'mt-4 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': __alloT('stem.inequality.a11y_inequality_reasoning_pathway', 'Inequality reasoning pathway') },
               [
-                { n: '1', title: 'Test', detail: 'Check values against the statement.' },
-                { n: '2', title: 'Represent', detail: 'Graph boundary and solution region.' },
-                { n: '3', title: 'Justify', detail: 'Explain inclusion and direction.' }
+                { n: '1', title: __alloT('stem.inequality.path_test', 'Test'), detail: __alloT('stem.inequality.path_test_detail', 'Check values against the statement.') },
+                { n: '2', title: __alloT('stem.inequality.path_represent', 'Represent'), detail: __alloT('stem.inequality.path_represent_detail', 'Graph boundary and solution region.') },
+                { n: '3', title: __alloT('stem.inequality.path_justify', 'Justify'), detail: __alloT('stem.inequality.path_justify_detail', 'Explain inclusion and direction.') }
               ].map(function(step) {
                 return h('li', { key: step.n, className: 'flex items-center gap-2 rounded-xl border border-white/10 bg-black/10 p-2.5' },
                   h('span', { className: 'flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-fuchsia-300 font-black text-slate-950' }, step.n),
@@ -5372,13 +5876,13 @@ window.StemLab = window.StemLab || {
         graphMode==='1d'&&exploring&&(!ineq||ineq.empty||reasonText)&&h('p',{'data-inequality-notice':true,role:'status',className:'text-sm rounded-lg p-3 mb-3',style: isContrast ? {background:'#000000',color:'#ffffff',border:'1px solid #fbbf24'} : (isDark ? {background:'#0f172a',color:'#f8fafc',border:'1px solid #64748b'} : {background:'var(--allo-stem-panel,#fff)',color:'var(--allo-stem-text,#0f172a)',border:'1px solid var(--allo-stem-text-soft,#475569)'})},reasonText||(ineq?__alloT('stem.inequality.empty_solution','No real number meets both conditions. The solution set is empty (∅).'):__alloT('stem.inequality.supported_expression_v2','Enter a complete supported form such as x > 3, 3 < x, -2 < x ≤ 5, |2x - 1| < 5, x < -2 or x > 4, or x ≠ 3. Use the step-by-step solver below for forms such as 2x + 1 > 5.'))),
         exploring && h('details', {
           'data-inequality-presets': 'true',
-          className: isContrast ? 'mb-3 rounded-lg border border-yellow-300 bg-black px-3 py-2' : (isDark ? 'mb-3 rounded-lg border border-fuchsia-700 bg-slate-900/70 px-3 py-2' : 'mb-3 rounded-lg border border-fuchsia-200 bg-fuchsia-50/60 px-3 py-2')
+          className: isContrast ? 'mb-3 rounded-lg border border-yellow-300 bg-black px-3 py-2' : (isDark ? 'mb-3 rounded-lg border border-fuchsia-700 bg-slate-900 px-3 py-2' : 'mb-3 rounded-lg border border-fuchsia-200 bg-fuchsia-50/60 px-3 py-2')
         },
           h('summary', {
             className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold list-none ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-fuchsia-200' : 'text-fuchsia-800'))
           },
             h('span', null, '⚡ ' + __alloT('stem.inequality.presets_summary', 'Quick Examples') + ' (' + PRESETS.length + ')'),
-            h('span', { className: 'text-[0.6875rem] opacity-85' }, __alloT('stem.inequality.presets_expand', 'Browse presets ▾'))
+            h('span', { className: 'text-[0.6875rem]' }, __alloT('stem.inequality.presets_expand', 'Browse presets ▾'))
           ),
           h('div', { className: 'flex flex-wrap gap-1.5 mt-2 pt-2 border-t ' + (isContrast ? 'border-yellow-300/40' : (isDark ? 'border-fuchsia-800' : 'border-fuchsia-200')) },
             PRESETS.map(function(ex) {
@@ -5396,6 +5900,7 @@ window.StemLab = window.StemLab || {
         graphMode === '1d' && oneDMode === 'explore' && mainNumberLine(),
         graphMode === '1d' && oneDMode === 'build' && buildPanel(),
         graphMode === '1d' && oneDMode === 'read' && readPanel(),
+        graphMode === '1d' && oneDMode === 'secret' && secretPanel(),
 
         // ── 2D: one inequality, or a system ──
         graphMode === '2d' && twoDMode === 'single' && singlePlane(),

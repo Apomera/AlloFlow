@@ -33,8 +33,8 @@ function firstSolid(x) { return column(x).findIndex((k) => k !== 'void'); }
 function firstIndex(x, key) { return column(x).indexOf(key); }
 
 describe('Geology Explorer — mountain belt scene (registration + layout)', () => {
-  it('is the seventh scene and lists every material it can generate', () => {
-    expect(P.scenes()).toEqual(['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision']);
+  it('is a registered scene and lists every material it can generate', () => {
+    expect(P.scenes()).toEqual(['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision', 'formations']);
     expect(P.sceneVoxelKeys('collision')).toEqual(KEYS);
     expect(P.sceneId()).toBe('collision');
   });
@@ -323,8 +323,8 @@ describe('Geology Explorer — mountain belt renders without WebGL', () => {
     html = harness.renderTool('geologyExplorer', { geologyExplorer: { scene: 'collision', mode: 'investigate' } });
   });
 
-  it('offers the seventh tab and lands on the collision scene', () => {
-    expect((html.match(/role="tab"/g) || []).length).toBe(7);
+  it('offers every scene tab and lands on the collision scene', () => {
+    expect((html.match(/role="tab"/g) || []).length).toBe(P.scenes().length);
     expect(html).toContain('Mountain belt');
     expect(html).toContain('data-geology-scene-schematic="collision"');
     expect(html).toContain('Mountain belt 2D evidence map');

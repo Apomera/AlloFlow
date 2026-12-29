@@ -883,6 +883,18 @@ function siteStates() {
   const r2 = async (p) => { await r1(p); if (await p.locator('#show-results').filter({ visible: true }).count()) await p.click('#show-results'); await p.waitForSelector('#state-results:not([hidden])', { timeout: 15000 }); await wait(p, 300); };
   site('results: group', '/packets-results.html', r2, true);
   site('results: one student', '/packets-results.html', async (p) => { await r2(p); await p.locator('#group-table .name-link').first().click(); await p.waitForSelector('#view-learner:not([hidden])', { timeout: 8000 }); await wait(p, 300); }, true);
+  site('results: private class review', '/packets-results.html', async (p) => {
+    await r2(p);
+    if (await p.locator('#triage-tab-exports').filter({ visible: true }).count()) await p.click('#triage-tab-exports');
+    await p.click('#class-review-fold > summary');
+    await p.waitForSelector('[data-cr-action="sync"]', { timeout: 8000 });
+    await p.click('[data-cr-action="sync"]');
+    await wait(p, 300);
+  }, true);
+  site('teacher-kit: start here', '/teacher-kit/index.html', async (p) => {
+    await p.waitForSelector('#status', { timeout: 8000 });
+    await wait(p, 200);
+  }, true);
   // Verify, open, pictures
   site('verify: empty', '/packets-verify.html', async () => {});
   site('verify: a check file', '/packets-verify.html', async (p, gen) => { await p.setInputFiles('#files', path.join(gen.dir, 'check-mc.html')); await p.waitForSelector('#reports:not([hidden])', { timeout: 15000 }); await wait(p, 800); await p.evaluate(() => document.querySelectorAll('#reports details').forEach((d, i) => { if (i < 3) d.open = true; })); }, true);
@@ -1075,6 +1087,38 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   site('story trail: main', '/packets-story-trail.html', async (p) => {
     await p.waitForSelector('#main', { timeout: 15000 });
     await wait(p, 150);
+  }, true);
+  for (const [name, url, selector] of [
+    ['comprehension', '/packets-comprehension.html', '#main h1'],
+    ['grammar', '/packets-grammar.html', '#main h1'],
+    ['morphology', '/packets-morphology.html', '#main h1'],
+    ['guided reading', '/packets-pathway.html', '#pw-title'],
+    ['guided math', '/packets-math-pathway.html', '#mpw-title'],
+    ['reading plans', '/packets-reading-plan.html', '#main h1'],
+    ['my progress', '/packets-my-progress.html', '#main h1'],
+    ['district console', '/packets-district-console.html', '#dc-title'],
+    ['adult study', '/pae-study.html', '#title'],
+    ['AlloPedia', '/allopedia-k3.html', '#allopedia-standalone .ap-title'],
+  ]) {
+    site('learning tools: ' + name, url, async (p) => {
+      await p.waitForSelector(selector, { timeout: 15000 });
+    }, true);
+  }
+  site('learning tools: quiz bank', '/packets-quiz-export.html', async (p) => {
+    await p.click('#qe-bank > summary');
+    await p.waitForSelector('#qe-bank-subject', { timeout: 10000 });
+  }, true);
+  site('learning tools: district evidence', '/packets-district-console.html', async (p) => {
+    await p.click('#dc-load-demo');
+    await p.locator('[data-inspect-student]').first().click();
+    await p.click('#dc-student-drawer .af-iep details > summary');
+    await p.waitForSelector('#dc-student-drawer .af-iep textarea');
+  }, true);
+  site('learning tools: district pilot export', '/packets-district-console.html', async (p) => {
+    await p.click('#dc-load-demo');
+    await p.focus('#dc-tab-class');
+    await p.keyboard.press('End');
+    await p.waitForSelector('#dc-panel-growth .af-pilot');
   }, true);
   return S;
 }

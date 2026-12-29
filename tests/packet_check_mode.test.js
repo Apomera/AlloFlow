@@ -1448,11 +1448,14 @@ describe('practice files are as they were', () => {
   // so it behaves as before. The lesson and labels lines are unchanged. The two lists are empty.
   // ad0d7b53b8 (2026-12-20, math-di): reserve independent firstTry credit on math_ccc / math_rehearsal
   // when the learner used the optional workedExample support (2 lines added, 0 removed; lesson unchanged).
+  // Renewed 2026-12-28, by the recipe above (213 lines out, 104 in; 269,675 -> 265,596 bytes, -4,079 B):
+  // moved opt-in Sound Warm-Up / Vocab Preview, Guided Reading CSV provenance, and reading-activity rules
+  // out of the shared shell into opt-in kit.* helpers (keeping all six check packets below 330,000 B);
+  // retained the audited shared-device learner mismatch guard (different_learner / currentAttempt),
+  // first-item resume fix, takeHomeBrowserPlace hook, Lite turn-in receipt guard, and unload->pagehide cleanup.
+  // Lesson JSON is identical; labels differ only by different_learner. The two lists are empty.
   const REMOVED = [];
-  const ADDED = [
-    "if(!check && (entry.activity === 'math_ccc' || entry.activity === 'math_rehearsal') &&",
-    "rec.supports && rec.supports.workedExample) rec.firstTry = false;",
-  ];
+  const ADDED = [];
   it('byte for byte, but for the listed lines', () => {
     const before = level(readFileSync('tests/fixtures/take_home_practice_file_before_check_mode.html', 'utf8')).split('\n');
     const now = level(practiceFile()).split('\n');

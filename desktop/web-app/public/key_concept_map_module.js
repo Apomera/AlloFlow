@@ -595,7 +595,26 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     }
                 }
             `),
-    safeBranches.length >= 1 && /* @__PURE__ */ React.createElement("div", { "data-kcm-toolbar": true, className: "no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2" }, safeBranches.length >= 2 ? /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": _kcmT(t, "concept_map.focus_branch_aria", "Focus a branch"), className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-900 me-1" }, _kcmT(t, "concept_map.focus_label", "Focus"), ":"), /* @__PURE__ */ React.createElement(
+    safeBranches.length >= 1 && /* @__PURE__ */ React.createElement("div", { "data-kcm-toolbar": true, className: "no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2" }, safeBranches.length >= 2 ? /* @__PURE__ */ React.createElement("div", { "data-kcm-focus-group": "true", role: "group", "aria-label": _kcmT(t, "concept_map.focus_branch_aria", "Focus a branch"), onKeyDown: (e) => {
+      if (e.defaultPrevented || _kcmIsImeOrModifier(e)) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])"));
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
+      let next = cur;
+      if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = btns.length - 1;
+      else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+      else next = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[next]?.focus();
+    }, className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-900 me-1" }, _kcmT(t, "concept_map.focus_label", "Focus"), ":"), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -934,6 +953,13 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
       {
         "data-kcm-outline-drawer": true,
         "data-help-key": "concept_map_linear_outline",
+        onKeyDown: (e) => {
+          if (e.key !== "Escape" || e.defaultPrevented || !e.currentTarget.open || _kcmIsImeOrModifier(e)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.currentTarget.open = false;
+          e.currentTarget.querySelector(":scope > summary")?.focus({ preventScroll: true });
+        },
         className: "mt-4 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 text-start shadow-sm"
       },
       /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 flex items-center justify-between gap-2 cursor-pointer text-xs font-bold text-indigo-900 select-none" }, /* @__PURE__ */ React.createElement("span", null, _kcmT(t, "concept_map.linear_outline_toggle", "Linear outline & connections")), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-semibold" }, `${safeBranches.length} ${_kcmT(t, "a11y.branches", "branches")}${allCrossLinks.length ? ` \u2022 ${allCrossLinks.length} ${_kcmT(t, "concept_map.connections_count_label", "links")}` : ""}`)),

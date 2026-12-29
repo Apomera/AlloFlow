@@ -7563,6 +7563,57 @@
           );
         };
 
+        var exportChemBalanceSheetHtml = function() {
+          var esc = function(s) {
+            return String(s == null ? '' : s)
+              .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          };
+          var activeSubObj = SUBTOOLS.find(function(st) { return st.id === subtool; });
+          var activeSubLabel = activeSubObj ? activeSubObj.label : String(subtool || 'balance');
+          var activeEqName = (typeof d.equation === 'string' && d.equation.trim()) ? d.equation.trim() : (ALL_PRESETS[0] ? ALL_PRESETS[0].name : 'Water synthesis');
+          var activePreset = ALL_PRESETS.find(function(p) { return p.name === activeEqName; }) || ALL_PRESETS[0] || { name: activeEqName, eq: 'H2 + O2 -> H2O', type: 'Synthesis' };
+          var solvedCount = (ext && Array.isArray(ext.solvedPresetIds)) ? ext.solvedPresetIds.length : 0;
+          var tiersCount = (ext && Array.isArray(ext.tiersCompleted)) ? ext.tiersCompleted.length : 0;
+          var metaRows = [
+            ['Active Lab Section', activeSubLabel],
+            ['Grade Band', String(band || 'g68').toUpperCase()],
+            ['Active Equation', activePreset.name + ' (' + (activePreset.eq || '—') + ')'],
+            ['Reaction Type', String(activePreset.type || 'Chemical Reaction')],
+            ['Unique Equations Balanced', solvedCount + ' / ' + ALL_PRESETS.length],
+            ['Equation Tiers Completed', tiersCount + ' / 3'],
+            ['Current Streak', String(streak || 0)]
+          ].map(function(r) {
+            return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+          }).join('');
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+            '<meta name="referrer" content="no-referrer"><title>Chemistry &amp; Equation Balancing Lab Sheet</title>' +
+            '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#365314;margin:0 0 6px;}h2{color:#4d7c0f;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f7fee7;}.box{border:1.5px solid #65a30d;border-radius:8px;padding:12px;background:#f7fee7;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+            '<h1>AlloFlow Chemistry &amp; Equation Balancing Lab Sheet</h1><p>Zero-PII printable offline chemistry lab sheet \u00B7 Law of Conservation of Mass and stoichiometry evidence.</p>' +
+            '<table><tbody>' + metaRows + '</tbody></table>' +
+            '<h2>Atom Conservation Checklist</h2><table><thead><tr><th>Check Step</th><th>Rule</th></tr></thead><tbody>' +
+            '<tr><td>1. Count Reactants &amp; Products</td><td>Tally every element symbol on both sides of the reaction arrow.</td></tr>' +
+            '<tr><td>2. Adjust Coefficients Only</td><td>Change leading stoichiometric coefficients; never alter chemical subscripts.</td></tr>' +
+            '<tr><td>3. Verify Lowest Whole Ratio</td><td>Confirm all atom totals match and coefficients share no common factor &gt; 1.</td></tr>' +
+            '</tbody></table>' +
+            '<div class="box"><strong>Student Evidence Reflection</strong>' +
+            '<p>1. Show your atom count table for the reactants and products in ' + esc(activePreset.eq || 'the balanced reaction') + ':<br>________________________________________________________________________</p>' +
+            '<p>2. Why does changing a subscript instead of a coefficient change the substance itself?<br>________________________________________________________________________</p></div>' +
+            '</body></html>';
+          try {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'alloflow-chembalance-lab-sheet.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            if (typeof announceToSR === 'function') announceToSR(__alloT('stem.chembalance.sr_sheet_exported', 'Exported printable zero-PII Chemistry Lab Sheet HTML.'));
+          } catch (_) {}
+        };
+
         // ════════════════════════════════════════
         // RENDER
         // ════════════════════════════════════════
@@ -7619,6 +7670,13 @@
             h('button', { type: 'button', onClick: function() { upd('_showBadges', !d._showBadges); }, 'aria-expanded': !!d._showBadges, 'aria-controls': 'chem-badges-panel',
               className: 'ml-auto min-h-[40px] px-3 py-2 text-xs font-bold rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2 ' + (d._showBadges ? 'bg-amber-100 text-amber-800 border-amber-700' : 'bg-slate-50 text-slate-700 border-slate-400')
             }, '\uD83C\uDFC5 ' + ext.badges.length + '/' + Object.keys(CHEM_BADGES).length),
+            h('button', {
+              type: 'button',
+              'data-chembalance-export': 'sheet',
+              onClick: exportChemBalanceSheetHtml,
+              'aria-label': __alloT('stem.chembalance.export_lab_sheet_aria', 'Export printable zero-PII Chemistry Lab Sheet HTML'),
+              className: 'min-h-[40px] px-3 py-2 text-xs font-bold rounded-lg border border-lime-700 bg-lime-50 text-lime-900 hover:bg-lime-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-700 focus-visible:ring-offset-2'
+            }, '\uD83D\uDDA8\uFE0F ' + __alloT('stem.chembalance.export_lab_sheet', 'Lab Sheet')),
             (callGemini || !isChemHub) && h('button', { type: 'button', onClick: function() { upd('_showAI', !d._showAI); }, 'aria-pressed': !!d._showAI, 'aria-expanded': !!d._showAI, 'aria-controls': 'chem-ai-panel',
               className: 'min-h-[40px] px-3 py-2 text-xs font-bold rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2 ' + (d._showAI ? 'bg-sky-100 text-sky-800 border-sky-700' : 'bg-slate-50 text-slate-700 border-slate-400')
             }, callGemini ? __alloT('stem.chembalance.ai', '\uD83E\uDD16 AI') : t('stem.chembalance.offline_coach_btn', '\uD83E\uDDEA Coach')),

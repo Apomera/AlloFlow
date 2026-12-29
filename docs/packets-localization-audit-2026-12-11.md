@@ -68,3 +68,15 @@ Run `node dev-tools/audit_packets_localization.cjs` from the repository root wit
 The source scan covered 33 HTML pages and 74 scripts. Of 69 object literals containing at least six supported language keys, 68 contained all 14 codes. The remaining partial table contains the voice preview phrases described above. This heuristic does not find every constructed string or prove that a translation is displayed.
 
 Chrome exercised all 14 languages at 320 and 1024 CSS pixels on a generated math lesson, including reading tools, feedback, completion and keyboard toggling. It also checked the two separate assessment players at 320 pixels on setup and the first item. In the 320 px family kit it selected each language, opened the six-term glossary, checked the translations against the source data, and switched back to English. No measured translated label fell below 16 px or overflowed its box in these runs. The audit rendered 112 print direction boxes with print media styles and checked text, size and bidirectional markup in 14 Word handouts. It did not inspect every activity, error path, physical printout, device, zoom setting or screen reader.
+
+---
+
+## December 28, 2026 Addendum (Wave 9)
+
+The December 11, 2026 audit above is retained verbatim as the historical baseline. Subsequent Waves 1–9 expanded multilingual and accessibility coverage across the Packets suite:
+
+- **Suite scale:** `67` Packets HTML pages (up from `33` HTML pages in the December 11 scan), plus embedded `math-studio/`.
+- **Unified language & RTL parity:** `22` non-English home languages + English (`23` total), including `4` RTL languages (`ar` Arabic, `fa` Farsi/Dari, `ps` Pashto, `ur` Urdu), replacing the earlier `14`-language baseline across student and family workflows.
+- **Logical RTL CSS & 4-theme Reading Comfort:** `60/60` Packets surfaces use logical RTL CSS properties alongside 4 themes (**Light, Dark, Warm Paper, High Contrast**) and **`Slower voice (0.85x)`**, paired with `24/24` themed Math Studio surfaces.
+- **23-language family & student outputs:** Unified 23-language (`22` non-English + English, `4` RTL) support now covers the **Unified Student Learning Portfolio** (`packets-my-progress.html`), **IEP Family Prep sheets** (`packets-rti.html`), **District Console caregiver notes** (`packets-district-console.html`), **Secondary Literacy Profiles** (`packets-results.html`), and the **L1 Contrastive Phonology Lens** (`packets-pathway.html`).
+- **Verification hygiene:** Live Chromium `axe-core` WCAG 2.2 AA verification covers `77/77` Packets + root pages and `25/25` embedded `math-studio/` runs across all 4 themes and Mobile `375px`, with `0` live `.innerHTML` sinks and `0` strict-CSP inline styles. Fluent-speaker review for lower-resource language strings remains recommended prior to district rollout.

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
 // Machine verification for the Number Line's challenge engine. genChallenge
 // and checkAnswer are render-scope closures, so they are executed from a
@@ -9,8 +10,14 @@ import { describe, expect, it } from 'vitest';
 const src = fs.readFileSync('stem_lab/stem_tool_numberline.js', 'utf8');
 const publicSrc = () => fs.readFileSync('desktop/web-app/public/stem_lab/stem_tool_numberline.js', 'utf8');
 
+let NLE;
+beforeAll(() => {
+  resetStemLab();
+  NLE = loadTool('stem_lab/stem_tool_numberline.js', 'numberline')._engine;
+});
+
 function harness(overrides) {
-  const start = src.indexOf('var genChallenge = function()');
+  const start = src.indexOf('var entryHelp = function(raw, format)');
   const end = src.indexOf('// ═══ AI TUTOR ═══', start);
   expect(start).toBeGreaterThan(-1);
   expect(end).toBeGreaterThan(start);
@@ -32,20 +39,20 @@ function harness(overrides) {
   const pickFn = (arr) => arr[Math.floor(Math.random() * arr.length)];
   // eslint-disable-next-line no-new-func
   const built = new Function(
-    'upd', 't', 'pick', 'randInt',
+    'NLE', 'upd', 't', 'pick', 'randInt',
     'sfxNewChallenge', 'sfxCorrect', 'sfxWrong', 'sfxStreak', 'announceToSR', 'awardXP', 'checkBadges',
     'difficulty', 'range', 'challenge', 'answer',
     'streak', 'bestStreak', 'score',
     'roundingSolved', 'fractionSolved', 'negativeSolved', 'placeSolved',
-    'challengeTypesUsed', '_n', 'young',
+    'challengeTypesUsed', '_n', 'young', 'band', 'ppMissed', 'allowReveal',
     src.slice(start, end) + '\nreturn { genChallenge: genChallenge, checkAnswer: checkAnswer };'
   )(
-    (patch) => patches.push(patch), (k, fb) => fb, pickFn, randInt,
+    NLE, (patch) => patches.push(patch), (k, fb) => fb, pickFn, randInt,
     noop, noop, noop, noop, noop, noop, noop,
     env.difficulty, env.range, env.challenge, env.answer,
     env.streak, env.bestStreak, env.score,
     env.roundingSolved, env.fractionSolved, env.negativeSolved, env.placeSolved,
-    env.challengeTypesUsed, env._n, !!env.young
+    env.challengeTypesUsed, env._n, !!env.young, env.band || 'b45', env._n.ppMissed || [], env.allowReveal !== false
   );
   return { engine: built, patches };
 }
@@ -111,6 +118,52 @@ describe('declarative grading (serialization-safe regression pins)', () => {
 });
 
 describe('generated challenges are self-consistent', () => {
+  it('keeps the whole-number prompt and both endpoints on the displayed line at every difficulty', () => {
+    for (const difficulty of ['easy', 'medium', 'hard']) {
+      for (let i = 0; i < 50; i++) {
+        const { engine, patches } = harness({ difficulty });
+        engine.genChallenge('between');
+        const { challenge, range } = patches.find(p => p.challenge);
+        expect(challenge.type).toBe('between');
+        expect(challenge.low).toBeGreaterThanOrEqual(Math.max(0, range.min));
+        expect(challenge.high).toBeLessThanOrEqual(range.max);
+        expect(challenge.high - challenge.low).toBeGreaterThanOrEqual(2);
+        expect(grade(challenge, challenge.answer).feedback.correct).toBe(true);
+      }
+    }
+  });
+
+  it('grades a new estimate against the visible mark and the stated interval', () => {
+    for (const difficulty of ['easy', 'medium', 'hard']) {
+      const { engine, patches } = harness({ difficulty });
+      engine.genChallenge('estimate');
+      const { challenge: ch, range } = patches.find(p => p.challenge);
+      expect(ch.estimateTolerance).toBe(difficulty === 'hard' ? 2 : 1);
+      expect(ch.question).toContain('within ' + ch.estimateTolerance);
+      expect(grade(ch, ch.answer, range).feedback.correct).toBe(true);
+      const mark = { ...ch, _arrowValue: 5.8, answer: 6, estimateTolerance: 1 };
+      expect(grade(mark, 5, range).feedback.correct).toBe(true);
+      expect(grade(mark, 7, range).feedback.correct).toBe(false);
+      expect(grade(mark, 5.6, range).feedback.correct).toBe(false);
+      expect(grade({ ...mark, _arrowValue: 0, answer: 0 }, -1, { min: 0, max: 10 }).feedback.correct).toBe(false);
+    }
+  });
+
+  it('rejects a wrong rounded tenth on new decimal questions while accepting more accurate decimals', () => {
+    const { engine, patches } = harness({ difficulty: 'medium' });
+    engine.genChallenge('fraction');
+    const { challenge: ch } = patches.find(p => p.challenge);
+    expect(ch.roundPlaces).toBe(1);
+    expect(ch.question).toContain('tenths');
+    const quarter = { ...ch, num: 1, den: 4, answer: 0.3, exact: 0.25, question: 'The arrow points to 1/4.' };
+    for (const n of [0.2, 0.22, 0.26, 0.29]) expect(grade(quarter, n).feedback.correct).toBe(false);
+    for (const n of [0.25, 0.3, '0.2500']) expect(grade(quarter, n).feedback.correct).toBe(true);
+    expect(grade(quarter, 0.2).feedback.msg).toMatch(/hundredths/);
+    const third = { ...ch, num: 1, den: 3, answer: 0.3, exact: 1 / 3, question: 'The arrow points to 1/3.' };
+    for (const n of [0.3, 0.33, 0.333, 1/3]) expect(grade(third, n).feedback.correct).toBe(true);
+    expect(grade(third, 0.36).feedback.correct).toBe(false);
+  });
+
   it('every generated challenge is provably answerable from its own data', () => {
     for (let i = 0; i < 300; i++) {
       const { engine, patches } = harness({ difficulty: ['easy', 'medium', 'hard'][i % 3] });
@@ -159,12 +212,15 @@ describe('UI contracts (source pins)', () => {
     expect(src).not.toContain('1-4: tabs');
   });
 
-  it('the slider aria-valuetext only claims a fraction when the value is exact', () => {
-    // Whole translatable sentences since 2026-11-03 (no glued fragments); same exact/near rule.
-    expect(src).toContain("var valueText = isExactFrac");
-    expect(src).toContain("t('stem.numberline.fd_valuetext_exact', '{dec}, which is {n} over {d}')");
-    expect(src).toContain("t('stem.numberline.fd_valuetext_near', '{dec}, near {n} over {d}')");
-    expect(src).toContain("'aria-valuetext': valueText");
+  it('distinguishes exact, repeating and nearby values in the text given to the slider', () => {
+    const textStart = src.indexOf('var pointSpeech = function(pt)');
+    const textEnd = src.indexOf('var cmpDraft = ', textStart);
+    expect(textStart).toBeGreaterThan(0);
+    expect(textEnd).toBeGreaterThan(textStart);
+    const speak = new Function('NLE', 't', src.slice(textStart, textEnd) + '\nreturn pointSpeech;')(NLE, (_key, fallback) => fallback);
+    expect(speak(NLE.fractionPoint(0.375, 4))).toBe('0.375, which is 3 over 8');
+    expect(speak(NLE.fractionPoint(1 / 3, 4))).toBe('1 over 3 is about 0.3333. The decimal repeats.');
+    expect(speak(NLE.fractionPoint(Math.SQRT1_2, 4))).toBe('The value is approximately 0.7071.');
   });
 
   it('the research claim is stated without embellishment', () => {

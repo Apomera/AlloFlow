@@ -8,6 +8,7 @@
 // - Shared Visual Pipe-Row Card Editor (synced live with bulk text) & Calm Export Bars
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
@@ -16,6 +17,17 @@ import { JSDOM } from 'jsdom';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+
+// Some worktrees intentionally omit the large banks. Read the exact indexed
+// file only for skip-worktree entries. A missing checkout file still fails.
+function readBank(fname) {
+  const rel = 'test_prep/' + fname;
+  if (fs.existsSync(path.join(ROOT, rel))) return read(rel);
+  const options = { cwd: ROOT, windowsHide: true, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 };
+  const entry = execFileSync('git', ['ls-files', '-t', '--', rel], options).trim();
+  expect(entry, rel + ' missing without a sparse checkout').toBe('S ' + rel);
+  return execFileSync('git', ['show', ':' + rel], options);
+}
 
 require(path.join(ROOT, 'word_sounds_take_home_loader.js'));
 const TH = globalThis.AlloWordSoundsTakeHome;
@@ -98,7 +110,7 @@ describe('Wave 67 — Universal AlloPack (.allopack.json) & Test Prep (test_prep
 
   it('inspects real test_prep/*.json item banks, slices by domainId & maxItems, strips reference URLs, and compiles closed/0/0', () => {
     for (const fname of ['act_foundation_pilot.json', 'ap_biology_foundation_pilot.json']) {
-      const raw = fs.readFileSync(path.join(ROOT, 'test_prep', fname), 'utf8');
+      const raw = readBank(fname);
       const bundle = COMPILER.inspectBundle(raw);
       expect(bundle.ok, fname).toBe(true);
       expect(bundle.isBundle, fname).toBe(true);
@@ -228,10 +240,10 @@ describe('Wave 67 — Read-Along Starters, Grade 6-8 ORF, Social Studies Filter 
 });
 
 describe('Wave 67 — 10-Language Bilingual Bridge, Extended Results Strands & Closed-Loop Follow-Up', () => {
-  it('aligns all 10 home-language packs with packets_l1_phonology.js including RTL Farsi/Dari (fa)', () => {
+  it('aligns all 22 home-language packs with packets_l1_phonology.js including RTL Farsi/Dari (fa), Arabic (ar), Pashto (ps), Urdu (ur)', () => {
     const l1Codes = L1.LANGUAGES.map((l) => l.code).sort();
-    // 2026-12-09: Lingala, Kinyarwanda, Kirundi and Pashto are written packs with no phonology notes yet; every phonology language still has a pack.
-    expect(SB.SUPPORTED_LANGUAGES.filter((c) => !['ln', 'rw', 'rn', 'ps'].includes(c)).sort()).toEqual(l1Codes);
+    // 2026-12-28 (Wave 3): packets_l1_phonology.js now covers all 22 non-English home languages matching SB.ALL_LANGUAGES.
+    expect(SB.ALL_LANGUAGES.slice().sort()).toEqual(l1Codes);
     expect(SB.LANGUAGES.fa.dir).toBe('rtl');
     expect(SB.LANGUAGES.so.dir).toBe('ltr');
     expect(SB.LANGUAGES.ht.dir).toBe('ltr');

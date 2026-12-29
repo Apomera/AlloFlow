@@ -18,7 +18,7 @@ const ALLO_MB_SLOW_TIMEOUT_MS = 25000;
 const _ALLO_MB_SLOW_ACTIONS = new Set([
     'open', 'join', 'dget', 'dset', 'dpatch', 'ddel',
     'putpack', 'getpack', 'delpack', 'clonepack', 'extendpack',
-    'claim', 'auth', 'mysessions', 'putsubmission',
+    'claim', 'auth', 'checkdrive', 'mysessions', 'putsubmission',
     'end', 'closeall', 'rotateadmin',
     'joinactivity', 'activityupsert', 'getactivitysummary', 'getactivityadmin', 'moderateactivity',
     'deliver', 'deliverform', 'fetchpage',

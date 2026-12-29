@@ -235,12 +235,69 @@ function SpotlightTourView(props) {
   var panelRef = React.useRef(null);
   var closeButtonRef = React.useRef(null);
   var playAloudRef = React.useRef(null);
+  var _isSpotlightRtl = function (node) {
+    try {
+      if (node && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        if (window.getComputedStyle(node).direction === 'rtl') return true;
+      }
+      if (typeof document !== 'undefined') {
+        if ((document.documentElement && document.documentElement.dir === 'rtl') || (document.body && document.body.dir === 'rtl')) return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+  var _handleSpotlightGroupKeyDown = function (e) {
+    if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    var key = e.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    var container = e.currentTarget;
+    var items = Array.from(container.querySelectorAll('button:not([disabled])')).filter(function (el) {
+      return !el.closest('[hidden], [inert], [aria-hidden="true"]');
+    });
+    if (items.length < 2) return;
+    var idx = items.indexOf(e.target && typeof e.target.closest === 'function' ? e.target.closest('button') : null);
+    if (idx < 0) return;
+    var rtl = _isSpotlightRtl(container);
+    var nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+    var prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+    var nextIdx = idx;
+    if (key === nextKey) nextIdx = (idx + 1) % items.length;
+    else if (key === prevKey) nextIdx = (idx - 1 + items.length) % items.length;
+    else if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = items.length - 1;
+    else return;
+    e.preventDefault();
+    try { items[nextIdx].focus(); } catch (_) {}
+  };
+  var _collapseSpotlightDetailsIfOpen = function () {
+    var root = panelRef.current;
+    if (!root) return false;
+    var activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+    if (activeEl && activeEl.tagName === 'SELECT') {
+      try { if (typeof activeEl.matches === 'function' && activeEl.matches(':open')) return true; } catch (_) {}
+    }
+    var openList = Array.from(root.querySelectorAll('details[open]'));
+    if (!openList.length) return false;
+    var targetDet = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]')) || openList[openList.length - 1];
+    if (targetDet && root.contains(targetDet)) {
+      targetDet.open = false;
+      var sum = targetDet.querySelector(':scope > summary') || targetDet.querySelector('summary');
+      if (sum && typeof sum.focus === 'function') { try { sum.focus(); } catch (_) {} }
+      return true;
+    }
+    return false;
+  };
   React.useEffect(function () {
     if (typeof document === 'undefined') return undefined;
     var onDocumentKeyDown = function (e) {
       if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
       if (e.defaultPrevented || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (_collapseSpotlightDetailsIfOpen()) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         dismissSpotlight();
@@ -575,7 +632,7 @@ function SpotlightTourView(props) {
                     data-spotlight-dock={spotlightDock}
                     data-reading-theme={hasReadingTheme ? readingTheme : undefined}
                     role="dialog" aria-modal="false" aria-labelledby="spotlight-message-title" aria-describedby="spotlight-message-body"
-                    onKeyDown={function (e) { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.defaultPrevented || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return; if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); dismissSpotlight(); } }}
+                    onKeyDown={function (e) { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.defaultPrevented || (e.nativeEvent && e.nativeEvent.isComposing) || e.isComposing || e.keyCode === 229) return; if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); if (!_collapseSpotlightDetailsIfOpen()) dismissSpotlight(); } }}
                     className={`p-6 rounded-2xl relative overflow-visible group transition-all duration-300 motion-reduce:transition-none ${
                       isContrast
                         ? 'bg-black border-4 border-yellow-400 text-yellow-300'
@@ -604,7 +661,11 @@ function SpotlightTourView(props) {
                             </div>
                             {_msgTitle || _helpTitleFallback}
                          </h3>
-                         <div className="flex items-center gap-1 shrink-0">
+                         <div
+                             className="flex items-center gap-1 shrink-0"
+                             data-spotlight-actions="true"
+                             onKeyDown={_handleSpotlightGroupKeyDown}
+                         >
                            {rsReady && (
                              <button
                                  type="button"
@@ -740,7 +801,7 @@ function SpotlightTourView(props) {
                               }`}
                            >
                               <span>{_label('tour.view_in_guided_tour', 'View in Guided Tour')}</span>
-                              <span aria-hidden="true">→</span>
+                              <span aria-hidden="true" className="inline-block rtl:rotate-180">→</span>
                            </button>
                         )}
                         <span role="status" aria-live="polite" aria-atomic="true" data-spotlight-tts-status={ttsState} className={`inline-flex items-center gap-1.5 font-medium min-h-[1rem] ${isContrast ? 'text-yellow-300' : isDark ? 'text-slate-200' : 'text-slate-700'}`}>
@@ -751,7 +812,7 @@ function SpotlightTourView(props) {
                               </>
                            ) : null}
                         </span>
-                        <span className={`ml-auto inline-flex items-center gap-1.5 shrink-0 ${isContrast ? 'text-yellow-300' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                        <span className={`ms-auto inline-flex items-center gap-1.5 shrink-0 ${isContrast ? 'text-yellow-300' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                            {canReadAloud && (
                               <>
                                  <kbd className={`px-1.5 py-0.5 rounded border text-xs font-mono ${isContrast ? 'bg-black border-yellow-400 text-yellow-300' : isDark ? 'bg-white/10 border-white/20 text-slate-100' : 'bg-slate-100 border-slate-300 text-slate-800'}`}>R</kbd>
@@ -1240,12 +1301,48 @@ function HelpModeBanner({
   t, theme, setIsHelpMode, setSpotlightMessage, isTeacherMode, isIndependentMode,
   setCustomTourSteps, setTourSection, setTourStep, tourResumeStep, setRunTour, onExit
 }) {
+  const handleBannerKeyDown = (e) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape' && !e.shiftKey) {
+      if (typeof onExit === 'function') {
+        e.preventDefault();
+        e.stopPropagation();
+        onExit();
+      }
+      return;
+    }
+  };
+  const handleBannerActionsKeyDown = (e) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    const items = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+    if (items.length < 2) return;
+    const idx = items.indexOf(e.target?.closest?.('button'));
+    if (idx < 0) return;
+    let isRtl = false;
+    try {
+      isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(e.currentTarget).direction === 'rtl')
+        || (typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl'));
+    } catch (_) {}
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    let nextIdx = idx;
+    if (key === nextKey) nextIdx = (idx + 1) % items.length;
+    else if (key === prevKey) nextIdx = (idx - 1 + items.length) % items.length;
+    else if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = items.length - 1;
+    else return;
+    e.preventDefault();
+    try { items[nextIdx].focus(); } catch (_) {}
+  };
   return (
     <div
       role="region"
       aria-label={t('help_mode.active_banner_aria') || 'Help Mode active'}
       data-help-mode-banner="true"
       data-help-ignore="true"
+      onKeyDown={handleBannerKeyDown}
       style={{ zIndex: 11045 }}
       className="fixed top-3 left-1/2 -translate-x-1/2 max-w-[calc(100vw-24px)] pointer-events-none no-print"
     >
@@ -1267,7 +1364,11 @@ function HelpModeBanner({
           <span aria-hidden="true" className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-black ${theme === 'contrast' ? 'bg-yellow-400 text-black' : 'bg-amber-400 text-slate-950'}`}>?</span>
           <span>{t('help_mode.banner_text') || 'Help Mode — click any control to see what it does'}</span>
         </span>
-        <div className="flex items-center gap-1.5">
+        <div
+          className="flex items-center gap-1.5"
+          data-help-banner-actions="true"
+          onKeyDown={handleBannerActionsKeyDown}
+        >
           <button
             type="button"
             data-help-ignore="true"
@@ -1294,7 +1395,7 @@ function HelpModeBanner({
               }
               setRunTour(true);
             }}
-            className={`min-h-11 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${
+            className={`min-h-11 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${
               theme === 'contrast'
                 ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300'
                 : theme === 'dark'
@@ -1309,7 +1410,7 @@ function HelpModeBanner({
             data-help-ignore="true"
             data-help-banner-exit="true"
             onClick={onExit}
-            className={`min-h-11 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${
+            className={`min-h-11 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${
               theme === 'contrast'
                 ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300'
                 : theme === 'dark'

@@ -468,7 +468,7 @@ describe('6. the quiet offer to save it all, once', () => {
     expect(JSON.parse(page.downloads[0].body).goals).toHaveLength(1);
     expect(page.downloads[0].name).toMatch(/^results-all__\d{4}-\d{2}-\d{2}\.json$/);
     expect([page.seen('save-nudge'), page.d.activeElement]).toEqual([false, page.$('results-title')]);
-    expect(page.$('said').textContent).toMatch(/^Saved results-all__.*\. Drop it on this page later to open where you left off\.$/);
+    expect(page.$('said').textContent).toMatch(/^Download requested for results-all__.*\. Check the file before clearing this page\.$/);
     // Never again in this visit: not for another goal, not for more files.
     page.type(page.measure(MATH).querySelector('input.goal-input:not(.goal-date)'), '12');
     await page.add([check({ sid: 'late', day: '2026-11-16', done: 7 })]);
@@ -498,13 +498,16 @@ describe('6. the quiet offer to save it all, once', () => {
 // ---------------------------------------------------------------------------
 describe('7 and 8. words, and the read-along sentence', () => {
   it('says "Math fact practice", the maker\'s name, and the top link is "Make a file" to all the makers', async () => {
-    const script = read('packets-results.js');
-    expect(script).not.toContain('in Math Facts');
+    const checkPracticeLink = (page, expected) => {
+      const actions = page.links().map(a => a.firstChild.textContent).filter(label => /^Practice (group )?missed facts/.test(label));
+      expect(actions).toContain(expected);
+      expect(actions.some(label => /in Math Facts\b/.test(label))).toBe(false);
+    };
     const page = openPage();
     await page.add([mathPractice([1, 3], { sid: 'mf-a' }), mathPractice([1], { sid: 'mf-b', learner: 'RedFox3' })]);
-    expect(page.links().map((a) => a.firstChild.textContent)).toContain('Practice group missed facts in Math fact practice');
+    checkPracticeLink(page, 'Practice group missed facts in Math fact practice');
     page.learner('BlueHeron7');
-    expect(page.links().map((a) => a.firstChild.textContent)).toContain('Practice missed facts in Math fact practice');
+    checkPracticeLink(page, 'Practice missed facts in Math fact practice');
     const link = page.d.querySelector('header .top-link');
     expect([link.textContent, link.getAttribute('href')]).toEqual(['Make a file', 'packets.html']);
   });
@@ -713,8 +716,16 @@ describe('Wave 2B: direct .zip ingestion, #import-results handoff, folds, remove
     page.w.dispatchEvent(evDirty);
     expect(evDirty.defaultPrevented).toBe(true);
 
-    // Saving the bundle clears unsavedEdits -> beforeunload stays quiet.
+    // A browser may block a download. Verify the file before dismissing the warning.
     page.$('save-bundle').click();
+    const pending = new page.w.Event('beforeunload', { cancelable: true });
+    page.w.dispatchEvent(pending);
+    expect(pending.defaultPrevented).toBe(true);
+    const picker = page.$('results-verify-file'), download = page.downloads.at(-1);
+    Object.defineProperty(picker, 'files', { value: [page.file(download.body, download.name)] });
+    picker.dispatchEvent(new page.w.Event('change'));
+    for (let i = 0; i < 500 && !page.$('results-verify').hidden; i++) await new Promise(r => setTimeout(r, 10));
+    expect(page.$('take-said').textContent).toMatch(/Verified/);
     const evSaved = new page.w.Event('beforeunload', { cancelable: true });
     page.w.dispatchEvent(evSaved);
     expect(evSaved.defaultPrevented).toBe(false);

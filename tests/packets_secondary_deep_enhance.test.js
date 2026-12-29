@@ -102,6 +102,100 @@ function makeMockCtx(dom, opts = {}) {
 }
 
 describe('Grades 6-12 Deep Enhancements', () => {
+  it('shows and speaks the complete edit for every sentence and connected paragraph', () => {
+    const expected = {
+      pos_4: 'After the storm, the road crew repaired the damage rapidly.',
+      cmp_1: 'The bus arrived late, but we still made first period.',
+      cmp_2: 'We studied elsewhere because the library closed early for electrical repairs.',
+      bbs_7: 'We saved extra water buckets because frost was forecast before dawn.',
+      sub_5: 'Although the survey reached three hundred students, few ninth graders replied.',
+      sub_7: 'Because the soil was packed tight, rainwater rushed straight into the street.',
+      cmb_6: 'Later start times improve attendance.',
+      cmb_7: 'The committee met to discuss the proposed zoning change.',
+      cmb_8: 'Every sensor recorded an exact reading at noon.',
+      cmb_9: 'The two opposing essays reached a fundamental agreement on safety.',
+      mod_1: 'Walking across the wooden viaduct, Samuel noticed how steep the new bus ramp looked.',
+      mod_2: 'Exhausted after a five-hour kitchen shift, Devon watched the last bus pull away.',
+      mod_3: 'To prevent frost damage, Nia draped heavy drop cloths over the trays.',
+      mod_4: 'The student submitted a lab report with three hand-drawn graphs to the teacher.',
+      par_3: 'Good transit planning is not only affordable for students but also helpful for reducing traffic.',
+      par_4: 'The climate of coastal Oregon is cooler than that of inland Arizona.',
+      pv_4: 'Park rangers posted three safety rules before opening day.',
+      ah_2: 'Our school adopted a long-term composting plan for the cafeteria.',
+      cf_1: 'Water pooled during the heavy autumn rainstorm along the lower river trail.',
+      cf_2: 'The greenhouse vent opened automatically when indoor temperatures climbed above eighty degrees.',
+      pa_1: 'Checking the weather radar every ten minutes, the stage director moved the outdoor concert indoors.',
+      pa_2: 'Exhausted by three straight hours of debugging, Priya finally saw green checks on the laptop screen.',
+      ac_1: 'The student council decided to extend library study hours during finals.',
+      ac_2: 'The evening bus route was delayed because construction blocked Main Street.',
+      ac_10: 'If ice coats the footbridge, maintenance crews spread gravel before sunrise.',
+      el_1: 'The energy efficiency of the new heat pump is higher than that of the old furnace.',
+      rt_1: 'The county audit showed that outdated pipes severely disrupted downtown water pressure.',
+      rt_2: 'One small class survey suggests that some students may prefer paper textbooks.',
+      rt_10: 'In this essay, you can clearly observe how wetlands filter agricultural runoff.',
+      ch_2: 'The river sensor recorded high turbidity after heavy rain. Meanwhile, the city built a new bicycle bridge three miles away.',
+      re_2: 'Reviewing ten years of air-quality logs, the analysts uncovered a clear summer smoke pattern.',
+      re_10: 'The report outlines three priorities: expanding bus frequency, repairing curb ramps, and adding shaded shelters.',
+    };
+    const checked = new Set();
+    const dom = new JSDOM('<!doctype html><html><body></body></html>');
+    let spots = 0, paragraphs = 0;
+    for (const unit of gramBank.UNITS) {
+      const args = { bank: gramBank, unitId: unit.id, itemCount: 15, includeModel: false, readAloud: false };
+      const lesson = gramBuilder.buildLesson(args);
+      const paper = gramBuilder.buildDocxModel(args).sections[0].items;
+      let row = 0;
+      for (const block of lesson.blocks) for (const q of block.items) {
+        const key = paper[row++];
+        if (!['gram_spot', 'gram_paragraph_edit'].includes(block.activity)) continue;
+        const c = makeMockCtx(dom);
+        const api = gramBuilder.ADAPTERS[block.activity];
+        const handle = api.render(q, c);
+        const find = selector => c.root.querySelector(selector);
+        if (block.activity === 'gram_spot') {
+          spots++;
+          const replacement = q.fixChoices.indexOf(q.targetFix);
+          const original = q.segments[q.errorIndex];
+          expect(key.answer).toContain(original + ' -> ' + q.targetFix);
+          if (q.prompt) expect(key.prompt).toContain(q.prompt);
+          const sealed = api.prepare(q).item;
+          expect(sealed.prompt).toBe(q.prompt);
+          expect(api.score(q.target, sealed.answer, sealed)).toBe(true);
+          find('[data-gram-tok="' + q.errorIndex + '"]').click();
+          find('[data-gram-fix="' + replacement + '"]').click();
+          const fixed = find('[data-gram-spot-preview] .gr-rule-body').textContent;
+          expect(fixed, q.id).toMatch(/[.!?]$/);
+          expect(fixed, q.id).not.toMatch(/\(remove |\(move |\[FIXED\]/);
+          if (expected[q.id]) {
+            expect(fixed, q.id).toBe(expected[q.id]);
+            checked.add(q.id);
+          }
+          find('[data-gram-spot-ear]').click();
+          expect(c._spoken.at(-1), q.id).toBe(fixed);
+        } else {
+          paragraphs++;
+          for (const [i, err] of q.errors.entries()) {
+            find('[data-pe-seg="' + err.index + '"]').click();
+            find('[data-pe-choice="' + i + '-' + err.choices.indexOf(err.targetFix) + '"]').click();
+          }
+          const preview = find('[data-gram-para-preview-text]').textContent;
+          expect(preview, q.id).not.toMatch(/\[FIXED\]|— | —|, (Nearby neighborhoods|Residents asked)/);
+          expect(find('[data-gram-para-preview-text]').querySelectorAll('[data-live-fixed-seg]')).toHaveLength(3);
+          if (q.id === 'cf_8') expect(preview).toContain('winter gales, nearby neighborhoods suffer less flooding.');
+          if (q.id === 'cf_14') expect(preview).toContain('zoning hearing, residents asked for wider sidewalks');
+          find('[data-gram-hear-repaired]').click();
+          expect(c._spoken.at(-1), q.id).toBe(preview);
+        }
+        if (handle && handle.stop) handle.stop();
+        c.root.remove();
+      }
+    }
+    dom.window.close();
+    expect(spots).toBe(84);
+    expect(paragraphs).toBe(24);
+    expect(checked.size).toBe(Object.keys(expected).length);
+  }, 20000);
+
   it('attaches deep-cloned vocabGlossary in Practice comprehension, strips it in Check mode, and preserves intact serialized HTML', () => {
     const practice = compBuilder.buildHtml({
       bank: compBank,
@@ -364,7 +458,9 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(cp.band).toBe('advance');
     expect(rep.writtenSamples.length).toBe(1);
     expect(rep.writtenSamples[0].text).toContain('Paragraph 2');
-    expect(rep.placement.catNudge).toBe(true);
+    expect(rep.placement.catNudge).toBe(false);
+    expect(rep.placement.legacy).toBe(true);
+    expect(rep.placement.tracks.wordStudy).toBe('check a new example');
     expect(rep.supports.some((s) => s.label === 'Word-parts glossary' && s.count === 2)).toBe(true);
     expect(rep.supports.some((s) => s.label === 'Active reading highlights' && s.count === 3)).toBe(true);
     expect(rep.supports.some((s) => s.label === 'Click-to-cite quotes' && s.count === 1)).toBe(true);
@@ -536,8 +632,11 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(wsGrp.students).toEqual(['Avery K.']);
     expect(wsGrp.href).toContain('packets-morphology-teach.html#words=');
     expect(grGrp.students).toEqual(['Samira R.']);
-    expect(catGrp.students).toEqual(['Avery K.']);
-    expect(advGrp.students).toEqual(['Devon T.']);
+    // A historical starter cannot open an alert. One strong strand cannot
+    // establish an across-strand recommendation for a learner.
+    expect(catGrp).toBeUndefined();
+    expect(advGrp).toBeUndefined();
+    expect(grp.studentRows.find(r => r.learner === 'Devon T.').nextMove).toBe('Parallel practice');
 
     const csv = reader.groupSecondaryLiteracyCsv(learners);
     expect(csv).toContain('"Student Code","Word Study","Grammar","Comprehension"');
@@ -547,6 +646,48 @@ describe('Grades 6-12 Deep Enhancements', () => {
     const brief = reader.groupSecondaryLiteracyBriefText(grp);
     expect(brief).toContain('Flexible Intervention Huddle Brief');
     expect(brief).toContain('Syntax quick-reference');
+  });
+
+  it('requires new work across word study, grammar and comprehension before planning a group extension', () => {
+    const activities = ['morph_peel', 'gram_spot', 'comp_passage_item'];
+    const group = (label, supports = '', count = 3) => ({ label, sessions: [{
+      date: '2026-12-15', items: activities.slice(0, count).flatMap((activity, a) =>
+        [1, 2, 3, 4].map(n => ({ itemId: 'id' + a + n, activity, attempted: true, correct: true,
+          firstTry: true, tries: 1, supports: n === 1 ? supports : '' })))
+    }] });
+    const learners = [group('K2'), group('K5', 'hint:1'), group('K7', '', 1)];
+    const grp = reader.groupSecondaryLiteracyReport(learners);
+    const ext = grp.groups.find(g => g.key === 'advance');
+    expect(ext.students).toEqual(['K2']);
+    expect(ext.href).toBe('packets-reading-plan.html');
+    expect(grp.studentRows.map(row => row.nextMove)).toEqual(['Check new work in all three strands', 'Parallel practice', 'Parallel practice']);
+    expect(reader.groupSecondaryLiteracyPrintHtml(grp)).toContain('Check each again on another day');
+    expect(reader.groupSecondaryLiteracyCsv(learners)).not.toContain('Advance / Semester');
+  });
+
+  it('only suggests a word check for current complete starts, and preserves earlier warnings on paper', async () => {
+    const starter = require('../packet_hs_placement_builder.js');
+    const rows = starter.buildLesson({ form: 'B' }).blocks[0].items.map(q => ({
+      itemId: q.id, activity: 'hs_placement_item', word: q.strand + '_z' + q.zone, tried: true,
+      attempts: 1, correct: q.strand !== 'word_study', firstTry: q.strand !== 'word_study'
+    }));
+    const start = items => ({ sessionId: 'starter', date: '2026-12-18', items });
+    const current = start(rows);
+    const partial = start(rows.slice(0, -1));
+    const help = start(rows.map(q => ({ ...q, supports: 'hint:1' })));
+    const grp = reader.groupSecondaryLiteracyReport([current, partial, help].map((s, i) => ({ label: 'R' + i, sessions: [s] })));
+    expect(grp.groups.find(g => g.key === 'cat_nudge').students).toEqual(['R0']);
+    expect(grp.studentRows[0].nextMove).toBe('Check decoding on new words');
+    expect(reader.groupSecondaryLiteracyPrintHtml(grp)).toContain('Listen to unfamiliar real and invented words');
+    const old = { kind: 'alloflow-take-home-result', schemaVersion: 3, sessionId: 'prior', learner: 'J7',
+      packet: { id: 'oer_ms_t1_w8', version: 'p4e23639f' }, startedLocal: '2026-12-02T11:00:00',
+      items: [{ itemId: 's3-nb_q2', activity: 'comp_evidence_click', responses: ['0:2'], done: true, attempts: 1, correct: true }] };
+    const earlier = (await reader.read(JSON.stringify(old))).sessions;
+    const rep = reader.secondaryLiteracyReport(earlier, 'J7');
+    expect(rep.strands).toEqual([]);
+    expect(reader.secondaryLiteracyNoteText(rep)).toContain('Earlier evidence key needs review (nb_q2)');
+    expect(reader.secondaryLiteracyProfileHtml(rep, 'J7')).toContain('Earlier evidence key needs review (nb_q2)');
+    expect(reader.groupSecondaryLiteracyReport([{ label: 'J7', sessions: earlier }]).groups).toEqual([]);
   });
 
   it('Wave 6: attaches Practice-only Offline Cognate Bridges, 3-Stage Guided Rescue, and Optional Fluency Sprint in Morphology & Comprehension', () => {
@@ -596,7 +737,12 @@ describe('Grades 6-12 Deep Enhancements', () => {
     c2.root.querySelector(`[data-morph-context-choice="${w2a}"]`).click();
     c2.root.querySelector(`[data-morph-context-choice="${w2b}"]`).click();
     c2.root.querySelector('[data-morph-rescue-peel]').click();
-    const guidedOpt = c2.root.querySelector('[data-morph-rescue-opt="0"]');
+    const help = ctxItems[1].rescueAnchor.guidedCheck;
+    expect(ctxItems[1].rescueAnchor.word).toBe(ctxItems[1].word);
+    const guidedOpt = c2.root.querySelector(`[data-morph-rescue-opt="${help.answerIndex}"]`);
+    expect(guidedOpt.lastElementChild.textContent).toBe(morphBank.getWord(ctxItems[1].word).meaning);
+    c2.root.querySelector(`[data-morph-rescue-opt="${1 - help.answerIndex}"]`).click();
+    expect(c2._supports).not.toContain('guided_rescue_pass');
     expect(guidedOpt).toBeTruthy();
     guidedOpt.click();
     expect(c2._supports).toContain('guided_rescue_pass');
@@ -643,7 +789,10 @@ describe('Grades 6-12 Deep Enhancements', () => {
     compBuilder.ADAPTERS.comp_passage_item.render(mcItems[0], ctxMc);
     const wrongChoiceBtn = [...ctxMc.root.querySelectorAll('[data-comp-choice]')].find((b) => b.lastElementChild.textContent.trim() !== mcItems[0].target);
     wrongChoiceBtn.click();
-    const compRescueOpt = ctxMc.root.querySelector('[data-comp-rescue-opt="0"]');
+    const opts = [...ctxMc.root.querySelectorAll('[data-comp-rescue-opt]')];
+    const compRescueOpt = opts.find(btn => btn.lastElementChild.textContent.endsWith('Paragraph ' + (mcItems[0].evidenceParagraph + 1)));
+    opts.find(btn => btn !== compRescueOpt).click();
+    expect(ctxMc._supports).not.toContain('guided_rescue_pass');
     expect(compRescueOpt).toBeTruthy();
     compRescueOpt.click();
     expect(ctxMc._supports).toContain('guided_rescue_pass');
@@ -671,7 +820,7 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(sum.wordsToOwn[1].word).toBe('contradict');
     expect(sum.wordsToOwn[1].masteredLater).toBe(true);
     expect(sum.helpfulTools.some((t) => t.label === 'Cognate bridges')).toBe(true);
-    expect(sum.helpfulTools.some((t) => t.label === 'Guided mastery checks')).toBe(true);
+    expect(sum.helpfulTools.some((t) => t.label === 'Guided practice checks')).toBe(true);
 
     ['packets-morphology.html', 'packets-grammar.html', 'packets-comprehension.html', 'packets-my-progress.html'].forEach((page) => {
       const html = readFileSync(page, 'utf8');
@@ -1437,13 +1586,24 @@ describe('Grades 6-12 Deep Enhancements', () => {
 
     const gPageHtml = readFileSync('packets-grammar.html', 'utf8');
     expect(gPageHtml).toContain("connect-src 'none'");
-    expect(gPageHtml).toContain('packets_gram_model_audio.js');
+    // The site fetches one zone at build time. Each generated file plays offline.
+    expect(gPageHtml).not.toContain('src="packets_gram_model_audio.js"');
+    for (const zone of ['bridge', 'builder', 'advanced']) {
+      expect(readFileSync('packets-grammar.js', 'utf8')).toContain('packets_gram_audio_shards/' + zone + '.js');
+      const shard = require('../packets_gram_audio_shards/' + zone + '.js');
+      for (const [id, audio] of Object.entries(shard.units)) {
+        expect(audio.before, id).toBe(gramAudio.units[id].before);
+        expect(audio.after, id).toBe(gramAudio.units[id].after);
+      }
+    }
 
     const pLesson = gramBuilder.buildLesson({
       bank: gramBank,
       unitId: 'gram_z1_sva',
       mode: 'practice',
       modelAudio: gramAudio.units.gram_z1_sva,
+      itemAudio: false,
+      paraAudio: false,
     });
     expect(Object.keys(pLesson.audio || {}).sort()).toEqual(['gram_model_after', 'gram_model_before']);
     const gmItem = pLesson.blocks[0].items[0];

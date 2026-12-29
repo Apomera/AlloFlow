@@ -9,7 +9,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const source = read('AlloFlowANTI.txt');
 const start = source.indexOf('{isAppReady && moduleLoadInfo.failed.length > 0 && (');
-const end = source.indexOf('{showSessionModal &&', start);
+const end = source.indexOf('\n      )}', start) + '\n      )}'.length;
 const pill = source.slice(start, end).trim();
 const compiled = transformSync(`window.LoadingPill = function ({isAppReady, moduleLoadInfo, hasSelectedMode = true, isTeacherMode = true}) {
   const t = () => '';

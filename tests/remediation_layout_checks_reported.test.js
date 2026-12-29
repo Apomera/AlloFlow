@@ -97,16 +97,27 @@ describe('the verdict tells the reviewer', () => {
     expect(layoutLines(v)).toEqual(['the finished page failed a layout check: 1 button or link is smaller than 24 by 24 pixels — open it at phone width or 400% zoom to see']);
   });
 
-  it('adds one line, not three, when several probes fail', () => {
-    const v = verdict(probes(Object.assign({}, REFLOW_FAIL, SPACING_FAIL)));
-    expect(layoutLines(v).length).toBe(1);
-    expect(layoutLines(v)[0]).toContain('2 layout checks');
+  it.each([REFLOW_FAIL, SPACING_FAIL, { ...REFLOW_FAIL, ...SPACING_FAIL }])('asks for HTML review of measured clipping or reflow while evaluating the PDF separately', (failed) => {
+    const layout = probes(failed);
+    const v = verdict(layout);
+    expect(v.level).toBe('review');
+    expect(v.review).toHaveLength(1);
+    expect(v.review[0]).toMatch(/HTML.*layout check/);
+    if (failed.textSpacing && failed.reflow320) expect(v.review[0]).toContain('2 layout checks');
+    expect(layoutLines(v)).toEqual([]);
+    expect(pipeline.taggedPdfReleaseGate(result(layout), { targetScore: 95 })).toMatchObject({ ok: true, code: 'distribution_caution' });
   });
 
-  it('does not hold back the tagged PDF', () => {
-    const gate = pipeline.taggedPdfReleaseGate(result(probes(REFLOW_FAIL)), { targetScore: 95 });
-    expect(gate.ok).toBe(true);
-    expect(gate.code).toBe('distribution_caution');
+  it('does not invent clipping or measured overflow when the probe omits the measurement', () => {
+    const v = verdict(probes({ reflow320: { passed: false }, textSpacing: { passed: false } }));
+    expect(v.level).toBe('caution');
+    expect(v.cautions[0]).not.toMatch(/1 element cuts|0px too wide/);
+  });
+
+  it('still holds the PDF when another review reason remains', () => {
+    const mixed = { ...result(probes(SPACING_FAIL)), integrityCoverage: 72 };
+    expect(pipeline.taggedPdfReleaseGate(mixed, { targetScore: 95 }).ok).toBe(false);
+    expect(pipeline.taggedPdfReleaseGate(result(probes(SPACING_FAIL)), { inProgress: true }).ok).toBe(false);
   });
 });
 
@@ -139,11 +150,12 @@ describe('the connector report carries the measurements', () => {
     expect('layoutChecks' in Verification.compactVerificationEvidence(result(undefined)).axe).toBe(false);
   });
 
-  it('reaches the "worth a glance" list through the verdict line', () => {
+  it('shows confirmed HTML layout failures among items requiring a person', () => {
     const v = verdict(probes(REFLOW_FAIL));
     const explained = Verification.explainDelivery({ verdict: { level: v.level, reviewCount: v.review.length, cautionCount: v.cautions.length },
-      verdictReasons: { review: v.review, cautions: v.cautions }, deliveryStatus: 'complete-for-tested-scope', files: { accessibleHtml: '/x/a.html' } });
-    expect((explained.worthAGlance || []).some((line) => /failed a layout check: it scrolls sideways at a 320px width/.test(line))).toBe(true);
+      verdictReasons: { review: v.review, cautions: v.cautions }, deliveryStatus: 'review-required', files: { accessibleHtml: '/x/a.html' } });
+    expect(explained.needsAPerson.some((line) => /HTML.*scrolls sideways at a 320px width/.test(line))).toBe(true);
+    expect(explained.worthAGlance).toEqual([]);
   });
 });
 

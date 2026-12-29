@@ -227,6 +227,7 @@ function _useStorybookDialogFocus(dialogRef, onClose, busy) {
       return true;
     });
     const handleKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
       if (!root.isConnected || event.defaultPrevented) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       if (!isTopTrap()) return;
@@ -300,8 +301,15 @@ function _useStorybookDialogFocus(dialogRef, onClose, busy) {
           }
         }
       });
-      const wasTopTrap = isTopTrap();
+      let wasTopTrap = true;
       if (trapStack) {
+        for (let i = trapStack.length - 1; i >= 0 && trapStack[i] !== trap; i--) {
+          const other = trapStack[i] && trapStack[i].root;
+          if (!other || !(other === root || typeof other.contains === "function" && (other.contains(root) || root.contains(other)))) {
+            wasTopTrap = false;
+            break;
+          }
+        }
         const trapIndex = trapStack.indexOf(trap);
         if (trapIndex !== -1) trapStack.splice(trapIndex, 1);
       }
@@ -400,6 +408,17 @@ function StorybookExportModal({
   const progressMessage = progress && progress.message ? progress.message : busy ? tx("adventure.storybook_preparing", "Preparing your Storybook\u2026") : "";
   const progressPhase = progress && progress.phase ? progress.phase : busy ? "story" : "";
   const progressToneClass = !progressMessage ? "text-slate-700" : progressPhase === "error" ? "rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700 font-medium" : progressPhase === "cancelled" ? "rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900 font-medium" : busy ? "rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-indigo-900 font-medium" : "text-slate-700";
+  const handleExportActionsKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Home" && event.key !== "End") return;
+    const items = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])"));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === "Home") items[0].focus();
+    else if (event.key === "End") items[items.length - 1].focus();
+    else items[(idx + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+  };
   const pointerStartedInsideRef = React.useRef(false);
   return /* @__PURE__ */ React.createElement(
     "div",
@@ -423,7 +442,7 @@ function StorybookExportModal({
       {
         ref: dialogRef,
         tabIndex: -1,
-        className: "allo-docsuite bg-white rounded-2xl shadow-2xl max-h-[calc(100vh-2rem)] max-w-md w-full overflow-y-auto p-6 animate-in zoom-in-95 duration-300 motion-reduce:animate-none",
+        className: "allo-docsuite bg-white rounded-2xl shadow-2xl max-h-[calc(100vh-2rem)] max-w-md w-full overflow-y-auto p-6 text-start animate-in zoom-in-95 duration-300 motion-reduce:animate-none",
         role: "dialog",
         "aria-modal": "true",
         "aria-labelledby": "storybook-export-title",
@@ -434,8 +453,8 @@ function StorybookExportModal({
         },
         onClick: (event) => event.stopPropagation()
       },
-      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 24, className: "text-indigo-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "storybook-export-title", className: "text-xl font-bold text-slate-800" }, t("adventure.storybook")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600" }, t("adventure.export_options")))),
-      /* @__PURE__ */ React.createElement("p", { id: "storybook-export-description", className: "text-slate-600 mb-5" }, t("adventure.storybook_export_description")),
+      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 24, className: "text-indigo-600", "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { id: "storybook-export-title", className: "text-xl font-bold text-slate-800" }, tx("adventure.storybook", "Storybook")), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600" }, tx("adventure.export_options", "Export options")))),
+      /* @__PURE__ */ React.createElement("p", { id: "storybook-export-description", className: "text-slate-600 mb-5" }, tx("adventure.storybook_export_description", "Choose how you want to save your storybook.")),
       /* @__PURE__ */ React.createElement("div", { className: `mb-5 rounded-xl border p-4 transition-colors motion-reduce:transition-none ${includeNarration ? "border-indigo-400 bg-indigo-50" : "border-indigo-200 bg-indigo-50/70"}` }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start gap-3" }, /* @__PURE__ */ React.createElement(
         "input",
         {
@@ -448,7 +467,7 @@ function StorybookExportModal({
           className: "mt-1 h-5 w-5 rounded border-slate-400 text-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
         }
       ), /* @__PURE__ */ React.createElement("label", { htmlFor: "storybook-include-narration", className: "cursor-pointer text-sm text-slate-800 flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "flex flex-wrap items-center gap-2 font-bold" }, /* @__PURE__ */ React.createElement("span", null, tx("adventure.storybook_include_narration", "Include narrated TTS audio")), includeNarration && /* @__PURE__ */ React.createElement("span", { "data-storybook-narration-badge": "true", className: "inline-flex items-center rounded-full border border-indigo-300 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800" }, tx("adventure.storybook_narration_on", "Narration ON"))), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs leading-relaxed text-slate-600" }, tx("adventure.storybook_narration_desc", "Creates HTML and JSON downloads with embedded audio. A separate epilogue and narration recovery copy is saved on this device when space allows, so interrupted exports can resume. Unchanged journeys reuse their saved epilogue.")))), /* @__PURE__ */ React.createElement("div", { "data-storybook-export-summary": "true", className: "mt-3 pt-2.5 border-t border-indigo-200/80 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-700" }, /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-bold" }, tx("adventure.storybook_included_label", "Included:")), includeNarration ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-indigo-900" }, tx("adventure.storybook_badge_html_json", "Offline HTML + JSON")), /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-indigo-900" }, tx("adventure.storybook_badge_tts", "Embedded TTS audio")), /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-indigo-900" }, tx("adventure.storybook_badge_backup", "Resumable backup"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-white border border-slate-200 px-2 py-0.5 text-slate-700" }, tx("adventure.storybook_badge_print", "Print-ready Storybook")), /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-white border border-slate-200 px-2 py-0.5 text-slate-700" }, tx("adventure.storybook_badge_instant", "Opens right away"))))),
-      /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-3" }, /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { "data-storybook-export-actions": "true", onKeyDown: handleExportActionsKeyDown, className: "flex flex-col gap-3" }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -460,7 +479,7 @@ function StorybookExportModal({
           "data-help-key": "export_storybook_images"
         },
         /* @__PURE__ */ React.createElement(ImageIcon, { size: 20, "aria-hidden": "true" }),
-        t("adventure.include_images")
+        tx("adventure.include_images", "Export with images")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -472,7 +491,7 @@ function StorybookExportModal({
           "data-help-key": "export_storybook_text"
         },
         /* @__PURE__ */ React.createElement(Type, { size: 20, "aria-hidden": "true" }),
-        t("adventure.text_only")
+        tx("adventure.text_only", "Text only")
       ), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -488,7 +507,7 @@ function StorybookExportModal({
           disabled: busy && !localProcessing,
           className: "min-h-11 w-full px-4 py-2 text-slate-600 hover:text-slate-700 text-sm transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 rounded-lg"
         },
-        localProcessing ? tx("adventure.storybook_stop_export", "Stop export") : t("common.cancel")
+        localProcessing ? tx("adventure.storybook_stop_export", "Stop export") : tx("common.cancel", "Cancel")
       )),
       /* @__PURE__ */ React.createElement(
         "div",
@@ -502,7 +521,7 @@ function StorybookExportModal({
         busy && /* @__PURE__ */ React.createElement(
           "span",
           {
-            className: "mr-2 inline-block h-4 w-4 animate-spin motion-reduce:animate-none rounded-full border-2 border-indigo-200 border-t-indigo-600 align-[-0.15em]",
+            className: "me-2 inline-block h-4 w-4 animate-spin motion-reduce:animate-none rounded-full border-2 border-indigo-200 border-t-indigo-600 align-[-0.15em]",
             "aria-hidden": "true"
           }
         ),

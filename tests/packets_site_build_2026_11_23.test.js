@@ -65,7 +65,10 @@ describe('the built folder', () => {
     // 2026-12-14: since 12-13 (311a3ff572) the build also makes math-studio/ (dev-tools/math-di-studio/build.cjs; its Start.html is
     // pinned by packets_sprint3_byo_google.test.js). Those pages are built, not copied: counted apart, each name looked up beside its page.
     const htmls = walk(out).filter((f) => f.endsWith('.html'));
-    expect(htmls.filter((f) => !f.startsWith('math-studio/')).length).toBe(pages().length + 1);
+    const readers = ['allopedia-k3.html', 'pae-study.html'];
+    expect(htmls.filter((f) => !f.startsWith('math-studio/')).sort()).toEqual([...pages(), 'index.html', ...readers].sort());
+    for (const file of readers) expect(readFileSync(join(out, file)).equals(readFileSync(join(ROOT, file)))).toBe(true);
+    expect(walk(out).filter(f => f.split('/').includes('.codex-artifacts'))).toEqual([]);
     let named = 0;
     for (const page of htmls) {
       const html = readFileSync(join(out, page), 'utf8');
@@ -103,6 +106,39 @@ describe('the built folder', () => {
     for (const f of ['AlloFlowANTI.txt', 'word_sounds_module.js', 'math_fluency_module.js', '.env', 'package.json']) expect(all.includes(f), f).toBe(false);
   });
 
+  it('offers only the matching blank teacher kit and keeps the unbuilt copy free of download requests', () => {
+    const { JSDOM } = require('jsdom');
+    const { buildKit, EDITION } = require('../dev-tools/build_packets_reading_kit.cjs');
+    const html = readFileSync(join(out, 'packets-reading-plan.html'), 'utf8');
+    const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://packets.test/packets-reading-plan.html' });
+    try {
+      const w = dom.window, doc = w.document;
+      const script = 'packets-reading-download.js';
+      expect(doc.querySelector('script[src="' + script + '"]')).not.toBeNull();
+      const calls = [];
+      w.fetch = (...args) => { calls.push(args); throw Error('Unexpected network request'); };
+      w.eval(readFileSync(join(ROOT, script), 'utf8'));
+      expect(doc.querySelector('#rp-kit-download')).toBeNull();
+      doc.getElementById('rp-group').value = 'FICTIONAL44';
+      const configured = readFileSync(join(out, script), 'utf8');
+      w.eval(configured);
+      w.eval(configured);
+      expect(doc.querySelectorAll('#rp-kit-download')).toHaveLength(1);
+      const link = doc.querySelector('#rp-build .rp-before-assigning #rp-kit-download');
+    expect(link).not.toBeNull();
+      const kit = buildKit();
+      const name = 'packets-reading-pilot-' + createHash('sha256').update(kit).digest('hex').slice(0, 16) + '.zip';
+      expect(link.getAttribute('href')).toBe(name);
+      expect(link.download).toBe('Packets-Reading-Pilot-v' + EDITION + '.zip');
+      expect(readFileSync(join(out, name)).equals(kit)).toBe(true);
+      expect(built.entries.filter(e => e.path === name)).toHaveLength(1);
+      expect(kit.includes(Buffer.from('FICTIONAL44'))).toBe(false);
+      expect(kit.includes(Buffer.from(script))).toBe(false);
+      expect(doc.getElementById('rp-group').value).toBe('FICTIONAL44');
+      expect(calls).toEqual([]);
+    } finally { dom.window.close(); }
+  });
+
   it('writes a manifest whose sizes and sha256 match every file in the folder', () => {
     const m = JSON.parse(readFileSync(join(out, site.MANIFEST), 'utf8'));
     const all = walk(out).filter((f) => f !== site.MANIFEST).sort();
@@ -134,14 +170,17 @@ describe('_headers', () => {
 
   it('turns device features off on every page, but the camera on Collect by sealed QR and the microphone where a page records', () => {
     const text = readFileSync(join(out, '_headers'), 'utf8');
-    const routes = pages().flatMap((p) => ['/' + p, '/' + p.replace(/\.html$/, '')]).concat(['/', '/index.html']);
+    const routes = [...pages(), 'allopedia-k3.html', 'pae-study.html'].flatMap((p) => ['/' + p, '/' + p.replace(/\.html$/, '')]).concat(['/', '/index.html']);
     for (const route of routes) {
       const r = rulesFor(text, route);
       expect(r, route).not.toBeNull();
       const pp = policy(r['Permissions-Policy']);
       const page = route === '/' || route === '/index.html' ? 'packets.html' : route.slice(1).replace(/(\.html)?$/, '.html');
       expect(pp.camera, route).toBe(page === 'packets-qr.html' ? '(self)' : '()');
-      expect(pp.microphone, route).toBe(['packets-make.html', 'packets-read-along.html'].includes(page) ? '(self)' : '()');
+      // The optional Guided Reading self-check uses the same local recorder permission.
+      // The reading planner, downloaded packets and other pages request no change.
+      const records = ['packets-make.html', 'packets-read-along.html', 'packets-pathway.html', 'packets-literacy-cbm.html', 'packets-story-trail.html', 'pae-study.html'].includes(page);
+      expect(pp.microphone, route).toBe(records ? '(self)' : '()');
       for (const f of ['geolocation', 'payment', 'usb', 'display-capture']) expect(pp[f], route + ' ' + f).toBe('()');
     }
   });

@@ -34,7 +34,7 @@ function review(seed = {}, overrides = {}) {
   function steps() { return Object.fromEntries(all(node => node.props?.['data-mission-progress-step']).map(node => [node.props['data-mission-progress-step'], node.props['data-recorded']])); }
   function rows() { return all(node => node.props?.['data-flight-challenge-review']); }
   function load() { control('migration-mission-prediction', 'Changing the named control should change the model result.'); action('load'); }
-  function wind(value) { control('Along-route wind in meters per second. Negative is headwind and positive is tailwind.', String(value)); }
+  function wind(value) { control('Wind along the route. Left is wind in the animal’s face. Right is wind from behind.', String(value)); }
   draw();
   return { draw, all, find, control, action, select, remove, load, wind, steps, rows, update, updateMulti, awardXP, get state() { return state; } };
 }
@@ -71,7 +71,7 @@ describe('Migration challenge evidence review', () => {
     ui.action('check');
     expect(ui.steps().evidence).toBe('true');
     expect(ui.find(node => node.props?.['data-flight-challenge'] === 'wind').props['data-evidence-steps']).toBe(4);
-    expect(ui.draw()).toContain('its quality is not graded');
+    expect(ui.draw()).toContain('saved, not graded');
     expect(ui.awardXP).not.toHaveBeenCalled();
     expect(ui.state.flightChallenges.work.wind.attempts[1].notes).toBe('');
   });
@@ -84,12 +84,12 @@ describe('Migration challenge evidence review', () => {
     const rows = ui.rows();
     expect(rows).toHaveLength(3);
     expect(rows.map(row => row.props['data-latest-model-match'])).toEqual(['false', 'true', 'false']);
-    expect(text(rows[0])).toContain('Wind: -15 → +8 m/s');
+    expect(text(rows[0])).toContain('Wind: 34 mph in its face → 18 mph from behind');
     expect(text(rows[0])).toContain('0 → 30');
-    expect(text(rows[1])).toContain('Latest model match');
+    expect(text(rows[1])).toContain('Latest success');
     expect(text(rows[1])).toContain('0 → 21');
     expect(text(rows[1])).toContain('Explanation recorded · ungraded');
-    expect(text(rows[2])).toContain('Model condition not met');
+    expect(text(rows[2])).toContain('Goal not reached yet');
   });
 
   it('separates confounded changes from target evidence even when the recorded speed is high', () => {
@@ -100,7 +100,7 @@ describe('Migration challenge evidence review', () => {
     expect(ui.steps()).toEqual({ prediction: 'true', attempt: 'true', model: 'false', evidence: 'false' });
     expect(text(ui.rows()[0])).toContain('Other conditions changed');
     expect(text(ui.rows()[0])).toMatch(/Species: Monarch Butterfly → Peregrine Falcon/);
-    expect(text(ui.rows()[0])).toContain('Wind: -15 → +4 m/s');
+    expect(text(ui.rows()[0])).toContain('Wind: 34 mph in its face → 9 mph from behind');
     expect(ui.rows()[0].props['data-latest-model-match']).toBe('false');
   });
 
@@ -150,7 +150,7 @@ describe('Migration challenge evidence review', () => {
   it('describes equivalent effective formation choices as unchanged rather than target evidence', () => {
     const ui = review(); ui.select('season'); ui.load();
     ui.control('3D migration flight pattern', 'v'); ui.action('check');
-    expect(text(ui.rows()[0])).toContain('No effective condition changed');
+    expect(text(ui.rows()[0])).toContain('Nothing changed');
     expect(text(ui.rows()[0])).toContain('Unchanged conditions');
     expect(ui.steps().model).toBe('false');
   });

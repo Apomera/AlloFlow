@@ -141,6 +141,8 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
   const [saveStatus, setSaveStatus] = React.useState({status:'idle'});
   const [confirmation, setConfirmation] = React.useState('');
   const [error, setError] = React.useState('');
+  const [turnFeedback, setTurnFeedback] = React.useState('');
+  const soloRootRef = React.useRef(null);
   const headingRef = React.useRef(null);
   const actionLock = React.useRef(false);
   const revision = React.useRef(null);
@@ -267,6 +269,116 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
     else {setSaveStatus(result);if(result.status === 'conflict')saveBlocked.current = true;setError(tr('solo_delete_failed','The save could not be removed. Another tab may have changed it.'));}
   }
   const canResolve = item && solo.grade(item,active?.response || {}).complete;
+  const hotkeyRef = React.useRef(null);
+  hotkeyRef.current = { active, quest, currentRoom, item, terminal, confirmation, canResolve, resolveTurn, updateRun, travel, base, tr };
+  React.useEffect(() => {
+    if (!active?.recapOpen || !quest?.lastRound) return;
+    const lr = quest.lastRound;
+    const verdict = lr.gradable === false
+      ? tr('solo_review_recorded', 'Self-review recorded.')
+      : lr.correct
+        ? tr('solo_correct', 'Correct. Your ability succeeded!')
+        : lr.status === 'partially-correct'
+          ? tr('solo_partly_correct', 'Partly correct. Review the answer guide before your next turn.')
+          : tr('solo_incorrect', 'Review the concept and try another turn.');
+    const damageText = tr('solo_damage', 'You dealt {damage} damage and lost {incoming} health.', { damage: lr.damage, incoming: lr.incoming });
+    const clearedText = lr.enemyDefeated
+      ? (lr.roomKind === 'boss' ? tr('solo_boss_cleared', 'Mastery Gate defeated!') : tr('solo_room_cleared', 'Encounter cleared! Concept sigil earned.'))
+      : '';
+    setTurnFeedback([verdict, damageText, clearedText].filter(Boolean).join(' '));
+  }, [active?.recapOpen, quest?.lastRound, quest?.turn]);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const isTypingControl = el => {
+      if (!el || el.nodeType !== 1) return false;
+      const tag = String(el.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      return Boolean(el.isContentEditable || (typeof el.getAttribute === 'function' && el.getAttribute('contenteditable') === 'true'));
+    };
+    const onKeyDown = event => {
+      const st = hotkeyRef.current;
+      if (!st || !st.active || !st.quest || st.confirmation || st.terminal) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target && event.target.nodeType === 1 ? event.target : null;
+      const activeEl = typeof document !== 'undefined' && document.activeElement && document.activeElement.nodeType === 1 ? document.activeElement : null;
+      if (isTypingControl(target) || isTypingControl(activeEl)) return;
+      const key = String(event.key || '');
+      const lower = key.toLowerCase();
+      if ((key === '1' || key === '2' || key === '3' || key === '4') && !st.active.recapOpen && st.quest.phase === 'battle' && st.item && !st.item.selfReviewRequired) {
+        const idx = Number(key) - 1;
+        const type = st.item.type || 'mcq';
+        if (type === 'mcq' && Array.isArray(st.item.options) && idx < st.item.options.length) {
+          event.preventDefault();
+          st.updateRun({ response: { ...(st.active.response || {}), answerIndex: idx } });
+          setTurnFeedback(st.tr('solo_hotkey_choice', 'Selected choice {num}.', { num: idx + 1 }));
+          return;
+        }
+        if (type === 'multi-select' && Array.isArray(st.item.options) && idx < st.item.options.length) {
+          event.preventDefault();
+          const prevList = Array.isArray(st.active.response?.selectedIndices) ? st.active.response.selectedIndices : [];
+          const has = prevList.includes(idx);
+          const nextList = has ? prevList.filter(v => v !== idx) : [...prevList, idx];
+          st.updateRun({ response: { ...(st.active.response || {}), selectedIndices: nextList } });
+          setTurnFeedback(has ? st.tr('solo_hotkey_unselected', 'Unselected choice {num}.', { num: idx + 1 }) : st.tr('solo_hotkey_choice', 'Selected choice {num}.', { num: idx + 1 }));
+          return;
+        }
+        if (type === 'answer-evidence') {
+          const ansOpts = st.item.answerOptions || st.item.options || [];
+          if (idx < ansOpts.length) {
+            event.preventDefault();
+            st.updateRun({ response: { ...(st.active.response || {}), answerIndex: idx } });
+            setTurnFeedback(st.tr('solo_hotkey_choice', 'Selected choice {num}.', { num: idx + 1 }));
+            return;
+          }
+        }
+      }
+      if (lower === 'h' && !st.active.recapOpen && st.quest.phase === 'battle') {
+        const hintDetails = soloRootRef.current?.querySelector?.('details[data-solo-hint-box]');
+        if (hintDetails) {
+          event.preventDefault();
+          hintDetails.open = !hintDetails.open;
+          setTurnFeedback(hintDetails.open ? st.tr('solo_hint_opened', 'Strategy clue opened.') : st.tr('solo_hint_closed', 'Strategy clue closed.'));
+        } else {
+          setTurnFeedback(st.tr('solo_hint_none', 'No strategy clue is available for this item.'));
+        }
+        return;
+      }
+      if (lower === 'n' || key === 'Enter') {
+        if (key === 'Enter') {
+          const focusTag = String((target || activeEl)?.tagName || '').toUpperCase();
+          if (focusTag === 'BUTTON' || focusTag === 'A' || focusTag === 'SUMMARY') return;
+        }
+        if (st.active.recapOpen && st.quest.lastRound) {
+          event.preventDefault();
+          st.updateRun({ recapOpen: false });
+          setTurnFeedback(st.tr('solo_continuing', 'Continuing adventure.'));
+          return;
+        }
+        if (!st.active.recapOpen && st.quest.phase === 'battle' && st.canResolve) {
+          event.preventDefault();
+          st.resolveTurn();
+          return;
+        }
+        if (!st.active.recapOpen && st.quest.phase === 'explore' && st.currentRoom) {
+          const neighbors = Array.isArray(st.currentRoom.neighbors) ? st.currentRoom.neighbors : [];
+          const reqSigils = st.base.requiredSigils(st.quest);
+          const sigilsLeft = Math.max(0, reqSigils - st.quest.sigils.length);
+          const nextRoomId = neighbors.find(id => {
+            const room = st.base.getRoom(st.quest, id);
+            return room && !(room.kind === 'boss' && sigilsLeft > 0);
+          });
+          if (nextRoomId) {
+            event.preventDefault();
+            const room = st.base.getRoom(st.quest, nextRoomId);
+            st.travel(nextRoomId);
+            setTurnFeedback(st.tr('solo_hotkey_travel', 'Entered {room}.', { room: room?.name || nextRoomId }));
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const [speakingSoloKey, setSpeakingSoloKey] = React.useState('');
   const [mapOpen, setMapOpen] = React.useState(true);
   const speakingSoloRef = React.useRef('');
@@ -389,7 +501,8 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
     if (!chips.length) return null;
     return <div data-solo-recap-diagnostics className="mt-2 flex flex-wrap gap-1.5 text-xs">{chips.map((c, idx) => <span key={idx} className={'rounded-full px-2.5 py-0.5 font-bold ' + (c.ok ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-amber-100 text-amber-950 border border-amber-400')}>{c.text}</span>)}</div>;
   };
-  return <section data-concept-quest-solo="true" aria-label={tr('solo_title','Concept Quest solo adventure')} className="overflow-hidden rounded-2xl border-2 border-indigo-200 bg-slate-50 text-slate-900">
+  return <section ref={soloRootRef} data-concept-quest-solo="true" aria-label={tr('solo_title','Concept Quest solo adventure')} className="overflow-hidden rounded-2xl border-2 border-indigo-200 bg-slate-50 text-slate-900">
+    <div data-solo-turn-feedback="true" role="status" aria-live="polite" aria-atomic="true" className="sr-only">{turnFeedback}</div>
     <header className="flex flex-wrap items-start justify-between gap-3 bg-indigo-950 p-5 text-white">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
@@ -464,6 +577,7 @@ function ConceptQuestSolo({ generatedContent, inputText = '', callGemini, user, 
             <fieldset className="space-y-3"><legend className="font-bold">{tr('solo_choose_ability','1. Choose an ability')}</legend><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{quest.abilities.map(ability=>{const isSynergy=activeRole&&activeRole.abilityId===ability.id;return <button type="button" key={ability.id} onClick={()=>updateRun({abilityId:ability.id})} aria-pressed={active.abilityId===ability.id} className={buttonClass+' border-2 p-3 text-left '+(active.abilityId===ability.id?'border-indigo-600 bg-indigo-50':'border-slate-400 bg-white')}><span className="flex flex-wrap items-center justify-between gap-1"><span><span aria-hidden="true">{ability.emoji}</span> {gameLabel(ability)}</span>{isSynergy&&<span data-solo-synergy-badge className="rounded-full bg-amber-100 border border-amber-400 px-2 py-0.5 text-xs font-bold text-amber-950">★ +1 role bonus</span>}</span><span className="mt-1 block text-xs font-normal text-slate-700">{soloAbilityCopy(ability)}</span></button>;})}</div></fieldset>
             <ConceptQuestSoloQuestion key={item.id} item={item} response={active.response} onChange={response=>updateRun({response})} guideOpen={!!active.response?.guideRevealed} onGuideOpen={()=>{}} isReviewRound={!!quest.solo?.attempts?.[item.sourceIndex]} t={t}/>
             <button type="button" disabled={!canResolve} onClick={resolveTurn} className={buttonClass+' w-full bg-indigo-700 text-white'}>{item.selfReviewRequired?tr('solo_finish_review','3. Record self-review and continue'):tr('solo_resolve','3. Resolve this turn')}</button>
+            <p data-solo-keyboard-hints="true" className="text-xs text-slate-600">{tr('solo_keyboard_hints','Keyboard shortcuts: 1–4 select choice · H toggle clue · N or Enter resolve / next step')}</p>
           </>}
           </>}
         </section><aside aria-label={tr('solo_map_and_inventory','Adventure map and inventory')} className="space-y-4"><details className="rounded-xl border border-slate-300 bg-white p-4" open={mapOpen} onToggle={event => setMapOpen(event.currentTarget.open)}><summary className="flex min-h-11 cursor-pointer items-center rounded font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('solo_map','Adventure map')}</summary><ol className="mt-3 space-y-2">{quest.rooms.map((room,index)=>{const isHere=room.id===quest.currentRoomId;const isCleared=room.enemy?.hp===0;const isNeighbor=(currentRoom?.neighbors||[]).includes(room.id);return <li key={room.id} aria-current={isHere?'location':undefined} className={'rounded-lg p-2 text-sm flex items-center justify-between gap-2 '+(isHere?'bg-indigo-100 font-bold text-indigo-950':isNeighbor?'bg-slate-100 text-slate-900':'text-slate-700')}><span>{index+1}. <span aria-hidden="true">{room.emoji}</span> {room.name}</span><span className="text-xs font-semibold shrink-0">{isCleared?<><span aria-hidden="true">✓</span><span className="sr-only"> (cleared)</span></>:isHere?tr('solo_map_here','Here'):isNeighbor?tr('solo_map_next','Next'):''}</span></li>;})}</ol></details>

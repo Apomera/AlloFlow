@@ -39,6 +39,25 @@ async function page(file, hash, configure, scripts) {
   };
   w.URL.revokeObjectURL = () => {};
   w.HTMLAnchorElement.prototype.click = function () { files.push({ name: this.download, blob: blobs.get(this.href) }); };
+  const OPTIONAL_PATHWAY_SCRIPTS = new Set([
+    'word_sounds_take_home_loader.js',
+    'packets_results_reader.js',
+    'word_sounds_wordlist_en.js',
+    'packets_grammar_bank.js',
+    'packets_comp_passages.js',
+  ]);
+  const origHeadAppend = d.head.appendChild.bind(d.head);
+  d.head.appendChild = node => {
+    const out = origHeadAppend(node);
+    const src = node && node.tagName === 'SCRIPT' ? String(node.getAttribute('src') || '').split('?')[0] : '';
+    if (OPTIONAL_PATHWAY_SCRIPTS.has(src)) {
+      Promise.resolve().then(() => {
+        try { w.eval(read(src)); } catch (err) { if (typeof node.onerror === 'function') node.onerror(err); return; }
+        if (typeof node.onload === 'function') node.onload();
+      });
+    }
+    return out;
+  };
   if (configure) configure(w);
   for (const script of scripts || Array.from(d.querySelectorAll('script[src]'), s => s.getAttribute('src').split('?')[0])) {
     w.eval(read(script));
@@ -248,6 +267,7 @@ for (const math of [false, true]) {
       const sessions = [];
       for (const ext of ['json', 'csv']) {
         d.querySelector('[data-kiosk-export-all="' + ext + '"]').click();
+        await tick();
         const saved = files.at(-1);
         expect(saved.name.endsWith(ext)).toBe(true);
         const parsed = await reader.read(await saved.blob.text(), { name: saved.name });
@@ -865,6 +885,7 @@ describe('student file imports through the real page scripts', () => {
       sessionId: 'three-part-placement', lessonTitle: lesson.title, items: rows,
       packet: { id: lesson.lessonId, mode: 'check', measure: lesson.measure, version: lesson.revision },
       startedLocal: '2026-12-19T14:03:24', finishedLocal: '2026-12-19T14:04:29' };
+    if (!p.w.AlloWordSoundsTakeHome) p.w.eval(read('word_sounds_take_home_loader.js'));
     const loader = p.w.AlloWordSoundsTakeHome;
     const table = loader.resultsCsv(output);
     const csv = table.text({ method: 'sha256', value: loader.sha256(table.basis).hex });

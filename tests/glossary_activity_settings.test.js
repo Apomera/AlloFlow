@@ -20,7 +20,7 @@ function mount() {
 }
 const click=async el=>{expect(el).toBeTruthy();await act(async()=>el.click());};
 const control=(v,name)=>v.container.querySelector('[data-help-key="glossary_'+name+'"]');
-async function open(v){await click([...v.container.querySelectorAll('button')].find(b=>b.textContent.includes('common.start_game')));}
+async function open(v){await click(v.container.querySelector('button[aria-controls="glossary-games-tools"]'));}
 async function select(v,index,value){await act(async()=>{const el=v.container.querySelectorAll('[data-glossary-activity-settings] select')[index];el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));});}
 
 describe('glossary activity settings',()=>{

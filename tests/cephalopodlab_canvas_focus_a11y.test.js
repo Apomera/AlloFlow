@@ -74,7 +74,11 @@ describe('Cephalopod Lab canvas and focus accessibility', () => {
       }
     });
 
-    expect(declarations).toHaveLength(6);
+    expect(declarations).toHaveLength(7);
+    const layers = declarations.filter(context => /clPaintSpotScene\(/.test(context));
+    expect(layers).toHaveLength(1);
+    expect(layers[0]).toContain("var x = document.createElement('canvas'); x.width = w; x.height = h; return x;");
+    expect(layers[0]).not.toMatch(/appendChild/);
     const textures = declarations.filter(context => /new THREE.CanvasTexture\((haloCv|poolCv)\)/.test(context));
     expect(textures).toHaveLength(2);
     for (const texture of textures) expect(texture).not.toMatch(/appendChild|aria-label|role/);

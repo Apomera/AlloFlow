@@ -97,6 +97,32 @@
             "label": "I observed a change in motion and named a push or pull that could explain it",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "fm-reading"
+          },
+          {
+            "resourceRef": "fm-glossary"
+          },
+          {
+            "resourceRef": "fm-anchor"
+          },
+          {
+            "resourceRef": "fm-sort"
+          },
+          {
+            "resourceRef": "fm-frames"
+          },
+          {
+            "resourceRef": "fm-quiz"
+          },
+          {
+            "resourceRef": "fm-memory"
+          },
+          {
+            "resourceRef": "fm-challenge"
+          }
         ]
       }
     },
@@ -142,6 +168,62 @@
                   "anchorX": 77,
                   "anchorY": 55
                 }
+              ],
+              "explore": {
+                "imageHash": "img-lej-74c1173b",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "push-box",
+                  "x": 30,
+                  "y": 60,
+                  "label": "Push force",
+                  "description": "The child applies a push away from his body on the box. A push is a contact force.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "force-meaning"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "force-meaning"
+                  },
+                  "practice": {
+                    "question": "The box moves away from the child’s hands. What did the child do?",
+                    "first": "Pulled it",
+                    "second": "Pushed it",
+                    "correctIndex": 1,
+                    "hint": "Look at which side of the box touches the hands."
+                  },
+                  "reading": {
+                    "resourceRef": "fm-reading",
+                    "cue": "A force is a push or a pull",
+                    "glossaryRef": "fm-glossary",
+                    "term": "Force"
+                  }
+                },
+                {
+                  "id": "pull-wagon",
+                  "x": 74,
+                  "y": 58,
+                  "label": "Pull force",
+                  "description": "Pulling the handle applies a pull force toward the child on the wagon.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "force-meaning"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "force-meaning"
+                  },
+                  "practice": {
+                    "question": "What carries the child’s pull to the wagon?",
+                    "first": "The road behind it",
+                    "second": "The handle",
+                    "correctIndex": 1,
+                    "hint": "Trace a path from hand to wagon."
+                  }
+                }
               ]
             },
             {
@@ -155,7 +237,63 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational illustration. AlloFlow Grade 3 Forces and Motion. Friendly clean painterly classroom illustration, natural colors, simple pale background, one clear idea. Absolutely no text, letters, digits, labels, captions, logos, watermarks or decorative symbols. Only requested plain arrows. Physically plausible objects and anatomy. Native app supplies all words. Landscape 3:2 composition. A child sits still upright in a sturdy chair on a level classroom floor, feet resting on the floor, seat clearly supporting their body. Side view, uncluttered pale background. No arrows, no floating chair.",
               "caption": "Gravity pulls the child downward. The chair and floor provide support. For a child remaining still, the overall upward and downward forces balance.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-fgr-2fe91af6",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "gravity-down",
+                  "x": 36,
+                  "y": 28,
+                  "label": "Gravity pulls down",
+                  "description": "Earth’s gravity pulls the child downward even while sitting completely still.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "gravity-pull"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "gravity-pull"
+                  },
+                  "practice": {
+                    "question": "Is there still a downward pull when the child sits still?",
+                    "first": "Yes, Earth still pulls.",
+                    "second": "No, gravity stops at the chair.",
+                    "correctIndex": 0,
+                    "hint": "Look for another force that can balance the pull."
+                  },
+                  "reading": {
+                    "resourceRef": "fm-reading",
+                    "cue": "Gravity pulls objects",
+                    "glossaryRef": "fm-glossary",
+                    "term": "Gravity"
+                  }
+                },
+                {
+                  "id": "chair-support",
+                  "x": 42,
+                  "y": 66,
+                  "label": "Upward support balances",
+                  "description": "The chair and floor push upward with an equal supporting force, so the forces balance and the child stays still.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "What keeps the seated child from moving down?",
+                    "first": "The chair adds another downward pull.",
+                    "second": "The chair pushes up.",
+                    "correctIndex": 1,
+                    "hint": "Compare the two vertical arrows."
+                  }
+                }
+              ]
             },
             {
               "id": "fm-img-wall",
@@ -168,7 +306,53 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational illustration. AlloFlow Grade 3 Forces and Motion. Friendly clean painterly classroom illustration, natural colors, simple pale background, one clear idea. Absolutely no text, letters, digits, labels, captions, logos, watermarks or decorative symbols. Only requested plain arrows. Physically plausible objects and anatomy. Native app supplies all words. Landscape 3:2 composition. Side view of a child's hand pressing its flat palm against a sturdy brick wall. Part of forearm visible, anatomically correct hand and wrist, pale simple setting. No arrows or cracks or damage.",
               "caption": "The hand pushes on the wall; the wall pushes back on the hand. These two forces act on different objects. Other forces supporting the wall balance the push on the wall.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-exz-a6c930ad",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "hand-push",
+                  "x": 40,
+                  "y": 60,
+                  "label": "Push without motion",
+                  "description": "A hand can apply a real push force even when the wall does not move.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "force-meaning"
+                  },
+                  "practice": {
+                    "question": "Can you push on a wall without moving it?",
+                    "first": "No, every push causes motion.",
+                    "second": "Yes, a push can be balanced.",
+                    "correctIndex": 1,
+                    "hint": "Feel what happens to your hand when you press a wall."
+                  }
+                },
+                {
+                  "id": "wall-balance",
+                  "x": 72,
+                  "y": 42,
+                  "label": "Balanced by supports",
+                  "description": "The brick wall pushes back on the hand while structural supports balance the push on the wall.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "force-meaning"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "When a hand pushes a wall, what does the wall do to the hand?",
+                    "first": "Pushes back",
+                    "second": "Pulls the hand in",
+                    "correctIndex": 0,
+                    "hint": "The two forces act on different things."
+                  }
+                }
+              ]
             },
             {
               "id": "fm-img-magnet-gap",
@@ -181,7 +365,57 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational illustration. AlloFlow Grade 3 Forces and Motion. Friendly clean painterly classroom illustration, natural colors, simple pale background, one clear idea. Absolutely no text, letters, digits, labels, captions, logos, watermarks or decorative symbols. Only requested plain arrows. Physically plausible objects and anatomy. Native app supplies all words. Landscape 3:2 composition. A red and blue unlettered bar magnet lies on a pale tabletop with a steel paperclip a short clear gap from one end. A single small arrow above the paperclip points toward the magnet. No N or S letters, no writing, no sparks.",
               "caption": "A magnet can attract a steel paperclip across a gap. The arrow indicates a magnetic pull, an example of a force that does not require contact.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-bmv-30767f17",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "bar-magnet",
+                  "x": 32,
+                  "y": 48,
+                  "label": "Non-contact magnet",
+                  "description": "A magnet exerts a magnetic pull across empty air without touching the paperclip.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "force-meaning"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "force-meaning"
+                  },
+                  "practice": {
+                    "question": "Before touching a clip, can this magnet pull it?",
+                    "first": "Yes, across the gap",
+                    "second": "No, only after touching it",
+                    "correctIndex": 0,
+                    "hint": "Look for space between the magnet and clip."
+                  }
+                },
+                {
+                  "id": "paperclip-pull",
+                  "x": 80,
+                  "y": 56,
+                  "label": "Pulled across a gap",
+                  "description": "Like gravity, magnetism is a non-contact force that can pull an object across a space.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "force-meaning"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "force-meaning"
+                  },
+                  "practice": {
+                    "question": "What draws the steel clip toward the magnet?",
+                    "first": "A push from the table",
+                    "second": "A magnetic pull",
+                    "correctIndex": 1,
+                    "hint": "Check which way the clip starts moving."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -317,7 +551,63 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational illustration. AlloFlow Grade 3 Forces and Motion. Friendly clean painterly classroom illustration, natural colors, simple pale background, one clear idea. Absolutely no text, letters, digits, labels, captions, logos, watermarks or decorative symbols. Only requested plain arrows. Physically plausible objects and anatomy. Native app supplies all words. Landscape 3:2 composition. Simple classroom model: a short straight rope held taut by one hand at each end, a small red ribbon at its center. Above the rope are two separated horizontal blue arrows of EXACTLY equal length and width, one pointing left and the other right. Full hands visible. No people or other arrows.",
               "caption": "The matching arrows model equal opposite horizontal pulls on the rope. If it starts still, it stays still while these pulls balance. The centered ribbon alone does not measure force.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-aj3-052f5597",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "left-pull",
+                  "x": 26,
+                  "y": 26,
+                  "label": "Equal left pull",
+                  "description": "Both arrows have the same length, modeling equal pulls in opposite directions.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "What does the length of the two equal arrows show?",
+                    "first": "The pulls are equally strong.",
+                    "second": "The left pull is stronger.",
+                    "correctIndex": 0,
+                    "hint": "Compare the arrows from tail to tip."
+                  }
+                },
+                {
+                  "id": "right-pull",
+                  "x": 74,
+                  "y": 26,
+                  "label": "Balanced: stays still",
+                  "description": "Because the equal opposite pulls balance, a rope that starts still remains still.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "A rope starts still. Equal teams pull opposite ways. What happens?",
+                    "first": "It stays still.",
+                    "second": "It starts moving right.",
+                    "correctIndex": 0,
+                    "hint": "Compare the arrows in both directions."
+                  },
+                  "reading": {
+                    "resourceRef": "fm-reading",
+                    "cue": "If all the forces on one object cancel overall",
+                    "glossaryRef": "fm-glossary",
+                    "term": "Balanced"
+                  }
+                }
+              ]
             },
             {
               "id": "fm-img-tug-unbalanced",
@@ -342,6 +632,56 @@
                   "position": "top-right",
                   "anchorX": 82,
                   "anchorY": 45
+                }
+              ],
+              "explore": {
+                "imageHash": "img-hxv-7f9cbb10",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "small-left",
+                  "x": 14,
+                  "y": 45,
+                  "label": "Smaller left pull",
+                  "description": "The shorter orange arrow models a weaker pull to the left.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "Which pull does the shorter arrow show?",
+                    "first": "The stronger pull",
+                    "second": "The weaker pull",
+                    "correctIndex": 1,
+                    "hint": "Longer arrows show more force in this picture."
+                  }
+                },
+                {
+                  "id": "large-right",
+                  "x": 80,
+                  "y": 45,
+                  "label": "Larger right pull",
+                  "description": "Because the rightward pull is larger, the horizontal forces are unbalanced and change the cart’s motion toward the right.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "A stronger pull acts to the right. Which way will a still rope start moving?",
+                    "first": "Right",
+                    "second": "Left",
+                    "correctIndex": 0,
+                    "hint": "One arrow extends farther than the other."
+                  }
                 }
               ]
             },
@@ -368,6 +708,62 @@
                   "position": "center-left",
                   "anchorX": 48,
                   "anchorY": 77
+                }
+              ],
+              "explore": {
+                "imageHash": "img-cq7-958934ba",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "push-right",
+                  "x": 50,
+                  "y": 22,
+                  "label": "Larger rightward push",
+                  "description": "The longer blue arrow shows a stronger push to the right.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "force-meaning"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "The rightward push is stronger than friction. Are these forces balanced?",
+                    "first": "Yes, they point opposite ways.",
+                    "second": "No, the push is larger.",
+                    "correctIndex": 1,
+                    "hint": "Opposite arrows must also match in length to balance."
+                  }
+                },
+                {
+                  "id": "friction-left",
+                  "x": 50,
+                  "y": 78,
+                  "label": "Opposing friction",
+                  "description": "The orange arrow points left because friction opposes the sliding motion across the tabletop.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "friction-resistance"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "friction-resistance"
+                  },
+                  "practice": {
+                    "question": "The box slides right. Which way does friction from the floor act?",
+                    "first": "Left",
+                    "second": "Right",
+                    "correctIndex": 0,
+                    "hint": "Friction resists the sliding motion."
+                  },
+                  "reading": {
+                    "resourceRef": "fm-reading",
+                    "cue": "Friction acts between touching surfaces",
+                    "glossaryRef": "fm-glossary",
+                    "term": "Friction"
+                  }
                 }
               ]
             }
@@ -461,7 +857,57 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational illustration. AlloFlow Grade 3 Forces and Motion. Friendly clean painterly classroom illustration, natural colors, simple pale background, one clear idea. Absolutely no text, letters, digits, labels, captions, logos, watermarks or decorative symbols. Only requested plain arrows. Physically plausible objects and anatomy. Native app supplies all words. Landscape 3:2 composition. Side-by-side close views of the same wooden block on smooth tile at left and textured carpet at right. Same block size and perspective, no people, arrows, endpoint predictions or measuring numbers.",
               "caption": "The blocks show two surfaces to compare. The blue arrows indicate a possible sliding direction, not friction. Friction would oppose that sliding. Test rather than assuming which surface has greater friction.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-101b-b3b88b81",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "tile-surface",
+                  "x": 24,
+                  "y": 52,
+                  "label": "Smooth tile surface",
+                  "description": "Compare how far the same object slides across smooth tile versus carpet using a fair test.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "friction-resistance"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "surface-test"
+                  },
+                  "practice": {
+                    "question": "You compare tile and carpet. What should you keep the same?",
+                    "first": "The surface under the object",
+                    "second": "The object and starting push",
+                    "correctIndex": 1,
+                    "hint": "You are testing the effect of the surface."
+                  }
+                },
+                {
+                  "id": "carpet-surface",
+                  "x": 74,
+                  "y": 52,
+                  "label": "Textured carpet surface",
+                  "description": "Rougher or softer surfaces often resist sliding more — test rather than guessing.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "friction-resistance"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "surface-test"
+                  },
+                  "practice": {
+                    "question": "Which result would show more resistance on the carpet?",
+                    "first": "The same ball goes farther.",
+                    "second": "The same ball stops sooner.",
+                    "correctIndex": 1,
+                    "hint": "Use equal releases and compare stopping spots."
+                  }
+                }
+              ]
             },
             {
               "id": "fm-img-bike",
@@ -474,7 +920,63 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational illustration. AlloFlow Grade 3 Forces and Motion. Friendly clean painterly classroom illustration, natural colors, simple pale background, one clear idea. Absolutely no text, letters, digits, labels, captions, logos, watermarks or decorative symbols. Only requested plain arrows. Physically plausible objects and anatomy. Native app supplies all words. Landscape 3:2 composition. A helmeted child rides a bicycle along a straight, level park path. Side view with visible pedals, both hands safely on handlebars, normal bike wheels, simple background. No arrows, exaggerated speed lines or writing.",
               "caption": "Pedaling does not always mean speeding up. A rider moving at constant speed in a straight line has balanced forces overall. An unbalanced force changes speed or direction.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2297-00356447",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "constant-motion",
+                  "x": 46,
+                  "y": 34,
+                  "label": "Steady straight speed",
+                  "description": "Moving in a straight line at constant speed means the overall forward and backward forces balance.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "Can a moving object have balanced forces?",
+                    "first": "Yes, if speed and direction stay steady",
+                    "second": "No, only still things can balance",
+                    "correctIndex": 0,
+                    "hint": "Check whether the motion is changing."
+                  }
+                },
+                {
+                  "id": "wheels-road",
+                  "x": 64,
+                  "y": 74,
+                  "label": "Changing speed or turn",
+                  "description": "Speeding up, braking, or turning requires an unbalanced force.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "force-meaning"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "Which motion shows an unbalanced force?",
+                    "first": "Rolling straight at steady speed",
+                    "second": "Braking to a stop",
+                    "correctIndex": 1,
+                    "hint": "Look for a change in speed or direction."
+                  },
+                  "reading": {
+                    "resourceRef": "fm-reading",
+                    "cue": "If the forces do not cancel overall",
+                    "glossaryRef": "fm-glossary",
+                    "term": "Unbalanced"
+                  }
+                }
+              ]
             },
             {
               "id": "fm-img-shoe-grip",
@@ -487,7 +989,53 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational illustration. AlloFlow Grade 3 Forces and Motion. Friendly clean painterly classroom illustration, natural colors, simple pale background, one clear idea. Absolutely no text, letters, digits, labels, captions, logos, watermarks or decorative symbols. Only requested plain arrows. Physically plausible objects and anatomy. Native app supplies all words. Landscape 3:2 composition. Close side view of a sneaker pressing against a dry textured pavement during a walking step, with sole tread visible and the heel slightly lifted. Lower leg included, no arrows or sliding streaks.",
               "caption": "Friction helps shoes grip the ground instead of sliding. It can help a person walk; it does not only slow objects down.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-trz-8123e9ff",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "shoe-tread",
+                  "x": 36,
+                  "y": 66,
+                  "label": "Helpful grip friction",
+                  "description": "Tread against the pavement creates friction that keeps your shoe from slipping backward when you push off.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "friction-resistance"
+                  },
+                  "practice": {
+                    "question": "How does friction help the shoe here?",
+                    "first": "It grips the ground.",
+                    "second": "It lifts the shoe into the air.",
+                    "correctIndex": 0,
+                    "hint": "Imagine walking on a very slippery floor."
+                  }
+                },
+                {
+                  "id": "toe-lift",
+                  "x": 70,
+                  "y": 46,
+                  "label": "Friction helps motion",
+                  "description": "Friction does not only stop things — it also helps feet and tires grip the ground to start moving.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "friction-resistance"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "force-meaning"
+                  },
+                  "practice": {
+                    "question": "Your foot pushes back on the ground. What helps you move forward?",
+                    "first": "Gravity pulls you forward.",
+                    "second": "The ground pushes your foot forward.",
+                    "correctIndex": 1,
+                    "hint": "Think of how a shoe grips before the next step."
+                  }
+                }
+              ]
             },
             {
               "id": "fm-img-turning-ball",
@@ -500,7 +1048,53 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational illustration. AlloFlow Grade 3 Forces and Motion. Friendly clean painterly classroom illustration, natural colors, simple pale background, one clear idea. Absolutely no text, letters, digits, labels, captions, logos, watermarks or decorative symbols. Only requested plain arrows. Physically plausible objects and anatomy. Native app supplies all words. Landscape 3:2 composition. Top-down view of a blue ball on a smooth pale floor, with one dashed gently curving path trailing behind it and ending at the ball. One small tangent arrow follows the curve near the ball. No sharp corners, no people or other arrows. This path shows motion direction, not a force diagram.",
               "caption": "The dashed path and arrow describe the ball's motion, not a force. Turning means its direction is changing, so its forces are unbalanced even if its speed stays constant.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-8of-d6d5b1b7",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "curved-path",
+                  "x": 38,
+                  "y": 68,
+                  "label": "Changing direction",
+                  "description": "The dashed curve traces motion, not a force. Turning shows the ball’s direction is changing.",
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "What does the dashed curve show?",
+                    "first": "The path the ball followed",
+                    "second": "The size of one push",
+                    "correctIndex": 0,
+                    "hint": "A path connects places the ball has been."
+                  }
+                },
+                {
+                  "id": "blue-ball",
+                  "x": 82,
+                  "y": 32,
+                  "label": "Unbalanced force turns it",
+                  "description": "Even if speed stays constant, changing direction means an unbalanced force acted on the ball.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "balanced-pulls"
+                  },
+                  "practice": {
+                    "question": "The ball turns without getting faster. Has its motion changed?",
+                    "first": "Yes, its direction changed.",
+                    "second": "No, its speed stayed the same.",
+                    "correctIndex": 0,
+                    "hint": "Look at where it was heading before the turn."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -768,22 +1362,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The ____ started to move because of a ____ (push or pull) from ____."
+            "text": "The ____ started to move because of a ____ (push or pull) from ____.",
+            "studyKey": "force-meaning"
           },
           {
-            "text": "The rolling ball slowed down. Contact with the ____ and resistance from the ____ can explain this."
+            "text": "The rolling ball slowed down. Contact with the ____ and resistance from the ____ can explain this.",
+            "studyKey": "friction-resistance"
           },
           {
-            "text": "With the same ball and release, our ball rolled ____ on ____. I think this happened because ____."
+            "text": "With the same ball and release, our ball rolled ____ on ____. I think this happened because ____.",
+            "studyKey": "surface-test"
           },
           {
-            "text": "When I let go of the ____, ____ pulled it toward the ground."
+            "text": "When I let go of the ____, ____ pulled it toward the ground.",
+            "studyKey": "gravity-pull"
           },
           {
-            "text": "The forces on the ____ were ____ (balanced or unbalanced), and I know because it ____."
+            "text": "The forces on the ____ were ____ (balanced or unbalanced), and I know because it ____.",
+            "studyKey": "balanced-pulls"
           },
           {
-            "text": "I predict that if I ____, the ____ will ____, because ____."
+            "text": "I predict that if I ____, the ____ will ____, because ____.",
+            "studyKey": "pattern-predict"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Force Detective |\n|---|---|---|---|\n| Naming the force | Says something moved | Names a push or a pull | Names the push or pull AND what it came from |\n| Force words | Everyday words only | Uses 1-2 glossary words correctly | Uses 3+ glossary words correctly, including friction or gravity |\n| Predicting | Guesses with no reason | Predicts and gives a reason | Predicts, gives a reason from the reading, and says how to test it |"
@@ -807,7 +1407,15 @@
               "The weight of an object"
             ],
             "correctAnswer": "A push or a pull",
-            "conceptLabel": "what a force is"
+            "conceptLabel": "what a force is",
+            "studyKey": "force-meaning",
+            "optionFeedback": [
+              "A force is any push or pull acting on an object — whether or not the object moves.",
+              "An object can keep moving without an ongoing push, and forces can act on still objects too.",
+              "Batteries store chemical energy, which is different from a push or pull force.",
+              "Weight is the pull of gravity on an object — just one example of a force, not the general definition."
+            ],
+            "transferPrompt": "Name one push and one pull you used before school today, and tell what object each force acted on."
           },
           {
             "type": "mcq",
@@ -819,7 +1427,15 @@
               "Wind"
             ],
             "correctAnswer": "Gravity",
-            "conceptLabel": "gravity pulls down"
+            "conceptLabel": "gravity pulls down",
+            "studyKey": "gravity-pull",
+            "optionFeedback": [
+              "Friction resists surfaces sliding past each other; it does not pull a dropped pencil downward.",
+              "Earth’s gravity pulls objects downward toward the ground whenever they are unsupported.",
+              "Magnetism pulls certain metals like iron and steel, not a wooden pencil falling in air.",
+              "Wind pushes sideways or upward; gravity is the steady downward pull toward Earth."
+            ],
+            "transferPrompt": "An apple breaks off a tree branch and drops to the grass below. Name the force that pulled it downward and explain whether it needed to touch the apple."
           },
           {
             "type": "mcq",
@@ -831,7 +1447,15 @@
               "A ball must stop after a fixed time"
             ],
             "correctAnswer": "The floor and air can resist its motion",
-            "conceptLabel": "friction slows motion"
+            "conceptLabel": "friction slows motion",
+            "studyKey": "friction-resistance",
+            "optionFeedback": [
+              "Moving objects do not carry a hidden tank of \"push\" that runs out; outside forces like friction slow them down.",
+              "Gravity pulls straight downward toward Earth’s center rather than backward along a level floor.",
+              "Contact friction with the floor and resistance from the air push against the rolling ball’s motion until it stops.",
+              "Objects do not have an internal timer; how far a ball rolls depends on the forces resisting its motion."
+            ],
+            "transferPrompt": "A hockey puck slides much farther across smooth ice than across a gym rug when tapped the same way. Explain why using friction or resistance."
           },
           {
             "type": "mcq",
@@ -843,7 +1467,15 @@
               "Gravity, because the rope is heavy"
             ],
             "correctAnswer": "Balanced, because the pulls are equal and opposite",
-            "conceptLabel": "balanced forces"
+            "conceptLabel": "balanced forces",
+            "studyKey": "balanced-pulls",
+            "optionFeedback": [
+              "Even strong pulls are balanced when they are equal in strength and opposite in direction — that is why the rope stays still.",
+              "Forces are definitely acting on both ends of the rope; they simply cancel each other out.",
+              "Equal pulls in opposite directions balance each other, so the still rope does not start moving.",
+              "Gravity pulls downward on the rope, while the question asks about the two horizontal pulls."
+            ],
+            "transferPrompt": "Two friends push on opposite sides of a heavy cardboard box with equal strength and the box does not budge. Are the horizontal forces balanced or unbalanced, and how can you tell?"
           },
           {
             "type": "mcq",
@@ -855,7 +1487,15 @@
               "Predict about where it will stop on the fourth roll"
             ],
             "correctAnswer": "Predict about where it will stop on the fourth roll",
-            "conceptLabel": "patterns predict motion"
+            "conceptLabel": "patterns predict motion",
+            "studyKey": "pattern-predict",
+            "optionFeedback": [
+              "Small differences happen, yet repeated measurements that land in the same zone reveal a useful pattern.",
+              "The ball stopped on every roll precisely because friction and air resistance slowed it down.",
+              "Repeating the same test will keep producing similar stopping distances rather than endless motion.",
+              "When repeated fair trials land near the same spot, you can use that pattern to predict where the next roll will stop."
+            ],
+            "transferPrompt": "In three fair trials, a toy car rolled 118 cm, 122 cm, and 120 cm off a ramp. Predict about how far it will roll on trial 4 and explain why you cannot guarantee the exact centimeter."
           },
           {
             "type": "shortAnswer",
@@ -934,7 +1574,57 @@
               "decorative": false,
               "imagenPrompt": "Landscape 3:2 friendly watercolor classroom illustration on a pale background. Two separate empty straight wooden ramps side by side in a clear side view. Each board is exactly the same length. In the left setup the far LEFT END of the board rests directly on ONE thin plain book and the right end touches the floor, making a very shallow slope. In the right setup the far LEFT END rests directly on THREE stacked thick plain books and the right end touches the floor, making a visibly steeper slope. Books are directly under the upper endpoints, not the middle of the boards. Two simple supported boards, no balls, no pegs, no people. No arrows, no motion marks. Absolutely no text, letters, numbers, labels, logos or watermarks.",
               "caption": "Change ramp height while keeping the ball, ramp, release place, and floor consistent. Measure several trials before predicting how the height will affect rolling distance.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-hwn-427b2a62",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "low-ramp",
+                  "x": 24,
+                  "y": 66,
+                  "label": "Lower ramp height",
+                  "description": "Keep the ball, board, release spot, and floor the same so height is the only thing you change.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "pattern-predict"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "pattern-predict"
+                  },
+                  "practice": {
+                    "question": "You are testing ramp height. What should stay the same?",
+                    "first": "The ball",
+                    "second": "The height",
+                    "correctIndex": 0,
+                    "hint": "Change only the thing you want to test."
+                  }
+                },
+                {
+                  "id": "high-ramp",
+                  "x": 70,
+                  "y": 58,
+                  "label": "Higher ramp height",
+                  "description": "Run several trials at each height before predicting how ramp height changes rolling distance.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "pattern-predict"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "pattern-predict"
+                  },
+                  "practice": {
+                    "question": "Why roll several times from the higher ramp?",
+                    "first": "To make the ramp steeper",
+                    "second": "To see whether the result repeats",
+                    "correctIndex": 1,
+                    "hint": "One unusual roll could fool you."
+                  }
+                }
+              ]
             },
             {
               "id": "fm-img-three-rolls",
@@ -947,7 +1637,63 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational illustration. AlloFlow Grade 3 Forces and Motion. Friendly clean painterly classroom illustration, natural colors, simple pale background, one clear idea. Absolutely no text, letters, digits, labels, captions, logos, watermarks or decorative symbols. Only requested plain arrows. Physically plausible objects and anatomy. Native app supplies all words. Landscape 3:2 composition. Top-down classroom illustration of a low ramp on the left and three separate blue flat circular paper markers clustered near one another on the floor to the right beyond the ramp. A child's hand places the third marker. No balls, no arrows, no writing. These are markers of three stopping positions.",
               "caption": "Each marker represents a stopping position from a separate trial. Nearby marks illustrate similar results, not identical results or a guarantee about the next roll.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-fsf-d613230a",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "ramp-base",
+                  "x": 36,
+                  "y": 44,
+                  "label": "Consistent ramp release",
+                  "description": "Releasing from the same spot each time lets you see whether the stopping distances form a pattern.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "pattern-predict"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "pattern-predict"
+                  },
+                  "practice": {
+                    "question": "Why put the ball at the same mark for each roll?",
+                    "first": "To give it a fair start",
+                    "second": "To change the test each time",
+                    "correctIndex": 0,
+                    "hint": "A new start could change how far the ball travels."
+                  }
+                },
+                {
+                  "id": "trial-markers",
+                  "x": 74,
+                  "y": 66,
+                  "label": "Clustered trial marks",
+                  "description": "Three marks near one another show a repeatable pattern you can use to predict about where the fourth roll will stop.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "pattern-predict"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "pattern-predict"
+                  },
+                  "practice": {
+                    "question": "Three rolls stop close together. Where would you predict the next stop?",
+                    "first": "Near those marks",
+                    "second": "Far beyond every mark",
+                    "correctIndex": 0,
+                    "hint": "Use the pattern in the first three rolls."
+                  },
+                  "reading": {
+                    "resourceRef": "fm-reading",
+                    "cue": "The marks may be close",
+                    "glossaryRef": "fm-glossary",
+                    "term": "Pattern"
+                  }
+                }
+              ]
             },
             {
               "id": "fm-img-fair-test",
@@ -966,6 +1712,60 @@
                   "position": "top-right",
                   "anchorX": 31,
                   "anchorY": 61
+                }
+              ],
+              "explore": {
+                "imageHash": "img-l5n-4a85b8c3",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "release-hand",
+                  "x": 31,
+                  "y": 58,
+                  "label": "Release without pushing",
+                  "description": "Let go of the ball gently at the same starting mark without adding an extra push.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "pattern-predict"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "surface-test"
+                  },
+                  "practice": {
+                    "question": "How can you avoid giving one roll extra speed?",
+                    "first": "Give it a harder push.",
+                    "second": "Let go without pushing.",
+                    "correctIndex": 1,
+                    "hint": "The ramp should start the motion each time."
+                  },
+                  "reading": {
+                    "resourceRef": "fm-reading",
+                    "cue": "without an extra push"
+                  }
+                },
+                {
+                  "id": "measure-floor",
+                  "x": 72,
+                  "y": 80,
+                  "label": "Measure from ramp end",
+                  "description": "Measure from the bottom of the ramp to the stopping spot across repeated trials.",
+                  "check": {
+                    "resourceRef": "fm-quiz",
+                    "itemKey": "pattern-predict"
+                  },
+                  "explain": {
+                    "resourceRef": "fm-frames",
+                    "itemKey": "surface-test"
+                  },
+                  "practice": {
+                    "question": "Where should the ruler start for each distance on the floor?",
+                    "first": "At the previous stopping spot",
+                    "second": "At the bottom of the ramp",
+                    "correctIndex": 1,
+                    "hint": "Use the same starting line for every roll."
+                  }
                 }
               ]
             }

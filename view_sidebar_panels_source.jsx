@@ -2292,9 +2292,21 @@ function MathPanel(props) {
   const isEmbedded = embedMode === 'lesson-map';
   const pfx = idPrefix || (isEmbedded ? 'lm-' : '');
   const CalcIcon = Calculator || (() => null);
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-sidebar-practice-a11y-css')) {
+    try {
+      const spSt = document.createElement('style');
+      spSt.id = 'allo-sidebar-practice-a11y-css';
+      spSt.textContent = [
+        '[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #4338ca!important;outline-offset:2px!important}',
+        '@media (prefers-reduced-motion: reduce){[data-sidebar-practice-panel],[data-sidebar-practice-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+        '@media (forced-colors: active){[data-sidebar-practice-panel]{color:CanvasText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-practice-panel] :is(button[aria-pressed="true"],button[aria-expanded="true"]){border:2px solid Highlight!important}}'
+      ].join('\n');
+      document.head.appendChild(spSt);
+    } catch (_) {}
+  }
   if (!isEmbedded && (!expandedTools || !expandedTools.includes('math'))) return null;
   return (
-                <div className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
+                <div data-sidebar-practice-panel="true" className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
                     <div className={SIDEBAR_PANEL_UI.settingsSurface}>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
@@ -2570,6 +2582,41 @@ function DbqPanel(props) {
   };
   const pfx = idPrefix || (isEmbedded ? 'lm-' : '');
   const [localModeTick, setLocalModeTick] = React.useState(0);
+  const [activityStatusMsg, setActivityStatusMsg] = React.useState('');
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-sidebar-activities-a11y-css')) {
+    try {
+      const saSt = document.createElement('style');
+      saSt.id = 'allo-sidebar-activities-a11y-css';
+      saSt.textContent = [
+        '[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #6d28d9!important;outline-offset:2px!important}',
+        '@media (prefers-reduced-motion: reduce){[data-sidebar-activities-panel],[data-sidebar-activities-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+        '@media (forced-colors: active){[data-sidebar-activities-panel]{color:CanvasText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-activities-panel] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;forced-color-adjust:none!important}}'
+      ].join('\n');
+      document.head.appendChild(saSt);
+    } catch (_) {}
+  }
+  const announceActivityUpdate = (msg) => {
+    const clean = String(msg || '').trim();
+    if (!clean) return;
+    setActivityStatusMsg(clean);
+    if (typeof document !== 'undefined' && document.body) {
+      let region = document.getElementById('allo-sidebar-activities-status');
+      if (!region) {
+        region = document.createElement('div');
+        region.id = 'allo-sidebar-activities-status';
+        region.setAttribute('role', 'status');
+        region.setAttribute('aria-live', 'polite');
+        region.setAttribute('aria-atomic', 'true');
+        region.className = 'sr-only';
+        region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0';
+        document.body.appendChild(region);
+      }
+      region.textContent = clean;
+    }
+    if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') {
+      try { window.announceToSR(clean); } catch (_) {}
+    }
+  };
   if (!isEmbedded && (!expandedTools || !expandedTools.includes('dbq'))) return null;
   const activeDbqMode = dbqMode || (typeof window !== 'undefined' && window._dbqMode) || 'standard';
   const selectDbqMode = (mode) => {
@@ -2577,6 +2624,7 @@ function DbqPanel(props) {
     if (typeof setDbqMode === 'function') setDbqMode(mode);
     if (typeof setExpandedTools === 'function') setExpandedTools(prev => (Array.isArray(prev) ? [...prev] : prev));
     setLocalModeTick(n => n + 1);
+    announceActivityUpdate('DBQ analysis mode selected: ' + mode);
   };
   const appendCustomDoc = (snippet) => {
     const docArea = document.getElementById(pfx + 'dbq-custom-docs');
@@ -2587,7 +2635,8 @@ function DbqPanel(props) {
     if (docArea) docArea.value = nextVal;
   };
   return (
-                <div className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'} data-dbq-mode-tick={localModeTick || undefined}>
+                <div data-sidebar-activities-panel="true" className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'} data-dbq-mode-tick={localModeTick || undefined}>
+                    <div role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-sidebar-activities-live="dbq">{activityStatusMsg}</div>
                     <div className="p-3 border-b border-slate-100 bg-rose-50 space-y-3">
                         <p className="text-xs text-slate-600">{t('dbq.desc') || 'Generate a complete Document-Based Question activity from your source text — with primary sources, HAPP framework, sourcing questions, corroboration analysis, synthesis essay prompt, and rubric.'}</p>
                         <ResourceCustomInstructions helpKey="dbq_custom_instructions" t={t}
@@ -2930,7 +2979,7 @@ function SourceView(props) {
     t, inputText, setInputText, sourceRecord, setSourceRecord, sourceReplacement, setSourceReplacement,
     history, handleGenerate, isProcessing, isGeneratingSource, generationStep, isExtracting, setIsExtracting,
     setGenerationStep, callGeminiVision, addToast, checkAccuracyWithSearch, setCheckAccuracyWithSearch,
-    handleFormatText, refineSourceSuggestion, openAnalysis, onRecheckAnalysis, aiTextAvailable, isDraftSaving, isCanvas,
+    handleFormatText, refineSourceSuggestion, openAnalysis, onRecheckAnalysis, aiTextAvailable, isDraftSaving, draftSaveStatus, retryDraftSave, isStorageDisabled, isCanvas,
     focusRequest, onShowResources, setSourceTopic, handleSpeak, isPlaying, playingContentId, sourceCheckText, onSourceCheckChange, activeUnitId,
     onSendToReadAlongPacket, uploadedAudioSegments, onClearUploadedAudioSegments
   } = props;
@@ -3295,7 +3344,16 @@ function SourceView(props) {
               data-help-key="input_area"
               className="block h-[50vh] min-h-[240px] w-full resize-y border-0 bg-white p-4 text-sm leading-relaxed focus:outline-none focus:ring-0"
             />
-            {(isDraftSaving || (text && !isCanvas)) && <div className="flex justify-end border-t border-slate-100 px-4 py-1.5 text-xs font-medium text-slate-600">{isDraftSaving ? say('status.saving_draft', 'Saving draft…') : say('status.saved_device', 'Saved on this device')}</div>}
+            {(draftSaveStatus === 'error' || isDraftSaving || (text && !isCanvas && (isStorageDisabled || draftSaveStatus === 'saved'))) && (
+              <div data-source-draft-state={draftSaveStatus} role={isCanvas ? 'status' : undefined} className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 px-4 py-1.5 text-xs font-medium text-slate-600">
+                {isStorageDisabled ? say('toasts.storage_disabled', 'Local storage is disabled or unavailable.')
+                  : draftSaveStatus === 'error' ? <>
+                      <span className="font-bold text-red-800">{say('status.work_save_failed', 'Save failed. Keep this page open.')}</span>
+                      {retryDraftSave && <button type="button" onClick={retryDraftSave} className="min-h-11 rounded-lg border border-red-700 px-3 py-2 font-bold text-red-800 focus-visible:ring-2 focus-visible:ring-red-700">{say('studio_response.retry_save', 'Try saving again')}</button>}
+                    </>
+                  : isDraftSaving ? say('status.saving_draft', 'Saving draft…') : say('status.saved_device', 'Saved on this device')}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -3656,6 +3714,18 @@ function GlossaryPanel(props) {
     setDictionaryChoice(val);
     if (typeof setGlossaryBuiltInDict === 'function') setGlossaryBuiltInDict(val);
   };
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-sidebar-practice-a11y-css')) {
+    try {
+      const spSt = document.createElement('style');
+      spSt.id = 'allo-sidebar-practice-a11y-css';
+      spSt.textContent = [
+        '[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #4338ca!important;outline-offset:2px!important}',
+        '@media (prefers-reduced-motion: reduce){[data-sidebar-practice-panel],[data-sidebar-practice-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+        '@media (forced-colors: active){[data-sidebar-practice-panel]{color:CanvasText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-practice-panel] :is(button[aria-pressed="true"],button[aria-expanded="true"]){border:2px solid Highlight!important}}'
+      ].join('\n');
+      document.head.appendChild(spSt);
+    } catch (_) {}
+  }
   if (!isEmbedded && (!expandedTools || !expandedTools.includes('glossary'))) return null;
   const _hasAnalyzedGlossary = !!(analyzedGlossaryCounts && analyzedGlossaryCounts.total > 0);
   // Built-in dictionary (no AI): English glossaries only, from the analysis word list or the source's vocabulary list.
@@ -3671,7 +3741,7 @@ function GlossaryPanel(props) {
     && Number(glossaryTier3Count) === analyzedGlossaryCounts.tier3;
   const _sidebarLabel = (key, fallback) => { try { const v = typeof t === 'function' ? t(key) : ''; return v && v !== key ? v : fallback; } catch (_) { return fallback; } };
   return (
-              <div className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
+              <div data-sidebar-practice-panel="true" className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
                 <div className={`${SIDEBAR_PANEL_UI.settingsSurface} !gap-0`} data-help-key="tour-glossary-settings">
                     {_dictionaryOn && <p data-builtin-dictionary-note className="mb-3 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-2 text-xs leading-snug text-sky-950">{_sidebarLabel('glossary.builtin_dictionary_unused', 'Not used with the built-in dictionary: reading level, word roots, instructions, translations and picture settings.')}</p>}
                     {_hasAnalyzedGlossary && (
@@ -3906,6 +3976,18 @@ function QuizPanel(props) {
   } = props;
   const isEmbedded = embedMode === 'lesson-map';
   const pfx = idPrefix || (isEmbedded ? 'lm-' : '');
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-sidebar-practice-a11y-css')) {
+    try {
+      const spSt = document.createElement('style');
+      spSt.id = 'allo-sidebar-practice-a11y-css';
+      spSt.textContent = [
+        '[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #4338ca!important;outline-offset:2px!important}',
+        '@media (prefers-reduced-motion: reduce){[data-sidebar-practice-panel],[data-sidebar-practice-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+        '@media (forced-colors: active){[data-sidebar-practice-panel]{color:CanvasText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-practice-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-practice-panel] :is(button[aria-pressed="true"],button[aria-expanded="true"]){border:2px solid Highlight!important}}'
+      ].join('\n');
+      document.head.appendChild(spSt);
+    } catch (_) {}
+  }
   const SafeInfoTooltip = InfoTooltip || (() => null);
   const [itemMixOpen, setItemMixOpen] = React.useState(false);
   const itemMixToggleRef = React.useRef(null);
@@ -4228,7 +4310,7 @@ function QuizPanel(props) {
     { id: 'diagnostic', label: qzText('group_diagnostic', 'Diagnostic formats'), types: visibleDiagnosticTypes },
   ].filter(group => group.types.length > 0);
   return (
-    <div className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
+    <div data-sidebar-practice-panel="true" className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
       <div className="p-3 border-b border-slate-100 bg-teal-50/50 space-y-3">
         <div className="rounded-xl border border-teal-200 bg-white p-3">
           <label htmlFor={pfx + 'quiz-mode-select'} className="block text-xs font-black uppercase tracking-wider text-teal-700 mb-1">{qzText('section_purpose', '1. Assessment purpose')}</label>
@@ -4618,9 +4700,21 @@ function TimelinePanel(props) {
     embedMode = ''
   } = props;
   const isEmbedded = embedMode === 'lesson-map';
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-sidebar-activities-a11y-css')) {
+    try {
+      const saSt = document.createElement('style');
+      saSt.id = 'allo-sidebar-activities-a11y-css';
+      saSt.textContent = [
+        '[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #6d28d9!important;outline-offset:2px!important}',
+        '@media (prefers-reduced-motion: reduce){[data-sidebar-activities-panel],[data-sidebar-activities-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+        '@media (forced-colors: active){[data-sidebar-activities-panel]{color:CanvasText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-activities-panel] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;forced-color-adjust:none!important}}'
+      ].join('\n');
+      document.head.appendChild(saSt);
+    } catch (_) {}
+  }
   if (!isEmbedded && (!expandedTools || !expandedTools.includes('timeline'))) return null;
   return (
-                <div className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
+                <div data-sidebar-activities-panel="true" className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
                     <div className={SIDEBAR_PANEL_UI.settingsSurface}>
                         <div>
                             <label className={SIDEBAR_PANEL_UI.label}>{t('timeline.topic')} <span className="font-normal text-slate-600">{t('common.optional')}</span></label>
@@ -4738,7 +4832,7 @@ function ConceptSortPanel(props) {
   };
   if (!isEmbedded && (!expandedTools || !expandedTools.includes('concept-sort'))) return null;
   return (
-                <div className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
+                <div data-sidebar-activities-panel="true" className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
                     <div className={SIDEBAR_PANEL_UI.settingsSurface}>
                         <div>
                             <label className={SIDEBAR_PANEL_UI.label}>{t('concept_sort.categories')} {t('concept_sort.max_categories')} <span className="font-normal text-slate-600">{t('common.optional')}</span></label>
@@ -4862,10 +4956,45 @@ function BrainstormPanel(props) {
   }, [isEmbedded]);
   const [localDiscussionProtocol, setLocalDiscussionProtocol] = React.useState('think-pair-share');
   const [localJigsawGroupSize, setLocalJigsawGroupSize] = React.useState(4);
+  const [brainstormStatusMsg, setBrainstormStatusMsg] = React.useState('');
   const discussionProtocol = typeof hostSetDiscussionProtocol === 'function' ? (hostDiscussionProtocol || 'think-pair-share') : localDiscussionProtocol;
   const setDiscussionProtocol = typeof hostSetDiscussionProtocol === 'function' ? hostSetDiscussionProtocol : setLocalDiscussionProtocol;
   const jigsawGroupSize = typeof hostSetJigsawGroupSize === 'function' ? (Number(hostJigsawGroupSize) || 4) : localJigsawGroupSize;
   const setJigsawGroupSize = typeof hostSetJigsawGroupSize === 'function' ? hostSetJigsawGroupSize : setLocalJigsawGroupSize;
+  if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-sidebar-activities-a11y-css')) {
+    try {
+      const saSt = document.createElement('style');
+      saSt.id = 'allo-sidebar-activities-a11y-css';
+      saSt.textContent = [
+        '[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #6d28d9!important;outline-offset:2px!important}',
+        '@media (prefers-reduced-motion: reduce){[data-sidebar-activities-panel],[data-sidebar-activities-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}',
+        '@media (forced-colors: active){[data-sidebar-activities-panel]{color:CanvasText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-activities-panel] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;forced-color-adjust:none!important}}'
+      ].join('\n');
+      document.head.appendChild(saSt);
+    } catch (_) {}
+  }
+  const announceBrainstormStatus = (msg) => {
+    const clean = String(msg || '').trim();
+    if (!clean) return;
+    setBrainstormStatusMsg(clean);
+    if (typeof document !== 'undefined' && document.body) {
+      let region = document.getElementById('allo-sidebar-activities-status');
+      if (!region) {
+        region = document.createElement('div');
+        region.id = 'allo-sidebar-activities-status';
+        region.setAttribute('role', 'status');
+        region.setAttribute('aria-live', 'polite');
+        region.setAttribute('aria-atomic', 'true');
+        region.className = 'sr-only';
+        region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0';
+        document.body.appendChild(region);
+      }
+      region.textContent = clean;
+    }
+    if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') {
+      try { window.announceToSR(clean); } catch (_) {}
+    }
+  };
   if (!isEmbedded && (!expandedTools || !expandedTools.includes('brainstorm'))) return null;
   const ACTIVITY_MODES = ['ideas', 'discussion', 'jigsaw', 'simulation'];
   const modeLabel = (id) => t('brainstorm.mode_' + id) || ({ ideas: 'Idea Starters', discussion: 'Discussion Kit', jigsaw: 'Jigsaw', simulation: 'Simulation' }[id]);
@@ -4882,13 +5011,14 @@ function BrainstormPanel(props) {
     : activityMode === 'jigsaw' ? (t('brainstorm.generate_jigsaw') || 'Generate Jigsaw Activity')
     : t('brainstorm.generate');
   return (
-                <div className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
+                <div data-sidebar-activities-panel="true" className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
+                    <div role="status" aria-live="polite" aria-atomic="true" className="sr-only" data-sidebar-activities-live="brainstorm">{brainstormStatusMsg}</div>
                     <div className="px-3 pt-3" data-help-key="brainstorm_mode_picker" role="group" aria-label={t('brainstorm.mode_picker_label') || 'Activity type'}>
                         <div className="grid grid-cols-2 gap-1.5">
                             {ACTIVITY_MODES.map(id => (
                                 <button key={id} type="button"
                                     aria-pressed={activityMode === id}
-                                    onClick={() => setActivityMode(id)}
+                                    onClick={() => { setActivityMode(id); announceBrainstormStatus('Activity mode selected: ' + modeLabel(id)); }}
                                     className={`min-h-9 px-2 py-1.5 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ${activityMode === id ? 'bg-violet-600 border-violet-600 text-white shadow-sm' : 'bg-white border-slate-300 text-slate-700 hover:bg-violet-50'}`}
                                 >
                                     {modeLabel(id)}

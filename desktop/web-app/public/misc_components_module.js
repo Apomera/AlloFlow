@@ -103,6 +103,10 @@ function _ensureClozeBlankThemeCss() {
   const style = document.createElement("style");
   style.id = "allo-cloze-blank-theme-css";
   style.textContent = [
+    '[data-cloze-blank="true"] :where([data-cloze-feedback], [data-cloze-hint], [data-cloze-check]) { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }',
+    '@media (max-width: 600px) { [data-cloze-blank="true"] input { font-size: max(1rem,16px); } }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"],[data-reading-theme="slate"]) [data-cloze-blank="true"] [data-cloze-feedback] { background: #302512 !important; color: #fef3c7 !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"],[data-reading-theme="high-contrast"]) [data-cloze-blank="true"] :is([data-cloze-feedback],button) { background: #000 !important; color: #ff0 !important; border: 2px solid #ff0 !important; }',
     '[data-cloze-blank="true"] input::placeholder { color: #64748b; opacity: 1; }',
     // Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim, dark, highContrast)
     '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"] input { background-color: var(--allo-rt-surface-raised, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
@@ -132,7 +136,7 @@ function _ensureClozeBlankThemeCss() {
   ].join("\n");
   document.head.appendChild(style);
 }
-const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswers, displayWord, passageWord }) => {
+const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswers, displayWord, passageWord, meaning, sentenceContext }) => {
   const { t } = useContext(LanguageContext);
   useEffect(() => {
     _ensureClozeBlankThemeCss();
@@ -148,8 +152,24 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
       errorTimerRef.current = null;
     }
   };
+  const inputRef = React.useRef(null);
+  const composing = React.useRef(false);
+  const accepted = React.useRef(!!isSolved);
+  const [feedback, setFeedback] = useState("");
+  const helpId = React.useId();
+  React.useLayoutEffect(() => {
+    if (feedback && inputRef.current) inputRef.current.dispatchEvent(new CustomEvent("allo:cloze-feedback", { bubbles: true }));
+  }, [feedback]);
+  const tx = (key, fallback, params) => {
+    const msg = t(key, params);
+    return typeof msg === "string" && msg.trim() && msg !== key ? msg : fallback;
+  };
   useEffect(() => () => clearErrorTimer(), []);
   useEffect(() => {
+    clearErrorTimer();
+    composing.current = false;
+    accepted.current = !!isSolved;
+    setFeedback("");
     if (isSolved) {
       setVal(entered || _passage);
       setStatus("success");
@@ -158,74 +178,84 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
       setEntered("");
       setStatus("neutral");
     }
-  }, [isSolved, _passage, entered]);
-  const normalize = (str) => {
-    if (!str) return "";
-    let s = String(str).toLowerCase().trim();
+  }, [isSolved, _passage, targetWord]);
+  const normalize = (raw) => {
+    if (raw == null) return "";
+    let text = String(raw).trim().toLowerCase();
     try {
-      s = s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+      text = text.normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").normalize("NFC");
     } catch (_) {
     }
-    try {
-      s = s.replace(/[^\p{L}\p{N}]/gu, "");
-    } catch (_) {
-      s = s.replace(/[^a-z0-9]/g, "");
+    if (/[\p{N}\p{Sm}#%‰°/⁄]/u.test(text)) {
+      return text.replace(/\u2212/g, "-").replace(/⁄/g, "/").replace(/\s*([+\-*/=<>%])\s*/gu, "$1").replace(/\s+/gu, " ");
     }
-    return s;
+    return text.replace(/[^\p{L}\p{N}\p{M}]/gu, "");
   };
   const answerMatches = (input, target) => {
     const a = normalize(input);
     const b = normalize(target);
     if (a && b) return a === b;
-    const raw = (s) => String(s || "").toLowerCase().trim();
+    const raw = (value) => String(value ?? "").toLowerCase().trim();
     return raw(target).length > 0 && raw(input) === raw(target);
   };
   const acceptedList = (Array.isArray(acceptedAnswers) ? acceptedAnswers : []).concat([targetWord, _passage]).filter(Boolean);
   const isAcceptedAnswer = (value) => acceptedList.some((ans) => answerMatches(value, ans));
-  const placeWord = (raw) => {
-    const droppedText = String(raw || "").trim();
-    if (isAcceptedAnswer(droppedText)) {
-      clearErrorTimer();
-      setVal(droppedText);
-      setEntered(droppedText);
-      setStatus("success");
-      if (onCorrect) onCorrect(targetWord);
-      return true;
-    }
-    clearErrorTimer();
-    setStatus("error");
-    errorTimerRef.current = setTimeout(() => {
-      errorTimerRef.current = null;
-      setStatus((prev) => prev === "error" ? "neutral" : prev);
-    }, 800);
-    return false;
-  };
-  const handleDrop = (e) => {
-    e.preventDefault();
-    if (status === "success") return;
-    placeWord(e.dataTransfer.getData("text/plain"));
-  };
   const [bankPick, setBankPick] = useState(() => typeof window !== "undefined" && window.__alloClozeBankPick || null);
   useEffect(() => {
     const onPick = (e) => setBankPick(e && e.detail || null);
     window.addEventListener("allo-cloze-bank-pick", onPick);
     return () => window.removeEventListener("allo-cloze-bank-pick", onPick);
   }, []);
+  const clearPick = () => {
+    if (!bankPick && !window.__alloClozeBankPick) return;
+    window.__alloClozeBankPick = null;
+    try {
+      window.dispatchEvent(new CustomEvent("allo-cloze-bank-pick", { detail: null }));
+    } catch (_) {
+    }
+  };
+  const checkAnswer = (raw, explicit) => {
+    if (accepted.current || composing.current) return;
+    clearErrorTimer();
+    const answer = String(raw || "").trim();
+    if (answer && isAcceptedAnswer(answer)) {
+      accepted.current = true;
+      clearPick();
+      setVal(answer);
+      setEntered(answer);
+      setFeedback("");
+      setStatus("success");
+      if (onCorrect) onCorrect(targetWord);
+      return;
+    }
+    if (explicit && answer) {
+      setFeedback("retry");
+      setStatus("error");
+      errorTimerRef.current = setTimeout(() => {
+        errorTimerRef.current = null;
+        setStatus((prev) => prev === "error" ? "neutral" : prev);
+      }, 800);
+    } else {
+      setFeedback("");
+      setStatus("neutral");
+    }
+  };
+  const handleDrop = (e) => {
+    e.preventDefault();
+    if (accepted.current) return;
+    const text = e.dataTransfer?.getData("text/plain");
+    if (text) checkAnswer(text, true);
+    else setStatus("neutral");
+  };
   const placeBankPick = () => {
     const word = window.__alloClozeBankPick || bankPick;
-    if (!word || status === "success") return false;
-    if (placeWord(word)) {
-      window.__alloClozeBankPick = null;
-      try {
-        window.dispatchEvent(new CustomEvent("allo-cloze-bank-pick", { detail: null }));
-      } catch (_) {
-      }
-    }
+    if (!word || accepted.current) return false;
+    checkAnswer(word, true);
     return true;
   };
   const armed = !!bankPick && status === "neutral";
   const handleDragOver = (e) => {
-    if (status !== "success") {
+    if (!accepted.current) {
       e.preventDefault();
       if (status !== "active") setStatus("active");
     }
@@ -234,15 +264,51 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
     if (status === "active") setStatus("neutral");
   };
   const handleChange = (e) => {
-    if (status === "success") return;
-    const newVal = e.target.value;
-    setVal(newVal);
-    if (isAcceptedAnswer(newVal)) {
+    if (accepted.current) return;
+    clearPick();
+    const next = e.target.value;
+    setVal(next);
+    if (!composing.current && !e.nativeEvent?.isComposing) checkAnswer(next, false);
+  };
+  const onKey = (e) => {
+    if (composing.current || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape" && (feedback || bankPick)) {
+      e.preventDefault();
+      e.stopPropagation();
+      clearPick();
       clearErrorTimer();
-      setEntered(newVal);
-      setStatus("success");
-      if (onCorrect) onCorrect(targetWord);
+      setStatus(accepted.current ? "success" : "neutral");
+      setFeedback("");
+      return;
     }
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (accepted.current) {
+      const reader = inputRef.current?.closest("[data-simplified-reading-body]");
+      const blanks = Array.from(reader?.querySelectorAll("[data-cloze-blank] input") || []);
+      const index = blanks.indexOf(inputRef.current);
+      const next = [...blanks.slice(index + 1), ...blanks.slice(0, index)].find((el) => !el.readOnly && !el.disabled);
+      if (next) {
+        next.focus();
+        next.scrollIntoView?.({ block: "center", inline: "nearest" });
+      }
+    } else if (!placeBankPick()) checkAnswer(val, true);
+  };
+  const clueText = () => {
+    let text = typeof meaning === "string" ? meaning.trim() : "";
+    const words = acceptedList.map((x) => String(x).trim()).filter(Boolean).sort((a, b) => b.length - a.length);
+    for (const term of words) {
+      text = text.replace(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu"), "\u2026");
+    }
+    if (text && /[\p{L}\p{N}]/u.test(text) && !isAcceptedAnswer(text)) {
+      return tx("games.fill_blank.hint_meaning", "Meaning") + " \xB7 " + text;
+    }
+    const word = String(_passage || "").trim();
+    const first = word.match(/^\p{L}\p{M}*/u)?.[0];
+    if (first && word.length > first.length && !isAcceptedAnswer(first)) {
+      return tx("games.fill_blank.hint_start", "Starts with {letter}", { letter: first }).replace("{letter}", first);
+    }
+    return tx("games.fill_blank.hint_context", "Which word fits the sentence? Try one from the word bank.");
   };
   const width = Math.max(80, Math.max(String(targetWord || "").length, String(_passage || "").length) * 12) + "px";
   const _passageForm = String(_passage || "").trim();
@@ -251,6 +317,7 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
     "span",
     {
       className: "inline-block mx-1 relative align-middle",
+      style: { display: status !== "success" && !!val.trim() ? "inline" : void 0, maxWidth: "calc(100% - 0.5rem)", overflowWrap: "anywhere" },
       "data-cloze-blank": "true",
       "data-cloze-solved": status === "success" ? "true" : "false",
       "data-cloze-status": status,
@@ -258,44 +325,84 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
       onDrop: handleDrop,
       onDragOver: handleDragOver,
       onDragLeave: handleDragLeave,
-      onClick: placeBankPick
+      onClick: (e) => {
+        if (!e.target.closest?.("button, [data-cloze-feedback]")) placeBankPick();
+      }
     },
     /* @__PURE__ */ React.createElement(
       "input",
       {
+        ref: inputRef,
         type: "text",
         dir: "auto",
         value: val,
         onChange: handleChange,
-        onKeyDown: (e) => {
-          if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-          if (e.key === "Enter" && placeBankPick()) e.preventDefault();
+        onCompositionStart: () => {
+          composing.current = true;
         },
+        onCompositionEnd: (e) => {
+          composing.current = false;
+          if (!accepted.current) {
+            clearPick();
+            setVal(e.currentTarget.value);
+            checkAnswer(e.currentTarget.value, false);
+          }
+        },
+        onKeyDown: onKey,
         readOnly: status === "success",
         className: `
                   min-h-11 text-center border-b-2 px-1 py-0.5 text-sm font-bold transition-all motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus:ring-2 focus-visible:ring-2 focus:ring-indigo-400 rounded-t
                   ${status === "success" ? "border-green-500 bg-green-50 text-green-800" : status === "error" ? "border-red-500 bg-red-50 animate-pulse motion-reduce:animate-none" : status === "active" || armed ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200" : "border-indigo-300 bg-white focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200"}
               `,
-        style: { width },
+        style: { width, maxWidth: "calc(100% - 0.5rem)", verticalAlign: "middle" },
         placeholder: "?",
         autoComplete: "off",
         "aria-label": t("games.fill_blank.input_label") || "Fill in the blank",
-        "aria-invalid": status === "error"
+        "aria-description": sentenceContext || void 0,
+        "aria-describedby": feedback ? helpId + " " + helpId + "-message" : helpId,
+        "aria-invalid": status === "error" || !!feedback
       }
     ),
+    status !== "success" && !!val.trim() && !feedback && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-cloze-check": "true",
+        onClick: () => {
+          checkAnswer(val, true);
+          inputRef.current?.focus();
+        },
+        className: "ms-1 min-h-11 min-w-11 rounded-lg bg-indigo-700 px-2 text-xs font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      },
+      tx("common.check", "Check")
+    ),
+    feedback && /* @__PURE__ */ React.createElement("span", { "data-cloze-feedback": "true", dir: "auto", className: "block mt-1 rounded-lg border border-amber-400 bg-amber-50 p-2 text-sm font-medium leading-normal text-amber-950 whitespace-normal" }, /* @__PURE__ */ React.createElement("span", { role: "status", id: helpId + "-message", "aria-live": "polite" }, feedback === "clue" ? clueText() : tx("games.fill_blank.feedback", "Try again. Read the words around the blank.")), feedback !== "clue" && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-cloze-hint": "true",
+        onClick: () => {
+          setFeedback("clue");
+          inputRef.current?.focus();
+        },
+        className: "ms-1 min-h-11 min-w-11 px-2 rounded-lg border border-indigo-500 bg-white text-indigo-800 font-bold underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      },
+      tx("games.fill_blank.hint_button", "Show a clue")
+    )),
     status === "success" && /* @__PURE__ */ React.createElement("span", { "data-cloze-check-badge": "true", "aria-hidden": "true", "data-mc-end-neg": "2", className: "absolute -top-2 -end-2 text-green-700 bg-white rounded-full shadow-sm animate-in motion-reduce:animate-none zoom-in duration-300" }, /* @__PURE__ */ React.createElement(CheckCircle2, { size: 16, className: "fill-green-100" })),
     showPassageForm && /* @__PURE__ */ React.createElement(
       "span",
       {
         "data-cloze-passage-form": "true",
-        className: "ms-1 align-middle text-xs font-semibold text-green-700 whitespace-nowrap",
+        className: "ms-1 align-middle text-xs font-semibold text-green-700 whitespace-normal",
         title: t("games.fill_blank.passage_form", { word: _passageForm }) || `In the passage: ${_passageForm}`
       },
       "(",
       _passageForm,
       ")"
     ),
-    /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", className: "sr-only" }, status === "error" ? t("games.fill_blank.incorrect") || "Incorrect answer. Try again." : status === "success" ? [
+    /* @__PURE__ */ React.createElement("span", { id: helpId, hidden: true }, sentenceContext ? sentenceContext + " " : "", status !== "success" ? tx("games.fill_blank.enter_tip", "Press Enter to check your answer.") : ""),
+    /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", className: "sr-only" }, status === "success" ? [
       t("games.fill_blank.correct") || "Correct answer.",
       showPassageForm ? t("games.fill_blank.passage_form", { word: _passageForm }) || `In the passage: ${_passageForm}` : ""
     ].filter(Boolean).join(" ") : "")

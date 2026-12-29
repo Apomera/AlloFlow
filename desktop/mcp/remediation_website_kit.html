@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Add documents to your website · AlloFlow</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#142f41;--muted:#455e69;--blue:#125979;--green:#076452;--line:#c6d5d6;--mint:#e6f3ee}
+body{margin:0;background:#f5f7f5;color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+a{color:var(--blue);text-underline-offset:3px;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #ae4915;outline-offset:3px}
+header,main,footer{max-width:1180px;margin:auto;padding:0 1.5rem}
+header{padding-top:1.55rem;padding-bottom:1.35rem}
+.top,.row,.controls,.name{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem}
+.top{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:.9rem}
+.brand{font-weight:750;font-size:1.06rem;letter-spacing:-.02em;color:#075448}
+.brand span{font-weight:500;padding-left:.9rem;margin-left:.7rem;border-left:1px solid var(--line);color:var(--muted);font-size:.93rem}
+h1,h2,h3,p,fieldset{margin:0}
+h1,h2,h3{letter-spacing:-.024em;line-height:1.22}
+h1{font-size:clamp(1.8rem,3.9vw,2.6rem);margin:1.4rem 0 .5rem}
+h2{font-size:1.24rem;display:flex;align-items:center;gap:.68rem}
+h3{font-size:1.06rem}
+p{max-width:80ch}
+small,.note,.status{color:var(--muted);font-size:.92rem;line-height:1.52}
+p+p,h2+p,.spaced{margin-top:.65rem}
+.num{display:inline-grid;place-items:center;min-width:1.85rem;height:1.85rem;background:var(--mint);color:#075448;border-radius:50%;font-size:.94rem}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:1.28rem;min-width:0;margin:0 0 1rem}
+label,legend{font-weight:620}
+label.block{display:block;margin-top:.94rem;margin-bottom:.32rem}
+input,button,select,textarea{font:inherit;color:inherit;border:1px solid #83999c;border-radius:7px;background:white;max-width:100%}
+input:not([type=checkbox],[type=radio]),select,textarea{width:100%;padding:.62rem .72rem}
+input[type=checkbox],input[type=radio]{width:1.2rem;height:1.2rem;accent-color:var(--green);margin:.2rem 0;flex:none}
+textarea{font: .87rem/1.5 ui-monospace,Consolas,monospace;background:#f6f8fa;resize:vertical}
+button,select,summary,input[type=checkbox],input[type=radio],.check{cursor:pointer}
+button,select{min-height:2.7rem}
+button{padding:.53rem .88rem;font-size:.93rem;font-weight:650}
+button:hover:not(:disabled),summary:hover,.file:hover{background:#edf5f5}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button.primary:hover:not(:disabled){background:#06483e}
+button:disabled{color:#566572;border-color:#ced7da;cursor:default;background:#eef1f3}
+fieldset{border:0;padding:0;min-width:0}
+summary{font-weight:650;cursor:pointer;padding:.58rem 0;overflow-wrap:anywhere}
+.check{display:flex;align-items:flex-start;gap:.65rem;font-size:.97rem}
+.choices{display:flex;flex-wrap:wrap;gap:.65rem 1rem;margin-top:.95rem}
+.choices .check{padding:.15rem 0}
+.controls{gap:.5rem;margin:.85rem 0}
+.controls button{font-size:.86rem;min-height:2.45rem;padding:.38rem .64rem}
+#variants{max-height:32rem;overflow:auto;scroll-padding:.6rem;margin:.8rem -.35rem 0;padding:0 .35rem .4rem}
+#variants fieldset{margin-bottom:.9rem}
+#variants legend{background:#edf3f6;width:100%;padding:.55rem .72rem;border-radius:6px;font-size:.97rem}
+#variants legend small{margin-inline-start:.6rem;font-weight:500}
+.file{padding:.6rem .45rem;border-bottom:1px solid #e6ecee;display:flex;align-items:flex-start;gap:.56rem}
+.file:has(input:checked){background:#eff9f4}
+.file .check{flex:1;min-width:0;overflow-wrap:anywhere}
+.file .check span{min-width:0}
+.file small{display:block;font-weight:400;overflow-wrap:anywhere;font-size:.83rem}
+.file a,.top a{font-size:.91rem;font-weight:580}
+.banner{padding:.8rem .92rem;border-radius:.54rem;color:#184943;background:#eaf4f0;margin-top:.8rem;overflow-wrap:anywhere}
+.warning{color:#744218;background:#fff4dd}
+.error{color:#842820;font-weight:600}
+#preview{margin-top:.9rem;border:1px solid var(--line);padding:.9rem 1rem;border-radius:10px;overflow:auto;max-height:21rem;overflow-wrap:anywhere}
+#preview h3{margin:.3rem 0 .6rem}
+#preview article+article{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}
+#preview ul{margin:.1rem 0 .65rem;padding-inline-start:1.35rem}
+#preview li{margin:.42rem 0}
+#preview .sample{color:#205775}
+#preview details{border-top:1px solid #dee7e9}
+#preview details[open]>summary{color:var(--green)}
+#counter{font-weight:650;color:#15574d}
+#attest{margin:1.1rem 0 .9rem}
+#confirmLabel{font-weight:500}
+#result{margin-top:.65rem;overflow-wrap:anywhere}
+#markup{margin-top:.4rem}
+.tip{border-top:1px solid var(--line);margin-top:.85rem;padding-top:.38rem}
+legend+label{margin-top:.32rem}
+footer{padding-bottom:2rem}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr);gap:0}header,main,footer{padding-inline:1rem}.panel{padding:1rem}}
+@media(max-width:440px){header,main,footer{padding-inline:.75rem}.panel{padding:.85rem}.brand span{display:block;padding:0;margin:0;border:none}.top{gap:.4rem}#preview{padding:.7rem}.file{flex-wrap:wrap}.file .check{flex-basis:100%}input[type=file]{font-size:.85rem}}
+@media(forced-colors:active){.panel,.file,#variants legend{border:1px solid CanvasText}button{border:1px solid ButtonText}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand">AlloFlow<span>Website export</span></div><a href="00_START_HERE.html">Back to review hub</a></div>
+  <h1>Add documents to your website</h1>
+  <p>Choose the versions your organization has approved. Visitors can open a language and choose a format. Nothing is published here.</p>
+  <p><a href="REVIEW_CHANGES.html" style="color:inherit">Review changes</a> before using this editor. Rebuild the hub after edits. Hosted links need a separate check on your site.</p>
+  <noscript>Open this private editor with JavaScript enabled. The public links and language menus work without JavaScript.</noscript>
+</header>
+<main>
+  <div>
+    <section class="panel" aria-labelledby="choose">
+      <h2 id="choose"><span class="num">1</span> Choose versions</h2>
+      <p id="summary" class="note"></p>
+      <div id="find" hidden>
+        <label class="block" for="search">Find a document</label>
+        <input type="search" id="search" placeholder="Search titles" autocomplete="off">
+      </div>
+      <label class="block" for="document">Document</label>
+      <select id="document"></select>
+      <div class="controls">
+        <button id="all">Select this document</button><button id="none">Clear this document</button>
+      </div>
+      <p id="record" role="status" class="note"></p>
+      <div id="variants" tabindex="0" role="region" aria-label="Versions by language"></div>
+      <div id="bulk" class="tip">
+        <details><summary>Choose the whole collection</summary>
+        <p class="note">Includes all available documents, even outside the search. Check the selection before exporting.</p>
+        <div class="controls"><button id="every">Select all available files</button><button id="clear">Clear all files</button></div>
+        </details>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="sample">
+      <h2 id="sample">Visitor preview</h2>
+      <p class="note" id="counter" role="status"></p>
+      <div id="preview" tabindex="0" role="region" aria-label="Sample language menus"></div>
+      <p class="note spaced">The menus open here. Your website controls its own fonts and colors. Use the file links above to inspect the originals of the selected versions.</p>
+    </section>
+  </div>
+  <div>
+    <section class="panel" aria-labelledby="where">
+      <h2 id="where"><span class="num">2</span> Where will the files live?</h2>
+      <fieldset class="choices"><legend>Choose a setup</legend>
+        <label class="check"><input type="radio" name="mode" value="upload" id="upload" checked>Upload a folder</label>
+        <label class="check"><input type="radio" name="mode" value="hosted" id="hosted">Already online</label>
+      </fieldset>
+      <p class="banner" id="how"></p>
+      <label class="block" for="base" id="baseLabel">Public folder address</label>
+      <input id="base" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://www.example.org/documents/" aria-describedby="addressHelp">
+      <p class="note spaced" id="addressHelp"></p>
+      <div id="picker">
+        <label class="block" for="folder">Select your review folder for the ZIP</label>
+        <input id="folder" type="file" webkitdirectory multiple aria-describedby="localNote">
+        <p class="note spaced" id="localNote">Choose the original batch folder, including any language folders. Your browser verifies the selected versions and their source files on this device only. No files are sent.</p>
+      </div>
+      <div id="overrides" hidden><details class="tip"><summary>My CMS gave each file a different address</summary>
+        <p class="note">Paste the approved HTTPS address for each selected file. Leave an address blank to use the public folder above.</p>
+        <div id="addresses"></div>
+      </details></div>
+    </section>
+    <section class="panel" aria-labelledby="out">
+      <h2 id="out"><span class="num">3</span> Copy or download</h2>
+      <label class="block" for="style">What your website accepts</label>
+      <select id="style">
+        <option value="menu">Expandable language menus · HTML</option>
+        <option value="list">Simple list of links · HTML</option>
+        <option value="link" id="single">One link to the uploaded page</option>
+      </select>
+      <p class="note spaced" id="usage"></p>
+      <div id="attest"><label class="check" id="confirmLabel"><input id="confirm" type="checkbox" autocomplete="off"><span>I confirm my organization has reviewed and approved these exact files, translations, titles and destinations for public use.</span></label></div>
+      <div id="codeBlock" hidden>
+        <label for="markup" id="markupLabel">Website code</label>
+        <textarea id="markup" rows="6" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="controls">
+        <button id="copy" class="primary" disabled>Copy HTML</button>
+        <button id="download" disabled>Download website ZIP</button>
+      </div>
+      <p class="note" id="guidance"></p>
+      <p id="result" role="status" aria-live="polite" aria-atomic="true"></p>
+      <details class="tip"><summary>Before putting this online</summary>
+        <p class="note">Keep this editor, review reports and source folder private. Check rights, privacy, wording and bilingual sign-off. Test the public page on a phone, with the keyboard and with assistive technology. Open every file and verify any links inside it.</p>
+        <p class="note spaced">When the source changes, rebuild the hub and review the new versions. Replace the old public files and remove withdrawn copies. Pasted menus need a new paste if their links or labels change.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<footer class="note">Private editor · The published menus use standard HTML links. No AlloFlow account, plug-in or third-party website script is needed.</footer>
+<script id="inventory" type="application/json">@@ALLOFLOW_CATALOG@@</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const { catalog, title, labels, baseURL, maxBytes } = JSON.parse(el('inventory').textContent);
+const selection = new Set(), redirects = new Map(), candidates = catalog.flatMap(d => d.files);
+const active = () => catalog.find(d => d.key === el('document').value);
+const online = () => el('hosted').checked;
+const fromWeb = location.protocol === 'https:' || (location.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
+const esc = text => String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const pathURL = name => name.split('/').map(encodeURIComponent).join('/');
+const fmtSize = n => n >= 1048576 ? (n/1048576).toFixed(1)+' MB' : Math.max(1, Math.round(n/1024))+' KB';
+const count = (n, what) => n + ' ' + what + (n === 1 ? '' : 's');
+const words = {
+  es: ['Leer en línea','PDF','Letra grande','Braille','Libro electrónico','Lectura sincronizada','Audio','Voz natural','Audio accesible','Subtítulos','Transcripción','Documento editable','Markdown','Formulario en línea','DAISY','Texto sin formato'],
+  fr: ['Lire en ligne','PDF','Grands caractères','Braille','Livre numérique','Lecture synchronisée','Audio','Voix naturelle','Audio accessible','Sous-titres','Transcription','Document modifiable','Markdown','Formulaire en ligne','DAISY','Texte brut'],
+  ar: ['القراءة عبر الإنترنت','PDF','طباعة كبيرة','برايل','كتاب إلكتروني','قراءة متزامنة','صوت','صوت طبيعي','صوت ميسّر','تسميات توضيحية','نص التسجيل','مستند قابل للتعديل','Markdown','نموذج عبر الإنترنت','DAISY','نص عادي'],
+  pt: ['Ler online','PDF','Letras grandes','Braille','Livro digital','Leitura sincronizada','Áudio','Voz natural','Áudio acessível','Legendas','Transcrição','Documento editável','Markdown','Formulário online','DAISY','Texto simples']
+};
+function label(f, localized = false) {
+  const lang = f.lang.code.split('-')[0];
+  let text = labels[f.format];
+  if (localized && words[lang]) text = words[lang][Object.keys(labels).indexOf(f.format)] || text;
+  if (f.format === 'captions' && f.variant) text += ' (' + f.variant + ')';
+  return text + (text === f.ext.toUpperCase() ? '' : ' · ' + f.ext.toUpperCase());
+}
+function groups(list) {
+  const rows = new Map();
+  for (const item of list) {
+    if (!rows.has(item.lang.code)) rows.set(item.lang.code, []);
+    rows.get(item.lang.code).push(item);
+  }
+  return [...rows.values()];
+}
+function selected() {
+  return catalog.map(d => ({...d, files:d.files.filter(f => selection.has(f))})).filter(d => d.files.length);
+}
+function status(message, problem = false) {
+  el('result').textContent = message;
+  el('result').classList.toggle('error', problem);
+}
+function showTitles(preferred) {
+  const query = el('search').value.trim().toLowerCase();
+  const options = catalog.filter(d => d.title.toLowerCase().includes(query));
+  const node = el('document');
+  node.replaceChildren(...options.map(d => new Option(d.title + (d.files.length ? '' : ' — on hold'), d.key)));
+  node.disabled = !options.length;
+  if (options.some(d => d.key === preferred)) node.value = preferred;
+  showVersions();
+}
+function showVersions() {
+  const doc = active(), box = el('variants');
+  box.replaceChildren();
+  box.hidden = !doc?.files.length;
+  el('all').disabled = el('none').disabled = box.hidden;
+  el('record').textContent = !doc ? 'No matching documents.' : doc.hold
+    ? 'On hold. Resolve the review flags in the hub and rebuild it before exporting this document.'
+    : doc.files.length ? (doc.withheld ? count(doc.withheld,'version')+' withheld. ' : '')+'Check only versions cleared for publication.'
+    : 'No eligible public formats. Review the files in the hub.';
+  if (box.hidden) return;
+  for (const files of groups(doc.files)) {
+    const field = document.createElement('fieldset'), legend = document.createElement('legend');
+    const lang = files[0].lang, native = document.createElement('span');
+    native.lang = lang.code; native.dir = lang.dir; native.textContent = lang.name;
+    const tag = document.createElement('small'); tag.textContent = lang.code;
+    legend.append(native,tag); field.append(legend);
+    for (const f of files) {
+      const row = document.createElement('div'), title = document.createElement('label');
+      row.className = 'file'; title.className = 'check';
+      const check = document.createElement('input'); check.type = 'checkbox'; check.checked = selection.has(f);
+      check.addEventListener('change', () => {
+        if (check.checked) selection.add(f); else selection.delete(f);
+        invalidate(true);
+      });
+      const name = document.createElement('span'), path = document.createElement('small');
+      name.textContent = label(f);
+      path.textContent = f.path + ' · ' + fmtSize(f.bytes) + (!f.sha256 ? ' · hosted links only' : '');
+      name.append(path); title.append(check,name); row.append(title);
+      if (f.source) {
+        const a = document.createElement('a');
+        a.href = f.source; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.hreflang = f.lang.code;
+        a.textContent = 'Open'; a.setAttribute('aria-label','Open '+lang.name+' '+label(f)+' in a new tab'); row.append(a);
+      }
+      field.append(row);
+    }
+    box.append(field);
+  }
+  box.scrollTop = 0;
+}
+function changeGroup(files, add) {
+  for (const f of files) { if (add) selection.add(f); else selection.delete(f); }
+  showVersions(); invalidate(true);
+}
+function setOverrides() {
+  const box = el('addresses');
+  box.replaceChildren();
+  if (!online()) return;
+  for (const d of selected()) {
+    for (const f of d.files) {
+      const l = document.createElement('label'), control = document.createElement('input');
+      l.className = 'block';
+      l.textContent = d.title+' · '+f.lang.name+' · '+label(f)+' ('+f.path.split('/').pop()+')';
+      control.type = 'url'; control.autocomplete = 'off'; control.placeholder = 'https://…'; control.value = redirects.get(f) || '';
+      control.addEventListener('input',() => { redirects.set(f,control.value.trim()); invalidate(false); });
+      l.append(control); box.append(l);
+    }
+  }
+}
+
+function https(raw, folder) {
+  if (!raw || raw.length > 2048 || !/^https:\/\/[^/]/i.test(raw) ||
+      /[\x00-\x20\x7f\\?#@]|(?:^|\/)\.{1,2}(?:\/|$)|%(?:2e|2f|5c|25)/i.test(raw)) return '';
+  try {
+    const u = new URL(raw);
+    if (!u.hostname || u.username || u.password) return '';
+    if (folder && !u.pathname.endsWith('/')) u.pathname += '/';
+    return u.href;
+  } catch (_) { return ''; }
+}
+function folderURL() { return https(el('base').value.trim(), true); }
+function target(f) {
+  if (online() && redirects.get(f)) return https(redirects.get(f), false);
+  const root = folderURL();
+  return root ? root + (online() ? '' : 'files/') + pathURL(f.path) : '';
+}
+function selector(list, urlFor, type) {
+  // Use ordinary headings, lists and disclosure elements. A pasted block needs
+  // no IDs, CSS, events, iframe permission or AlloFlow runtime.
+  const preview = type === 'preview', page = type === 'page';
+  return list.map(doc => {
+    const heading = '<bdi lang="'+esc(doc.lang)+'">'+esc(doc.title)+'</bdi>';
+    const section = page ? '<article id="'+doc.key+'"><h2>'+heading+'</h2>' :
+      preview ? '<article><h3>'+heading+'</h3>' : '<div><p><strong>'+heading+'</strong></p>';
+    const menus = groups(doc.files).map((files, index) => {
+      const {code,name,dir} = files[0].lang;
+      const endonym = '<bdi lang="'+esc(code)+'" dir="'+dir+'">'+esc(name)+'</bdi>';
+      const anchors = files.map((f,i) => {
+        const same = files.filter(k => label(k,true) === label(f,true));
+        const extra = same.length > 1 ? ' ('+(same.indexOf(f)+1)+'/'+same.length+')' : '';
+        const labelLang = words[code.split('-')[0]] ? code : 'en';
+        const text = '<span lang="'+esc(labelLang)+'" dir="auto">'+esc(label(f,true)+extra)+'</span>';
+        if (preview) return '<li><span class="sample">'+text+'</span></li>';
+        return '<li><a href="'+esc(urlFor(f))+'" hreflang="'+esc(code)+'">'+text+'</a></li>';
+      }).join('\n');
+      const ul = '<ul dir="'+dir+'">\n'+anchors+'\n</ul>';
+      if (type === 'list') return '<p><strong>'+endonym+'</strong></p>\n'+ul;
+      return '<details'+(index === 0 ? ' open' : '')+'><summary>'+endonym+'</summary>\n'+ul+'\n</details>';
+    }).join('\n');
+    return section+'\n'+menus+(page || preview ? '\n</article>' : '\n</div>');
+  }).join('\n');
+}
+function publicPage(list, urlFor) {
+  const pageTitle = list.length === 1 ? list[0].title : title;
+  const nav = list.length > 1 ? '<nav aria-label="Documents"><ul>'+list.map(d =>
+    '<li><a href="#'+d.key+'"><bdi lang="'+esc(d.lang)+'">'+esc(d.title)+'</bdi></a></li>').join('')+'</ul></nav>' : '';
+  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'+
+    '<title>'+esc(pageTitle)+' · Languages and formats</title><style>'+
+    '*{box-sizing:border-box}body{margin:auto;padding:clamp(1rem,5vw,3rem);max-width:54rem;font:1.05rem/1.55 system-ui,sans-serif;background:#f5f8f7;color:#123349;overflow-wrap:anywhere}h1,h2{line-height:1.22;letter-spacing:-.02em}h1{font-size:clamp(1.5rem,5vw,2.2rem)}h2{font-size:1.27rem;margin:0 0 .9rem}article{background:white;border-radius:14px;border:1px solid #bed1d4;padding:clamp(.9rem,4vw,1.65rem);margin:1rem 0;scroll-margin-top:1rem}article:target{border-color:#0c694e}a{color:#0f5377;text-underline-offset:.18em}a,summary{display:inline-block;padding:.42em .1em}summary{display:list-item;font-weight:670;cursor:pointer;color:#07594b;padding:.7rem .35rem}details{border-top:1px solid #d1dfdf}ul{padding-inline-start:1.7rem;margin:.1rem 0 .8rem}:focus-visible{outline:3px solid #9e4314;outline-offset:3px}.skip{position:absolute;top:-12rem}.skip:focus{position:static}'+
+    '</style></head><body>'+(nav ? '<a class="skip" href="#documents">Skip document list</a>' : '')+
+    '<header><h1>'+(nav ? esc(title) : 'Languages and formats')+'</h1><p>Open a language to choose how to read or listen.</p></header>'+
+    nav+'<main id="documents">'+selector(list,urlFor,'page')+'</main></body></html>';
+}
+
+
+// A bounded, uncompressed ZIP32 writer. Blob parts avoid a second in-memory
+// copy of the whole archive. Paths come only from the vetted batch inventory.
+function zip(files) {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; ++i) {
+    let x = i;
+    for (let k = 0; k < 8; ++k) x = (x & 1) ? (0xedb88320 ^ (x >>> 1)) : x >>> 1;
+    table[i] = x;
+  }
+  const body = [], central = [], encoder = new TextEncoder();
+  let offset = 0, size = 0;
+  for (const [path, data] of files) {
+    const name = encoder.encode(path);
+    let crc = -1;
+    for (const byte of data) crc = (crc >>> 8) ^ table[(crc ^ byte) & 255];
+    const head = new DataView(new ArrayBuffer(30)), entry = new DataView(new ArrayBuffer(46));
+    head.setUint32(0,0x04034b50,true); head.setUint16(4,20,true); head.setUint16(6,2048,true);
+    head.setUint16(12,0x5021,true); head.setUint32(14,~crc,true);
+    head.setUint32(18,data.length,true); head.setUint32(22,data.length,true); head.setUint16(26,name.length,true);
+    entry.setUint32(0,0x02014b50,true); entry.setUint16(4,20,true);
+    new Uint8Array(entry.buffer).set(new Uint8Array(head.buffer,4,26),6);
+    entry.setUint32(42,offset,true);
+    body.push(head.buffer,name,data); central.push(entry.buffer,name);
+    offset += 30+name.length+data.length; size += 46+name.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+  end.setUint32(12,size,true); end.setUint32(16,offset,true);
+  return new Blob([...body,...central,end.buffer],{type:'application/zip'});
+}
+
+async function checkedBytes(f, localFiles) {
+  let buffer;
+  if (fromWeb) {
+    if (!f.source) throw new Error('Use the local editor with the original folder to package this file.');
+    const u = new URL(f.source,location.href);
+    if (u.origin !== location.origin) throw new Error('Choose files from the same showcase.');
+    const reply = await fetch(u,{mode:'same-origin',redirect:'error',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+    if (!reply.ok || !reply.body) throw new Error('Reopen the local editor to package '+f.path+'.');
+    const reader = reply.body.getReader();
+    const data = new Uint8Array(f.bytes);
+    let n = 0;
+    for (;;) {
+      const next = await reader.read();
+      if (next.done) break;
+      if (next.value.length+n > f.bytes) { await reader.cancel(); throw new Error('File size changed. Rebuild the review hub.'); }
+      data.set(next.value,n); n += next.value.length;
+    }
+    buffer = data.buffer.slice(0,n);
+  } else {
+    const file = localFiles.get(f.path);
+    if (!file || file.size !== f.bytes) throw new Error('Cannot match '+f.path+'. Choose the original batch folder or rebuild the review hub.');
+    buffer = await file.arrayBuffer();
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',buffer));
+  const hash = Array.from(digest,b => b.toString(16).padStart(2,'0')).join('');
+  if (!f.sha256 || hash !== f.sha256 || buffer.byteLength !== f.bytes) {
+    throw new Error('File changed since the review hub was built. Rebuild and review '+f.path+'.');
+  }
+  return new Uint8Array(buffer);
+}
+
+// The ZIP keeps approved bytes intact. Never pull in a companion file simply
+// because an HTML document referenced it. Use the hosted handoff if necessary.
+async function checkDependencies(f, data, paths) {
+  if (f.ext !== 'html') return;
+  const source = new TextDecoder().decode(data);
+  const inert = document.createElement('template');
+  inert.innerHTML = source;
+  const blocked = () => { throw new Error('Check linked files or active content in '+f.path+'. Select its approved companion files or use Already online.'); };
+  if (inert.content.querySelector('base,iframe,object,embed,meta[http-equiv="refresh" i],form,[srcdoc],[srcset]')) blocked();
+  // Keep the two audited, self-contained accessibility helpers byte-for-byte.
+  // A data-* marker by itself never authorizes active content.
+  const helpers = new Set([
+    '4c2084fe6edda0b2d2eb4c9b5224eb2f43133d62be90ec251814b66d75daba68', // scrolling table focus
+    'bafe5c039c8082f0bd18ab4e2c07e7b443e8c97c7b75bdda62eeb6fecf3f8a7f', // low-vision toolbar
+  ]);
+  for (const script of inert.content.querySelectorAll('script')) {
+    if (script.namespaceURI !== 'http://www.w3.org/1999/xhtml' ||
+        [...script.attributes].some(a => a.name !== 'data-allo-scroll-tabindex')) blocked();
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(script.textContent));
+    if (!helpers.has(Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,'0')).join(''))) blocked();
+  }
+  for (const node of inert.content.querySelectorAll('*')) {
+    for (const attr of node.attributes) {
+      if (attr.name.startsWith('on')) blocked();
+      if (!['href','src','xlink:href','poster','action','formaction','data','background'].includes(attr.name)) continue;
+      const raw = attr.value.trim();
+      if (!raw || raw.startsWith('#') || /^data:image\/(?:jpeg|png|gif|webp);base64,/i.test(raw)) continue;
+      if (node.localName === 'a' && /^(?:https?:\/\/|mailto:|tel:)/i.test(raw)) continue;
+      let dep;
+      try {
+        const u = new URL(raw,'https://local.invalid/files/'+pathURL(f.path));
+        if (u.origin !== 'https://local.invalid' || !u.pathname.startsWith('/files/')) blocked();
+        dep = decodeURIComponent(u.pathname.slice(7));
+      } catch (_) { blocked(); }
+      if (!paths.has(dep)) blocked();
+    }
+  }
+  if (/@import\b|url\s*\(\s*['"]?(?!data:|#)/i.test(source.replace(/<script\b[\s\S]*?<\/script>/gi,''))) blocked();
+}
+function save(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.download = name; a.href = url; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url),60000);
+}
+let revision = 0, working = false;
+function update() {
+  const list = selected(), chosen = [...selection];
+  const mode = el('style').value, hosted = online(), approved = el('confirm').checked && chosen.length > 0;
+  const bytes = chosen.reduce((sum,f) => sum+f.bytes,0);
+  const addressesOK = chosen.length > 0 && chosen.every(f => target(f)) && (!el('base').value.trim() || !!folderURL());
+  const folderOK = fromWeb || el('folder').files.length > 0;
+  const tooBig = bytes > maxBytes;
+  const code = addressesOK && approved;
+  el('counter').textContent = count(list.length,'document')+' · '+count(new Set(chosen.map(f => f.lang.code)).size,'language')+' · '+count(chosen.length,'file');
+  el('preview').innerHTML = list.length ? selector(list,null,'preview') : '<p class="note">Choose files to preview your menus.</p>';
+  el('picker').hidden = hosted || fromWeb;
+  el('overrides').hidden = !hosted;
+  el('baseLabel').textContent = hosted ? 'Where your approved files are hosted' : 'Where you will upload the website folder';
+  el('how').textContent = hosted ? 'Use links to files already cleared for public use. You can paste the menu directly into a page or download a standalone page.'
+    : 'Download and unzip the folder. Upload index.html and files together, keeping the folder structure. Link to index.html or paste the menu into your page.';
+  el('addressHelp').textContent = hosted
+    ? 'Use the HTTPS address corresponding to the original batch folder. If paths changed, provide individual links below.'
+    : 'Optional for ZIP download. Required to copy links. Enter the HTTPS folder that will contain index.html.';
+  el('usage').textContent = mode === 'link'
+    ? 'Use your editor’s Insert link option. The address works after upload. Replacing the folder updates the choices without changing this link.'
+    : mode === 'list' ? 'Paste into the HTML view if your site strips expandable menus. The links inherit the styling of your page.'
+    : 'Paste into a custom HTML block. The menus use ordinary HTML and work without JavaScript.';
+  el('markupLabel').textContent = mode === 'link' ? 'Address to copy' : 'Website code';
+  el('markup').value = !code ? '' : mode === 'link' ? folderURL()+'index.html'+(list.length === 1 ? '#'+list[0].key : '') : selector(list,target,mode);
+  el('codeBlock').hidden = !code;
+  el('markup').rows = mode === 'link' ? 2 : 6;
+  el('confirm').disabled = !chosen.length || working;
+  el('copy').textContent = mode === 'link' ? 'Copy link' : 'Copy HTML';
+  el('copy').disabled = !code || working;
+  el('download').textContent = hosted ? 'Download HTML page' : 'Download website ZIP'+(bytes ? ' · '+fmtSize(bytes) : '');
+  el('download').disabled = working || !approved || (hosted ? !addressesOK : !folderOK || tooBig || !globalThis.crypto?.subtle);
+  el('guidance').textContent = !chosen.length ? 'Start by selecting at least one version.' :
+    hosted && !addressesOK ? 'Provide a valid public HTTPS folder or a public address for each selected file. Leave off credentials, queries and fragments.' :
+    !hosted && tooBig ? 'The ZIP limit is 128 MB. Choose fewer files or use Already online.' :
+    !hosted && !globalThis.crypto?.subtle ? 'Open the editor locally or over HTTPS to verify copied files.' :
+    !hosted && !folderOK ? 'Choose your original folder for the ZIP. Only approved files you select are copied.' :
+    !approved ? 'Confirm approval to enable export.' :
+    !addressesOK ? 'Your ZIP can be tested offline. Enter a valid public HTTPS folder to copy links.' :
+    hosted ? 'Check that the file addresses open without signing in.' : 'Test the uploaded page before sharing its address.';
+}
+function invalidate(filesChanged) {
+  ++revision;
+  el('confirm').checked = false;
+  if (filesChanged) setOverrides();
+  status(''); update();
+}
+
+
+async function download() {
+  if (el('download').disabled || !el('confirm').checked || working) return;
+  const initial = revision, list = selected(), items = list.flatMap(d => d.files);
+  if (online()) {
+    save(new Blob([publicPage(list,target)],{type:'text/html;charset=utf-8'}),'index.html');
+    status('Page prepared. Open it locally and check each public link before upload.');
+    return;
+  }
+  working = true; update();
+  try {
+    const paths = new Set(), local = new Map(), catalogNames = new Set();
+    for (const f of items) {
+      const key = f.path.toLowerCase();
+      if (catalogNames.has(key)) throw new Error('Two selections use the same filename. Choose one version.');
+      paths.add(f.path); catalogNames.add(key);
+    }
+    // A translation can still have the expected bytes after the original was
+    // edited. Recheck its parent as well, without putting that file in the ZIP.
+    const required = new Map();
+    for (const file of items) {
+      for (const parent of file.checks || []) if (!paths.has(parent.path)) required.set(parent.path, parent);
+    }
+    if (!fromWeb) {
+      for (const file of el('folder').files) {
+        const relative = file.webkitRelativePath.split('/').slice(1).join('/');
+        if (paths.has(relative) || required.has(relative)) local.set(relative,file);
+      }
+    }
+    for (const parent of required.values()) {
+      await checkedBytes(parent,local);
+      if (initial !== revision) throw new Error('The selection changed. Confirm it and try again.');
+    }
+    const page = publicPage(list, f => 'files/'+pathURL(f.path));
+    const files = [['index.html',new TextEncoder().encode(page)]];
+    for (const [i,f] of items.entries()) {
+      status('Verifying file '+(i+1)+' of '+items.length+'…');
+      const data = await checkedBytes(f,local);
+      if (initial !== revision) throw new Error('The selection changed. Confirm it and try again.');
+      await checkDependencies(f,data,paths);
+      if (initial !== revision) throw new Error('The selection changed. Confirm it and try again.');
+      files.push(['files/'+f.path,data]);
+    }
+    save(zip(files),'website-documents.zip');
+    status('ZIP prepared with '+count(items.length,'file')+' and index.html. Unzip it and test index.html before uploading.');
+  } catch (error) {
+    status(error.message || 'Could not prepare the ZIP. Try the original folder.',true);
+  } finally { working = false; update(); }
+}
+function setupMode() {
+  el('single').disabled = online();
+  if (online() && el('style').value === 'link') el('style').value = 'menu';
+  invalidate(true);
+}
+el('all').onclick = () => changeGroup(active().files,true);
+el('none').onclick = () => changeGroup(active().files,false);
+el('every').onclick = () => changeGroup(candidates,true);
+el('clear').onclick = () => changeGroup(candidates,false);
+el('search').oninput = () => showTitles(el('document').value);
+el('document').onchange = showVersions;
+el('style').onchange = () => { status(''); update(); };
+el('confirm').onchange = () => { status(''); update(); };
+el('base').oninput = el('folder').onchange = () => invalidate(false);
+el('hosted').onchange = el('upload').onchange = setupMode;
+el('download').onclick = download;
+el('copy').onclick = async () => {
+  if (el('copy').disabled || !el('confirm').checked) return;
+  const box = el('markup');
+  try {
+    await navigator.clipboard.writeText(box.value);
+    status(el('style').value === 'link' ? 'Link copied.' : 'HTML copied. Paste it in the HTML view of your page.');
+  } catch (_) {
+    box.focus(); box.select(); status('The browser blocked automatic copying. The text is selected. Press Ctrl+C or Command+C.');
+  }
+};
+const held = catalog.filter(d => d.hold).length;
+el('summary').textContent = count(catalog.length,'document')+' · '+held+' on hold · '+count(candidates.length,'available file')+'.';
+el('find').hidden = catalog.length < 6;
+el('bulk').hidden = catalog.length < 2;
+el('base').value = baseURL;
+el('upload').checked = true;
+el('search').value = '';
+showTitles(location.hash.slice(1) || catalog.find(d => d.files.length)?.key);
+setupMode();
+window.addEventListener('pageshow', () => { el('confirm').checked = false; update(); });
+</script>
+</body>
+</html>

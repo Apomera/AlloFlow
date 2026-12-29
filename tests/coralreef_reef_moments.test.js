@@ -323,8 +323,8 @@ describe('reef moments seen', () => {
     const t = await mountTool();
     const col = () => t.host.querySelector('[data-moment-log]');
     expect(col(), 'the collection is there before the first dive').toBeTruthy();
-    expect(col().textContent).toContain('0 of 7 seen');
-    expect(col().querySelectorAll('[data-moment]')).toHaveLength(7);
+    expect(col().textContent).toContain('0 of 15 seen');
+    expect(col().querySelectorAll('[data-moment]')).toHaveLength(15);
     expect([...col().querySelectorAll('[data-seen="false"]')].every((li) => li.textContent.includes('Not seen yet'))).toBe(true);
     const engine = await startDive(t);
     await show(engine, [M.cots_scar]);
@@ -340,7 +340,7 @@ describe('reef moments seen', () => {
     const tile = col().querySelector('[data-moment="cleaning"]');
     expect(tile.getAttribute('data-seen')).toBe('true');
     expect(tile.textContent).toBe('A cleaning station is busySeen');
-    expect(col().textContent).toContain('1 of 7 seen');
+    expect(col().textContent).toContain('1 of 15 seen');
     // Looking at a moment counts at once.
     await show(engine, [M.turtle_breath]);
     await click(card(t).querySelector('[data-moment-look]'));
@@ -349,7 +349,7 @@ describe('reef moments seen', () => {
     const saved = t.data.coralReef;
     const t2 = await mountTool({ ...saved });
     const c2 = t2.host.querySelector('[data-moment-log]');
-    expect(c2.textContent).toContain('2 of 7 seen');
+    expect(c2.textContent).toContain('2 of 15 seen');
     expect(c2.querySelector('[data-moment="turtle_breath"]').getAttribute('data-seen')).toBe('true');
     expect(c2.querySelector('[data-moment="grazing"]').getAttribute('data-seen')).toBe('false');
     // First-seen time does not change on a second sighting.
@@ -423,6 +423,6 @@ describe('reef moments: accessibility and text', () => {
     expect(/__alloT\([^)]*\)\s*\+/.test(block)).toBe(false);
     const icons = SRC.slice(SRC.indexOf('var MOMENT_ICONS'), SRC.indexOf('var LANE_CSS_I1'));
     const paths = [...icons.matchAll(/: '([^']+)'/g)].map((m) => m[1]);
-    expect(new Set(paths).size).toBe(7);
+    expect(new Set(paths).size).toBe(15);
   });
 });

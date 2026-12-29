@@ -13,7 +13,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = 2;
+  var VERSION = 3;
   var ACTIVITY_IDS = ['comp_passage_item', 'comp_evidence_click', 'comp_organizer', 'comp_reflect'];
   var MAX_CUSTOM_CHARS = 6000;
 
@@ -85,8 +85,14 @@
       return p.replace(/\s+/g, ' ').trim();
     }).filter(Boolean);
     return paras.map(function (p) {
-      var sents = p.match(/[^.!?]+[.!?]+(?:"|'|”|’)?|[^.!?]+$/g) || [p];
-      return sents.map(function (s) { return s.trim(); }).filter(Boolean);
+      // Protect periods inside titles, times and decimal numbers. Preserve an
+      // actual sentence boundary after a time followed by a new sentence.
+      var token = '\uE000';
+      while (p.indexOf(token) >= 0) token += '\uE001';
+      var protectedText = p.replace(/\b(?:Mr|Ms|Mrs|Dr|Prof|Sr|Jr)\.(?=\s+[A-Z])|\b[ap]\.(?=m\.)|\bm\.(?=\s*(?:[,)]|[a-z]))|\d\.(?=\d)/g,
+        function (m) { return m.slice(0, -1) + token; });
+      var sents = protectedText.match(/[^.!?]+[.!?]+(?:"|'|”|’)?|[^.!?]+$/g) || [protectedText];
+      return sents.map(function (s) { return s.trim().split(token).join('.'); }).filter(Boolean);
     });
   }
 
@@ -1195,7 +1201,7 @@
     ]);
     var compTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.compTransferPending);
     if (compTransferActive) {
-      badges.appendChild(el('span', { class: 'cp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      badges.appendChild(el('span', { class: 'cp-transfer-banner', 'data-transfer-check-badge': '', text: 'After help \u00b7 Try this item' }));
     }
     var compWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.compWinStreak)) || 0;
     if (compWinStreak >= 2) {
@@ -1360,13 +1366,16 @@
         rescueStatus,
       ]);
       if (paragraphs.length >= 2) {
-        var altP = targetP === 0 ? 1 : 0;
+        var hintSeed = String(item.id || item.prompt || '') + '|' + targetP;
+        var altP = targetP + (targetP > 0 && (targetP === paragraphs.length - 1 || hintSeed.length % 2) ? -1 : 1);
         var altLbl = paraLabelFor(altP);
         var gcDone = false;
         var gcBox = el('div', { class: 'cp-rescue-check', 'data-comp-rescue-guided': '' });
         gcBox.appendChild(el('p', { class: 'cp-rescue-check-q', text: 'Stage 2 Guided Check (Not Scored): Which paragraph should you verify first for this question?' }));
         var gcBtns = [];
-        [pLbl, altLbl].forEach(function (optLabel, oi) {
+        var reverse = 0;
+        for (var ri = 0; ri < hintSeed.length; ri++) reverse = (reverse * 31 + hintSeed.charCodeAt(ri)) >>> 0;
+        (reverse % 2 ? [altLbl, pLbl] : [pLbl, altLbl]).forEach(function (optLabel, oi) {
           var gb = el('button', {
             type: 'button',
             class: 'cp-choice',
@@ -1374,11 +1383,11 @@
             on: {
               click: function () {
                 if (gcDone) return;
-                if (oi === 0) {
+                if (optLabel === pLbl) {
                   gcDone = true;
                   cpCheckDone = true;
                   syncCpBeat();
-                  gcBtns.forEach(function (bEl, bi) { bEl.disabled = true; if (bi === 0) bEl.className = 'cp-choice is-right'; });
+                  gcBtns.forEach(function (bEl, bi) { bEl.disabled = true; if (bi === oi) bEl.className = 'cp-choice is-right'; });
                   if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
                   if (cache) cache.compTransferPending = true;
                   rescueStatus.textContent = 'Exact spot! Re-read ' + pLbl + ' to verify your answer.';
@@ -1459,6 +1468,7 @@
             }
             var isRight = String(ch).trim().toLowerCase() === expected.toLowerCase();
             var outcome = ctx.answer(String(ch), isRight, {
+              choiceIndex: idx,
               correctText: 'Correct. Strong text-based reading.',
               retryText: 'Not quite. Look back at the highlighted paragraph and try another choice.',
               missedText: 'Check the highlighted sentence and explanation below.',
@@ -1476,11 +1486,8 @@
               });
               spotlightEvidence(true);
             } else if (outcome === 'retry') {
-              tried[idx] = true;
-              btn.className = 'cp-choice is-tried';
-              btn.setAttribute('aria-disabled', 'true');
               ctx.support('lookback_used');
-              spotlightEvidence(false);
+              markTried();
               recordMissAndMaybeRescue();
             } else if (outcome === 'missed') {
               locked = true;
@@ -1500,6 +1507,13 @@
         el('span', { class: 'cp-choice-key', 'aria-hidden': 'true', text: letters.charAt(idx) || String(idx + 1) }),
         el('span', { text: String(ch) }),
       ]);
+      function markTried() {
+        tried[idx] = true;
+        btn.className = 'cp-choice is-tried';
+        btn.setAttribute('aria-disabled', 'true');
+        spotlightEvidence(false);
+      }
+      if (ctx.triedChoice && ctx.triedChoice(idx)) markTried();
       buttons.push(btn);
       list.appendChild(btn);
     });
@@ -2094,6 +2108,13 @@
     var target = String(raw && (raw.target || raw.answer) || '').trim();
     var paragraphs = cloneParagraphs(raw && raw.paragraphs);
     if (!target || !paragraphs.length) return { missing: ['paragraphs', 'target'] };
+    if (Array.isArray(raw.evidenceAnchors)) {
+      var keys = [target].concat(raw.altTargets || []);
+      if (raw.evidenceAnchors.length !== keys.length || raw.evidenceAnchors.some(function (a, i) {
+        return !a || !Array.isArray(a.at) || a.at.join(':') !== keys[i] ||
+          !paragraphs[a.at[0]] || paragraphs[a.at[0]][a.at[1]] !== a.excerpt;
+      })) return { missing: ['review_evidence'] };
+    }
     return {
       item: {
         word: raw.word || 'comp_evidence',
@@ -2147,6 +2168,11 @@
     var selectedChipId = '';
     var assigned = Object.create(null);
     var slotState = Object.create(null);
+    var board = !isCheck && ctx.readingDraft;
+    if (board && board.value) {
+      board.value.slots.forEach(function (n, i) { if (n >= 0) assigned[slots[i].id] = chips[n].id; });
+      if (board.value.picked >= 0) selectedChipId = chips[board.value.picked].id;
+    }
     var chipBtns = Object.create(null);
     var slotBtns = Object.create(null);
     var paraNodes = [];
@@ -2457,6 +2483,12 @@
     }
 
     function paintBoard() {
+      if (board && !locked) {
+        board.set({
+          slots: slots.map(function (s) { return chips.indexOf(chipById[assigned[s.id]]); }),
+          picked: chips.indexOf(chipById[selectedChipId])
+        });
+      }
       chips.forEach(function (c) {
         var b = chipBtns[c.id];
         if (!b) return;
@@ -2777,6 +2809,7 @@
     }
 
     qPane.appendChild(el('div', { class: 'cp-actions' }, [submitBtn, clearBtn]));
+    if (board && board.value) paintBoard();
     split.appendChild(qPane);
     ctx.root.appendChild(split);
 
@@ -2860,7 +2893,7 @@
       el('p', { class: 'cp-cite-hint', text: 'Tip: Click any sentence below to insert a quoted citation into your response.' }),
     ]));
 
-    var ta = el('textarea', { class: 'cp-textarea', rows: '6', maxlength: '1400', 'aria-label': 'Your text-based response', placeholder: 'State your claim, click a sentence on the left to cite text evidence, and explain your reasoning\u2026' });
+    var ta = el('textarea', { class: 'cp-textarea', rows: '6', maxlength: '1400', autocomplete: 'off', 'aria-label': 'Your text-based response', placeholder: 'State your claim, click a sentence on the left to cite text evidence, and explain your reasoning\u2026' });
     var countEl = el('p', { class: 'cp-count', role: 'status', text: '0 words (aim for 15+ words)' });
     var cerClaimPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'claim', text: '\u25CB Claim (15+ words)' });
     var cerEvPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'evidence', text: '\u25CB Text citation' });
@@ -2874,6 +2907,7 @@
     var copyCerStatus = el('p', { class: 'cp-count', 'data-cp-copy-status': '', role: 'status', 'aria-live': 'polite', text: '' });
 
     function refreshCerStatus() {
+      if (ctx.readingDraft && !locked) ctx.readingDraft.set(ta.value);
       var val = String(ta.value || '').trim();
       var wc = val ? val.split(/\s+/).filter(Boolean).length : 0;
       var hasClaim = wc >= 15;
@@ -3075,8 +3109,8 @@
       on: {
         click: function () {
           if (locked || ctx.isDone()) return;
-          var val = String(ta.value || '').trim();
-          if (!val) { countEl.textContent = 'Write a short response above before saving.'; ta.focus(); return; }
+          var val = String(ta.value || '');
+          if (!val.trim()) { countEl.textContent = 'Write a short response above before saving.'; ta.focus(); return; }
           locked = true;
           ta.disabled = true;
           saveBtn.disabled = true;
@@ -3115,9 +3149,10 @@
         },
       },
     });
-    copyCerBtn = !ctx.check ? el('button', {
+    copyCerBtn = !ctx.check && !ctx.sharedReadingStation ? el('button', {
       type: 'button',
       'data-cp-copy-cer': '',
+      title: 'Copy on a private device only. Someone else using this device could paste your response.',
       disabled: true,
       text: 'Copy My CER',
       on: {
@@ -3125,7 +3160,7 @@
           var val = String(ta.value || '').trim();
           if (!val) return;
           var winRef = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
-          var done = function () { copyCerStatus.textContent = 'Copied your CER response to clipboard.'; };
+          var done = function () { copyCerStatus.textContent = 'Copied your CER response. Others on this device could paste it too.'; };
           try {
             if (winRef && winRef.navigator) {
               winRef.navigator.clipboard.writeText(val).then(done, function () { copyCerStatus.textContent = val; });
@@ -3145,6 +3180,10 @@
     qPane.appendChild(el('div', { class: 'cp-actions' }, copyCerBtn ? [saveBtn, mentorBtn, copyCerBtn] : [saveBtn, mentorBtn]));
     if (copyCerBtn) qPane.appendChild(copyCerStatus);
     qPane.appendChild(mentorCard);
+    if (ctx.readingDraft && ctx.readingDraft.value) {
+      ta.value = ctx.readingDraft.value;
+      refreshCerStatus();
+    }
     split.appendChild(qPane);
     ctx.root.appendChild(split);
 
@@ -3540,6 +3579,34 @@
     if (!resolved || !resolved.paragraphs || !resolved.paragraphs.length) {
       throw new Error('Could not resolve passage text for ' + rec.id);
     }
+    // Audio files are indexed against the original fragments. Only re-use a
+    // recording when the entire displayed sentence matches its source text.
+    if (bank.anchoredItems && resolved.text) {
+      var display = splitPassage(resolved.text);
+      if (display.length === resolved.paragraphs.length && display.some(function (para, i) {
+        return para.length !== resolved.paragraphs[i].length;
+      })) {
+        var original = resolved.paragraphs;
+        var audioMap = {};
+        display.forEach(function (para, i) {
+          para.forEach(function (sentence, j) {
+            var old = original[i].indexOf(sentence);
+            if (old !== -1) audioMap['s_' + i + '_' + j] = 's_' + i + '_' + old;
+          });
+        });
+        resolved = Object.assign({}, resolved, {
+          paragraphs: display, sentenceClipMap: audioMap,
+          items: bank.anchoredItems(resolved.items, display).map(function (it) {
+            if (it.kind === 'evidence_click') return it;
+            var p = it.evidenceParagraph, s = it.evidenceSentence;
+            if (!original[p] || display[p].length === original[p].length) return it;
+            var cue = original[p][s];
+            var at = display[p].findIndex(function (line) { return cue && line.indexOf(cue) !== -1; });
+            return Object.assign({}, it, { evidenceSentence: at < 0 ? 0 : at });
+          })
+        });
+      }
+    }
     var genreNames = {
       informational: 'Informational',
       literary: 'Literary & Narrative',
@@ -3646,6 +3713,13 @@
     var adaptiveStepDown = !isCheck && opts.adaptiveStepDown !== false;
     var splitIndex = Number(src.textSplitIndex) > 0 ? Math.floor(Number(src.textSplitIndex)) : 0;
     var audioBundle = sanitizeSentenceAudio(opts.sentenceAudio);
+    if (audioBundle && src.sentenceClipMap) {
+      var matched = {};
+      Object.keys(src.sentenceClipMap).forEach(function (key) {
+        matched[key] = audioBundle.audio[src.sentenceClipMap[key]];
+      });
+      audioBundle = sanitizeSentenceAudio(matched);
+    }
     var sentenceAudioKeys = audioBundle ? audioBundle.keys : undefined;
     var passageGlossary = (!isCheck && opts.includeGlossary !== false)
       ? extractPassageGlossary(src.paragraphs, { morphBank: opts.morphBank, maxGlossaryWords: 8 })
@@ -3687,6 +3761,7 @@
             evidenceParagraph: it.evidenceParagraph,
             evidenceSentence: it.evidenceSentence,
             target: targetCoord,
+            evidenceAnchors: it.evidenceAnchors,
             altTargets: altCoords,
             strategyCue: it.strategyCue,
             workedExplanation: it.workedExplanation,
@@ -3697,7 +3772,7 @@
         });
       } else {
         var ans = it.choices[it.answerIndex != null ? it.answerIndex : 0];
-        var shuffled = seededShuffle(it.choices, 'comp-ch|' + src.id + '|' + (it.id || idx));
+        var shuffled = it.balanced ? it.choices : seededShuffle(it.choices, 'comp-ch|' + src.id + '|' + (it.id || idx));
         blocks.push({
           activity: 'comp_passage_item',
           title: it.skillLabel || 'Guided Comprehension',
@@ -3788,7 +3863,7 @@
     var lesson = {
       schema: 'alloflow-take-home-lesson/v2',
       lessonId: 'comprehension-' + slug(src.id + '-' + title, 36),
-      revision: 1,
+      revision: src.id === 'custom' ? 1 : 2,
       title: title,
       mode: isCheck ? 'probe' : 'practice',
       learner: str(opts.learner || opts.codeName || '', 40) || undefined,
@@ -3896,7 +3971,8 @@
     var qItems = src.items.map(function (it, idx) {
       var pText = (idx + 1) + '. [' + (it.skillLabel || 'Strategy') + '] ' + it.prompt;
       if (it.kind === 'mc' && Array.isArray(it.choices)) {
-        pText += '\n   ' + it.choices.map(function (c, ci) { return String.fromCharCode(65 + ci) + ') ' + c; }).join('\n   ');
+        var shown = it.balanced ? it.choices : seededShuffle(it.choices, 'comp-ch|' + src.id + '|' + (it.id || idx));
+        pText += '\n   ' + shown.map(function (c, ci) { return String.fromCharCode(65 + ci) + ') ' + c; }).join('\n   ');
       } else {
         pText += '\n   Write the paragraph number and sentence that proves your answer: ________________________';
       }

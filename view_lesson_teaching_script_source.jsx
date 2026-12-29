@@ -207,6 +207,17 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
       if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
       if (event.key === 'Escape') {
         if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const activeEl = document.activeElement;
+        try { if (activeEl && activeEl.tagName === 'SELECT' && typeof activeEl.matches === 'function' && activeEl.matches(':open')) return; } catch (_) {}
+        const openDetails = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]'))
+          || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+        if (openDetails && node && node.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          try { openDetails.querySelector(':scope > summary')?.focus(); } catch (_) {}
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         onBackRef.current?.();
@@ -296,6 +307,8 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
           const area = document.createElement('textarea');
           area.value = content;
           area.setAttribute('readonly', '');
+          area.setAttribute('aria-hidden', 'true');
+          area.tabIndex = -1;
           area.style.position = 'fixed';
           area.style.opacity = '0';
           document.body.appendChild(area);
@@ -419,8 +432,28 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
       move(stepIndex + 1);
     }
   };
+  const handleSpokenToolbarKeyDown = event => {
+    if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key;
+    if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+    const bar = event.currentTarget;
+    if (!bar) return;
+    const buttons = Array.from(bar.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true');
+    if (buttons.length < 2) return;
+    const idx = buttons.indexOf(document.activeElement);
+    if (idx === -1) return;
+    const isRtl = spokenIsRtl || (typeof document !== 'undefined' && document.documentElement?.dir === 'rtl');
+    let nextIdx = idx;
+    if (key === 'Home') nextIdx = 0;
+    else if (key === 'End') nextIdx = buttons.length - 1;
+    else if (key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + buttons.length) % buttons.length : (idx + 1) % buttons.length;
+    else if (key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % buttons.length : (idx - 1 + buttons.length) % buttons.length;
+    event.preventDefault();
+    event.stopPropagation();
+    try { buttons[nextIdx].focus(); } catch (_) {}
+  };
   return <dialog ref={surface} data-spoken-directions data-spoken-shortcuts="ArrowLeft ArrowRight Space" aria-modal="true" onCancel={event => { event.preventDefault(); onBack(); }} onKeyDown={handleTeleprompterKeyDown} style={{ position: 'fixed', inset: 0, margin: 0, width: '100vw', maxWidth: 'none', height: '100dvh', maxHeight: 'none', overflowY: 'auto' }} className="min-w-0 space-y-4 border-0 bg-white p-4 text-slate-900 sm:p-6" aria-label={tr('spoken_view', 'Spoken directions')}>
-    <div className="flex flex-wrap gap-2">
+    <div data-spoken-toolbar="true" onKeyDown={handleSpokenToolbarKeyDown} className="flex flex-wrap gap-2">
       <button ref={back} type="button" className={button} onClick={onBack}>{tr('full_script', 'Full script')}</button>
       <button type="button" className={button} aria-pressed={large} onClick={() => setLarge(value => !value)}>{tr('larger_text', 'Larger text')}</button>
       <button type="button" className={button} aria-pressed={fullscreen} onClick={async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else if (document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen(); if (!alive.current) { await document.exitFullscreen(); return; } ownsFullscreen.current = true; } else throw new Error(tr('fullscreen_unavailable', 'Full screen is unavailable in this browser.')); } catch (error) { if (alive.current) setStatus(_ltsText(error?.message || error) || tr('fullscreen_unavailable', 'Full screen is unavailable in this browser.')); } }}>{fullscreen ? tr('exit_fullscreen', 'Exit full screen') : tr('fullscreen', 'Full screen')}</button>
@@ -881,6 +914,10 @@ function LessonTeachingScriptPanel(props) {
     const empty = new Set();
     setCompletedSteps(empty);
     persistCompletedSteps(empty);
+    scheduleFocus(() => {
+      const firstDone = document.querySelector('[data-script-step-done="0"]');
+      if (firstDone && firstDone.isConnected && typeof firstDone.focus === 'function') firstDone.focus();
+    });
   };
   const [speakingStepIdx, setSpeakingStepIdx] = React.useState(null);
   const stepSpeechTokenRef = React.useRef(0);
@@ -1238,6 +1275,8 @@ function LessonTeachingScriptPanel(props) {
           const area = document.createElement('textarea');
           area.value = text;
           area.setAttribute('readonly', '');
+          area.setAttribute('aria-hidden', 'true');
+          area.tabIndex = -1;
           area.style.position = 'fixed';
           area.style.opacity = '0';
           document.body.appendChild(area);
@@ -1756,7 +1795,17 @@ function LessonTeachingScriptPanel(props) {
             </div>
           </div>}
           {/* Reference material: collapsed so the steps stay the focus; each step already cites the guidance it used. */}
-          <details className="border-t border-slate-200 pt-4" data-script-sources>
+          <details className="border-t border-slate-200 pt-4" data-script-sources onKeyDown={event => {
+            if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const openDetails = (document.activeElement && typeof document.activeElement.closest === 'function' && document.activeElement.closest('details[open]'))
+              || (event.target && typeof event.target.closest === 'function' && event.target.closest('details[open]'));
+            if (openDetails && event.currentTarget.contains(openDetails)) {
+              event.preventDefault();
+              event.stopPropagation();
+              openDetails.open = false;
+              try { openDetails.querySelector(':scope > summary')?.focus(); } catch (_) {}
+            }
+          }}>
             <summary className="min-h-11 cursor-pointer rounded py-2.5 font-black text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"><h5 className="inline">{tr('sources', 'Teaching sources and evidence')}</h5>{sources.length ? ' (' + sources.length + ')' : ''}</summary>
             <div className="mt-3 space-y-3">
             {sources.length ? <ul className="space-y-3">{sources.map((source, index) => {

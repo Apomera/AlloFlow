@@ -32,24 +32,13 @@ function hexish(value) {
 }
 
 describe('brainAtlas — canvas-drawn data colours are concrete', () => {
-  it('every sleep-stage label carries a canvas-parsable colour', () => {
-    const start = src.indexOf('var stageLabels');
-    expect(start, 'stageLabels not found').toBeGreaterThan(-1);
-    const end = src.indexOf('];', start);
-    const block = src.slice(start, end);
-    const colours = [...block.matchAll(/color:\s*'([^']+)'/g)].map((m) => m[1]);
-    expect(colours.length).toBeGreaterThanOrEqual(5);
-    colours.forEach((c) => {
-      expect(c, 'stage colour must not be a CSS var(): ' + c).not.toMatch(/^var\(/);
-      expect(hexish(c), 'stage colour must be canvas-parsable: ' + c).toBe(true);
-    });
-  });
-
-  it('the hypnogram really does feed these colours to canvas', () => {
-    // guards the premise: if the drawing changes, this test should be revisited
-    // f7b4d993f darkens four label colours for text contrast; every other stage still draws sl.color.
-    expect(src.includes("ctx.fillStyle = ({ '#94a3b8': '#475569', '#a855f7': '#7e22ce', '#38bdf8': '#0369a1', '#3b82f6': '#1d4ed8' })[sl.color] || sl.color;"), 'labels fill from sl.color').toBe(true);
-    expect(src).toMatch(/ctx\.strokeStyle = sl\.color \+ '20'/);
+  it('the pictures of sleep, EEG and growth before birth paint with concrete colours', () => {
+    const start = src.indexOf('if (currentView.isSleep) {'), end = src.indexOf('if (currentView.isStim) {', start);
+    expect(start, 'sleep picture not found').toBeGreaterThan(-1); expect(end).toBeGreaterThan(start);
+    const block = src.slice(start, end), colours = [...block.matchAll(/(?:fillStyle|strokeStyle|shadowColor) = ([^;]+);/g)].map((m) => m[1]);
+    expect(colours.length).toBeGreaterThan(20);
+    colours.forEach((c) => expect(c, 'canvas cannot read a CSS var(): ' + c).not.toMatch(/var\(/));
+    expect([...block.matchAll(/'(#[^']*)'/g)].map((m) => m[1]).filter((c) => !hexish(c))).toEqual([]);
   });
 });
 

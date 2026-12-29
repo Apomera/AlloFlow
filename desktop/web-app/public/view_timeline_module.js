@@ -420,7 +420,7 @@ function _ensureTimelineViewA11yCss() {
     if (document.getElementById('allo-timeline-view-a11y-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-timeline-view-a11y-css';
-    st.textContent = ['[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] button:focus-visible,[data-timeline-view="true"] input:focus-visible,[data-timeline-view="true"] select:focus-visible,[data-timeline-view="true"] textarea:focus-visible,[data-timeline-view="true"] summary:focus-visible{outline:3px solid #4338ca;outline-offset:2px}', '[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] select,[data-timeline-view="true"] textarea,[data-timeline-view="true"] summary,[data-timeline-view="true"] label{touch-action:manipulation;box-sizing:border-box}', '[data-timeline-axis="true"]{padding-inline-start:3rem;border-inline-start-width:2px;border-inline-start-style:solid}', '[data-timeline-axis-arrow="true"]{inset-inline-start:-5px}', '[data-timeline-axis-dot="true"]{inset-inline-start:-57px}', '@media(min-width:640px){[data-timeline-axis="true"]{padding-inline-start:4rem}[data-timeline-axis-dot="true"]{inset-inline-start:-73px}}', '@media(max-width:639px){[data-timeline-move-controls]{flex-direction:row;margin-top:0}[data-timeline-fields]{flex-basis:100%;order:1}}', '@media(forced-colors:active){[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] select,[data-timeline-view="true"] textarea,[data-timeline-view="true"] summary{border-color:ButtonText!important}}', '@media(prefers-reduced-motion:reduce){[data-timeline-view="true"] *{animation:none!important;transition:none!important}}', '@media screen{', '/* Reading themes (tinted & dim) */', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where(div,section,article,aside,details,summary,label,span)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:var(--allo-rt-surface-raised,#fffdf8)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-red-50"],[class*="bg-rose-100"]):not(button){background-color:var(--allo-rt-surface-muted,#f5efe2)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where(h1,h2,h3,h4,p,span,li,label,strong,em,summary,div){color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"]),:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"]) *{color:#ffffff!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#94a3b8)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]) *{color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :is(input:not([type="range"]),textarea,select){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#64748b)!important;color:var(--allo-rt-fg,#1e293b)!important}', /* Dark theme */
+    st.textContent = ['[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] button:focus-visible,[data-timeline-view="true"] input:focus-visible,[data-timeline-view="true"] select:focus-visible,[data-timeline-view="true"] textarea:focus-visible,[data-timeline-view="true"] summary:focus-visible{outline:3px solid #4338ca;outline-offset:2px}', '[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] select,[data-timeline-view="true"] textarea,[data-timeline-view="true"] summary,[data-timeline-view="true"] label{touch-action:manipulation;box-sizing:border-box}', '[data-timeline-axis="true"]{padding-inline-start:3rem;border-inline-start-width:2px;border-inline-start-style:solid}', '[data-timeline-jump]{container:step-bar / inline-size;max-inline-size:100%;min-inline-size:0}', '[data-timeline-jump]>div{display:flex;align-items:center;gap:.375rem;padding:.25rem .5rem;min-width:0;overflow-wrap:anywhere}', '[data-timeline-jump] :is(button,select){box-sizing:border-box;min-inline-size:44px;min-block-size:44px;padding:.25rem .5rem;touch-action:manipulation;line-height:1.25!important}', '[data-timeline-jump] [aria-current=step]{text-decoration:underline;text-underline-offset:.2em}', '[data-timeline-jump] [data-timeline-pills]{display:flex;align-items:center;gap:4px}', '[data-timeline-jump] select{flex:1 1 8rem;min-width:0;max-width:18rem}', '[data-timeline-jump] [data-timeline-pills]+select{display:none}', '[data-timeline-jump] kbd{display:none}', '@container step-bar (min-width:52rem){[data-timeline-jump] kbd{display:inline;margin-inline-start:1rem}}', '[data-timeline-jump] [data-resource-scroll-top]{margin-inline-start:auto;max-inline-size:45%;white-space:normal}', '@container step-bar (max-width:42rem){[data-timeline-jump] [data-timeline-pills]{display:none}[data-timeline-jump] [data-timeline-pills]+select{display:block}}', '@container step-bar (max-width:20rem){[data-timeline-jump] [data-resource-scroll-top]>span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}}', '[data-timeline-jump] :focus-visible,[data-timeline-destination]:focus-visible{outline:3px solid #4338ca;outline-offset:1px}', ':is(.theme-dark,html.dark) [data-timeline-jump] :is(button,select){background:#1e293b;color:#f1f5f9;border-color:#94a3b8}', ':is(.theme-dark,html.dark) [data-timeline-jump] [aria-current=step]{background:#c7d2fe;color:#1e1b4b}', ':is(.theme-dark,html.dark) [data-timeline-jump] :focus-visible,:is(.theme-dark,html.dark) [data-timeline-destination]:focus-visible{outline-color:#c7d2fe}', '.theme-contrast [data-timeline-jump] :is(button,select){border:2px solid currentColor!important}', '@media(forced-colors:active){[data-timeline-jump] :focus-visible,[data-timeline-destination]:focus-visible{outline-color:Highlight!important}}', '[data-timeline-axis-arrow="true"]{inset-inline-start:-5px}', '[data-timeline-axis-dot="true"]{inset-inline-start:-57px}', '@media(min-width:640px){[data-timeline-axis="true"]{padding-inline-start:4rem}[data-timeline-axis-dot="true"]{inset-inline-start:-73px}}', '@media(max-width:639px){[data-timeline-move-controls]{flex-direction:row;margin-top:0}[data-timeline-fields]{flex-basis:100%;order:1}}', '@media(forced-colors:active){[data-timeline-row]:focus-visible,[data-timeline-move]:focus-visible,[data-timeline-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-timeline-view="true"] button,[data-timeline-view="true"] input,[data-timeline-view="true"] select,[data-timeline-view="true"] textarea,[data-timeline-view="true"] summary{border-color:ButtonText!important}}', '@media(prefers-reduced-motion:reduce){[data-timeline-view="true"] *{animation:none!important;transition:none!important}}', '@media screen{', '/* Reading themes (tinted & dim) */', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where(div,section,article,aside,details,summary,label,span)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:var(--allo-rt-surface-raised,#fffdf8)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-red-50"],[class*="bg-rose-100"]):not(button){background-color:var(--allo-rt-surface-muted,#f5efe2)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :where(h1,h2,h3,h4,p,span,li,label,strong,em,summary,div){color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"]),:is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"]) *{color:#ffffff!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#94a3b8)!important;color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]) *{color:var(--allo-rt-fg,#1e293b)!important}', ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-timeline-view="true"] :is(input:not([type="range"]),textarea,select){background-color:var(--allo-rt-control,#fffaf0)!important;border-color:var(--allo-rt-border,#64748b)!important;color:var(--allo-rt-fg,#1e293b)!important}', /* Dark theme */
     ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)){color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,details,summary,label,span)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:#1e293b!important;border-color:#334155!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-red-50"],[class*="bg-rose-100"]):not(button){background-color:#0f172a!important;border-color:#475569!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,p,span,li,label,strong,em,summary,div){color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(.text-indigo-700,.text-indigo-800,.text-indigo-900){color:#c7d2fe!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(.text-emerald-700,.text-emerald-800,.text-emerald-900){color:#a7f3d0!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(.text-amber-700,.text-amber-800,.text-amber-900){color:#fde68a!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(.text-red-700,.text-red-800,.text-rose-700,.text-rose-900){color:#fecaca!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled):not([aria-disabled="true"]){background-color:#4338ca!important;border-color:#818cf8!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :is([class*="bg-amber-700"]):not(:disabled):not([aria-disabled="true"]){background-color:#b45309!important;border-color:#fbbf24!important;color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"]):not(:disabled):not([aria-disabled="true"]) *{color:#ffffff!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:#1e293b!important;border-color:#64748b!important;color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]) *{color:#f1f5f9!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]) *{color:#94a3b8!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :is(input:not([type="range"]),textarea,select){background-color:#0f172a!important;border-color:#64748b!important;color:#f8fafc!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :is(input,textarea)::placeholder{color:#cbd5e1!important}', ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #93c5fd!important;outline-offset:2px}', /* High contrast theme */
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,details,summary,label,span)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:#000000!important;border-color:#ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,p,span,li,label,strong,em,summary,div,svg){color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(.text-red-700,.text-red-800,.text-rose-700,.text-rose-900){color:#ff8080!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,summary){color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"],[class*="bg-yellow-400"]):not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-amber-700"],[class*="bg-yellow-400"]):not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):not([aria-expanded="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]){background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):not([aria-expanded="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-amber-700"]):not([class*="bg-yellow-400"]) *{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-expanded="true"]):not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-expanded="true"]):not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;border-color:#ffff00!important;color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-expanded="true"]):hover:not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;border-color:#ffff00!important;color:#ffff00!important;outline:2px solid #ffffff!important;outline-offset:1px!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-expanded="true"]):hover:not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]){background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) label[data-timeline-upload-image]{background-color:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) [data-timeline-axis-arrow="true"]{border-top-color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :is(input:not([type="range"]),textarea,select){background-color:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :is(input,textarea)::placeholder{color:#ffff00!important}', ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-timeline-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}', '}'].join('\n');
     document.head.appendChild(st);
@@ -450,6 +450,8 @@ function timelineBuildPortfolioHtml(opts) {
     exportedDate = '';
   }
   const overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note) ? `<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ${esc(teacherOverride.score || teacherOverride.grade || 'Reviewed')}${teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : ''}</p></section>` : '';
+  const progress = includeOrderedKey && Array.isArray(cfg.teacherProgress?.rows) ? cfg.teacherProgress : null;
+  const progressHtml = progress?.rows.length ? '<section class="card" data-organizer-progress><h2>' + esc(progress.heading) + '</h2><ol>' + progress.rows.map(row => '<li style="white-space:pre-wrap;overflow-wrap:anywhere" dir="auto">' + esc(row) + '</li>').join('') + '</ol></section>' : '';
   const sequenceHtml = includeOrderedKey && items.length ? `<section class="card"><h2>Reference Sequence (${items.length} steps)</h2><ol>${items.map(it => `<li><strong>${esc(it.date || '')}:</strong> ${esc(it.event || '')}</li>`).join('')}</ol></section>` : `<section class="card"><h2>Sequence Summary</h2><p><strong>Total Steps:</strong> ${items.length}${progressionLabel ? ' &bull; <strong>Ordered by:</strong> ' + esc(progressionLabel) : ''}</p><p class="muted">Reference order is withheld in student exports so you can practice sequencing without spoilers.</p></section>`;
   const integrityHtml = audit.verbatimCopyWarning ? `<p style="margin-top:8px;padding:8px 10px;background:#fffbeb;border:1px solid #f59e0b;border-radius:6px;font-size:12px;color:#78350f"><strong>Originality Notice:</strong> Reasoning copies timeline event text word-for-word without explaining cause and order in own words.</p>` : audit.isNonEffort && reasoningText ? `<p style="margin-top:8px;padding:8px 10px;background:#fff1f2;border:1px solid #fda4af;border-radius:6px;font-size:12px;color:#881337"><strong>Effort Check:</strong> Reasoning appears to be placeholder or non-effort text.</p>` : '';
   const _tlRawLang = String(cfg.lang || cfg.language || typeof document !== 'undefined' && document.documentElement && document.documentElement.lang || 'en').trim();
@@ -482,7 +484,7 @@ function timelineBuildPortfolioHtml(opts) {
   };
   const _tlLang = _tlLangMap[_tlRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_tlRawLang) ? _tlRawLang : 'en');
   const _tlDir = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_tlLang) ? 'rtl' : 'ltr';
-  return `<!DOCTYPE html><html lang="${esc(_tlLang)}" dir="${_tlDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Timeline Portfolio: ${esc(title)}</title><style>:root{color-scheme:${p.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:${p.text};line-height:1.6;background:${p.bg}}header{border-bottom:3px solid ${p.accent};padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:${p.h1}}h2{font-size:15px;margin:0 0 10px;color:${p.h2};border-inline-start:4px solid ${p.h2Bar};padding-inline-start:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:${p.muted}}.card{background:${p.cardBg};border:1px solid ${p.border};border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:${p.overrideBg};border:2px solid ${p.overrideBorder}}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:${p.reasonBg};border-inline-start:3px solid ${p.reasonBorder};padding:12px;border-radius:6px;color:${p.text}}.pill{display:inline-block;background:${p.pillBg};border:1px solid ${p.pillBorder};color:${p.pillText};font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}.muted{color:${p.muted};font-size:12px}ol{padding-inline-start:20px}li{margin-bottom:6px;font-size:13px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ${p.footerBorder};font-size:11px;color:${p.muted};text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#312e81!important;border-left-color:#6366f1!important}.meta,.muted,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.reasoning{background:#f8fafc!important;border-left-color:#4f46e5!important;color:#0f172a!important}.pill{background:#eef2ff!important;border-color:#c7d2fe!important;color:#3730a3!important}}</style></head><body><header><h1>&#128338; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header><main>${overrideHtml}<section class="card"><h2>Student Order &amp; Causation Reasoning</h2><div class="reasoning">${reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)'}</div>${integrityHtml}<p style="margin-top:8px"><span class="pill">${audit.wordCount} words</span> <span class="pill">${audit.hasCausalOrOrderReasoning ? '&#10003; Order / cause-effect reasoning included' : 'Tip: Explain how one step leads to the next'}</span></p></section>${sequenceHtml}</main><footer>Generated by AlloFlow Timeline &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
+  return `<!DOCTYPE html><html lang="${esc(_tlLang)}" dir="${_tlDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Timeline Portfolio: ${esc(title)}</title><style>:root{color-scheme:${p.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px;color:${p.text};line-height:1.6;background:${p.bg}}header{border-bottom:3px solid ${p.accent};padding-bottom:12px;margin-bottom:18px}h1{font-size:21px;margin:0 0 6px;color:${p.h1}}h2{font-size:15px;margin:0 0 10px;color:${p.h2};border-inline-start:4px solid ${p.h2Bar};padding-inline-start:8px}.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:${p.muted}}.card{background:${p.cardBg};border:1px solid ${p.border};border-radius:10px;padding:14px 16px;margin-bottom:16px;page-break-inside:avoid}.override-card{background:${p.overrideBg};border:2px solid ${p.overrideBorder}}.reasoning{white-space:pre-wrap;font-family:Georgia,serif;background:${p.reasonBg};border-inline-start:3px solid ${p.reasonBorder};padding:12px;border-radius:6px;color:${p.text}}.pill{display:inline-block;background:${p.pillBg};border:1px solid ${p.pillBorder};color:${p.pillText};font-weight:700;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px}.muted{color:${p.muted};font-size:12px}ol{padding-inline-start:20px}li{margin-bottom:6px;font-size:13px}footer{margin-top:18px;padding-top:8px;border-top:1px solid ${p.footerBorder};font-size:11px;color:${p.muted};text-align:center}@media print{:root{color-scheme:light}body{padding:0.4in;font-size:11px;background:#ffffff!important;color:#0f172a!important}header{border-bottom-color:#4338ca!important}h1{color:#1e1b4b!important}h2{color:#312e81!important;border-left-color:#6366f1!important}.meta,.muted,footer{color:#475569!important}.card{background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important}.override-card{background:#ecfdf5!important;border-color:#059669!important}.reasoning{background:#f8fafc!important;border-left-color:#4f46e5!important;color:#0f172a!important}.pill{background:#eef2ff!important;border-color:#c7d2fe!important;color:#3730a3!important}}</style></head><body><header><h1>&#128338; ${esc(title)}</h1><div class="meta">${studentName ? `<span><strong>Student:</strong> ${esc(studentName)}</span>` : ''}<span><strong>Exported:</strong> ${esc(exportedDate)}</span><span><strong>Steps Referenced:</strong> ${audit.matchedSteps.length}/${audit.totalSteps}</span><span><strong>UDL Policy:</strong> 0% spelling/mechanics penalty</span></div></header><main>${overrideHtml}<section class="card"><h2>Student Order &amp; Causation Reasoning</h2><div class="reasoning">${reasoningText ? esc(reasoningText) : '(No reasoning notes recorded yet.)'}</div>${integrityHtml}<p style="margin-top:8px"><span class="pill">${audit.wordCount} words</span> <span class="pill">${audit.hasCausalOrOrderReasoning ? '&#10003; Order / cause-effect reasoning included' : 'Tip: Explain how one step leads to the next'}</span></p></section>${progressHtml}${sequenceHtml}</main><footer>Generated by AlloFlow Timeline &bull; Offline-safe CSP Export &bull; ${esc(exportedDate)}</footer></body></html>`;
 }
 
 // Lazy Lucide icon resolution from window.AlloIcons (populated by
@@ -551,6 +553,7 @@ function TimelineView(props) {
   const tlListenAllActive = useTlKaraoke ? tlAudio.isPlaying : speakingSequence;
   const [timelineActionNotice, setTimelineActionNotice] = React.useState('');
   const [timelineReasoningOpen, setTimelineReasoningOpen] = React.useState(false);
+  const [activeTimelineJumpIdx, setActiveTimelineJumpIdx] = React.useState(-1);
   const [localTimelineReasoning, setLocalTimelineReasoning] = React.useState('');
   const announceTimeline = msg => {
     const clean = String(msg || '').trim();
@@ -605,6 +608,7 @@ function TimelineView(props) {
     setAltStatus(null);
     setStudyMaskMode('none');
     setRevealedSteps(new Set());
+    setActiveTimelineJumpIdx(-1);
     stopActiveSeqSpeech();
     setSpeakingSequence(false);
     return () => {
@@ -1334,12 +1338,138 @@ function TimelineView(props) {
   const timelineResourceId = String(generatedContent?.id || '');
   const effectiveHideTimelineTranslations = !isEditingTimeline && (timelineTranslationsLocked || (translationChoice && translationChoice.id === timelineResourceId && translationChoice.setting === hideTimelineTranslationsForStudents ? translationChoice.hidden : hideTimelineTranslationsForStudents));
   const canToggleTimelineTranslations = !isEditingTimeline && !timelineTranslationsLocked && hasTimelineTranslations;
+  const showTimelineJumpNav = !isEditingTimeline && !isTimelineGame && (isTeacherMode || isIndependentMode) && timelineItems.length >= 3;
+  const jumpBehavior = reducedMotion || typeof window !== 'undefined' && window.__alloReduceMotion ? 'auto' : 'smooth';
+  const stepName = idx => _timelineReviewLabel(t, 'timeline.default_step_label', 'Step {n}').replace('{n}', String(idx + 1));
+  const jumpToTimelineEvent = idx => {
+    const target = timelineEditorRef.current?.querySelector('[data-timeline-destination="' + idx + '"]');
+    if (!target) return;
+    setActiveTimelineJumpIdx(idx);
+    target.focus({
+      preventScroll: true
+    });
+    target.scrollIntoView?.({
+      behavior: jumpBehavior,
+      block: 'start',
+      inline: 'nearest'
+    });
+    // The self-test masks must also apply to navigation and announcements.
+    announceTimeline(timelinePositionLabel(idx) + '. ' + visibleStepSpeech(timelineItems[idx], idx).slice(0, 80));
+  };
+  // Portal keyboard events also bubble to the Timeline view. Keep Alt+arrows
+  // local so that editing a field or navigating a different resource is safe.
+  const onTimelineNavKeyDown = event => {
+    if (!showTimelineJumpNav || event.defaultPrevented || !event.altKey || event.ctrlKey || event.shiftKey || event.metaKey || event.nativeEvent?.isComposing || event.keyCode === 229 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (event.target.closest?.('input,textarea,select,[contenteditable="true"],[role="dialog"],[role="alertdialog"],dialog[open]') || document.querySelector('[aria-modal="true"]:not([hidden]),dialog[open]')) return;
+    event.preventDefault();
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(timelineEditorRef.current || document.documentElement).direction === 'rtl';
+    } catch (_) {
+      rtl = false;
+    }
+    const forward = rtl ? event.key === 'ArrowLeft' : event.key === 'ArrowRight';
+    const delta = forward ? 1 : -1;
+    jumpToTimelineEvent(Math.min(timelineItems.length - 1, Math.max(0, activeTimelineJumpIdx + delta)));
+  };
+  const handleTimelineGroupNavKey = event => {
+    if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    const btns = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && b.getAttribute('aria-hidden') !== 'true' && !b.closest('[hidden], [inert]'));
+    const cur = btns.indexOf(event.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+    } catch (_) {
+      rtl = false;
+    }
+    let nextIdx = cur;
+    if (event.key === 'Home') nextIdx = 0;else if (event.key === 'End') nextIdx = btns.length - 1;else if (event.key === 'ArrowRight' && !rtl || event.key === 'ArrowLeft' && rtl) nextIdx = (cur + 1) % btns.length;else nextIdx = (cur - 1 + btns.length) % btns.length;
+    event.preventDefault();
+    btns[nextIdx]?.focus();
+  };
+  const topLabel = _timelineReviewLabel(t, 'common.back_to_top', 'Back to top');
+  const jumpLabel = _timelineReviewLabel(t, 'guided.jump_to_step', 'Jump to step');
+  const stepNav = showTimelineJumpNav && /*#__PURE__*/React.createElement("nav", {
+    "data-timeline-jump": "true",
+    "aria-label": jumpLabel,
+    "aria-keyshortcuts": "Alt+ArrowLeft Alt+ArrowRight",
+    className: "no-print"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "border-b border-slate-200 text-sm font-semibold"
+  }, timelineItems.length <= 8 && /*#__PURE__*/React.createElement("div", {
+    "data-timeline-pills": true,
+    onKeyDown: handleTimelineGroupNavKey
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "me-1"
+  }, _timelineReviewLabel(t, 'timeline.steps', 'Steps')), timelineItems.map((item, idx) => /*#__PURE__*/React.createElement("button", {
+    key: idx,
+    type: "button",
+    "data-timeline-jump-pill": idx,
+    "aria-current": activeTimelineJumpIdx === idx ? 'step' : undefined,
+    "aria-label": stepName(idx),
+    title: visibleStepSpeech(item, idx),
+    onClick: () => jumpToTimelineEvent(idx),
+    className: 'rounded-full border font-bold ' + (activeTimelineJumpIdx === idx ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-50')
+  }, idx + 1))), /*#__PURE__*/React.createElement("select", {
+    "data-timeline-jump-picker": true,
+    "aria-label": jumpLabel,
+    value: "",
+    onChange: event => {
+      if (event.target.value) jumpToTimelineEvent(Number(event.target.value));
+    },
+    className: "rounded-xl border border-indigo-300 bg-white text-indigo-900"
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "",
+    disabled: true
+  }, activeTimelineJumpIdx < 0 ? jumpLabel : stepName(activeTimelineJumpIdx)), timelineItems.map((item, idx) => /*#__PURE__*/React.createElement("option", {
+    key: idx,
+    value: idx
+  }, stepName(idx)))), /*#__PURE__*/React.createElement("kbd", {
+    dir: "ltr",
+    "aria-hidden": "true",
+    className: "text-xs"
+  }, "Alt+← / Alt+→"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-resource-scroll-top": "true",
+    "aria-label": topLabel,
+    title: topLabel,
+    className: "inline-flex items-center justify-center gap-1 rounded-full border border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-50",
+    onClick: () => {
+      const pane = timelineEditorRef.current?.closest('#allo-resource');
+      setActiveTimelineJumpIdx(-1);
+      (pane || timelineEditorRef.current)?.focus({
+        preventScroll: true
+      });
+      if (pane?.scrollTo && getComputedStyle(pane).overflowY !== 'visible') pane.scrollTo({
+        top: 0,
+        behavior: jumpBehavior
+      });else timelineEditorRef.current?.scrollIntoView?.({
+        block: 'start',
+        inline: 'nearest'
+      });
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    "aria-hidden": "true",
+    width: "16",
+    height: "16",
+    viewBox: "0 0 20 20",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M10 18V3m-7 7 7-7 7 7"
+  })), /*#__PURE__*/React.createElement("span", null, topLabel))));
+  const stepNavPlacement = stepNav && (props.placeTimelineJump ? props.placeTimelineJump(stepNav) : stepNav);
   return /*#__PURE__*/React.createElement("div", {
     ref: timelineEditorRef,
+    onKeyDown: onTimelineNavKeyDown,
+    tabIndex: -1,
     "data-timeline-view": "true",
     "data-help-key": "timeline_workspace",
-    className: "space-y-6"
-  }, /*#__PURE__*/React.createElement("div", {
+    className: "space-y-6 text-start"
+  }, stepNavPlacement, /*#__PURE__*/React.createElement("div", {
     role: "status",
     "aria-live": "polite",
     "aria-atomic": "true",
@@ -1350,10 +1480,13 @@ function TimelineView(props) {
   }, isTeacherMode && /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-indigo-800"
   }, /*#__PURE__*/React.createElement("strong", null, String(t('simplified.udl_goal') || 'UDL Goal').split(':')[0], ":"), " ", t('timeline.udl_goal_desc')), /*#__PURE__*/React.createElement("div", {
+    "data-timeline-toolbar-actions": "true",
+    onKeyDown: handleTimelineGroupNavKey,
     className: "flex flex-wrap items-center gap-2 min-w-0"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleSetIsTimelineGameToTrue,
+    "data-lesson-game": "timeline",
     className: "min-h-11 flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, /*#__PURE__*/React.createElement(Gamepad2, {
     size: 14,
@@ -1413,7 +1546,8 @@ function TimelineView(props) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5",
     role: "group",
-    "aria-label": _timelineReviewLabel(t, 'timeline.study_mode_group', 'Study self-test mode')
+    "aria-label": _timelineReviewLabel(t, 'timeline.study_mode_group', 'Study self-test mode'),
+    onKeyDown: handleTimelineGroupNavKey
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-bold text-slate-700 me-1"
   }, _timelineReviewLabel(t, 'timeline.study_mode_label', 'Self-test:')), [['none', _timelineReviewLabel(t, 'timeline.study_show_all', 'Show all')], ['labels', _timelineReviewLabel(t, 'timeline.study_hide_labels', 'Hide labels')], ['events', _timelineReviewLabel(t, 'timeline.study_hide_events', 'Hide events')]].map(function (pair) {
@@ -1518,6 +1652,14 @@ function TimelineView(props) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("details", {
+    "data-timeline-validation-details": "true",
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus();
+    },
     className: "flex-1 min-w-0"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "min-h-11 cursor-pointer flex flex-wrap items-center gap-2 text-xs font-bold text-amber-800"
@@ -1548,7 +1690,10 @@ function TimelineView(props) {
     size: 12,
     "aria-hidden": "true"
   }), isAutoFixingTimeline ? t('timeline.validation.fixing') || 'Fixing…' : t('timeline.validation.auto_fix') || 'Auto-fix'))), isTeacherMode && generatedContent?.data && /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap justify-end items-center gap-2"
+    "data-timeline-review-bar": "true",
+    className: "flex flex-wrap justify-between items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2 min-w-0 flex-1"
   }, (() => {
     const items = (Array.isArray(generatedContent?.data) ? generatedContent.data : generatedContent?.data?.items || []).filter(item => item && typeof item === 'object');
     const unchecked = items.filter(item => !item.verification || typeof item.verification !== 'object').length;
@@ -1569,18 +1714,18 @@ function TimelineView(props) {
     }), label);
   })(), /*#__PURE__*/React.createElement("p", {
     "data-timeline-review-scope": true,
-    className: "w-full text-xs text-slate-700"
+    className: "text-xs text-slate-700"
   }, (() => {
     const items = (Array.isArray(generatedContent?.data) ? generatedContent.data : generatedContent?.data?.items || []).filter(Boolean);
     const checked = items.filter(item => typeof item.verification?.factual === 'boolean' && typeof item.verification?.position === 'boolean').length;
     return _timelineReviewLabel(t, 'timeline.ai_review.coverage', 'AI review saved for {checked} of {total} items. No cited fact check.').replace('{checked}', String(checked)).replace('{total}', String(items.length));
-  })()), /*#__PURE__*/React.createElement("button", {
+  })())), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => {
       if (typeof handleVerifyTimelineAccuracy === 'function') handleVerifyTimelineAccuracy();
     },
     disabled: isVerifyingTimeline || !timelineTextAiUsable,
-    className: "min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "min-h-11 shrink-0 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600",
     "aria-busy": isVerifyingTimeline,
     title: !timelineTextAiUsable ? _timelineReviewLabel(t, 'sidebar.needs_ai_setup', 'Needs AI setup') : _timelineReviewLabel(t, 'timeline.ai_review.tooltip', 'Ask AI to review these items. No external sources are checked.')
   }, isVerifyingTimeline ? /*#__PURE__*/React.createElement(Loader2, {
@@ -1955,6 +2100,11 @@ function TimelineView(props) {
     const safeImg = _safeTimelineImageSrc(item.image);
     return /*#__PURE__*/React.createElement("div", {
       key: idx,
+      id: `timeline-event-${idx}`,
+      "data-timeline-destination": idx,
+      tabIndex: -1,
+      role: "group",
+      "aria-label": timelinePositionLabel(idx),
       className: "relative motion-safe:animate-in motion-safe:slide-in-from-bottom-2 motion-reduce:animate-none duration-300",
       style: {
         animationDelay: `${idx * 100}ms`
@@ -1965,7 +2115,7 @@ function TimelineView(props) {
     }), /*#__PURE__*/React.createElement("div", {
       "data-karaoke-step": idx,
       "data-karaoke-active": tlAudio && tlAudio.isPlaying && tlAudio.activeGroupKey === 'step:' + idx ? 'true' : undefined,
-      className: `bg-white p-4 rounded-xl border shadow-sm hover:shadow-md transition-shadow motion-reduce:transition-none flex flex-col sm:flex-row gap-3 items-start ${tlAudio && tlAudio.isPlaying && tlAudio.activeGroupKey === 'step:' + idx ? 'border-amber-400 ring-2 ring-amber-400 bg-amber-50/40' : 'border-slate-400'}`
+      className: `bg-white p-4 rounded-xl border shadow-sm hover:shadow-md transition-shadow motion-reduce:transition-none flex flex-col sm:flex-row gap-3 items-start ${tlAudio && tlAudio.isPlaying && tlAudio.activeGroupKey === 'step:' + idx ? 'border-amber-400 ring-2 ring-amber-400 bg-amber-50/40' : activeTimelineJumpIdx === idx ? 'border-indigo-500 ring-2 ring-indigo-300' : 'border-slate-400'}`
     }, safeImg && /*#__PURE__*/React.createElement("img", {
       loading: "lazy",
       src: safeImg,
@@ -2060,6 +2210,14 @@ function TimelineView(props) {
         className: "text-red-800 leading-relaxed"
       }, bt(item.verification.concern || (item.verification.factual === false ? t('timeline.validation.factual_concern') || 'Factual concern — review this item.' : t('timeline.validation.position_concern') || 'Position may be wrong — check placement on the axis.'))));
     })(), item.verification && item.verification.factual === true && item.verification.position === true && (item.verification.rationale ? /*#__PURE__*/React.createElement("details", {
+      "data-timeline-rationale-details": "true",
+      onKeyDown: e => {
+        if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.currentTarget.open = false;
+        e.currentTarget.querySelector('summary')?.focus();
+      },
       className: "mt-2 group"
     }, /*#__PURE__*/React.createElement("summary", {
       className: "min-h-11 inline-flex items-center gap-1 text-xs bg-emerald-50 border border-emerald-200 rounded px-2.5 py-1 text-emerald-800 cursor-pointer hover:bg-emerald-100 list-none transition-colors motion-reduce:transition-none"
@@ -2071,7 +2229,7 @@ function TimelineView(props) {
       "aria-hidden": "true",
       className: "text-emerald-800 ms-1 group-open:rotate-180 transition-transform motion-reduce:transition-none"
     }, "▾")), /*#__PURE__*/React.createElement("div", {
-      className: "mt-1.5 text-xs bg-emerald-50/50 border-s-2 border-emerald-300 px-2 py-1.5 text-emerald-900 leading-relaxed rounded-r"
+      className: "mt-1.5 text-xs bg-emerald-50/50 border-s-2 border-emerald-300 px-2 py-1.5 text-emerald-900 leading-relaxed rounded-e"
     }, bt(item.verification.rationale))) : /*#__PURE__*/React.createElement("div", {
       className: "mt-2 inline-flex items-center gap-1 text-xs bg-emerald-50 border border-emerald-200 rounded px-2 py-0.5 text-emerald-800"
     }, /*#__PURE__*/React.createElement(CheckCircle2, {
@@ -2101,10 +2259,13 @@ function TimelineView(props) {
   }, timelineItems.length, " ", _timelineReviewLabel(t, 'timeline.steps_count_label', timelineItems.length === 1 ? 'step' : 'steps')), timelineProgressionLabel && /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-bold text-indigo-800"
   }, _timelineReviewLabel(t, 'timeline.order_by', 'Order by:'), " ", timelineProgressionLabel)), /*#__PURE__*/React.createElement("div", {
+    "data-timeline-launch-actions": "true",
+    onKeyDown: handleTimelineGroupNavKey,
     className: "flex flex-wrap items-center justify-center gap-3"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleSetIsTimelineGameToTrue,
+    "data-lesson-game": "timeline",
     className: "min-h-11 px-8 py-4 bg-indigo-600 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-indigo-700 hover:scale-105 motion-reduce:hover:scale-100 transition-all motion-reduce:transition-none flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, /*#__PURE__*/React.createElement(Gamepad2, {
     size: 24,
@@ -2127,6 +2288,13 @@ function TimelineView(props) {
   }, timelineReasoningOpen ? _timelineReviewLabel(t, 'timeline.hide_reasoning', 'Hide sequence notes') : _timelineReviewLabel(t, 'timeline.explain_reasoning', 'Explain the sequence'))), timelineReasoningOpen && /*#__PURE__*/React.createElement("div", {
     id: "timeline-reasoning-panel",
     "data-timeline-reasoning": true,
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setTimelineReasoningOpen(false);
+      timelineEditorRef.current?.querySelector('[data-timeline-reasoning-toggle]')?.focus();
+    },
     style: {
       textAlign: 'start'
     },
@@ -2172,9 +2340,31 @@ function TimelineView(props) {
   }, typeof window !== 'undefined' && typeof window.AlloDictationButton === 'function' && React.createElement(window.AlloDictationButton, {
     t,
     language: leveledTextLanguage,
+    label: _timelineReviewLabel(t, 'timeline.reasoning_label', 'Why do these steps happen in this order?'),
     onTranscript: spoken => {
-      var sep = timelineStudentReasoning && !/\s$/.test(timelineStudentReasoning) ? ' ' : '';
-      updateTimelineReasoning(timelineStudentReasoning + sep + spoken);
+      var clean = String(spoken || '').trim();
+      if (!clean) return;
+      var prev = String(timelineStudentReasoning || '');
+      var el = typeof document !== 'undefined' ? document.getElementById('timeline-reasoning-input') : null;
+      var useCaret = Boolean(el && (document.activeElement === el || el.selectionStart > 0 || el.selectionEnd > 0));
+      var start = useCaret && Number.isInteger(el.selectionStart) ? Math.max(0, Math.min(prev.length, el.selectionStart)) : prev.length;
+      var end = useCaret && Number.isInteger(el.selectionEnd) ? Math.max(start, Math.min(prev.length, el.selectionEnd)) : start;
+      var before = prev.slice(0, start);
+      var after = prev.slice(end);
+      var lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+      var trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+      var nextVal = (before + lead + clean + trail + after).slice(0, 2000);
+      updateTimelineReasoning(nextVal);
+      if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        var caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);
+        window.requestAnimationFrame(() => {
+          if (!el.isConnected) return;
+          try {
+            el.focus();
+            if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos);
+          } catch (_) {}
+        });
+      }
     }
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -2186,6 +2376,8 @@ function TimelineView(props) {
     fallbackMessage: _timelineReviewLabel(t, 'timeline.game_error', 'Sequence Game encountered an error.')
   }, /*#__PURE__*/React.createElement(TimelineGame, {
     data: generatedContent?.data,
+    key: generatedContent?._artifactInstanceId || generatedContent?.id,
+    resourceInstanceId: generatedContent?._artifactInstanceId,
     onClose: closeTimeline,
     playSound: playSound,
     onScoreUpdate: handleGameScoreUpdate,
@@ -2195,6 +2387,8 @@ function TimelineView(props) {
     hideTranslations: effectiveHideTimelineTranslations
   })) : /*#__PURE__*/React.createElement(TimelineGame, {
     data: generatedContent?.data,
+    key: generatedContent?._artifactInstanceId || generatedContent?.id,
+    resourceInstanceId: generatedContent?._artifactInstanceId,
     onClose: closeTimeline,
     playSound: playSound,
     onScoreUpdate: handleGameScoreUpdate,

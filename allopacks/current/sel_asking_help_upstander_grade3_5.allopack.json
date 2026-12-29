@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "shu-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "shu-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "shu-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "shu-visual-advocacy",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "shu-visual-upstander",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "shu-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "shu-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "shu-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "shu-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "shu-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "shu-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "shu-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,96 @@
                   "anchorX": 82,
                   "anchorY": 68
                 }
+              ],
+              "explore": {
+                "imageHash": "img-uq3-02ba762f",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "find-the-stuck-spot",
+                  "label": "Find the stuck spot",
+                  "description": "The student looks at the board. Pointing to one piece can make a request clearer.",
+                  "x": 17,
+                  "y": 63,
+                  "check": {
+                    "resourceRef": "shu-quiz",
+                    "itemKey": "question-879a067fda"
+                  },
+                  "explain": {
+                    "resourceRef": "shu-frames",
+                    "itemKey": "frame-3168842cf4"
+                  },
+                  "reading": {
+                    "resourceRef": "shu-reading",
+                    "cue": "Circle the exact step",
+                    "glossaryRef": "shu-glossary",
+                    "term": "Self-Advocacy"
+                  },
+                  "practice": {
+                    "question": "What could you show a helper first?",
+                    "first": "A box full of finished games",
+                    "second": "The corner that will not fit",
+                    "correctIndex": 1,
+                    "hint": "Find the exact part that is hard right now."
+                  }
+                },
+                {
+                  "id": "ask-for-a-clue",
+                  "label": "Ask for a clue",
+                  "description": "The student has the teacher’s attention. A useful request leaves a next step for the student.",
+                  "x": 47,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "shu-quiz",
+                    "itemKey": "question-879a067fda"
+                  },
+                  "explain": {
+                    "resourceRef": "shu-frames",
+                    "itemKey": "frame-3168842cf4"
+                  },
+                  "reading": {
+                    "resourceRef": "shu-reading",
+                    "cue": "Could you give me a hint",
+                    "glossaryRef": "shu-glossary",
+                    "term": "Asking for Help"
+                  },
+                  "practice": {
+                    "question": "Which question helps the student keep solving?",
+                    "first": "Could you put this piece in for me?",
+                    "second": "Could I have a clue for this piece?",
+                    "correctIndex": 1,
+                    "hint": "Keep one part of the puzzle for you to try."
+                  }
+                },
+                {
+                  "id": "try-out-the-clue",
+                  "label": "Try out the clue",
+                  "description": "The student is working at the board again. A clue is useful when you try it.",
+                  "x": 82,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "shu-quiz",
+                    "itemKey": "question-879a067fda"
+                  },
+                  "explain": {
+                    "resourceRef": "shu-frames",
+                    "itemKey": "frame-3168842cf4"
+                  },
+                  "reading": {
+                    "resourceRef": "shu-reading",
+                    "cue": "Use the clue right away",
+                    "glossaryRef": "shu-glossary",
+                    "term": "Self-Advocacy"
+                  },
+                  "practice": {
+                    "question": "What could the student do if the clue is still confusing?",
+                    "first": "Put the puzzle away without asking more",
+                    "second": "Show where the clue stopped making sense",
+                    "correctIndex": 1,
+                    "hint": "Think about what new information the teacher could use."
+                  }
+                }
               ]
             },
             {
@@ -246,6 +382,68 @@
                   "position": "bottom-center",
                   "anchorX": 50,
                   "anchorY": 76
+                }
+              ],
+              "explore": {
+                "imageHash": "img-13wr-79f8b4e0",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "notice-someone-alone",
+                  "label": "Notice someone alone",
+                  "description": "A student sits apart. A kind invitation lets the student decide what they would like.",
+                  "x": 25,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "shu-quiz",
+                    "itemKey": "question-bfa7ea16ff"
+                  },
+                  "explain": {
+                    "resourceRef": "shu-frames",
+                    "itemKey": "frame-92bdc3d45a"
+                  },
+                  "reading": {
+                    "resourceRef": "shu-reading",
+                    "cue": "Sit with a student",
+                    "glossaryRef": "shu-glossary",
+                    "term": "Belonging"
+                  },
+                  "practice": {
+                    "question": "Which invitation leaves a real choice?",
+                    "first": "Would you like company?",
+                    "second": "You have to join us.",
+                    "correctIndex": 0,
+                    "hint": "Look for words that make it okay to say yes or no."
+                  }
+                },
+                {
+                  "id": "offer-a-new-activity",
+                  "label": "Offer a new activity",
+                  "description": "A classmate brings a ball and sits down. They can offer a new game without drawing a crowd.",
+                  "x": 82,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "shu-quiz",
+                    "itemKey": "question-d354d1c562"
+                  },
+                  "explain": {
+                    "resourceRef": "shu-frames",
+                    "itemKey": "frame-92bdc3d45a"
+                  },
+                  "reading": {
+                    "resourceRef": "shu-reading",
+                    "cue": "fun, fair plan",
+                    "glossaryRef": "shu-glossary",
+                    "term": "Upstander"
+                  },
+                  "practice": {
+                    "question": "What is a way to redirect the group?",
+                    "first": "Ask everyone to watch the teasing",
+                    "second": "Invite a classmate to shoot hoops",
+                    "correctIndex": 1,
+                    "hint": "Look for a new activity the classmate could choose."
+                  }
                 }
               ]
             }
@@ -354,6 +552,68 @@
                   "anchorX": 92,
                   "anchorY": 51
                 }
+              ],
+              "explore": {
+                "imageHash": "img-wq3-a53f336f",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "speak-calmly",
+                  "label": "Speak calmly",
+                  "description": "If it feels safe, a clear request can name what needs to stop.",
+                  "x": 61,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "shu-quiz",
+                    "itemKey": "question-d7181dbf00"
+                  },
+                  "explain": {
+                    "resourceRef": "shu-frames",
+                    "itemKey": "frame-5622224acf"
+                  },
+                  "reading": {
+                    "resourceRef": "shu-reading",
+                    "cue": "calm, steady boundary",
+                    "glossaryRef": "shu-glossary",
+                    "term": "Boundary"
+                  },
+                  "practice": {
+                    "question": "Which words set a clear boundary?",
+                    "first": "Please stop taking my pencils.",
+                    "second": "You always ruin everything.",
+                    "correctIndex": 0,
+                    "hint": "Name the action and what you need to change."
+                  }
+                },
+                {
+                  "id": "find-support",
+                  "label": "Find support",
+                  "description": "The adult in the last scene can listen and help. A friend can go along.",
+                  "x": 91,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "shu-quiz",
+                    "itemKey": "question-a0ca42641d"
+                  },
+                  "explain": {
+                    "resourceRef": "shu-frames",
+                    "itemKey": "frame-30ecaf35a4"
+                  },
+                  "reading": {
+                    "resourceRef": "shu-reading",
+                    "cue": "walk with them",
+                    "glossaryRef": "shu-glossary",
+                    "term": "Ally"
+                  },
+                  "practice": {
+                    "question": "What is a safe next step if teasing keeps happening?",
+                    "first": "Tell a trusted adult what happened",
+                    "second": "Wait for another student to solve it",
+                    "correctIndex": 0,
+                    "hint": "Think about who can help the group stay safe."
+                  }
+                }
               ]
             },
             {
@@ -385,6 +645,40 @@
                   "position": "bottom-center",
                   "anchorX": 50,
                   "anchorY": 78
+                }
+              ],
+              "explore": {
+                "imageHash": "img-146f-c9ff8008",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "report-an-injury",
+                  "label": "Report an injury",
+                  "description": "A student is down on the ground. Getting help is a way to care for someone.",
+                  "x": 75,
+                  "y": 62,
+                  "check": {
+                    "resourceRef": "shu-quiz",
+                    "itemKey": "question-1b08eab179"
+                  },
+                  "explain": {
+                    "resourceRef": "shu-frames",
+                    "itemKey": "frame-30ecaf35a4"
+                  },
+                  "reading": {
+                    "resourceRef": "shu-reading",
+                    "cue": "injury, danger",
+                    "glossaryRef": "shu-glossary",
+                    "term": "Tattling vs. Reporting"
+                  },
+                  "practice": {
+                    "question": "What information helps an adult respond quickly?",
+                    "first": "Who needs help and where they are",
+                    "second": "Who usually wins the playground game",
+                    "correctIndex": 0,
+                    "hint": "Describe what the adult needs to find the student."
+                  }
                 }
               ]
             }
@@ -646,7 +940,8 @@
               "Copying a neighbor’s finished answers fast without asking how they work"
             ],
             "correctAnswer": "\"I finished steps one and two, and got stuck here. Could I get a hint?\"",
-            "conceptLabel": "specific help-seeking"
+            "conceptLabel": "specific help-seeking",
+            "studyKey": "question-879a067fda"
           },
           {
             "type": "mcq",
@@ -658,7 +953,8 @@
               "Shouting insults across the room so the whole cafeteria gets upset"
             ],
             "correctAnswer": "Walking over with your tray to sit beside the new classmate and chat warmly",
-            "conceptLabel": "befriend and include upstander move"
+            "conceptLabel": "befriend and include upstander move",
+            "studyKey": "question-bfa7ea16ff"
           },
           {
             "type": "mcq",
@@ -670,7 +966,8 @@
               "A classmate drew a goofy cartoon spaceship on their own scrap notebook page"
             ],
             "correctAnswer": "A student keeps cornering a younger child at recess and taking their snack every day",
-            "conceptLabel": "tattling vs reporting safety check"
+            "conceptLabel": "tattling vs reporting safety check",
+            "studyKey": "question-a0ca42641d"
           },
           {
             "type": "mcq",
@@ -682,7 +979,8 @@
               "It proves that yelling back loudly is the only way to stop teasing"
             ],
             "correctAnswer": "It stops teasing safely and shifts the group to fair play without a fight",
-            "conceptLabel": "distract and redirect strategy"
+            "conceptLabel": "distract and redirect strategy",
+            "studyKey": "question-d354d1c562"
           },
           {
             "type": "mcq",
@@ -694,7 +992,8 @@
               "Rip up your own sketchbook so nobody else can look at your drawings"
             ],
             "correctAnswer": "Say calmly and firmly: \"Please give my sketchbook back and ask first.\"",
-            "conceptLabel": "setting calm boundaries"
+            "conceptLabel": "setting calm boundaries",
+            "studyKey": "question-d7181dbf00"
           },
           {
             "type": "mcq",
@@ -706,7 +1005,8 @@
               "Tattling tries to get someone in trouble; reporting gets safety help fast"
             ],
             "correctAnswer": "Tattling tries to get someone in trouble; reporting gets safety help fast",
-            "conceptLabel": "defining tattling vs reporting"
+            "conceptLabel": "defining tattling vs reporting",
+            "studyKey": "question-1b08eab179"
           },
           {
             "type": "shortAnswer",
@@ -741,22 +1041,26 @@
         "mode": "list",
         "items": [
           {
-            "text": "I tried ____ first, and I am stuck on ____. Could you give me a clue?"
+            "text": "I tried ____ first, and I am stuck on ____. Could you give me a clue?",
+            "studyKey": "frame-3168842cf4"
           },
           {
             "text": "To focus best right now, it would really help me if I could ____."
           },
           {
-            "text": "Hey ____, want to come sit at our table / join our game?"
+            "text": "Hey ____, want to come sit at our table / join our game?",
+            "studyKey": "frame-92bdc3d45a"
           },
           {
             "text": "That is not fair or kind. Let us treat everyone with respect."
           },
           {
-            "text": "Please stop ____. I need you to respect my boundary."
+            "text": "Please stop ____. I need you to respect my boundary.",
+            "studyKey": "frame-5622224acf"
           },
           {
-            "text": "I am not trying to tattle, I am reporting because ____ feels unsafe and needs adult help."
+            "text": "I am not trying to tattle, I am reporting because ____ feels unsafe and needs adult help.",
+            "studyKey": "frame-30ecaf35a4"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Developing | 5 — Courageous Ally |\n|---|---|---|---|\n| Self-Advocacy | Shuts down or asks vaguely (\"I can’t do it\") | Asks for help after trying with an adult prompt | Pinpoints the stuck step clearly and applies the clue independently |\n| Upstander Choice | Watches silently or escalates with insults | Picks 1 safe upstander move with guidance | Selects an appropriate safe move (befriend, redirect, speak up calmly, or get adult) matched to risk |\n| Safety Check | Confuses harmless annoyances with safety risks | Distinguishes clear injuries from minor rules | Accurately distinguishes tattling from safety reporting and acts promptly when harm is present |"

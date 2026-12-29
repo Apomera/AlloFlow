@@ -133,6 +133,132 @@ describe('offline adventure: reflection at an ending (no AI)', () => {
     expect(blocked).not.toHaveBeenCalled();
   });
 
+  it('compares the actual path, requires a chosen line, and keeps both thoughts in work and a script-free story', async () => {
+    const blocked = blockAi();
+    const item = teacherItem();
+    const box = await renderLiveView([item], {}, vi.fn());
+    const get = selector => host.querySelector(selector);
+    const area = () => get('[data-offline-reflection] textarea');
+    await click(get('[data-offline-choice="s2"]'));
+    expect(get('[data-offline-compare]')).toBeNull();
+    await setValue(area(), 'Ride the raft.');
+    await click(get('[data-offline-back]'));
+    await click(get('[data-offline-choice="s2"]'));
+    expect(area().value).toBe('Ride the raft.');
+    expect(Offline.findReflection(box.history, item.id)).toBeNull();
+    await click(get('[data-offline-reflection-save]'));
+    await click(get('[data-offline-compare]'));
+    expect(get('[data-offline-source="chosen"]').textContent).toContain('You float home safely.');
+    expect(get('[data-offline-source="alternate"]').textContent).toContain('You walk home over the bridge.');
+    const revised = 'I would walk because the bridge takes us home. <script>1</script>';
+    await setValue(area(), revised);
+    expect(get('[data-offline-reflection-save]').disabled).toBe(true);
+    await click(get('[data-offline-source="alternate"] input'));
+    expect(get('[data-offline-quote]').textContent).toContain('You walk home over the bridge.');
+    await click(get('[data-offline-reflection-save]'));
+    const work = Offline.findReflection(box.history, item.id).data.reflections;
+    expect(work).toHaveLength(1);
+    expect(work[0]).toMatchObject({ endingId: 's2', text: revised, firstText: 'Ride the raft.',
+      comparison: { decisionId: 's1', chosen: 'Raft', alternate: 'Bridge', next: 'You float home safely.',
+        otherNext: 'You walk home over the bridge.', sourceId: 's3', source: 'alternate', quote: 'You walk home over the bridge.' } });
+    expect(get('[data-offline-first]').textContent).toContain('Ride the raft.');
+    expect(get('[data-offline-scene]').getAttribute('data-offline-scene')).toBe('s2');
+    const html = Offline.buildStoryHtml(item.data.offlineStory, { reflections: work });
+    expect(html).toContain('Ride the raft.');
+    expect(html).toContain('Alternative considered');
+    expect(html).toContain('&lt;script&gt;1&lt;/script&gt;');
+    expect(html).not.toContain('<script');
+    expect(JSON.parse(JSON.stringify(sanitizeSubmissionData(box.history))).at(-1).data.reflections).toEqual(work);
+    await setValue(area(), 'The bridge still seems best.');
+    await click(get('[data-offline-reflection-save]'));
+    expect(Offline.findReflection(box.history, item.id).data.reflections[0].firstText).toBe('Ride the raft.');
+    expect(Offline.findReflection(box.history, item.id).data.reflections[0].comparison).toEqual(work[0].comparison);
+    await click(get('[data-offline-remove-detail]'));
+    expect(get('[data-offline-quote]')).toBeNull();
+    expect(get('[data-offline-reflection-save]').disabled).toBe(false);
+    await click(get('[data-offline-reflection-save]'));
+    expect(Offline.findReflection(box.history, item.id).data.reflections[0]).not.toHaveProperty('comparison');
+    expect(Offline.findReflection(box.history, item.id).data.reflections[0].text).toBe('The bridge still seems best.');
+    expect(blocked).not.toHaveBeenCalled();
+  });
+
+  it('keeps the chosen label on rejoining paths and clears stale evidence when the comparison changes', async () => {
+    const item = teacherItem();
+    item.data.offlineStory.scenes[0].choices.unshift({ label: 'Canoe', to: 's2' });
+    item.data.offlineStory.scenes[0].choices.push({ label: 'Trail', to: 's4' });
+    item.data.offlineStory.scenes.push({ id: 's4', text: 'You pass the pond. A frog jumps.', ending: true, choices: [] });
+    const box = await renderLiveView([item], {}, vi.fn());
+    const get = selector => host.querySelector(selector);
+    const press = (key, repeat) => act(async () => get('[data-offline-scene]').dispatchEvent(
+      new KeyboardEvent('keydown', { key, repeat, bubbles: true })));
+    await press('2', true);
+    expect(get('[data-offline-scene="s1"]')).toBeTruthy();
+    await press('2', false);
+    const area = get('[data-offline-reflection] textarea');
+    await setValue(area, 'I chose the raft.');
+    await click(get('[data-offline-reflection-save]'));
+    await click(get('[data-offline-compare]'));
+    expect(get('[data-offline-source="chosen"]').textContent).toContain('Raft');
+    expect(get('[data-offline-comparison]').textContent).not.toContain('Canoe');
+    await click(get('[data-offline-source="alternate"] input'));
+    const other = get('[data-offline-compare-choice]');
+    await act(async () => { other.value = '1'; other.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(get('[data-offline-quote]')).toBeNull();
+    await setValue(area, 'I would take the trail near the frog.');
+    expect(get('[data-offline-reflection-save]').disabled).toBe(true);
+    await click([...host.querySelectorAll('[data-offline-source="alternate"] input')].at(-1));
+    await click(get('[data-offline-reflection-save]'));
+    expect(Offline.findReflection(box.history, item.id).data.reflections[0].comparison).toMatchObject({
+      chosen: 'Raft', alternate: 'Trail', quote: 'A frog jumps.'
+    });
+  });
+
+  it.each([false, true])('adds a cited, personal note to an episode recap (shared = %s)', async (shared) => {
+    new Function(readFileSync('adventure_rubric_module.js', 'utf8'))();
+    const callGemini = vi.fn();
+    window.__alloAiUsable = () => true;
+    const adventureState = { ...viewProps({}).adventureState,
+      history: [{ type: 'scene', text: 'Before the crossing.' }, { type: 'choice', text: 'Vote for the bridge' },
+        { type: 'scene', text: 'The path went uphill.' }],
+      isGameOver: true, turnCount: 2, currentScene: { text: 'The river is behind us.', options: [] },
+      readingSource: { title: 'River life', text: '# River life\n\nThe creek is rising. The water is cold.\n\nThe current is strong.' } };
+    const box = await renderLiveView([], { adventureState, callGemini, activeSessionCode: shared ? 'SyntheticRoom' : '',
+      isSocialStoryMode: shared }, vi.fn());
+    const note = host.querySelector('[data-adventure-episode-note]');
+    expect(note, host.textContent.slice(0, 250)).toBeTruthy();
+    const get = selector => note.querySelector(selector);
+    const select = (el, value) => act(async () => { el.value = value; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    await click(get('summary'));
+    const decision = get('[data-recap-decision]');
+    if (shared) {
+      expect(decision).toBeNull();
+      expect(note.textContent).toContain('You can disagree');
+    } else {
+      await select(decision, '0');
+      expect(get('[data-recap-consequence]').textContent).toContain('The path went uphill.');
+    }
+    await select(get('[data-recap-paragraph]'), '1');
+    await click(get('[data-recap-evidence] button'));
+    expect(get('[data-recap-save]').disabled).toBe(true);
+    await setValue(get('textarea'), 'I would wait.');
+    await click(get('[data-recap-save]'));
+    await setValue(get('textarea'), 'I would wait for the water to go down.');
+    await click(get('[data-recap-save]'));
+    expect(box.history).toHaveLength(1);
+    const work = JSON.parse(JSON.stringify(sanitizeSubmissionData(box.history)));
+    const entry = work[0].data.reflections[0];
+    expect(work[0].data.reflections).toHaveLength(1);
+    expect(entry).toMatchObject({ text: 'I would wait for the water to go down.', firstText: 'I would wait.',
+      episode: { shared, social: shared, citation: { paragraph: 1, quote: 'The creek is rising.' } } });
+    if (shared) {
+      expect(entry.episode).not.toHaveProperty('decision');
+      expect(JSON.stringify(work)).not.toMatch(/SyntheticRoom|Vote for the bridge|river is behind us|went uphill/);
+    } else {
+      expect(entry.episode.decision).toEqual({ label: 'Vote for the bridge', next: 'The path went uphill.' });
+    }
+    expect(callGemini).not.toHaveBeenCalled();
+  });
+
   it('no reflection box without setHistory, in previews, or in the teacher inbox player', async () => {
     blockAi();
     await mount(React.createElement(function Harness() { return window.AlloModules.AdventureView(viewProps({ history: [teacherItem()] })); }));
@@ -198,6 +324,38 @@ describe('Submission Inbox: teacher reads offline adventure reflections', () => 
       'Ending: You walk home over the bridge.The bridge was slow but safe.',
     ]);
     expect([...block.querySelectorAll('button')]).toHaveLength(0); // read-only, no scoring
+  });
+
+  it('shows unscored first thoughts, the contrasting next scene, selected detail and revision as plain text', async () => {
+    const work = reflectionItem();
+    const entry = work.data.reflections[0];
+    entry.firstText = 'I wanted the bridge.';
+    entry.comparison = { chosen: 'Raft', alternate: 'Bridge', next: 'The raft floats.',
+      otherNext: 'The bridge leads home.', source: 'alternate', quote: '<img src=x> ' + 'A'.repeat(600) };
+    await mountAndView(submission([work]));
+    const row = host.querySelector('[data-adventure-reflection]');
+    expect(row.querySelector('[data-adventure-first]').textContent).toContain('I wanted the bridge.');
+    expect(row.textContent).toContain('The bridge leads home.');
+    expect(row.textContent).toContain('Detail from the alternative');
+    expect(row.textContent).toContain('Rafting was faster but riskier.');
+    expect(row.querySelector('[data-adventure-comparison] blockquote').textContent).toHaveLength(300);
+    expect(row.querySelector('button, img, input')).toBeNull();
+  });
+
+  it('labels a personal class note and omits group outcomes and forged personal decisions', async () => {
+    const work = reflectionItem();
+    work.data.reflections = [{ ...work.data.reflections[0], firstText: 'The way back looks long.',
+      episode: { shared: true, decision: { label: 'Forged decision', next: 'A forged personal consequence' },
+        citation: { paragraph: 2, quote: 'The current is strong.' } },
+      comparison: { chosen: 'Forged decision', alternate: 'Also forged', next: 'Not mine', otherNext: 'Class vote',
+        quote: 'A forced comparison', source: 'chosen' } }];
+    await mountAndView(submission([work]));
+    const row = host.querySelector('[data-adventure-reflection]');
+    expect(row.querySelector('[data-adventure-individual]').textContent).toContain('Individual reflection');
+    expect(row.textContent).toContain('The current is strong.');
+    expect(row.textContent).toContain(work.data.reflections[0].text);
+    expect(row.textContent).not.toMatch(/forged|float home|class vote|forced comparison/i);
+    expect(row.querySelector('button, input')).toBeNull();
   });
 
   it('bounds a forged file', async () => {

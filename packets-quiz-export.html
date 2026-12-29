@@ -7,10 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Offline Quiz &amp; Paper Exit-Ticket Builder</title>
-<meta name="description" content="100% air-gapped offline exit-ticket builder for Mode A, B, and C schools. Turn any question list into a self-grading single-file offline student quiz (.html, SHA-256 CSP, exports standard Results CSV) or a printable paper quiz with detached teacher answer key and 22-language directions. Runs without AI. No accounts.">
+<meta name="description" content="Build offline exit tickets from a K–12 CCSS and NGSS item bank or your own questions. Save a self-grading student quiz with Results CSV or print a paper quiz with a separate teacher key. No AI or accounts.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-quiz-bank.css">
 <script src="packets-page.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
@@ -19,6 +20,8 @@
 <script src="packets_qr_crypto.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_studio_helpers.js" defer></script>
+<script src="packets_teacher_drafts.js" defer></script>
+<script src="packets_quiz_bank.js" defer></script>
 <script src="packets_quiz_export.js" defer></script>
 </head>
 <body>
@@ -30,6 +33,83 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
       <span id="product-name">AlloFlow Packets</span>
     </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                <a href="packets-pathway.html">Guided Reading Pathway</a>
+                <a href="packets-make.html">Phonics &amp; Sounds</a>
+                <a href="packets-sound-check.html">Sound Skills Check</a>
+                <a href="packets-cat.html">Word Reading Check</a>
+                <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                <a href="packets-symbol-runner.html">Quick Naming</a>
+                <a href="packets-maze.html">Maze Reading</a>
+                <a href="packets-comprehension.html">Guided Comprehension</a>
+                <a href="packets-read-along.html">Read-Along</a>
+                <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+                <a href="packets-reading-plan.html">Reading plans</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                <a href="packets-vocab.html">Vocabulary</a>
+                <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                <a href="packets-present-export.html">Present &amp; print</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                <a href="packets-math-pathway.html">Guided Math Pathway</a>
+                <a href="packets-math-practice.html">Math Fact Practice</a>
+                <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                <a href="packets-math-routines.html">Visual Math Lessons</a>
+                <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                <a href="packets-check.html">Math Check</a>
+                <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                <a href="packets-math-studio.html">Math Intervention Studio</a>
+                <a href="packets-stem-lab.html">STEM Quick Checks</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                <a href="packets-aac.html">AAC Boards</a>
+                <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                <a href="packets-class.html">Make for my class</a>
+                <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                <a href="packets-quiz-export.html" aria-current="page">Offline Quiz &amp; Paper Exit Ticket</a>
+                <a href="packets-packs.html">Starter Pack Library</a>
+                <a href="packets-playlist.html">Unit Playlists</a>
+                <a href="packets-open.html">Open a practice file</a>
+                <a href="packets-compile.html">Bring In from AlloFlow</a>
+              </div>
+              <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                <span class="top-menu-label" id="top-menu-g6">Results</span>
+                <a href="packets-results.html">Add up results</a>
+                <a href="packets-my-progress.html">My Reading Progress (Students)</a>
+                <a href="packets-district-console.html">District Progress Console</a>
+                <a href="packets-district-setup.html">District Setup</a>
+                <a href="packets-rti.html">RTI studies and local norms</a>
+                <a href="packets-qr.html">Collect results by QR code</a>
+              </div>
+                        </nav>
+    </details>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
 <details class="proof">
@@ -42,7 +122,7 @@
     <ul>
       <li>Included in both standard and <code>--offline-only</code> Mode A district builds. Nothing leaves your browser.</li>
       <li>Offline student quizzes carry an exact <code>script-src 'sha256-…'</code> policy and <code>connect-src 'none'</code>, pass <a href="packets-verify.html">Look inside a file</a> cleanly, and export standard Results CSV.</li>
-      <li>Paper quizzes use zero scripts (<code>script-src 'none'</code>) with a page-broken Teacher Answer Key.</li>
+      <li>Paper quizzes and printable bubble sheets use zero scripts (<code>script-src 'none'</code>) with a page-broken Teacher Answer Key.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
       <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
@@ -58,86 +138,260 @@
     <p class="lead">Build a verified offline self-grading student quiz (<code>.html</code>, zero accounts, exports Results CSV) or a printable paper quiz with detached answer key — completely air-gapped on your device.</p>
 
     <section class="strand" aria-labelledby="qe-form-title">
-      <h2 id="qe-form-title">1. Enter, paste, or import quiz questions</h2>
-      <p class="sheet-intro">One question per line: <code>Question | Choice A | Choice B | *Correct Choice | Choice D</code> (mark the right answer with a leading <code>*</code> for auto-grading, or enter a prompt alone for short answer).</p>
-      <div class="actions">
-        <button type="button" class="btn" id="qe-import-packet">Import questions from a saved Packet (.html)</button>
-        <input type="file" id="qe-packet-file" accept=".html,.htm,text/html" hidden aria-label="Saved Packets HTML file to extract questions from">
-        <button type="button" class="btn" id="qe-import-bank">Import CSV / Aiken quiz (.csv, .txt)</button>
-        <input type="file" id="qe-bank-file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden aria-label="CSV, TSV, or Aiken plain-text quiz bank file">
-        <button type="button" class="btn" id="qe-save-json">Save draft (.json)</button>
-        <button type="button" class="btn" id="qe-load-json">Open saved draft (.json)</button>
-        <input type="file" id="qe-json-file" accept=".json,application/json" hidden aria-label="Saved Offline Quiz draft JSON file">
+      <div class="qe-header-row">
+        <h2 id="qe-form-title">Build your quiz in three steps</h2>
+        <button type="button" class="btn btn-small qe-assign-trigger no-print" id="qe-assign-btn" aria-haspopup="dialog" aria-controls="qe-assign-modal">Assign to Class / QR</button>
       </div>
-      <div class="field">
-        <label for="qe-template">Optional ready-to-edit K–8 starter exit ticket</label>
-        <select id="qe-template">
-          <option value="">Choose a starter template (or type below)…</option>
-        </select>
+
+      <div class="qe-step-tabs no-print" id="qe-step-tabs" role="tablist" aria-label="Quiz builder steps">
+        <button type="button" class="qe-step-tab" id="qe-tab-1" role="tab" data-qe-step="1" aria-selected="true" aria-controls="qe-step-1" tabindex="0"><span class="qe-step-num" aria-hidden="true">1</span><span>Pick a Ready Set or Write</span></button>
+        <button type="button" class="qe-step-tab" id="qe-tab-2" role="tab" data-qe-step="2" aria-selected="false" aria-controls="qe-step-2" tabindex="-1"><span class="qe-step-num" aria-hidden="true">2</span><span>Preview &amp; Translate</span></button>
+        <button type="button" class="qe-step-tab" id="qe-tab-3" role="tab" data-qe-step="3" aria-selected="false" aria-controls="qe-step-3" tabindex="-1"><span class="qe-step-num" aria-hidden="true">3</span><span>Export &amp; Print</span></button>
       </div>
-      <div class="field">
-        <label for="qe-title">Quiz title</label>
-        <input type="text" id="qe-title" maxlength="120" autocomplete="off" placeholder="Unit 4 Exit Ticket">
-      </div>
-      <div class="field">
-        <label for="qe-items">Questions (one per line)</label>
-        <textarea id="qe-items" rows="7" spellcheck="true" placeholder="What is 3/4 equivalent to? | 1/2 | *6/8 | 2/3&#10;Explain your strategy in one sentence."></textarea>
-        <p id="qe-parse-hint" class="hint" role="status" aria-live="polite"></p>
-      </div>
-      <div class="field">
-        <label for="qe-home-lang">Optional student home-language directions banner (22 languages, offline)</label>
-        <select id="qe-home-lang">
-          <option value="">English only</option>
-        </select>
-      </div>
-      <div class="field">
-        <label class="radio"><input type="checkbox" id="qe-shuffle"> <span>Form B: shuffle answer choice order (keeps the * answer key matched across digital, paper &amp; Word exports)</span></label>
-      </div>
-      <div class="field">
-        <label class="radio"><input type="checkbox" id="qe-check-mode"> <span>Check / Assessment mode: single submission, hides right/wrong answer feedback on screen (still auto-grades into CSV &amp; Sealed QR)</span></label>
-      </div>
-      <div class="field">
-        <label class="radio"><input type="checkbox" id="qe-read-aloud"> <span>On-device Read Aloud accommodation: adds a Read aloud button on every question using local device voices only (zero network)</span></label>
-      </div>
-      <details id="qe-qr-fold">
-        <summary>Optional: Show encrypted Sealed QR code (<code>AFQR1:</code>) at end (scan on <code>packets-qr.html</code> — zero file transfer)</summary>
-        <p class="sheet-intro">Enter a teacher QR password (8+ characters) or paste an <code>AFPK1</code>/<code>AFPK2</code> public key. Students show an encrypted QR code on screen when finished; scan the room in 30 seconds on <a href="packets-qr.html">Collect by sealed QR</a> using the same password.</p>
+
+      <!-- STEP 1 -->
+      <div id="qe-step-1" class="qe-step-card" role="tabpanel" aria-labelledby="qe-tab-1" data-qe-step-panel="1">
+        <p class="qe-step-kicker">Step 1 of 3</p>
+        <h3 class="qe-step-heading">Step 1: Pick a Ready Set (K–8 IM / Classify) or Write</h3>
+        <div id="qe-reteach-banner" class="qe-reteach-banner no-print" role="region" aria-label="Reteach mode filter" hidden>
+          <div class="qe-reteach-banner-copy">
+            <strong id="qe-reteach-banner-title">Reteach Mode</strong>
+            <span id="qe-reteach-banner-meta" class="qe-reteach-banner-meta"></span>
+          </div>
+          <button type="button" class="btn btn-small" id="qe-reteach-dismiss">Dismiss</button>
+        </div>
+        <details class="more qe-bank" id="qe-bank">
+          <summary><span class="more-name">Browse the K–12 item bank</span><span class="more-now" id="qe-bank-count">CCSS Math &amp; ELA · NGSS Science · IM K–8 &amp; Classify 6–12</span></summary>
+          <div class="more-body">
+            <p id="qe-bank-unavailable" class="hint">The question bank could not load. You can still write or import questions below.</p>
+            <div id="qe-bank-picker" hidden>
+              <p class="hint">Choose a standard for a five-question check, load a full K–8 Illustrative Math unit checkpoint (with inline SVG visual models and 6 PPS languages) or Grades 6–12 Classify passage/course set in one click, or mix questions from different sets. Review the answers and suggested depth of knowledge (DOK) before sharing.</p>
+              <div class="qe-set-loader" aria-label="One-click unit checkpoints and passage sets">
+                <div class="qe-set-grid">
+                  <div class="field qe-set-picker-field">
+                    <label for="qe-set-select">1-click Unit Checkpoint or Passage Set (IM K–8 &amp; Classify 6–12)</label>
+                    <select id="qe-set-select">
+                      <option value="">Choose an IM K–8 Unit Checkpoint or 6–12 Classify Set…</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="qe-im-lang">IM K–8 Math stem language (22 home languages + English)</label>
+                    <select id="qe-im-lang">
+                      <option value="en">English (en)</option>
+                      <option value="es">Español (es)</option>
+                      <option value="fr">Français (fr)</option>
+                      <option value="pt">Português (pt)</option>
+                      <option value="ar">العربية (ar · RTL)</option>
+                      <option value="so">Soomaali (so)</option>
+                      <option value="vi">Tiếng Việt (vi)</option>
+                      <option value="zh">简体中文 (zh)</option>
+                      <option value="ht">Kreyòl Ayisyen (ht)</option>
+                      <option value="sw">Kiswahili (sw)</option>
+                      <option value="fa">فارسی / دری (fa · RTL)</option>
+                      <option value="ln">Lingála (ln)</option>
+                      <option value="rw">Ikinyarwanda (rw)</option>
+                      <option value="rn">Ikirundi (rn)</option>
+                      <option value="ps">پښتو (ps · RTL)</option>
+                      <option value="uk">Українська (uk)</option>
+                      <option value="ru">Русский (ru)</option>
+                      <option value="hi">हिन्दी (hi)</option>
+                      <option value="bn">বাংলা (bn)</option>
+                      <option value="ur">اردو (ur · RTL)</option>
+                      <option value="ne">नेपाली (ne)</option>
+                      <option value="ko">한국어 (ko)</option>
+                      <option value="tl">Tagalog / Filipino (tl)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="qe-bank-tools">
+                  <button class="btn btn-small btn-primary" type="button" id="qe-set-add">Add Full Unit Checkpoint / Passage Set</button>
+                  <span id="qe-set-status" class="hint" role="status" aria-atomic="true"></span>
+                </div>
+                <div id="qe-set-preview" class="qe-set-preview" hidden></div>
+              </div>
+              <div class="qe-bank-filters">
+                <div class="field"><label for="qe-bank-collection">Collection</label>
+                  <select id="qe-bank-collection">
+                    <option value="core">Core K–12 Standards (290)</option>
+                    <option value="im-k5">K–5 Illustrative Math Checkpoints (160 · SVG Models)</option>
+                    <option value="im-68">Grades 6–8 Illustrative Math Checkpoints (90 · SVG Models)</option>
+                    <option value="im-k8">All K–8 Illustrative Math Checkpoints (250 · SVG Models)</option>
+                    <option value="classify">Grades 6–12 Classify Sets (120 · Passages, Math &amp; Sci)</option>
+                    <option value="all">All Collections (660)</option>
+                  </select>
+                </div>
+                <div class="field"><label for="qe-bank-subject">Subject</label>
+                  <select id="qe-bank-subject">
+                    <option value="">All subjects</option>
+                    <option value="math">CCSS Math</option>
+                    <option value="ela">CCSS ELA</option>
+                    <option value="science">NGSS Science</option>
+                  </select>
+                </div>
+                <div class="field"><label for="qe-bank-grade">Grade or course</label>
+                  <select id="qe-bank-grade"><option value="">All grades</option></select>
+                </div>
+                <div class="field"><label for="qe-bank-dok">Depth of knowledge</label>
+                  <select id="qe-bank-dok">
+                    <option value="">All levels</option>
+                    <option value="1">1 · Recall</option>
+                    <option value="2">2 · Apply concepts</option>
+                    <option value="3">3 · Strategic thinking</option>
+                  </select>
+                </div>
+                <div class="field qe-bank-skill"><label for="qe-bank-standard">Standard and skill</label>
+                  <select id="qe-bank-standard"><option value="">All standards</option></select>
+                </div>
+                <div class="field"><label for="qe-bank-search">Find a word or code</label>
+                  <input id="qe-bank-search" type="text" autocomplete="off" maxlength="100" placeholder="fractions or 3.NF.A.3">
+                </div>
+              </div>
+              <div class="qe-bank-tools">
+                <button class="btn btn-small" type="button" id="qe-bank-reset">Clear filters</button>
+                <p id="qe-bank-matches" class="hint" role="status" aria-atomic="true" tabindex="-1"></p>
+                <button class="btn btn-small" type="button" id="qe-bank-prev">Previous</button>
+                <button class="btn btn-small" type="button" id="qe-bank-next">Next</button>
+              </div>
+              <div class="qe-bank-tools">
+                <button class="btn btn-small btn-primary" type="button" id="qe-bank-add-page">Add shown questions</button>
+                <button class="btn btn-small" type="button" id="qe-bank-add-set" hidden>Add Full Unit Checkpoint / Passage Set</button>
+                <button class="btn btn-small" type="button" id="qe-bank-review">Review quiz</button>
+                <button class="btn btn-small" type="button" id="qe-bank-undo" hidden>Undo addition</button>
+                <span id="qe-bank-status" class="hint" role="status" aria-atomic="true"></span>
+              </div>
+              <h3 id="qe-bank-topic" hidden></h3>
+              <ol id="qe-bank-results" aria-label="Matching questions"></ol>
+              <div class="qe-bank-tools" id="qe-bank-end">
+                <button class="btn btn-small" type="button" id="qe-bank-filters">Back to filters</button>
+                <button class="btn btn-small" type="button" id="qe-bank-more">Next questions</button>
+              </div>
+              <p class="hint">These public practice questions sample parts of each standard. Adapt them for graded use. Young readers may need an adult to read aloud. Pair science questions with hands-on work and ask students to explain their reasoning.</p>
+            </div>
+          </div>
+        </details>
+
         <div class="field">
-          <label for="qe-qr-pass">Teacher QR password (optional, 8+ characters — never saved)</label>
-          <input type="password" id="qe-qr-pass" maxlength="120" autocomplete="off" placeholder="Leave blank for CSV-only turn-in">
+          <label for="qe-template">Optional K–8 starter exit ticket (replaces current questions)</label>
+          <select id="qe-template">
+            <option value="">Choose a starter template (or type below)…</option>
+          </select>
         </div>
         <div class="field">
-          <label for="qe-qr-pub">Or paste an existing teacher QR public key (<code>AFPK1…</code> / <code>AFPK2…</code>)</label>
-          <input type="text" id="qe-qr-pub" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Optional — takes priority over password above">
+          <label for="qe-title">Quiz title</label>
+          <input type="text" id="qe-title" maxlength="120" autocomplete="off" placeholder="Unit 4 Exit Ticket">
         </div>
-      </details>
-      <div class="actions">
-        <button type="button" class="btn btn-primary" id="qe-download-offline">Download offline student quiz (.html)</button>
-        <button type="button" class="btn" id="qe-download-paper">Download paper quiz &amp; key (.html)</button>
-        <button type="button" class="btn" id="qe-download-docx">Download Word quiz &amp; key (.docx)</button>
-        <button type="button" class="btn" id="qe-download-zip">Download Classroom Quiz Kit (.zip)</button>
-        <button type="button" class="btn" id="qe-export-csv">Export question bank (.csv)</button>
-        <button type="button" class="btn" id="qe-export-aiken">Export Aiken (.txt)</button>
+        <p class="sheet-intro">Write one question per line. Use <code>Question | Choice A | *Correct choice | Choice C</code> for automatic scoring or enter just the prompt for a written response. Optional tags like <code>[STD:CCSS.MATH.6.EE.B.7] [DOK:2]</code> go before the prompt.</p>
+        <div class="field">
+          <label for="qe-items">Questions (one per line)</label>
+          <textarea id="qe-items" rows="7" spellcheck="true" placeholder="What is 3/4 equivalent to? | 1/2 | *6/8 | 2/3&#10;Explain your strategy in one sentence."></textarea>
+          <p id="qe-parse-hint" class="hint" role="status" aria-live="polite"></p>
+        </div>
+        <details class="qe-more-exports qe-more-imports" id="qe-more-imports">
+          <summary>Import from Packet / CSV / Aiken or Open Saved Draft</summary>
+          <div class="qe-more-body">
+            <div class="actions">
+              <button type="button" class="btn" id="qe-import-packet">Import questions from a saved Packet (.html)</button>
+              <input type="file" id="qe-packet-file" accept=".html,.htm,text/html" hidden aria-label="Saved Packets HTML file to extract questions from">
+              <button type="button" class="btn" id="qe-import-bank">Import CSV / Aiken quiz (.csv, .txt)</button>
+              <input type="file" id="qe-bank-file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden aria-label="CSV, TSV, or Aiken plain-text quiz bank file">
+              <button type="button" class="btn" id="qe-save-json">Save draft (.json)</button>
+              <button type="button" class="btn" id="qe-load-json">Open saved draft (.json)</button>
+              <input type="file" id="qe-json-file" accept=".json,application/json" hidden aria-label="Saved Offline Quiz draft JSON file">
+            </div>
+          </div>
+        </details>
+        <div class="actions qe-step-nav">
+          <button type="button" class="btn btn-primary push" id="qe-next-1">Next: Preview &amp; Translate</button>
+        </div>
       </div>
-      <div class="actions" id="qe-handoff-actions"></div>
-      <details id="qe-class-pack-fold">
-        <summary>Make one personalized file per student (Class Quiz Pack <code>.zip</code> — auto-alternating Form A / Form B)</summary>
-        <p class="sheet-intro">Pre-fills each student’s code name inside their own verified offline quiz and alternates Form A &amp; Form B across students to deter peeking. Unzip and share via Chromebook folders, your LMS, or batch-upload straight into the <code>DOMAIN</code> School Portal.</p>
-        <div class="actions">
-          <button type="button" class="btn" id="qe-import-roster">Import code names from Class / Classroom file (.json)</button>
-          <input type="file" id="qe-roster-file" accept=".json,application/json" hidden aria-label="Class or Google Classroom codename roster JSON file">
+
+      <!-- STEP 2 -->
+      <div id="qe-step-2" class="qe-step-card qe-step-hidden" role="tabpanel" aria-labelledby="qe-tab-2" data-qe-step-panel="2">
+        <p class="qe-step-kicker">Step 2 of 3</p>
+        <h3 class="qe-step-heading">Step 2: Preview &amp; Translate</h3>
+        <div id="qe-live-preview" class="qe-live-preview" aria-live="polite"></div>
+        <div class="field">
+          <label for="qe-home-lang">Optional student home-language directions banner (22 languages, offline)</label>
+          <select id="qe-home-lang">
+            <option value="">English only</option>
+          </select>
         </div>
         <div class="field">
-          <label for="qe-roster-codes">Student code names (up to 40, comma- or newline-separated — never type real names)</label>
-          <textarea id="qe-roster-codes" rows="3" spellcheck="false" placeholder="BlueFox, RedPanda, GreenOwl, GoldFinch"></textarea>
+          <label class="radio"><input type="checkbox" id="qe-shuffle"> <span>Form B: shuffle answer choice order (keeps the * answer key matched across digital, paper &amp; Word exports)</span></label>
         </div>
         <div class="field">
-          <label class="radio"><input type="checkbox" id="qe-alternate-forms" checked> <span>Alternate Form A and Form B across students (includes Form A &amp; B paper backups + Teacher Assignment Map CSV)</span></label>
+          <label class="radio"><input type="checkbox" id="qe-read-aloud"> <span>On-device Read Aloud accommodation. Requires a local voice. Results mark each question where playback started. No audio is saved.</span></label>
         </div>
-        <div class="actions">
-          <button type="button" class="btn btn-primary" id="qe-download-class-zip">Download Personalized Class Quiz Pack (.zip)</button>
+        <div class="field">
+          <label class="radio"><input type="checkbox" id="qe-teacher-review"> <span>Teacher scoring. Collect one submission without putting the answer key in the offline quiz or results file.</span></label>
         </div>
-      </details>
+        <div class="field">
+          <label class="radio"><input type="checkbox" id="qe-check-mode"> <span>Offline Check mode. Limit students to one submission and hide feedback on screen. With automatic scoring, the quiz and results file contain answers.</span></label>
+        </div>
+        <div class="actions qe-step-nav">
+          <button type="button" class="btn" id="qe-back-2">Back to Step 1</button>
+          <button type="button" class="btn btn-primary push" id="qe-next-2">Next: Export &amp; Print</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="qe-step-3" class="qe-step-card qe-step-hidden" role="tabpanel" aria-labelledby="qe-tab-3" data-qe-step-panel="3">
+        <p class="qe-step-kicker">Step 3 of 3</p>
+        <h3 class="qe-step-heading">Step 3: Export &amp; Print</h3>
+        <p class="hint">Choose your primary delivery format below, or open More Export Options &amp; Settings for Word (.docx), Classroom ZIP, Sealed QR, or personalized Form A/B class packs.</p>
+        <div class="actions qe-primary-export-bar" id="qe-primary-export-bar">
+          <button type="button" class="btn btn-primary" id="qe-download-offline">Download Offline Quiz (.html)</button>
+          <button type="button" class="btn btn-primary" id="qe-download-bubble">Printable Bubble Sheet &amp; Key (.html)</button>
+        </div>
+        <details class="qe-more-exports" id="qe-more-exports">
+          <summary>More Export Options &amp; Settings</summary>
+          <div class="qe-more-body">
+            <div class="actions">
+              <button type="button" class="btn" id="qe-download-paper">Download paper quiz &amp; key (.html)</button>
+              <button type="button" class="btn" id="qe-student-print">Download student pages only (.html)</button>
+              <button type="button" class="btn" id="qe-download-docx">Download Word quiz &amp; key (.docx)</button>
+              <button type="button" class="btn" id="qe-download-zip">Download Classroom Quiz Kit (.zip)</button>
+              <button type="button" class="btn" id="qe-export-csv">Export question bank (.csv)</button>
+              <button type="button" class="btn" id="qe-export-aiken">Export Aiken (.txt)</button>
+            </div>
+            <div class="actions" id="qe-handoff-actions"></div>
+            <details id="qe-qr-fold">
+              <summary>Optional: Show encrypted Sealed QR code (<code>AFQR1:</code>) at end (scan on <code>packets-qr.html</code> — zero file transfer)</summary>
+              <p class="sheet-intro">Enter a teacher QR password (8+ characters) or paste an <code>AFPK1</code>/<code>AFPK2</code> public key. Students show an encrypted QR code on screen when finished; scan the room in 30 seconds on <a href="packets-qr.html">Collect by sealed QR</a> using the same password.</p>
+              <div class="field">
+                <label for="qe-qr-pass">Teacher QR password (optional, 8+ characters — never saved)</label>
+                <input type="password" id="qe-qr-pass" maxlength="120" autocomplete="off" placeholder="Leave blank for CSV-only turn-in">
+              </div>
+              <div class="field">
+                <label for="qe-qr-pub">Or paste an existing teacher QR public key (<code>AFPK1…</code> / <code>AFPK2…</code>)</label>
+                <input type="text" id="qe-qr-pub" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Optional — takes priority over password above">
+              </div>
+            </details>
+            <details id="qe-class-pack-fold">
+              <summary>Make one personalized file per student (Class Quiz Pack <code>.zip</code> — auto-alternating Form A / Form B)</summary>
+              <p class="sheet-intro">Pre-fills each student’s code name inside their own verified offline quiz and alternates Form A &amp; Form B across students to deter peeking. Unzip and share via Chromebook folders, your LMS, or batch-upload straight into the <code>DOMAIN</code> School Portal.</p>
+              <div class="actions">
+                <button type="button" class="btn" id="qe-import-roster">Import code names from Class / Classroom file (.json)</button>
+                <input type="file" id="qe-roster-file" accept=".json,application/json" hidden aria-label="Class or Google Classroom codename roster JSON file">
+              </div>
+              <div class="field">
+                <label for="qe-roster-codes">Student code names (up to 40, one per line or separated by commas. Use distinct letters or numbers. Never type real names)</label>
+                <textarea id="qe-roster-codes" rows="3" spellcheck="false" placeholder="BlueFox, RedPanda, GreenOwl, GoldFinch"></textarea>
+              </div>
+              <div class="field">
+                <label class="radio"><input type="checkbox" id="qe-alternate-forms" checked> <span>Alternate Form A and Form B across students (includes Form A &amp; B paper backups + Teacher Assignment Map CSV)</span></label>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn btn-primary" id="qe-download-class-zip">Download Personalized Class Quiz Pack (.zip)</button>
+              </div>
+            </details>
+          </div>
+        </details>
+        <div class="actions qe-step-nav">
+          <button type="button" class="btn" id="qe-back-3">Back to Step 2</button>
+        </div>
+      </div>
+
       <p id="qe-status" class="hint" role="status" aria-live="polite"></p>
     </section>
 
@@ -147,6 +401,37 @@
       <a class="btn" href="packets-results.html">Add up results</a>
       <a class="btn" href="packets.html">Packets home</a>
     </p>
+  </div>
+  <div id="qe-assign-modal" class="assign-modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="qe-assign-title" hidden>
+    <div class="assign-modal-card" id="qe-assign-card">
+      <div class="assign-modal-head">
+        <h2 id="qe-assign-title">Assign to Class &amp; Board QR</h2>
+        <button type="button" class="btn btn-small" id="qe-assign-close" aria-label="Close Assign to Class dialog">Close</button>
+      </div>
+      <p class="hint">Share this offline quiz builder link, display a scannable vector QR code on your board, or copy a ready-to-paste Google Classroom blurb (zero student PII).</p>
+      <div class="field assign-field">
+        <label for="qe-assign-link-input">Direct link</label>
+        <div class="assign-inline-row">
+          <input type="text" id="qe-assign-link-input" readonly spellcheck="false" autocomplete="off">
+          <button type="button" class="btn btn-small btn-primary" id="qe-assign-copy-link">Copy Direct Link</button>
+        </div>
+      </div>
+      <div class="assign-qr-panel">
+        <div id="qe-assign-qr-host" class="assign-qr-host"></div>
+        <p id="qe-assign-qr-caption" class="hint assign-qr-caption"></p>
+        <div class="actions assign-qr-actions">
+          <button type="button" class="btn btn-small" id="qe-assign-fullscreen" aria-pressed="false">Fullscreen Board QR</button>
+        </div>
+      </div>
+      <div class="field assign-field">
+        <label for="qe-assign-blurb">Google Classroom blurb (zero PII)</label>
+        <textarea id="qe-assign-blurb" rows="5" readonly></textarea>
+        <div class="actions assign-blurb-actions">
+          <button type="button" class="btn btn-small btn-primary" id="qe-assign-copy-blurb">Copy Google Classroom Blurb</button>
+        </div>
+      </div>
+      <p id="qe-assign-status" class="hint assign-status" role="status" aria-live="polite"></p>
+    </div>
   </div>
 </main>
 

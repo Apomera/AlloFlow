@@ -121,6 +121,38 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     document.head.appendChild(st);
   })();
 
+  // ── Wave 22: Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7, 0 SSR bytes) ──
+  function __alloEnsureSingingW22A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-singing-w22-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-singing-w22-a11y-css';
+    var scopes = ['[data-stem-tool-shell="singing"]', '.sing-studio-hero'];
+    var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+    var focusSel = scopes.map(function(sc) {
+      return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(sc) {
+      return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+    }).join(', ');
+    st.textContent = [
+      '@media (forced-colors: active) {',
+      '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+      '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+      '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td,.sing-emblem-box,.sing-subject-badge,.sing-telemetry-pill,.sing-vocal-schematic,.sing-tab-hero)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+      '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href],.sing-starter-chip,.sing-back-btn)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+      '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+      '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+      '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+      '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+      '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  __alloEnsureSingingW22A11yCss();
+
   // ── Accessibility live region (WCAG 4.1.3) ──
   (function() {
     if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-singing')) return;
@@ -13829,6 +13861,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     ],
 
     render: function(ctx) {
+      try { __alloEnsureSingingW22A11yCss(); } catch (e) {}
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // Message templates with named placeholders. ctx.t takes no interpolation
       // arguments, so anything carrying a value is substituted here rather than

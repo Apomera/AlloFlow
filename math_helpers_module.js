@@ -9,15 +9,13 @@ if (window.AlloModules && window.AlloModules.MathHelpersModule) { console.log('[
 // requests (or awarding XP twice). Keep the small request/award ledgers outside
 // React and key them to the resource problem for the lifetime of this module.
 const _mathCheckInFlight = new Set();
-// Student AI-off: a null, host-blocked or policy-off fn is unusable. Hints then
-// come from the problem's authored steps (the final step is held back when
-// there are several, matching the AI rule of stopping before the answer).
+// Local practice and authored hints stay available when AI is disabled.
 function _mathAiUsable(kind, fn) {
   try {
     if (typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function') return !!window.__alloAiUsable(kind, fn);
     if (typeof fn !== 'function' || fn._alloQrBlocked) return false;
     if (typeof window !== 'undefined') {
-      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) return false;
+      if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true || window.__alloOfflineOnly === true) return false;
       const qr = window.__alloQrStudentMode;
       if (qr === true || (qr && typeof qr === 'object' && qr.active === true && qr.allowAi === false)) return false;
     }
@@ -26,10 +24,63 @@ function _mathAiUsable(kind, fn) {
     return false;
   }
 }
-const _mathAuthoredHints = (steps) => {
-  const texts = (Array.isArray(steps) ? steps : []).map(step => step && typeof step === 'object' ? String(step.explanation || step.latex || '').trim() : '').filter(Boolean);
-  return (texts.length > 1 ? texts.slice(0, -1) : texts).slice(0, 3).map(text => text.slice(0, 1000));
+// A worked step can already contain the answer, even the very first step.
+// Only an explicit hint is eligible for the learner's hint button.
+const _mathDirectAnswerHint = (candidate, answer) => {
+  if (typeof candidate !== 'string' || !candidate.trim() || candidate.length > 1000) return true;
+  const text = _normalizeAnswerText(candidate).replace(/[.!?。؟]+$/, '').trim();
+  if (!text || /(?:\b(?:the answer|the result|la respuesta|el resultado)\s+(?:is|es)\b|(?:الإجابة|الناتج) (?:هي|هو))/.test(text)) return true;
+  if (!_safeMathText(answer, 2000).trim()) return false;
+  const same = value => areMathAnswersEquivalent(value, answer) || _compareMathPractice(value, answer, '').match === true;
+  if (same(text)) return true;
+  const tail = text.match(/[=:]\s*([^:=]+)$/);
+  return !!tail && same(tail[1]);
 };
+const _mathAuthoredHints = (steps, answer) => {
+  const hints = [];
+  for (const step of (Array.isArray(steps) ? steps.slice(0, 50) : [])) {
+    const raw = _ownMathValue(step, 'hint');
+    if (typeof raw !== 'string' || _mathDirectAnswerHint(raw, answer)) continue;
+    const hint = raw.trim();
+    if (hint === _safeMathText(step.explanation).trim() || hints.includes(hint)) continue;
+    hints.push(hint);
+    if (hints.length >= 3) break;
+  }
+  return hints;
+};
+
+// Existing lessons may only have worked solutions. Offer strategies based
+// on the prompt, without inserting any numbers, steps or keys into the text.
+const _mathStrategyHints = (question, steps, t) => {
+  const prompt = _safeMathText(question, 4000).trim().toLowerCase();
+  if (!prompt) return [];
+  const pair = (topic, first, second) => [first, second].map((fallback, i) => {
+    const key = 'math.strategy_' + topic + '_' + (i + 1);
+    const msg = _mathTranslation(t, key, fallback);
+    return msg === key || typeof msg !== 'string' || !msg.trim() ? fallback : msg;
+  });
+  if (/\b(?:mean|median|range|promedio|mediana|rango)\b|المتوسط|الوسيط|المدى/.test(prompt)) {
+    return pair('data', 'List the values in order. Keep each repeated value.', 'Do you need an equal share, the middle, or the distance between the ends?');
+  }
+  if (/\b(?:area|volume|perimeter|área|volumen|perímetro)\b|المساحة|المحيط|الحجم/.test(prompt)) {
+    return pair('shape', 'Trace the shape. What do you need to measure?', 'Imagine counting lengths along an edge, tiles on a surface or cubes in layers. Which fits?');
+  }
+  if (/\b(?:per|rate|ratio|razón|tasa|proporci[oó]n)\b|لكل|النسبة/.test(prompt)) {
+    return pair('rate', 'Label the two quantities. Which amount goes with which?', 'Picture one group. What amount goes with just that group?');
+  }
+  if (/\b(?:fraction|thirds|fourths|eighths|denominator|fracci[oó]n|denominador)\b|\d\s*\/\s*\d|الكسر|المقام/.test(prompt)) {
+    return pair('fraction', 'Draw one whole. What would equal parts look like?', 'Label the size of one part. Count the parts your problem describes.');
+  }
+  if (/\b(?:equation|solve for|ecuaci[oó]n)\b|المعادلة|[a-z][\d .+*\-/]*=\s*[\d+-]/.test(prompt)) {
+    return pair('equation', 'What does the unknown represent? Mark it in the equation.', 'Think of a balance. What operation can you apply to both sides to isolate the unknown?');
+  }
+  if (!steps?.length && !/\d/.test(prompt)) return [];
+  return pair('plan', 'What do you know? What do you need to find?', 'Draw or describe the situation. Try one step and explain what it tells you.');
+};
+
+const mathHintLimit = (steps, question, answer, aiUsable) =>
+  _mathAuthoredHints(steps, answer).length || (aiUsable ? 3 : _mathStrategyHints(question, steps).length);
+
 const _mathHintInFlight = new Set();
 const _mathEditInFlight = new Set();
 const _mathXpAwardedKeys = new Set();
@@ -474,6 +525,11 @@ const _normalizeAnswerText = (value) => {
   try {
     text = _preserveUnicodeMathScripts(String(value ?? ''))
       .normalize('NFKC')
+      .replace(/[\u061c\u200e\u200f]/g, '')
+      .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, c => String(c.charCodeAt(0) & 15))
+      .replace(/[\u0966-\u096f\u09e6-\u09ef]/g, c => String((c.charCodeAt(0) & 15) - 6))
+      .replace(/[\u2044\u2215]/g, '/')
+      .replace(/\u066b/g, '.').replace(/\u066a/g, '%')
       .replace(/[\u2212\u2013\u2014]/g, '-')
       .trim();
   } catch (_) {
@@ -489,6 +545,12 @@ const _normalizeAnswerText = (value) => {
     text = text.slice(1, -1).trim();
   }
   text = text.replace(/\\%/g, '%');
+  // A single decimal comma on a scalar, not a list, pair or expression.
+  // Preserve grouped English integers (1,000) but never read 0,375 as 375.
+  if (/^(?:[a-z]\s*=\s*)?[+-]?\s*(?:0?,\d+|\d+,\d{1,2}|\d+,\d{4,})\s*%?$/i.test(text)) {
+    text = text.replace(',', '.');
+  }
+  text = text.replace(/\u066c/g, ',');
   const fracPattern = /\\(?:dfrac|tfrac|frac)\s*\{\s*([+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+))\s*\}\s*\{\s*([+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+))\s*\}/gi;
   text = text.replace(fracPattern, (match, numerator, denominator, offset, source) => {
     const preceding = source.slice(0, offset).trimEnd().slice(-1);
@@ -543,7 +605,7 @@ const areMathAnswersEquivalent = (studentAnswer, correctAnswer) => {
 // Equal value is not a correct answer when the written FORM is the task:
 // "4/6" does not simplify 4/6, and "0.75" does not convert 3/4 to a percent.
 const _MATH_CONVERSION_WORDING = /\bconvert|\b(?:as|to|into)\s+an?\s+(?:decimal|fraction|percent(?:age)?|mixed\s+number|improper\s+fraction)\b|\b(?:decimal|fraction|percent(?:age)?)\s+form\b/i;
-const _MATH_SIMPLIFY_WORDING = /\bsimplif|\blowest\s+terms\b|\bsimplest\s+form\b|\breduce\b/i;
+const _MATH_SIMPLIFY_WORDING = /\bsimplif|\b(?:lowest|simplest)\s+(?:terms|form)\b|\breduced?\b|\birreducible\s+fraction\b/i;
 
 const _mathAnswerForm = text => {
   if (/%$/.test(text)) return _parseConservativeNumericAnswer(text) ? { kind: 'percent' } : null;
@@ -568,10 +630,32 @@ const _mathAnswerForm = text => {
     return {
       kind: 'fraction',
       mixed: false,
+      denominator: integerTerms ? denominator.numerator : null,
       reduced: integerTerms && denominator.numerator > 1n && _gcdBigInt(numerator.numerator, denominator.numerator) === 1n
     };
   }
   return parts.length === 1 && _parseDecimalRational(text) ? { kind: 'decimal' } : null;
+};
+
+// An exact unit-line answer must land on a tick. Keep the calculation
+// rational until the very end so a rounded decimal never becomes a third.
+const unitLinePosition = (answer, parts) => {
+  if (!Number.isInteger(parts) || parts < 2 || parts > 24) return null;
+  const text = _normalizeAnswerText(answer);
+  const value = _parseConservativeNumericAnswer(_simpleAssignment(text)?.rhs || text);
+  if (!value || value.numerator < 0n || value.numerator > value.denominator) return null;
+  const steps = value.numerator * BigInt(parts);
+  return steps % value.denominator === 0n ? Number(steps / value.denominator) : null;
+};
+
+// A teacher can explicitly offer two forms. Keep this narrow so a second
+// directive, a negative example or a simplification task still takes priority.
+const _mathOfferedForms = prompt => {
+  const choice = /\b(?:as|using|into|to)\s+(?:either\s+)?(?:an?\s+)?(fraction|decimal|percent(?:age)?)\s+or\s+(?:an?\s+)?(fraction|decimal|percent(?:age)?)\b/i.exec(prompt);
+  if (!choice || /\b(?:not|never|avoid|without|only|instead of|mustn't|don't)\b/i.test(prompt)) return null;
+  const rest = prompt.slice(0, choice.index) + ' ' + prompt.slice(choice.index + choice[0].length);
+  if (/\b(?:as|to|into)\s+an?\s+(?:decimal|fraction|percent(?:age)?|mixed\s+number|improper\s+fraction)\b|\b(?:fraction|decimal|percent(?:age)?)\s+form\b/i.test(rest)) return null;
+  return [choice[1], choice[2]].map(kind => kind.toLowerCase().replace('percentage', 'percent'));
 };
 
 // strictKinds: Check My Work can defer to the AI grader, so any change of
@@ -580,8 +664,11 @@ const _mathAnswerForm = text => {
 const _mathAnswerFormMismatch = (studentAnswer, correctAnswer, question, taskType, strictKinds) => {
   const task = _safeMathText(taskType, 40).trim().toLowerCase();
   const prompt = _safeMathText(question, 4000);
-  const conversion = task === 'convert' || _MATH_CONVERSION_WORDING.test(prompt);
+  const offered = _mathOfferedForms(prompt);
   const simplify = task === 'simplify' || _MATH_SIMPLIFY_WORDING.test(prompt);
+  // A number line may explicitly ask for sixths even when the key is in thirds.
+  const requested = !simplify && /(?:^|\b(?:as|into|to|write|give|show|enter|use|find|make|name)\s+)(?:(?:a|an|the)\s+)?(?:equivalent\s+)?fraction\s+(?:with|using)\s+(?:(?:the|a)\s+)?denominator(?:\s+of)?\s+([1-9]\d{0,15})\s*[.!?]?\s*$/i.exec(prompt);
+  const conversion = task === 'convert' || !!offered || !!requested || _MATH_CONVERSION_WORDING.test(prompt);
   if (!conversion && !simplify) return false;
   const answerText = value => {
     const text = _normalizeAnswerText(value);
@@ -589,11 +676,16 @@ const _mathAnswerFormMismatch = (studentAnswer, correctAnswer, question, taskTyp
   };
   const studentText = answerText(studentAnswer);
   const correctText = answerText(correctAnswer);
-  if (studentText === correctText) return false;
+  if (!requested && studentText === correctText) return false;
   const student = _mathAnswerForm(studentText);
+  if (requested) return student?.denominator !== BigInt(requested[1]);
   const correct = _mathAnswerForm(correctText);
   if (!student || !correct) return false;
-  if (student.kind === 'fraction' && !student.reduced) return true;
+  if (offered && !simplify && offered.includes(correct.kind) && offered.includes(student.kind)) return false;
+  // Eight sixths is valid on a line marked in sixths. Require
+  // lowest terms only when asked, and keep the integer-terms and form checks.
+  if (student.kind === 'fraction' && !student.reduced &&
+      (simplify || student.mixed || student.denominator == null || student.denominator < 1n)) return true;
   if (!conversion && !strictKinds) return false;
   if (student.kind !== correct.kind) return true;
   if (student.kind !== 'fraction' || student.mixed === correct.mixed) return false;
@@ -875,6 +967,243 @@ const lockMathEvaluation = (rawEval, opts = {}) => {
   return { verdict, score, feedback, capsApplied };
 };
 
+// Keep the current attempt independent from flags set by an earlier
+// evaluation. The penalty and award history belongs to the problem.
+const _mathAttemptBase = previous => {
+  const result = { ...(previous || {}) };
+  delete result.nonEffort;
+  delete result.capsApplied;
+  return result;
+};
+
+// A short response can be an explicitly authored answer, for instance
+// "Are these lines parallel?" with a key of "No".
+const _mathShortAnswerMatches = (work, key) => /^(?:yes|no|none)$/i.test(work)
+  && work.toLowerCase() === _safeMathText(key, 2000).trim().toLowerCase();
+
+// Offer a next step only for clearly related values. Never extract an
+// answer from prose, change credit or include a key in the returned text.
+const _mathPracticeCue = (work, key, question, tr) => {
+  const answer = _normalizeAnswerText(key);
+  const expected = _simpleAssignment(answer);
+  const target = _parseConservativeNumericAnswer(expected?.rhs || answer);
+  if (!target) return '';
+  const response = _normalizeAnswerText(work);
+  const given = _simpleAssignment(response);
+  const text = given?.rhs || response;
+  if (given && expected && given.variable !== expected.variable) return tr('math.coach_variable', 'Check which variable the question asks you to find. Does the letter in your answer match?');
+  const value = _parseConservativeNumericAnswer(text);
+  if (!value) {
+    if (/^[+-]?\s*\d+\s*\/\s*[+-]?0+(?:\.0+)?$/.test(text)) return tr('math.coach_denominator', 'A fraction cannot have zero below the bar. How many equal parts make one whole?');
+    if (/\d/.test(text)) return tr('math.coach_format', 'This check can compare a final number, fraction or percent. Keep your steps and units handy and try just the value.');
+    return '';
+  }
+  const a = value.numerator * target.denominator;
+  const b = target.numerator * value.denominator;
+  if (a === b || !a || !b) return '';
+  if (a === -b) return tr('math.coach_sign', 'Check the sign. On which side of zero should your answer land?');
+  if ((a < 0n) !== (b < 0n)) return '';
+  if (text.includes('/') && value.numerator * target.numerator === value.denominator * target.denominator) {
+    return tr('math.coach_fraction', 'Check the order of the fraction. Which number tells how many equal parts make a whole? It goes below the bar.');
+  }
+  if ((text.endsWith('%') || answer.endsWith('%')) && (a === b * 100n || b === a * 100n)) {
+    return tr('math.coach_percent', 'Read a percent as parts per hundred. Did you account for the percent sign when you changed the number?');
+  }
+  if (text.includes(',') || text.includes('/') || text.endsWith('%')) return '';
+  if ([10n, 100n, 1000n].some(factor => a === b * factor || b === a * factor)) {
+    return tr('math.coach_place', 'Estimate the size of your answer. Check the place value of each digit. Does the decimal point fit your estimate?');
+  }
+  // Within half a unit in the last written place. Do not mistake coarse
+  // estimates or explicitly rounded tasks for requests for an exact answer.
+  const places = /\.(\d{2,})$/.exec(text)?.[1].length;
+  if (places && !/\b(?:round\w*|nearest|approx\w*|estimat\w*)\b/i.test(question)) {
+    const delta = a > b ? a - b : b - a;
+    if (2n * delta * (10n ** BigInt(places)) <= value.denominator * target.denominator) {
+      return tr('math.coach_rounding', 'Your decimal is close. Did you round? Try keeping the exact value until the last step.');
+    }
+  }
+  return '';
+};
+
+const _recordMathPractice = (deps, event) => {
+  if (typeof deps.onPractice !== 'function' || (deps.isCurrent && !deps.isCurrent())) return;
+  try { deps.onPractice(event, deps.isCurrent); }
+  catch (_) { _safeMathWarn(deps.warnLog, 'Could not retain this practice step.'); }
+};
+// Practice can compare a complete measurement, with its unit intact. Keep
+// the shared assessment comparator independent of this limited vocabulary.
+// A different unit scale (even when convertible) needs a separate review.
+const _mathUnits = new Map();
+for (const group of [
+  'ft|feet|foot|pie|pies|قدم|أقدام', 'in|inch|inches|pulgada|pulgadas|بوصة|بوصات',
+  'yd|yard|yards|yarda|yardas', 'mi|mile|miles|milla|millas|ميل|أميال',
+  'mm|millimeter|millimeters|millimetre|millimetres|milímetro|milímetros|مم|ملليمتر',
+  'cm|centimeter|centimeters|centimetre|centimetres|centímetro|centímetros|سم|سنتيمتر|سنتيمترات',
+  'm|meter|meters|metre|metres|metro|metros|م|متر|أمتار',
+  'km|kilometer|kilometers|kilometre|kilometres|kilómetro|kilómetros|كم|كيلومتر|كيلومترات',
+  'unit|units|unidad|unidades|وحدة|وحدات',
+  'oz|ounce|ounces|onza|onzas|أونصة', 'lb|lbs|pound|pounds|libra|libras|رطل',
+  'mg|milligram|milligrams|miligramo|miligramos|ملغ', 'g|gram|grams|gramo|gramos|غ|غرام|جرام', 'kg|kilogram|kilograms|kilogramo|kilogramos|كغ|كجم|كيلوغرام',
+  'l|liter|liters|litre|litres|litro|litros|لتر|لترات',
+  'ml|milliliter|milliliters|millilitre|millilitres|mililitro|mililitros|مل|مليلتر',
+  'cup|cups|taza|tazas|كوب|أكواب', 'h|hr|hrs|hour|hours|hora|horas|ساعة|ساعات',
+  'min|minute|minutes|minuto|minutos|دقيقة|دقائق', 's|sec|second|seconds|segundo|segundos|ثانية|ثوان',
+  'dollar|dollars|dólar|dólares|دولار|دولارات', 'cent|cents|centavo|centavos|سنت'
+]) {
+  const [name, ...aliases] = group.split('|');
+  for (const word of [name, ...aliases]) _mathUnits.set(word, name);
+}
+const _mathUnit = text => {
+  let unit = text.trim().replace(/\.$/, '');
+  let power = 1;
+  const prefix = /^(square|sq\.?|cubic|cu\.?)\s+/.exec(unit);
+  const suffix = /(?:\s+(squared|cubed|cuadrad[oa]s?|cúbic[oa]s?|مربع(?:ة)?|مكعب(?:ة)?)|\s*\^\s*(?:\{([23])\}|([23])))$/.exec(unit);
+  if (prefix && suffix) return null;
+  if (prefix) {
+    power = prefix[1].startsWith('s') ? 2 : 3;
+    unit = unit.slice(prefix[0].length);
+  } else if (suffix) {
+    power = Number(suffix[2] || suffix[3]) || (/^(?:squared|cuadrad|مربع)/.test(suffix[1]) ? 2 : 3);
+    unit = unit.slice(0, suffix.index);
+  }
+  const name = _mathUnits.get(unit.replace(/\.$/, ''));
+  if (!name || (power > 1 && !/^(?:ft|in|yd|mi|km|m|cm|mm|unit)$/.test(name))) return null;
+  return { name, power };
+};
+
+const _mathMeasurement = input => {
+  if (typeof input !== 'string' || input.length > 350) return null;
+  let text = _normalizeAnswerText(input);
+  const dollars = text.startsWith('$');
+  if (dollars) text = text.slice(1).trim();
+  const start = text.search(/[^\d.,+\- /]/u);
+  if (start < 0 && !dollars) return null;
+  let amount = start < 0 ? text : text.slice(0, start).trim();
+  let units = start < 0 ? '' : text.slice(start);
+  if (dollars) {
+    if (amount.endsWith('/')) {
+      amount = amount.slice(0, -1);
+      units = '/' + units;
+    }
+    if (units && !/^(?:\/|(?:per|por|لكل) )/.test(units)) return null;
+    units = 'dollar ' + units;
+  }
+  const number = _normalizeAnswerText(amount);
+  if (!_parseConservativeNumericAnswer(number)) return null;
+  if (units === 'mph') units = 'mi/h';
+  const parts = units.split(/\s*\/\s*|\s+(?:per|por|لكل)\s+/);
+  if (parts.length > 2) return null;
+  const top = _mathUnit(parts[0]);
+  const bottom = parts.length === 2 ? _mathUnit(parts[1]) : null;
+  if (!top || (parts.length === 2 && !bottom)) return null;
+  return { ...top, number, per: bottom ? bottom.name + '^' + bottom.power : '' };
+};
+
+// A bare numeric key sometimes accompanies an explicit requested unit.
+// Never infer a unit from a random measurement in a word problem.
+const _mathRequestedUnit = question => {
+  // Preserve SI case here, before the numeric parser folds letters.
+  const prompt = _preserveUnicodeMathScripts(_safeMathText(question, 4000)).normalize('NFKC').trim().replace(/\s+/g, ' ');
+  if (/\b(?:not|avoid|without|instead|except|no|sin)\b/i.test(prompt)) return null;
+  const end = /\b(?:in|en)\s+([^?.!,;]{1,40})[.?!]?$/i.exec(prompt);
+  const count = /(?:\bhow many|cuánt[oa]s)\s+([^?.!,;]{1,40}?)(?=\s+(?:are|is|remain|did|does|do|will|should|would|can|faltan|hay|quedan)\b|[.?!]?$)/i.exec(prompt);
+  // Parse the whole request, including any exponent and rate denominator.
+  // "How many miles per hour" must not authorize miles on their own.
+  if (end && count) return null;
+  const requested = count || end;
+  if (!requested || /\d/.test(requested[1].replace(/\^(?:[23]|\{[23]\})$/, ''))) return null;
+  const sample = '1 ' + requested[1];
+  return _mathAmbiguousUnitSymbol(sample) ? null : _mathMeasurement(sample);
+};
+
+const _mathNeedsReasoning = question =>
+  /(?:\b(?:explain|justify|prove|why|show (?:all |your )?(?:work|steps)|explica|explicar|justifica|demuestra)\b|(?:^|\s)(?:اشرح|فسّر|فسر|برّر|برر|لماذا)(?:\s|$))/i.test(_safeMathText(question, 4000));
+
+// Do not fold case on SI prefixes (mL vs ML). The notation parser
+// normally lowercases letters, so check potentially ambiguous symbols first.
+const _mathAmbiguousUnitSymbol = input => {
+  if (typeof input !== 'string' || input.length > 350) return false;
+  const text = _preserveUnicodeMathScripts(input).normalize('NFKC');
+  if (!/^[+\-−\s$.,\u061c\u200e\u200f]*[\d٠-٩۰-۹०-९০-৯]/.test(text)) return false;
+  return (text.match(/[a-z]+/ig) || []).some(word =>
+    /^(?:m|mm|cm|km|g|mg|kg|l|ml|s)$/i.test(word)
+    && word !== word.toLowerCase() && word !== 'mL' && word !== 'L');
+};
+
+// Do not expand the variable in "4m" into metres. For a single-letter
+// symbol, require context before equating that key with a different spelling.
+const _mathCouldBeVariable = (key, question) => {
+  if (!/^[+\-\d., /]+[mghsl](?:\s*\^\s*(?:[23]|\{[23]\}))?$/.test(key)) return false;
+  const prompt = _normalizeAnswerText(_safeMathText(question, 4000));
+  if (/\b(?:expression|variable|term|terms|coefficient|equation|expresión|términos|ecuación)\b|الجبري|المتغير|المعادلة/.test(prompt)) return true;
+  return !(/\b(?:measur\w*|distance|length|width|height|area|perimeter|volume|weight|mass|time|duration|capacity|long|tall|far|wide|heavy|meters?|metres?|grams?|seconds?|hours?|liters?|litres?|longitud|distancia|altura|medida|metros?|tiempo|masa|peso)\b|المسافة|الطول|العرض|الارتفاع|المساحة|الوقت|الوزن/.test(prompt)
+    || _mathRequestedUnit(question));
+};
+
+// When the prompt already names the objects, a learner can give just
+// the count. Require the same complete noun phrase earlier in the story
+// and in a single, direct question. Do not strip arbitrary answer text.
+const _mathCountKey = (answer, question) => {
+  const key = /^(\d{1,16}) (\p{L}{2,24}(?: \p{L}{2,24})?)$/u.exec(answer);
+  if (!key || key[2].split(' ').some(word => _mathUnits.has(word))) return null;
+  const prompt = _normalizeAnswerText(_safeMathText(question, 4000));
+  if (/\b(?:include|label|units?|unidades|etiqueta)\b|وحدة/.test(prompt)) return null;
+  const ask = /(?:\bhow many|cuánt[oa]s|ما عدد) (\p{L}{2,24}(?: \p{L}{2,24})??)(?: are there(?: in all| altogether)?| is that| do you have| hay(?: en total)?| لدينا)?[?؟.]?$/u.exec(prompt);
+  if (!ask || /[?؟]|\bhow many|cuánt[oa]s|ما عدد/.test(prompt.slice(0, ask.index))) return null;
+  if (ask[1] !== key[2] && !(ask[0].startsWith('ما عدد ') && ask[1] === 'ال' + key[2])) return null;
+  const story = ' ' + prompt.slice(0, ask.index).replace(/[^\p{L}]+/gu, ' ') + ' ';
+  return story.includes(' ' + key[2] + ' ') ? { number: key[1], label: key[2] } : null;
+};
+
+const _compareMathPractice = (work, key, question) => {
+  if (_mathNeedsReasoning(question)) return { review: 'reason' };
+  const answer = _normalizeAnswerText(key);
+  const response = _normalizeAnswerText(work);
+  const target = _parseConservativeNumericAnswer(_simpleAssignment(answer)?.rhs || answer);
+  if ((_mathAmbiguousUnitSymbol(key) || _mathAmbiguousUnitSymbol(work)) && String(key).trim() !== String(work).trim()) return { review: 'units' };
+  const expected = _mathMeasurement(key);
+  const given = _mathMeasurement(work);
+  // The same literal symbol on both sides can still be checked for
+  // coefficient and requested fraction form without guessing its meaning.
+  if (expected && _mathCouldBeVariable(answer, question) &&
+      !(given && given.name === expected.name && given.power === expected.power && _mathCouldBeVariable(response, question))) {
+    return { review: 'compare' };
+  }
+  if (!expected && !given) {
+    const count = _mathCountKey(answer, question);
+    if (count) {
+      const value = response.endsWith(' ' + count.label) ? response.slice(0, -count.label.length - 1) : response;
+      if (!/^\d{1,16}$/.test(value)) return { review: 'compare' };
+      return areMathAnswersEquivalent(value, count.number)
+        ? { match: true, restorable: true } : { entry: value, correct: count.number };
+    }
+  }
+  let entry = work, correct = key;
+  if (expected || given) {
+    const unit = expected || (target && _mathRequestedUnit(question));
+    if (!unit || !given || unit.name !== given.name || unit.per !== given.per) return { review: 'units' };
+    if (unit.power !== given.power) return { dimension: true };
+    entry = given.number;
+    correct = expected ? expected.number : key;
+  }
+  if (areMathAnswersEquivalent(entry, correct)) {
+    const form = _mathAnswerFormMismatch(entry, correct, question, '', true);
+    return { match: !form, form, restorable: !form && !!(expected || _parseConservativeNumericAnswer(answer)) };
+  }
+  if (!expected && !given) {
+    if (!target) return { review: 'compare' };
+    const value = _simpleAssignment(response)?.rhs || response;
+    if (!_parseConservativeNumericAnswer(value) && !/^[+-]?\s*\d+\s*\/\s*[+-]?0+(?:\.0+)?$/.test(value)) {
+      return { review: /\d/.test(value) ? 'format' : 'compare' };
+    }
+  }
+  return { entry, correct };
+};
+
+// Recheck trusted keys locally. Never trust a saved verdict for credit.
+const restoresExactMathPractice = (work, answer, question) =>
+  _compareMathPractice(work, answer, question).restorable === true;
+
 const _handleCheckMathWorkCore = async (resourceId, problemIdx, question, correctAnswer, steps, studentWork, deps = {}) => {
   const { mathCheckResults = {}, mathHintData = {}, setMathCheckResults, addToast, t, callGemini, warnLog, handleScoreUpdate } = deps;
   const tr = (key, fallback) => {
@@ -893,11 +1222,20 @@ const _handleCheckMathWorkCore = async (resourceId, problemIdx, question, correc
           return;
       }
       const existing = mathCheckResults[resourceId]?.[problemIdx];
-      const currentHintCount = _hintCount(mathHintData, resourceId, problemIdx);
-      const solutionViewed = existing?.solutionViewed === true || hasViewedMathSolution(resourceId, problemIdx);
-      if (_isNonEffortMathWork(trimmedStudentWork)) {
+      const prior = deps.practice;
+      const priorHints = Number.isInteger(prior?.hintsUsed) ? Math.min(3, Math.max(0, prior.hintsUsed)) : 0;
+      const currentHintCount = Math.max(priorHints, _hintCount(mathHintData, resourceId, problemIdx));
+      const solutionViewed = prior?.solutionViewed === true || existing?.solutionViewed === true || hasViewedMathSolution(resourceId, problemIdx);
+      const credited = prior?.credited === true || !!existing?.xpAwarded || _mathXpAwardedKeys.has(_mathProblemKey(resourceId, problemIdx));
+      // Emit once after a finished check. A React updater may run more than once.
+      const remember = (award, hintsUsed = currentHintCount, viewed = solutionViewed) =>
+        _recordMathPractice(deps, { kind: 'check', work: studentWork, hintsUsed, solutionViewed: viewed, credited: credited || award?.xpAwarded === true });
+      const comparison = _compareMathPractice(studentWork, correctAnswer, question);
+      const responseToQuestion = /^(?:yes|no|none)$/i.test(trimmedStudentWork) &&
+        (comparison.review === 'reason' || /^(?:yes|no|none)\b/i.test(correctAnswer.trim()));
+      if (_isNonEffortMathWork(trimmedStudentWork) && !responseToQuestion && !_mathShortAnswerMatches(trimmedStudentWork, correctAnswer)) {
           setMathCheckResults(prev => {
-              const previous = prev?.[resourceId]?.[problemIdx] || {};
+              const previous = _mathAttemptBase(prev?.[resourceId]?.[problemIdx]);
               return {
                   ...(prev || {}),
                   [resourceId]: {
@@ -911,7 +1249,7 @@ const _handleCheckMathWorkCore = async (resourceId, problemIdx, question, correc
                           checked: true,
                           hintsUsed: currentHintCount,
                           solutionViewed,
-                          xpAwarded: !!previous.xpAwarded || _mathXpAwardedKeys.has(_mathProblemKey(resourceId, problemIdx)),
+                          xpAwarded: !!previous.xpAwarded || credited,
                           xpEarned: 0,
                           fastPath: true,
                           nonEffort: true
@@ -919,22 +1257,22 @@ const _handleCheckMathWorkCore = async (resourceId, problemIdx, question, correc
                   }
               };
           });
-          addToast(tr('math.check.try_first_step', 'Try sharing your first step or estimate!'), 'info');
+          remember();
+          if (deps.inlineFeedback !== true) addToast(tr('math.check.try_first_step', 'Try sharing your first step or estimate!'), 'info');
           return;
       }
-      if (areMathAnswersEquivalent(studentWork, correctAnswer)
-          && !_mathAnswerFormMismatch(studentWork, correctAnswer, question, '', true)) {
+      if (comparison.match) {
         const award = await _awardMathXpOnce({
             resourceId,
             problemIdx,
             score: 100,
             hintsUsed: _mathPenaltyHints(currentHintCount, solutionViewed),
-            alreadyAwarded: !!existing?.xpAwarded,
+            alreadyAwarded: credited,
             handleScoreUpdate,
             warnLog
         });
         setMathCheckResults(prev => {
-            const previous = prev?.[resourceId]?.[problemIdx] || {};
+            const previous = _mathAttemptBase(prev?.[resourceId]?.[problemIdx]);
             return {
                 ...(prev || {}),
                 [resourceId]: {
@@ -943,35 +1281,63 @@ const _handleCheckMathWorkCore = async (resourceId, problemIdx, question, correc
                 }
             };
         });
-        addToast(t('math.check.correct') || 'Correct! Great work! 🎉', 'success');
+        remember(award);
+        if (deps.inlineFeedback !== true) addToast(t('math.check.correct') || 'Correct! Great work! 🎉', 'success');
+        return;
+      }
+      // A written justification or an unfamiliar form needs a person to
+      // compare the work. Keep the response editable and outside the score,
+      // XP, progress and completed-check paths.
+      if (comparison.review && (deps.aiCheckOn === false ||
+          (comparison.review === 'reason' && areMathAnswersEquivalent(studentWork, correctAnswer)))) {
+        const feedback = comparison.review === 'reason'
+          ? tr('math.review_reason', 'This check can’t judge your explanation. Point to the step or drawing that supports your answer and explain why it works.')
+          : comparison.review === 'units'
+          ? tr('math.review_units', 'Use one number with its unit. If you used a different unit, compare the measurements with your teacher.')
+          : comparison.review === 'format'
+          ? tr('math.review_format', 'This check compares one final value. Keep your steps for review, or enter just the value to check it here.')
+          : tr('math.review_compare', 'This check can’t compare your answer in this form. Keep your work and compare each part with your teacher.');
+        setMathCheckResults(prev => ({
+          ...(prev || {}),
+          [resourceId]: {
+            ...(prev?.[resourceId] || {}),
+            [problemIdx]: {
+              checking: false, checked: false, score: null, verdict: 'review', feedback,
+              hintsUsed: currentHintCount, solutionViewed, xpAwarded: credited, xpEarned: 0
+            }
+          }
+        }));
+        if (deps.inlineFeedback !== true) addToast(feedback, 'info');
         return;
       }
       if (deps.aiCheckOn === false) {
-        const isFormMismatch = areMathAnswersEquivalent(studentWork, correctAnswer)
-          && _mathAnswerFormMismatch(studentWork, correctAnswer, question, '', false);
-        const feedback = isFormMismatch
+        const feedback = comparison.form
           ? (t('math.check.form_mismatch') || 'Your value is equivalent, but write it in the requested form (for example, simplified or exact form) and try again.')
-          : (t('math.check.incorrect_no_ai') || 'Not quite right yet. Review your steps or open the worked solution steps to check your approach.');
+          : comparison.dimension
+          ? tr('math.coach_dimension', 'Is this a length, an area or a volume? Check how you wrote the unit.')
+          : _mathPracticeCue(comparison.entry, comparison.correct, question, tr)
+            || tr('math.practice_try', 'Estimate the size of your answer. Then check one step at a time and try again.');
         setMathCheckResults(prev => {
-          const previous = prev?.[resourceId]?.[problemIdx] || {};
+          const previous = _mathAttemptBase(prev?.[resourceId]?.[problemIdx]);
           return {
             ...(prev || {}),
             [resourceId]: {
               ...(prev?.[resourceId] || {}),
-              [problemIdx]: { ...previous, checking: false, verdict: 'incorrect', score: 0, feedback, checked: true, hintsUsed: currentHintCount, solutionViewed, xpAwarded: !!previous.xpAwarded || _mathXpAwardedKeys.has(_mathProblemKey(resourceId, problemIdx)), xpEarned: 0, fastPath: true }
+              [problemIdx]: { ...previous, checking: false, verdict: 'incorrect', score: 0, feedback, checked: true, hintsUsed: currentHintCount, solutionViewed, xpAwarded: !!previous.xpAwarded || credited, xpEarned: 0, fastPath: true }
             }
           };
         });
-        addToast(t('math.check.incorrect') || 'Not quite right — try again! 💪', 'warning');
+        remember();
+        if (deps.inlineFeedback !== true) addToast(t('math.check.incorrect') || 'Not quite right — try again! 💪', 'warning');
         return;
       }
       setMathCheckResults(prev => {
-          const previous = prev?.[resourceId]?.[problemIdx] || {};
+          const previous = _mathAttemptBase(prev?.[resourceId]?.[problemIdx]);
           return {
               ...(prev || {}),
               [resourceId]: {
                   ...(prev?.[resourceId] || {}),
-                  [problemIdx]: { ...previous, checking: true, verdict: null, score: 0, feedback: '', checked: false, xpAwarded: !!previous.xpAwarded || _mathXpAwardedKeys.has(_mathProblemKey(resourceId, problemIdx)), xpEarned: 0, fastPath: false }
+                  [problemIdx]: { ...previous, checking: true, verdict: null, score: 0, feedback: '', checked: false, xpAwarded: !!previous.xpAwarded || credited, xpEarned: 0, fastPath: false }
               }
           };
       });
@@ -1011,19 +1377,19 @@ Return ONLY valid JSON:
               correctAnswer
           });
           if (typeof deps?.isCurrent === 'function' && !deps.isCurrent()) return;
-          const latestHintCount = _hintCount(mathHintData, resourceId, problemIdx);
+          const latestHintCount = Math.max(currentHintCount, _hintCount(mathHintData, resourceId, problemIdx));
           const latestSolutionViewed = solutionViewed || hasViewedMathSolution(resourceId, problemIdx);
           const award = await _awardMathXpOnce({
               resourceId,
               problemIdx,
               score,
               hintsUsed: _mathPenaltyHints(latestHintCount, latestSolutionViewed),
-              alreadyAwarded: !!existing?.xpAwarded,
+              alreadyAwarded: credited,
               handleScoreUpdate,
               warnLog
           });
           setMathCheckResults(prev => {
-              const previous = prev?.[resourceId]?.[problemIdx] || {};
+              const previous = _mathAttemptBase(prev?.[resourceId]?.[problemIdx]);
               return {
                   ...(prev || {}),
                   [resourceId]: {
@@ -1032,20 +1398,21 @@ Return ONLY valid JSON:
                   }
               };
           });
+          remember(award, latestHintCount, latestSolutionViewed);
           // XP calculation and commitment are handled atomically above.
           const toastMsg = verdict === 'correct' ? (t('math.check.correct') || 'Excellent work! ✨')
               : verdict === 'partial' ? (t('math.check.partial') || 'Good effort, keep going! 🟡')
               : (t('math.check.incorrect') || 'Not quite right — try again! 💪');
-          addToast(toastMsg, verdict === 'correct' ? 'success' : verdict === 'partial' ? 'info' : 'warning');
+          if (deps.inlineFeedback !== true) addToast(toastMsg, verdict === 'correct' ? 'success' : verdict === 'partial' ? 'info' : 'warning');
       } catch (err) {
           warnLog("Math check failed:", err);
           setMathCheckResults(prev => {
-              const previous = prev?.[resourceId]?.[problemIdx] || {};
+              const previous = _mathAttemptBase(prev?.[resourceId]?.[problemIdx]);
               return {
                   ...(prev || {}),
                   [resourceId]: {
                       ...(prev?.[resourceId] || {}),
-                      [problemIdx]: { ...previous, checking: false, verdict: 'error', score: 0, feedback: t('math.check.error') || 'Could not evaluate — please try again.', checked: false, xpAwarded: !!previous.xpAwarded || _mathXpAwardedKeys.has(_mathProblemKey(resourceId, problemIdx)), xpEarned: 0, fastPath: false }
+                      [problemIdx]: { ...previous, checking: false, verdict: 'error', score: 0, feedback: t('math.check.error') || 'Could not evaluate — please try again.', checked: false, xpAwarded: !!previous.xpAwarded || credited, xpEarned: 0, fastPath: false }
                   }
               };
           });
@@ -1162,8 +1529,11 @@ const _handleGetMathHintCore = async (resourceId, problemIdx, question, correctA
     setMathHintData(prev => _withHintEntry(prev, resourceId, problemIdx, latest => ({ ...latest, loading: true })));
     try {
         let cleanHint = '';
-        if (deps.aiHintsOn === false) {
-            cleanHint = _mathAuthoredHints(steps)[existing.count] || '';
+        const authored = _mathAuthoredHints(steps, correctAnswer);
+        if (authored.length || deps.aiHintsOn === false) {
+            const translate = deps.t || (typeof window !== 'undefined' && window.__alloT);
+            const available = authored.length ? authored : _mathStrategyHints(question, steps, translate);
+            cleanHint = available[existing.count] || '';
             if (!cleanHint) {
                 setMathHintData(prev => _withHintEntry(prev, resourceId, problemIdx, latest => ({ ...latest, loading: false })));
                 return;
@@ -1190,7 +1560,9 @@ Return ONLY JSON: {"hint": "<the hint as one plain-text paragraph, no markdown>"
         if (typeof deps?.isCurrent === 'function' && !deps.isCurrent()) return;
         if (typeof hintText !== 'string') throw new Error('Hint response was not text');
         cleanHint = _decodeMathHintText(hintText);
-        if (!cleanHint) throw new Error('Hint response was empty');
+        if (!cleanHint || _mathDirectAnswerHint(cleanHint, correctAnswer) || existing.hints.includes(cleanHint)) {
+              throw new Error('The requested hint was unavailable.');
+            }
         }
         const deliveredCount = Math.min(3, existing.count + 1);
         setMathHintData(prev => _withHintEntry(prev, resourceId, problemIdx, latest => {
@@ -1204,7 +1576,8 @@ Return ONLY JSON: {"hint": "<the hint as one plain-text paragraph, no markdown>"
         }));
         const usageKey = _mathProblemKey(resourceId, problemIdx);
         _mathHintUsageCounts.set(usageKey, Math.max(_mathHintUsageCounts.get(usageKey) || 0, deliveredCount));
-        addToast(existing.count === 0 ? 'Hint unlocked! 💡 (-25% max XP)' : existing.count === 1 ? 'Second hint! 💡 (-50% max XP)' : 'Final hint! 💡 (-75% max XP)', 'info');
+        _recordMathPractice(deps, { kind: 'hint', hintsUsed: deliveredCount });
+        if (deps.inlineFeedback !== true) addToast(existing.count === 0 ? 'Hint unlocked! 💡 (-25% max XP)' : existing.count === 1 ? 'Second hint! 💡 (-50% max XP)' : 'Final hint! 💡 (-75% max XP)', 'info');
     } catch (err) {
         warnLog("Hint generation failed:", err);
         setMathHintData(prev => _withHintEntry(prev, resourceId, problemIdx, latest => ({ ...latest, loading: false })));
@@ -1239,7 +1612,8 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     .filter(_isMathRecord)
     .map(step => ({
       explanation: _safeMathText(step.explanation, 2000),
-      latex: _safeMathText(step.latex, 2000)
+      latex: _safeMathText(step.latex, 2000),
+      hint: _ownMathValue(step, 'hint')
     }));
   try {
     return await _handleGetMathHintCore(
@@ -1703,12 +2077,17 @@ window.AlloModules.MathHelpers = {
   getMathResourceId,
   getMathResourceInstanceId,
   areMathAnswersEquivalent,
+  unitLinePosition,
+  isNumericMathAnswer: value => !!_parseConservativeNumericAnswer(_normalizeAnswerText(value)),
   isNonEffortMathWork: _isNonEffortMathWork,
   parseMathEvaluation: _parseMathEvaluation,
   lockMathEvaluation,
   gradeMathSelfAssessment,
   handleCheckMathWork,
   handleGetMathHint,
+  mathHintLimit,
+  strategyHints: _mathStrategyHints,
+  isDirectMathAnswerHint: _mathDirectAnswerHint,
   isMathCheckRequestActive,
   isMathHintRequestActive,
   invalidateMathProblemRequests,
@@ -1716,6 +2095,13 @@ window.AlloModules.MathHelpers = {
   invalidateAllMathRequests,
   markMathSolutionViewed,
   hasViewedMathSolution,
+  restoresExactMathPractice,
+  practiceAnswerKind: (answer, question) => {
+    if (_mathNeedsReasoning(question)) return 'reason';
+    const key = _normalizeAnswerText(answer);
+    if (_mathMeasurement(answer)) return _mathCouldBeVariable(key, question) ? 'text' : 'measurement';
+    return _parseConservativeNumericAnswer(key) || _mathCountKey(key, question) ? 'number' : 'text';
+  },
   handleMathEdit,
   handleGenerateSimilar,
   handleGenerateOutcome,

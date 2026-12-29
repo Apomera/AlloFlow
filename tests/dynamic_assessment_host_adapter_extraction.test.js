@@ -145,6 +145,33 @@ describe('Dynamic Assessment host-adapter extraction', () => {
     expect(() => parse(moduleSource, { sourceType: 'script' })).not.toThrow();
   });
 
+  it('opens the record protection screen inside the viewport before authorization and respects its own exit', () => {
+    const host = makeHost();
+    const exit = vi.fn();
+    // A locked boundary never hands its children a session.
+    window.AlloModules.SensitiveWorkspace = {
+      isSession: () => false,
+      Boundary: () => React.createElement('section', { 'data-sensitive-workspace': 'true' },
+        React.createElement('button', { onClick: exit }, 'Back to ordinary tools')),
+    };
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    mountedAdapters.push({ root, container });
+    flushSync(() => root.render(React.createElement(HostAdapter, { React, DynamicAssessment, host })));
+    const entry = container.querySelector('[data-da-host-entry]');
+    expect(entry.className).toMatch(/fixed inset-0.+overflow-y-auto/);
+    expect(entry.getAttribute('role')).toBe('dialog');
+    expect(entry.getAttribute('aria-label')).toBe('Dynamic Assessment');
+    expect(document.activeElement).toBe(entry);
+    expect(container.querySelector('.da-shell')).toBeNull();
+    const back = entry.querySelector('button');
+    back.getClientRects = () => [{}];
+    entry.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(exit).toHaveBeenCalledOnce();
+    expect(host.setIsDynamicAssessmentOpen).not.toHaveBeenCalled();
+  });
+
   it('preserves learner settings and prevents automatic parent-history imports at the protected boundary', () => {
     const { host, overlay, panel, assessment, StubAssessment } = mountContract();
     expect(HostAdapter).toBeTypeOf('function');

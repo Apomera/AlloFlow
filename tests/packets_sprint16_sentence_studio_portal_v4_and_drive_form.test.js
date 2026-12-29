@@ -218,6 +218,7 @@ describe('Sprint 16: Sentence Building Studio, Domain Portal v4, and Drive Packe
         bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
       })
     };
+    vm.runInContext(read('packets_quiz_export.js'), ctx, { filename: 'packets_quiz_export.js' });
     vm.runInContext(read('packets_drive_deliver.js'), ctx, { filename: 'packets_drive_deliver.js' });
 
     await new Promise((r) => setTimeout(r, 30));

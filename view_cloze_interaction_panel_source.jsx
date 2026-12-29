@@ -15,6 +15,24 @@ function _ensureClozeInteractionPanelA11yCss() {
   const style = document.createElement('style');
   style.id = 'allo-cloze-panel-a11y-css';
   style.textContent = [
+    '[data-cloze-interaction-panel="true"] { max-height: 56vh; max-height: min(56dvh, calc(100dvh - 8rem)); overflow: auto; overscroll-behavior: contain; scroll-padding: 0.5rem; overflow-wrap: anywhere; }',
+    '[data-cloze-interaction-panel="true"] :is([data-cloze-bank-chip], button, h4, [data-cloze-tools]) { min-inline-size: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }',
+    '[data-cloze-interaction-panel="true"] [data-cloze-tools] { flex-wrap: wrap; }',
+    '@media (max-width: 560px), (max-height: 560px) {',
+    '  [data-cloze-interaction-panel="true"] { padding: 0.5rem; line-height: 1.35; }',
+    '  [data-cloze-interaction-panel="true"] [data-cloze-bank-head] { gap: 0.25rem; padding-bottom: 0.25rem; margin-bottom: 0.25rem; }',
+    '  [data-cloze-interaction-panel="true"] [data-cloze-tools] { gap: 0.25rem; }',
+    '  [data-cloze-interaction-panel="true"] [data-cloze-bank-filter] { font-size: 16px; }',
+    '  [data-cloze-interaction-panel="true"] [data-cloze-bank-words] { max-height: none; overflow: visible; }',
+    '}',
+    '@media (max-width: 560px), (max-height: 540px) {',
+    '  [data-cloze-minimized] :is([data-cloze-dock-toggle], [data-cloze-reset], [data-cloze-progress-pill], h4) { display: none; }',
+    '  [data-cloze-minimized] [data-cloze-bank-head] { padding: 0; margin: 0; border-bottom-width: 0; }',
+    '  [data-cloze-minimized] [data-cloze-bank-head] > div:first-child { flex: 1 1 5rem; min-width: 0; }',
+    '}',
+    '@media (max-height: 540px) {',
+    '  [data-cloze-interaction-panel="true"]:not([data-cloze-floating]) { bottom: 4rem; }',
+    '}',
     '[data-cloze-interaction-panel="true"] :where(button, a, summary, input, select, textarea, label, [role="button"]) { touch-action: manipulation; }',
     '[data-cloze-interaction-panel="true"] [data-cloze-bank-filter]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }',
     '[data-cloze-interaction-panel="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }',
@@ -129,7 +147,7 @@ function ClozeInteractionPanel(props) {
       .replace(/\*([^*\n]+)\*/g, '$1')
       .replace(/`([^`\n]+)`/g, '$1')
       .trim();
-  const safeGlossary = Array.isArray(latestGlossary) ? latestGlossary.filter(item => item && typeof item === 'object') : [];
+  const safeGlossary = Array.isArray(latestGlossary) ? latestGlossary.filter(item => item && typeof item === 'object' && item.isSelected !== false && cleanBankText(item.term || item.word)) : [];
   const bankEntries = safeGlossary.map((item) => {
       const englishTerm = cleanBankText(item?.term || item?.word || '');
       // A translation is usable even without the "term: definition"
@@ -177,63 +195,95 @@ function ClozeInteractionPanel(props) {
   const visibleBankEntries = bankEntries
       .map((entry, idx) => ({ ...entry, idx }))
       .filter(({ label, payload }) => !bankQuery || String(label || '').toLowerCase().includes(bankQuery) || String(payload || '').toLowerCase().includes(bankQuery));
+  const lastBlankRef = React.useRef(null);
+  const goToNextBlank = event => {
+      const blanks = Array.from(document.querySelectorAll('[data-simplified-reading-body] [data-cloze-blank] input'))
+          .filter(el => !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+      const index = blanks.indexOf(lastBlankRef.current);
+      const next = [...blanks.slice(index + 1), ...blanks.slice(0, index + 1)].find(el => !el.readOnly && !el.disabled);
+      if (!next) {
+          setResetStatus(blanks.length ? tx('simplified.cloze_finished', 'All blanks completed.')
+              : tx('simplified.cloze_no_places', 'This passage has no blanks. Choose Read or try another passage.'));
+          return;
+      }
+      lastBlankRef.current = next;
+      setResetStatus('');
+      next.focus({ preventScroll: true });
+      next.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+      const bank = event.currentTarget.closest('[data-cloze-interaction-panel]')?.getBoundingClientRect();
+      const rect = next.getBoundingClientRect();
+      if (bank?.height && rect.top < bank.bottom && rect.bottom > bank.top) {
+          setIsMinimized(true);
+          setDockTop(rect.top > window.innerHeight / 2);
+      }
+  };
   const canSpeakBankWord = Boolean(
       typeof window !== 'undefined' && (
           (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') ||
           (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function')
       )
   );
-  const stopBankWordSpeech = () => {
+  const speechJobRef = React.useRef(null);
+  const [wordAudioError, setWordAudioError] = React.useState(false);
+  const endBankWord = (job, failed = false) => {
+      if (!job || job !== speechJobRef.current) return;
+      speechJobRef.current = null;
       speakingWordRef.current = false;
+      spokeViaSynthRef.current = false;
       setIsSpeakingWord(false);
+      setWordAudioError(failed && !isGlobalMuted());
+  };
+  const stopBankWordSpeech = () => {
+      const job = speechJobRef.current;
+      if (!job) return;
+      endBankWord(job);
       try {
-          if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') {
-              window.AlloSpeechPlayer.stop();
+          if (job.player) {
+              const activeId = job.player.getCurrentId?.();
+              if (job.id == null || activeId === job.id || !job.player.getCurrentId) job.player.stop?.();
+          } else if (job.utterance) {
+              job.utterance.onend = job.utterance.onerror = null;
+              window.speechSynthesis?.cancel();
           }
       } catch (_) {}
-      if (spokeViaSynthRef.current && typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
-          try { window.speechSynthesis.cancel(); } catch (_) {}
-          spokeViaSynthRef.current = false;
-      }
   };
   const speakBankWord = (word) => {
-      if (speakingWordRef.current) {
-          stopBankWordSpeech();
-          return;
-      }
-      if (isGlobalMuted()) {
-          stopBankWordSpeech();
-          return;
-      }
+      if (speakingWordRef.current) { stopBankWordSpeech(); return; }
       const clean = String(word || '').trim();
-      if (!clean) return;
+      if (!clean || isGlobalMuted()) return;
       const targetLang = bankLang === 'english' ? 'English' : (leveledTextLanguage || 'English');
+      const job = { text: clean };
+      speechJobRef.current = job;
+      setWordAudioError(false);
+      speakingWordRef.current = true;
+      setIsSpeakingWord(true);
       try {
-          if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
-              speakingWordRef.current = true;
-              setIsSpeakingWord(true);
-              Promise.resolve(window.AlloSpeechPlayer.speak(clean, { language: targetLang })).catch(() => {
-                  if (speakingWordRef.current) {
-                      speakingWordRef.current = false;
-                      setIsSpeakingWord(false);
-                  }
-              });
+          if (typeof window.AlloSpeechPlayer?.speak === 'function') {
+              // Starting speech can synchronously send an idle event for
+              // the previous voice. Claim only this new session.
+              const player = window.AlloSpeechPlayer;
+              const pending = player.speak(clean, { language: targetLang });
+              job.player = player;
+              job.id = player.getCurrentId?.();
+              Promise.resolve(pending).then(id => {
+                  if (id === null || id === false) endBankWord(job, true);
+                  else if (typeof id === 'number') job.id = id;
+              }, () => endBankWord(job, true));
               return;
           }
-          if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
-              window.speechSynthesis.cancel();
+          if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
               const utter = new window.SpeechSynthesisUtterance(clean);
+              job.utterance = utter;
               if (typeof window.languageToTTSCode === 'function') {
                   try { const code = window.languageToTTSCode(targetLang); if (code) utter.lang = code; } catch (_) {}
               }
-              speakingWordRef.current = true;
               spokeViaSynthRef.current = true;
-              setIsSpeakingWord(true);
-              utter.onend = () => { spokeViaSynthRef.current = false; speakingWordRef.current = false; setIsSpeakingWord(false); };
-              utter.onerror = () => { spokeViaSynthRef.current = false; speakingWordRef.current = false; setIsSpeakingWord(false); };
+              utter.onend = () => endBankWord(job);
+              utter.onerror = () => endBankWord(job, true);
               (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(utter);
           }
-      } catch (_) { spokeViaSynthRef.current = false; speakingWordRef.current = false; setIsSpeakingWord(false); }
+          else endBankWord(job, true);
+      } catch (_) { endBankWord(job, true); }
   };
   const sendPick = (word) => {
       if (typeof window === 'undefined') return;
@@ -242,6 +292,7 @@ function ClozeInteractionPanel(props) {
   };
   const pickChip = (idx, word) => {
       if (speakingWordRef.current) stopBankWordSpeech();
+      setWordAudioError(false);
       const next = pickedIdx === idx ? null : idx;
       setPicked(next === null ? null : { idx: next, activityScope, contentScope });
       sendPick(next === null ? null : word);
@@ -257,7 +308,8 @@ function ClozeInteractionPanel(props) {
           if (typeof setClozeInstanceSet === 'function') setClozeInstanceSet(new Set());
           setPicked(null);
           sendPick(null);
-          setResetStatus(tx('simplified.cloze_reset_done', 'Completed answers cleared.'));
+          lastBlankRef.current = null;
+            setResetStatus(tx('simplified.cloze_reset_done', 'Completed answers cleared.'));
           if (typeof playSound === 'function' && !isGlobalMuted()) playSound('click');
       }
   };
@@ -284,19 +336,36 @@ function ClozeInteractionPanel(props) {
           } catch (_) {}
       };
       const onMuteChange = () => { if (isGlobalMuted() && speakingWordRef.current) stopBankWordSpeech(); };
-      const onSpeechState = (e) => {
-          const d = e && e.detail;
-          if (!d) return;
-          if (d.playing === false || d.isPlaying === false || d.status === 'idle' || d.status === 'stopped') {
-              speakingWordRef.current = false;
-              setIsSpeakingWord(false);
+      const onSpeechState = e => {
+          const d = e?.detail, job = speechJobRef.current;
+          if (!d || !job?.player) return;
+          if (job.id != null && d.currentId != null && job.id !== d.currentId) {
+              if (d.isPlaying) endBankWord(job);
+              return;
+          }
+          if (d.playing === false || d.isPlaying === false || ['idle', 'error', 'stopped'].includes(d.status)) {
+              endBankWord(job, d.status === 'error');
           }
       };
+      const avoidOverlay = e => {
+          const blank = e.target?.closest?.('[data-cloze-blank]');
+          const panel = bankHeadingRef.current?.closest('[data-cloze-interaction-panel]');
+          if (!blank || !panel) return;
+          const field = blank.querySelector('[data-cloze-feedback]') || e.target;
+          const rect = field.getBoundingClientRect(), bank = panel.getBoundingClientRect();
+          if (!bank.height || rect.top >= bank.bottom || rect.bottom <= bank.top || rect.left >= bank.right || rect.right <= bank.left) return;
+          setIsMinimized(true);
+          setDockTop((rect.top + rect.bottom) / 2 > window.innerHeight / 2);
+      };
+      window.addEventListener('allo:cloze-feedback', avoidOverlay);
+      window.addEventListener('focusin', avoidOverlay);
       window.addEventListener('allo-cloze-bank-pick', onPick);
       window.addEventListener('alloflow:reading-settings-changed', onReadingChange);
       window.addEventListener('alloflow-mute-changed', onMuteChange);
       window.addEventListener('allo-speech-state', onSpeechState);
       return () => {
+          window.removeEventListener('focusin', avoidOverlay);
+          window.removeEventListener('allo:cloze-feedback', avoidOverlay);
           window.removeEventListener('allo-cloze-bank-pick', onPick);
           window.removeEventListener('alloflow:reading-settings-changed', onReadingChange);
           window.removeEventListener('alloflow-mute-changed', onMuteChange);
@@ -306,7 +375,7 @@ function ClozeInteractionPanel(props) {
       };
   }, []);
   // Clear old payloads for a new passage or a changed word bank, not equivalent rerenders.
-  React.useEffect(() => { if (speakingWordRef.current) stopBankWordSpeech(); setPicked(null); sendPick(null); setResetPrompt(null); setResetStatus(''); setBankFilter(''); resetFocusRef.current = null; }, [activityScope, contentScope]);
+  React.useEffect(() => { if (speakingWordRef.current) stopBankWordSpeech(); setPicked(null); sendPick(null); setResetPrompt(null); setResetStatus(''); setBankFilter(''); resetFocusRef.current = null; lastBlankRef.current = null; }, [activityScope, contentScope]);
   const safeBankPos = (() => {
       if (!wordBankPosition || typeof wordBankPosition !== 'object') return null;
       const rawX = Number(wordBankPosition.x);
@@ -315,14 +384,16 @@ function ClozeInteractionPanel(props) {
       const vw = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1024;
       const vh = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 768;
       return {
-          x: Math.max(8, Math.min(Math.max(8, vw - 160), rawX)),
-          y: Math.max(8, Math.min(Math.max(8, vh - 80), rawY)),
+          x: Math.max(8, Math.min(Math.max(8, vw - Math.min(vw * 0.9, wordBankRef?.current?.offsetWidth || vw * 0.9) - 8), rawX)),
+          y: Math.max(8, Math.min(Math.max(8, vh - Math.min(vh * 0.56, wordBankRef?.current?.offsetHeight || vh * 0.56) - 8), rawY)),
       };
   })();
   return (
               <div
                   ref={wordBankRef}
                   data-cloze-interaction-panel="true"
+                  data-cloze-floating={dockTop || safeBankPos ? "true" : undefined}
+                  data-cloze-minimized={isMinimized ? "true" : undefined}
                   data-reading-theme={readingTheme || undefined}
                   data-help-key="cloze_word_bank"
                   role="region"
@@ -343,6 +414,7 @@ function ClozeInteractionPanel(props) {
                   className={`z-40 w-[90%] max-w-3xl bg-blue-50/95 backdrop-blur-md p-4 rounded-xl border-2 border-blue-300 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] animate-in fade-in motion-reduce:animate-none duration-300 ${!safeBankPos && !dockTop ? 'absolute bottom-28 left-1/2 -translate-x-1/2 slide-in-from-bottom-10' : ''}`}
               >
                   <div
+                      data-cloze-bank-head="true"
                       onMouseDown={handleBankMouseDown}
                       className="flex flex-wrap gap-2 justify-between items-center mb-2 border-b border-blue-200/50 pb-2 cursor-move select-none"
                   >
@@ -350,13 +422,18 @@ function ClozeInteractionPanel(props) {
                         <h4 ref={bankHeadingRef} tabIndex={-1} className="font-bold text-blue-800 flex items-center gap-2 text-sm uppercase tracking-wider">
                             <Globe size={16} aria-hidden="true" /> {tx('simplified.word_bank', 'Word Bank')}
                         </h4>
+                    {!resetOpen && <button type="button" data-cloze-next-blank="true" style={controlSize}
+                        className="pointer-events-auto rounded-lg border border-blue-300 bg-white px-2 text-sm font-bold text-blue-800"
+                        onMouseDown={e => e.stopPropagation()} onClick={goToNextBlank}>
+                        {tx('simplified.cloze_next_blank', 'Next blank')}
+                    </button>}
                         {Number.isInteger(completedBlankCount) && completedBlankCount > 0 && (
                           <span data-cloze-progress-pill className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
                             <span aria-hidden="true">✓</span> {tx('simplified.cloze_solved_count', '{count} solved').replace('{count}', String(completedBlankCount))}
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2" onMouseDown={(e) => e.stopPropagation()}>
+                      <div data-cloze-tools="true" className="flex items-center gap-2" onMouseDown={(e) => e.stopPropagation()}>
                         <button type="button" style={controlSize}
                             data-cloze-dock-toggle="true"
                             data-help-key="cloze_word_bank_dock"
@@ -398,6 +475,7 @@ function ClozeInteractionPanel(props) {
                         </button>
                       </div>
                   </div>
+                  <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-blue-800" data-cloze-reset-status>{resetStatus}</p>
                   {!isMinimized && (
                     <>
                   {resetOpen && <div id={panelId + '-reset'} role="group" aria-labelledby={panelId + '-reset-heading'} aria-describedby={panelId + '-reset-description'}
@@ -414,13 +492,30 @@ function ClozeInteractionPanel(props) {
                       <button type="button" style={controlSize} data-cloze-reset-confirm disabled={!hasCompletedAnswers} onClick={(event) => closeReset(event, true)} className="rounded-md bg-blue-700 px-3 text-sm font-bold text-white disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1">{tx('simplified.cloze_reset_confirm', 'Clear completed answers')}</button>
                     </div>
                   </div>}
-                  <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-blue-800" data-cloze-reset-status>{resetStatus}</p>
                   {/* Language toggle — only when the passage isn't English, so a
                       monolingual classroom never sees a control it cannot use.
                       The blank accepts EITHER spelling, so switching this changes
                       what is offered, never what counts as correct. */}
                   {!isEnglishPassage && (
-                    <div role="group" data-help-key="cloze_word_bank_language" aria-label={t('simplified.word_bank_language') || 'Word bank language'} className="flex flex-wrap items-center justify-center gap-1 mb-2">
+                    <div
+                      role="group"
+                      data-help-key="cloze_word_bank_language"
+                      aria-label={t('simplified.word_bank_language') || 'Word bank language'}
+                      className="flex flex-wrap items-center justify-center gap-1 mb-2"
+                      onKeyDown={(e) => {
+                        if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+                        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                        const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+                        const cur = btns.indexOf(e.target);
+                        if (cur < 0 || btns.length < 2) return;
+                        let rtl = false;
+                        try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                        const nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1
+                          : (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+                        e.preventDefault();
+                        btns[nextIdx]?.focus();
+                      }}
+                    >
                       {[
                         { id: 'target', label: leveledTextLanguage },
                         { id: 'english', label: t('simplified.word_bank_english') || 'English' },
@@ -454,6 +549,12 @@ function ClozeInteractionPanel(props) {
                               e.stopPropagation();
                               if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
                               setBankFilter('');
+                            } else if (e.key === 'ArrowDown') {
+                              const firstChip = e.currentTarget.closest('[data-cloze-interaction-panel="true"]')?.querySelector('[data-cloze-bank-chip="true"]');
+                              if (firstChip) { e.preventDefault(); firstChip.focus(); }
+                            } else if (e.key === 'Enter' && bankFilter.trim() && visibleBankEntries.length === 1) {
+                              e.preventDefault();
+                              pickChip(visibleBankEntries[0].idx, visibleBankEntries[0].payload);
                             }
                           }}
                           placeholder={tx('simplified.word_bank_filter_placeholder', 'Filter words...')}
@@ -474,7 +575,32 @@ function ClozeInteractionPanel(props) {
                       </div>
                     </div>
                   )}
-                  <div className="flex flex-wrap gap-2 justify-center max-h-[38vh] overflow-y-auto custom-scrollbar p-1">
+                  <div
+                    data-cloze-bank-words="true"
+                    className="flex flex-wrap gap-2 justify-center max-h-[38vh] overflow-y-auto custom-scrollbar p-1"
+                    onKeyDown={(e) => {
+                      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                      if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+                      const chips = Array.from(e.currentTarget.querySelectorAll('[data-cloze-bank-chip="true"]'));
+                      const cur = chips.indexOf(e.target);
+                      if (cur < 0) return;
+                      if (e.key === 'ArrowUp' && cur === 0) {
+                        const filterEl = e.currentTarget.closest('[data-cloze-interaction-panel="true"]')?.querySelector('[data-cloze-bank-filter]');
+                        if (filterEl) { e.preventDefault(); filterEl.focus(); return; }
+                      }
+                      if (chips.length < 2) return;
+                      let rtl = false;
+                      try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                      let nextIdx = cur;
+                      if (e.key === 'Home') nextIdx = 0;
+                      else if (e.key === 'End') nextIdx = chips.length - 1;
+                      else if (e.key === 'ArrowDown') nextIdx = (cur + 1) % chips.length;
+                      else if (e.key === 'ArrowUp') nextIdx = (cur - 1 + chips.length) % chips.length;
+                      else nextIdx = (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + chips.length) % chips.length;
+                      e.preventDefault();
+                      chips[nextIdx]?.focus();
+                    }}
+                  >
                       {visibleBankEntries.length === 0 ? (
                         <p role="status" className="text-xs font-medium text-blue-800 py-2">{bt(tx('simplified.word_bank_no_matches', 'No matching words in the word bank.'))}</p>
                       ) : visibleBankEntries.map(({ label, payload, idx }) => {
@@ -494,15 +620,18 @@ function ClozeInteractionPanel(props) {
                                 onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.nativeEvent?.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickChip(idx, payload); } }}
                               >
                                 {/* Pointer alternative to dragging: tap the chip, then tap a blank. Blanks also accept typing. */}
-                                  {bt(label)}
+                                  <span style={{ overflowWrap: 'anywhere', minWidth: 0 }}>{bt(label)}</span>
                               </span>
                           );
                       })}
                   </div>
                   {pickedEntry && (
                     <div data-cloze-picked-bar dir="auto" className="mt-2 flex flex-wrap items-center justify-center gap-2 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs text-blue-900">
-                      <span className="font-bold">{tx('simplified.cloze_selected_word', 'Selected')}: {bt(pickedEntry.label)}</span>
-                      {canSpeakBankWord && (
+                      <span className="font-bold" style={{ overflowWrap: 'anywhere', minWidth: 0 }}>{tx('simplified.cloze_selected_word', 'Selected')}: {bt(pickedEntry.label)}</span>
+                      {wordAudioError && <span role="status" data-cloze-audio-error="true">
+                              {tx('simplified.cloze_audio_unavailable', 'The word could not play. You can keep working or try again.')}
+                          </span>}
+                          {canSpeakBankWord && (
                         <button
                           type="button"
                           data-cloze-speak-picked
@@ -517,7 +646,14 @@ function ClozeInteractionPanel(props) {
                       <button
                         type="button"
                         data-cloze-clear-pick
-                        onClick={() => { if (speakingWordRef.current) stopBankWordSpeech(); setPicked(null); sendPick(null); }}
+                        onClick={(e) => {
+                          const panel = e.currentTarget.closest('[data-cloze-interaction-panel="true"]');
+                          const targetChip = panel?.querySelector('[data-cloze-bank-chip="true"][aria-pressed="true"]') || panel?.querySelector('[data-cloze-bank-chip="true"]');
+                          if (speakingWordRef.current) stopBankWordSpeech();
+                          setPicked(null);
+                          sendPick(null);
+                          if (targetChip && typeof targetChip.focus === 'function') targetChip.focus();
+                        }}
                         className="min-h-11 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                       >
                         {tx('common.clear', 'Clear')}

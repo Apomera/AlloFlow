@@ -97,6 +97,45 @@
             "label": "I compared a rubric and feedback with available evidence, using a chosen or fictional example, and identified a next step or question",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cf-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cf-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cf-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cf-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cf-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cf-frames",
+            "instruction": 7,
+            "revisitBefore": "cf-directions"
+          },
+          {
+            "resourceRef": "cf-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cf-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "cf-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -136,6 +175,68 @@
                   "position": "top-right",
                   "anchorX": 52,
                   "anchorY": 63
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1edj-da21de29",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "read-the-comment",
+                  "label": "Read the comment",
+                  "description": "The paper contains marks about a draft. A comment can point to a part of the work that needs attention.",
+                  "x": 56,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "cf-quiz",
+                    "itemKey": "question-c75d328e9e"
+                  },
+                  "explain": {
+                    "resourceRef": "cf-frames",
+                    "itemKey": "frame-c50868d2de"
+                  },
+                  "reading": {
+                    "resourceRef": "cf-reading",
+                    "cue": "Useful feedback should address the work",
+                    "glossaryRef": "cf-glossary",
+                    "term": "Feedback"
+                  },
+                  "practice": {
+                    "question": "What could “needs a second example” tell Leila?",
+                    "first": "She will never be good at science.",
+                    "second": "The draft needs more evidence.",
+                    "correctIndex": 1,
+                    "hint": "Look for the change a writer could make on this sheet of paper."
+                  }
+                },
+                {
+                  "id": "make-room-for-a-reaction",
+                  "label": "Make room for a reaction",
+                  "description": "In the story Leila feels discouraged. She can take a pause and ask what a comment means.",
+                  "x": 47,
+                  "y": 32,
+                  "check": {
+                    "resourceRef": "cf-quiz",
+                    "itemKey": "question-c75d328e9e"
+                  },
+                  "explain": {
+                    "resourceRef": "cf-frames",
+                    "itemKey": "frame-ae6b866f80"
+                  },
+                  "reading": {
+                    "resourceRef": "cf-reading",
+                    "cue": "it is okay to ask for clarification",
+                    "glossaryRef": "cf-glossary",
+                    "term": "Verdict"
+                  },
+                  "practice": {
+                    "question": "A note just says “unclear.” What could help turn it into useful feedback?",
+                    "first": "Ask which part needs explaining.",
+                    "second": "Assume every sentence must be replaced.",
+                    "correctIndex": 0,
+                    "hint": "Find out what the reader meant before deciding how much to change."
+                  }
                 }
               ]
             }
@@ -381,6 +482,68 @@
                   "anchorX": 38,
                   "anchorY": 80
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1hjz-a8e27a08",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "compare-with-a-row",
+                  "label": "Compare with a row",
+                  "description": "The grid stands for a rubric. Each row lets Leila look at one part of the explanation and point to evidence for her rating.",
+                  "x": 38,
+                  "y": 74,
+                  "check": {
+                    "resourceRef": "cf-quiz",
+                    "itemKey": "question-ce721e1b4d"
+                  },
+                  "explain": {
+                    "resourceRef": "cf-frames",
+                    "itemKey": "frame-f7277f0e7f"
+                  },
+                  "reading": {
+                    "resourceRef": "cf-reading",
+                    "cue": "A rubric says what each level",
+                    "glossaryRef": "cf-glossary",
+                    "term": "Rubric"
+                  },
+                  "practice": {
+                    "question": "What would support a rating on the claim row?",
+                    "first": "Counting all the words in the draft",
+                    "second": "Showing the sentence that states the claim",
+                    "correctIndex": 1,
+                    "hint": "Use the name of the row to decide which detail is relevant."
+                  }
+                },
+                {
+                  "id": "connect-the-two-pages",
+                  "label": "Connect the two pages",
+                  "description": "Follow a line from the rubric to the draft. A strong claim and missing evidence can appear in the same draft.",
+                  "x": 55,
+                  "y": 75,
+                  "check": {
+                    "resourceRef": "cf-quiz",
+                    "itemKey": "question-a69be601db"
+                  },
+                  "explain": {
+                    "resourceRef": "cf-frames",
+                    "itemKey": "frame-858827e7b2"
+                  },
+                  "reading": {
+                    "resourceRef": "cf-reading",
+                    "cue": "evidence is missing for the second part",
+                    "glossaryRef": "cf-glossary",
+                    "term": "Gap"
+                  },
+                  "practice": {
+                    "question": "Why might Leila choose to revise the evidence row first?",
+                    "first": "The second part lacks support.",
+                    "second": "The clear claim should be removed.",
+                    "correctIndex": 0,
+                    "hint": "Compare what each row asks for with the actual comments."
+                  }
+                }
               ]
             }
           ]
@@ -527,7 +690,8 @@
               "The grade explained in words instead of a number"
             ],
             "correctAnswer": "Information about the gap between the work and the target",
-            "conceptLabel": "feedback is information"
+            "conceptLabel": "feedback is information",
+            "studyKey": "question-c75d328e9e"
           },
           {
             "type": "mcq",
@@ -539,7 +703,8 @@
               "It told her to start the explanation over from the beginning"
             ],
             "correctAnswer": "It turned the comments from a judgment into a map",
-            "conceptLabel": "rubric as map"
+            "conceptLabel": "rubric as map",
+            "studyKey": "question-a69be601db"
           },
           {
             "type": "mcq",
@@ -551,7 +716,8 @@
               "To compare ratings and evidence and clarify any differences"
             ],
             "correctAnswer": "To compare ratings and evidence and clarify any differences",
-            "conceptLabel": "self-assess first"
+            "conceptLabel": "self-assess first",
+            "studyKey": "question-ce721e1b4d"
           },
           {
             "type": "mcq",
@@ -563,7 +729,8 @@
               "There is no real difference, because they both mean improving your work"
             ],
             "correctAnswer": "Revising keeps what works and changes what the target says to change",
-            "conceptLabel": "revise not redo"
+            "conceptLabel": "revise not redo",
+            "studyKey": "question-9bf9f642df"
           },
           {
             "type": "mcq",
@@ -575,7 +742,8 @@
               "A word to use only after you have already improved"
             ],
             "correctAnswer": "A cue to try another strategy, practice or help",
-            "conceptLabel": "yet as a planning cue"
+            "conceptLabel": "yet as a planning cue",
+            "studyKey": "question-b9c96e9d60"
           },
           {
             "type": "shortAnswer",
@@ -601,22 +769,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The target for this work is ____."
+            "text": "The target for this work is ____.",
+            "studyKey": "frame-c50868d2de"
           },
           {
-            "text": "On the ____ row, I rate my work a ____ because I can point to ____."
+            "text": "On the ____ row, I rate my work a ____ because I can point to ____.",
+            "studyKey": "frame-f7277f0e7f"
           },
           {
-            "text": "The row with the biggest gap is ____. The next level looks like ____."
+            "text": "The row with the biggest gap is ____. The next level looks like ____.",
+            "studyKey": "frame-858827e7b2"
           },
           {
-            "text": "To revise, I will keep ____ and change ____."
+            "text": "To revise, I will keep ____ and change ____.",
+            "studyKey": "frame-586e065906"
           },
           {
-            "text": "When the feedback comes back, I expect it to say ____."
+            "text": "When the feedback comes back, I expect it to say ____.",
+            "studyKey": "frame-ae6b866f80"
           },
           {
-            "text": "I cannot ____ yet. The adjustment I am making is ____."
+            "text": "I cannot ____ yet. The adjustment I am making is ____.",
+            "studyKey": "frame-0abe179052"
           }
         ],
         "rubric": "| Practice focus | Beginning with support | Developing | Clear reasoning |\n|---|---|---|---|\n| Uses evidence | Identifies a criterion | Connects work to a criterion | Explains what evidence supports and what needs clarification |\n| Chooses a next step | Explores an option | Names a useful support or revision | Changes or retains a feature with reasons, or asks a precise question |\n| Uses feedback | Identifies a comment | Checks what the reviewer meant | Compares feedback with evidence without assuming either rating is always right |\n\nDo not score feelings, agreement with a reviewer, a required size of revision or personal disclosure."
@@ -693,6 +867,68 @@
                   "position": "top-right",
                   "anchorX": 60,
                   "anchorY": 49
+                }
+              ],
+              "explore": {
+                "imageHash": "img-xcn-0294760b",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "keep-the-useful-parts",
+                  "label": "Keep the useful parts",
+                  "description": "The highlighted sentence shows where a focused revision might go. Leila can leave her clear claim in place.",
+                  "x": 35,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "cf-quiz",
+                    "itemKey": "question-9bf9f642df"
+                  },
+                  "explain": {
+                    "resourceRef": "cf-frames",
+                    "itemKey": "frame-586e065906"
+                  },
+                  "reading": {
+                    "resourceRef": "cf-reading",
+                    "cue": "one sentence connecting it to the claim",
+                    "glossaryRef": "cf-glossary",
+                    "term": "Revise"
+                  },
+                  "practice": {
+                    "question": "What would connect a new observation to the claim?",
+                    "first": "Explain how it supports the claim.",
+                    "second": "Copy it again below the first sentence.",
+                    "correctIndex": 0,
+                    "hint": "A reader needs the link between the two ideas. Look for a sentence that gives a reason."
+                  }
+                },
+                {
+                  "id": "plan-the-next-attempt",
+                  "label": "Plan the next attempt",
+                  "description": "Use the small note to write one thing to try next. A strategy gives the word “yet” a practical purpose.",
+                  "x": 60,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "cf-quiz",
+                    "itemKey": "question-b9c96e9d60"
+                  },
+                  "explain": {
+                    "resourceRef": "cf-frames",
+                    "itemKey": "frame-0abe179052"
+                  },
+                  "reading": {
+                    "resourceRef": "cf-reading",
+                    "cue": "another strategy, practice opportunity or support",
+                    "glossaryRef": "cf-glossary",
+                    "term": "Yet"
+                  },
+                  "practice": {
+                    "question": "Which note gives Leila a next step she can try?",
+                    "first": "“Wait for the draft to improve on its own.”",
+                    "second": "“Ask for a model of a reasoning sentence.”",
+                    "correctIndex": 1,
+                    "hint": "Find an action or a source of support she could use in the next draft."
+                  }
                 }
               ]
             }

@@ -110,9 +110,10 @@ function _mathViewAiUsable() {
     return false;
   }
 }
-function _mathAuthoredHintCount(steps) {
-  var n = (Array.isArray(steps) ? steps : []).filter(function (s) { return s && typeof s === 'object' && String(s.explanation || s.latex || '').trim(); }).length;
-  return Math.min(3, n > 1 ? n - 1 : n);
+function _mathHintLimit(problem, question, ai) {
+  var available = typeof window !== 'undefined' && window.AlloModules?.MathHelpers?.mathHintLimit;
+  return typeof available === 'function' ? available(problem.steps, question, problem.answer, ai)
+    : ai ? 3 : problem.steps?.length || /\d/.test(question) ? 2 : 0;
 }
 
 function _mathStableHash(value) {
@@ -168,6 +169,7 @@ function mathAuditWork(problems, studentAnswers, checkResults, hintData, resourc
   var correctCount = 0;
   var partialCount = 0;
   var scoreSum = 0;
+  var scoredCount = 0;
   var totalHintsUsed = 0;
   var solutionsViewedCount = 0;
   var usedKeys = new Set();
@@ -190,13 +192,15 @@ function mathAuditWork(problems, studentAnswers, checkResults, hintData, resourc
     );
     var solutionViewed = !!(cr && cr.solutionViewed === true);
     if (studentWork) attemptedCount += 1;
-    var verdict = cr && cr.checked && ['correct', 'partial', 'incorrect'].indexOf(cr.verdict) !== -1 ? cr.verdict : null;
-    var score = verdict && Number.isFinite(Number(cr.score)) ? Math.max(0, Math.min(100, Math.round(Number(cr.score)))) : null;
+    var verdict = cr && cr.checked === true && ['correct', 'partial', 'incorrect'].indexOf(cr.verdict) !== -1 ? cr.verdict : null;
+    var rawScore = verdict ? cr.score : null;
+    var numeric = typeof rawScore === 'number' || (typeof rawScore === 'string' && rawScore.trim() !== '');
+    var score = numeric && Number.isFinite(Number(rawScore)) ? Math.max(0, Math.min(100, Math.round(Number(rawScore)))) : null;
     if (verdict) {
       checkedCount += 1;
       if (verdict === 'correct') correctCount += 1;
       if (verdict === 'partial') partialCount += 1;
-      if (score !== null) scoreSum += score;
+      if (score !== null) { scoreSum += score; scoredCount += 1; }
     }
     totalHintsUsed += hintsUsed;
     if (solutionViewed) solutionsViewedCount += 1;
@@ -221,7 +225,8 @@ function mathAuditWork(problems, studentAnswers, checkResults, hintData, resourc
     checkedCount: checkedCount,
     correctCount: correctCount,
     partialCount: partialCount,
-    avgScore: checkedCount > 0 ? Math.round(scoreSum / checkedCount) : null,
+    scoredCount: scoredCount,
+    avgScore: scoredCount > 0 ? Math.round(scoreSum / scoredCount) : null,
     totalHintsUsed: totalHintsUsed,
     solutionsViewedCount: solutionsViewedCount,
     rows: rows
@@ -373,8 +378,64 @@ function _ensureMathViewA11yCss() {
     st.id = 'allo-math-view-a11y-css';
     st.textContent = [
       '[data-math-view="true"] :is(button,a,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}',
+      '[data-math-view="true"] :is([data-math-feedback],[data-help-key="math_problem"]):focus-visible{outline:3px solid currentColor;outline-offset:3px}',
+      // Reuse the compact lesson layout after leaving full-page mode. Otherwise
+      // the three toolbars can reduce a large-text worksheet to a single line.
+      '@media screen {',
+      '  [data-student-lesson-activity="math"][data-activity-notices-inline]:not([data-student-activity-shell]):has(#workspace-preview-pane > [data-lesson-resource-bar]) { container:allo-lesson / size }',
+      '  [data-math-view="true"] { overflow-wrap:anywhere; container:math-worksheet / inline-size }',
+      '  [data-math-view="true"] :is(button,summary,[data-math-continue]) { max-inline-size:100%; white-space:normal; overflow-wrap:anywhere }',
+      '  [data-math-view="true"] :is([data-math-hint] > div,[data-math-feedback] div,[data-math-feedback] span) { min-inline-size:0 }',
+      '  [data-math-view="true"] :is([data-math-feedback],[data-math-hint],[data-math-practice-input],[data-math-self-input]) { scroll-margin-block:10px }',
+      '}',
+      '@media screen and (pointer:coarse) {',
+      '  [data-math-view="true"] :is(textarea, input[type=text]) { font-size:max(16px,1rem)!important }',
+      '}',
+      '@media screen and (max-width:767px) {',
+      '  [data-math-view="true"] { padding-inline-end:0!important }',
+      '}',
+      '@container allo-lesson (max-height:24rem) or ((max-width:17rem) and (max-height:32rem)) or ((max-height:31rem) and (orientation:landscape)) or ((min-width:640px) and (max-width:48rem) and (max-height:44rem)) {',
+      '  [data-student-lesson-activity="math"] #workspace-preview-pane :is(#screenshot-target,[data-math-view="true"]) { height:auto; overflow:visible }',
+      '}',
+      '@container math-worksheet (max-width:23rem) {',
+      '  [data-math-view="true"] :is(button:not([data-math-jump]),summary,[data-math-continue]) { padding-inline:8px }',
+      '  [data-math-view="true"] :is([data-math-heading],[data-math-question],[data-math-diagram],[data-math-hint],[data-math-marker-line],[data-math-compare],[data-math-feedback] > div:not([role]),[data-math-feedback]:not([data-math-compare]) > div[role] > div) { padding-inline:10px }',
+      '  [data-math-view="true"] :is([data-math-question],[data-math-feedback] > div[role] > div,summary) { flex-wrap:wrap; gap:8px }',
+      '  [data-math-view="true"] section [data-math-indent] { margin-inline-start:0 }',
+      '  [data-math-view="true"] [data-math-hint] { column-gap:6px }',
+      '  [data-math-view="true"] [data-math-practice-input] { padding-inline:12px!important; min-height:4.5em }',
+      '  [data-math-view="true"] [data-math-writing-icon] { display:none }',
+      '  [data-math-view="true"] [data-math-marker-controls] { display:grid; grid-template-columns:1fr 1fr; gap:6px }',
+      '  [data-math-marker-controls] > div { grid-row:1; grid-column:1/-1 }',
+      '  [data-math-marker-controls] > button { justify-self:center; min-inline-size:44px }',
+      '}',
+    // The slider thumb and the ticks share exactly the same travel.
+      '[data-math-marker-line] input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;inset:0;display:block;width:100%;height:56px;margin:0;padding:0;border:0!important;border-radius:9px;background:transparent!important;cursor:pointer;touch-action:pan-y}',
+      '[data-math-marker-line] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border:3px solid white;border-radius:50%;background:#0f766e;box-shadow:0 0 0 2px #134e4a}',
+      '[data-math-marker-line] input[type=range]::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;border:3px solid white;border-radius:50%;background:#0f766e;box-shadow:0 0 0 2px #134e4a}',
+      '[data-math-marker-line] input[type=range]::-moz-range-track{background:transparent}',
+      '[data-math-marker-line] input[type=range]:disabled{opacity:1;cursor:default}',
+      '@media(forced-colors:active){[data-math-marker-line] input[type=range]{appearance:auto;accent-color:Highlight}[data-math-marker-line] [aria-hidden=true]{forced-color-adjust:none;color:CanvasText!important}}',
       '[data-math-view="true"] [data-math-steps-rail="true"]{padding-inline-start:1rem;border-inline-start:2px solid #e2e8f0}',
       '[data-math-view="true"] :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #4338ca;outline-offset:2px}',
+      '[data-math-figure]{max-inline-size:100%;margin-block:4px 8px}[data-math-figure][data-model]{max-inline-size:460px;margin-inline:auto}',
+      '[data-math-zoom]{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;margin-block-end:8px;color:#243e64;font-size:max(.875rem,15px);font-weight:700}',
+      '[data-math-zoom] button{min-inline-size:44px;min-block-size:44px;line-height:1.15;padding:4px 10px;background:white;color:#3730a3;border:1px solid #8888ba;border-radius:10px;font:inherit;cursor:pointer}',
+      '[data-math-zoom] button:not([data-math-fit]){padding-inline:4px;font-size:max(22px,1em)}',
+      '[data-math-zoom] button:hover:not([aria-disabled=true]){background:#eef2ff;border-color:#4338ca}',
+      '[data-math-zoom] button[aria-disabled=true]{color:#536276;background:#f1f5f9;border-color:#cbd5e1;cursor:default}',
+      '[data-math-zoom] output{text-align:center;min-inline-size:4.3ch;font-variant-numeric:tabular-nums;color:inherit}',
+      '[data-math-figure] .svg-container{display:block;position:relative;overflow:auto;max-inline-size:100%;max-block-size:60vh;max-block-size:min(60dvh,36rem);scroll-behavior:auto;touch-action:pan-x pan-y pinch-zoom}',
+      '[data-math-picture]{line-height:0;width:100%}',
+      '[data-math-picture]>svg[viewBox]{display:block;margin-inline:auto;width:calc(100% * var(--diagram-scale))!important;max-width:none!important;height:auto!important;max-height:none!important}',
+      '@media screen{[data-math-picture]>svg[viewBox]{width:calc(min(100%, min(59dvh,35rem) * var(--math-figure-ratio,100)) * var(--diagram-scale))!important}}',
+      '[data-math-picture]>svg:not([viewBox]){display:block;zoom:var(--diagram-scale);max-width:none!important}',
+      '[data-math-graphic-text] summary{display:list-item;min-height:44px;line-height:1.35;padding:10px 4px;color:#3730a3;font-size:max(.875rem,15px);font-weight:700;cursor:pointer;list-style:disclosure-closed inside}',
+      '[data-math-graphic-text][open] summary{list-style-type:disclosure-open}',
+      '[data-math-graphic-text] p{margin:0 0 6px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.5;color:#1e293b}',
+      '[data-math-figure] :is(.svg-container,button,summary):focus-visible{outline:3px solid #4338ca;outline-offset:2px}',
+      '@media print{[data-math-zoom]{display:none}[data-math-figure] .svg-container{max-block-size:none;overflow:visible}[data-math-picture]{--diagram-scale:1!important}}',
+      '@media(forced-colors:active){[data-math-picture]{forced-color-adjust:none;background:white}[data-math-zoom] button[aria-disabled=true]{color:GrayText}}',
       '@media(prefers-reduced-motion:reduce){[data-math-view="true"] *{animation:none!important;transition:none!important}}',
       '@media(forced-colors:active){[data-math-view="true"] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-math-view="true"] :is(button,a,input,select,textarea,summary){border-color:ButtonText!important}}',
       '@media screen{',
@@ -450,27 +511,33 @@ _ensureMathViewA11yCss();
 
 function mathBuildPortfolioHtml(opts) {
   var cfg = opts && typeof opts === 'object' ? opts : {};
-  var audit = cfg.audit && typeof cfg.audit === 'object'
-    ? cfg.audit
-    : mathAuditWork(cfg.problems, cfg.studentAnswers, cfg.checkResults, cfg.hintData, cfg.resourceId);
+  // A self-grade draft shares problem ids with practice but none of its evidence.
+  var draft = cfg.selfGradeMode === true;
+  var audit = draft
+    ? mathAuditWork(cfg.problems, cfg.studentAnswers, {}, {}, cfg.resourceId)
+    : (cfg.audit && typeof cfg.audit === 'object'
+      ? cfg.audit
+      : mathAuditWork(cfg.problems, cfg.studentAnswers, cfg.checkResults, cfg.hintData, cfg.resourceId));
   var title = String(cfg.title || 'Math Practice Portfolio');
   var subject = String(cfg.subject || '').trim();
   var studentName = String(cfg.studentName || '').trim();
-  var includeAnswerKey = cfg.includeAnswerKey === true;
-  var teacherOverride = cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
+  var includeAnswerKey = !draft && cfg.includeAnswerKey === true;
+  var teacherOverride = !draft && cfg.teacherOverride && typeof cfg.teacherOverride === 'object' ? cfg.teacherOverride : null;
   var p = _mathExportPalette(cfg.readingTheme);
   var esc = _mathEscapeHtml;
   var exportedDate = '';
   try { exportedDate = new Date().toLocaleDateString(((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined), { year: 'numeric', month: 'long', day: 'numeric' }); } catch (_) { exportedDate = ''; }
 
-  var overrideHtml = teacherOverride && (teacherOverride.score || teacherOverride.grade || teacherOverride.note)
-    ? '<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ' + esc(teacherOverride.score || teacherOverride.grade || 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</p></section>'
+  var overrideGrade = [teacherOverride?.score, teacherOverride?.grade].find(value =>
+    Number.isFinite(value) || (typeof value === 'string' && value.trim()));
+  var overrideHtml = teacherOverride && (overrideGrade != null || teacherOverride.note)
+    ? '<section class="card override-card"><h2>Teacher Grade Override</h2><p><strong>Final Grade:</strong> ' + esc(overrideGrade ?? 'Reviewed') + (teacherOverride.note ? ' &mdash; ' + esc(teacherOverride.note) : '') + '</p></section>'
     : '';
 
   var problemsHtml = audit.rows.map(function (row) {
     var statusBadge = row.verdict
       ? '<span class="badge ' + esc(row.verdict) + '">' + esc(row.verdict.toUpperCase()) + (row.score !== null ? ' · ' + row.score + '%' : '') + '</span>'
-      : '<span class="badge">Unchecked</span>';
+      : '<span class="badge">' + esc(row.practiceLabel || 'Unchecked') + '</span>';
     var metaBadges = (row.hintsUsed > 0 ? '<span class="badge meta">' + row.hintsUsed + ' hint' + (row.hintsUsed === 1 ? '' : 's') + '</span>' : '')
       + (row.solutionViewed ? '<span class="badge meta">Worked solution viewed</span>' : '');
     var allowKey = includeAnswerKey || row.solutionViewed || row.verdict === 'correct';
@@ -498,11 +565,13 @@ function mathBuildPortfolioHtml(opts) {
     + (subject ? '<span><strong>Subject:</strong> ' + esc(subject) + '</span>' : '')
     + '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>'
     + '<span><strong>Attempted:</strong> ' + audit.attemptedCount + '/' + audit.totalProblems + '</span>'
-    + (audit.avgScore !== null ? '<span><strong>Checked Avg:</strong> ' + audit.avgScore + '% (' + audit.checkedCount + ' checked)</span>' : '')
-    + '<span><strong>Hints Used:</strong> ' + audit.totalHintsUsed + '</span>'
+    + (audit.avgScore !== null ? '<span><strong>Checked Avg:</strong> ' + audit.avgScore + '% (' + (audit.scoredCount ?? audit.checkedCount) + ' scored)</span>' : '')
+    + (draft ? '<span>' + esc(cfg.draftLabel || 'Self-grade draft') + '</span>'
+      : cfg.hintLabel ? '<span>' + esc(cfg.hintLabel) + '</span>' : '<span><strong>Hints Used:</strong> ' + audit.totalHintsUsed + '</span>')
     + '<span><strong>UDL Policy:</strong> 0% spelling/language penalty</span>'
     + '</div></header><main>'
     + overrideHtml
+    + (!draft && cfg.practiceSummary ? '<p>' + esc(cfg.practiceSummary) + '</p>' : '')
     + (problemsHtml || '<p>No math problems included.</p>')
     + '</main><footer>Generated by AlloFlow Math Lab &bull; Offline-safe CSP Export &bull; ' + esc(exportedDate) + '</footer></body></html>';
 }
@@ -722,7 +791,7 @@ function _normalizeMathCheckResult(value) {
   try {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     var raw = _mathSafeShallowCopy(value);
-    var verdict = typeof raw.verdict === 'string' && ['correct', 'partial', 'incorrect', 'error'].includes(raw.verdict)
+    var verdict = typeof raw.verdict === 'string' && ['correct', 'partial', 'incorrect', 'error', 'review'].includes(raw.verdict)
       ? raw.verdict
       : 'incorrect';
     var score = Number.isFinite(raw.score) ? Math.max(0, Math.min(100, Math.round(raw.score))) : 0;
@@ -730,9 +799,9 @@ function _normalizeMathCheckResult(value) {
     return {
       ...raw,
       checking: raw.checking === true,
-      checked: raw.checked === true,
+      checked: raw.checked === true && verdict !== 'review',
       verdict,
-      score,
+      score: verdict === 'review' ? null : score,
       hintsUsed,
       feedback: _mathScalarText(raw.feedback) || 'Your saved result could not be fully restored. Try checking your work again.',
       xpEarned: Number.isFinite(raw.xpEarned) ? Math.max(0, Math.floor(raw.xpEarned)) : 0
@@ -768,7 +837,7 @@ function _normalizeMathSteps(steps) {
   try {
     if (!Array.isArray(steps)) {
       var singleStep = _mathScalarText(steps).trim();
-      if (singleStep) return [{ explanation: singleStep, latex: '' }];
+      if (singleStep) return [{ explanation: singleStep, latex: '', __stepIndex: 0 }];
       return [];
     }
     var normalizedSteps = [];
@@ -780,11 +849,13 @@ function _normalizeMathSteps(steps) {
       if (typeof step !== 'string' && !isStepRecord) continue;
       if (typeof step === 'string') {
         var explanation = _mathScalarText(step);
-        if (explanation) normalizedSteps.push({ explanation, latex: '' });
+        if (explanation) normalizedSteps.push({ explanation, latex: '', __stepIndex: stepIndex });
       } else {
         var safeStep = _mathSafeShallowCopy(step);
         var normalizedStep = {
           ...safeStep,
+        __stepIndex: stepIndex,
+        hint: typeof safeStep.hint === 'string' ? safeStep.hint : '',
           explanation: _mathScalarText(safeStep.explanation),
           latex: _mathScalarText(safeStep.latex),
           expression: _mathScalarText(safeStep.expression),
@@ -931,6 +1002,274 @@ function _mathToSpokenText(raw) {
     .replace(/[{}]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+// A single authored point on a subdivided unit interval can be answered in
+// place. Never infer the number of parts from the key. Other lines keep the
+// full STEAM Lab (including free estimates and multiple markers).
+function _mathUnitLineParts(response) {
+  try {
+    if (response?.tool !== 'numberline') return 0;
+    var state = response.state, d = state.divisions;
+    if (state.match !== 'exact' || !Number.isInteger(d) || d < 2 || d > 24
+      || state.range?.min !== 0 || state.range?.max !== 1
+      || !Array.isArray(state.markers) || state.markers.length !== 1) return 0;
+    var marker = state.markers[0];
+    var value = typeof marker === 'number' ? marker : marker?.value;
+    return Number.isFinite(value) && value >= 0 && value <= 1 && Math.round(value * d) / d === value ? d : 0;
+  } catch (_) { return 0; }
+}
+
+function _mathLinePosition(answer, parts) {
+  var resolve = typeof window !== 'undefined' && window.AlloModules?.MathHelpers?.unitLinePosition;
+  if (typeof resolve === 'function') return resolve(answer, parts);
+  // The checker can arrive before MathHelpers. Accept only unambiguous
+  // ticks while the full number parser loads. Never round onto a tick.
+  var text = _mathScalarText(answer).trim();
+  var ratio = /^(\d{1,7})\s*\/\s*(\d{1,7})$/.exec(text);
+  for (var n = 0; n <= parts; n++) {
+    if (ratio && Number(ratio[2]) > 0 && n * Number(ratio[2]) === parts * Number(ratio[1])) return n;
+    if (n * 1000000 % parts === 0 && text === String(n / parts)) return n;
+  }
+  return null;
+}
+
+function _mathEditedLine(response, answer) {
+  var parts = _mathUnitLineParts(response);
+  if (!parts) return response;
+  var n = _mathLinePosition(answer, parts);
+  if (n === null) return response;
+  var state = response.state, original = state.markers[0], value = n / parts;
+  var marker = typeof original === 'number' ? value : { ...original, value };
+  return { ...response, state: { ...state, markers: [marker] } };
+}
+
+function _mathMarkerRecord(raw, parts, work) {
+  var saved = _mathSafeShallowCopy(raw);
+  var inRange = n => Number.isInteger(n) && n >= 0 && n <= parts;
+  if (!parts || saved.parts !== parts || !inRange(saved.position) || work !== saved.position + '/' + parts) return null;
+  var first = inRange(saved.first) ? saved.first : null;
+  return { position: saved.position, first, parts, checked: saved.checked === true && first !== null };
+}
+
+// Keep reading preferences in the diagram, outside of answer and hint state.
+// Both call sites pass only sanitized graphics. Text is read from the rendered
+// SVG when a generated model includes its own description.
+function MathDiagram({ graphHtml, description, support, tr }) {
+  const viewport = React.useRef(null);
+  const center = React.useRef(null);
+  const [embeddedText, setEmbeddedText] = React.useState('');
+  const [index, setIndex] = React.useState(0);
+  const scales = [100, 150, 200, 300, 400];
+  const mathGraphAlt = description?.trim() || embeddedText;
+
+  React.useLayoutEffect(() => {
+    const svg = viewport.current?.querySelector('svg');
+    if (!svg) return;
+    // Older authored drawings sometimes carry only an explicit pixel size.
+    // Retain that coordinate system so the complete picture can fit the frame.
+    if (!svg.hasAttribute('viewBox')) {
+      const [w, h] = ['width','height'].map(name => Number(svg.getAttribute(name)));
+      if ([w,h].every(n => Number.isFinite(n) && n > 0)) svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    }
+    const bounds = svg.viewBox?.baseVal;
+    if (bounds?.width > 0 && bounds.height > 0) {
+      viewport.current.style.setProperty('--math-figure-ratio', String(bounds.width / bounds.height));
+    }
+    if (description?.trim()) return;
+    const words = svg.querySelector('desc')?.textContent || svg.getAttribute('aria-label');
+    if (words) setEmbeddedText(_mathScalarText(words, 4000).trim());
+  }, [graphHtml, description]);
+
+  React.useLayoutEffect(() => {
+    const frame = viewport.current;
+    if (!frame || !center.current) return;
+    // Preserve the point being examined. Fit always returns to the start.
+    frame.scrollLeft = index ? frame.scrollWidth * center.current.x - frame.clientWidth / 2 : 0;
+    frame.scrollTop = index ? frame.scrollHeight * center.current.y - frame.clientHeight / 2 : 0;
+    center.current = null;
+  }, [index]);
+
+  // Hold the panned position when the lesson pane changes shape. Preserve the
+  // last position on either axis while that entire axis is temporarily visible.
+  React.useLayoutEffect(() => {
+    const frame = viewport.current;
+    if (!index || !frame || typeof ResizeObserver === 'undefined') return;
+    const limits = () => [frame.scrollWidth - frame.clientWidth, frame.scrollHeight - frame.clientHeight];
+    let [width, height] = limits();
+    let x = 0.5, y = 0.5;
+    const remember = () => {
+      const [w, h] = limits();
+      if (w && w === width) x = frame.scrollLeft / w;
+      if (h && h === height) y = frame.scrollTop / h;
+    };
+    remember();
+    const observer = new ResizeObserver(() => {
+      const [w, h] = limits();
+      if (w !== width) frame.scrollLeft = w * x;
+      if (h !== height) frame.scrollTop = h * y;
+      width = w;
+      height = h;
+    });
+    observer.observe(frame);
+    const image = frame.querySelector('svg');
+    if (image) observer.observe(image);
+    frame.addEventListener('scroll', remember, { passive: true });
+    return () => {
+      observer.disconnect();
+      frame.removeEventListener('scroll', remember);
+    };
+  }, [index]);
+
+  const resize = next => {
+    const frame = viewport.current;
+    if (!frame || next === index || next < 0 || next >= scales.length) return;
+    center.current = {
+      x: (frame.scrollLeft + frame.clientWidth / 2) / Math.max(1, frame.scrollWidth),
+      y: (frame.scrollTop + frame.clientHeight / 2) / Math.max(1, frame.scrollHeight)
+    };
+    setIndex(next);
+  };
+  const onKey = e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    const frame = e.currentTarget;
+    const delta = Math.max(40, Math.floor(frame.clientWidth / 3));
+    const vertical = Math.max(40, Math.floor(frame.clientHeight / 3));
+    switch (e.key) {
+      case '+': case '=': resize(index + 1); break;
+      case '-': resize(index - 1); break;
+      case '0': resize(0); break;
+      case 'Escape':
+        if (!index) return;
+        resize(0);
+        break;
+      case 'ArrowLeft': case 'ArrowRight':
+        if (frame.scrollWidth <= frame.clientWidth) return;
+        frame.scrollLeft += e.key === 'ArrowLeft' ? -delta : delta;
+        break;
+      case 'ArrowUp': case 'ArrowDown':
+        if (frame.scrollHeight <= frame.clientHeight) return;
+        frame.scrollTop += e.key === 'ArrowUp' ? -vertical : vertical;
+        break;
+      case 'Home': case 'End':
+        if (!index) return;
+        frame.scrollLeft = e.key === 'Home' ? 0 : frame.scrollWidth;
+        frame.scrollTop = e.key === 'Home' ? 0 : frame.scrollHeight;
+        break;
+      default: return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const minus = tr('common.stem_controls.zoom_out', 'Zoom out');
+  const plus = tr('common.stem_controls.zoom_in', 'Zoom in');
+  const fit = tr('outline.fit_to_screen', 'Fit');
+  return (
+    <div data-math-figure="" data-model={support ? true : undefined} className="min-w-0 w-full">
+      <div data-math-zoom="" role="group" aria-label={tr('math.display.visual_header', 'Visual diagram')} onKeyDown={e => {
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+        const btns = Array.from(e.currentTarget.querySelectorAll('button')).filter(b => !b.disabled && !b.hidden && !b.closest('[hidden], [inert]'));
+        const cur = btns.indexOf(e.target);
+        if (cur < 0 || btns.length < 2) return;
+        let rtl = false;
+        try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+        let nextIdx = cur;
+        if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = btns.length - 1;
+        else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+        else nextIdx = (cur - 1 + btns.length) % btns.length;
+        e.preventDefault();
+        btns[nextIdx]?.focus();
+      }}>
+        <button type="button" data-math-zoom-out="" aria-label={minus} title={minus} aria-disabled={!index} onClick={() => resize(index - 1)}>−</button>
+        <output dir="ltr" aria-live="polite" aria-atomic="true">{scales[index]}%</output>
+        <button type="button" data-math-zoom-in="" aria-label={plus} title={plus} aria-disabled={index === scales.length - 1} onClick={() => resize(index + 1)}>+</button>
+        <button type="button" data-math-fit="" title={tr('outline.fit_complete', 'Fit to screen')} aria-disabled={!index} onClick={() => resize(0)}>{fit}</button>
+      </div>
+      <div ref={viewport} tabIndex={0} dir="ltr" role="img" onKeyDown={onKey}
+        data-math-svg-frame="true" data-help-key={support ? undefined : 'math_graph'}
+        className="w-full bg-slate-50 rounded-lg border border-slate-200 overflow-x-auto svg-container"
+        aria-label={mathGraphAlt || tr('math.visual_diagram_alt', 'Visual diagram for this problem')}>
+        <div data-math-picture="" style={{ '--diagram-scale': scales[index] / 100 }}
+          dangerouslySetInnerHTML={{ __html: graphHtml }} />
+      </div>
+      {mathGraphAlt && <details data-math-graphic-text="" onKeyDown={e => {
+        if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.currentTarget.open = false;
+        e.currentTarget.querySelector('summary')?.focus();
+      }}>
+        <summary className="min-h-11">{tr('a11y.alt.field_label', 'Image description')}</summary>
+        <p dir="auto">{mathGraphAlt}</p>
+      </details>}
+    </div>
+  );
+}
+
+function MathUnitLine({ parts, placement, checked, verdict, feedback, tr, onMove, onCheck, onType }) {
+  var slider = React.useRef(null);
+  var revising = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (!checked && revising.current) {
+      revising.current = false;
+      slider.current?.focus();
+    }
+  }, [checked]);
+  var position = placement ? placement.position : 0;
+  var solved = checked && verdict === 'correct';
+  var spoken = tr('math.line_position', '{n} of {d} spaces from zero', { n: position, d: parts });
+  var step = amount => {
+    if (solved) return;
+    var next = Math.max(0, Math.min(parts, position + amount));
+    if (!placement || next !== position) onMove(next);
+  };
+  var bumpClass = 'min-h-[44px] min-w-[44px] rounded-lg border border-indigo-500 bg-white text-indigo-900 text-xl font-bold disabled:opacity-50';
+  return (
+    <div data-math-marker-line="" className="space-y-3 rounded-xl border border-slate-300 bg-white p-3 sm:p-4 text-slate-900">
+      <p className="text-sm font-bold">{tr('math.line_prompt', 'Place one marker. Each space is 1/{d} of the whole.', { d: parts })}</p>
+      <div dir="ltr">
+        <div className="relative" style={{ height: 56 }}>
+          <div aria-hidden="true" className="absolute text-slate-700" style={{ left: 14, right: 14, top: 26, height: 4, background: 'currentColor' }}>
+            <div style={{ width: (position * 100 / parts) + '%', height: 4, background: '#0f766e' }} />
+            {Array.from({ length: parts + 1 }, (_, k) => (
+              <span key={k} style={{ position: 'absolute', left: (100 * k / parts) + '%', width: 2, marginLeft: -1, top: -9, height: 22, background: 'currentColor' }} />
+            ))}
+          </div>
+          <input ref={slider} type="range" min={0} max={parts} step={1} value={position} dir="ltr"
+            aria-label={tr('math.line_marker', 'Marker on the number line')} aria-valuetext={spoken} disabled={solved}
+            onClick={e => { if (!placement && e.currentTarget.value === '0') onMove(0); }}
+            onKeyDown={e => { if (!placement && e.key === 'Home') onMove(0); }}
+            onChange={e => onMove(Number(e.currentTarget.value))} />
+        </div>
+        <div aria-hidden="true" className="flex justify-between px-2 font-bold text-sm"><span>0</span><span>1</span></div>
+        <div data-math-marker-controls="" className="flex items-center gap-2 justify-between mt-2">
+          <button type="button" aria-label={!placement ? tr('math.line_zero', 'Choose zero') : tr('math.line_less', 'Move one space toward zero')} className={bumpClass}
+            onClick={() => step(-1)} disabled={solved || (placement && position === 0)}>{placement ? '−' : '0'}</button>
+          <div className="text-center min-w-0">
+            <strong className="text-xl tabular-nums">{position}/{parts}</strong>
+            <p className="text-xs" dir="auto" aria-live="polite" aria-atomic="true">{spoken}</p>
+          </div>
+          <button type="button" aria-label={tr('math.line_more', 'Move one space toward one')} className={bumpClass}
+            onClick={() => step(1)} disabled={solved || position === parts}>+</button>
+        </div>
+      </div>
+      <div role="status" aria-live="polite" aria-atomic="true" className="text-sm leading-relaxed">
+        {checked && <p className={solved ? 'p-3 bg-emerald-50 text-emerald-900 rounded-lg' : 'p-3 bg-amber-50 text-amber-950 rounded-lg'}>{feedback}</p>}
+      </div>
+      <button type="button" className="min-h-[44px] w-full px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm disabled:opacity-60"
+        disabled={!placement} onClick={() => {
+          if (!checked) onCheck();
+          else { revising.current = true; onMove(position); }
+        }}>
+        {checked ? tr('math.line_revise', 'Revise marker') : tr('math.line_check', 'Check marker')}
+      </button>
+      {!placement && <button type="button" className="w-full min-h-[44px] text-sm font-bold underline text-indigo-800 rounded-lg" onClick={onType}>
+        {tr('math.line_type', 'Type an answer instead')}
+      </button>}
+    </div>
+  );
 }
 
 function MathView(props) {
@@ -1175,9 +1514,6 @@ function MathView(props) {
   var hasGeneratedMathData = !!rawGeneratedMathData && plainGeneratedMathData === rawGeneratedMathData;
   generatedContent.data = _mathSafeShallowCopy(plainGeneratedMathData);
   var isProcessing = props.isProcessing === true;
-  if (generatedContent.type !== 'math' || !hasGeneratedMathData) {
-    return <div role="status" aria-live="polite">{isProcessing ? tr('math.preparing_content', 'Preparing math content...') : tr('math.no_activity_ready', 'No math activity is ready. Generate one or select one from history.')}</div>;
-  }
   var mathTitle = _mathScalarText(generatedContent.data.title, 2000);
   var mathMeta = _mathScalarText(generatedContent.meta, 2000);
   var mathGraphAlt = _mathScalarText(generatedContent.data.graphAlt, 4000);
@@ -1197,7 +1533,138 @@ function MathView(props) {
         : suppliedResourceId
       : 'legacy-math-' + _mathStableHash(resourceSeed)
   );
-  var mathProblems = _normalizeMathProblems(generatedContent, mathResourceId);
+  var mathProblems = generatedContent.type === 'math' && hasGeneratedMathData
+    ? _normalizeMathProblems(generatedContent, mathResourceId) : [];
+  // A fast lesson jump can promote MathView minutes before the idle queue
+  // reaches its checker. Ask only for activities that actually use it.
+  var [checkerResult, setCheckerResult] = _safeState(null);
+  var [typedChoice, setTypedChoice] = _safeState(null);
+  // The optional parser also handles LaTeX, local digits and percentages.
+  // Don't hold up a simple, already usable line on a slow connection.
+  var practiceAI = mathProblems.length > 0 && _mathViewAiUsable();
+  var [lineParserTried, setLineParserTried] = _safeState(null);
+  var waitingForLineParser = typeof window !== 'undefined' && typeof window.__alloEnsureLazyModule === 'function'
+    && !window.AlloModules?.MathHelpers?.unitLinePosition && lineParserTried !== mathResourceId
+    && !props.mathSelfGradeMode && mathProblems.some(problem => {
+      // An offline response needs the appropriate prompt before the first
+      // check. A teacher editing a hint needs the same answer guard.
+      if (!props.isTeacherMode && !practiceAI && !problem.manipulativeResponse
+          && !problem._verification?.reviewRequired && typeof props.handleCheckMathWork === 'function') return true;
+      if (props.isTeacherMode && problem.steps.some(step => step.hint)) return true;
+      if (!props.isTeacherMode && props.studentResponses?.[mathResourceId]?._mathPractice?.[problem.__viewKey]?.checked === true) return true;
+      var d = _mathUnitLineParts(problem.manipulativeResponse);
+      return d && (props.isTeacherMode || _mathLinePosition(problem.answer, d) === null);
+    });
+  React.useEffect(function () {
+    if (!waitingForLineParser) return;
+    var current = true, name = 'MathHelpersModule';
+    var finish = () => { if (current) setLineParserTried(mathResourceId); };
+    try {
+      Promise.resolve(window.__alloEnsureLazyModule(name, () => window.__alloPromoteModule?.(name), 'MathHelpers')).then(finish, finish);
+    } catch (_) { finish(); }
+    return () => { current = false; };
+  }, [waitingForLineParser, mathResourceId]);
+  // Software keyboards can resize just the visual viewport or move this
+  // field into a different scroller. Only follow the current answer field.
+  var worksheetRef = React.useRef(null);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || !window.requestAnimationFrame) return;
+    const view = window.visualViewport;
+    let frame;
+    const resize = () => {
+      const field = document.activeElement;
+      if (!worksheetRef.current?.contains(field) || !field.matches('textarea, input[type="text"]') || view?.scale > 1) return;
+      if (frame != null) window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        if (!field.isConnected || document.activeElement !== field || view?.scale > 1) return;
+        const rect = field.getBoundingClientRect();
+        const top = (view?.offsetTop || 0) + 10;
+        const bottom = top + (view?.height || window.innerHeight) - 20;
+        if (bottom <= top || (rect.top >= top && rect.bottom <= bottom)) return;
+        if (rect.top <= top && rect.bottom >= bottom) return;
+        field.scrollIntoView?.({ block:'center', inline:'nearest', behavior:'instant' });
+        // If the layout viewport stayed tall, use the smaller keyboard-safe
+        // region for the last adjustment. Never move focus or the selection.
+        const next = field.getBoundingClientRect();
+        if (view && view.height < window.innerHeight && (next.top < top || next.bottom > bottom)) {
+          const delta = next.top < top || next.height > bottom - top ? next.top - top : next.bottom - bottom;
+          for (let parent = field.parentElement; parent; parent = parent.parentElement) {
+            if (parent === document.scrollingElement || (/auto|scroll/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight > parent.clientHeight)) {
+              const before = parent.scrollTop;
+              parent.scrollTop += delta;
+              if (parent.scrollTop !== before) break;
+            }
+          }
+        }
+      });
+    };
+    window.addEventListener('resize', resize);
+    view?.addEventListener('resize', resize);
+    return () => {
+      if (frame != null) window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resize);
+      view?.removeEventListener('resize', resize);
+    };
+  }, []);
+  // The check/revise button goes away after the response changes.
+  // Move focus only for the activating learner, and only in this problem.
+  var practiceFocus = React.useRef(null);
+  var requestPracticeFocus = (event, index, revising, hintIndex) => {
+    var from = event?.currentTarget;
+    if (!from || typeof document === 'undefined') return;
+    practiceFocus.current = { from, index, key: mathProblems[index].__viewKey, resource: mathResourceId, revising, hintIndex };
+  };
+  React.useLayoutEffect(() => {
+    var request = practiceFocus.current;
+    if (!request || typeof document === 'undefined') return;
+    practiceFocus.current = null;
+    if (request.resource !== mathResourceId || request.key !== mathProblems[request.index]?.__viewKey
+        || props.mathSelfGradeMode || props.isTeacherMode) return;
+    var active = document.activeElement;
+    if (active && active !== document.body && active !== request.from) return;
+    var section = document.getElementById('math-problem-' + request.index);
+    if (!section) return;
+    var target = section.querySelector(request.hintIndex != null ? '[data-math-hint="' + request.hintIndex + '"]'
+      : request.revising ? '[data-math-practice-input]:not(:disabled)' : '[data-math-feedback]');
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: 'nearest' });
+    } else if (section.contains(request.from) && !section.querySelector('[data-math-check-error]')) {
+      practiceFocus.current = request;
+    }
+  });
+  var requestedEntry = React.useRef(null);
+  React.useLayoutEffect(() => {
+    var request = requestedEntry.current;
+    if (!request || typeof document === 'undefined') return;
+    requestedEntry.current = null;
+    var section = document.getElementById('math-problem-' + request.index);
+    section?.querySelector(request.type ? 'textarea' : '[data-math-marker-line] input, [data-math-manipulative-response] button')?.focus();
+  });
+  var switchMathEntry = (key, type) => {
+    requestedEntry.current = { type, index: mathProblems.findIndex(problem => problem.__viewKey === key) };
+    setTypedChoice(type ? { id: mathResourceId, key } : null);
+  };
+  var canLoadChecker = typeof window !== 'undefined' && typeof window.__alloEnsureLazyModule === 'function'
+    && !window.AlloModules?.MathManipulativeGrader;
+  var waitingForChecker = canLoadChecker && !props.mathSelfGradeMode
+    && !(checkerResult?.id === mathResourceId && checkerResult.failed)
+    && mathProblems.some(problem => !problem._verification?.reviewRequired && _mathIsSupportedManipulativeTool(problem.manipulativeResponse?.tool));
+  React.useEffect(function () {
+    if (!waitingForChecker) return;
+    var current = true;
+    function settled() {
+      if (current) setCheckerResult({ id: mathResourceId, failed: !window.AlloModules?.MathManipulativeGrader });
+    }
+    try {
+      var name = 'MathManipulativeGraderModule';
+      Promise.resolve(window.__alloEnsureLazyModule(name, () => window.__alloPromoteModule?.(name), 'MathManipulativeGrader')).then(settled, settled);
+    } catch (_) { settled(); }
+    return () => { current = false; };
+  }, [waitingForChecker, mathResourceId]);
+  if (generatedContent.type !== 'math' || !hasGeneratedMathData) {
+    return <div role="status" aria-live="polite">{isProcessing ? tr('math.preparing_content', 'Preparing math content...') : tr('math.no_activity_ready', 'No math activity is ready. Generate one or select one from history.')}</div>;
+  }
   if (!mathProblems.length) return <div role="alert">{_mathT(t, 'math.display.no_problems', 'This math activity has no displayable problems. Try regenerating it.')}</div>;
   var isTeacherMode = props.isTeacherMode === true;
   var isIndependentMode = props.isIndependentMode === true;
@@ -1299,7 +1766,15 @@ function MathView(props) {
   var handleSetShowMathAnswersToTrue = canSetShowMathAnswers ? props.handleSetShowMathAnswersToTrue : noop;
   var handleToggleMathSelfGrade = canToggleMathSelfGrade ? props.handleToggleMathSelfGrade : noop;
   var submitMathSelfGrade = canSubmitMathSelfGrade ? props.submitMathSelfGrade : noop;
-  var handleStudentInput = canHandleStudentInput ? props.handleStudentInput : noop;
+  var handleStudentInput = canHandleStudentInput ? (resource, key, value) => {
+    // A comparison is guidance, so typing or the math keyboard can revise
+    // immediately. Retire the old note on the first change.
+    if (resource === mathResourceId && canHandleResetMathCheck &&
+        resourceCheckResults?.[key]?.verdict === 'review' && resourceStudentResponses?.[key] !== value) {
+      handleResetMathCheck(resource, key);
+    }
+    props.handleStudentInput(resource, key, value);
+  } : noop;
   var handleMathProblemEdit = canHandleMathProblemEdit ? props.handleMathProblemEdit : noop;
   var handleCheckMathWork = canHandleCheckMathWork ? props.handleCheckMathWork : noop;
   var handleResetMathCheck = canHandleResetMathCheck ? props.handleResetMathCheck : noop;
@@ -1440,8 +1915,42 @@ function MathView(props) {
       <span aria-hidden="true">⌨</span> {tr('math.keyboard_btn', 'Math keyboard')}
     </button>
   );
-  var resourceCheckResults = _mathSafeShallowCopy(mathCheckResults[mathResourceId]);
-  var resourceStudentResponses = _mathSafeShallowCopy(studentResponses[mathResourceId]);
+  var resourceCheckResults = mathSelfGradeMode ? {} : _mathSafeShallowCopy(mathCheckResults[mathResourceId]);
+  var resourceStudentResponses = mathSelfGradeMode ? {} : _mathSafeShallowCopy(studentResponses[mathResourceId]);
+  // Only an exact, current numeric match can regain a completed state on
+  // reopening. A draft or open response keeps its work and can be rechecked.
+  var practiceRecords = new Map();
+  if (!mathSelfGradeMode && !isTeacherMode && resourceStudentResponses._mathPractice
+      && typeof window !== 'undefined' && !mathProblems.some(p => p.__viewKey === '_mathPractice')) {
+    const read = window.AlloArtifactIdentity?.mathPracticeFor;
+    const confirm = window.AlloModules?.MathHelpers?.restoresExactMathPractice;
+    mathProblems.forEach(problem => {
+      const key = problem.__viewKey;
+      if (problem._verification?.reviewRequired || resourceStudentResponses._mathLineWork?.[key]) return;
+      const saved = read?.(resourceStudentResponses, key);
+      if (!saved) return;
+      practiceRecords.set(key, saved);
+      const answer = _mathScalarText(resourceStudentResponses[key]);
+      if (!saved.checked || resourceCheckResults[key] || !answer.trim() || typeof confirm !== 'function') return;
+      if (confirm(answer, problem.answer, mathQuestionForGrading(problem))) {
+        resourceCheckResults[key] = { checked: true, verdict: 'correct', score: 100,
+          feedback: tr('math.practice_restored', 'Your saved answer matches the problem. You can explain it or try another one.'),
+          hintsUsed: saved.hintsUsed, solutionViewed: saved.solutionViewed, xpAwarded: saved.credited, xpEarned: 0 };
+      }
+    });
+  }
+  var renderPracticeHistory = (key, result) => {
+    const saved = practiceRecords.get(key);
+    if (!saved || result?.checked || result?.checking || result?.verdict === 'review' || !saved.checks) return null;
+    return (
+      <p data-math-practice-history="" className="text-sm leading-relaxed text-slate-800">
+        {saved.checked ? tr('math.practice_recheck', 'You checked this answer earlier. Check again for feedback.')
+          : tr('math.practice_unchecked', 'Check your latest answer when you are ready.')}
+        {saved.hintsUsed > 0 && <span className="block">{_mathT(t, 'math.practice_hints', 'Hints recorded · {count}', { count: saved.hintsUsed })}</span>}
+        {saved.solutionViewed && <span className="block">{tr('math.practice_solution', 'Worked solution opened')}</span>}
+      </p>
+    );
+  };
   var getMathCheckResult = problemKey => {
     var result = _normalizeMathCheckResult(resourceCheckResults[problemKey]);
     if (result?.checking === true && _mathRequestActivity('check', mathResourceId, problemKey) === false) {
@@ -1465,13 +1974,70 @@ function MathView(props) {
     var result = getMathCheckResult(problemKey);
     return result?.checking === true || result?.checked === true;
   };
+  // Re-evaluate saved learner positions against this particular problem.
+  // Neither a saved verdict nor an arbitrary typed fraction can confer credit.
+  var markerWork = _mathSafeShallowCopy(resourceStudentResponses._mathLineWork);
+  var canPlaceHere = typeof props.onMathMarker === 'function'
+    && !mathProblems.some(problem => problem.__viewKey === '_mathLineWork');
+  var markerResult = (problem, placement) => {
+    var { position, parts, first, checked } = placement;
+    if (!checked) return { marker: placement, checked: false };
+    var evaluation = workspaceAdapter.evaluateManipulativeResponse(
+      'numberline', [position / parts], problem.manipulativeResponse.state
+    );
+    if (evaluation?.reason !== 'match' && evaluation?.reason !== 'mismatch') return { marker: placement, checked: false };
+    var correct = evaluation.correct === true;
+    var fraction = position + '/' + parts;
+    var feedback = '';
+    var point = position / parts;
+    var name = (position * 1000000) % parts === 0 ? fraction + ' = ' + point : fraction;
+    if (correct) {
+      feedback = tr('math.line_correct', 'You placed the marker at {point}. Count the equal spaces from zero to check it.', { point: name });
+    } else {
+      var target = problem.manipulativeResponse.state.markers[0];
+      var expected = typeof target === 'number' ? target : target.value;
+      feedback = point > expected
+        ? tr('math.line_far', 'You marked {value}. Count spaces from zero and try moving toward 0.', { value: fraction })
+        : tr('math.line_short', 'You marked {value}. Count spaces from zero and try moving toward 1.', { value: fraction });
+    }
+    if (first !== position) feedback += ' ' + tr('math.line_first', 'Your first marker was at {point}.', { point: first + '/' + parts });
+    return { marker: placement, checked: true, verdict: correct ? 'correct' : 'incorrect', score: correct ? 100 : 0, feedback };
+  };
   var manipulativeResponseAvailability = new Map(mathProblems.map(problem => {
     var availability = _mathManipulativeResponseAvailability(problem.manipulativeResponse);
-    if (availability.available === true && (
-      !canOpenStemLab
-      || !canPrepareMathManipulativeTool(problem.manipulativeResponse.tool, problem.manipulativeResponse.state)
-    )) {
+    var parts = _mathUnitLineParts(problem.manipulativeResponse);
+    if (parts) {
+      var keyPosition = _mathLinePosition(problem.answer, parts);
+      var marker = problem.manipulativeResponse.state.markers[0];
+      var value = typeof marker === 'number' ? marker : marker.value;
+      if (keyPosition === null || keyPosition / parts !== value) {
+        // Never grade against an older marker after an import or an edit.
+        return [problem.__viewKey, { available: false, reason: waitingForLineParser ? 'loading-checker' : 'line-conflict', parts }];
+      }
+    }
+    if (!canPlaceHere) parts = 0;
+    var saved = getMathCheckResult(problem.__viewKey);
+    var previousWork = _mathScalarText(resourceStudentResponses[problem.__viewKey]);
+    var placement = _mathMarkerRecord(markerWork[problem.__viewKey], parts, previousWork);
+    if (availability.available && placement && !saved?.checking && !saved?.checked) {
+      resourceCheckResults[problem.__viewKey] = markerResult(problem, placement);
+    }
+    if (availability.available && parts && (placement || (!previousWork && !saved?.checked && !saved?.checking))) {
+      availability = { ...availability, parts, placement };
+    } else if (availability.available && (!canOpenStemLab
+      || !canPrepareMathManipulativeTool(problem.manipulativeResponse.tool, problem.manipulativeResponse.state))) {
       availability = { available: false, reason: 'lab-unavailable' };
+    }
+    // Never swap out a focused fallback field or treat a previous written
+    // response as a marker when the optional checker finishes loading.
+    if (availability.available || (availability.reason === 'checker-unavailable' && waitingForChecker)) {
+      var hasText = !!previousWork && !previousWork.startsWith('(Manipulative: ');
+      var choseText = typedChoice?.id === mathResourceId && typedChoice.key === problem.__viewKey;
+      if (choseText || (!placement && (hasText || isMathResponseLocked(problem.__viewKey)))) {
+        availability = { available: false, reason: 'typed-work', canSwitch: availability.available && !hasText && !isMathResponseLocked(problem.__viewKey) };
+      } else if (waitingForChecker) {
+        availability = { available: false, reason: 'loading-checker' };
+      }
     }
     return [problem.__viewKey, availability];
   }));
@@ -1835,7 +2401,7 @@ function MathView(props) {
                                                // Inline accessible diagram (step 2): show the parametric scaffold inline +
                                                // screen-readable for supported types; the Open-in-Lab button below stays for full editing.
                                                var _suppSvg = _mathSanitizeInlineSvg(_renderDiagramSvg(problem.manipulativeSupport.tool, problem.manipulativeSupport.state, mathTitle));
-                                               return _suppSvg ? (<div data-math-svg-frame="true" className="mb-2 flex justify-center bg-slate-50 rounded-lg border border-slate-100 p-3 overflow-x-auto" dangerouslySetInnerHTML={{ __html: _suppSvg }} />) : null;
+                                               return _suppSvg ? <MathDiagram key={mathResourceId + '|' + problem.__viewKey + '|' + _mathStableHash(_suppSvg)} graphHtml={_suppSvg} support tr={tr} /> : null;
                                             })()}
                                             {problem.manipulativeSupport && (
                                                <button type="button" disabled={!canOpenStemLab} onClick={() => openMathManipulativeSupport(problem)} className="flex min-h-[44px] items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg border border-blue-600 hover:bg-blue-100 transition-all motion-reduce:transition-none text-sm mb-2 disabled:cursor-not-allowed disabled:opacity-50">
@@ -1843,12 +2409,139 @@ function MathView(props) {
                                                </button>
                                             )}
   </>);
+  var jumpToMathProblem = (event, index) => {
+    var target = typeof document !== 'undefined' ? document.getElementById('math-problem-' + index) : null;
+    if (!target) return;
+    event?.preventDefault();
+    practiceFocus.current = null;
+    target.focus?.({ preventScroll: true });
+    var reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    target.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
+  var mathJumpName = (index, status) => {
+    var label = _mathT(t, 'math.jump_to_problem_n', 'Jump to problem {n}', { n: index + 1 });
+    if (status === 'correct') return label + '. ' + tr('math.check.verdict_correct', 'Correct!');
+    if (status === 'partial') return label + '. ' + tr('math.check.verdict_partial', 'Partially Correct');
+    if (status === 'incorrect') return label + '. ' + tr('math.check.try_again', 'Try Again');
+    if (status === 'review') return label + '. ' + tr('math.review_label', 'For review · no score');
+    return label;
+  };
+  var practiceStops = mathProblems.map((item) => {
+    if (isTeacherMode || mathSelfGradeMode || item._verification?.reviewRequired) return null;
+    var result = getMathCheckResult(item.__viewKey);
+    return result?.checking ? null : result?.verdict === 'review' || (result?.checked && result.verdict === 'correct') ? 'done' : 'open';
+  });
+  var renderMathContinue = index => {
+    if (practiceStops[index] !== 'done') return null;
+    var next = practiceStops.indexOf('open', index + 1);
+    if (next === -1) next = practiceStops.indexOf('open');
+    if (next === -1) return null;
+    return <a data-math-continue="" href={'#math-problem-' + next} onClick={event => jumpToMathProblem(event, next)}
+      className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-indigo-700 text-white hover:bg-indigo-800 text-sm font-bold">
+      {mathJumpName(next)}
+    </a>;
+  };
+  var renderMathStepHint = (problem, pIdx, step, idx, editing) => {
+    if (!isTeacherMode || idx >= 3) return null;
+    var hint = typeof step.hint === 'string' ? step.hint : '';
+    if (!editing && !hint.trim()) return null;
+    var blocked = hint.trim() && (hint.trim() === step.explanation.trim() ||
+      window.AlloModules?.MathHelpers?.isDirectMathAnswerHint?.(hint, problem.answer));
+    return (
+      <div data-math-step-hint="" className="min-w-0 rounded-lg border border-teal-300 bg-teal-50 px-3 py-2 text-sm text-teal-950">
+        <label className="block">
+          <span className="font-semibold">{tr('math.hint_optional', 'Learner hint (optional)')}</span>
+          {editing ? (
+            <textarea className="mt-1 block min-h-[64px] w-full rounded border border-teal-600 bg-white p-2 text-slate-900 focus:ring-2 focus:ring-teal-600"
+              aria-label={_mathT(t, 'math.hint_edit', 'Hint for step {step} of problem {p}', { step: idx + 1, p: pIdx + 1 })}
+              placeholder={tr('math.hint_prompt', 'Suggest one next step. Leave the answer in the solution.')}
+              maxLength={1000} value={hint} disabled={!canHandleMathProblemEdit}
+              onChange={event => handleMathProblemEdit(pIdx, 'step_hint', event.target.value, step.__stepIndex, problem.__viewKey, mathResourceId)} />
+          ) : <span className="mt-1 block break-words" dir="auto">{hint}</span>}
+        </label>
+        {blocked ? <p role="status" className="mt-1 font-semibold text-amber-950">
+          {tr('math.hint_blocked', 'This hint is hidden. Try a question that leaves the last step to the learner.')}
+        </p> : null}
+      </div>
+    );
+  };
+  var jumpToMathInput = (event, index) => {
+    var field = event.currentTarget.closest('[id="math-problem-' + index + '"]')?.querySelector('[data-math-practice-input]');
+    if (!field || field.disabled) return;
+    practiceFocus.current = null;
+    field.focus({ preventScroll: true });
+    field.scrollIntoView?.({ block: 'nearest' });
+  };
+  var practiceField = (problem, index) => {
+    var kind = typeof window !== 'undefined' && !practiceAI
+      && window.AlloModules?.MathHelpers?.practiceAnswerKind?.(problem.answer, mathQuestionForGrading(problem));
+    if (kind === 'measurement') return {
+      'aria-label': tr('math.your_answer_for_problem', 'Your answer for problem {n}', { n: index + 1 }),
+      placeholder: tr('math.measure_placeholder', 'Enter a number and its unit')
+    };
+    return kind === 'number' ? {
+      'aria-label': tr('math.your_answer_for_problem', 'Your answer for problem {n}', { n: index + 1 }),
+      'aria-description': tr('math.practice_value', 'Enter the final value here. Keep your steps for your explanation.'),
+      placeholder: tr('math.practice_value_placeholder', 'Enter your final answer')
+    } : {
+      'aria-label': t('math.display.student_work') || `Show your work for problem ${index + 1}`,
+      placeholder: t('math.display.placeholder_work') || 'Show your work here... Type your answer and explain your thinking.'
+    };
+  };
+  var renderMathToolNotice = problem => {
+    if (!problem.manipulativeResponse || mathSelfGradeMode || problem._verification?.reviewRequired) return null;
+    var availability = getMathManipulativeResponseAvailability(problem);
+    if (availability.available) return null;
+    var style = 'ms-0 sm:ms-12 rounded-xl border p-3 text-sm font-semibold';
+    if (availability.reason === 'line-conflict') {
+      return <p role="status" data-math-indent="12" className={style + ' border-amber-300 bg-amber-50 text-amber-950'}>
+        {isTeacherMode
+          ? tr('math.line_teacher', 'The answer key and marker need to match. Enter a fraction or decimal on the line from 0 to 1 with {d} equal spaces. Learners can type their answer for now.', { d: availability.parts })
+          : tr('math.line_fallback', 'This question needs a written answer. You can use the math keyboard.')}
+      </p>;
+    }
+    if (availability.reason === 'loading-checker') {
+      return <div data-math-checker-loading="true" data-math-indent="12" role="status" className={style + ' border-sky-200 bg-sky-50 text-sky-900'}>
+        {tr('math.checker_pending', 'Getting the tool ready. You can type your answer now.')}
+      </div>;
+    }
+    if (availability.reason === 'typed-work') {
+      return availability.canSwitch ? <button type="button" className="min-h-[44px] px-3 py-2 text-sm font-bold rounded-lg border border-blue-600 text-blue-800 bg-white"
+        onClick={() => switchMathEntry(problem.__viewKey, false)}>{tr('math.use_tool', 'Use the interactive tool')}</button> : null;
+    }
+    return <div data-math-indent="12" role="alert" data-math-manipulative-error={availability.reason}
+      className={style + ' border-red-300 bg-red-50 text-red-800'}>
+      {_mathManipulativeFallbackMessage(availability)}
+      {availability.reason === 'checker-unavailable' && canLoadChecker &&
+        <button type="button" onClick={() => setCheckerResult(null)} className="block mt-2 px-3 py-2 min-h-[44px] rounded-lg border border-red-600 bg-white text-red-900 font-bold">
+          {tr('common.retry', 'Retry')}
+        </button>}
+    </div>;
+  };
+  var keepTypedChoice = problem => {
+    if (problem.manipulativeResponse) setTypedChoice({ id: mathResourceId, key: problem.__viewKey });
+  };
+  var renderMathUnitLine = (problem, { parts, placement }) => {
+    var key = problem.__viewKey;
+    var result = getMathCheckResult(key);
+    var save = (position, checked) => {
+      if (!Number.isInteger(position) || position < 0 || position > parts) return;
+      var first = placement?.first ?? (checked ? position : null);
+      props.onMathMarker(key, { parts, position, first, checked });
+    };
+    return <MathUnitLine key={mathResourceId + '|' + key} parts={parts} placement={placement} tr={tr}
+      checked={!!placement && result?.checked === true} verdict={result?.verdict} feedback={result?.feedback}
+      onMove={n => save(n, false)} onCheck={() => { if (placement && !result?.checked) save(placement.position, true); }}
+      onType={() => switchMathEntry(key, true)} />;
+  };
   var renderMathManipulativeResponse = problem => {
     var response = problem.manipulativeResponse;
     var displayTool = response?.state?.mode && response.state.mode !== 'blocks'
       ? workspaceAdapter?.activityOptions?.find(option => option.id === response.tool + ':' + response.state.mode)?.label || _mathFriendlyToolName(response.tool)
       : _mathFriendlyToolName(response?.tool);
-    if (!response || getMathManipulativeResponseAvailability(problem).available !== true) return null;
+    var availability = getMathManipulativeResponseAvailability(problem);
+    if (!response || availability.available !== true) return null;
+    if (availability.parts) return renderMathUnitLine(problem, availability);
     return (
       <div
         data-math-manipulative-response={response.tool}
@@ -1883,16 +2576,32 @@ function MathView(props) {
       </div>
     );
   };
+  const handleMathGroupNavKey = (e) => {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    const items = Array.from(e.currentTarget.querySelectorAll('button:not([disabled]), a[href]')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+    const cur = items.indexOf(e.target);
+    if (cur < 0 || items.length < 2) return;
+    let rtl = false;
+    try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+    let nextIdx = cur;
+    if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = items.length - 1;
+    else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % items.length;
+    else nextIdx = (cur - 1 + items.length) % items.length;
+    e.preventDefault();
+    items[nextIdx]?.focus();
+  };
   _ensureMathViewA11yCss();
   return (
-                    <div data-math-view="true" style={{ paddingInlineEnd: '0.5rem' }} className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pb-10" data-help-key="math_panel">
+                    <div data-math-view="true" ref={worksheetRef} style={{ paddingInlineEnd: '0.5rem' }} className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pb-10 text-start" data-help-key="math_panel">
                         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{mathAsyncStatus || mathSrAnnouncement}</div>
-                        <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl border border-indigo-100 shadow-sm">
+                        <div data-math-heading="" className="bg-indigo-50 p-4 sm:p-6 rounded-xl border border-indigo-100 shadow-sm">
                             <div className="flex flex-wrap justify-between items-start gap-3 mb-3">
                                 <span className="text-xs font-black text-indigo-700 uppercase tracking-widest">
                                     {mathMeta ? mathMeta.split(' - ')[0] : mathSubject}
                                 </span>
-                                <div className="flex flex-wrap gap-2">
+                                <div data-math-header-actions="true" role="toolbar" aria-label={mathTitle || tr('math.default_title', 'Math Practice')} onKeyDown={handleMathGroupNavKey} className="flex flex-wrap items-center gap-2">
                                     {mathKR && mathAudio && mathAudio.totalCount > 0 && (
                                         <mathKR.KaraokeAudioControls audio={mathAudio} isTeacherMode={!!isTeacherMode} t={t} />
                                     )}
@@ -1931,12 +2640,15 @@ function MathView(props) {
                                         type="button"
                                         data-math-download-portfolio="true"
                                         aria-label={_mathT(t, 'math.download_portfolio_aria', 'Download math work portfolio HTML')}
-                                        disabled={!canDownloadMathPortfolio || mathProblems.length === 0 || (!isTeacherMode && !mathProblems.some(p => _mathScalarText(mathSelfGradeMode ? mathStudentAnswers[p.__viewKey] : resourceStudentResponses[p.__viewKey]).trim() || getMathCheckResult(p.__viewKey)?.checked))}
+                                        disabled={!canDownloadMathPortfolio || mathProblems.length === 0 || (mathSelfGradeMode
+                                            ? answeredAnswerableCount === 0
+                                            : !isTeacherMode && !mathProblems.some(p => _mathScalarText(resourceStudentResponses[p.__viewKey]).trim() || getMathCheckResult(p.__viewKey)?.checked))}
                                         onClick={() => {
                                             const answersSource = mathSelfGradeMode ? mathStudentAnswers : resourceStudentResponses;
                                             const checksMap = {};
                                             const hintsMap = {};
-                                            mathProblems.forEach(p => {
+                                            if (!mathSelfGradeMode) mathProblems.forEach(p => {
+                                                if (!isTeacherMode && p._verification?.reviewRequired) return;
                                                 const cr = getMathCheckResult(p.__viewKey);
                                                 if (cr) checksMap[p.__viewKey] = cr;
                                                 const hd = (mathHintData && mathHintData[mathResourceId] && mathHintData[mathResourceId][p.__viewKey]) || null;
@@ -1954,7 +2666,9 @@ function MathView(props) {
                                                 checkResults: checksMap,
                                                 hintData: hintsMap,
                                                 resourceId: mathResourceId,
-                                                includeAnswerKey: Boolean(isTeacherMode && showMathAnswers),
+                                                selfGradeMode: mathSelfGradeMode,
+                                                draftLabel: tr('math.practice_draft_title', 'Self-grade draft'),
+                                                includeAnswerKey: Boolean(!mathSelfGradeMode && isTeacherMode && showMathAnswers),
                                                 readingTheme: activeReadingTheme
                                             });
                                             const slug = String(mathTitle || 'math').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'math';
@@ -1967,17 +2681,17 @@ function MathView(props) {
                                             try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
                                             announceMath(_mathT(t, 'math.portfolio_downloaded_sr', 'Math work portfolio HTML downloaded.'));
                                         }}
-                                        className="flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none"
+                                        className="flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                         title={_mathT(t, 'math.download_portfolio_tip', 'Download an offline-safe HTML portfolio of your math work')}
                                     >
-                                        📄 {_mathT(t, 'math.download_portfolio', 'Portfolio HTML')}
+                                        <span aria-hidden="true">📄</span> {_mathT(t, 'math.download_portfolio', 'Portfolio HTML')}
                                     </button>
                                     <button
                                         type="button"
                                         aria-label={t('common.copy') || 'Copy math problems'}
                                         disabled={!canCopyToClipboard}
                                         onClick={() => {
-                                            const includeAnswers = isTeacherMode && showMathAnswers;
+                                            const includeAnswers = !mathSelfGradeMode && isTeacherMode && showMathAnswers;
                                             const text = mathProblems.map((p, i) => {
                                                 const answer = includeAnswers && p.answer != null ? `\nAnswer: ${p.answer}` : '';
                                                 return `${i + 1}. ${formatMathQuestion(p)}${answer}`;
@@ -1985,14 +2699,14 @@ function MathView(props) {
                                             copyToClipboard(text);
                                             announceMath(_mathT(t, 'math.copied_problems_sr', 'Copied {count} math problems to clipboard.', { count: mathProblems.length }));
                                         }}
-                                        className="min-h-[44px] min-w-[44px] text-indigo-700 hover:text-indigo-800 p-1.5 rounded-md hover:bg-indigo-100 transition-colors motion-reduce:transition-none"
+                                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-indigo-700 hover:text-indigo-800 p-1.5 rounded-md hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                         title={t('math.display.copy_all') || 'Copy all problems'}
                                     >
                                         <Copy aria-hidden="true" size={14}/>
                                     </button>
                                 </div>
                             </div>
-                            <h2 className="text-2xl md:text-3xl font-bold text-indigo-900 font-serif leading-tight">
+                            <h2 dir="auto" className="text-2xl md:text-3xl font-bold text-indigo-900 font-serif leading-tight">
                                 {mathTitle || tr('math.default_title', 'Math Practice')}
                             </h2>
                             {Number(generatedContent.data.preparation?.requested) > 0 && (() => {
@@ -2002,19 +2716,19 @@ function MathView(props) {
                                 return <p role="status" className="mt-2 text-sm text-slate-700">{_mathT(t, 'math.preparation_verification_status', '{requested} requested · {prepared} prepared · {verified} answer calculations verified · {review} need teacher review', { requested, prepared: mathProblems.length, verified: verifiedCount, review: reviewCount })}{requested > mathProblems.length ? ' · ' + _mathT(t, 'math.preparation_missing', '{count} missing', { count: requested - mathProblems.length }) : ''}</p>;
                             })()}
                             {mathSelfGradeMode && (
-                                <>
-                                <p id={selfGradeHelpId} className="mt-2 text-sm font-medium text-emerald-800">
+                                <div data-math-self-grade-banner="true" className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 space-y-1">
+                                <p id={selfGradeHelpId} className="text-sm font-semibold text-emerald-900">
                                     {hasAllSelfGradeAnswers
                                         ? _mathT(t, 'math.self_grade_all_answered', 'All {count} problems are answered. Review your responses, then submit.', { count: mathProblems.length })
                                         : selfGradeReviewHelp || _mathT(t, 'math.self_grade_progress', 'Answered {answered} of {total}. Answer every problem to enable Submit Assessment.', { answered: answeredSelfGradeCount, total: mathProblems.length })}
                                 </p>
-                                <p className="mt-2 text-sm text-slate-700">
+                                <p className="text-xs text-slate-700">
                                     {_mathT(t, 'math.assessment_draft_notice', 'Your answers are saved after Submit Assessment completes. Leaving or switching assessments before submitting clears your draft answers.')}
                                 </p>
-                                <p data-math-self-grade-note="true" className="mt-1 text-xs text-slate-600">
+                                <p data-math-self-grade-note="true" className="text-xs text-slate-600">
                                     {_mathT(t, 'math.self_grade_vs_practice_note', 'Self-Grade hides Hints, Manipulatives, and Check My Work while you test yourself. Choose Exit Self-Grade anytime to return to guided practice.')}
                                 </p>
-                                </>
+                                </div>
                             )}
                             {mathProblems.length >= 2 && (!isTeacherMode || isIndependentMode || mathSelfGradeMode) && (() => {
                                 var statuses = mathProblems.map((prob) => {
@@ -2023,6 +2737,7 @@ function MathView(props) {
                                         return _mathScalarText(mathStudentAnswers[key]).trim() ? 'started' : 'empty';
                                     }
                                     var cr = getMathCheckResult(key);
+                                    if (cr?.verdict === 'review') return 'review';
                                     if (cr && cr.checked && cr.verdict && cr.verdict !== 'error') return cr.verdict;
                                     return _mathScalarText(resourceStudentResponses[key]).trim() ? 'started' : 'empty';
                                 });
@@ -2037,7 +2752,7 @@ function MathView(props) {
                                                     ? _mathT(t, 'math.stepper_started_checked', '{done} / {total} started · {checked} checked', { done: startedCount, total: mathProblems.length, checked: checkedCount })
                                                     : _mathT(t, 'math.stepper_started', '{done} / {total} started', { done: startedCount, total: mathProblems.length })}
                                         </span>
-                                        <div className="flex flex-wrap gap-1.5" role="navigation" aria-label={_mathT(t, 'math.jump_to_problem_nav', 'Jump to problem')}>
+                                        <div data-math-jump-nav="true" onKeyDown={handleMathGroupNavKey} className="flex flex-wrap gap-1.5" role="navigation" aria-label={_mathT(t, 'math.jump_to_problem_nav', 'Jump to problem')}>
                                             {mathProblems.map((prob, idx) => {
                                                 var st = statuses[idx];
                                                 var pillTone = st === 'correct'
@@ -2046,7 +2761,7 @@ function MathView(props) {
                                                         ? 'bg-amber-100 text-amber-900 border-amber-400'
                                                         : st === 'incorrect'
                                                             ? 'bg-rose-100 text-rose-900 border-rose-400'
-                                                            : st === 'started'
+                                                            : st === 'started' || st === 'review'
                                                                 ? 'bg-indigo-100 text-indigo-900 border-indigo-400'
                                                                 : 'bg-white text-slate-700 border-slate-300 hover:bg-indigo-50';
                                                 return (
@@ -2054,18 +2769,11 @@ function MathView(props) {
                                                         key={prob.__viewKey}
                                                         href={`#math-problem-${idx}`}
                                                         data-math-jump={idx}
-                                                        onClick={(e) => {
-                                                            var target = typeof document !== 'undefined' ? document.getElementById('math-problem-' + idx) : null;
-                                                            if (target && typeof target.scrollIntoView === 'function') {
-                                                                e.preventDefault();
-                                                                var reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                                                                target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-                                                            }
-                                                        }}
-                                                        aria-label={_mathT(t, 'math.jump_to_problem_n', 'Jump to problem {n}', { n: idx + 1 })}
+                                                        onClick={e => jumpToMathProblem(e, idx)}
+                                                        aria-label={mathJumpName(idx, st)}
                                                         className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2 rounded-full border text-xs font-bold no-underline transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${pillTone}`}
                                                     >
-                                                        {st === 'correct' ? '✓ ' : ''}{idx + 1}
+                                                        {st === 'correct' ? '✓ ' : st === 'incorrect' || st === 'partial' ? '↻ ' : ''}{idx + 1}
                                                     </a>
                                                 );
                                             })}
@@ -2074,29 +2782,24 @@ function MathView(props) {
                                 );
                             })()}
                         </div>
+                        {isTeacherMode && !isIndependentMode && !mathSelfGradeMode && !isMathEditingChat &&
+                          !mathProblems.some((p, i) => isMathEditing(i, p.__viewKey, mathResourceId)) && props.adjustmentPanel}
                         {mathCrisisAlert && (
                             <div role="alert" data-math-crisis-alert="true" className="rounded-xl border border-amber-400 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950">
                                 {mathCrisisAlert}
                             </div>
                         )}
                         {graphHtml && (
-                            <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2">
-                                <h4 className="text-xs font-black text-purple-700 uppercase tracking-widest mb-4 flex items-center gap-2">
-                                    <ImageIcon aria-hidden="true" size={14}/> {t('math.display.visual_header') || 'Visual Diagram'}
+                            <div data-math-diagram="" className="bg-white p-4 sm:p-6 rounded-xl border border-slate-400 shadow-sm animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2">
+                                <h4 className="text-xs font-black text-purple-700 uppercase tracking-widest mb-2 flex items-center gap-2">
+                                    <ImageIcon aria-hidden="true" size={14}/> {tr('math.display.visual_header', 'Visual diagram')}
                                 </h4>
-                                <div
-                                    className="w-full h-auto flex justify-center bg-slate-50 rounded-lg border border-slate-100 p-4 overflow-x-auto svg-container focus:outline-none focus:ring-2 focus:ring-indigo-300"
-                                    role="img"
-                                    tabIndex={0}
-                                    aria-label={mathGraphAlt || tr('math.visual_diagram_alt', 'Visual diagram for this problem')}
-                                    dangerouslySetInnerHTML={{ __html: graphHtml }}
-                                    data-help-key="math_graph"
-                                />
+                                <MathDiagram key={mathResourceId + '|' + _mathStableHash(graphHtml)} graphHtml={graphHtml} description={mathGraphAlt} tr={tr} />
                             </div>
                         )}
                         {mathProblems.map((problem, pIdx) => (
-                            <section id={`math-problem-${pIdx}`} key={problem.__viewKey} data-karaoke-active={isMathProblemKaraokeActive(pIdx) ? 'true' : undefined} aria-label={tr('math.problem_number', 'Problem {n}', { n: pIdx + 1 })} className="space-y-4 border-b border-slate-100 pb-8 last:border-0 scroll-mt-4" data-help-key="math_problem">
-                                <div className={`bg-white p-4 rounded-xl border shadow-sm flex flex-wrap sm:flex-nowrap gap-4 items-start ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'border-amber-300 ring-2 ring-amber-100' : isMathProblemKaraokeActive(pIdx) ? 'border-amber-400 ring-2 ring-amber-400' : 'border-indigo-100'}`}>
+                            <section id={`math-problem-${pIdx}`} tabIndex={-1} key={problem.__viewKey} data-karaoke-active={isMathProblemKaraokeActive(pIdx) ? 'true' : undefined} aria-label={tr('math.problem_number', 'Problem {n}', { n: pIdx + 1 })} className="space-y-4 border-b border-slate-100 pb-8 last:border-0 scroll-mt-4" data-help-key="math_problem">
+                                <div data-math-question="" className={`bg-white p-4 rounded-xl border shadow-sm flex flex-wrap sm:flex-nowrap gap-4 items-start ${isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? 'border-amber-300 ring-2 ring-amber-100' : isMathProblemKaraokeActive(pIdx) ? 'border-amber-400 ring-2 ring-amber-400' : 'border-indigo-100'}`}>
                                     <div aria-hidden="true" className="bg-indigo-600 text-white font-bold w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm mt-0.5 shadow-sm">
                                         {pIdx + 1}
                                     </div>
@@ -2148,8 +2851,16 @@ function MathView(props) {
                                         ) : (
                                             <h3 className="text-lg font-medium text-slate-800 font-serif">
                                                 <span className="sr-only">{tr('math.problem_number_colon', 'Problem {n}: ', { n: pIdx + 1 })}</span>
-                                                {formatInlineText(formatMathQuestion(problem), false)}
+                                                <span dir="auto" className="block">{formatInlineText(formatMathQuestion(problem), false)}</span>
                                             </h3>
+                                        )}
+                                        {!mathSelfGradeMode && (typeof problem.practiceTask === 'string' || Array.isArray(problem.practiceCues)) && (
+                                            <div data-math-practice-prompts className="mt-3 space-y-2 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm leading-relaxed text-slate-800" style={{ overflowWrap: 'anywhere' }}>
+                                                {typeof problem.practiceTask === 'string' && <p dir="auto" className="font-semibold">{problem.practiceTask}</p>}
+                                                {Array.isArray(problem.practiceCues) && <ol className="list-inside list-decimal space-y-1">
+                                                    {problem.practiceCues.slice(0, 3).filter(cue => typeof cue === 'string').map((cue, i) => <li key={i} dir="auto">{cue}</li>)}
+                                                </ol>}
+                                            </div>
                                         )}
                                         {problem._verification?.reviewRequired && <div role="alert" className="mt-2 rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">
                                             {_mathT(t, 'math.verification_review_notice', 'This problem needs teacher review. Automatic checks could not confirm this question and answer. Check the question, answer key, and solution steps before using it for assessment.')}
@@ -2202,22 +2913,14 @@ function MathView(props) {
                                         </button>
                                     )}
                                 </div>
-                                {problem.manipulativeResponse && getMathManipulativeResponseAvailability(problem).available !== true && (
-                                    <div
-                                        role="alert"
-                                        data-math-manipulative-error={getMathManipulativeResponseAvailability(problem).reason}
-                                        data-math-indent="12" className="ms-0 sm:ms-12 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800"
-                                    >
-                                        {_mathManipulativeFallbackMessage(getMathManipulativeResponseAvailability(problem))}
-                                    </div>
-                                )}
+                                {renderMathToolNotice(problem)}
                                 {problem._verification?.reviewRequired && (!isTeacherMode || mathSelfGradeMode) ? null : mathSelfGradeMode ? (
                                     <div data-math-indent="12" className="ms-0 sm:ms-12 mt-4 space-y-2">
                                         <label htmlFor={mathSelfAnswerInputId(problem.__viewKey)} className="block text-sm font-bold text-emerald-800">
                                             {tr('math.your_answer_for_problem', 'Your answer for problem {n}', { n: pIdx + 1 })}
                                         </label>
                                         <input
-                                            id={mathSelfAnswerInputId(problem.__viewKey)}
+                                            id={mathSelfAnswerInputId(problem.__viewKey)} data-math-self-input="" dir="auto"
                                             type="text"
                                             value={_mathScalarText(mathStudentAnswers[problem.__viewKey])}
                                             onChange={(event) => setMathStudentAnswers(previous => ({ ..._mathPlainRecord(previous), [problem.__viewKey]: event.target.value }))}
@@ -2250,6 +2953,7 @@ function MathView(props) {
                                                     </div>
                                                     <textarea
                                                         id={mathResponseInputId(problem.__viewKey)}
+                                                        onFocus={() => keepTypedChoice(problem)}
                                                         aria-label={t('math.display.student_work') || `Show your work for problem ${pIdx + 1}`}
                                                         style={{ paddingInlineStart: '2.5rem' }}
                                                         className="w-full p-3 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all motion-reduce:transition-none font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]"
@@ -2289,6 +2993,7 @@ function MathView(props) {
                                                             <div className="min-w-0 flex-grow w-full overflow-x-auto">
                                                                 {isMathEditing(pIdx, problem.__viewKey, mathResourceId) ? (
                                                                     <div className="space-y-2">
+                                                                        {renderMathStepHint(problem, pIdx, step, idx, true)}
                                                                         <textarea
                                                                             aria-label={t('math.edit_step_explanation') || `Edit step ${idx + 1} explanation`}
                                                                             className="w-full p-2 border border-amber-200 rounded-lg focus:ring-2 focus:ring-amber-300 outline-none resize-y bg-amber-50/50 text-sm text-slate-700 min-h-[40px]"
@@ -2323,6 +3028,7 @@ function MathView(props) {
                                                                     </div>
                                                                 ) : (
                                                                     <>
+                                                                {renderMathStepHint(problem, pIdx, step, idx, false)}
                                                                 <div className="text-slate-700 mb-2 leading-relaxed font-medium text-sm">
                                                                     {formatInlineText(step.explanation, false)}
                                                                 </div>
@@ -2420,15 +3126,16 @@ function MathView(props) {
                                         ) : (
                                         <>
                                         <div className="relative">
-                                            <div aria-hidden="true" style={{ insetInlineStart: '0.75rem' }} className="absolute top-3 text-slate-600">
+                                            <div data-math-writing-icon="" aria-hidden="true" style={{ insetInlineStart: '0.75rem' }} className="absolute top-3 text-slate-600">
                                                 <Pencil aria-hidden="true" size={16} />
                                             </div>
                                             <textarea
                                                 id={mathResponseInputId(problem.__viewKey)}
-                                                aria-label={t('math.display.student_work') || `Show your work for problem ${pIdx + 1}`}
+                                                onFocus={() => keepTypedChoice(problem)}
+                                                data-math-practice-input="" dir="auto"
                                                 style={{ paddingInlineStart: '2.5rem' }}
                                                 className="w-full p-3 border border-slate-400 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300 outline-none resize-y bg-slate-50/50 focus:bg-white transition-all motion-reduce:transition-none font-serif text-lg leading-relaxed text-slate-700 placeholder:text-slate-600 min-h-[120px]"
-                                                placeholder={t('math.display.placeholder_work') || 'Show your work here... Type your answer and explain your thinking.'}
+                                                {...practiceField(problem, pIdx)}
                                                 value={_mathScalarText(resourceStudentResponses[problem.__viewKey])}
                                                 onChange={(e) => handleStudentInput(mathResourceId, problem.__viewKey, e.target.value)}
                                                 disabled={!canHandleStudentInput || isMathResponseLocked(problem.__viewKey)}
@@ -2454,14 +3161,16 @@ function MathView(props) {
                                             const studentWork = _mathScalarText(resourceStudentResponses[problem.__viewKey]);
                                             return (
                                                 <>
-                                                    {!checkResult?.checked && (
+                                                    {renderPracticeHistory(problem.__viewKey, checkResult)}
+                                                    {!checkResult?.checked && (checkResult?.verdict !== 'review' || !canHandleResetMathCheck) && (
                                                         <button
                                                             type="button"
                                                             aria-busy={checkResult?.checking === true}
-                                                            onClick={() => {
+                                                            onClick={(event) => {
                                                                 var crisis = _mathScreenCrisis(studentWork);
                                                                 if (crisis.blocked) { setMathCrisisAlert(crisis.message); return; }
                                                                 if (mathCrisisAlert) setMathCrisisAlert('');
+                                                                requestPracticeFocus(event, pIdx, false);
                                                                 handleCheckMathWork(
                                                                     mathResourceId, problem.__viewKey,
                                                                     mathQuestionForGrading(problem),
@@ -2485,23 +3194,33 @@ function MathView(props) {
 {
     !checkResult?.checked && (() => {
         const hintInfo = getMathHintState(problem.__viewKey);
-        const hintLimit = _mathViewAiUsable() ? 3 : _mathAuthoredHintCount(problem.steps);
+        const hintLimit = _mathHintLimit(problem, mathQuestionForGrading(problem), practiceAI);
         return (
             <div className="space-y-2" aria-live="polite">
                 {hintInfo.hints.map((hint, hIdx) => (
-                    <div key={hIdx} className="flex gap-2 items-start p-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 animate-in motion-reduce:animate-none fade-in slide-in-from-top-1 duration-200">
-                        <span className="text-lg flex-shrink-0">{hIdx === 0 ? '💡' : hIdx === 1 ? '🔦' : '🔍'}</span>
+                    <div key={hIdx} data-math-hint={hIdx} tabIndex={-1} className="flex gap-2 items-start p-3 rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-600 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 animate-in motion-reduce:animate-none fade-in slide-in-from-top-1 duration-200">
+                        <span aria-hidden="true" className="text-lg flex-shrink-0">{hIdx === 0 ? '💡' : hIdx === 1 ? '🔦' : '🔍'}</span>
                         <div className="flex-1">
                             <span className="text-xs font-black text-amber-800 uppercase tracking-widest">{hintLimit === 3 ? _mathT(t, 'math.hint.label', 'Hint {n} of 3', { n: hIdx + 1 }) : _mathT(t, 'math.hint.label_of_total', 'Hint {n} of {total}', { n: hIdx + 1, total: Math.max(hintLimit, hintInfo.hints.length) })}</span>
-                            <p className="text-sm text-amber-900 font-medium leading-relaxed mt-0.5">{typeof formatInlineText === 'function' ? formatInlineText(hint, false) : bt(hint)}</p>
+                            <p dir="auto" className="text-sm text-amber-900 font-medium leading-relaxed mt-0.5">{typeof formatInlineText === 'function' ? formatInlineText(hint, false) : bt(hint)}</p>
                         </div>
                     </div>
                 ))}
+                {hintInfo.hints.length > 0 && canHandleStudentInput && (
+                    <button type="button" data-math-hint-return="" className="min-h-[44px] px-2 text-sm font-bold underline text-indigo-800"
+                        onClick={event => jumpToMathInput(event, pIdx)}>
+                        {tr('math.hint_return', 'Go to my answer')}
+                    </button>
+                )}
                 {hintInfo.count < hintLimit && (
                     <button
                         type="button"
+                        data-math-hint-request=""
                         aria-busy={hintInfo.loading}
-                        onClick={() => handleGetMathHint(mathResourceId, problem.__viewKey, mathQuestionForGrading(problem), problem.answer, problem.steps)}
+                        onClick={event => {
+                            requestPracticeFocus(event, pIdx, false, hintInfo.hints.length);
+                            handleGetMathHint(mathResourceId, problem.__viewKey, mathQuestionForGrading(problem), problem.answer, problem.steps);
+                        }}
                         disabled={!canHandleGetMathHint || hintInfo.loading}
                         className="flex min-h-[44px] items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl font-bold text-xs transition-all motion-reduce:transition-none border-2 border-dashed border-amber-400 text-amber-800 hover:bg-amber-50 hover:border-amber-500 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
                     >
@@ -2517,66 +3236,92 @@ function MathView(props) {
     })()
 }
                                                     {checkResult?.verdict === 'error' && !checkResult.checking && (
-                                                        <div role="alert" className="rounded-xl border-2 border-red-300 bg-red-50 p-4 text-sm text-red-900">
+                                                        <div role="alert" data-math-check-error="" className="rounded-xl border-2 border-red-300 bg-red-50 p-4 text-sm text-red-900">
                                                             <p className="font-bold">{_mathT(t, 'math.check.not_graded', 'Your work has not been graded.')}</p>
                                                             <p>{checkResult.feedback}</p>
                                                             <p>{_mathT(t, 'math.check.answer_saved_retry', 'Your answer is saved. Use the check button above to try again.')}</p>
                                                         </div>
                                                     )}
+                                                    {checkResult?.verdict === 'review' && !checkResult.checking && (
+                                                      <div data-math-feedback="" data-math-compare="" tabIndex={-1} className="min-w-0 rounded-xl border border-indigo-300 bg-indigo-50 p-3 text-sm text-indigo-950">
+                                                        <div role="status" aria-atomic="true">
+                                                          <p className="font-bold">{tr('math.review_label', 'For review · no score')}</p>
+                                                          <p className="mt-1 leading-relaxed">{checkResult.feedback}</p>
+                                                        </div>
+                                                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                                                          {canHandleResetMathCheck && <button type="button" data-math-revise=""
+                                                            onClick={event => {
+                                                              requestPracticeFocus(event, pIdx, true);
+                                                              handleResetMathCheck(mathResourceId, problem.__viewKey);
+                                                            }}
+                                                            className="min-h-[44px] rounded-lg border border-indigo-700 bg-white px-3 py-2 font-bold text-indigo-800">
+                                                            {tr('math.check.try_another', 'Revise Answer')}
+                                                          </button>}
+                                                          {renderMathContinue(pIdx)}
+                                                        </div>
+                                                      </div>
+                                                    )}
                                                     {checkResult?.checked && checkResult.verdict !== 'error' && (
-                                                        <div role="status" aria-live="polite" className={`rounded-xl border-2 overflow-hidden shadow-sm animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300 ${
+                                                        <div data-math-feedback="" tabIndex={-1} className={`rounded-xl border-2 overflow-hidden shadow-sm animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-300 ${
                                                             checkResult.verdict === 'correct' ? 'border-green-300 bg-green-50' :
                                                             checkResult.verdict === 'partial' ? 'border-amber-300 bg-amber-50' :
                                                             'border-red-300 bg-red-50'
                                                         }`}>
-                                                            <div className={`px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${
-                                                                checkResult.verdict === 'correct' ? 'bg-green-100' :
-                                                                checkResult.verdict === 'partial' ? 'bg-amber-100' :
-                                                                'bg-red-100'
-                                                            }`}>
-                                                                <div className="flex items-center gap-2">
-                                                                    <span aria-hidden="true" className="text-xl">
-                                                                        {checkResult.verdict === 'correct' ? '✅' : checkResult.verdict === 'partial' ? '🟡' : '❌'}
-                                                                    </span>
-                                                                    <span className={`font-black text-sm uppercase tracking-wider ${
+                                                            <div role="status" aria-live="polite" aria-atomic="true">
+                                                                <div className={`px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${
+                                                                    checkResult.verdict === 'correct' ? 'bg-green-100' :
+                                                                    checkResult.verdict === 'partial' ? 'bg-amber-100' :
+                                                                    'bg-red-100'
+                                                                }`}>
+                                                                    <div className="flex items-center gap-2">
+                                                                        <span aria-hidden="true" className="text-xl">
+                                                                            {checkResult.verdict === 'correct' ? '✅' : checkResult.verdict === 'partial' ? '🟡' : '❌'}
+                                                                        </span>
+                                                                        <span className={`font-black text-sm uppercase tracking-wider ${
+                                                                            checkResult.verdict === 'correct' ? 'text-green-800' :
+                                                                            checkResult.verdict === 'partial' ? 'text-amber-900' :
+                                                                            'text-red-800'
+                                                                        }`}>
+                                                                            {checkResult.verdict === 'correct' ? (t('math.check.verdict_correct') || 'Correct!')
+                                                                             : checkResult.verdict === 'partial' ? (t('math.check.verdict_partial') || 'Partially Correct')
+                                                                             : (t('math.check.verdict_incorrect') || 'Not Quite Right')}
+                                                                        </span>
+                                                                    </div>
+                                                                    <div className={`max-w-full [overflow-wrap:anywhere] px-3 py-1 rounded-xl text-xs font-black ${
+                                                                        checkResult.score >= 80 ? 'bg-green-200 text-green-800' :
+                                                                        checkResult.score >= 40 ? 'bg-amber-200 text-amber-800' :
+                                                                        'bg-red-200 text-red-800'
+                                                                    }`}>
+                                                                        {checkResult.score}%
+                                                                        {checkResult.hintsUsed > 0 ? ' · ' + _mathT(t, 'math.practice_hints', 'Hints recorded · {count}', { count: checkResult.hintsUsed }) : ''}
+                                                                        {checkResult.solutionViewed === true && checkResult.verdict !== 'incorrect' ? ' · ' + _mathT(t, 'math.check.answer_viewed', 'answer viewed') : ''}
+                                                                        {checkResult.xpEarned > 0 ? <> · <bdi dir="ltr">{_mathT(t, 'math.check.xp_earned', '+{xp} XP', { xp: checkResult.xpEarned })}</bdi></> : null}
+                                                                    </div>
+                                                                </div>
+                                                                <div className="px-4 py-3">
+                                                                    <p className={`text-sm leading-relaxed font-medium ${
                                                                         checkResult.verdict === 'correct' ? 'text-green-800' :
-                                                                        checkResult.verdict === 'partial' ? 'text-amber-900' :
+                                                                        checkResult.verdict === 'partial' ? 'text-amber-800' :
                                                                         'text-red-800'
                                                                     }`}>
-                                                                        {checkResult.verdict === 'correct' ? (t('math.check.verdict_correct') || 'Correct!')
-                                                                         : checkResult.verdict === 'partial' ? (t('math.check.verdict_partial') || 'Partially Correct')
-                                                                         : (t('math.check.verdict_incorrect') || 'Not Quite Right')}
-                                                                    </span>
-                                                                </div>
-                                                                <div className={`px-3 py-1 rounded-full text-xs font-black ${
-                                                                    checkResult.score >= 80 ? 'bg-green-200 text-green-800' :
-                                                                    checkResult.score >= 40 ? 'bg-amber-200 text-amber-800' :
-                                                                    'bg-red-200 text-red-800'
-                                                                }`}>
-                                                                    {checkResult.score}%
-                                                                    {checkResult.hintsUsed > 0 ? ' · ' + (checkResult.hintsUsed > 1 ? _mathT(t, 'math.check.hints_used', '-{count} hints', { count: checkResult.hintsUsed }) : _mathT(t, 'math.check.hint_used_one', '-1 hint')) : ''}
-                                                                    {checkResult.solutionViewed === true && checkResult.verdict !== 'incorrect' ? ' · ' + _mathT(t, 'math.check.answer_viewed', 'answer viewed') : ''}
-                                                                    {checkResult.xpEarned > 0 ? ' · ' + _mathT(t, 'math.check.xp_earned', '+{xp} XP', { xp: checkResult.xpEarned }) : ''}
+                                                                        {typeof formatInlineText === 'function' ? formatInlineText(checkResult.feedback, false) : bt(checkResult.feedback)}
+                                                                    </p>
                                                                 </div>
                                                             </div>
-                                                            <div className="px-4 py-3">
-                                                                <p className={`text-sm leading-relaxed font-medium ${
-                                                                    checkResult.verdict === 'correct' ? 'text-green-800' :
-                                                                    checkResult.verdict === 'partial' ? 'text-amber-800' :
-                                                                    'text-red-800'
-                                                                }`}>
-                                                                    {typeof formatInlineText === 'function' ? formatInlineText(checkResult.feedback, false) : bt(checkResult.feedback)}
-                                                                </p>
-                                                            </div>
-                                                            <div className="px-4 pb-3 flex justify-end">
+                                                            <div className="px-3 pb-3 flex flex-wrap items-center justify-between gap-2">
+                                                                {renderMathContinue(pIdx)}
                                                                 <button
                                                                     type="button"
-                                                                    onClick={() => handleResetMathCheck(mathResourceId, problem.__viewKey)}
+                                                                    data-math-revise=""
+                                                                    onClick={event => {
+                                                                        requestPracticeFocus(event, pIdx, true);
+                                                                        handleResetMathCheck(mathResourceId, problem.__viewKey);
+                                                                    }}
                                                                     disabled={!canHandleResetMathCheck}
                                                                     className={`flex min-h-[44px] items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50 ${
                                                                         checkResult.verdict === 'correct'
                                                                             ? 'text-green-800 hover:bg-green-100'
-                                                                            : 'text-indigo-700 hover:bg-indigo-100'
+                                                                            : 'bg-indigo-700 hover:bg-indigo-800 text-white text-sm justify-center flex-1'
                                                                     }`}
                                                                 >
                                                                     <RefreshCw aria-hidden="true" size={12} />
@@ -2588,8 +3333,18 @@ function MathView(props) {
                                                             </div>
                                                         </div>
                                                     )}
-                                                    {checkResult?.checked && problem.steps && problem.steps.length > 0 && (
-                                                        <details className="mt-3 group" onToggle={(e) => { if (e.currentTarget.open && !checkResult.xpAwarded) _markMathSolutionViewed(mathResourceId, problem.__viewKey); }}>
+                                                    {(checkResult?.checked || checkResult?.verdict === 'review') && problem.steps && problem.steps.length > 0 && (
+                                                        <details data-math-solution-steps="true" className="mt-3 group" onKeyDown={(e) => {
+                                                            if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                            e.currentTarget.open = false;
+                                                            e.currentTarget.querySelector('summary')?.focus();
+                                                        }} onToggle={(e) => {
+                                                            if (!e.currentTarget.open || checkResult.xpAwarded) return;
+                                                            _markMathSolutionViewed(mathResourceId, problem.__viewKey);
+                                                            props.onMathSolutionViewed?.(problem.__viewKey);
+                                                        }}>
                                                             <summary className="flex min-h-[44px] items-center gap-2 cursor-pointer select-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 hover:from-blue-100 hover:to-indigo-100 transition-all motion-reduce:transition-none">
                                                                 <span aria-hidden="true" className="text-sm">📖</span>
                                                                 <span className="text-xs font-bold text-blue-800">{t('math.show_solution_steps') || 'Show Solution Steps'}</span>
@@ -2638,9 +3393,10 @@ function MathView(props) {
                                         )}
                                     </div>
                                 )}
+                                {getMathManipulativeResponseAvailability(problem).parts && renderMathContinue(pIdx)}
                             </section>
                         ))}
-                        {mathProblems.length === 1 && _mathViewAiUsable() && (
+                        {mathProblems.length === 1 && practiceAI && (
                             <div className="mt-8 flex justify-center pb-4">
                                 <button type="button"
                                     onClick={handleGenerateSimilar}
@@ -2653,7 +3409,7 @@ function MathView(props) {
                                 </button>
                             </div>
                         )}
-                        {isTeacherMode && mathProblems.length > 0 && _mathViewAiUsable() && (
+                        {isTeacherMode && mathProblems.length > 0 && practiceAI && (
                             <div className="mt-6 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 p-3">
                                 <div className="flex items-center gap-2 mb-2">
                                     <span aria-hidden="true" className="text-sm">✏️</span>
@@ -2731,6 +3487,7 @@ function MathView(props) {
 MathView.toSpokenText = _mathToSpokenText;
 MathView.helpers = {
   mathProblemKey: _mathProblemKey,
+  mathEditedLine: _mathEditedLine,
   // Rows can be hidden or share an id. Only accept the live displayed key at this position.
   mathSourceIndex: (resource, resourceId, index, key) => {
     const row = _normalizeMathProblems(resource, resourceId)[index];

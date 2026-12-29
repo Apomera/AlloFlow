@@ -43,10 +43,6 @@ async function mount({tab='symbols', assets=[], wishes=[], overrides={}, familia
   const draftStorage={read:async()=>null,write:async()=>{},remove:async()=>{}};
   await act(async()=>root.render(React.createElement(Studio,baseProps({initialTab:tab,draftStorage,...overrides}))));
 }
-function gardenLabels() {
-  return Array.from(host.querySelectorAll('.ss-workspace button[aria-label]')).map(el=>el.getAttribute('aria-label'));
-}
-
 describe('Unicode symbol identity and discovery',()=>{
   it.each(['水','ماء','вода','पानी','한국어','日本語','አማርኛ'])('preserves %s through identity, aliases, exact reuse and search',label=>{
     const asset={id:'existing',label,image};
@@ -115,6 +111,7 @@ describe('Topic and grammatical category compatibility',()=>{
   });
 });
 
+const plannedWishes = () => Array.from(host.querySelectorAll('[data-planned-wishes] button'), el=>el.textContent);
 describe('Learner wish ownership',()=>{
   const wishes=[{label:'A wish',profileId:'a'},{label:'B wish',profileId:'b'},{label:'Legacy wish'}];
   it('never treats missing ownership as belonging to every profile',()=>{
@@ -124,13 +121,14 @@ describe('Learner wish ownership',()=>{
   });
   it('isolates Garden vocabulary on profile switches while retaining unassigned wishes for review',async()=>{
     await mount({tab:'garden',wishes});
-    expect(gardenLabels()).toContain('A wish — Seed');
-    expect(gardenLabels()).not.toContain('B wish — Seed');
-    expect(gardenLabels()).not.toContain('Legacy wish — Seed');
+    expect(plannedWishes()).toContain('A wish');
+    expect(host.querySelectorAll('.st-words button')).toHaveLength(0);
+    expect(plannedWishes()).not.toContain('B wish');
+    expect(plannedWishes()).not.toContain('Legacy wish');
     expect(control('Assign wish Legacy wish to learner')).toBeTruthy();
     await click('Profile: Learner B');
-    expect(gardenLabels()).toContain('B wish — Seed');
-    expect(gardenLabels()).not.toContain('A wish — Seed');
+    expect(plannedWishes()).toContain('B wish');
+    expect(plannedWishes()).not.toContain('A wish');
   });
   it('preserves the exact wish inside a localized assignment label', async () => {
     const previous = window.__alloT;
@@ -146,10 +144,10 @@ describe('Learner wish ownership',()=>{
   it('assigns a legacy wish explicitly and persists its owner across learner changes',async()=>{
     await mount({tab:'garden',wishes});
     await change('Assign wish Legacy wish to learner','b');
-    expect(gardenLabels()).not.toContain('Legacy wish — Seed');
+    expect(plannedWishes()).not.toContain('Legacy wish');
     expect(JSON.parse(localStorage.getItem('alloGardenWishSeeds'))[2].profileId).toBe('b');
     await click('Profile: Learner B');
-    expect(gardenLabels()).toContain('Legacy wish — Seed');
+    expect(plannedWishes()).toContain('Legacy wish');
     await click('Student view');
     expect(host.textContent).not.toContain('A wish');
     expect(host.textContent).not.toContain('Review unassigned wish words');
@@ -167,14 +165,15 @@ describe('Learner wish ownership',()=>{
 });
 
 describe('Consistent practice evidence',()=>{
-  it('uses the same score in the bridge and Garden, including accented legacy keys',async()=>{
+  it('retains accented legacy scores in the compatibility bridge without inventing dated evidence',async()=>{
     const entry={taps:19,lastSeen:Date.now()};
     await mount({tab:'garden',assets:[{id:'cafe',label:'Café',image}],familiarity:{'café':entry}});
     const word=window.AlloModules.GardenBridge.getVocabulary().find(w=>w.label==='Café');
     expect(word.familiarityScore).toBe(api.symbolPracticeScore(entry));
     expect(word.scoreVersion).toBe(1);
-    await click('Café — Growing');
-    expect(host.textContent).toContain(String(Math.round(word.familiarityScore*100)));
+    await click('Café — Available');
+    expect(host.textContent).toContain('No records in this date range.');
+    expect(host.textContent).toContain('Practice answers 0');
     expect(host.textContent).not.toContain('used spontaneously everywhere');
   });
   it('bounds corrupt/future counters and decays the same score with elapsed time',()=>{

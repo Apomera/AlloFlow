@@ -104,6 +104,40 @@
             "label": "I found one rule that helps and one rule I want to ask about",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "rf-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "rf-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "rf-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "rf-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "rf-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "rf-memory",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "rf-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "rf-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "1st Grade • 4 goals • watch for rules all week"
@@ -138,7 +172,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational child-friendly illustration. Bright, simple flat artwork with large clear shapes, light ivory background, friendly to six-year-olds. Wide lesson composition with generous clean margins. Six diverse children in a loose classroom circle; one uses a wheelchair pulled into the ring. Every child raises one hand. An adult sits cross-legged at child height as part of the circle, also raising one hand. Plain walls, warm daylight. Children visibly differ in skin tone, hair and build. No adult towering over a child, pointing, shaming or dominating. No prohibition signs, red slashes or crossed-out symbols. Absolutely no words, letters, numerals, writing, captions, labels, logos or watermark; paper and walls must be blank. The native application will add editable captions.",
               "caption": "A shared plan begins with everyone having a voice. The adult joins the circle at child height.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1mjj-a2c99824",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "make-a-plan-together",
+                  "label": "Make a plan together",
+                  "description": "This group is meeting in a circle. People can share ideas for a rule.",
+                  "x": 50,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "rf-quiz",
+                    "itemKey": "question-b9b21f649d"
+                  },
+                  "reading": {
+                    "resourceRef": "rf-reading",
+                    "cue": "group makes a rule",
+                    "glossaryRef": "rf-glossary",
+                    "term": "Group"
+                  },
+                  "practice": {
+                    "question": "Which is a rule the group could try?",
+                    "first": "Take turns to speak.",
+                    "second": "The rug is round.",
+                    "correctIndex": 0,
+                    "hint": "Find the words that tell the group what to do."
+                  }
+                },
+                {
+                  "id": "a-group-vote",
+                  "label": "A group vote",
+                  "description": "A raised hand can show a choice. A group can agree on other ways to vote too.",
+                  "x": 24,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "rf-quiz",
+                    "itemKey": "question-cb3b114c07"
+                  },
+                  "reading": {
+                    "resourceRef": "rf-reading",
+                    "cue": "people vote",
+                    "glossaryRef": "rf-glossary",
+                    "term": "Vote"
+                  },
+                  "practice": {
+                    "question": "What does a vote help a group do?",
+                    "first": "Draw a circle",
+                    "second": "Make a choice",
+                    "correctIndex": 1,
+                    "hint": "Imagine the teacher asks which game the group wants."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -339,7 +427,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational child-friendly illustration. Bright, simple flat artwork with large clear shapes, light ivory background, friendly to six-year-olds. Wide lesson composition with generous clean margins. A playground swing set with one child swinging gently and two children sitting nearby on the grass: one watches the swing, one draws with a stick. Everyone relaxed and included, no punishment. Children visibly differ in skin tone, hair and build. No adult towering over a child, pointing, shaming or dominating. No prohibition signs, red slashes or crossed-out symbols. Absolutely no words, letters, numerals, writing, captions, labels, logos or watermark; paper and walls must be blank. The native application will add editable captions.",
               "caption": "Waiting for a turn can be calm and included. Everyone gets a chance.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1dx3-9d3eeb04",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "one-swing",
+                  "label": "One swing",
+                  "description": "Only one child is on the swing. Friends are waiting nearby.",
+                  "x": 33,
+                  "y": 40,
+                  "check": {
+                    "resourceRef": "rf-quiz",
+                    "itemKey": "question-6d9f02f4fb"
+                  },
+                  "reading": {
+                    "resourceRef": "rf-reading",
+                    "cue": "turns on the swing",
+                    "glossaryRef": "rf-glossary",
+                    "term": "Turn"
+                  },
+                  "practice": {
+                    "question": "Which plan gives everyone a chance?",
+                    "first": "Switch after a short turn",
+                    "second": "Let the first child stay all day",
+                    "correctIndex": 0,
+                    "hint": "Think about who gets to go next."
+                  }
+                },
+                {
+                  "id": "while-you-wait",
+                  "label": "While you wait",
+                  "description": "A friend draws in the dirt while waiting. The group can save a place in line.",
+                  "x": 82,
+                  "y": 67,
+                  "check": {
+                    "resourceRef": "rf-quiz",
+                    "itemKey": "question-6d9f02f4fb"
+                  },
+                  "reading": {
+                    "resourceRef": "rf-reading",
+                    "cue": "chance to take part",
+                    "glossaryRef": "rf-glossary",
+                    "term": "Fair"
+                  },
+                  "practice": {
+                    "question": "What can friends say to share a turn?",
+                    "first": "Only I can go.",
+                    "second": "You can go next.",
+                    "correctIndex": 1,
+                    "hint": "Find a way to include the child who is waiting."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -531,7 +673,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational child-friendly illustration. Bright, simple flat artwork with large clear shapes, light ivory background, friendly to six-year-olds. Wide lesson composition with generous clean margins. Exactly four diverse children at a table with ONE fruit bowl. Three children sit close and can reach fruit easily. Fourth child seated slightly farther back reaches with a subtle gentle stretch toward the bowl. Everyone calm, nobody shamed or upset. Include one wheelchair user. Children visibly differ in skin tone, hair and build. No adult towering over a child, pointing, shaming or dominating. No prohibition signs, red slashes or crossed-out symbols. Absolutely no words, letters, numerals, writing, captions, labels, logos or watermark; paper and walls must be blank. The native application will add editable captions.",
               "caption": "Look closely: one child has to stretch farther. Could moving the fruit bowl help everyone reach?",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1f87-738df6f8",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "a-bowl-to-share",
+                  "label": "A bowl to share",
+                  "description": "The bowl sits in the middle of a big table. Some hands may be too far away.",
+                  "x": 46,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "rf-quiz",
+                    "itemKey": "question-a1e5dc4eff"
+                  },
+                  "reading": {
+                    "resourceRef": "rf-reading",
+                    "cue": "whether anyone is left out",
+                    "glossaryRef": "rf-glossary",
+                    "term": "Share"
+                  },
+                  "practice": {
+                    "question": "What can the group check?",
+                    "first": "Is the bowl round?",
+                    "second": "Can we all reach it?",
+                    "correctIndex": 1,
+                    "hint": "Look at each hand and the space to the bowl."
+                  }
+                },
+                {
+                  "id": "make-room",
+                  "label": "Make room",
+                  "description": "A friend is reaching from the side. Moving the bowl can help.",
+                  "x": 81,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "rf-quiz",
+                    "itemKey": "question-a1e5dc4eff"
+                  },
+                  "reading": {
+                    "resourceRef": "rf-reading",
+                    "cue": "different help",
+                    "glossaryRef": "rf-glossary",
+                    "term": "Fair"
+                  },
+                  "practice": {
+                    "question": "What could help a friend reach the fruit?",
+                    "first": "Pass the bowl closer",
+                    "second": "Leave it far away",
+                    "correctIndex": 0,
+                    "hint": "Imagine a friend asking for the bowl."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -697,7 +893,8 @@
               "A loud shout you make on the blacktop"
             ],
             "correctAnswer": "What people are asked to do in a place",
-            "conceptLabel": "what a rule is"
+            "conceptLabel": "what a rule is",
+            "studyKey": "question-b9b21f649d"
           },
           {
             "type": "mcq",
@@ -709,7 +906,8 @@
               "Being quiet"
             ],
             "correctAnswer": "Keeping us safe",
-            "conceptLabel": "the two jobs"
+            "conceptLabel": "the two jobs",
+            "studyKey": "question-61d4f481ba"
           },
           {
             "type": "mcq",
@@ -721,7 +919,8 @@
               "Being first"
             ],
             "correctAnswer": "Keeping it fair",
-            "conceptLabel": "fair rules"
+            "conceptLabel": "fair rules",
+            "studyKey": "question-6d9f02f4fb"
           },
           {
             "type": "mcq",
@@ -733,7 +932,8 @@
               "Who does this rule help?"
             ],
             "correctAnswer": "Who does this rule help?",
-            "conceptLabel": "the big question"
+            "conceptLabel": "the big question",
+            "studyKey": "question-a1e5dc4eff"
           },
           {
             "type": "mcq",
@@ -745,7 +945,8 @@
               "Only on the last day of school"
             ],
             "correctAnswer": "Yes, and people can ask for a change",
-            "conceptLabel": "rules can change"
+            "conceptLabel": "rules can change",
+            "studyKey": "question-cb3b114c07"
           },
           {
             "type": "shortAnswer",
@@ -825,7 +1026,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: educational child-friendly illustration. Bright, simple flat artwork with large clear shapes, light ivory background, friendly to six-year-olds. Wide lesson composition with generous clean margins. One child stands beside an adult seated at child height. Child gestures with an open hand mid-question; adult leans in to listen. Both look at a paper chart on wall with blank ruled lines only. Calm welcoming faces. Children visibly differ in skin tone, hair and build. No adult towering over a child, pointing, shaming or dominating. No prohibition signs, red slashes or crossed-out symbols. Absolutely no words, letters, numerals, writing, captions, labels, logos or watermark; paper and walls must be blank. The native application will add editable captions.",
               "caption": "A child can ask about a plan and explain why it might need to change. Listening is part of deciding together.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-wer-d51db0c4",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "speak-up",
+                  "label": "Speak up",
+                  "description": "A child can tell a grown-up why a plan is hard to follow.",
+                  "x": 22,
+                  "y": 44,
+                  "check": {
+                    "resourceRef": "rf-quiz",
+                    "itemKey": "question-cb3b114c07"
+                  },
+                  "reading": {
+                    "resourceRef": "rf-reading",
+                    "cue": "ask for a change",
+                    "glossaryRef": "rf-glossary",
+                    "term": "Ask"
+                  },
+                  "practice": {
+                    "question": "Which words ask for a change?",
+                    "first": "What time is lunch?",
+                    "second": "Can we try a new way?",
+                    "correctIndex": 1,
+                    "hint": "Think about asking for another plan."
+                  }
+                },
+                {
+                  "id": "a-grown-up-can-listen",
+                  "label": "A grown-up can listen",
+                  "description": "A trusted grown-up can help if a rule feels unsafe.",
+                  "x": 72,
+                  "y": 44,
+                  "check": {
+                    "resourceRef": "rf-quiz",
+                    "itemKey": "question-61d4f481ba"
+                  },
+                  "reading": {
+                    "resourceRef": "rf-reading",
+                    "cue": "tell a trusted adult",
+                    "glossaryRef": "rf-glossary",
+                    "term": "Safe"
+                  },
+                  "practice": {
+                    "question": "What can you do if a game feels unsafe?",
+                    "first": "Tell an adult you trust",
+                    "second": "Play on without telling",
+                    "correctIndex": 0,
+                    "hint": "Look for a person who can listen and help."
+                  }
+                }
+              ]
             }
           ]
         }

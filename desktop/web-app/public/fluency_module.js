@@ -1344,6 +1344,223 @@
     };
   };
 
+  // ── Oral Reading Fluency Accessibility Polish (WCAG 2.1.1 / 2.4.7 / 2.3.3 / 4.1.3) ──
+  var FLUENCY_SCOPE_SELECTOR = '[data-fluency-root], [data-help-key="fluency_mode_panel"], [data-fluency-dialog="true"]';
+  var _fluencyKeyCallbacks = { onToggleRecord: null, onStop: null, onClose: null };
+
+  function ensureFluencyA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function') return null;
+    var existing = document.getElementById('allo-fluency-a11y-css');
+    if (existing) return existing;
+    var style = document.createElement('style');
+    style.id = 'allo-fluency-a11y-css';
+    var scopes = ['[data-fluency-root]', '[data-help-key="fluency_mode_panel"]', '[data-fluency-dialog="true"]'];
+    var focusSel = scopes.map(function (s) {
+      return s + ':focus-visible, ' + s + ' :is(button,input,select,textarea,summary,a[href],[role="button"],[role="tab"],[role="switch"],[tabindex]:not([tabindex="-1"])):focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function (s) {
+      return s + ' :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"])';
+    }).join(', ');
+    var motionSel = scopes.map(function (s) {
+      return s + ', ' + s + ' *, ' + s + '::before, ' + s + '::after, ' + s + ' *::before, ' + s + ' *::after';
+    }).join(', ');
+    style.textContent = [
+      '.allo-fluency-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}',
+      focusSel + '{outline:3px solid #be123c !important;outline-offset:2px !important;box-shadow:0 0 0 4px rgba(190,18,60,0.22) !important;}',
+      '@media (forced-colors: active){' +
+        focusSel + '{outline:3px solid Highlight !important;outline-offset:2px !important;box-shadow:none !important;}' +
+        activeSel + '{background:Highlight !important;color:HighlightText !important;border-color:Highlight !important;outline:2px solid Highlight !important;outline-offset:1px !important;forced-color-adjust:none !important;}' +
+        activeSel + ' *{color:HighlightText !important;forced-color-adjust:none !important;}' +
+      '}',
+      '@media (prefers-reduced-motion: reduce){' + motionSel + '{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}'
+    ].join('\n');
+    document.head.appendChild(style);
+    return style;
+  }
+
+  function ensureFluencyStatusRegion() {
+    if (typeof document === 'undefined' || !document.body || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return null;
+    var region = document.getElementById('allo-live-fluency');
+    if (!region) {
+      region = document.createElement('div');
+      region.id = 'allo-live-fluency';
+      region.className = 'allo-fluency-sr-only';
+      region.setAttribute('role', 'status');
+      region.setAttribute('aria-live', 'polite');
+      region.setAttribute('aria-atomic', 'true');
+      region.setAttribute('data-fluency-status', 'true');
+    }
+    var host = (typeof document.querySelector === 'function' ? document.querySelector(FLUENCY_SCOPE_SELECTOR) : null) || document.body;
+    if (region.parentNode !== host) {
+      try { host.appendChild(region); } catch (_) {
+        try { if (region.parentNode !== document.body) document.body.appendChild(region); } catch (__) {}
+      }
+    }
+    return region;
+  }
+
+  function announceFluencyStatus(message) {
+    var clean = _flStr(message).replace(/\s+/g, ' ').trim();
+    if (!clean) return '';
+    try {
+      var region = ensureFluencyStatusRegion();
+      if (region) {
+        region.textContent = '';
+        region.textContent = clean;
+      }
+    } catch (_) {}
+    return clean;
+  }
+
+  function announceFluencyWpm(wcpm, accuracy, options) {
+    var opts = options && typeof options === 'object' ? options : {};
+    var rate = Math.max(0, Math.round(isFinite(_flNum(wcpm)) ? _flNum(wcpm) : 0));
+    var parts = ['Reading fluency rate: ' + rate + ' words correct per minute'];
+    var accNum = _flNum(accuracy);
+    if (isFinite(accNum)) {
+      parts.push(Math.max(0, Math.min(100, Math.round(accNum))) + ' percent accuracy');
+    }
+    if (typeof opts.readingLevel === 'string' && opts.readingLevel.trim()) {
+      parts.push(opts.readingLevel.trim() + ' level');
+    }
+    return announceFluencyStatus(parts.join(', ') + '.');
+  }
+
+  function announceFluencyTimer(remainingSeconds, state) {
+    var st = _flStr(state).trim().toLowerCase();
+    var secNum = _flNum(remainingSeconds);
+    var sec = isFinite(secNum) ? Math.max(0, Math.round(secNum)) : null;
+    var msg = '';
+    if (st === 'complete' || st === 'expired' || (sec === 0 && st !== 'started')) {
+      msg = 'Fluency timer complete.';
+    } else if (st === 'started' || st === 'listening') {
+      msg = sec != null && sec > 0 ? ('Fluency recording started. ' + sec + ' seconds remaining.') : 'Fluency recording started.';
+    } else if (st === 'paused' || st === 'stopped') {
+      msg = sec != null ? ('Fluency timer stopped at ' + sec + ' seconds remaining.') : 'Fluency recording stopped.';
+    } else if (sec != null) {
+      msg = 'Fluency timer: ' + sec + (sec === 1 ? ' second remaining.' : ' seconds remaining.');
+    } else {
+      msg = 'Fluency timer updated.';
+    }
+    return announceFluencyStatus(msg);
+  }
+
+  function _isFluencyTypingTarget(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var tag = String(el.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (el.isContentEditable) return true;
+    if (typeof el.getAttribute === 'function') {
+      var ce = el.getAttribute('contenteditable');
+      if (ce === '' || ce === 'true' || ce === 'plaintext-only') return true;
+    }
+    if (typeof el.closest === 'function' && el.closest('[contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]')) return true;
+    return false;
+  }
+
+  function _isFluencySpaceInteractiveTarget(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var tag = String(el.tagName || '').toUpperCase();
+    if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return true;
+    if (typeof el.closest === 'function' && el.closest('button, a, summary, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="tab"], [role="radio"], [role="slider"], [role="menuitem"], [role="option"]')) return true;
+    return false;
+  }
+
+  function _isFluencyVisibleNode(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.hidden || el.disabled) return false;
+    if (typeof el.closest === 'function' && el.closest('[hidden], [aria-hidden="true"], [inert]')) return false;
+    try {
+      if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        var cs = window.getComputedStyle(el);
+        if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+      }
+    } catch (_) {}
+    return true;
+  }
+
+  function _handleFluencyKeydown(e) {
+    if (!e || e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (typeof document === 'undefined') return;
+    var target = e.target;
+    if (_isFluencyTypingTarget(target)) return;
+    var scope = (target && typeof target.closest === 'function' ? target.closest(FLUENCY_SCOPE_SELECTOR) : null)
+      || (typeof document.querySelector === 'function' ? document.querySelector(FLUENCY_SCOPE_SELECTOR) : null);
+    if (!scope || !_isFluencyVisibleNode(scope)) return;
+
+    var isSpace = e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar';
+    if (isSpace) {
+      if (e.repeat) return;
+      if (_isFluencySpaceInteractiveTarget(target)) return;
+      if (!target || typeof target.closest !== 'function' || !target.closest(FLUENCY_SCOPE_SELECTOR)) return;
+      if (typeof _fluencyKeyCallbacks.onToggleRecord === 'function') {
+        e.preventDefault();
+        _fluencyKeyCallbacks.onToggleRecord(e);
+        return;
+      }
+      var recBtn = scope.querySelector('[data-fluency-record-toggle], [data-help-key="fluency_mode_record_btn"]');
+      if (_isFluencyVisibleNode(recBtn)) {
+        e.preventDefault();
+        recBtn.click();
+        return;
+      }
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (typeof _fluencyKeyCallbacks.onStop === 'function' && scope.getAttribute('data-fluency-recording') === 'true') {
+        e.preventDefault();
+        _fluencyKeyCallbacks.onStop(e);
+        announceFluencyStatus('Fluency recording stopped.');
+        return;
+      }
+      var stopBtn = scope.querySelector('[data-fluency-stop]')
+        || (scope.getAttribute('data-fluency-recording') === 'true' ? scope.querySelector('[data-fluency-record-toggle], [data-help-key="fluency_mode_record_btn"]') : null)
+        || scope.querySelector('[data-help-key="fluency_mode_record_btn"][aria-label*="Stop" i]');
+      if (_isFluencyVisibleNode(stopBtn)) {
+        e.preventDefault();
+        stopBtn.click();
+        announceFluencyStatus('Fluency recording stopped.');
+        return;
+      }
+      if (typeof _fluencyKeyCallbacks.onClose === 'function') {
+        e.preventDefault();
+        _fluencyKeyCallbacks.onClose(e);
+        announceFluencyStatus('Fluency panel closed.');
+        return;
+      }
+      var closeBtn = scope.querySelector('[data-fluency-close], button[aria-label*="Close fluency" i]');
+      if (_isFluencyVisibleNode(closeBtn)) {
+        e.preventDefault();
+        closeBtn.click();
+        announceFluencyStatus('Fluency panel closed.');
+      }
+    }
+  }
+
+  function installFluencyKeyboardControls(options) {
+    if (options && typeof options === 'object') {
+      _fluencyKeyCallbacks.onToggleRecord = typeof options.onToggleRecord === 'function' ? options.onToggleRecord : null;
+      _fluencyKeyCallbacks.onStop = typeof options.onStop === 'function' ? options.onStop : null;
+      _fluencyKeyCallbacks.onClose = typeof options.onClose === 'function' ? options.onClose : null;
+    }
+    if (typeof document === 'undefined' || typeof window === 'undefined') return null;
+    if (window.__alloFluencyKeyboardInstalled && window.__alloFluencyKeyboardHandler) {
+      return window.__alloFluencyKeyboardHandler;
+    }
+    document.addEventListener('keydown', _handleFluencyKeydown);
+    window.__alloFluencyKeyboardInstalled = true;
+    window.__alloFluencyKeyboardHandler = _handleFluencyKeydown;
+    return _handleFluencyKeydown;
+  }
+
+  if (typeof document !== 'undefined') {
+    ensureFluencyA11yCss();
+    ensureFluencyStatusRegion();
+    installFluencyKeyboardControls();
+  }
+
   // Mirror to window.* so the monolith's _upgradeFluency() can swap its
   // top-level shims to point at the real implementations.
   window.calculateLocalFluencyMetrics = calculateLocalFluencyMetrics;
@@ -1361,6 +1578,9 @@
   window.buildFluencyAlloSheetEnvelope = buildFluencyAlloSheetEnvelope;
   window.tokenizeFluencyPassage = tokenizeFluencyPassage;
   window.buildPartnerFluencyResult = buildPartnerFluencyResult;
+  window.announceFluencyStatus = announceFluencyStatus;
+  window.announceFluencyWpm = announceFluencyWpm;
+  window.announceFluencyTimer = announceFluencyTimer;
 
   // Trigger the monolith's upgrade callback if it exists.
   if (typeof window._upgradeFluency === 'function') {
@@ -1385,7 +1605,14 @@
       summarizeFluencyEvidence: summarizeFluencyEvidence,
       buildFluencyAlloSheetEnvelope: buildFluencyAlloSheetEnvelope,
       tokenizeFluencyPassage: tokenizeFluencyPassage,
-      buildPartnerFluencyResult: buildPartnerFluencyResult
+      buildPartnerFluencyResult: buildPartnerFluencyResult,
+      ensureA11yCss: ensureFluencyA11yCss,
+      ensureStatusRegion: ensureFluencyStatusRegion,
+      announceStatus: announceFluencyStatus,
+      announceWpm: announceFluencyWpm,
+      announceTimer: announceFluencyTimer,
+      installKeyboardControls: installFluencyKeyboardControls,
+      handleFluencyKeydown: _handleFluencyKeydown
   });
   try { if (typeof console !== 'undefined' && console && typeof console.log === 'function') console.log('[CDN] Fluency loaded'); } catch (_) {}
 })();

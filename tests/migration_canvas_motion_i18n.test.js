@@ -97,7 +97,7 @@ function mount(tab, opts = {}) {
     update: (t, k, v) => { store = { ...store, [t]: { ...store[t], [k]: v } }; rerender && rerender(); },
     updateMulti: (t, o) => { store = { ...store, [t]: { ...store[t], ...o } }; rerender && rerender(); },
     addToast: () => {}, announceToSR: () => {}, celebrate: () => {}, beep: () => {},
-    t: opts.mark ? (k, fb) => MARK + (fb == null ? k : fb) : (k, fb) => (fb == null ? k : fb),
+    t: opts.t || (opts.mark ? (k, fb) => MARK + (fb == null ? k : fb) : (k, fb) => (fb == null ? k : fb)),
     isDark: true, setStemLabTool: () => {}, awardXP: () => {}
   };
   function Host() {
@@ -118,14 +118,14 @@ function mount(tab, opts = {}) {
 }
 
 // Tabs with a canvas animation loop, and a control on each whose change must
-// still force a repaint when motion is reduced. The navigate canvas is a
-// decorative night sky that reads no state, so it has nothing to respond to.
+// still force a repaint when motion is reduced. The night sky on the navigate
+// tab repaints when a star is picked, which rings that star.
 const LOOPS = {
   vformation: { vBirdCount: 13 },
   wind: { windSpeed: 33 },
   routes: { selectedSpecies: 'arctic_tern' },
   aero: { aoa: 11 },
-  navigate: null
+  navigate: { sky: { pick: 'b', watched: true } }
 };
 
 describe('Migration Lab canvas loops and prefers-reduced-motion', () => {
@@ -187,8 +187,16 @@ describe('Migration Lab visible prose reaches the translator', () => {
       ['routes', {}], ['routes', { selectedSpecies: 'arctic_tern' }],
       ['world', {}], ['world', { worldFlyway: 'central_asian', worldMigrant: 'globe_skimmer' }],
       ['aero', {}], ['aero', { aoa: 19, selectedWing: 'hovering' }],
+      ['why', {}], ['why', { whyRuns: { north: 5, south: 108, move: 150 }, whyPlan: 'move', poe: { why: { pick: 0, first: 0, saw: 0 } } }],
+      ['why', { poe: { why: { pick: 2, first: 2, saw: 1, open: true, seen: true } } }],
+      ['routes', { selectedSpecies: 'sandhill_crane', routeDry: { sandhill_crane: [1] }, routeTrips: [{ n: 1, id: 'sandhill_crane', dry: [] }, { n: 2, id: 'sandhill_crane', dry: [1] }] }],
+      ['vformation', { vPlaces: { behind: 1, side: 1, beside: 1 }, vTrips: [{ n: 1, all: 9, lift: 8, turns: true, miles: 1230, swaps: 6, first: 1, led: 1 }] }],
+      ['aero', { aoa: 15, aeroTried: { flapping: [0, 4, 8, 14, 15], soaring: [16, 17], speed: [12, 13] }, aeroSolved: true }],
+      ['wind', { windObjects: [{ type: 'mountain', x: 300, y: 120 }], windRuns: [{ n: 1, what: ['mountain'], from: 'left', mph: 15, start: 1300, peak: 2030, far: 100, rides: 1, sank: true, landed: false }] }],
       ['navigate', {}], ['navigate', { expandedNav: 'magnetic' }],
-      ['navigate', { challengeActive: true, challengeChoices: null, challengeComplete: false }],
+      ['navigate', { sky: { pick: 'c', watched: true }, cage: { bird: 'one', season: 'fall', stars: 'hidden', field: 'normal', trials: [{ bird: 'one', season: 'fall', stars: 'normal', field: 'normal' }, { bird: 'one', season: 'fall', stars: 'hidden', field: 'normal' }], claims: { one: 'both' }, solved: ['one'] } }],
+      ['journey', {}], ['journey', { challengeActive: true, challengeChoices: null, challengeComplete: false }],
+      ['journey', { challengeActive: true, challengeComplete: true, challengeDistRemaining: 0, challengeFlockSize: 46, challengeEnergy: 24, challengeLog: [{ step: 1, day: 1, weather: 'Tailwind', choice: 'x', energy: 75, remaining: 2380, flock: 49, miles: 620, spent: 25, change: -25 }], challengeTrips: [{ n: 1, home: 46, days: 13, rests: 5, energy: 24 }] }],
       ['inquiry', {}],
       ['inquiry', { inquiry: { wingspan: 1.2, mass: 0.8, headwind: 4, vMode: 'V', distance: 4000, testVar: 'mass', understood: true, stuckRevealed: true,
         trials: [{ n: 1, testVar: 'mass', wingspan: 1.2, mass: 0.4, headwind: 0, vMode: 'V', distance: 4000, ratio: 2.9, state: 'Comfortable', stateKey: 'comfortable', energyPerKm: 0.5, totalKJ: 2000, fatBudget: 5800 },
@@ -223,10 +231,10 @@ describe('Migration Lab challenge without an AI backend', () => {
   // The mount harness deliberately provides no callGemini, so this is the
   // no-AI path by construction.
   function playChallenge(pick, maxSteps) {
-    const m = mount('navigate');
+    const m = mount('journey');
     drive(3);
-    const start = Array.from(m.host.querySelectorAll('button')).find((b) => /Start Challenge/i.test(b.textContent || ''));
-    expect(start, 'Start Challenge control').toBeTruthy();
+    const start = m.host.querySelector('[data-journey-start]');
+    expect(start, 'Start the journey control').toBeTruthy();
     act(() => start.dispatchEvent(new window.MouseEvent('click', { bubbles: true })));
     drive(2);
 
@@ -324,9 +332,11 @@ describe('Migration Lab spoken narration', () => {
   });
 
   it('does not narrate a formation saving the screen no longer claims', () => {
-    const src = source();
-    const spoken = [...src.matchAll(/callTTS\(\s*t\(\s*'[^']*'\s*,\s*'((?:\\.|[^'])*)'/g)].map((m) => m[1]);
-    expect(spoken.length).toBeGreaterThan(0);
+    // The Read aloud button speaks the question card at the top of an activity.
+    const cards = tool._testing.lab.stations((key, fallback) => fallback);
+    const words = (value) => typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(words) : [];
+    const spoken = cards.flatMap(words).filter((line) => /\s/.test(line));
+    expect(spoken.length).toBeGreaterThan(100);
     for (const line of spoken) {
       // 65% is the theoretical per-position maximum. The prose is allowed to
       // name it AS a theoretical bound; a narration stating it as the saving is
@@ -368,5 +378,34 @@ describe('Migration Lab canvas text reaches the translator', () => {
       m.teardown();
     }
     expect(Array.from(bad)).toEqual([]);
+  });
+});
+
+describe('Migration Lab texts reach the language files', () => {
+  it('has every text it asks for in the English file the packs are made from', () => {
+    // A text that is only in the code stays English in every language, and no
+    // translator ever sees it. 21 did: their keys sat in tables, not in t() calls.
+    const read = (file) => require_('node:fs').readFileSync(path.join(ROOT, file), 'utf8');
+    const known = JSON.parse(read('i18n_src/en/stem/migration.json')).migration;
+    const asked = new Map();
+    const t = (key, text) => { if (String(key).startsWith('stem.migration.')) asked.set(key.slice(15), text ?? asked.get(key.slice(15))); return text == null ? key : text; };
+    const winds = [0, 2, 6, 10, 15, 22, 28, 35, 42, 50].map((windSpeed) => ['wind', { windSpeed }]);
+    const pages = ['why', 'world', 'routes', 'flight3d', 'aero', 'vformation', 'inquiry', 'journey'].map((tab) => [tab, {}]);
+    for (const [tab, state] of [...winds, ...pages, ['navigate', { sky: { pick: 'c', watched: true } }]]) {
+      const m = mount(tab, { state, t });
+      drive(4);
+      m.teardown();
+    }
+    for (const key of ['force_word', 'beaufort_calm', 'beaufort_strong_gale', 'sky_use_below']) expect(asked.has(key), key).toBe(true);
+    expect([...asked.keys()].filter((key) => key.startsWith('place_')).length, 'names on the map').toBeGreaterThan(2);
+    // The app shows the text of the file, so a correction in the code alone would never be seen.
+    expect([...asked].filter(([key, text]) => text != null && key in known && known[key] !== text)).toEqual([]);
+    const code = read('stem_lab/stem_tool_migration.js');
+    const pairs = [...code.matchAll(/'stem\.migration\.([a-z0-9_]+)'\s*,\s*('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")/g)].map((one) => [one[1], new Function('return ' + one[2])()]);
+    expect(pairs.length).toBeGreaterThan(2000);
+    expect(pairs.filter(([key, text]) => key in known && known[key] !== text)).toEqual([]);
+    const written = [...code.matchAll(/'stem\.migration\.([a-z0-9_]+)'|key: '((?:beaufort|place)_[a-z_]+)'/g)].map((one) => one[1] || one[2]);
+    expect(written.length).toBeGreaterThan(1500);
+    expect([...new Set([...asked.keys(), ...written])].filter((key) => !/_$/.test(key) && !(key in known))).toEqual([]);
   });
 });

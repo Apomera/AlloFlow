@@ -93,6 +93,35 @@
             "label": "I explained an answer using lesson evidence",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "dpv-reading"
+          },
+          {
+            "resourceRef": "dpv-glossary"
+          },
+          {
+            "resourceRef": "dpv-anchor"
+          },
+          {
+            "resourceRef": "dpv-sort"
+          },
+          {
+            "resourceRef": "dpv-frames"
+          },
+          {
+            "resourceRef": "dpv-quiz"
+          },
+          {
+            "resourceRef": "dpv-memory"
+          },
+          {
+            "resourceRef": "dpv-faq"
+          },
+          {
+            "resourceRef": "dpv-challenge"
+          }
         ]
       },
       "meta": "5th Grade • Start Here"
@@ -139,7 +168,69 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Two identical whole squares show six tenths and sixty hundredths.",
               "caption": "Six tenths equals sixty hundredths when the whole is the same.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-903-34fbaf50",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "read-the-strips",
+                  "label": "Read the strips",
+                  "description": "The whole square has ten equal strips. Six strips are shaded, so the shaded part is six tenths.",
+                  "x": 19,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "dpv-quiz",
+                    "itemKey": "question-5669fed6ce"
+                  },
+                  "explain": {
+                    "resourceRef": "dpv-frames",
+                    "itemKey": "frame-c6eb5a6301"
+                  },
+                  "reading": {
+                    "resourceRef": "dpv-reading",
+                    "cue": "Each part is a tenth",
+                    "glossaryRef": "dpv-glossary",
+                    "term": "Tenth"
+                  },
+                  "practice": {
+                    "question": "If one more strip were shaded, what part of the whole would be shaded?",
+                    "first": "0.61",
+                    "second": "0.7",
+                    "correctIndex": 1,
+                    "hint": "Each new strip adds one tenth. The strips are wider than hundredths."
+                  }
+                },
+                {
+                  "id": "match-the-small-squares",
+                  "label": "Match the small squares",
+                  "description": "The other square has 100 equal parts. Six full rows cover 60 small squares, the same amount as six shaded strips.",
+                  "x": 72,
+                  "y": 38,
+                  "check": {
+                    "resourceRef": "dpv-quiz",
+                    "itemKey": "question-d6ab7860f7"
+                  },
+                  "explain": {
+                    "resourceRef": "dpv-frames",
+                    "itemKey": "frame-c6eb5a6301"
+                  },
+                  "reading": {
+                    "resourceRef": "dpv-reading",
+                    "cue": "sixty hundredths",
+                    "glossaryRef": "dpv-glossary",
+                    "term": "Equivalent"
+                  },
+                  "practice": {
+                    "question": "Which number names those 60 shaded squares out of 100?",
+                    "first": "0.60",
+                    "second": "0.06",
+                    "correctIndex": 0,
+                    "hint": "Count 10 small squares in each full row. How many rows would just six small squares cover?"
+                  }
+                }
+              ]
             }
           ]
         }
@@ -278,7 +369,69 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Two equal grids show six tenths and six hundredths",
               "caption": "0.6 and 0.06 differ. A zero inserted in another place can change value.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-cj3-84b54e66",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "six-full-rows",
+                  "label": "Six full rows",
+                  "description": "The teal grid shows six tenths of a whole. Compare the first place after the decimal point in 0.6 and 0.06.",
+                  "x": 30,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "dpv-quiz",
+                    "itemKey": "question-909f6604e8"
+                  },
+                  "explain": {
+                    "resourceRef": "dpv-frames",
+                    "itemKey": "frame-db70a33e08"
+                  },
+                  "reading": {
+                    "resourceRef": "dpv-reading",
+                    "cue": "The first unequal place decides",
+                    "glossaryRef": "dpv-glossary",
+                    "term": "Compare"
+                  },
+                  "practice": {
+                    "question": "Which drawing has more tenths shaded?",
+                    "first": "The one with six small squares",
+                    "second": "The one with six full rows",
+                    "correctIndex": 1,
+                    "hint": "A tenth fills an entire row. How many full rows are on each grid?"
+                  }
+                },
+                {
+                  "id": "six-small-squares",
+                  "label": "Six small squares",
+                  "description": "Here the blue part stops before the first row is full. The zero in 0.06 holds the tenths place.",
+                  "x": 65,
+                  "y": 30,
+                  "check": {
+                    "resourceRef": "dpv-quiz",
+                    "itemKey": "question-509bcfc86a"
+                  },
+                  "explain": {
+                    "resourceRef": "dpv-frames",
+                    "itemKey": "frame-62cbeb9dad"
+                  },
+                  "reading": {
+                    "resourceRef": "dpv-reading",
+                    "cue": "inserting a zero between other digits",
+                    "glossaryRef": "dpv-glossary",
+                    "term": "Hundredth"
+                  },
+                  "practice": {
+                    "question": "What would the 6 in 0.06 be worth in just one whole?",
+                    "first": "Six hundredths",
+                    "second": "Six tenths",
+                    "correctIndex": 0,
+                    "hint": "Count places to the right of the decimal point. The zero takes the first place."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -357,7 +510,67 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square text-free 2D cartoon classroom illustration, clean outlines, flat colors, minimal shading, uncluttered composition. Students are age appropriate with clearly cartoon faces and hands, never photorealistic. No text, letters, digits, logos, watermark, number scales, charts or mathematical symbols. A pale-skinned ten-year-old cartoon child with auburn hair and glasses using a manual wheelchair and a brown-skinned classmate compare two identical blank rectangular mats at an accessible table. Both participate. No rulers or numbers.",
               "caption": "Agree on the same whole and unit before comparing parts.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-117f-bde74aec",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "agree-on-one-whole",
+                  "label": "Agree on one whole",
+                  "description": "Imagine each mat stands for one meter. You can compare parts of the two mats because they represent equal lengths.",
+                  "x": 33,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "dpv-quiz",
+                    "itemKey": "question-c4864a75ec"
+                  },
+                  "explain": {
+                    "resourceRef": "dpv-frames",
+                    "itemKey": "frame-f496ee7dbf"
+                  },
+                  "reading": {
+                    "resourceRef": "dpv-reading",
+                    "cue": "Use the same unit and the same whole",
+                    "glossaryRef": "dpv-glossary",
+                    "term": "Unit"
+                  },
+                  "practice": {
+                    "question": "What must partners agree on before comparing shaded fractions?",
+                    "first": "What color each student likes",
+                    "second": "What one whole represents",
+                    "correctIndex": 1,
+                    "hint": "Start by deciding how much each full mat is worth."
+                  }
+                },
+                {
+                  "id": "change-the-scale",
+                  "label": "Change the scale",
+                  "description": "Imagine a different drawing where one mat stands for two meters. Half that mat now stands for one meter.",
+                  "x": 71,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "dpv-quiz",
+                    "itemKey": "question-c4864a75ec"
+                  },
+                  "explain": {
+                    "resourceRef": "dpv-frames",
+                    "itemKey": "frame-f496ee7dbf"
+                  },
+                  "reading": {
+                    "resourceRef": "dpv-reading",
+                    "cue": "half of a much larger ribbon"
+                  },
+                  "practice": {
+                    "question": "If the other mat stands for one meter, which half represents more length?",
+                    "first": "Half of the mat that is two meters long",
+                    "second": "Both halves are the same length",
+                    "correctIndex": 0,
+                    "hint": "The fraction is the same. Compare the two starting lengths."
+                  }
+                }
+              ]
             },
             {
               "id": "dpv-lesson-6",
@@ -370,7 +583,69 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: One highlighted cell among ten hundred-grids",
               "caption": "All ten hundred-grids together are one whole. A single cell represents 0.001.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-12b3-a0d2554a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "one-of-a-thousand",
+                  "label": "One of a thousand",
+                  "description": "Enlarge the picture to find the tiny shaded square. Ten grids with 100 squares each make one whole here.",
+                  "x": 6,
+                  "y": 31,
+                  "check": {
+                    "resourceRef": "dpv-quiz",
+                    "itemKey": "question-509bcfc86a"
+                  },
+                  "explain": {
+                    "resourceRef": "dpv-frames",
+                    "itemKey": "frame-62cbeb9dad"
+                  },
+                  "reading": {
+                    "resourceRef": "dpv-reading",
+                    "cue": "Each new part is a thousandth",
+                    "glossaryRef": "dpv-glossary",
+                    "term": "Thousandth"
+                  },
+                  "practice": {
+                    "question": "Which number names one tiny square in this frame?",
+                    "first": "0.01",
+                    "second": "0.001",
+                    "correctIndex": 1,
+                    "hint": "Count the squares in all ten grids together. The frame around all of them is one."
+                  }
+                },
+                {
+                  "id": "a-grid-within-a-frame",
+                  "label": "A grid within a frame",
+                  "description": "A whole grid holds 100 of the frame's 1,000 little squares. That is one of ten equal grids.",
+                  "x": 51,
+                  "y": 59,
+                  "check": {
+                    "resourceRef": "dpv-quiz",
+                    "itemKey": "question-c4864a75ec"
+                  },
+                  "explain": {
+                    "resourceRef": "dpv-frames",
+                    "itemKey": "frame-c6eb5a6301"
+                  },
+                  "reading": {
+                    "resourceRef": "dpv-reading",
+                    "cue": "what counts as one",
+                    "glossaryRef": "dpv-glossary",
+                    "term": "Unit"
+                  },
+                  "practice": {
+                    "question": "What fraction of the full frame is one complete grid?",
+                    "first": "One tenth",
+                    "second": "One hundredth",
+                    "correctIndex": 0,
+                    "hint": "Look for the ten big sections first. A whole grid takes up one section."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -473,16 +748,20 @@
         "mode": "list",
         "items": [
           {
-            "text": "I wrote ____ as ____ so the places line up."
+            "text": "I wrote ____ as ____ so the places line up.",
+            "studyKey": "frame-c6eb5a6301"
           },
           {
-            "text": "In the ____ place, ____ is greater than ____."
+            "text": "In the ____ place, ____ is greater than ____.",
+            "studyKey": "frame-db70a33e08"
           },
           {
-            "text": "Both models use the same whole: ____."
+            "text": "Both models use the same whole: ____.",
+            "studyKey": "frame-f496ee7dbf"
           },
           {
-            "text": "More decimal digits do not always mean more because ____."
+            "text": "More decimal digits do not always mean more because ____.",
+            "studyKey": "frame-62cbeb9dad"
           }
         ],
         "rubric": "| Look for | Check |\n|---|---|\n| Names the idea | Uses a lesson word correctly |\n| Gives support | Points to an observation or worked example |"
@@ -506,7 +785,15 @@
               "0.60"
             ],
             "correctAnswer": "0.60",
-            "conceptLabel": "equivalent values"
+            "conceptLabel": "equivalent values",
+            "optionFeedback": [
+              "Find the 6 in 0.06. How many places is it to the right of the point? Compare its place with the 6 in 0.6.",
+              "A thousandth is a tiny part of one. Would six thousandths reach the halfway point on a number line? Would six tenths?",
+              "Mark 0 and 1 on a number line. Which side of 1 does each number belong on?",
+              "Six tenths covers sixty hundredths of the same strip. Splitting each tenth into ten pieces leaves the mark in place."
+            ],
+            "transferPrompt": "A runner covers 0.8 km. A sign says 0.80 km. Draw one number line and explain where you would put each mark.",
+            "studyKey": "question-5669fed6ce"
           },
           {
             "type": "mcq",
@@ -518,7 +805,15 @@
               "0.06 = 0.45"
             ],
             "correctAnswer": "0.6 > 0.45",
-            "conceptLabel": "compare places"
+            "conceptLabel": "compare places",
+            "optionFeedback": [
+              "The tenths decide the comparison. Six tenths is farther along the same unit strip than four tenths and five hundredths.",
+              "Compare equal-sized pieces. How many hundredths would cover six tenths of one strip?",
+              "Line up the decimal points. Which digit is in each tenths place? Could the hundredths make up that gap?",
+              "Read the tenths first. How many complete tenths fit in each number?"
+            ],
+            "transferPrompt": "Which ribbon is longer, 0.7 meter or 0.68 meter? Use one place-value unit to explain your answer.",
+            "studyKey": "question-909f6604e8"
           },
           {
             "type": "mcq",
@@ -530,7 +825,15 @@
               "Seven whole units"
             ],
             "correctAnswer": "Seven hundredths",
-            "conceptLabel": "compare places"
+            "conceptLabel": "compare places",
+            "optionFeedback": [
+              "Look at the first place just after the point. Which digit is already holding that place?",
+              "The 0 holds the tenths place. The 7 sits in the next place, so it contributes 0.07.",
+              "Read one digit at a time after the point. Which digit is third? Where is the 7 compared with that digit?",
+              "Which digit is just to the left of the point? That digit counts whole units."
+            ],
+            "transferPrompt": "Write 5.084 as a sum of place values. Explain the value of its 8.",
+            "studyKey": "question-509bcfc86a"
           },
           {
             "type": "mcq",
@@ -542,7 +845,15 @@
               "34.70"
             ],
             "correctAnswer": "3.470",
-            "conceptLabel": "equivalent values"
+            "conceptLabel": "equivalent values",
+            "optionFeedback": [
+              "Write both numbers in a place-value chart. Did the 4 keep its place when a zero went before it?",
+              "Compare the hundredths digits. What happens to the 7 when a zero comes between the 4 and the 7?",
+              "The extra zero adds zero thousandths. The 3, 4 and 7 still have their original values.",
+              "Estimate first. Is each number between 3 and 4, or between 34 and 35?"
+            ],
+            "transferPrompt": "A measuring tool shows 1.90 m. Compare it with 1.9 m and 1.09 m. Explain where a zero changes a digit’s value.",
+            "studyKey": "question-d6ab7860f7"
           },
           {
             "type": "mcq",
@@ -554,7 +865,15 @@
               "The size of the whole unit"
             ],
             "correctAnswer": "The size of the whole unit",
-            "conceptLabel": "compare places"
+            "conceptLabel": "compare places",
+            "optionFeedback": [
+              "Shade half of a long strip and half of a short strip in the same color. Do the shaded lengths match?",
+              "A decimal can have extra zeros at the end. What must the drawings count as one before you compare the shaded amounts?",
+              "Imagine two classmates swap their drawings. What would you measure on the page to check whether the pictures use the same scale?",
+              "Using equal whole units makes the sizes of the shaded parts comparable. Half of a large strip can exceed half of a smaller strip."
+            ],
+            "transferPrompt": "One person shades 0.4 of a small rectangle. Another shades 0.3 of a large rectangle. What must you know to decide who shaded more area?",
+            "studyKey": "question-c4864a75ec"
           },
           {
             "type": "shortAnswer",

@@ -45,6 +45,465 @@
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
+  function localDateIso() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  var MAILBOX_DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+  var APPS_SCRIPT_HUB_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+
+  function getAllowedMailboxDomain() {
+    if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return '';
+    var meta = document.querySelector('meta[name="alloflow-mailbox-domain"]');
+    var val = meta ? String(meta.getAttribute('content') || '').trim().toLowerCase() : '';
+    return MAILBOX_DOMAIN_RE.test(val) ? val : '';
+  }
+
+  function validateHubDomainLock(mode, url, overrideDomain) {
+    var rawLock = overrideDomain != null ? String(overrideDomain).trim().toLowerCase() : getAllowedMailboxDomain();
+    var lock = MAILBOX_DOMAIN_RE.test(rawLock) ? rawLock : '';
+    if (!lock) return { ok: true, domain: '' };
+    var rawUrl = String(url || '').trim();
+    var isAppsScriptHost = false;
+    if (rawUrl) {
+      try {
+        isAppsScriptHost = new URL(rawUrl).hostname.toLowerCase() === 'script.google.com';
+      } catch (_) {}
+    }
+    if (mode !== 'apps_script' && !isAppsScriptHost) return { ok: true, domain: '' };
+    var m = APPS_SCRIPT_HUB_RE.exec(rawUrl);
+    if (!m) {
+      return { ok: false, error: 'This site only allows Google Apps Script Hub addresses under ' + lock + ' (https://script.google.com/a/macros/' + lock + '/s/.../exec).' };
+    }
+    if (String(m[1] || '').toLowerCase() !== lock) {
+      return { ok: false, error: 'This site only allows Google Apps Script Hub addresses under ' + lock + ' (personal /macros/s/ URLs are blocked).' };
+    }
+    try {
+      if (new URL(rawUrl).href !== rawUrl) {
+        return { ok: false, error: 'Use a clean https://script.google.com/a/macros/' + lock + '/s/.../exec address without query parameters or fragments.' };
+      }
+    } catch (_) {
+      return { ok: false, error: 'Use a valid https://script.google.com/a/macros/' + lock + '/s/.../exec address.' };
+    }
+    return { ok: true, domain: lock };
+  }
+
+  var HS_RTI_DOMAIN_STEPS = {
+    hs_signed_rationals: 11,
+    hs_expressions_distributive: 12,
+    hs_linear_equations: 13,
+    hs_slope_linear_graphing: 14,
+    hs_systems_equations: 15,
+    hs_exponents_radicals_scinot: 16,
+    hs_quadratics_factoring: 17,
+    hs_geometry_pythag_trig: 18,
+    hs_stats_probability: 19,
+    hs_sat_psat_readiness: 20,
+  };
+
+  var MATH_DI_STUDIOS = {
+    'packets-math-teach.html': 'Teach Math Facts Studio',
+    'packets-place-value-teach.html': 'Teach Place Value Studio',
+    'packets-number-line-teach.html': 'Teach Number Line & Integers Studio',
+    'packets-area-model-teach.html': 'Teach Area Models Studio',
+    'packets-fraction-teach.html': 'Teach Fraction Comparison Studio',
+    'packets-time-teach.html': 'Teach Clocks & Elapsed Time Studio',
+    'packets-balance-teach.html': 'Teach Balance-Scale Equations Studio',
+    'packets-word-problem-teach.html': 'Teach Word-Problem Schemas Studio',
+  };
+
+  var MATH_STEP_STUDIO = {
+    1: 'packets-math-teach.html',
+    2: 'packets-place-value-teach.html',
+    3: 'packets-number-line-teach.html',
+    4: 'packets-place-value-teach.html',
+    5: 'packets-area-model-teach.html',
+    6: 'packets-area-model-teach.html',
+    7: 'packets-fraction-teach.html',
+    8: 'packets-fraction-teach.html',
+    9: 'packets-time-teach.html',
+    10: 'packets-balance-teach.html',
+    11: 'packets-number-line-teach.html',
+    12: 'packets-area-model-teach.html',
+    13: 'packets-balance-teach.html',
+    14: 'packets-balance-teach.html',
+    15: 'packets-balance-teach.html',
+    16: 'packets-math-teach.html',
+    17: 'packets-balance-teach.html',
+    18: 'packets-word-problem-teach.html',
+    19: 'packets-word-problem-teach.html',
+    20: 'packets-word-problem-teach.html',
+  };
+
+  function safeParseJsonObj(raw) {
+    try {
+      var parsed = JSON.parse(String(raw || ''), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function clampStepForDomain(val, domain) {
+    var maxStep = domain === 'math' ? 20 : 16;
+    var n = Math.round(Number(val) || 0);
+    if (!Number.isFinite(n) || n < 1) return 1;
+    return Math.max(1, Math.min(maxStep, n));
+  }
+
+  function detectSessionDomain(s) {
+    if (!s || typeof s !== 'object') return 'reading';
+    if (String(s.domain || '').toLowerCase() === 'math') return 'math';
+    if (s.packet && String(s.packet.domain || '').toLowerCase() === 'math') return 'math';
+    if (String(s.kind || '').toLowerCase() === 'alloflow-math-pathway-backpack') return 'math';
+    var act = String(s.activity || '').toLowerCase();
+    if (act === 'guided_math_pathway' || act === 'hs_rti_problem' || act === 'math_pathway' || act === 'math_pathway_story') return 'math';
+    var metaText = [s.lessonId, s.packetId, s.packet && s.packet.id, s.title, s.lessonTitle].filter(Boolean).join(' ');
+    if (/guided[-_\s]?math[-_\s]?pathway|hs[-_\s]?math[-_\s]?rti/i.test(metaText)) return 'math';
+    if (Array.isArray(s.items) && s.items.some(function (it) {
+      if (!it || typeof it !== 'object') return false;
+      var ia = String(it.activity || '').toLowerCase();
+      return ia === 'guided_math_pathway' || ia === 'hs_rti_problem' || ia === 'math_pathway' || ia === 'math_pathway_story' || /^manip_/.test(ia);
+    })) return 'math';
+    return 'reading';
+  }
+
+  function resolveMathDiStudio(step, skillCode, skillName, preferredHref) {
+    var pref = String(preferredHref || '').split('#')[0];
+    if (pref && Object.prototype.hasOwnProperty.call(MATH_DI_STUDIOS, pref)) {
+      return { href: pref, label: MATH_DI_STUDIOS[pref] };
+    }
+    var cue = (String(skillCode || '') + ' ' + String(skillName || '')).toLowerCase();
+    var href = '';
+    if (/word[_ -]?problem|story|schema|capstone|sat|psat|probab|stat|geom|pythag|trig/.test(cue)) href = 'packets-word-problem-teach.html';
+    else if (/place[_ -]?value|regroup|base[_ -]?ten|hundreds/.test(cue)) href = 'packets-place-value-teach.html';
+    else if (/area[_ -]?model|array|partial|distribut|multiplic/.test(cue)) href = 'packets-area-model-teach.html';
+    else if (/fraction|equiv|denom|numer/.test(cue)) href = 'packets-fraction-teach.html';
+    else if (/balance|equation|linear|slope|system|quadrat|factor|algebra/.test(cue)) href = 'packets-balance-teach.html';
+    else if (/number[_ -]?line|integer|signed|rational/.test(cue)) href = 'packets-number-line-teach.html';
+    else if (/clock|elapsed/.test(cue)) href = 'packets-time-teach.html';
+    else if (/make[_ -]?10|fact|exponent|radical|scinot/.test(cue)) href = 'packets-math-teach.html';
+    else href = MATH_STEP_STUDIO[clampStepForDomain(step, 'math')] || 'packets-math-teach.html';
+    return { href: href, label: MATH_DI_STUDIOS[href] || 'Launch 5-min Math DI Studio' };
+  }
+
+  function normalizeMathBackpackSession(raw, fallbackId) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw._normalizedBackpack) return raw;
+    if (String(raw.kind || '').toLowerCase() !== 'alloflow-math-pathway-backpack') return null;
+    var learner = String(raw.learnerCode || raw.learner || '').trim();
+    if (!learner) return null;
+    var hsDomain = raw.hsRti && raw.hsRti.activeDomainId ? String(raw.hsRti.activeDomainId) : '';
+    var step = clampStepForDomain(raw.currentStep || (hsDomain && HS_RTI_DOMAIN_STEPS[hsDomain]) || 1, 'math');
+    var activeSec = Number(raw.activeSeconds);
+    if (!Number.isFinite(activeSec) || activeSec <= 0) activeSec = (Number(raw.activeMinutes) || 0) * 60;
+    var activeMs = Math.max(0, Math.round(activeSec * 1000));
+    var alerts = Array.isArray(raw.needsTeacherAlerts) ? raw.needsTeacherAlerts.slice() : [];
+    if (Array.isArray(raw.needsTeacherQueue)) {
+      raw.needsTeacherQueue.forEach(function (a) {
+        if (!a || a.resolved) return;
+        alerts.push({
+          step: clampStepForDomain(a.step || step, 'math'),
+          skillCode: String(a.strand || a.domainId || a.skillCode || ('step_' + (a.step || step))),
+          skillName: String(a.milestoneName || a.skillName || a.strand || ('Math Step ' + (a.step || step))),
+          studioHref: a.studioHref || '',
+          word: String(a.word || a.expression || ''),
+        });
+      });
+    }
+    if (raw.hsRti && Array.isArray(raw.hsRti.interventionQueue)) {
+      raw.hsRti.interventionQueue.forEach(function (q) {
+        if (!q || q.resolved) return;
+        var qStep = clampStepForDomain(q.step || (q.domainId && HS_RTI_DOMAIN_STEPS[q.domainId]) || step, 'math');
+        alerts.push({
+          step: qStep,
+          skillCode: String(q.misconceptionCode || q.domainId || ('step_' + qStep)),
+          skillName: String(q.misconceptionLabel || q.domainLabel || q.domainId || ('HS Math Step ' + qStep)),
+          studioHref: '',
+          word: String(q.recommendedAction || ''),
+        });
+      });
+    }
+    var items = (Array.isArray(raw.attemptHistory) ? raw.attemptHistory : []).map(function (h) {
+      var hStep = clampStepForDomain((h && h.step) || step, 'math');
+      var tries = Math.max(1, Number((h && (h.attemptNo || h.attempts)) || 1));
+      return {
+        activity: (h && h.activity) || 'guided_math_pathway',
+        step: hStep,
+        target: (h && h.target) || ('step_' + hStep + ':' + ((h && (h.domainId || h.strand)) || 'math')),
+        word: (h && (h.expression || h.prompt)) || '',
+        correct: Boolean(h && h.correct),
+        firstTry: Boolean(h && h.correct && (!h.phase || h.phase === 'standard') && tries <= 1),
+        tries: tries,
+        domainId: (h && h.domainId) || '',
+      };
+    });
+    return {
+      _normalizedBackpack: true,
+      sessionId: String(fallbackId || ('math-bp-' + learner + '-' + String(raw.updatedAt || 'local'))).slice(0, 64),
+      kind: 'alloflow-math-pathway-backpack',
+      domain: 'math',
+      activity: 'guided_math_pathway',
+      learner: learner,
+      currentStep: step,
+      weeklyGoalMin: Math.max(15, Math.min(120, Number(raw.weeklyGoalMin) || 45)),
+      activeMs: activeMs,
+      title: 'Guided Math Pathway (Step ' + step + ')',
+      needsTeacherAlerts: alerts,
+      items: items,
+    };
+  }
+
+  function normalizeReadingBackpackSession(raw, fallbackId) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw._normalizedBackpack) return raw;
+    if (String(raw.kind || '').toLowerCase() !== 'alloflow-reading-pathway-backpack') return null;
+    var learner = String(raw.learnerCode || raw.learner || '').trim();
+    if (!learner) return null;
+    var step = clampStepForDomain(raw.currentStep || 1, 'reading');
+    var activeSec = Number(raw.activeSeconds);
+    if (!Number.isFinite(activeSec) || activeSec <= 0) activeSec = (Number(raw.activeMinutes) || 0) * 60;
+    var activeMs = Math.max(0, Math.round(activeSec * 1000));
+    var alerts = Array.isArray(raw.needsTeacherAlerts) ? raw.needsTeacherAlerts.slice() : [];
+    if (Array.isArray(raw.needsTeacherQueue)) {
+      raw.needsTeacherQueue.forEach(function (a) {
+        if (!a || a.resolved) return;
+        var aStep = clampStepForDomain(a.step || step, 'reading');
+        alerts.push({
+          step: aStep,
+          skillCode: String(a.skillCode || a.pattern || a.strand || ('step_' + aStep)),
+          skillName: String(a.skillName || a.milestoneName || a.pattern || ('Reading Step ' + aStep)),
+          word: String(a.word || ''),
+        });
+      });
+    }
+    var items = (Array.isArray(raw.attemptHistory) ? raw.attemptHistory : []).map(function (h) {
+      var hStep = clampStepForDomain((h && h.step) || step, 'reading');
+      var tries = Math.max(1, Number((h && (h.attemptNo || h.attempts)) || 1));
+      return {
+        activity: (h && h.activity) || 'pathway_step',
+        step: hStep,
+        target: (h && h.target) || ('step_' + hStep + ':' + ((h && (h.skillCode || h.strand)) || 'reading')),
+        word: (h && (h.word || h.prompt)) || '',
+        correct: Boolean(h && h.correct),
+        firstTry: Boolean(h && h.correct && (!h.phase || h.phase === 'standard') && tries <= 1),
+        tries: tries,
+      };
+    });
+    return {
+      _normalizedBackpack: true,
+      sessionId: String(fallbackId || ('read-bp-' + learner + '-' + String(raw.updatedAt || 'local'))).slice(0, 64),
+      kind: 'alloflow-reading-pathway-backpack',
+      domain: 'reading',
+      activity: 'pathway_step',
+      learner: learner,
+      currentStep: step,
+      weeklyGoalMin: Math.max(15, Math.min(120, Number(raw.weeklyGoalMin) || 45)),
+      activeMs: activeMs,
+      title: 'Guided Reading Pathway (Step ' + step + ')',
+      needsTeacherAlerts: alerts,
+      items: items,
+    };
+  }
+
+  function normalizeStoryTrailSaveSession(raw, fallbackId) {
+    if (!raw || typeof raw !== 'object') return null;
+    if (raw._normalizedBackpack) return raw;
+    if (String(raw.kind || '').toLowerCase() !== 'alloflow-story-trail-cottage-save') return null;
+    var cottage = raw.cottage && typeof raw.cottage === 'object' ? raw.cottage : null;
+    if (!cottage) return null;
+    var learner = String(raw.learnerCode || raw.learner || cottage.learnerCode || cottage.learner || '').trim();
+    if (!learner) {
+      var comp = String(cottage.companion || '').replace(/[^a-z0-9_-]+/gi, '').slice(0, 20);
+      learner = comp ? ('StoryTrail-' + comp) : 'StoryTrailExplorer';
+    }
+    var entries = Array.isArray(cottage.progressEntries) ? cottage.progressEntries : [];
+    var allMathEntries = entries.length > 0 && entries.every(function (e) {
+      return e && (String(e.subject || e.domain || '').toLowerCase() === 'math' || /^math_/i.test(String(e.activity || '')));
+    });
+    var domain = allMathEntries ? 'math' : 'reading';
+    var stepGuess = Number(cottage.currentStep || 0);
+    if (!stepGuess && typeof cottage.lastRoute === 'string') {
+      var rm = /(\d+)/.exec(cottage.lastRoute);
+      if (rm) stepGuess = Number(rm[1]);
+    }
+    if (!stepGuess && Array.isArray(cottage.completedRoutes) && cottage.completedRoutes.length) {
+      stepGuess = cottage.completedRoutes.length;
+    }
+    var step = clampStepForDomain(stepGuess || Number(cottage.day) || 1, domain);
+    var items = entries.map(function (e) {
+      var eStep = clampStepForDomain((e && e.step) || step, domain);
+      return {
+        activity: (e && e.activity) || (domain === 'math' ? 'math_pathway_story' : 'story_trail'),
+        step: eStep,
+        target: (e && e.target) || ('step_' + eStep + ':' + ((e && (e.subject || e.skill)) || 'story_trail')),
+        word: (e && (e.word || e.title)) || '',
+        correct: e && e.correct !== false,
+        firstTry: e ? (e.firstTry !== false && e.correct !== false) : true,
+        tries: Number((e && e.tries) || 1),
+      };
+    });
+    var activeMs = Math.max(300000, Math.round((Number(cottage.day) || 1) * 300000));
+    return {
+      _normalizedBackpack: true,
+      sessionId: String(fallbackId || ('cottage-' + learner + '-' + String(raw.exportedAt || cottage.day || 'local'))).slice(0, 64),
+      kind: 'alloflow-story-trail-cottage-save',
+      domain: domain,
+      activity: domain === 'math' ? 'math_pathway_story' : 'story_trail',
+      learner: learner,
+      currentStep: step,
+      weeklyGoalMin: 45,
+      activeMs: activeMs,
+      title: "Wordwright's Cottage (Story Trail)",
+      needsTeacherAlerts: [],
+      items: items,
+    };
+  }
+
+  function normalizeDroppedBackpack(rawObj, fallbackId) {
+    if (!rawObj || typeof rawObj !== 'object') return null;
+    if (rawObj._normalizedBackpack) return rawObj;
+    var kind = String(rawObj.kind || '').toLowerCase();
+    var isKnownBackpack = kind === 'alloflow-math-pathway-backpack'
+      || kind === 'alloflow-reading-pathway-backpack'
+      || kind === 'alloflow-story-trail-cottage-save';
+    if (!isKnownBackpack) return null;
+    var sharedHelper = (root && root.AlloStudioHelpers && typeof root.AlloStudioHelpers.normalizeBackpack === 'function')
+      ? root.AlloStudioHelpers
+      : ((root && root.AlloPacketStudioHelpers && typeof root.AlloPacketStudioHelpers.normalizeBackpack === 'function')
+        ? root.AlloPacketStudioHelpers : null);
+    if (sharedHelper) {
+      try {
+        var norm = sharedHelper.normalizeBackpack(rawObj);
+        if (norm && typeof norm === 'object') {
+          var dom = norm.domain === 'math' ? 'math' : 'reading';
+          var fallbackSess = kind === 'alloflow-math-pathway-backpack'
+            ? normalizeMathBackpackSession(rawObj, fallbackId)
+            : (kind === 'alloflow-reading-pathway-backpack'
+              ? normalizeReadingBackpackSession(rawObj, fallbackId)
+              : normalizeStoryTrailSaveSession(rawObj, fallbackId));
+          if (fallbackSess) {
+            if (norm.learner) fallbackSess.learner = String(norm.learner).trim() || fallbackSess.learner;
+            if (Number(norm.step) >= 1) fallbackSess.currentStep = clampStepForDomain(norm.step, dom);
+            fallbackSess.domain = dom;
+            return fallbackSess;
+          }
+          if (Array.isArray(norm.sessions) && norm.sessions.length) {
+            return Object.assign({}, norm.sessions[0], {
+              _normalizedBackpack: true,
+              sessionId: String(norm.sessions[0].sessionId || fallbackId || ('bp-' + dom + '-' + String(norm.learner || 'learner'))).slice(0, 64),
+              domain: dom,
+              learner: String(norm.learner || norm.sessions[0].learner || 'Learner').trim(),
+              currentStep: clampStepForDomain(norm.step || norm.sessions[0].currentStep || 1, dom),
+            });
+          }
+        }
+      } catch (_) {}
+    }
+    if (kind === 'alloflow-math-pathway-backpack') return normalizeMathBackpackSession(rawObj, fallbackId);
+    if (kind === 'alloflow-reading-pathway-backpack') return normalizeReadingBackpackSession(rawObj, fallbackId);
+    if (kind === 'alloflow-story-trail-cottage-save') return normalizeStoryTrailSaveSession(rawObj, fallbackId);
+    return null;
+  }
+
+  function weekDaysForGroup(domain, step) {
+    var s = Math.max(1, Math.round(Number(step) || 1));
+    if (domain === 'math') {
+      if (s === 1) return ['math', 'number_line', 'math', 'word_problem', 'math_check'];
+      if (s === 2 || s === 4) return ['place_value', 'number_line', 'place_value', 'word_problem', 'math_check'];
+      if (s === 3 || s === 11) return ['number_line', 'place_value', 'number_line', 'word_problem', 'math_check'];
+      if (s === 5 || s === 6 || s === 12) return ['area_model', 'word_problem', 'area_model', 'math', 'math_check'];
+      if (s === 7 || s === 8) return ['fractions', 'number_line', 'fractions', 'word_problem', 'math_check'];
+      if (s === 9) return ['time', 'number_line', 'time', 'word_problem', 'math_check'];
+      if (s === 10 || s === 13 || s === 14 || s === 15 || s === 17) return ['balance', 'number_line', 'balance', 'word_problem', 'math_check'];
+      if (s === 16) return ['math', 'area_model', 'math', 'word_problem', 'math_check'];
+      return ['word_problem', 'balance', 'word_problem', 'number_line', 'math_check'];
+    }
+    if (s <= 2) return ['phonics', 'chain', 'phonics', 'fluency', 'block:literacy_k3_20'];
+    if (s <= 6) return ['chain', 'spelling', 'chain', 'fluency', 'block:literacy_k3_20'];
+    if (s <= 8) return ['spelling', 'chain', 'spelling', 'fluency', 'block:rapid_firmup_10'];
+    return ['morphology', 'vocab', 'morphology', 'fluency', 'block:morphology_upper_20'];
+  }
+
+  function buildWeekPlannerHrefForGroup(g) {
+    var dom = g && g.domain === 'math' ? 'math' : 'reading';
+    var step = clampStepForDomain((g && g.step) || 1, dom);
+    var skillName = String((g && (g.skillName || g.skillCode)) || ('Step ' + step)).trim();
+    var cleanPipe = function (v, max) {
+      return String(v == null ? '' : v).replace(/\|/g, '-').replace(/[\r\n]+/g, ' ').trim().slice(0, max || 80);
+    };
+    var learnerArr = Array.isArray(g && g.students)
+      ? g.students.map(function (x) { return String((x && (x.code || x.displayAlias)) || '').trim(); }).filter(Boolean).slice(0, 6)
+      : [];
+    var wordsArr = (dom !== 'math' && Array.isArray(g && g.words)) ? g.words.slice(0, 8) : [];
+    var title = (dom === 'math' ? 'Math ' : 'Reading ') + 'Step ' + step + ' — ' + skillName;
+    var rowLabel = cleanPipe((dom === 'math' ? 'Math' : 'Reading') + ' · Step ' + step + ' (' + skillName + ')', 80);
+    var row = [rowLabel, '9:00–9:15', cleanPipe(learnerArr.join(', '), 160), cleanPipe(wordsArr.join(', '), 160)]
+      .concat(weekDaysForGroup(dom, step))
+      .join(' | ');
+    return 'packets-week-planner.html#title=' + encodeURIComponent(title)
+      + '&rows=' + encodeURIComponent(row)
+      + (learnerArr.length ? '&learners=' + encodeURIComponent(learnerArr.join(',')) : '')
+      + '&domain=' + encodeURIComponent(dom)
+      + '&step=' + encodeURIComponent(String(step));
+  }
+
+  var CAREGIVER_LANG_ORDER = ['en', 'es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
+  var CAREGIVER_RTL_LANGS = { ar: true, fa: true, ps: true, ur: true };
+  var CAREGIVER_LANG_META = {
+    en: { label: 'Notes: English', native: 'English', dir: 'ltr', readHead: 'Reading Progress Note', mathHead: 'Math Progress Note', subRead: 'Informal classroom reading update (not a standardized test).', subMath: 'Informal classroom math update (not a standardized test).', stepRead: 'Current Reading Step:', stepMath: 'Current Math Step:', stepWord: 'Step', minLbl: 'Weekly Active Practice:', minOf: 'of', minEnd: 'minutes', ideas: '5-Minute At-Home Ideas', prog: 'Progress Note:', docTitle: 'Class Caregiver Progress Notes', dateLbl: 'Date:', readTip1: 'Read a short page or passage aloud together and celebrate steady effort.', readTip2: 'Ask one open question about what happened or what word part helped most.', mathTip1: 'Talk through one quick mental math or everyday number question together.', mathTip2: 'Ask your learner to explain how they checked their answer step by step.' },
+    es: { label: 'Notas: Español (Spanish)', native: 'Español', dir: 'ltr', readHead: 'Nota de Progreso de Lectura', mathHead: 'Nota de Progreso de Matemáticas', subRead: 'Actualización informal de lectura en clase (no es una prueba estandarizada).', subMath: 'Actualización informal de matemáticas en clase (no es una prueba estandarizada).', stepRead: 'Paso Actual de Lectura:', stepMath: 'Paso Actual de Matemáticas:', stepWord: 'Paso', minLbl: 'Práctica Activa Semanal:', minOf: 'de', minEnd: 'minutos', ideas: 'Ideas de 5 Minutos en Casa', prog: 'Nota de Progreso:', docTitle: 'Notas de Progreso de Lectura para Familias', dateLbl: 'Fecha:' },
+    pt: { label: 'Notas: Português (Portuguese)', native: 'Português', dir: 'ltr', readHead: 'Nota de Progresso de Leitura', mathHead: 'Nota de Progresso de Matemática', subRead: 'Atualização informal de leitura em sala de aula (não é uma prova padronizada).', subMath: 'Atualização informal de matemática em sala de aula (não é uma prova padronizada).', stepRead: 'Etapa Atual de Leitura:', stepMath: 'Etapa Atual de Matemática:', stepWord: 'Etapa', minLbl: 'Prática Ativa Semanal:', minOf: 'de', minEnd: 'minutos', ideas: 'Ideias de 5 Minutos em Casa', prog: 'Nota de Progresso:', docTitle: 'Notas de Progresso para Famílias', dateLbl: 'Data:', readTip1: 'Leiam juntos uma página curta e elogiem o esforço constante.', readTip2: 'Faça uma pergunta aberta sobre a história ou sobre uma palavra nova.', mathTip1: 'Façam juntos um cálculo rápido do dia a dia (compras, tempo ou medidas).', mathTip2: 'Peça que explique em voz alta como conferiu a resposta passo a passo.' },
+    fr: { label: 'Notes : Français (French)', native: 'Français', dir: 'ltr', readHead: 'Note de Progrès en Lecture', mathHead: 'Note de Progrès en Mathématiques', subRead: 'Suivi informel de lecture en classe (ce n’est pas un test standardisé).', subMath: 'Suivi informel de mathématiques en classe (ce n’est pas un test standardisé).', stepRead: 'Étape Actuelle de Lecture :', stepMath: 'Étape Actuelle de Mathématiques :', stepWord: 'Étape', minLbl: 'Pratique Active Hebdomadaire :', minOf: 'sur', minEnd: 'minutes', ideas: 'Idées de 5 Minutes à la Maison', prog: 'Note de Progrès :', docTitle: 'Notes de Progrès pour les Familles', dateLbl: 'Date :', readTip1: 'Lisez ensemble une courte page à voix haute et félicitez les efforts réguliers.', readTip2: 'Posez une question ouverte sur le sens du texte ou sur un mot nouveau.', mathTip1: 'Faites un petit défi de calcul quotidien ensemble (heures, achats ou mesures).', mathTip2: 'Demandez à l’élève d’expliquer comment il a vérifié sa réponse étape par étape.' },
+    ar: { label: 'ملاحظات: العربية (Arabic)', native: 'العربية', dir: 'rtl', readHead: 'مذكرة تقدم القراءة', mathHead: 'مذكرة تقدم الرياضيات', subRead: 'تحديث غير رسمي للقراءة داخل الصف (ليس اختبارًا معياريًا).', subMath: 'تحديث غير رسمي للرياضيات داخل الصف (ليس اختبارًا معياريًا).', stepRead: 'خطوة القراءة الحالية:', stepMath: 'خطوة الرياضيات الحالية:', stepWord: 'الخطوة', minLbl: 'التدريب النشط الأسبوعي:', minOf: 'من', minEnd: 'دقيقة', ideas: 'أفكار لمدة 5 دقائق في المنزل', prog: 'ملاحظة التقدم:', docTitle: 'مذكرات تقدم الطالب للعائلة', dateLbl: 'التاريخ:', readTip1: 'اقرأوا معًا فقرة قصيرة بصوت هادئ وشجعوا المحاولة المستمرة.', readTip2: 'اسألوا سؤالًا مفتوحًا واحدًا حول الفكرة الرئيسية أو كلمة جديدة في النص.', mathTip1: 'تدرّبوا معًا على مسألة حسابية يومية سريعة (الوقت أو التسوق أو القياس).', mathTip2: 'اطلبوا من الطالب شرح كيفية التحقق من الإجابة خطوة بخطوة.' },
+    vi: { label: 'Ghi chú: Tiếng Việt (Vietnamese)', native: 'Tiếng Việt', dir: 'ltr', readHead: 'Bản Ghi Tiến Bộ Đọc', mathHead: 'Bản Ghi Tiến Bộ Toán', subRead: 'Cập nhật không chính thức về luyện đọc trên lớp (không phải bài kiểm tra chuẩn hóa).', subMath: 'Cập nhật không chính thức về luyện toán trên lớp (không phải bài kiểm tra chuẩn hóa).', stepRead: 'Bước Đọc Hiện Tại:', stepMath: 'Bước Toán Hiện Tại:', stepWord: 'Bước', minLbl: 'Thời Gian Luyện Tập Hàng Tuần:', minOf: 'trên', minEnd: 'phút', ideas: 'Gợi Ý 5 Phút Tại Nhà', prog: 'Ghi Chú Tiến Bộ:', docTitle: 'Bản Ghi Tiến Bộ Gửi Gia Đình', dateLbl: 'Ngày:', readTip1: 'Cùng đọc to một đoạn ngắn và khen ngợi sự kiên trì của em.', readTip2: 'Đặt một câu hỏi mở về nội dung vừa đọc hoặc cách tách một từ dài.', mathTip1: 'Cùng nhau giải nhanh một phép tính quen thuộc trong sinh hoạt hằng ngày.', mathTip2: 'Mời em giải thích từng bước cách kiểm tra lại đáp án của mình.' },
+    zh: { label: '说明：中文 (Chinese)', native: '中文', dir: 'ltr', readHead: '阅读进度说明', mathHead: '数学进度说明', subRead: '课堂非正式阅读练习记录（非标准化考试）。', subMath: '课堂非正式数学练习记录（非标准化考试）。', stepRead: '当前阅读步骤：', stepMath: '当前数学步骤：', stepWord: '步骤', minLbl: '每周主动练习时间：', minOf: '/', minEnd: '分钟', ideas: '每天 5 分钟家庭小建议', prog: '进度说明：', docTitle: '家庭学习进度说明', dateLbl: '日期：', readTip1: '一起朗读一小段文字，肯定孩子的专注和坚持。', readTip2: '读完后提一个开放式问题，请孩子说说最关键的线索或新词。', mathTip1: '结合日常生活一起做一道简短的口算或数感小练习。', mathTip2: '请孩子一步步讲出自己是如何验算并确认答案的。' },
+    so: { label: 'Qoraallo: Soomaali (Somali)', native: 'Soomaali', dir: 'ltr', readHead: 'Ogeysiiska Horumarka Akhriska', mathHead: 'Ogeysiiska Horumarka Xisaabta', subRead: 'Warbixin aan rasmi ahayn oo akhriska fasalka ah (ma aha imtixaan heer qaran ah).', subMath: 'Warbixin aan rasmi ahayn oo xisaabta fasalka ah (ma aha imtixaan heer qaran ah).', stepRead: 'Tallaabada Akhriska ee Hadda:', stepMath: 'Tallaabada Xisaabta ee Hadda:', stepWord: 'Tallaabada', minLbl: 'Tababarka Firfircoon ee Toddobaadka:', minOf: 'ka mid ah', minEnd: 'daqiiqo', ideas: 'Fikrado 5 Daqiiqo ah oo Guriga', prog: 'Ogeysiiska Horumarka:', docTitle: 'Ogeysiisyada Horumarka Qoyska', dateLbl: 'Taariikhda:', readTip1: 'Wada akhriya bog gaaban oo ku dhiirrigeli dadaalka joogtada ah.', readTip2: 'Weydii hal su’aal oo furan oo ku saabsan waxa aad wada akhrideen.', mathTip1: 'Ku tababarta hal xisaab oo fudud oo nolol maalmeedka ah.', mathTip2: 'Ka codso ardayga inuu tallaabo tallaabo u sharraxo sida uu jawaabta u hubiyay.' },
+    ht: { label: 'Nòt: Kreyòl Ayisyen (Haitian Creole)', native: 'Kreyòl Ayisyen', dir: 'ltr', readHead: 'Nòt Pwogrè Lekti', mathHead: 'Nòt Pwogrè Matematik', subRead: 'Mizajou enfòmèl sou lekti nan klas la (se pa yon egzamen ofisyèl).', subMath: 'Mizajou enfòmèl sou matematik nan klas la (se pa yon egzamen ofisyèl).', stepRead: 'Etap Lekti Kounye a:', stepMath: 'Etap Matematik Kounye a:', stepWord: 'Etap', minLbl: 'Pratik Aktif Chak Semèn:', minOf: 'sou', minEnd: 'minit', ideas: 'Ide 5 Minit Lakay', prog: 'Nòt Pwogrè:', docTitle: 'Nòt Pwogrè pou Fanmi yo', dateLbl: 'Dat:', readTip1: 'Li yon ti paj ansanm a vwa wo epi ankouraje efò regilye pitit ou.', readTip2: 'Poze yon kesyon ouvè sou sa nou sot li a oswa sou yon mo long.', mathTip1: 'Fè yon ti kalkil rapid ansanm nan aktivite chak jou yo.', mathTip2: 'Mande elèv la eksplike etap pa etap kijan li verifye repons li.' },
+    sw: { label: 'Maelezo: Kiswahili (Swahili)', native: 'Kiswahili', dir: 'ltr', readHead: 'Taarifa ya Maendeleo ya Kusoma', mathHead: 'Taarifa ya Maendeleo ya Hisabati', subRead: 'Taarifa isiyo rasmi ya kusoma darasani (si mtihani wa kitaifa).', subMath: 'Taarifa isiyo rasmi ya hisabati darasani (si mtihani wa kitaifa).', stepRead: 'Hatua ya Sasa ya Kusoma:', stepMath: 'Hatua ya Sasa ya Hisabati:', stepWord: 'Hatua', minLbl: 'Mazoezi Hai ya Wiki:', minOf: 'kati ya', minEnd: 'dakika', ideas: 'Mawazo ya Dakika 5 Nyumbani', prog: 'Taarifa ya Maendeleo:', docTitle: 'Taarifa za Maendeleo kwa Familia', dateLbl: 'Tarehe:', readTip1: 'Someni ukurasa mfupi pamoja kwa sauti na mpongeze juhudi za kila siku.', readTip2: 'Uliza swali moja wazi kuhusu hadithi au neno jipya mlilokutana nalo.', mathTip1: 'Fanyeni pamoja hesabu fupi ya kila siku (muda, ununuzi, au vipimo).', mathTip2: 'Mwombe mwanafunzi aeleze hatua kwa hatua jinsi alivyothibitisha jibu lake.' },
+    fa: { label: 'یادداشت: فارسی / دری (Dari / Farsi)', native: 'فارسی / دری', dir: 'rtl', readHead: 'یادداشت پیشرفت خواندن', mathHead: 'یادداشت پیشرفت ریاضی', subRead: 'گزارش غیررسمی تمرین خواندن در صنف/کلاس (آزمون استاندارد نیست).', subMath: 'گزارش غیررسمی تمرین ریاضی در صنف/کلاس (آزمون استاندارد نیست).', stepRead: 'مرحله فعلی خواندن:', stepMath: 'مرحله فعلی ریاضی:', stepWord: 'مرحله', minLbl: 'تمرین فعال هفتگی:', minOf: 'از', minEnd: 'دقیقه', ideas: 'ایده‌های ۵ دقیقه‌ای در خانه', prog: 'یادداشت پیشرفت:', docTitle: 'یادداشت‌های پیشرفت برای خانواده‌ها', dateLbl: 'تاریخ:', readTip1: 'یک بند کوتاه را با هم بلند بخوانید و تلاش پیوسته دانش‌آموز را تحسین کنید.', readTip2: 'یک پرسش باز درباره متن یا بخش‌های یک واژه تازه بپرسید.', mathTip1: 'یک تمرین کوتاه حساب روزمره را با هم مرور کنید (زمان، خرید یا اندازه‌گیری).', mathTip2: 'از دانش‌آموز بخواهید گام‌به‌گام توضیح دهد چگونه پاسخ خود را بررسی کرده است.' },
+    ln: { label: 'Maloba: Lingála (Lingala)', native: 'Lingála', dir: 'ltr', readHead: 'Mokanda ya Bokoli na Botángi', mathHead: 'Mokanda ya Bokoli na Mitángo', subRead: 'Sango ya mosala ya botángi na kelasi (ezali ekzame ya Leta te).', subMath: 'Sango ya mosala ya mitángo na kelasi (ezali ekzame ya Leta te).', stepRead: 'Etambe ya Botángi ya Lelo:', stepMath: 'Etambe ya Mitángo ya Lelo:', stepWord: 'Etambe', minLbl: 'Momesano ya Pɔsɔ:', minOf: 'na', minEnd: 'miniti', ideas: 'Makanisi ya Miniti 5 na Ndako', prog: 'Mokanda ya Bokoli:', docTitle: 'Mikanda ya Bokoli mpo na Mabota', dateLbl: 'Mokolo:', readTip1: 'Bótánga lokasa moko ya mokuse elongo mpe bókumisa milende ya mwana.', readTip2: 'Bótuna motuna moko ya polele mpo na likambo oyo bótángi.', mathTip1: 'Bósala mitángo moko ya mokuse elongo na makambo ya mokolo na mokolo.', mathTip2: 'Sɛngá mwana alimbola ndenge atalaki eyano na ye litambe na litambe.' },
+    rw: { label: 'Inyandiko: Ikinyarwanda (Kinyarwanda)', native: 'Ikinyarwanda', dir: 'ltr', readHead: 'Incamake y’Iterambere mu Gusoma', mathHead: 'Incamake y’Iterambere mu Mibare', subRead: 'Amakuru y’imyitozo yo gusoma mu ishuri (si ikizamini cya leta).', subMath: 'Amakuru y’imyitozo y’imibare mu ishuri (si ikizamini cya leta).', stepRead: 'Intambwe yo Gusoma ubu:', stepMath: 'Intambwe y’Imibare ubu:', stepWord: 'Intambwe', minLbl: 'Imyitozo y’Icyumweru:', minOf: 'kuri', minEnd: 'iminota', ideas: 'Ibitekerezo by’Iminota 5 mu Rugo', prog: 'Incamake y’Iterambere:', docTitle: 'Incamake z’Iterambere ku Miryango', dateLbl: 'Itariki:', readTip1: 'Musomere hamwe agace gato mu ijwi riranguruye kandi mushimire umuhate.', readTip2: 'Baza ikibazo kimwe gifunguye ku byo musomye cyangwa ijambo rishya.', mathTip1: 'Mukorere hamwe imibare mito y’ubuzima bwa buri munsi.', mathTip2: 'Saba umunyeshuri gusobanura intambwe ku yindi uko yagenzuye igisubizo.' },
+    rn: { label: 'Inyandiko: Ikirundi (Kirundi)', native: 'Ikirundi', dir: 'ltr', readHead: 'Incamake y’Iterambere mu Gusoma', mathHead: 'Incamake y’Iterambere mu Biharuro', subRead: 'Amakuru y’imyimenyerezo yo gusoma mw’ishure (si ikibazo c’igihugu).', subMath: 'Amakuru y’imyimenyerezo y’ibiharuro mw’ishure (si ikibazo c’igihugu).', stepRead: 'Intambwe yo Gusoma ubu:', stepMath: 'Intambwe y’Ibiharuro ubu:', stepWord: 'Intambwe', minLbl: 'Imyimenyerezo y’Iyinga:', minOf: 'kuri', minEnd: 'iminota', ideas: 'Ivyiyumviro vy’Iminota 5 Muhira', prog: 'Incamake y’Iterambere:', docTitle: 'Incamake z’Iterambere ku Miryango', dateLbl: 'Itariki:', readTip1: 'Musomere hamwe agace gato mw’ijwi rirenga kandi mushimire umwete.', readTip2: 'Baza ikibazo kimwe kigutse ku vyo musomye canke ijambo rishasha.', mathTip1: 'Mukorere hamwe igiharuro gito c’ubuzima bwa misi yose.', mathTip2: 'Saba umunyeshure gusigura intambwe ku yindi ingene yasuzumye inyishu.' },
+    ps: { label: 'یادښت: پښتو (Pashto)', native: 'پښتو', dir: 'rtl', readHead: 'د لوستلو د پرمختګ یادښت', mathHead: 'د ریاضي د پرمختګ یادښت', subRead: 'په ټولګي کې د لوستلو غیر رسمي تازه معلومات (معیاري ازموینه نه ده).', subMath: 'په ټولګي کې د ریاضي غیر رسمي تازه معلومات (معیاري ازموینه نه ده).', stepRead: 'د لوستلو اوسنی پړاو:', stepMath: 'د ریاضي اوسنی پړاو:', stepWord: 'پړاو', minLbl: 'د اونۍ فعال تمرین:', minOf: 'له', minEnd: 'دقیقې', ideas: 'په کور کې د ۵ دقیقو نظرونه', prog: 'د پرمختګ یادښت:', docTitle: 'د کورنیو لپاره د پرمختګ یادښتونه', dateLbl: 'نېټه:', readTip1: 'یوه لنډه برخه په ګډه په لوړ غږ ولولئ او دوامداره هڅه وستایئ.', readTip2: 'د لوستل شوي متن یا نوې کلمې په اړه یوه خلاصه پوښتنه وکړئ.', mathTip1: 'د ورځني ژوند یوه لنډه حسابي پوښتنه په ګډه تمرین کړئ.', mathTip2: 'له زده‌کوونکي وغواړئ چې ګام په ګام ووایي څنګه یې خپل ځواب وڅېړه.' },
+    uk: { label: 'Нотатки: Українська (Ukrainian)', native: 'Українська', dir: 'ltr', readHead: 'Нотатка про прогрес у читанні', mathHead: 'Нотатка про прогрес у математиці', subRead: 'Неформальне оновлення щодо практики читання в класі (не стандартизований тест).', subMath: 'Неформальне оновлення щодо практики математики в класі (не стандартизований тест).', stepRead: 'Поточний крок читання:', stepMath: 'Поточний крок математики:', stepWord: 'Крок', minLbl: 'Тижнева активна практика:', minOf: 'із', minEnd: 'хвилин', ideas: 'Ідеї на 5 хвилин удома', prog: 'Нотатка про прогрес:', docTitle: 'Нотатки про прогрес для родин', dateLbl: 'Дата:', readTip1: 'Прочитайте разом короткий уривок уголос і підтримайте наполегливість дитини.', readTip2: 'Поставте одне відкрите запитання про зміст прочитаного або будову нового слова.', mathTip1: 'Разом розв’яжіть одну коротку щоденну задачу на лічбу чи вимірювання.', mathTip2: 'Попросіть дитину крок за кроком пояснити, як вона перевірила свою відповідь.' },
+    ru: { label: 'Заметки: Русский (Russian)', native: 'Русский', dir: 'ltr', readHead: 'Заметка о прогрессе в чтении', mathHead: 'Заметка о прогрессе в математике', subRead: 'Неформальная информация о практике чтения в классе (не стандартизированный тест).', subMath: 'Неформальная информация о практике математики в классе (не стандартизированный тест).', stepRead: 'Текущий шаг чтения:', stepMath: 'Текущий шаг математики:', stepWord: 'Шаг', minLbl: 'Еженедельная активная практика:', minOf: 'из', minEnd: 'минут', ideas: 'Идеи на 5 минут дома', prog: 'Заметка о прогрессе:', docTitle: 'Заметки о прогрессе для семей', dateLbl: 'Дата:', readTip1: 'Прочитайте вместе короткий абзац вслух и похвалите за старание.', readTip2: 'Задайте один открытый вопрос о смысле текста или частях нового слова.', mathTip1: 'Решите вместе одну короткую бытовую задачу (время, покупки или измерения).', mathTip2: 'Попросите объяснить шаг за шагом, как был проверен ответ.' },
+    hi: { label: 'नोट्स: हिन्दी (Hindi)', native: 'हिन्दी', dir: 'ltr', readHead: 'पठन प्रगति नोट', mathHead: 'गणित प्रगति नोट', subRead: 'कक्षा में अभ्यास का अनौपचारिक विवरण (मानकीकृत परीक्षा नहीं)।', subMath: 'कक्षा में गणित अभ्यास का अनौपचारिक विवरण (मानकीकृत परीक्षा नहीं)।', stepRead: 'वर्तमान पठन चरण:', stepMath: 'वर्तमान गणित चरण:', stepWord: 'चरण', minLbl: 'साप्ताहिक सक्रिय अभ्यास:', minOf: 'में से', minEnd: 'मिनट', ideas: 'घर पर 5 मिनट के सुझाव', prog: 'प्रगति नोट:', docTitle: 'परिवारों के लिए प्रगति नोट्स', dateLbl: 'दिनांक:', readTip1: 'साथ मिलकर एक छोटा अनुच्छेद ज़ोर से पढ़ें और नियमित प्रयास की सराहना करें।', readTip2: 'पढ़ी हुई बात या किसी नए शब्द के हिस्से पर एक खुला प्रश्न पूछें।', mathTip1: 'रोज़मर्रा की किसी छोटी संख्या या समय की पहेली का साथ में अभ्यास करें।', mathTip2: 'बच्चे से पूछें कि उन्होंने अपना उत्तर चरण-दर-चरण कैसे जाँचा।' },
+    bn: { label: 'নোট: বাংলা (Bengali)', native: 'বাংলা', dir: 'ltr', readHead: 'পড়ার অগ্রগতি নোট', mathHead: 'গণিতের অগ্রগতি নোট', subRead: 'শ্রেণিকক্ষের অনানুষ্ঠানিক অনুশীলনের তথ্য (মানসম্মত পরীক্ষা নয়)।', subMath: 'শ্রেণিকক্ষের অনানুষ্ঠানিক গণিত অনুশীলনের তথ্য (মানসম্মত পরীক্ষা নয়)।', stepRead: 'বর্তমান পড়ার ধাপ:', stepMath: 'বর্তমান গণিতের ধাপ:', stepWord: 'ধাপ', minLbl: 'সাপ্তাহিক সক্রিয় অনুশীলন:', minOf: 'এর মধ্যে', minEnd: 'মিনিট', ideas: 'বাড়িতে ৫ মিনিটের ধারণা', prog: 'অগ্রগতি নোট:', docTitle: 'পরিবারের জন্য অগ্রগতি নোট', dateLbl: 'তারিখ:', readTip1: 'একসাথে ছোট একটি অনুচ্ছেদ জোরে পড়ুন এবং নিয়মিত চেষ্টার প্রশংসা করুন।', readTip2: 'গল্পের মূল কথা বা নতুন কোনো শব্দের অংশ নিয়ে একটি খোলা প্রশ্ন করুন।', mathTip1: 'দৈনন্দিন কাজের মাঝে ছোট একটি হিসাব একসাথে অনুশীলন করুন।', mathTip2: 'শিক্ষার্থীকে ধাপে ধাপে ব্যাখ্যা করতে বলুন কীভাবে উত্তরটি যাচাই করেছে।' },
+    ur: { label: 'نوٹس: اردو (Urdu)', native: 'اردو', dir: 'rtl', readHead: 'پڑھنے کی پیش رفت کا نوٹ', mathHead: 'ریاضی کی پیش رفت کا نوٹ', subRead: 'کلاس میں مشق کی غیر رسمی اطلاع (یہ کوئی معیاری امتحان نہیں ہے)۔', subMath: 'کلاس میں ریاضی کی مشق کی غیر رسمی اطلاع (یہ کوئی معیاری امتحان نہیں ہے)۔', stepRead: 'موجودہ پڑھنے کا مرحلہ:', stepMath: 'موجودہ ریاضی کا مرحلہ:', stepWord: 'مرحلہ', minLbl: 'ہفتہ وار فعال مشق:', minOf: 'از', minEnd: 'منٹ', ideas: 'گھر پر 5 منٹ کی سرگرمیاں', prog: 'پیش رفت کا نوٹ:', docTitle: 'خاندان کے لیے پیش رفت کے نوٹس', dateLbl: 'تاریخ:', readTip1: 'ساتھ مل کر ایک مختصر پیراگراف بلند آواز سے پڑھیں اور مستقل کوشش کی حوصلہ افزائی کریں۔', readTip2: 'پڑھی ہوئی عبارت یا کسی نئے لفظ کے حصوں کے بارے میں ایک کھلا سوال پوچھیں۔', mathTip1: 'روزمرہ زندگی کا ایک مختصر حسابی سوال ساتھ مل کر حل کریں۔', mathTip2: 'طالب علم سے پوچھیں کہ اس نے مرحلہ وار اپنا جواب کیسے جانچا۔' },
+    ne: { label: 'नोटहरू: नेपाली (Nepali)', native: 'नेपाली', dir: 'ltr', readHead: 'पठन प्रगति नोट', mathHead: 'गणित प्रगति नोट', subRead: 'कक्षाको अनौपचारिक अभ्यास विवरण (मानकीकृत परीक्षा होइन)।', subMath: 'कक्षाको अनौपचारिक गणित अभ्यास विवरण (मानकीकृत परीक्षा होइन)।', stepRead: 'हालको पठन चरण:', stepMath: 'हालको गणित चरण:', stepWord: 'चरण', minLbl: 'साप्ताहिक सक्रिय अभ्यास:', minOf: 'मध्ये', minEnd: 'मिनेट', ideas: 'घरमा ५ मिनेटका उपायहरू', prog: 'प्रगति नोट:', docTitle: 'परिवारका लागि प्रगति नोटहरू', dateLbl: 'मिति:', readTip1: 'सँगै सानो अनुच्छेद ठूलो स्वरमा पढ्नुहोस् र निरन्तर प्रयासको प्रशंसा गर्नुहोस्।', readTip2: 'पढेको कुरा वा नयाँ शब्दको भागबारे एउटा खुला प्रश्न सोध्नुहोस्।', mathTip1: 'दैनिक जीवनको सानो हिसाब सँगै अभ्यास गर्नुहोस्।', mathTip2: 'विद्यार्थीलाई आफ्नो उत्तर कसरी जाँचियो भनेर चरणबद्ध बताउन लगाउनुहोस्।' },
+    ko: { label: '안내: 한국어 (Korean)', native: '한국어', dir: 'ltr', readHead: '읽기 진도 안내', mathHead: '수학 진도 안내', subRead: '수업 중 비공식 연습 현황 안내(표준화 시험이 아닙니다).', subMath: '수업 중 비공식 수학 연습 현황 안내(표준화 시험이 아닙니다).', stepRead: '현재 읽기 단계:', stepMath: '현재 수학 단계:', stepWord: '단계', minLbl: '주간 적극 연습 시간:', minOf: '/', minEnd: '분', ideas: '가정에서 5분 실천 아이디어', prog: '진도 메모:', docTitle: '가정용 학습 진도 안내', dateLbl: '날짜:', readTip1: '짧은 문단을 함께 소리 내어 읽고 꾸준한 노력을 칭찬해 주세요.', readTip2: '읽은 내용의 핵심 단서나 새 단어의 구성에 대해 열린 질문을 해 보세요.', mathTip1: '일상 속 간단한 수 세기나 시간·길이 문제를 함께 풀어 보세요.', mathTip2: '답을 어떻게 단계별로 검산했는지 학생이 직접 설명해 보게 해 주세요.' },
+    tl: { label: 'Tala: Tagalog (Tagalog)', native: 'Tagalog', dir: 'ltr', readHead: 'Tala ng Pag-unlad sa Pagbasa', mathHead: 'Tala ng Pag-unlad sa Matematika', subRead: 'Impormal na ulat ng pagsasanay sa klase (hindi ito opisyal na pagsusulit).', subMath: 'Impormal na ulat ng pagsasanay sa matematika sa klase (hindi ito opisyal na pagsusulit).', stepRead: 'Kasalukuyang Hakbang sa Pagbasa:', stepMath: 'Kasalukuyang Hakbang sa Matematika:', stepWord: 'Hakbang', minLbl: 'Lingguhang Aktibong Pagsasanay:', minOf: 'sa', minEnd: 'minuto', ideas: '5-Minutong Ideya sa Bahay', prog: 'Tala ng Pag-unlad:', docTitle: 'Mga Tala ng Pag-unlad para sa Pamilya', dateLbl: 'Petsa:', readTip1: 'Magbasa nang malakas ng isang maikling talata nang sabay at purihin ang sipag.', readTip2: 'Magtanong ng isang bukas na tanong tungkol sa binasa o sa bagong salita.', mathTip1: 'Magsanay nang magkasama sa isang mabilis na tanong sa bilang sa araw-araw.', mathTip2: 'Hilingin sa mag-aaral na ipaliwanag nang hakbang-hakbang kung paano niya sinuri ang sagot.' },
+  };
+
+  function getCaregiverLanguages() {
+    var bi = root && root.AlloPacketStationBilingual;
+    var codes = ['en'];
+    var sourceList = (bi && Array.isArray(bi.ALL_LANGUAGES) && bi.ALL_LANGUAGES.length)
+      ? bi.ALL_LANGUAGES
+      : CAREGIVER_LANG_ORDER.slice(1);
+    sourceList.forEach(function (c) {
+      var norm = String(c || '').trim().toLowerCase();
+      if (norm && codes.indexOf(norm) < 0 && Object.prototype.hasOwnProperty.call(CAREGIVER_LANG_META, norm)) {
+        codes.push(norm);
+      }
+    });
+    CAREGIVER_LANG_ORDER.forEach(function (c) {
+      if (codes.indexOf(c) < 0) codes.push(c);
+    });
+    return codes;
+  }
+
+  function normalizeCaregiverLang(raw) {
+    var code = String(raw || '').trim().toLowerCase();
+    if (/[-_]/.test(code)) code = code.split(/[-_]/)[0];
+    return Object.prototype.hasOwnProperty.call(CAREGIVER_LANG_META, code) ? code : 'en';
+  }
+
   function buildSampleSchoolDataset() {
     var classes = [
       { id: 'cls_rm104', school_id: 'sch_east', name: 'Room 104 — Foundational Readers', teacher_id: 't_morales', grade_band: 'Early Elementary' },
@@ -59,13 +518,16 @@
         usageSummary: { met: 3, onTrack: 1, needsMinutes: 1, metPct: 60 },
         skillGroups: [
           {
-            id: 'step4:digraph_sh_ch', step: 4, skillCode: 'digraph_sh_ch', skillName: 'sh vs ch digraphs',
+            id: 'step4:digraph_sh_ch', domain: 'reading', step: 4, skillCode: 'digraph_sh_ch', skillName: 'sh vs ch digraphs',
             students: [{ code: 'RiverFox4', displayAlias: 'RiverFox4' }, { code: 'CedarOwl2', displayAlias: 'CedarOwl2' }],
             words: ['ship', 'chop', 'fish', 'chin'],
             diStudioHref: 'packets-chain-teach.html#words=ship%2Cchop%2Cfish%2Cchin',
             diStudioLabel: 'Digraph Chaining DI Script',
             skillBuilderHref: 'packets-pathway.html#step=4&builder=1',
-            weekPlannerHref: 'packets-week-planner.html#learners=RiverFox4%2CCedarOwl2',
+            weekPlannerHref: buildWeekPlannerHrefForGroup({
+              domain: 'reading', step: 4, skillCode: 'digraph_sh_ch', skillName: 'sh vs ch digraphs',
+              students: [{ code: 'RiverFox4' }, { code: 'CedarOwl2' }], words: ['ship', 'chop', 'fish', 'chin'],
+            }),
           },
         ],
         students: [
@@ -83,13 +545,16 @@
         usageSummary: { met: 2, onTrack: 2, needsMinutes: 0, metPct: 50 },
         skillGroups: [
           {
-            id: 'step9:syllable_cle', step: 9, skillCode: 'syllable_cle', skillName: 'Consonant-le syllable split',
+            id: 'step9:syllable_cle', domain: 'reading', step: 9, skillCode: 'syllable_cle', skillName: 'Consonant-le syllable split',
             students: [{ code: 'PineHawk5', displayAlias: 'PineHawk5' }, { code: 'BrookWren8', displayAlias: 'BrookWren8' }],
             words: ['candle', 'turtle', 'maple'],
             diStudioHref: 'packets-morphology-teach.html#words=candle%2Cturtle%2Cmaple',
             diStudioLabel: 'Syllable Split DI Script',
             skillBuilderHref: 'packets-pathway.html#step=9&builder=1',
-            weekPlannerHref: 'packets-week-planner.html#learners=PineHawk5%2CBrookWren8',
+            weekPlannerHref: buildWeekPlannerHrefForGroup({
+              domain: 'reading', step: 9, skillCode: 'syllable_cle', skillName: 'Consonant-le syllable split',
+              students: [{ code: 'PineHawk5' }, { code: 'BrookWren8' }], words: ['candle', 'turtle', 'maple'],
+            }),
           },
         ],
         students: [
@@ -139,54 +604,102 @@
     return { source: 'demo', classes: classes, classDashboards: classDashboards, schoolBoard: schoolBoard, districtBoard: districtBoard };
   }
 
-  function buildLocalBoardFromSessions(sessions) {
+  function buildLocalDomainBucket(sessions, domain, classId, className, gradeBand) {
+    var maxStep = domain === 'math' ? 20 : 16;
     var byStudent = Object.create(null);
     var skillMap = Object.create(null);
-    var stepDist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 };
+    var stepDist = {};
+    for (var sd = 1; sd <= maxStep; sd += 1) stepDist[sd] = 0;
 
-    (sessions || []).forEach(function (s) {
-      var code = String(s.learner || 'Reader').trim() || 'Reader';
+    function recordAlert(st, code, stepN, rawSkillCode, rawSkillName, word, preferredStudio) {
+      var clampedStep = clampStepForDomain(stepN, domain);
+      var skillCode = String(rawSkillCode || 'pattern').replace(/^step[_\s-]?\d+[:_]?/i, '') || 'pattern';
+      var skillName = String(rawSkillName || skillCode.replace(/_/g, ' '));
+      var key = (domain === 'math' ? 'math:' : '') + 'step' + clampedStep + ':' + skillCode;
+      var al = {
+        id: key, domain: domain, step: clampedStep, skillCode: skillCode, skillName: skillName,
+        word: String(word || ''), preferredStudio: String(preferredStudio || ''),
+      };
+      st.alertMap[key] = al;
+      if (!skillMap[key]) {
+        skillMap[key] = {
+          id: key, domain: domain, step: clampedStep, skillCode: skillCode, skillName: skillName,
+          preferredStudio: al.preferredStudio, students: [], words: [],
+        };
+      }
+      if (!skillMap[key].students.some(function (x) { return x.code === code; })) {
+        skillMap[key].students.push({ code: code, displayAlias: code });
+      }
+      if (al.word && skillMap[key].words.indexOf(al.word) < 0) skillMap[key].words.push(al.word);
+    }
+
+    (sessions || []).forEach(function (rawS) {
+      var s = normalizeDroppedBackpack(rawS) || rawS;
+      if (!s || typeof s !== 'object') return;
+      var code = String(s.learner || s.learnerCode || (domain === 'math' ? 'MathLearner' : 'Reader')).trim() || (domain === 'math' ? 'MathLearner' : 'Reader');
       if (!byStudent[code]) {
-        byStudent[code] = { code: code, displayAlias: code, classId: 'local_drop', currentStep: 1, weeklyMs: 0, itemsTotal: 0, itemsFirstTry: 0, alertMap: Object.create(null) };
+        byStudent[code] = {
+          code: code, displayAlias: code, classId: classId, domain: domain, maxStep: maxStep,
+          currentStep: 1, weeklyMs: 0, weeklyGoalMin: Number(s.weeklyGoalMin) || 45,
+          itemsTotal: 0, itemsFirstTry: 0, alertMap: Object.create(null),
+        };
       }
       var st = byStudent[code];
-      st.weeklyMs += Math.max(60000, Number(s.activeMs || s.durationMs || 0));
-      var titleM = /step\s+(\d+)/i.exec(String(s.title || s.lessonTitle || ''));
-      if (titleM) st.currentStep = Math.max(st.currentStep, Math.min(10, Number(titleM[1]) || 1));
+      if (Number(s.weeklyGoalMin) >= 15) st.weeklyGoalMin = Math.max(15, Math.min(120, Number(s.weeklyGoalMin)));
+      var sessMs = Number(s.activeMs || s.durationMs || (s.activeS != null ? s.activeS * 1000 : (s.durationS != null ? s.durationS * 1000 : 0)));
+      st.weeklyMs += Math.max(60000, Number.isFinite(sessMs) ? sessMs : 0);
+
+      var explicitStep = Number(s.currentStep || s.pathwayStep || (s.packet && s.packet.pathwayStep) || 0);
+      if (explicitStep >= 1) st.currentStep = Math.max(st.currentStep, clampStepForDomain(explicitStep, domain));
+      var titleAndId = [s.title, s.lessonTitle, s.packetId, s.packet && s.packet.id].filter(Boolean).join(' ');
+      var titleM = /step[_\s-]?(\d+)/i.exec(titleAndId);
+      if (titleM) st.currentStep = Math.max(st.currentStep, clampStepForDomain(titleM[1], domain));
+      if (domain === 'math' && s.hsRti && s.hsRti.activeDomainId && HS_RTI_DOMAIN_STEPS[s.hsRti.activeDomainId]) {
+        st.currentStep = Math.max(st.currentStep, HS_RTI_DOMAIN_STEPS[s.hsRti.activeDomainId]);
+      }
 
       (s.items || []).forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
         st.itemsTotal += 1;
         if (it.correct && (it.firstTry || Number(it.tries || it.attempts || 1) <= 1)) st.itemsFirstTry += 1;
         var rawTag = String(it.target || it.itemId || it.missedSound || it.missed_sound || it.sound || '');
-        var sm = /step[_\s-]?(\d+)/i.exec(rawTag);
-        if (sm) st.currentStep = Math.max(st.currentStep, Math.min(10, Number(sm[1]) || 1));
+        var sm = /step[_\s-]?(\d+)/i.exec(rawTag) || (domain === 'math' ? /^mp-s(\d+)-/i.exec(String(it.itemId || '')) : null);
+        var itemStep = Number(it.step || 0) || (sm ? Number(sm[1]) : 0) || (domain === 'math' && it.domainId && HS_RTI_DOMAIN_STEPS[it.domainId] ? HS_RTI_DOMAIN_STEPS[it.domainId] : 0);
+        if (itemStep >= 1) st.currentStep = Math.max(st.currentStep, clampStepForDomain(itemStep, domain));
         var act = String(it.activity || '').toLowerCase();
         var tk = String(it.teachKind || it.teach_kind || '').toLowerCase();
-        if (act === 'pathway_needs_teacher' || tk === 'needs_teacher') {
-          var stepN = sm ? Math.max(1, Math.min(10, Number(sm[1]) || 1)) : st.currentStep;
-          var skillCode = rawTag.replace(/^step[_\s-]?\d+[:_]?/i, '') || 'pattern';
-          var key = 'step' + stepN + ':' + skillCode;
-          var al = { id: key, step: stepN, skillCode: skillCode, skillName: skillCode.replace(/_/g, ' '), word: String(it.word || '') };
-          st.alertMap[key] = al;
-          if (!skillMap[key]) {
-            skillMap[key] = { id: key, step: stepN, skillCode: skillCode, skillName: al.skillName, students: [], words: [] };
-          }
-          if (!skillMap[key].students.some(function (x) { return x.code === code; })) {
-            skillMap[key].students.push({ code: code, displayAlias: code });
-          }
-          if (al.word && skillMap[key].words.indexOf(al.word) < 0) skillMap[key].words.push(al.word);
+        if (act === 'pathway_needs_teacher' || tk === 'needs_teacher' || it.needsTeacher === true) {
+          var stepN = itemStep >= 1 ? clampStepForDomain(itemStep, domain) : st.currentStep;
+          var skillCode = rawTag.replace(/^step[_\s-]?\d+[:_]?/i, '') || String(it.domainId || it.strand || 'pattern');
+          recordAlert(st, code, stepN, skillCode, skillCode.replace(/_/g, ' '), String(it.word || ''), it.studioHref || '');
         }
+      });
+
+      var topAlerts = Array.isArray(s.needsTeacherAlerts) ? s.needsTeacherAlerts
+        : (Array.isArray(s.needsTeacherQueue) ? s.needsTeacherQueue : []);
+      topAlerts.forEach(function (al) {
+        if (!al || al.resolved) return;
+        var aStep = clampStepForDomain(al.step || (al.domainId && HS_RTI_DOMAIN_STEPS[al.domainId]) || st.currentStep, domain);
+        st.currentStep = Math.max(st.currentStep, aStep);
+        recordAlert(
+          st, code, aStep,
+          al.skillCode || al.strand || al.domainId || ('step_' + aStep),
+          al.skillName || al.milestoneName || al.domainLabel || '',
+          al.word || al.expression || '',
+          al.studioHref || ''
+        );
       });
     });
 
     var students = Object.keys(byStudent).sort().map(function (k) {
       var r = byStudent[k];
       var mins = Math.round(r.weeklyMs / 60000);
-      var pct = Math.min(100, Math.round((mins / 45) * 100));
+      var goal = r.weeklyGoalMin || 45;
+      var pct = Math.min(100, Math.round((mins / goal) * 100));
       stepDist[r.currentStep] = (stepDist[r.currentStep] || 0) + 1;
       return {
-        code: r.code, displayAlias: r.displayAlias, classId: 'local_drop',
-        currentStep: r.currentStep, weeklyMinutes: mins, weeklyGoalMin: 45,
+        code: r.code, displayAlias: r.displayAlias, classId: classId, domain: domain, maxStep: maxStep,
+        currentStep: r.currentStep, weeklyMinutes: mins, weeklyGoalMin: goal,
         usagePct: pct, usageStatus: pct >= 100 ? 'met' : (pct >= 50 ? 'on_track' : 'needs_minutes'),
         firstTryPct: r.itemsTotal ? Math.round((r.itemsFirstTry / r.itemsTotal) * 100) : null,
         needsTeacherAlerts: Object.keys(r.alertMap).map(function (ak) { return r.alertMap[ak]; }),
@@ -195,17 +708,29 @@
 
     var skillGroups = Object.keys(skillMap).map(function (k) {
       var g = skillMap[k];
+      if (domain === 'math') {
+        var mathStudio = resolveMathDiStudio(g.step, g.skillCode, g.skillName, g.preferredStudio);
+        return {
+          id: g.id, domain: 'math', step: g.step, skillCode: g.skillCode, skillName: g.skillName,
+          students: g.students, words: g.words,
+          diStudioHref: mathStudio.href,
+          diStudioLabel: 'Launch 5-min Math DI (' + mathStudio.label + ' · Step ' + g.step + ')',
+          skillBuilderHref: 'packets-math-pathway.html#step=' + g.step + '&builder=1',
+          oralCheckHref: 'packets-check.html',
+          weekPlannerHref: buildWeekPlannerHrefForGroup(g),
+        };
+      }
       var studio = g.step <= 2 ? 'packets-make.html#teach=1'
         : (g.step <= 6 ? 'packets-chain-teach.html'
           : (g.step <= 8 ? 'packets-spelling-teach.html' : 'packets-morphology-teach.html'));
       var diHref = studio + (g.step > 2 && g.words.length ? ('#words=' + encodeURIComponent(g.words.join(','))) : '');
-      var codes = g.students.map(function (x) { return x.code; }).join(',');
       return {
-        id: g.id, step: g.step, skillCode: g.skillCode, skillName: g.skillName,
+        id: g.id, domain: 'reading', step: g.step, skillCode: g.skillCode, skillName: g.skillName,
         students: g.students, words: g.words,
         diStudioHref: diHref, diStudioLabel: 'Launch 5-min Live DI Script (Step ' + g.step + ')',
         skillBuilderHref: 'packets-pathway.html#step=' + g.step + '&builder=1',
-        weekPlannerHref: 'packets-week-planner.html#learners=' + encodeURIComponent(codes),
+        oralCheckHref: 'packets-literacy-cbm.html',
+        weekPlannerHref: buildWeekPlannerHrefForGroup(g),
       };
     }).sort(function (a, b) { return b.students.length - a.students.length || a.step - b.step; });
 
@@ -213,30 +738,110 @@
     var onTrack = students.filter(function (s) { return s.usageStatus === 'on_track'; }).length;
     var needMin = students.filter(function (s) { return s.usageStatus === 'needs_minutes'; }).length;
     var alerts = students.reduce(function (acc, s) { return acc + s.needsTeacherAlerts.length; }, 0);
-    var cls = { id: 'local_drop', school_id: 'local_school', name: 'Dropped Local Files', grade_band: 'Local' };
+    var cls = { id: classId, school_id: 'local_school', name: className, grade_band: gradeBand, domain: domain, maxStep: maxStep };
+    var metPct = students.length ? Math.round((met / students.length) * 100) : 0;
+
+    return {
+      domain: domain,
+      maxStep: maxStep,
+      cls: cls,
+      dashboard: {
+        scope: 'class', domain: domain, maxStep: maxStep, classInfo: cls, studentCount: students.length,
+        usageSummary: { met: met, onTrack: onTrack, needsMinutes: needMin, metPct: metPct },
+        skillGroups: skillGroups, students: students,
+      },
+      classSummary: { id: classId, name: className, gradeBand: gradeBand, domain: domain, studentCount: students.length, usageMetPct: metPct, activeAlerts: alerts },
+      stepDistribution: stepDist,
+      met: met,
+      alerts: alerts,
+      students: students,
+      skillGroups: skillGroups,
+    };
+  }
+
+  function buildLocalBoardFromSessions(sessions) {
+    var readingSessions = [];
+    var mathSessions = [];
+    (sessions || []).forEach(function (rawS) {
+      if (!rawS || typeof rawS !== 'object') return;
+      var s = normalizeDroppedBackpack(rawS) || rawS;
+      if (detectSessionDomain(s) === 'math') mathSessions.push(s);
+      else readingSessions.push(s);
+    });
+
+    var hasMath = mathSessions.length > 0;
+    var hasReading = readingSessions.length > 0 || !hasMath;
+    var readingBucket = hasReading
+      ? buildLocalDomainBucket(
+        readingSessions,
+        'reading',
+        'local_drop',
+        hasMath ? 'Dropped Local Files — Reading (Steps 1–16)' : 'Dropped Local Files',
+        hasMath ? 'Reading (Steps 1–16)' : 'Local'
+      )
+      : null;
+    var mathBucket = hasMath
+      ? buildLocalDomainBucket(
+        mathSessions,
+        'math',
+        'local_drop_math',
+        'Dropped Local Files — Guided Math (Steps 1–20)',
+        'Math (Steps 1–20)'
+      )
+      : null;
+
+    var emptyReadingDist = {};
+    for (var rd = 1; rd <= 16; rd += 1) emptyReadingDist[rd] = 0;
+
+    var classes = [];
+    var classDashboards = {};
+    var schoolClasses = [];
+    var totalStudents = 0;
+    var totalMet = 0;
+    var totalAlerts = 0;
+
+    if (readingBucket) {
+      classes.push(readingBucket.cls);
+      classDashboards[readingBucket.cls.id] = readingBucket.dashboard;
+      schoolClasses.push(readingBucket.classSummary);
+      totalStudents += readingBucket.students.length;
+      totalMet += readingBucket.met;
+      totalAlerts += readingBucket.alerts;
+    }
+    if (mathBucket) {
+      classes.push(mathBucket.cls);
+      classDashboards[mathBucket.cls.id] = mathBucket.dashboard;
+      schoolClasses.push(mathBucket.classSummary);
+      totalStudents += mathBucket.students.length;
+      totalMet += mathBucket.met;
+      totalAlerts += mathBucket.alerts;
+    }
+
+    var overallMetPct = totalStudents ? Math.round((totalMet / totalStudents) * 100) : 0;
 
     return {
       source: 'local',
-      classes: [cls],
-      classDashboards: {
-        local_drop: {
-          scope: 'class', classInfo: cls, studentCount: students.length,
-          usageSummary: { met: met, onTrack: onTrack, needsMinutes: needMin, metPct: students.length ? Math.round((met / students.length) * 100) : 0 },
-          skillGroups: skillGroups, students: students,
-        },
+      localSessions: sessions,
+      domains: {
+        reading: readingBucket ? { maxStep: 16, students: readingBucket.students, skillGroups: readingBucket.skillGroups, stepDistribution: readingBucket.stepDistribution } : null,
+        math: mathBucket ? { maxStep: 20, students: mathBucket.students, skillGroups: mathBucket.skillGroups, stepDistribution: mathBucket.stepDistribution } : null,
       },
+      classes: classes,
+      classDashboards: classDashboards,
       schoolBoard: {
         scope: 'school', school: { id: 'local_school', name: 'Local Dropped Files' },
-        classCount: 1, studentCount: students.length,
-        usageMetPct: students.length ? Math.round((met / students.length) * 100) : 0,
-        activeAlerts: alerts, stepDistribution: stepDist,
-        classes: [{ id: 'local_drop', name: cls.name, gradeBand: 'Local', studentCount: students.length, usageMetPct: students.length ? Math.round((met / students.length) * 100) : 0, activeAlerts: alerts }],
+        classCount: classes.length, studentCount: totalStudents,
+        usageMetPct: overallMetPct, activeAlerts: totalAlerts,
+        hasReading: readingSessions.length > 0,
+        hasMath: hasMath,
+        stepDistribution: readingBucket ? readingBucket.stepDistribution : emptyReadingDist,
+        mathStepDistribution: mathBucket ? mathBucket.stepDistribution : null,
+        classes: schoolClasses,
       },
       districtBoard: {
-        scope: 'district', schoolCount: 1, studentCount: students.length,
-        usageMetPct: students.length ? Math.round((met / students.length) * 100) : 0,
-        activeAlerts: alerts,
-        schools: [{ id: 'local_school', name: 'Local Dropped Files', classCount: 1, studentCount: students.length, usageMetPct: students.length ? Math.round((met / students.length) * 100) : 0, activeAlerts: alerts }],
+        scope: 'district', schoolCount: 1, studentCount: totalStudents,
+        usageMetPct: overallMetPct, activeAlerts: totalAlerts,
+        schools: [{ id: 'local_school', name: 'Local Dropped Files', classCount: classes.length, studentCount: totalStudents, usageMetPct: overallMetPct, activeAlerts: totalAlerts }],
       },
     };
   }
@@ -244,30 +849,231 @@
   function init() {
     var syncMod = root.AlloDistrictSync;
     var syncClient = syncMod ? syncMod.createSyncClient() : null;
-    var reader = root.AlloPacketResultsReader;
+    var reader = root.AlloPacketResults || root.AlloPacketResultsReader;
+    var sourceRevision = 0;
+    // Keep the code-to-tag key out of both the data objects and their exports.
+    var localCohorts = new WeakMap(), mountCohortEditor = null;
 
+    var DC_CVD_KEY = 'alloflow_dc_cvd_v1';
     var state = {
       dataset: null,
       activeTab: 'class',
+      activeExecTab: 'triage',
       activeClassId: '',
       liveMode: false,
       rosterQuery: '',
       rosterFilter: 'all',
       rosterSort: 'code',
+      cvdPalette: false,
     };
 
+    function ensureSrStatus() {
+      var node = $('dc-sr-status');
+      if (!node && typeof document !== 'undefined' && document.body) {
+        node = document.createElement('div');
+        node.id = 'dc-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var text = msg == null ? '' : String(msg);
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = text;
+    }
+
+    function prefersReducedMotion() {
+      try {
+        return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+          && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function scrollIntoViewRespectingMotion(node, opts) {
+      if (!node || typeof node.scrollIntoView !== 'function') return;
+      var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+      var block = (opts && opts.block) || 'nearest';
+      try {
+        node.scrollIntoView({ behavior: behavior, block: block });
+      } catch (_) {
+        try { node.scrollIntoView(); } catch (__) {}
+      }
+    }
+
+    function isEditableTarget(target) {
+      if (!target) return false;
+      var tag = target.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+    }
+
+    function readDcCvdPref() {
+      try {
+        var ls = root && root.localStorage;
+        return !!(ls && typeof ls.getItem === 'function' && ls.getItem(DC_CVD_KEY) === '1');
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function writeDcCvdPref(on) {
+      try {
+        var ls = root && root.localStorage;
+        if (!ls) return;
+        if (on && typeof ls.setItem === 'function') ls.setItem(DC_CVD_KEY, '1');
+        else if (!on && typeof ls.removeItem === 'function') ls.removeItem(DC_CVD_KEY);
+      } catch (_) {}
+    }
+
+    function applyCvdPalette(on) {
+      state.cvdPalette = !!on;
+      if (typeof document !== 'undefined' && document.documentElement) {
+        if (state.cvdPalette) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else document.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('dc-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', state.cvdPalette ? 'true' : 'false');
+        btn.textContent = state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette';
+      }
+      if (state.dataset) {
+        renderSchoolPanel(state.dataset.schoolBoard);
+      }
+    }
+
+    function toggleCvdPalette() {
+      applyCvdPalette(!state.cvdPalette);
+      writeDcCvdPref(state.cvdPalette);
+      announce(state.cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+
+    function mountCvdPaletteToggle() {
+      if ($('dc-cvd-toggle') || typeof document === 'undefined') return $('dc-cvd-toggle');
+      var host = document.querySelector('.dc-quick-bar') || document.querySelector('.dc-filter-row') || $('dc-exec-tabs');
+      if (!host) return null;
+      var btn = el('button', 'dc-btn', state.cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+      btn.type = 'button';
+      btn.id = 'dc-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', state.cvdPalette ? 'true' : 'false');
+      btn.addEventListener('click', toggleCvdPalette);
+      host.appendChild(btn);
+      applyCvdPalette(state.cvdPalette);
+      return btn;
+    }
+
+    // Printed cards and individual evidence belong to the view that opened them.
+    var printRevision = 0;
+    function clearPrintPreview() {
+      printRevision++;
+      var sheet = $('dc-badges-sheet');
+      if (sheet) {
+        sheet.hidden = true;
+        sheet.removeAttribute('data-mtss-packet');
+        clear(sheet);
+      }
+      return printRevision;
+    }
+
+    var views = ['class', 'school', 'district', 'growth'];
+    var execViews = ['triage', 'milestones', 'rollup'];
+    var legacyToExec = { class: 'triage', school: 'milestones', district: 'rollup', growth: 'rollup' };
+    var execToLegacy = { triage: 'class', milestones: 'school', rollup: 'district' };
+
+    function syncExecTabVisuals(execName) {
+      state.activeExecTab = execName;
+      execViews.forEach(function (ev) {
+        var eBtn = $('dc-exec-tab-' + ev);
+        var ePanel = $('dc-exec-panel-' + ev);
+        if (eBtn) {
+          eBtn.setAttribute('aria-selected', ev === execName ? 'true' : 'false');
+          eBtn.tabIndex = ev === execName ? 0 : -1;
+        }
+        if (ePanel) ePanel.classList.toggle('dc-tab-hidden', ev !== execName);
+      });
+    }
+
     function setTab(tabName) {
+      if (tabName !== state.activeTab) clearPrintPreview();
       state.activeTab = tabName;
-      ['class', 'school', 'district', 'growth'].forEach(function (t) {
+      views.forEach(function (t) {
         var btn = $('dc-tab-' + t);
         var panel = $('dc-panel-' + t);
-        if (btn) btn.setAttribute('aria-selected', t === tabName ? 'true' : 'false');
+        if (btn) {
+          btn.setAttribute('aria-selected', t === tabName ? 'true' : 'false');
+          btn.tabIndex = t === tabName ? 0 : -1;
+        }
         if (panel) panel.hidden = t !== tabName;
       });
+      syncExecTabVisuals(legacyToExec[tabName] || 'triage');
       var pulseBar = $('dc-pulse-bar');
       if (pulseBar && state.dataset) {
         pulseBar.hidden = tabName !== 'class';
       }
+      var activeBtn = $('dc-tab-' + tabName);
+      if (activeBtn) announce('Switched view to ' + activeBtn.textContent + '.');
+    }
+
+    function setExecTab(execName, opts) {
+      var target = execViews.indexOf(execName) >= 0 ? execName : 'triage';
+      if (target !== state.activeExecTab) clearPrintPreview();
+      syncExecTabVisuals(target);
+      var legacyPrimary = execToLegacy[target] || 'class';
+      state.activeTab = legacyPrimary;
+      views.forEach(function (t) {
+        var btn = $('dc-tab-' + t);
+        var panel = $('dc-panel-' + t);
+        if (btn) {
+          btn.setAttribute('aria-selected', t === legacyPrimary ? 'true' : 'false');
+          btn.tabIndex = t === legacyPrimary ? 0 : -1;
+        }
+        if (panel) {
+          if (target === 'rollup') panel.hidden = !(t === 'district' || t === 'growth');
+          else panel.hidden = t !== legacyPrimary;
+        }
+      });
+      var pulseBar = $('dc-pulse-bar');
+      if (pulseBar && state.dataset) {
+        pulseBar.hidden = target !== 'triage';
+      }
+      if (opts && opts.focusTab && $('dc-exec-tab-' + target)) {
+        $('dc-exec-tab-' + target).focus();
+      } else if (opts && opts.focusId && $(opts.focusId)) {
+        var fEl = $(opts.focusId);
+        if (typeof fEl.focus === 'function') {
+          try { fEl.focus(); } catch (_) {}
+        }
+      }
+      if (!opts || !opts.silent) {
+        var execBtn = $('dc-exec-tab-' + target);
+        if (execBtn) announce('Switched section to ' + execBtn.textContent + '.');
+      }
+      return target;
+    }
+
+    function applyExecHash(rawHash) {
+      var hash = String(rawHash != null ? rawHash : (typeof window !== 'undefined' && window.location ? window.location.hash : '') || '').trim().toLowerCase();
+      if (!hash || hash === '#') return null;
+      var token = hash.replace(/^#/, '').split('&')[0].replace(/^(?:tab|view|section)=/, '');
+      if (token === 'triage' || token === 'class' || token === 'di') {
+        return setExecTab('triage');
+      }
+      if (token === 'milestones' || token === 'school' || token === 'reading' || token === 'math') {
+        return setExecTab('milestones');
+      }
+      if (token === 'rollup' || token === 'district' || token === 'oneroster') {
+        return setExecTab('rollup');
+      }
+      if (token === 'pilot' || token === 'growth' || token === 'essa') {
+        return setExecTab('rollup', { focusId: 'dc-panel-growth' });
+      }
+      return null;
     }
 
     function svgEl(tag, attrs, text) {
@@ -280,24 +1086,39 @@
       return node;
     }
 
-    function renderStepBarChart(host, dist) {
+    function renderStepBarChart(host, dist, opts) {
       if (!host || typeof document.createElementNS !== 'function') return;
       clear(host);
+      var maxSteps = (opts && opts.maxSteps) || 16;
+      var cvdOn = !!state.cvdPalette;
+      var coreColor = cvdOn ? '#0072B2' : ((opts && opts.coreColor) || '#3730a3');
+      var upperColor = cvdOn ? (maxSteps > 16 ? '#CC79A7' : '#009E73') : ((opts && opts.upperColor) || '#059669');
+      var upperLabelColor = cvdOn ? '#0f172a' : ((opts && opts.upperLabelColor) || '#065f46');
+      var ariaLabel = (opts && opts.ariaLabel) || ('Students across Steps 1 to ' + maxSteps);
+      var colStep = maxSteps > 16 ? 40 : 48;
+      var barW = maxSteps > 16 ? 28 : 34;
+      var vbW = 36 + maxSteps * colStep;
       var maxVal = 1;
-      for (var i = 1; i <= 16; i += 1) {
+      for (var i = 1; i <= maxSteps; i += 1) {
         maxVal = Math.max(maxVal, Number((dist && dist[i]) || 0));
       }
-      var svg = svgEl('svg', { viewBox: '0 0 800 154', class: 'dc-svg-chart', role: 'img', 'aria-label': 'Students across Steps 1 to 16' });
-      svg.appendChild(svgEl('line', { x1: 14, y1: 118, x2: 786, y2: 118, stroke: '#cbd5e1', 'stroke-width': 2 }));
-      for (var s = 1; s <= 16; s += 1) {
+      var svg = svgEl('svg', { viewBox: '0 0 ' + vbW + ' 154', class: 'dc-svg-chart', role: 'img', 'aria-label': ariaLabel, 'data-cvd-palette': cvdOn ? 'okabe-ito' : 'default' });
+      svg.appendChild(svgEl('line', { x1: 14, y1: 118, x2: vbW - 14, y2: 118, stroke: '#cbd5e1', 'stroke-width': 2 }));
+      for (var s = 1; s <= maxSteps; s += 1) {
         var val = Number((dist && dist[s]) || 0);
         var h = val > 0 ? Math.max(12, Math.round((val / maxVal) * 86)) : 5;
-        var x = 18 + (s - 1) * 48;
+        var x = 18 + (s - 1) * colStep;
         var y = 118 - h;
-        var barFill = val > 0 ? (s <= 10 ? '#3730a3' : '#059669') : '#e2e8f0';
-        svg.appendChild(svgEl('rect', { x: x, y: y, width: 34, height: h, rx: 5, fill: barFill }));
-        svg.appendChild(svgEl('text', { x: x + 17, y: y - 5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 'bold', fill: '#0f172a' }, String(val)));
-        svg.appendChild(svgEl('text', { x: x + 17, y: 138, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': '600', fill: s <= 10 ? '#475569' : '#065f46' }, 'S' + s));
+        var barFill = val > 0 ? (s <= 10 ? coreColor : upperColor) : '#e2e8f0';
+        var barAttrs = { x: x, y: y, width: barW, height: h, rx: 5, fill: barFill, 'data-cvd-cue': s <= 10 ? 'core' : 'upper' };
+        if (val > 0 && s > 10) {
+          barAttrs.stroke = '#0f172a';
+          barAttrs['stroke-width'] = '1.5';
+          barAttrs['stroke-dasharray'] = '4 2';
+        }
+        svg.appendChild(svgEl('rect', barAttrs));
+        svg.appendChild(svgEl('text', { x: x + (barW / 2), y: y - 5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 'bold', fill: '#0f172a' }, String(val)));
+        svg.appendChild(svgEl('text', { x: x + (barW / 2), y: 138, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': '600', fill: s <= 10 ? '#475569' : upperLabelColor }, 'S' + s));
       }
       host.appendChild(svg);
     }
@@ -330,15 +1151,24 @@
     function buildSparklineSvg(series, goalMin) {
       var vals = Array.isArray(series) && series.length === 4 ? series : [0, 0, 0, 0];
       var maxV = Math.max(Number(goalMin) || 45, vals[0], vals[1], vals[2], vals[3], 10);
+      var cvdOn = !!state.cvdPalette;
       var svg = svgEl('svg', { viewBox: '0 0 260 95', class: 'dc-svg-chart', role: 'img', 'aria-label': 'Four-week active reading minutes' });
       var goalY = 72 - Math.round(((Number(goalMin) || 45) / maxV) * 56);
-      svg.appendChild(svgEl('line', { x1: 12, y1: goalY, x2: 248, y2: goalY, stroke: '#b45309', 'stroke-dasharray': '4 3', 'stroke-width': 1.5 }));
+      svg.appendChild(svgEl('line', { x1: 12, y1: goalY, x2: 248, y2: goalY, stroke: cvdOn ? '#D55E00' : '#b45309', 'stroke-dasharray': '4 3', 'stroke-width': 1.5 }));
       var labels = ['3w ago', '2w ago', 'Last wk', 'This wk'];
       vals.forEach(function (v, idx) {
         var h = Math.round((v / maxV) * 56);
         var x = 22 + idx * 60;
         var y = 72 - h;
-        svg.appendChild(svgEl('rect', { x: x, y: y, width: 32, height: Math.max(3, h), rx: 4, fill: v >= (Number(goalMin) || 45) ? '#15803d' : '#0f766e' }));
+        var metGoal = v >= (Number(goalMin) || 45);
+        var fill = cvdOn ? (metGoal ? '#009E73' : '#0072B2') : (metGoal ? '#15803d' : '#0f766e');
+        var attrs = { x: x, y: y, width: 32, height: Math.max(3, h), rx: 4, fill: fill, 'data-cvd-cue': metGoal ? 'met' : 'below-goal' };
+        if (!metGoal) {
+          attrs.stroke = '#0f172a';
+          attrs['stroke-width'] = '1.2';
+          attrs['stroke-dasharray'] = '3 2';
+        }
+        svg.appendChild(svgEl('rect', attrs));
         svg.appendChild(svgEl('text', { x: x + 16, y: y - 4, 'text-anchor': 'middle', 'font-size': 10, fill: '#0f172a' }, v + 'm'));
         svg.appendChild(svgEl('text', { x: x + 16, y: 88, 'text-anchor': 'middle', 'font-size': 10, fill: '#475569' }, labels[idx]));
       });
@@ -357,7 +1187,18 @@
       if (!cls) return;
       (cls.students || []).forEach(function (st) {
         if (st.code !== studentCode) return;
-        if (overrideObj.action === 'set_step') st.currentStep = Number(overrideObj.step) || st.currentStep;
+        if (overrideObj.action === 'set_step') {
+          var prevStep = st.currentStep;
+          var nextStep = clampStepForDomain(overrideObj.step || st.currentStep, st.domain || cls.domain || 'reading');
+          st.currentStep = nextStep;
+          var distMap = (st.domain === 'math' || cls.domain === 'math')
+            ? (state.dataset.schoolBoard && state.dataset.schoolBoard.mathStepDistribution)
+            : (state.dataset.schoolBoard && state.dataset.schoolBoard.stepDistribution);
+          if (distMap && prevStep !== nextStep) {
+            distMap[prevStep] = Math.max(0, Number(distMap[prevStep] || 0) - 1);
+            distMap[nextStep] = Number(distMap[nextStep] || 0) + 1;
+          }
+        }
         if (overrideObj.action === 'set_weekly_goal') {
           st.weeklyGoalMin = Number(overrideObj.weeklyGoalMin) || st.weeklyGoalMin;
           st.usagePct = Math.min(100, Math.round((st.weeklyMinutes / st.weeklyGoalMin) * 100));
@@ -379,6 +1220,7 @@
       clear(host);
       host.hidden = false;
       host.setAttribute('data-drawer-student', st.code);
+      host.setAttribute('data-class', state.activeClassId);
       var heading = el('h2', '', 'Learner Deep-Dive — ' + (st.displayAlias || st.code));
       heading.tabIndex = -1;
       host.appendChild(heading);
@@ -387,11 +1229,35 @@
       }
 
       var detail = null;
+      var openedDataset = state.dataset;
       if (state.liveMode && syncClient && syncClient.isConfigured()) {
         try {
           var resp = await syncClient.getStudentDetail(st.code);
           if (resp && resp.detail) detail = resp.detail;
         } catch (_) {}
+      }
+      if (host.hidden || heading.parentNode !== host || openedDataset !== state.dataset) return;
+      if (root.AlloPlaafp && openedDataset) {
+        var group = openedDataset.classDashboards[state.activeClassId];
+        root.AlloPlaafp.mount(host, {
+          reader: reader, sample: openedDataset.source === 'demo', headingLevel: 3,
+          district: openedDataset.source === 'local' ? null : st, detail: detail,
+          ordinal: group && group.students ? group.students.indexOf(st) + 1 : 1,
+          sessions: (openedDataset.localSessions || []).filter(function (s) {
+            var codeMatch = String(s.learner || s.learnerCode || 'Reader').trim() === st.code;
+            if (!codeMatch) return false;
+            if (!st.domain) return true;
+            return detectSessionDomain(s) === st.domain;
+          })
+        });
+      }
+
+      if (mountCohortEditor && openedDataset.source === 'local') mountCohortEditor(host, st.code);
+      var drill = detail && detail.latestTyping;
+      if (drill && Number.isInteger(drill.accuracyPct) && Number.isInteger(drill.durationSec)) {
+        host.appendChild(el('p', 'hint', 'Latest typing drill · ' + drill.durationSec + ' seconds · ' +
+          drill.accuracyPct + '% accuracy' + (Number.isInteger(drill.wpm) ? ' · ' + drill.wpm + ' WPM' : '') +
+          '. This drill is separate from reading goals.'));
       }
 
       function getPaceWeeks() {
@@ -469,20 +1335,21 @@
           make('line', {
             x1: px(targetLine.x1), y1: py(targetLine.y1),
             x2: px(targetLine.x2), y2: py(targetLine.y2),
-            stroke: '#b45309', 'stroke-width': 1.5, 'stroke-dasharray': '4 3',
+            stroke: state.cvdPalette ? '#D55E00' : '#b45309', 'stroke-width': 1.5, 'stroke-dasharray': '4 3',
           });
         }
+        var strokeCol = state.cvdPalette ? (opts.cvdColor || '#0072B2') : (opts.color || '#0f766e');
         var dParts = [];
         points.forEach(function (v, idx) {
           if (v == null || !Number.isFinite(Number(v))) return;
           dParts.push((dParts.length ? 'L' : 'M') + px(idx).toFixed(1) + ',' + py(Number(v)).toFixed(1));
         });
         if (dParts.length >= 2) {
-          make('path', { d: dParts.join(' '), fill: 'none', stroke: opts.color || '#0f766e', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+          make('path', { d: dParts.join(' '), fill: 'none', stroke: strokeCol, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
         }
         points.forEach(function (v, idx) {
           if (v == null || !Number.isFinite(Number(v))) return;
-          make('circle', { cx: px(idx).toFixed(1), cy: py(Number(v)).toFixed(1), r: 3.5, fill: opts.color || '#0f766e' });
+          make('circle', { cx: px(idx).toFixed(1), cy: py(Number(v)).toFixed(1), r: 3.5, fill: strokeCol });
         });
         return svg;
       }
@@ -490,11 +1357,16 @@
       var series = (detail && detail.sixWeekMinutes) || (detail && detail.weeklySeries) || [Math.max(10, st.weeklyMinutes - 18), Math.max(10, st.weeklyMinutes - 15), Math.max(10, st.weeklyMinutes - 12), Math.max(12, st.weeklyMinutes - 6), Math.max(15, st.weeklyMinutes - 3), st.weeklyMinutes];
       var paceWeeks = getPaceWeeks();
       var stepSeries = (detail && Array.isArray(detail.sixWeekSteps)) ? detail.sixWeekSteps : [null, null, null, null, st.initialStep || st.currentStep, st.currentStep];
-      var wcpmSeries = (detail && Array.isArray(detail.sixWeekWcpm)) ? detail.sixWeekWcpm : [null, null, null, null, null, st.latestWcpm != null ? st.latestWcpm : null];
+      var readProfile = (detail && detail.student) || st;
+      var observations = readProfile.oralObservations;
+      var wcpmSeries = observations && Array.isArray((detail && detail.sixWeekWcpm) || readProfile.sixWeekWcpm)
+        ? ((detail && detail.sixWeekWcpm) || readProfile.sixWeekWcpm) : [null, null, null, null, null, null];
       var grid = el('div', 'dc-drawer-grid');
 
+      var isMath = st.domain === 'math';
+      var maxStep = isMath ? 20 : 16;
       var chartBox = el('div');
-      chartBox.appendChild(el('strong', '', series.length + '-Week Active Reading Minutes (Target: ' + st.weeklyGoalMin + 'm)'));
+      chartBox.appendChild(el('strong', '', series.length + (isMath ? '-Week Active Math Minutes (Target: ' : '-Week Active Reading Minutes (Target: ') + st.weeklyGoalMin + 'm)'));
       if (typeof document.createElementNS === 'function') {
         chartBox.appendChild(buildSparklineSvg(series, st.weeklyGoalMin));
       }
@@ -504,9 +1376,12 @@
       ovBox.appendChild(el('strong', '', 'Teacher Overrides (Applies to Student Device)'));
       var stepRow = el('div', 'dc-actions');
       var stepSel = el('select');
-      stepSel.setAttribute('aria-label', 'Set Pathway step');
-      for (var stp = 1; stp <= 16; stp += 1) {
-        var o = el('option', '', stp >= 11 ? ('Step ' + stp + ' (PowerUp)') : ('Step ' + stp));
+      stepSel.setAttribute('aria-label', isMath ? 'Set Guided Math Pathway step' : 'Set Pathway step');
+      for (var stp = 1; stp <= maxStep; stp += 1) {
+        var optLbl = isMath
+          ? (stp >= 11 ? ('Math Step ' + stp + ' (Secondary / HS RTI)') : ('Math Step ' + stp))
+          : (stp >= 11 ? ('Step ' + stp + ' (Reading Studio)') : ('Step ' + stp));
+        var o = el('option', '', optLbl);
         o.value = String(stp);
         if (stp === Number(st.currentStep)) o.selected = true;
         stepSel.appendChild(o);
@@ -577,31 +1452,70 @@
       wcpmCard.setAttribute('data-trend-kind', 'wcpm');
       wcpmCard.appendChild(el('strong', '', '6-Week Oral Fluency (WCPM)'));
       if (typeof document.createElementNS === 'function') {
-        wcpmCard.appendChild(buildTrendSvg(wcpmSeries, { title: '6-week oral WCPM trend', color: '#1d4ed8' }));
+        wcpmCard.appendChild(buildTrendSvg(wcpmSeries, { title: '6-week oral WCPM trend', color: '#1d4ed8', cvdColor: '#009E73' }));
       }
-      wcpmCard.appendChild(el('p', 'hint', wcpmStats.count + ' dated point(s) · ' + (wcpmStats.ready ? (wcpmStats.label + ' (' + (wcpmStats.slopePerWeek >= 0 ? '+' : '') + wcpmStats.slopePerWeek + ' WCPM/wk)') : wcpmStats.label)));
+      wcpmCard.appendChild(el('p', 'hint', 'Only timed first readings enter this chart. Each point is the last observation that week. Passage difficulty can vary.'));
+      wcpmCard.appendChild(el('p', 'hint', wcpmStats.count + ' dated point(s) · ' + (wcpmStats.ready
+        ? 'Observed change ' + (wcpmStats.slopePerWeek >= 0 ? '+' : '') + wcpmStats.slopePerWeek + ' WCPM/wk' : wcpmStats.label)));
+      if (observations) {
+        var labels = { first: 'Timed first reading', untimed: 'Untimed', supported: 'With help', reread: 'Reread for practice', earlier: 'Earlier record, timing unverified' };
+        Object.keys(labels).forEach(function (key) {
+          var r = observations[key];
+          if (!r) return;
+          var line = [labels[key]];
+          if (r.title) line.push(r.title);
+          if (Number.isFinite(r.stamp)) line.push(new Date(r.stamp).toLocaleDateString());
+          if (r.rate != null) line.push(r.rate + ' WCPM in ' + r.seconds + 's');
+          if (r.accuracy != null) line.push(r.accuracy + '% accuracy');
+          if (r.reported != null) line.push('reported rate ' + r.reported + ' excluded');
+          wcpmCard.appendChild(el('p', 'hint', line.join(' · ')));
+        });
+        if (observations.first && observations.first.rate === 0) {
+          wcpmCard.appendChild(el('p', '', 'Zero words correct. Check the markings and reading conditions with the teacher.'));
+        }
+      } else if (readProfile.latestWcpm != null) {
+        wcpmCard.appendChild(el('p', 'hint', 'Earlier reported rate ' + readProfile.latestWcpm + '. Verify the timing and update the school hub for a measured trend.'));
+      }
       trendWrap.appendChild(wcpmCard);
       host.appendChild(trendWrap);
 
       var actions = el('div', 'dc-actions');
-      var pwA = el('a', 'dc-btn dc-btn-primary', 'Launch Student Pathway (Step ' + st.currentStep + ')');
-      pwA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
+      var selectedNoteLang = normalizeCaregiverLang($('dc-note-lang') && $('dc-note-lang').value);
+      var pathwayPage = isMath ? 'packets-math-pathway.html' : 'packets-pathway.html';
+      var pwA = el('a', 'dc-btn dc-btn-primary', (isMath ? 'Launch Guided Math Pathway (Step ' : 'Launch Student Pathway (Step ') + st.currentStep + ')');
+      pwA.href = pathwayPage + '#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
       actions.appendChild(pwA);
-      var certA = el('a', 'dc-btn', 'Print Milestone Certificate');
-      certA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code) + '&print=cert';
-      actions.appendChild(certA);
-      var famA = el('a', 'dc-btn', 'Print Bilingual Family Note');
-      famA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code) + '&print=family';
-      actions.appendChild(famA);
+      if (isMath) {
+        var mathSbA = el('a', 'dc-btn', 'Print 1-Page Math Skill Builder');
+        mathSbA.href = 'packets-math-pathway.html#step=' + st.currentStep + '&builder=1';
+        actions.appendChild(mathSbA);
+        var mathDiInfo = resolveMathDiStudio(st.currentStep, '', '', '');
+        var mathDiA = el('a', 'dc-btn', mathDiInfo.label);
+        mathDiA.href = mathDiInfo.href;
+        actions.appendChild(mathDiA);
+        var mathCertA = el('a', 'dc-btn', 'Print Milestone Certificate');
+        mathCertA.href = 'packets-math-pathway.html#print=cert&step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
+        actions.appendChild(mathCertA);
+        var mathFamA = el('a', 'dc-btn', 'Print Bilingual Family Note');
+        mathFamA.href = 'packets-math-pathway.html#print=family&lang=' + encodeURIComponent(selectedNoteLang) + '&step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
+        actions.appendChild(mathFamA);
+      } else {
+        var certA = el('a', 'dc-btn', 'Print Milestone Certificate');
+        certA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code) + '&print=cert';
+        actions.appendChild(certA);
+        var famA = el('a', 'dc-btn', 'Print Bilingual Family Note');
+        famA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code) + '&print=family' + (selectedNoteLang !== 'en' ? ('&lang=' + encodeURIComponent(selectedNoteLang)) : '');
+        actions.appendChild(famA);
+      }
       var careBtn = el('button', 'dc-btn', 'Download 1-Page Caregiver Summary (.html)');
       careBtn.type = 'button';
       careBtn.id = 'dc-detail-family-note';
       careBtn.addEventListener('click', function () {
-        var lang = ($('dc-note-lang') && $('dc-note-lang').value === 'es') ? 'es' : 'en';
+        var lang = normalizeCaregiverLang($('dc-note-lang') && $('dc-note-lang').value);
         var trendLine = stepStats.ready
           ? (lang === 'es'
             ? ('Crecimiento en 6 semanas: ' + (stepStats.slopePerWeek >= 0 ? '+' : '') + stepStats.slopePerWeek + ' pasos/semana.')
-            : ('6-week reading growth: ' + stepStats.label + ' (' + (stepStats.slopePerWeek >= 0 ? '+' : '') + stepStats.slopePerWeek + ' steps/week).'))
+            : ('6-week ' + (isMath ? 'math' : 'reading') + ' growth: ' + stepStats.label + ' (' + (stepStats.slopePerWeek >= 0 ? '+' : '') + stepStats.slopePerWeek + ' steps/week).'))
           : (lang === 'es'
             ? 'Construyendo tendencia de 6 semanas a medida que se acumulan las sesiones.'
             : 'Building a 6-week trend line as weekly sessions accumulate.');
@@ -609,8 +1523,8 @@
         downloadBlob('caregiver-note-' + String(st.code || 'learner').replace(/[^a-z0-9_-]/gi, '-') + '-' + lang + '.html', html, 'text/html;charset=utf-8');
       });
       actions.appendChild(careBtn);
-      var oralA = el('a', 'dc-btn', '1-Min Oral Reading Check');
-      oralA.href = 'packets-literacy-cbm.html';
+      var oralA = el('a', 'dc-btn', isMath ? 'Math Quick Check' : '1-Min Oral Reading Check');
+      oralA.href = isMath ? 'packets-check.html' : 'packets-literacy-cbm.html';
       actions.appendChild(oralA);
       var closeBtn = el('button', 'dc-btn', 'Close Deep-Dive');
       closeBtn.type = 'button';
@@ -623,9 +1537,8 @@
       document.querySelectorAll('#dc-student-tbody tr').forEach(function (r) {
         r.classList.toggle('is-active-row', r.getAttribute('data-student-row') === st.code);
       });
-      if (typeof host.scrollIntoView === 'function') {
-        try { host.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
-      }
+      announce('Opened learner deep-dive for ' + (st.displayAlias || st.code) + '.');
+      scrollIntoViewRespectingMotion(host, { block: 'nearest' });
     }
 
     function renderKpis(clsDash, schBoard, distBoard) {
@@ -650,6 +1563,79 @@
       });
     }
 
+    function renderParaSubGroupScript(g, classLabel) {
+      var host = $('dc-badges-sheet');
+      if (!host || !g) return;
+      clearPrintPreview();
+      var isMathGroup = g.domain === 'math';
+      host.hidden = false;
+      host.setAttribute('data-para-script', g.id || 'group');
+      host.appendChild(el('h2', '', '1-Page Para/Sub Small-Group Script — ' + (isMathGroup ? 'Math ' : 'Reading ') + 'Step ' + g.step + ': ' + (g.skillName || g.skillCode || 'Targeted Skill')));
+      host.appendChild(el('p', 'hint', (classLabel || 'Class') + ' · Generated ' + localDateIso() + ' · Pseudonymous code names only · 5-minute clipboard script (zero AI).'));
+
+      var focusList = Array.isArray(g.words) && g.words.length
+        ? g.words.join(', ')
+        : (isMathGroup ? ('Step ' + g.step + ' visual math examples (' + (g.skillName || 'core strategy') + ')') : ('Step ' + g.step + ' focus words (' + (g.skillName || 'target pattern') + ')'));
+      var cueBox = el('div', 'dc-card');
+      cueBox.appendChild(el('strong', '', 'Target Focus: ' + focusList));
+      var ol = el('ol');
+      if (isMathGroup) {
+        ol.appendChild(el('li', '', 'Model (1 min — My turn): Show one worked example step-by-step on blocks, number line, fraction bar, or balance scale and state the key rule aloud.'));
+        ol.appendChild(el('li', '', 'Lead (2 min — Together): Guide the group through 2 examples together; if a learner hesitates, immediately model the exact step and retry together calmly.'));
+        ol.appendChild(el('li', '', 'Test (2 min — Your turn): Give each learner 1 quick independent try on the focus skill and check Got it or Not yet below.'));
+      } else {
+        ol.appendChild(el('li', '', 'Model (1 min — My turn): Point under each sound or word part in the first focus word, blend smoothly, and read the whole word aloud.'));
+        ol.appendChild(el('li', '', 'Lead (2 min — Together): Blend and read 2 focus words together; if a learner misses a sound or chunk, point to the part, model it once, and repeat together.'));
+        ol.appendChild(el('li', '', 'Test (2 min — Your turn): Give each learner 1 quick independent read/spell turn from the focus list and check Got it or Not yet below.'));
+      }
+      cueBox.appendChild(ol);
+      if (Array.isArray(g.l1Notes) && g.l1Notes.length) {
+        cueBox.appendChild(el('p', 'dc-l1-pill', 'L1 Transfer Cue: ' + g.l1Notes[0] + ' (start with 2-min contrastive listening).'));
+      }
+      host.appendChild(cueBox);
+
+      var wrap = el('div', 'dc-table-wrap');
+      var tbl = el('table', 'dc-table');
+      var thead = el('thead');
+      var hTr = el('tr');
+      ['Learner Code', 'Got it', 'Not yet', 'Quick Clipboard Note'].forEach(function (lbl) {
+        var th = el('th', '', lbl);
+        th.scope = 'col';
+        hTr.appendChild(th);
+      });
+      thead.appendChild(hTr);
+      tbl.appendChild(thead);
+      var tb = el('tbody');
+      var stList = Array.isArray(g.students) && g.students.length ? g.students : [{ code: 'SmallGroup', displayAlias: 'SmallGroup' }];
+      stList.forEach(function (stObj) {
+        var tr = el('tr');
+        tr.appendChild(el('td', '', stObj.displayAlias || stObj.code));
+        tr.appendChild(el('td', '', '\u2610 Got it'));
+        tr.appendChild(el('td', '', '\u2610 Not yet'));
+        tr.appendChild(el('td', '', '______________________'));
+        tb.appendChild(tr);
+      });
+      tbl.appendChild(tb);
+      wrap.appendChild(tbl);
+      host.appendChild(wrap);
+
+      var actRow = el('div', 'dc-actions dc-no-print');
+      var prBtn = el('button', 'dc-btn dc-btn-primary', 'Print 1-Page Para/Sub Script');
+      prBtn.type = 'button';
+      prBtn.addEventListener('click', function () { window.print(); });
+      var hdBtn = el('button', 'dc-btn', 'Hide Script');
+      hdBtn.type = 'button';
+      hdBtn.addEventListener('click', function () {
+        host.hidden = true;
+        host.removeAttribute('data-para-script');
+      });
+      actRow.appendChild(prBtn);
+      actRow.appendChild(hdBtn);
+      host.appendChild(actRow);
+      announce('Prepared 1-page Para/Sub small-group script.');
+      scrollIntoViewRespectingMotion(host, { block: 'nearest' });
+    }
+
     function renderClassPanel(clsDash) {
       var grpHost = $('dc-skill-groups');
       var tbody = $('dc-student-tbody');
@@ -662,6 +1648,8 @@
       if (!groups.length) {
         grpHost.appendChild(el('p', 'hint', 'No active 5-minute teacher check-in flags in this class right now.'));
       } else {
+        var classLabel = (clsDash.classInfo && clsDash.classInfo.name) || clsDash.name || 'Class';
+        var classIdSlug = String((clsDash.classInfo && clsDash.classInfo.id) || clsDash.id || state.activeClassId || 'class').replace(/[^a-z0-9_-]/gi, '-');
         var sheetBar = el('div', 'dc-actions dc-no-print');
         var sheetBtn = el('button', 'dc-btn', 'Download 1-Page Small-Group Reteach Sheet (.html)');
         sheetBtn.type = 'button';
@@ -674,32 +1662,38 @@
             var learners = g.students.map(function (x) { return escH(x.displayAlias || x.code); }).join(', ');
             var words = (g.words && g.words.length) ? escH(g.words.join(', ')) : '—';
             var l1 = (Array.isArray(g.l1Notes) && g.l1Notes.length) ? ('<br><small>L1 transfer: ' + escH(g.l1Notes[0]) + '</small>') : '';
-            return '<tr><td>Step ' + escH(g.step) + '</td><td><strong>' + escH(g.skillName) + '</strong>' + l1 + '</td><td>' + learners + '</td><td>' + words + '</td><td>&#9744;</td></tr>';
+            var stepPrefix = g.domain === 'math' ? 'Math Step ' : 'Step ';
+            return '<tr><td>' + stepPrefix + escH(g.step) + '</td><td><strong>' + escH(g.skillName) + '</strong>' + l1 + '</td><td>' + learners + '</td><td>' + words + '</td><td>&#9744;</td></tr>';
           }).join('\n');
+          var cvdOnSheet = !!state.cvdPalette;
+          var sheetCvdCss = cvdOnSheet
+            ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}:root[data-cvd-palette="okabe-ito"] th{background:#F0F7FC;border-bottom:2px solid #0072B2}:root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}'
+            : '';
           var html = [
-            '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
+            '<!doctype html><html lang="en"' + (cvdOnSheet ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
             '<title>5-Minute Small-Group Reteach Sheet</title>',
-            '<style>body{font-family:system-ui,-apple-system,sans-serif;margin:1.25rem;color:#0f172a}h1{font-size:1.25rem;margin:0 0 .35rem}p{color:#475569;margin:0 0 1rem;font-size:.9rem}table{width:100%;border-collapse:collapse}th,td{border:1px solid #94a3b8;padding:.45rem .6rem;text-align:left;vertical-align:top;font-size:.9rem}th{background:#f1f5f9}@media print{body{margin:.5rem}}</style>',
+            '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,sans-serif;margin:1.25rem;color:#0f172a;background:#fff}h1{font-size:1.25rem;margin:0 0 .35rem}p{color:#475569;margin:0 0 1rem;font-size:.9rem}table{width:100%;border-collapse:collapse}th,td{border:1px solid #94a3b8;padding:.45rem .6rem;text-align:left;vertical-align:top;font-size:.9rem}th{background:#f1f5f9}:focus-visible{outline:3px solid #000;outline-offset:2px}' + sheetCvdCss + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}@media (forced-colors:active){th,td{border-color:CanvasText}}@media print{body{margin:.5rem;color:#000;background:#fff}p{color:#000}th{background:#fff;color:#000}th,td{border-color:#000}}</style>',
             '</head><body>',
-            '<h1>5-Minute Small-Group Reteach Sheet — ' + escH(clsDash.name || 'Class') + '</h1>',
-            '<p>Generated ' + escH(new Date().toISOString().slice(0, 10)) + ' · Pseudonymous learner codes only · Offline zero-script printable sheet.</p>',
-            '<table><thead><tr><th>Step</th><th>Skill &amp; Notes</th><th>Learners</th><th>Focus Words</th><th>Done</th></tr></thead><tbody>',
+            '<h1>5-Minute Small-Group Reteach Sheet — ' + escH(classLabel) + '</h1>',
+            '<p>Generated ' + escH(localDateIso()) + ' · Pseudonymous learner codes only · Offline zero-script printable sheet.</p>',
+            '<table><thead><tr><th scope="col">Step</th><th scope="col">Skill &amp; Notes</th><th scope="col">Learners</th><th scope="col">Focus Words</th><th scope="col">Done</th></tr></thead><tbody>',
             rowsHtml,
             '</tbody></table></body></html>',
           ].join('\n');
-          downloadBlob('small-group-reteach-' + String(clsDash.id || 'class').replace(/[^a-z0-9_-]/gi, '-') + '.html', html, 'text/html;charset=utf-8');
+          downloadBlob('small-group-reteach-' + classIdSlug + '.html', html, 'text/html;charset=utf-8');
+          announce('Downloaded small-group reteach sheet for ' + classLabel + '.');
         });
         sheetBar.appendChild(sheetBtn);
         var copyBtn = el('button', 'dc-btn', 'Copy 5-Min DI Summary');
         copyBtn.type = 'button';
         copyBtn.id = 'dc-copy-di-summary';
         copyBtn.addEventListener('click', function () {
-          var lines = ['5-Min Small-Group DI Queue — ' + (clsDash.name || 'Class')];
+          var lines = ['5-Min Small-Group DI Queue — ' + classLabel];
           groups.forEach(function (g) {
             var who = g.students.map(function (x) { return x.displayAlias || x.code; }).join(', ');
-            var wPart = (g.words && g.words.length) ? (' · Words: ' + g.words.join(', ')) : '';
-            lines.push('- Step ' + g.step + ' — ' + g.skillName + ': ' + who + wPart);
+            var wPart = (g.words && g.words.length) ? ((g.domain === 'math' ? ' · Focus: ' : ' · Words: ') + g.words.join(', ')) : '';
+            lines.push('- ' + (g.domain === 'math' ? 'Math Step ' : 'Step ') + g.step + ' — ' + g.skillName + ': ' + who + wPart);
           });
           var txt = lines.join('\n');
           if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -716,26 +1710,38 @@
         sheetBar.appendChild(copyBtn);
         grpHost.appendChild(sheetBar);
         groups.forEach(function (g) {
+          var isMathGroup = g.domain === 'math';
           var card = el('div', 'dc-group-card');
           card.setAttribute('data-skill-group', g.id);
+          card.setAttribute('data-cvd-cue', isMathGroup ? 'math-di' : 'reading-di');
+          card.setAttribute('data-dc-group-cue', isMathGroup ? 'math-di' : 'reading-di');
+          if (isMathGroup) card.setAttribute('data-domain', 'math');
           var names = g.students.map(function (x) { return x.displayAlias || x.code; }).join(', ');
-          card.appendChild(el('strong', '', 'Step ' + g.step + ' — ' + g.skillName + ' (' + g.students.length + ' ' + (g.students.length === 1 ? 'learner' : 'learners') + ')'));
-          card.appendChild(el('p', '', 'Learners: ' + names + (g.words && g.words.length ? (' · Focus words: ' + g.words.join(', ')) : '')));
+          card.appendChild(el('strong', '', (isMathGroup ? 'Math Step ' : 'Step ') + g.step + ' — ' + g.skillName + ' (' + g.students.length + ' ' + (g.students.length === 1 ? 'learner' : 'learners') + ')'));
+          card.appendChild(el('p', '', 'Learners: ' + names + (g.words && g.words.length ? ((isMathGroup ? ' · Focus items: ' : ' · Focus words: ') + g.words.join(', ')) : '')));
           if (Array.isArray(g.l1Notes) && g.l1Notes.length) {
             card.appendChild(el('p', 'dc-l1-pill', 'L1 Phonological Transfer Note: ' + g.l1Notes[0] + ' (try 3-min contrastive listening first)'));
           }
           var row = el('div', 'dc-actions');
+          var diFallback = isMathGroup ? resolveMathDiStudio(g.step, g.skillCode, g.skillName, '').href : 'packets-chain-teach.html';
           var diA = el('a', 'dc-btn dc-btn-primary', g.diStudioLabel || 'Launch 5-min Small-Group DI');
-          diA.href = g.diStudioHref || 'packets-chain-teach.html';
+          diA.href = g.diStudioHref || diFallback;
           row.appendChild(diA);
           var sbA = el('a', 'dc-btn', 'Print 1-Page Skill Builder');
-          sbA.href = g.skillBuilderHref || ('packets-pathway.html#step=' + g.step + '&builder=1');
+          sbA.href = g.skillBuilderHref || ((isMathGroup ? 'packets-math-pathway.html' : 'packets-pathway.html') + '#step=' + g.step + '&builder=1');
           row.appendChild(sbA);
           var wpA = el('a', 'dc-btn', 'Send to Weekly Rotation Planner');
-          wpA.href = g.weekPlannerHref || 'packets-week-planner.html';
+          wpA.href = (g.weekPlannerHref && /rows=/.test(g.weekPlannerHref)) ? g.weekPlannerHref : buildWeekPlannerHrefForGroup(g);
           row.appendChild(wpA);
-          var oralA = el('a', 'dc-btn', '1-Min Oral Reading Check');
-          oralA.href = g.oralCheckHref || 'packets-literacy-cbm.html';
+          var paraBtn = el('button', 'dc-btn', 'Print 1-Page Para/Sub Group Script');
+          paraBtn.type = 'button';
+          paraBtn.setAttribute('data-para-script-group', g.id);
+          paraBtn.addEventListener('click', function () {
+            renderParaSubGroupScript(g, classLabel);
+          });
+          row.appendChild(paraBtn);
+          var oralA = el('a', 'dc-btn', isMathGroup ? 'Math Quick Check' : '1-Min Oral Reading Check');
+          oralA.href = g.oralCheckHref || (isMathGroup ? 'packets-check.html' : 'packets-literacy-cbm.html');
           row.appendChild(oralA);
           var clearBtn = el('button', 'dc-btn', 'Mark Retaught & Clear');
           clearBtn.type = 'button';
@@ -789,17 +1795,31 @@
         var tr = el('tr');
         tr.setAttribute('data-student-row', st.code);
         tr.appendChild(el('td', '', st.displayAlias || st.code));
-        var stepText = 'Step ' + st.currentStep + (st.secondaryTrack ? (' (' + st.secondaryTrack + ')') : '');
+        var isMathRow = st.domain === 'math';
+        var stepText = (isMathRow ? 'Math Step ' : 'Step ') + st.currentStep + (st.secondaryTrack ? (' (' + st.secondaryTrack + ')') : '');
         tr.appendChild(el('td', '', stepText));
         tr.appendChild(el('td', '', st.weeklyMinutes + ' / ' + st.weeklyGoalMin + ' min'));
         var badgeTd = el('td');
         var bCls = st.usageStatus === 'met' ? 'dc-badge dc-badge-met' : (st.usageStatus === 'on_track' ? 'dc-badge dc-badge-track' : 'dc-badge dc-badge-need');
         var bLbl = st.usageStatus === 'met' ? 'Goal met' : (st.usageStatus === 'on_track' ? 'On track' : 'Needs minutes');
-        badgeTd.appendChild(el('span', bCls, bLbl));
+        var bSym = st.usageStatus === 'met' ? '\u2713 ' : (st.usageStatus === 'on_track' ? '\u25D0 ' : '\u25B2 ');
+        var bCue = st.usageStatus === 'met' ? 'met' : (st.usageStatus === 'on_track' ? 'on_track' : 'needs_minutes');
+        var badgeSpan = el('span', bCls);
+        badgeSpan.setAttribute('data-cvd-cue', bCue);
+        badgeSpan.setAttribute('data-dc-status-cue', bCue);
+        var cueSpan = el('span', 'dc-cue', bSym);
+        cueSpan.setAttribute('aria-hidden', 'true');
+        badgeSpan.appendChild(cueSpan);
+        badgeSpan.appendChild(document.createTextNode(bLbl));
+        badgeTd.appendChild(badgeSpan);
         tr.appendChild(badgeTd);
         tr.appendChild(el('td', '', st.firstTryPct != null ? (st.firstTryPct + '%') : '—'));
-        tr.appendChild(el('td', '', st.latestWcpm != null ? (st.latestWcpm + ' WCPM' + (st.latestOralAccuracy != null ? (' (' + st.latestOralAccuracy + '%)') : '')) : '—'));
-        tr.appendChild(el('td', '', st.needsTeacherAlerts && st.needsTeacherAlerts.length ? st.needsTeacherAlerts.map(function (a) { return 'Step ' + a.step + ' — ' + (a.skillName || ''); }).join('; ') : 'None'));
+        var recentOral = st.oralObservations && st.latestWcpm != null
+          ? st.latestWcpm + ' WCPM' + (st.latestOralAccuracy != null ? ' (' + st.latestOralAccuracy + '%)' : '') +
+            (st.latestWcpm === 0 ? ' · review' : '') : (st.latestWcpm != null ? 'Verify timing' : '—');
+        if (st.latestUntimedAccuracy != null) recentOral += ' · ' + st.latestUntimedAccuracy + '% untimed';
+        tr.appendChild(el('td', '', recentOral));
+        tr.appendChild(el('td', '', st.needsTeacherAlerts && st.needsTeacherAlerts.length ? st.needsTeacherAlerts.map(function (a) { return (a.domain === 'math' || isMathRow ? 'Math Step ' : 'Step ') + a.step + ' — ' + (a.skillName || ''); }).join('; ') : 'None'));
 
         var actTd = el('td', 'dc-no-print');
         var actWrap = el('div', 'dc-row-actions');
@@ -808,8 +1828,8 @@
         inspBtn.setAttribute('data-inspect-student', st.code);
         inspBtn.addEventListener('click', function () { openStudentDrawer(st); });
         actWrap.appendChild(inspBtn);
-        var openA = el('a', 'dc-btn', 'Pathway');
-        openA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
+        var openA = el('a', 'dc-btn', isMathRow ? 'Math Pathway' : 'Pathway');
+        openA.href = (isMathRow ? 'packets-math-pathway.html' : 'packets-pathway.html') + '#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
         actWrap.appendChild(openA);
         actTd.appendChild(actWrap);
         tr.appendChild(actTd);
@@ -820,17 +1840,40 @@
     function renderSchoolPanel(schBoard) {
       var chartHost = $('dc-step-chart');
       var distHost = $('dc-step-dist');
+      var mathSec = $('dc-math-step-section');
+      var mathChartHost = $('dc-math-step-chart');
+      var mathDistHost = $('dc-math-step-dist');
       var tbody = $('dc-school-tbody');
       if (!distHost || !tbody) return;
       clear(distHost);
       clear(tbody);
+      if (mathChartHost) clear(mathChartHost);
+      if (mathDistHost) clear(mathDistHost);
+      if (mathSec) mathSec.hidden = true;
       if (!schBoard) return;
-      renderStepBarChart(chartHost, schBoard.stepDistribution);
+      renderStepBarChart(chartHost, schBoard.stepDistribution, { maxSteps: 16, ariaLabel: 'Reading learners across Steps 1 to 16' });
       for (var s = 1; s <= 16; s += 1) {
         var cell = el('div', 'dc-step-cell');
-        cell.appendChild(el('span', 'hint', s >= 11 ? ('Step ' + s + ' PU') : ('Step ' + s)));
+        cell.appendChild(el('span', 'hint', s >= 11 ? ('Step ' + s + ' (Studio)') : ('Step ' + s)));
         cell.appendChild(el('strong', '', String((schBoard.stepDistribution && schBoard.stepDistribution[s]) || 0)));
         distHost.appendChild(cell);
+      }
+      var hasMathDist = Boolean(schBoard.mathStepDistribution && (schBoard.hasMath || Object.keys(schBoard.mathStepDistribution).some(function (k) { return Number(schBoard.mathStepDistribution[k] || 0) > 0; })));
+      if (hasMathDist && mathSec && mathDistHost) {
+        mathSec.hidden = false;
+        renderStepBarChart(mathChartHost, schBoard.mathStepDistribution, {
+          maxSteps: 20,
+          coreColor: '#0f766e',
+          upperColor: '#7c3aed',
+          upperLabelColor: '#5b21b6',
+          ariaLabel: 'Math learners across Steps 1 to 20',
+        });
+        for (var ms = 1; ms <= 20; ms += 1) {
+          var mCell = el('div', 'dc-step-cell');
+          mCell.appendChild(el('span', 'hint', ms >= 11 ? ('Math Step ' + ms + ' (HS RTI)') : ('Math Step ' + ms)));
+          mCell.appendChild(el('strong', '', String(Number(schBoard.mathStepDistribution[ms] || 0))));
+          mathDistHost.appendChild(mCell);
+        }
       }
       (schBoard.classes || []).forEach(function (c) {
         var tr = el('tr');
@@ -862,6 +1905,10 @@
     function renderGrowthPanel(ds) {
       var host = $('dc-growth-summary');
       if (!host || !ds) return;
+      if (ds.source === 'local' && !localCohorts.has(ds)) localCohorts.set(ds, new Map());
+      mountCohortEditor = root.AlloPilot && root.AlloPilot.mount($('dc-pilot-growth'), {
+        sessions: ds.localSessions || [], demo: ds.source === 'demo', cohorts: localCohorts.get(ds)
+      });
       clear(host);
       var allStudents = [];
       Object.keys(ds.classDashboards || {}).forEach(function (cid) {
@@ -876,15 +1923,22 @@
         counts[grp] = (counts[grp] || 0) + 1;
       });
       var cards = [
-        ['On Pace', String(counts.on_pace)],
-        ['Boost Weekly Minutes', String(counts.boost_minutes)],
-        ['Targeted 5-Min DI', String(counts.targeted_5min_di)],
-        ['Specialist Check-In', String(counts.specialist_checkin)],
+        ['On Pace', String(counts.on_pace), 'on_pace', '\u2713 '],
+        ['Boost Weekly Minutes', String(counts.boost_minutes), 'boost_minutes', '\u25D0 '],
+        ['Targeted 5-Min DI', String(counts.targeted_5min_di), 'targeted_5min_di', '\u25B2 '],
+        ['Specialist Check-In', String(counts.specialist_checkin), 'specialist_checkin', '\u25C6 '],
       ];
-      cards.forEach(function (pair) {
+      cards.forEach(function (item) {
         var box = el('div', 'dc-kpi');
-        box.appendChild(el('div', 'dc-kpi-label', pair[0]));
-        box.appendChild(el('div', 'dc-kpi-val', pair[1]));
+        box.setAttribute('data-cvd-cue', item[2]);
+        box.setAttribute('data-dc-tier-cue', item[2]);
+        var lblEl = el('div', 'dc-kpi-label');
+        var symEl = el('span', 'dc-cue', item[3]);
+        symEl.setAttribute('aria-hidden', 'true');
+        lblEl.appendChild(symEl);
+        lblEl.appendChild(document.createTextNode(item[0]));
+        box.appendChild(lblEl);
+        box.appendChild(el('div', 'dc-kpi-val', item[1]));
         host.appendChild(box);
       });
     }
@@ -892,6 +1946,7 @@
     function renderPulseBar(clsDash, livePulse) {
       var bar = $('dc-pulse-bar');
       if (!bar) return;
+      var keepFocus = document.activeElement && document.activeElement.id === 'dc-toggle-live-pulse';
       clear(bar);
       if (!clsDash) {
         bar.hidden = true;
@@ -912,11 +1967,23 @@
       pulseBtn.type = 'button';
       pulseBtn.id = 'dc-toggle-live-pulse';
       pulseBtn.setAttribute('aria-pressed', state.pulseTimer ? 'true' : 'false');
+      pulseBtn.disabled = !state.liveMode;
+      if (pulseBtn.disabled) pulseBtn.title = 'Connect to a district hub to refresh classroom counts.';
       pulseBtn.addEventListener('click', toggleLivePulse);
       bar.appendChild(pulseBtn);
+      if (keepFocus && !pulseBtn.disabled && !bar.hidden) pulseBtn.focus({ preventScroll: true });
     }
 
     function renderDataset(ds) {
+      if (state.dataset !== ds) stopLivePulse();
+      clearPrintPreview();
+      var drawer = $('dc-student-drawer');
+      if (drawer && (state.dataset !== ds || drawer.getAttribute('data-class') !== state.activeClassId)) {
+        drawer.hidden = true;
+        drawer.removeAttribute('data-drawer-student');
+        drawer.removeAttribute('data-class');
+        clear(drawer);
+      }
       state.dataset = ds;
       var dashSec = $('dc-dashboard');
       if (dashSec) dashSec.hidden = !ds;
@@ -946,7 +2013,8 @@
     }
 
     function buildStudentLaunchUrl(st, syncInfo) {
-      var rel = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
+      var page = st && st.domain === 'math' ? 'packets-math-pathway.html' : 'packets-pathway.html';
+      var rel = page + '#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
       if (syncInfo && syncInfo.hub && syncInfo.token) {
         rel += '&hub=' + encodeURIComponent(syncInfo.hub) + '&syncToken=' + encodeURIComponent(syncInfo.token);
       }
@@ -962,14 +2030,17 @@
       if (!host || !state.dataset) return;
       var activeCls = state.dataset.classDashboards[state.activeClassId];
       if (!activeCls) return;
-      clear(host);
+      var revision = clearPrintPreview();
       host.hidden = false;
       host.appendChild(el('h2', '', 'Printable QR Student Launch Cards — ' + (activeCls.classInfo ? activeCls.classInfo.name : 'Class')));
       var includeSync = Boolean($('dc-qr-include-sync') && $('dc-qr-include-sync').checked && state.liveMode && syncClient && syncClient.isConfigured());
       var cfg = includeSync ? syncClient.getConfig() : null;
+      var isMathClass = activeCls.domain === 'math';
       host.appendChild(el('p', 'hint', includeSync
-        ? 'Cut out cards so early readers scan their QR badge to open their step with a 7-day ingest-only Hub sync token (write-only, revocable in Learner Deep-Dive).'
-        : 'Cut out cards so early readers scan their QR badge on any Chromebook or tablet to open their exact Guided Reading Pathway step without passwords.'));
+        ? 'Cut out cards so learners scan their QR badge to open their step with a 7-day ingest-only Hub sync token (write-only, revocable in Learner Deep-Dive).'
+        : (isMathClass
+          ? 'Cut out cards so learners scan their QR badge on any Chromebook or tablet to open their exact Guided Math Pathway step without passwords.'
+          : 'Cut out cards so early readers scan their QR badge on any Chromebook or tablet to open their exact Guided Reading Pathway step without passwords.')));
       var icons = ['🦊', '🦉', '🐦', '🐻', '🐢', '🐬', '🦋', '🦌', '🐝', '🐋', '🐧', '🦝'];
       var grid = el('div', 'dc-badges-grid');
       var studentsList = activeCls.students || [];
@@ -989,6 +2060,7 @@
             }
           } catch (_) {}
         }
+        if (revision !== printRevision) return;
         var card = el('div', 'dc-code-card');
         card.setAttribute('data-qr-card', st.code);
         card.appendChild(el('strong', '', icons[idx % icons.length] + ' ' + (st.displayAlias || st.code)));
@@ -996,7 +2068,10 @@
         var qrSvg = buildQrSvg(launchUrl);
         if (qrSvg) card.appendChild(qrSvg);
         card.appendChild(el('p', '', 'Code: ' + st.code));
-        card.appendChild(el('p', 'hint', 'Start: Step ' + st.currentStep + (st.currentStep >= 11 ? ' (PowerUp)' : '') + (syncInfo ? ' · Hub sync' : '')));
+        var startStepLabel = st.domain === 'math'
+          ? ('Start: Math Step ' + st.currentStep + (st.currentStep >= 11 ? ' (Secondary / HS RTI)' : ''))
+          : ('Start: Step ' + st.currentStep + (st.currentStep >= 11 ? ' (Reading Studio)' : ''));
+        card.appendChild(el('p', 'hint', startStepLabel + (syncInfo ? ' · Hub sync' : '')));
         grid.appendChild(card);
       }
       host.appendChild(grid);
@@ -1030,19 +2105,21 @@
       var rosterParam = activeCls.students.map(function (st) {
         return encodeURIComponent(st.code) + ':' + Number(st.currentStep || 1);
       }).join(',');
-      window.open('packets-pathway.html#zen=1&roster=' + rosterParam, '_blank', 'noopener');
+      var kioskPage = activeCls.domain === 'math' ? 'packets-math-pathway.html' : 'packets-pathway.html';
+      window.open(kioskPage + '#zen=1&roster=' + rosterParam, '_blank', 'noopener');
     }
 
     function exportConsolidatedCsv() {
       if (!state.dataset) return;
       var activeCls = state.dataset.classDashboards[state.activeClassId];
       if (!activeCls) return;
-      var header = ['learner_code', 'class_id', 'current_step', 'secondary_track', 'weekly_minutes', 'weekly_goal_min', 'usage_status', 'first_try_pct', 'needs_teacher_count'];
+      var header = ['learner_code', 'class_id', 'current_step', 'secondary_track', 'weekly_minutes', 'weekly_goal_min', 'usage_status', 'first_try_pct', 'needs_teacher_count', 'domain'];
       var lines = [header.join(',')];
       (activeCls.students || []).forEach(function (st) {
-        lines.push([st.code, st.classId, st.currentStep, st.secondaryTrack || '', st.weeklyMinutes, st.weeklyGoalMin, st.usageStatus, st.firstTryPct == null ? '' : st.firstTryPct, (st.needsTeacherAlerts || []).length].map(csvCell).join(','));
+        lines.push([st.code, st.classId, st.currentStep, st.secondaryTrack || '', st.weeklyMinutes, st.weeklyGoalMin, st.usageStatus, st.firstTryPct == null ? '' : st.firstTryPct, (st.needsTeacherAlerts || []).length, st.domain || activeCls.domain || 'reading'].map(csvCell).join(','));
       });
       downloadBlob('district-console-' + (state.activeClassId || 'class') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
+      announce('Exported consolidated CSV for ' + (state.activeClassId || 'class') + '.');
     }
 
     async function connectLiveHub() {
@@ -1051,34 +2128,77 @@
       var mode = $('dc-hub-mode') ? $('dc-hub-mode').value : 'self_hosted';
       var url = $('dc-hub-url') ? $('dc-hub-url').value.trim() : '';
       var token = $('dc-hub-token') ? $('dc-hub-token').value.trim() : '';
+      var lockRes = validateHubDomainLock(mode, url);
+      if (!lockRes.ok) {
+        if (status) status.textContent = lockRes.error;
+        return;
+      }
       var cfgRes = syncClient.configure({ mode: mode, endpointUrl: url, token: token, persist: false });
       if (!cfgRes.ok) {
         if (status) status.textContent = cfgRes.error;
         return;
       }
       if (status) status.textContent = 'Connecting to district hub...';
+      state.liveMode = false;
+      stopLivePulse(true);
+      syncQrOptionAvailability();
+      var revision = ++sourceRevision;
       try {
         var health = await syncClient.getHealth();
-        var clsResp = await syncClient.listClasses();
-        var classes = (clsResp && clsResp.classes) || [];
+        var classes = [];
         var classDashboards = {};
-        for (var i = 0; i < classes.length; i += 1) {
-          var d = await syncClient.getClassDashboard(classes[i].id);
-          if (d && d.dashboard) classDashboards[classes[i].id] = d.dashboard;
-        }
         var distBoard = null;
-        try {
-          var distResp = await syncClient.getDistrictDashboard();
-          if (distResp && distResp.dashboard) distBoard = distResp.dashboard;
-        } catch (_) {}
         var schBoard = null;
-        var firstSchoolId = classes[0] ? classes[0].school_id : '';
-        if (firstSchoolId) {
+        if (mode === 'apps_script') {
+          var sheetResp = null;
           try {
-            var schResp = await syncClient.getSchoolDashboard(firstSchoolId);
-            if (schResp && schResp.dashboard) schBoard = schResp.dashboard;
+            sheetResp = await syncClient.getDistrictDashboard();
+          } catch (_) {
+            sheetResp = await syncClient.getClassDashboard('');
+          }
+          var sheetDash = (sheetResp && sheetResp.dashboard) || { students: [] };
+          var byClass = Object.create(null);
+          (sheetDash.students || []).forEach(function (st) {
+            var cid = String(st.classId || 'default_class');
+            if (!byClass[cid]) {
+              byClass[cid] = { id: cid, school_id: String(st.schoolId || 'default_school'), name: cid, grade_band: 'Workspace', students: [] };
+            }
+            byClass[cid].students.push(st);
+          });
+          Object.keys(byClass).sort().forEach(function (cid) {
+            var bucket = byClass[cid];
+            var stList = bucket.students;
+            var met = stList.filter(function (x) { return x.usageStatus === 'met'; }).length;
+            var onTrack = stList.filter(function (x) { return x.usageStatus === 'on_track'; }).length;
+            var needMin = stList.filter(function (x) { return x.usageStatus === 'needs_minutes'; }).length;
+            var info = { id: bucket.id, school_id: bucket.school_id, name: bucket.name, grade_band: bucket.grade_band };
+            classes.push(info);
+            classDashboards[cid] = {
+              scope: 'class', classInfo: info, studentCount: stList.length,
+              usageSummary: { met: met, onTrack: onTrack, needsMinutes: needMin, metPct: stList.length ? Math.round((met / stList.length) * 100) : 0 },
+              skillGroups: [], students: stList,
+            };
+          });
+        } else {
+          var clsResp = await syncClient.listClasses();
+          classes = (clsResp && clsResp.classes) || [];
+          for (var i = 0; i < classes.length; i += 1) {
+            var d = await syncClient.getClassDashboard(classes[i].id);
+            if (d && d.dashboard) classDashboards[classes[i].id] = d.dashboard;
+          }
+          try {
+            var distResp = await syncClient.getDistrictDashboard();
+            if (distResp && distResp.dashboard) distBoard = distResp.dashboard;
           } catch (_) {}
+          var firstSchoolId = classes[0] ? classes[0].school_id : '';
+          if (firstSchoolId) {
+            try {
+              var schResp = await syncClient.getSchoolDashboard(firstSchoolId);
+              if (schResp && schResp.dashboard) schBoard = schResp.dashboard;
+            } catch (_) {}
+          }
         }
+        if (revision !== sourceRevision) return;
         state.liveMode = true;
         syncQrOptionAvailability();
         renderDataset({ source: 'live', classes: classes, classDashboards: classDashboards, schoolBoard: schBoard, districtBoard: distBoard });
@@ -1087,37 +2207,88 @@
         if ($('dc-source-summary')) $('dc-source-summary').textContent = 'Connected to ' + (health.districtName || 'District Hub') + ' (' + clsWord + ') — click to change connection';
         if (status) status.textContent = 'Connected to ' + (health.districtName || 'District Hub') + ' (' + clsWord + ' loaded).';
       } catch (err) {
+        if (revision !== sourceRevision) return;
         if (status) status.textContent = 'Could not connect: ' + ((err && err.message) || 'check URL and district token');
       }
     }
 
     async function handleDroppedFiles(fileList) {
       var status = $('dc-local-status');
-      if (!reader || typeof reader.read !== 'function') return;
-      var sessions = [];
+      if (!reader || typeof reader.read !== 'function') {
+        if (status) status.textContent = 'The local Results reader did not load. Reopen the complete Packets folder.';
+        return;
+      }
+      if (fileList.length > reader.MAX_FILES) {
+        if (status) status.textContent = 'Choose at most ' + reader.MAX_FILES + ' files at a time.';
+        return;
+      }
+      var revision = ++sourceRevision, byId = new Map(), omitted = 0;
       for (var i = 0; i < fileList.length; i += 1) {
         var f = fileList[i];
-        var txt = await f.text();
-        var parsed = await reader.read(txt, { name: f.name });
-        if (parsed && parsed.ok && Array.isArray(parsed.sessions)) {
-          sessions = sessions.concat(parsed.sessions);
+        if (f.size > reader.MAX_BYTES) { omitted++; continue; }
+        var rawText;
+        try { rawText = await f.text(); } catch (_) { omitted++; continue; }
+        if (revision !== sourceRevision) return;
+        var rawObj = rawText && rawText.trim().charAt(0) === '{' ? safeParseJsonObj(rawText) : null;
+        var bpSess = rawObj ? normalizeDroppedBackpack(rawObj, 'bp-' + String(rawObj.learnerCode || rawObj.learner || 'learner') + '-' + (rawObj.updatedAt || rawObj.exportedAt || f.name || i)) : null;
+        if (bpSess) {
+          if (byId.has(bpSess.sessionId)) { omitted++; continue; }
+          if (byId.size >= reader.MAX_SESSIONS) {
+            if (status) status.textContent = 'Too many sessions for one report. Choose up to ' + reader.MAX_SESSIONS + '.';
+            return;
+          }
+          byId.set(bpSess.sessionId, bpSess);
+          continue;
+        }
+        var parsed;
+        try { parsed = await reader.read(rawText, { name: f.name, lastModified: f.lastModified }); }
+        catch (_) { omitted++; continue; }
+        if (revision !== sourceRevision) return;
+        if (!parsed || !parsed.ok) { omitted++; continue; }
+        var incoming = parsed.bundle ? parsed.bundle.sessions : parsed.sessions;
+        var rawIsMath = Boolean(rawObj && detectSessionDomain(rawObj) === 'math');
+        for (var s of incoming) {
+          if (!s.sessionId || s.integrity === 'changed' || !String(s.learner || '').trim()) { omitted++; continue; }
+          if (rawIsMath) {
+            s = Object.assign({}, s, {
+              domain: 'math',
+              activity: rawObj.activity || s.activity || 'guided_math_pathway',
+              currentStep: clampStepForDomain(rawObj.currentStep || (rawObj.packet && rawObj.packet.pathwayStep) || s.pathwayStep || 1, 'math'),
+              weeklyGoalMin: Number(rawObj.weeklyGoalMin) || 45,
+              activeMs: rawObj.activeMs || rawObj.durationMs || (s.activeS != null ? s.activeS * 1000 : 0),
+              needsTeacherAlerts: Array.isArray(rawObj.needsTeacherAlerts) ? rawObj.needsTeacherAlerts : [],
+            });
+          }
+          var prior = byId.get(s.sessionId);
+          if (prior) {
+            omitted++;
+            if (s.integrity !== 'ok' || (prior.integrity === 'ok' && !(prior.qrShort && !s.qrShort))) continue;
+          } else if (byId.size >= reader.MAX_SESSIONS) {
+            if (status) status.textContent = 'Too many sessions for one report. Choose up to ' + reader.MAX_SESSIONS + '.';
+            return;
+          }
+          byId.set(s.sessionId, s);
         }
       }
+      if (revision !== sourceRevision) return;
+      var sessions = Array.from(byId.values());
       if (!sessions.length) {
-        if (status) status.textContent = 'No valid Packets CSV or JSON result sessions found in those files.';
+        if (status) status.textContent = 'No usable coded sessions. Check for missing learner codes, changed files or invalid CSV or JSON. The current view is unchanged.';
         return;
       }
       state.liveMode = false;
       syncQrOptionAvailability();
-      state.activeClassId = 'local_drop';
-      renderDataset(buildLocalBoardFromSessions(sessions));
-      if (status) status.textContent = 'Loaded ' + sessions.length + ' local student sessions completely offline.';
+      var localBoard = buildLocalBoardFromSessions(sessions);
+      state.activeClassId = (localBoard.classes && localBoard.classes[0]) ? localBoard.classes[0].id : 'local_drop';
+      renderDataset(localBoard);
+      if ($('dc-source-summary')) $('dc-source-summary').textContent = 'Local results loaded · choose a different source';
+      if (status) status.textContent = 'Loaded ' + sessions.length + ' sessions offline.' + (omitted ? ' Skipped ' + omitted + ' invalid, uncoded, changed or duplicate entries.' : '');
     }
 
     async function handleExportRtiCsv() {
       if (state.liveMode && syncClient && syncClient.isConfigured()) {
         try {
-          var liveCsv = await syncClient.exportRtiCsv();
+          var liveCsv = await syncClient.exportRtiCsv(state.activeClassId ? { classId: state.activeClassId } : null);
           downloadBlob('district-rti-export.csv', liveCsv, 'text/csv;charset=utf-8');
           return;
         } catch (_) {}
@@ -1157,12 +2328,49 @@
       }
     }
 
-    ['class', 'school', 'district', 'growth'].forEach(function (t) {
+    execViews.forEach(function (ev, i) {
+      var eBtn = $('dc-exec-tab-' + ev);
+      if (!eBtn) return;
+      eBtn.addEventListener('click', function () { setExecTab(ev); });
+      eBtn.addEventListener('keydown', function (event) {
+        if (event.altKey || event.metaKey || event.ctrlKey) return;
+        var next;
+        if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = execViews.length - 1;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          var stepDir = event.key === 'ArrowRight' ? 1 : -1;
+          if (typeof getComputedStyle === 'function' && getComputedStyle(eBtn).direction === 'rtl') stepDir = -stepDir;
+          next = (i + stepDir + execViews.length) % execViews.length;
+        } else return;
+        event.preventDefault();
+        setExecTab(execViews[next], { focusTab: true });
+      });
+    });
+    if (root && root.addEventListener) {
+      root.addEventListener('hashchange', function () { applyExecHash(); });
+    }
+    views.forEach(function (t, i) {
       var btn = $('dc-tab-' + t);
-      if (btn) btn.addEventListener('click', function () { setTab(t); });
+      if (!btn) return;
+      btn.addEventListener('click', function () { setTab(t); });
+      btn.addEventListener('keydown', function (event) {
+        if (event.altKey || event.metaKey || event.ctrlKey) return;
+        var next;
+        if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = views.length - 1;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          var step = event.key === 'ArrowRight' ? 1 : -1;
+          if (getComputedStyle(btn).direction === 'rtl') step = -step;
+          next = (i + step + views.length) % views.length;
+        } else return;
+        event.preventDefault();
+        setTab(views[next]);
+        $('dc-tab-' + views[next]).focus();
+      });
     });
     if ($('dc-class-select')) {
       $('dc-class-select').addEventListener('change', function (e) {
+        stopLivePulse();
         state.activeClassId = e.target.value;
         if (state.dataset) renderDataset(state.dataset);
       });
@@ -1170,14 +2378,17 @@
     if ($('dc-connect-btn')) $('dc-connect-btn').addEventListener('click', connectLiveHub);
     if ($('dc-disconnect-btn')) {
       $('dc-disconnect-btn').addEventListener('click', function () {
+        sourceRevision++;
         if (syncClient) syncClient.configure(null);
         state.liveMode = false;
+        stopLivePulse(true);
         syncQrOptionAvailability();
         if ($('dc-connect-status')) $('dc-connect-status').textContent = 'Disconnected from hub.';
       });
     }
     if ($('dc-load-demo')) {
       $('dc-load-demo').addEventListener('click', function () {
+        sourceRevision++;
         state.liveMode = false;
         syncQrOptionAvailability();
         state.activeClassId = 'cls_rm104';
@@ -1185,39 +2396,52 @@
         if ($('dc-source-fold')) $('dc-source-fold').open = false;
         if ($('dc-source-summary')) $('dc-source-summary').textContent = 'Sample School Demo loaded locally (zero network) — click to connect a live hub';
         if ($('dc-local-status')) $('dc-local-status').textContent = 'Loaded sample school demo locally (12 students across 2 schools, zero network calls).';
+        announce('Loaded sample school demo locally.');
       });
     }
     if ($('dc-drop-files')) {
       $('dc-drop-files').addEventListener('change', function (e) {
-        if (e.target.files && e.target.files.length) handleDroppedFiles(e.target.files);
+        if (e.target.files && e.target.files.length) handleDroppedFiles(Array.from(e.target.files));
         e.target.value = '';
       });
     }
+    function stopLivePulse(redraw) {
+      if (state.pulseTimer) clearInterval(state.pulseTimer.id);
+      state.pulseTimer = null;
+      state.livePulse = null;
+      if (redraw && state.dataset) renderPulseBar(state.dataset.classDashboards[state.activeClassId], null);
+    }
+    if (root && root.addEventListener) root.addEventListener('pagehide', function () {
+      if (state.pulseTimer) stopLivePulse(true);
+    });
     function toggleLivePulse() {
-      if (state.pulseTimer) {
-        clearInterval(state.pulseTimer);
-        state.pulseTimer = null;
-      } else {
-        var tickPulse = function () {
-          if (!state.liveMode || !syncClient || !syncClient.isConfigured() || !state.activeClassId) return;
-          syncClient.getClassPulse(state.activeClassId).then(function (resp) {
-            if (resp && resp.pulse) {
-              state.livePulse = resp.pulse;
-              var activeCls = state.dataset && state.dataset.classDashboards[state.activeClassId];
-              renderPulseBar(activeCls, resp.pulse);
-            }
-          }).catch(function () {});
-        };
-        tickPulse();
-        state.pulseTimer = setInterval(tickPulse, 15000);
+      if (state.pulseTimer) return stopLivePulse(true);
+      if (!state.liveMode || !syncClient || !syncClient.isConfigured() || !state.activeClassId) return;
+      // The object also identifies this run. A delayed response from a previous
+      // class, connection or page visit must never replace the current counts.
+      var run = { busy: false }, classId = state.activeClassId;
+      async function tickPulse() {
+        if (state.pulseTimer !== run || run.busy || !state.liveMode || !syncClient.isConfigured()) return;
+        run.busy = true;
+        try {
+          var resp = await syncClient.getClassPulse(classId);
+          if (state.pulseTimer !== run || !resp || !resp.pulse) return;
+          state.livePulse = resp.pulse;
+          renderPulseBar(state.dataset.classDashboards[classId], resp.pulse);
+        } catch (_) {
+          // Keep the last snapshot available for the next refresh.
+        } finally { run.busy = false; }
       }
-      var activeClsNow = state.dataset && state.dataset.classDashboards[state.activeClassId];
-      renderPulseBar(activeClsNow, state.livePulse || null);
+      state.pulseTimer = run;
+      run.id = setInterval(tickPulse, 15000);
+      renderPulseBar(state.dataset.classDashboards[classId], null);
+      tickPulse();
     }
 
     async function renderMtssPacket() {
       var host = $('dc-badges-sheet');
       if (!host || !state.dataset) return;
+      var revision = clearPrintPreview();
       var pkt = null;
       if (state.liveMode && syncClient && syncClient.isConfigured()) {
         try {
@@ -1226,6 +2450,7 @@
           if (resp && resp.packet) pkt = resp.packet;
         } catch (_) {}
       }
+      if (revision !== printRevision) return;
       if (!pkt) {
         var allSt = [];
         Object.keys(state.dataset.classDashboards || {}).forEach(function (cid) {
@@ -1242,8 +2467,9 @@
         pkt = {
           schoolName: (state.dataset.schoolBoard && state.dataset.schoolBoard.school && state.dataset.schoolBoard.school.name) || 'Building Summary',
           studentCount: allSt.length,
-          coreCount: allSt.filter(function (s) { return Number(s.currentStep || 1) <= 10; }).length,
-          powerUpCount: allSt.filter(function (s) { return Number(s.currentStep || 1) >= 11; }).length,
+          coreCount: allSt.filter(function (s) { return s.domain !== 'math' && Number(s.currentStep || 1) <= 10; }).length,
+          readingStudioCount: allSt.filter(function (s) { return s.domain !== 'math' && Number(s.currentStep || 1) >= 11; }).length,
+          mathCount: allSt.filter(function (s) { return s.domain === 'math'; }).length,
           usageMetPct: (state.dataset.schoolBoard && state.dataset.schoolBoard.usageMetPct) || 0,
           supportCounts: sc,
           crossClassDiGroups: (state.dataset.schoolBoard && state.dataset.schoolBoard.topSkillGroups) || [],
@@ -1255,14 +2481,17 @@
       clear(host);
       host.hidden = false;
       host.setAttribute('data-mtss-packet', '1');
-      host.appendChild(el('h2', '', 'MTSS Literacy Data-Team Brief — ' + pkt.schoolName));
-      var genDate = String(pkt.generatedAt || new Date().toISOString()).slice(0, 10);
+      host.appendChild(el('h2', '', 'MTSS Data-Team Brief — ' + pkt.schoolName));
+      var genDate = pkt.generatedAt ? String(pkt.generatedAt).slice(0, 10) : localDateIso();
       var paceW = $('dc-pace-weeks') ? Math.max(1, Math.min(8, Math.round(Number($('dc-pace-weeks').value) || 3))) : 3;
       host.appendChild(el('p', 'hint dc-mtss-meta', 'Generated ' + genDate + ' · Building Scope: ' + pkt.schoolName + ' · Local Seasonal Pace Target: 1 step every ' + paceW + ' weeks · ' + pkt.disclaimer));
 
       var mGrid = el('div', 'dc-mtss-grid');
+      var studioCount = pkt.readingStudioCount != null ? pkt.readingStudioCount : (pkt.powerUpCount || 0);
+      var monitoredParts = [pkt.coreCount + ' Core', studioCount + ' Reading Studio (Steps 11–16)'];
+      if (pkt.mathCount) monitoredParts.push(pkt.mathCount + ' Math (Steps 1–20)');
       [
-        ['Total Monitored', pkt.studentCount + ' learners (' + pkt.coreCount + ' Core · ' + pkt.powerUpCount + ' PowerUp)'],
+        ['Total Monitored', pkt.studentCount + ' learners (' + monitoredParts.join(' · ') + ')'],
         ['Weekly Goal Met', pkt.usageMetPct + '% of building'],
         ['Support Grouping', 'On Pace: ' + pkt.supportCounts.on_pace + ' · Boost Weekly Minutes: ' + pkt.supportCounts.boost_minutes + ' · 5-Min DI: ' + pkt.supportCounts.targeted_5min_di + ' · Specialist: ' + pkt.supportCounts.specialist_checkin],
         ['Oral Fluency (WCPM)', pkt.oralFluencySummary.loggedCount + ' logged' + (pkt.oralFluencySummary.avgWcpm != null ? (' · Avg ' + pkt.oralFluencySummary.avgWcpm + ' WCPM') : '')],
@@ -1278,7 +2507,8 @@
         host.appendChild(el('h3', '', 'Cross-Classroom 5-Minute DI Priority Groups'));
         var ul = el('ul');
         pkt.crossClassDiGroups.forEach(function (g) {
-          ul.appendChild(el('li', '', 'Step ' + g.step + ' (' + g.skillName + ') — ' + g.studentCount + ' learners: ' + (g.students || []).map(function (x) { return x.displayAlias || x.code; }).join(', ')));
+          var groupCount = Array.isArray(g.students) ? g.students.length : Number(g.studentCount || 0);
+          ul.appendChild(el('li', '', 'Step ' + g.step + ' (' + g.skillName + ') — ' + groupCount + (groupCount === 1 ? ' learner: ' : ' learners: ') + (g.students || []).map(function (x) { return x.displayAlias || x.code; }).join(', ')));
         });
         host.appendChild(ul);
       }
@@ -1292,9 +2522,8 @@
       row.appendChild(pr);
       row.appendChild(hd);
       host.appendChild(row);
-      if (typeof host.scrollIntoView === 'function') {
-        try { host.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
-      }
+      announce('Prepared MTSS Data-Team brief for ' + pkt.schoolName + '.');
+      scrollIntoViewRespectingMotion(host, { block: 'nearest' });
     }
 
     if ($('dc-export-csv')) $('dc-export-csv').addEventListener('click', exportConsolidatedCsv);
@@ -1330,6 +2559,7 @@
         state.rosterFilter = String(e.target.value || 'all');
         if (state.dataset && state.dataset.classDashboards[state.activeClassId]) {
           renderClassPanel(state.dataset.classDashboards[state.activeClassId]);
+          announce('Filtered classroom roster: ' + (($('dc-roster-count') && $('dc-roster-count').textContent) || state.rosterFilter) + '.');
         }
       });
     }
@@ -1338,13 +2568,14 @@
         state.rosterSort = String(e.target.value || 'code');
         if (state.dataset && state.dataset.classDashboards[state.activeClassId]) {
           renderClassPanel(state.dataset.classDashboards[state.activeClassId]);
+          announce('Sorted classroom roster by ' + state.rosterSort + '.');
         }
       });
     }
     if ($('dc-export-filtered-csv')) {
       $('dc-export-filtered-csv').addEventListener('click', function () {
         var rowsList = Array.isArray(state.lastFilteredStudents) ? state.lastFilteredStudents : [];
-        var head = ['learner_code', 'current_step', 'weekly_minutes', 'weekly_goal_min', 'usage_status', 'first_try_pct', 'oral_wcpm', 'needs_5min_di'];
+        var head = ['learner_code', 'current_step', 'weekly_minutes', 'weekly_goal_min', 'usage_status', 'first_try_pct', 'oral_wcpm', 'needs_5min_di', 'untimed_accuracy_pct'];
         var lines = [head.join(',')];
         rowsList.forEach(function (st) {
           var alertsStr = (st.needsTeacherAlerts || []).map(function (a) { return 'Step ' + a.step + ' ' + (a.skillName || ''); }).join('; ');
@@ -1355,94 +2586,212 @@
             st.weeklyGoalMin,
             st.usageStatus,
             st.firstTryPct != null ? st.firstTryPct : '',
-            st.latestWcpm != null ? st.latestWcpm : '',
+            st.oralObservations && st.latestWcpm != null ? st.latestWcpm : '',
             alertsStr,
+            st.latestUntimedAccuracy != null ? st.latestUntimedAccuracy : '',
           ].map(csvCell).join(','));
         });
         downloadBlob('filtered-roster-' + String(state.rosterFilter || 'all') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
+        announce('Exported filtered roster CSV (' + rowsList.length + ' learners).');
       });
     }
+    function populateNoteLanguageSelect() {
+      var sel = $('dc-note-lang');
+      if (!sel) return;
+      var prev = normalizeCaregiverLang(sel.value || 'en');
+      clear(sel);
+      var bi = root && root.AlloPacketStationBilingual;
+      getCaregiverLanguages().forEach(function (code) {
+        var meta = CAREGIVER_LANG_META[code] || CAREGIVER_LANG_META.en;
+        var pack = (bi && typeof bi.getLanguagePack === 'function' && code !== 'en') ? bi.getLanguagePack(code) : null;
+        var optLabel = meta.label;
+        if (!optLabel && pack && pack.nativeName) optLabel = pack.nativeName + (pack.name ? (' (' + pack.name + ')') : '');
+        var opt = el('option', '', optLabel || code);
+        opt.value = code;
+        if (code === prev) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.value = prev;
+    }
+
     function buildCaregiverNotesDocument(rowsList, opts) {
-      var lang = (opts && opts.lang === 'es') ? 'es' : 'en';
+      var lang = normalizeCaregiverLang(opts && opts.lang);
+      var meta = CAREGIVER_LANG_META[lang] || CAREGIVER_LANG_META.en;
+      var dir = (CAREGIVER_RTL_LANGS[lang] || meta.dir === 'rtl') ? 'rtl' : 'ltr';
       var trendByCode = (opts && opts.trendByCode) || {};
       function escH(v) {
         return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
-      var dateStr = new Date().toISOString().slice(0, 10);
+      var dateStr = localDateIso();
       var pages = rowsList.map(function (st) {
         var curStep = Number(st.currentStep || 1);
-        var tips = lang === 'es'
-          ? (curStep <= 4
-            ? ['Jueguen 3 minutos a cambiar sonidos ("Di sol — ahora cambia /s/ por /c/").', 'Señale debajo de cada sonido de letra mientras su estudiante une palabras cortas en voz alta.']
-            : (curStep <= 10
-              ? ['Lean juntos una página corta: usted lee un párrafo con calma y luego su estudiante lo repite.', 'Cuando aparezca una palabra larga, cubran el final y busquen primero la palabra base.']
-              : ['Identifiquen prefijos y raíces en palabras cotidianas (re-, des-, -ción, port, struct).', 'Haga una pregunta abierta tras 5 minutos de lectura: "¿Cuál fue la pista o razón más fuerte?"']))
-          : (curStep <= 4
-            ? ['Play a 3-minute sound swap game ("Say cat — now change /c/ to /m/").', 'Point under each letter sound as your child blends short words aloud.']
-            : (curStep <= 10
-              ? ['Read a short page together: you read one paragraph smoothly, then they echo it.', 'When a longer word appears, cover the ending and spot the smaller base word first.']
-              : ['Spot prefixes and roots in everyday words (re-, un-, -tion, struct, port).', 'Ask one open question after 5 minutes of reading: "What was the strongest clue or reason?"']));
-        var heading = lang === 'es' ? 'Nota de Progreso de Lectura — ' : 'Reading Progress Note — ';
-        var sub = lang === 'es'
-          ? ('Fecha: ' + escH(dateStr) + ' · Actualización informal de lectura en clase (no es una prueba estandarizada).')
-          : ('Date: ' + escH(dateStr) + ' · Informal classroom reading update (not a standardized test).');
-        var stepLbl = lang === 'es' ? 'Paso Actual de Lectura:' : 'Current Reading Step:';
-        var stepWord = lang === 'es' ? 'Paso ' : 'Step ';
-        var minLbl = lang === 'es' ? 'Práctica Activa Semanal:' : 'Weekly Active Practice:';
-        var minUnit = lang === 'es' ? ' de ' : ' of ';
-        var minEnd = lang === 'es' ? ' minutos' : ' minutes';
-        var ideasTitle = lang === 'es' ? 'Ideas de 5 Minutos en Casa' : '5-Minute At-Home Ideas';
+        var isMathSt = st.domain === 'math';
+        var tips;
+        if (lang === 'en') {
+          tips = isMathSt
+            ? (curStep <= 4
+              ? ['Play a 3-minute make-10 jump game ("Start at 7 — how many to reach 10?").', 'Group everyday items into tens and ones to practice place-value trading.']
+              : (curStep <= 10
+                ? ['Break larger products into friendly parts (e.g., 14 × 6 = 10 × 6 + 4 × 6).', 'Compare everyday fractions against 1/2 while cooking or measuring.']
+                : ['Check positive and negative signs by hopping to 0 first on a quick number line.', 'Ask your student to plug their answer back into the equation to verify both sides match.']))
+            : (curStep <= 4
+              ? ['Play a 3-minute sound swap game ("Say cat — now change /c/ to /m/").', 'Point under each letter sound as your child blends short words aloud.']
+              : (curStep <= 10
+                ? ['Read a short page together: you read one paragraph smoothly, then they echo it.', 'When a longer word appears, cover the ending and spot the smaller base word first.']
+                : ['Spot prefixes and roots in everyday words (re-, un-, -tion, struct, port).', 'Ask one open question after 5 minutes of reading: "What was the strongest clue or reason?"']));
+        } else if (lang === 'es') {
+          tips = isMathSt
+            ? (curStep <= 4
+              ? ['Practiquen 3 minutos de saltos al 10 en voz alta ("Si tenemos 7, ¿cuánto falta para 10?").', 'Usen objetos cotidianos para agrupar decenas y unidades (10 unidades = 1 decena).']
+              : (curStep <= 10
+                ? ['Dividan multiplicaciones en partes amigables (por ejemplo, 14 × 6 = 10 × 6 + 4 × 6).', 'Comparen fracciones usando 1/2 como punto de referencia en cocina o medidas.']
+                : ['Verifiquen signos (+ y −) dando un salto hasta 0 primero en la recta numérica.', 'Pida que explique paso a paso cómo comprobó su respuesta al sustituir el valor en la ecuación.']))
+            : (curStep <= 4
+              ? ['Jueguen 3 minutos a cambiar sonidos ("Di sol — ahora cambia /s/ por /c/").', 'Señale debajo de cada sonido de letra mientras su estudiante une palabras cortas en voz alta.']
+              : (curStep <= 10
+                ? ['Lean juntos una página corta: usted lee un párrafo con calma y luego su estudiante lo repite.', 'Cuando aparezca una palabra larga, cubran el final y busquen primero la palabra base.']
+                : ['Identifiquen prefijos y raíces en palabras cotidianas (re-, des-, -ción, port, struct).', 'Haga una pregunta abierta tras 5 minutos de lectura: "¿Cuál fue la pista o razón más fuerte?"']));
+        } else {
+          tips = isMathSt
+            ? [meta.mathTip1 || CAREGIVER_LANG_META.en.mathTip1, meta.mathTip2 || CAREGIVER_LANG_META.en.mathTip2]
+            : [meta.readTip1 || CAREGIVER_LANG_META.en.readTip1, meta.readTip2 || CAREGIVER_LANG_META.en.readTip2];
+        }
+        var heading = (isMathSt ? meta.mathHead : meta.readHead) + ' — ';
+        var sub = escH(meta.dateLbl || 'Date:') + ' ' + escH(dateStr) + ' · ' + escH(isMathSt ? meta.subMath : meta.subRead);
+        var stepLbl = isMathSt ? meta.stepMath : meta.stepRead;
+        var stepWord = (meta.stepWord || 'Step') + ' ';
+        var minLbl = meta.minLbl || 'Weekly Active Practice:';
+        var minUnit = ' ' + (meta.minOf || 'of') + ' ';
+        var minEnd = ' ' + (meta.minEnd || 'minutes');
+        var ideasTitle = meta.ideas || '5-Minute At-Home Ideas';
         var trendHtml = trendByCode[st.code]
-          ? ('<br><strong>' + (lang === 'es' ? 'Nota de Progreso:' : 'Progress Note:') + '</strong> ' + escH(trendByCode[st.code]))
+          ? ('<br><strong>' + escH(meta.prog || 'Progress Note:') + '</strong> ' + escH(trendByCode[st.code]))
           : '';
         return [
           '<article class="note-page">',
-          '<h1>' + heading + escH(st.displayAlias || st.code) + '</h1>',
+          '<h1>' + escH(heading) + escH(st.displayAlias || st.code) + '</h1>',
           '<small>' + sub + '</small>',
-          '<div class="box"><strong>' + stepLbl + '</strong> ' + stepWord + escH(curStep) + '<br><strong>' + minLbl + '</strong> ' + escH(st.weeklyMinutes) + minUnit + escH(st.weeklyGoalMin) + minEnd + trendHtml + '</div>',
-          '<div class="box"><strong>' + ideasTitle + '</strong><ul><li>' + escH(tips[0]) + '</li><li>' + escH(tips[1]) + '</li></ul></div>',
+          '<div class="box"><strong>' + escH(stepLbl) + '</strong> ' + escH(stepWord) + escH(curStep) + '<br><strong>' + escH(minLbl) + '</strong> ' + escH(st.weeklyMinutes) + escH(minUnit) + escH(st.weeklyGoalMin) + escH(minEnd) + trendHtml + '</div>',
+          '<div class="box"><strong>' + escH(ideasTitle) + '</strong><ul><li>' + escH(tips[0]) + '</li><li>' + escH(tips[1]) + '</li></ul></div>',
           '</article>',
         ].join('\n');
       }).join('\n');
-      var docTitle = lang === 'es' ? 'Notas de Progreso de Lectura para Familias' : 'Class Caregiver Progress Notes';
+      var docTitle = meta.docTitle || 'Class Caregiver Progress Notes';
+      var useCvd = !!(opts && opts.cvdPalette != null ? opts.cvdPalette : state.cvdPalette);
+      var cvdCss = useCvd
+        ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}:root[data-cvd-palette="okabe-ito"] .box{border-color:#0072B2;border-left:5px solid #009E73;background:#F5FAFD}:root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}'
+        : '';
       return [
-        '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
-        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
-        '<title>' + docTitle + '</title>',
-        '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:44rem;margin:0 auto;padding:1rem;color:#0f172a;line-height:1.55}.note-page{padding:1rem 0;border-bottom:2px dashed #cbd5e1;page-break-after:always}.note-page:last-child{border-bottom:0;page-break-after:auto}h1{font-size:1.35rem;margin:0 0 .25rem}.box{border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1rem;margin:.85rem 0;background:#f8fafc}ul{margin:.4rem 0 0;padding-left:1.25rem}small{color:#475569}@media print{.note-page{border-bottom:0}}</style>',
+        '<!doctype html><html lang="' + lang + '" dir="' + dir + '"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
+        '<title>' + escH(docTitle) + '</title>',
+        '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,sans-serif;max-width:44rem;margin:0 auto;padding:1rem;color:#0f172a;background:#fff;line-height:1.55}[dir="rtl"]{text-align:right}.note-page{padding:1rem 0;border-bottom:2px dashed #cbd5e1;page-break-after:always}.note-page:last-child{border-bottom:0;page-break-after:auto}h1{font-size:1.35rem;margin:0 0 .25rem}.box{border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1rem;margin:.85rem 0;background:#f8fafc}ul{margin:.4rem 0 0;padding-inline-start:1.25rem}small{color:#475569}:focus-visible{outline:3px solid #000;outline-offset:2px}' + cvdCss + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}@media (forced-colors:active){.box{border-color:CanvasText}}@media print{body{color:#000;background:#fff}.box{background:#fff;border-color:#000}small{color:#000}.note-page{border-bottom:0}}</style>',
         '</head><body>',
         pages,
         '</body></html>',
       ].join('\n');
     }
 
+    populateNoteLanguageSelect();
     if ($('dc-export-class-notes')) {
       $('dc-export-class-notes').addEventListener('click', function () {
         var rowsList = Array.isArray(state.lastFilteredStudents) ? state.lastFilteredStudents : [];
         if (!rowsList.length) return;
-        var lang = ($('dc-note-lang') && $('dc-note-lang').value === 'es') ? 'es' : 'en';
+        var lang = normalizeCaregiverLang($('dc-note-lang') && $('dc-note-lang').value);
         var html = buildCaregiverNotesDocument(rowsList, { lang: lang });
         downloadBlob('class-caregiver-notes-' + String(state.rosterFilter || 'all') + '-' + lang + '.html', html, 'text/html;charset=utf-8');
+        announce('Downloaded class caregiver notes for ' + rowsList.length + ' learners.');
+      });
+    }
+    ensureSrStatus();
+    state.cvdPalette = readDcCvdPref();
+    mountCvdPaletteToggle();
+    var quickBar = document.querySelector('.dc-quick-bar');
+    if (quickBar) {
+      quickBar.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+        var btns = Array.prototype.filter.call(quickBar.querySelectorAll('button,label[for]'), function (b) { return !b.hidden && !b.disabled; });
+        if (!btns.length) return;
+        var cur = btns.indexOf(document.activeElement);
+        if (cur < 0) return;
+        ev.preventDefault();
+        var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+        if (btns[nextIdx] && typeof btns[nextIdx].focus === 'function') btns[nextIdx].focus();
       });
     }
     document.addEventListener('keydown', function (e) {
-      if (!e || e.key !== 'Escape') return;
-      var drawer = $('dc-student-drawer');
-      if (drawer && !drawer.hidden) {
-        var code = drawer.getAttribute('data-drawer-student') || '';
-        drawer.hidden = true;
-        var trigger = code ? document.querySelector('[data-inspect-student="' + code.replace(/"/g, '\\"') + '"]') : null;
-        if (trigger && typeof trigger.focus === 'function') {
-          try { trigger.focus(); } catch (_) {}
+      if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.target && e.target.closest && e.target.closest('[role="dialog"]')) return;
+      if (e.key === 'Escape') {
+        var drawer = $('dc-student-drawer');
+        if (drawer && !drawer.hidden) {
+          var code = drawer.getAttribute('data-drawer-student') || '';
+          drawer.hidden = true;
+          document.querySelectorAll('#dc-student-tbody tr.is-active-row').forEach(function (r) { r.classList.remove('is-active-row'); });
+          var trigger = null;
+          if (code) {
+            var buttons = document.querySelectorAll('[data-inspect-student]');
+            for (var bi = 0; bi < buttons.length; bi += 1) {
+              if (buttons[bi].getAttribute('data-inspect-student') === code) {
+                trigger = buttons[bi];
+                break;
+              }
+            }
+          }
+          if (trigger && typeof trigger.focus === 'function') {
+            try { trigger.focus(); } catch (_) {}
+          }
+          announce('Closed learner deep-dive.');
+          return;
         }
+        var sheet = $('dc-badges-sheet');
+        if (sheet && !sheet.hidden) {
+          clearPrintPreview();
+          announce('Closed printable preview.');
+          return;
+        }
+        var srcFold = $('dc-source-fold');
+        if (srcFold && srcFold.open && document.activeElement && srcFold.contains(document.activeElement)) {
+          srcFold.open = false;
+          if ($('dc-source-summary') && typeof $('dc-source-summary').focus === 'function') $('dc-source-summary').focus();
+          announce('Collapsed District Hub connection section.');
+          return;
+        }
+        return;
+      }
+      if ((e.key === 'c' || e.key === 'C') && !isEditableTarget(e.target)) {
+        e.preventDefault();
+        toggleCvdPalette();
       }
     });
     syncQrOptionAvailability();
+    setExecTab(state.activeExecTab, { silent: true });
+    applyExecHash();
+    try {
+      var demoSearch = String(root && root.location && root.location.search || '');
+      var demoHash = String(root && root.location && root.location.hash || '');
+      if (!state.dataset && $('dc-load-demo') && (/(?:^|[?&])demo=1(?:&|$)/i.test(demoSearch) || /(?:^|[#&])demo=1(?:&|$)/i.test(demoHash))) {
+        $('dc-load-demo').click();
+      }
+    } catch (_) {}
+    api.setExecTab = setExecTab;
+    api.applyExecHash = applyExecHash;
+    api.buildCaregiverNotesDocument = buildCaregiverNotesDocument;
   }
 
   var api = {
     buildSampleSchoolDataset: buildSampleSchoolDataset,
     buildLocalBoardFromSessions: buildLocalBoardFromSessions,
+    getAllowedMailboxDomain: getAllowedMailboxDomain,
+    validateHubDomainLock: validateHubDomainLock,
+    detectSessionDomain: detectSessionDomain,
+    resolveMathDiStudio: resolveMathDiStudio,
+    normalizeMathBackpackSession: normalizeMathBackpackSession,
+    normalizeReadingBackpackSession: normalizeReadingBackpackSession,
+    normalizeStoryTrailSaveSession: normalizeStoryTrailSaveSession,
+    normalizeDroppedBackpack: normalizeDroppedBackpack,
+    buildWeekPlannerHrefForGroup: buildWeekPlannerHrefForGroup,
+    getCaregiverLanguages: getCaregiverLanguages,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.AlloDistrictConsole = api;

@@ -11,13 +11,24 @@ On an address of its own (for example `alloflow-packets.pages.dev`), only the Pa
 can also send a header that stops other sites from showing Packets inside a frame. GitHub Pages cannot.
 
 The build script makes one folder with the Packets pages and every file they load, copied byte for byte from this
-repository, plus a `_headers` file. About 1,035 files and 409 MiB, most of it the recorded words (`word_audio_shards/`, 823 files).
+repository, plus a `_headers` file. As of December 2026 (with K–12 Guided Reading Steps 1–16, Guided Math Steps 1–20,
+Grades 6–12 audio shards, and embedded `math-studio/`), the post-audio-shard bundle totals about **~837 MiB** for the
+Mode A Slim site plan (`--slim-voices`), **~877 MiB** for the Mode A Slim full release (including embedded `math-studio/`
+and the reading kit), and **~945 MiB** for the Standard site plan (up from the November 2026 baseline of ~1,035 files and
+409 MiB, most of it recorded words in `word_audio_shards/`).
 
 ## Build it (one command)
 
 ```
 node dev-tools/build_packets_site.cjs --out=C:\tmp\packets-site
 ```
+
+Optional district-build flags:
+- `--offline-only` (Mode A air-gapped build: omits outbound helper pages and strips external `https://` CSP origins).
+- `--slim-voices` (ships the default 2.19 MiB Heart Fast ONNX voice and omits 9 optional voice weights: ~837 MiB Mode A Slim site plan / ~877 MiB Mode A Slim full release with embedded `math-studio/` and reading kit, vs. ~945 MiB Standard site plan).
+- `--district-config=<file.json>` (Mode B 7-page Domain Lock across `packets-class.html`, `packets-lesson.html`, `packets-drive.html`, `packets-pathway.html`, `packets-math-pathway.html`, `packets-story-trail.html`, and `packets-district-console.html`, plus optional RTI recovery public key and Mode C Internal Classroom OAuth).
+- `--allow-loopback-hub` (opt-in loopback `connect-src` for pairing an air-gapped site with a local District Hub).
+- Post-build verification: run `node dev-tools/verify_district_build.cjs --site=C:\tmp\packets-site` to check every SHA-256 hash in `packets-site-manifest.json`, `_headers` policies, embedded `math-studio/Start.html`, zero secret leaks, and domain/offline locks. The companion Apps Script District Progress Hub (`apps_script/district_progress_hub/`) supports both Guided Reading (Steps 1–16) and Guided Math (Steps 1–20) with domain-keyed `Backpacks` (`student_code:reading` vs. `student_code:math`) and `512 KB` `doPost` / `49,000`-character Sheets cell caps. All `77/77` Packets + root pages and `25/25` embedded `math-studio/` runs are verified at WCAG 2.2 AA (`0` live `.innerHTML` sinks, `0` strict-CSP inline styles).
 
 The folder must be outside the repository (or a folder in it that git ignores). If the folder exists, it is emptied
 only if this script made it. The script stops and says why if a page names a file that is missing, if a script loads a
@@ -112,6 +123,8 @@ Nothing is sent anywhere when a page opens. These are contacted only after a tea
 
 Every path: no framing (`X-Frame-Options: DENY`, `frame-ancestors 'none'`), `nosniff`, no referrer. No Packets page is
 framed by another page; the Open page and Try it show a student file in a frame of their own, which this does not
-affect (the check runs files in both with these headers). Device features are off, except the camera on Collect by
-sealed QR (`packets-qr`) and the microphone on the two pages that record: the Word Sounds maker (My words) and the
-read-along maker. Each page keeps its own Content-Security-Policy.
+affect (the check runs files in both with these headers). Device features are off, except `camera=(self)` on Collect by
+sealed QR (`packets-qr.html`) and `microphone=(self)` on the 6 pages that support optional local recording:
+`pae-study.html`, `packets-make.html`, `packets-read-along.html`, `packets-pathway.html`, `packets-literacy-cbm.html`,
+and `packets-story-trail.html` (verified by `dev-tools/verify_district_build.cjs`). Each page keeps its own
+Content-Security-Policy.

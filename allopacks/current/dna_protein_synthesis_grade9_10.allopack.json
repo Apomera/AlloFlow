@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "dna-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "dna-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "dna-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "dna-visual-pathway",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "dna-visual-translation",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "dna-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "dna-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "dna-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "dna-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "dna-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "dna-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "dna-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -221,6 +267,92 @@
                   "anchorX": 80,
                   "anchorY": 20
                 }
+              ],
+              "explore": {
+                "imageHash": "img-ox7-315e63f1",
+                "aspectRatio": 1.488
+              },
+              "explorePoints": [
+                {
+                  "id": "nucleus-dna",
+                  "x": 20,
+                  "y": 52,
+                  "label": "DNA in the nucleus",
+                  "description": "DNA stays protected inside the purple nucleus while transcription copies one gene into a mobile mRNA strand.",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "mrna-messenger"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "cell-locations"
+                  },
+                  "practice": {
+                    "question": "Where is the original DNA shown while the message leaves?",
+                    "first": "Inside the nucleus",
+                    "second": "Attached to the outside of the cell",
+                    "correctIndex": 0,
+                    "hint": "Follow the outline of the purple compartment."
+                  },
+                  "reading": {
+                    "resourceRef": "dna-reading",
+                    "cue": "DNA stays safely inside the nucleus",
+                    "glossaryRef": "dna-glossary",
+                    "term": "Double Helix"
+                  }
+                },
+                {
+                  "id": "ribosome-site",
+                  "x": 72,
+                  "y": 66,
+                  "label": "Ribosome translation",
+                  "description": "After mRNA exits through a nuclear pore, a ribosome in the cytoplasm reads codons with tRNA molecules.",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "mrna-messenger"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "cell-locations"
+                  },
+                  "practice": {
+                    "question": "Which structure reads the message in the cytoplasm?",
+                    "first": "A ribosome",
+                    "second": "The nuclear membrane",
+                    "correctIndex": 0,
+                    "hint": "Follow the strand past the nuclear pore."
+                  },
+                  "reading": {
+                    "resourceRef": "dna-reading",
+                    "cue": "a ribosome clamps",
+                    "glossaryRef": "dna-glossary",
+                    "term": "Ribosome"
+                  }
+                },
+                {
+                  "id": "folded-protein",
+                  "x": 80,
+                  "y": 20,
+                  "label": "Folding polypeptide",
+                  "description": "The amino acid sequence folds into a 3D shape that determines how the finished protein functions.",
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "protein-folding"
+                  },
+                  "practice": {
+                    "question": "Why does the illustration show a folded shape after a chain?",
+                    "first": "The shape turns the protein back into DNA.",
+                    "second": "The shape helps determine what the protein can do.",
+                    "correctIndex": 1,
+                    "hint": "Compare a long chain with the compact object beside it."
+                  },
+                  "reading": {
+                    "resourceRef": "dna-reading",
+                    "cue": "amino acid chain immediately folds",
+                    "glossaryRef": "dna-glossary",
+                    "term": "Protein Folding"
+                  }
+                }
               ]
             },
             {
@@ -258,6 +390,62 @@
                   "position": "bottom-right",
                   "anchorX": 56,
                   "anchorY": 60
+                }
+              ],
+              "explore": {
+                "imageHash": "img-hxf-206d771d",
+                "aspectRatio": 1.488
+              },
+              "explorePoints": [
+                {
+                  "id": "rna-polymerase",
+                  "x": 50,
+                  "y": 40,
+                  "label": "RNA polymerase bubble",
+                  "description": "RNA polymerase locally unwinds the DNA double helix to expose the template strand, letting DNA zip shut behind it.",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "transcription-pairing"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "transcription-pairing"
+                  },
+                  "practice": {
+                    "question": "Which process is shown when an RNA copy is made from a DNA template?",
+                    "first": "Translation",
+                    "second": "Transcription",
+                    "correctIndex": 1,
+                    "hint": "Look at the type of molecule being produced."
+                  }
+                },
+                {
+                  "id": "growing-mrna",
+                  "x": 30,
+                  "y": 72,
+                  "label": "Growing mRNA strand",
+                  "description": "Complementary RNA nucleotides pair along the template (A–U, T–A, C–G, G–C) to build single-stranded mRNA.",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "transcription-pairing"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "transcription-pairing"
+                  },
+                  "practice": {
+                    "question": "Which letter appears in an RNA strand in place of DNA’s T?",
+                    "first": "G",
+                    "second": "U",
+                    "correctIndex": 1,
+                    "hint": "Look for the base named uracil."
+                  },
+                  "reading": {
+                    "resourceRef": "dna-reading",
+                    "cue": "mRNA strand passes through",
+                    "glossaryRef": "dna-glossary",
+                    "term": "mRNA"
+                  }
                 }
               ]
             }
@@ -382,6 +570,84 @@
                   "anchorX": 78,
                   "anchorY": 70
                 }
+              ],
+              "explore": {
+                "imageHash": "img-eef-7259ad5a",
+                "aspectRatio": 1.488
+              },
+              "explorePoints": [
+                {
+                  "id": "codon-anticodon",
+                  "x": 50,
+                  "y": 66,
+                  "label": "Codon–anticodon match",
+                  "description": "Inside the ribosome, each tRNA anticodon pairs with its complementary three-base mRNA codon.",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "trna-role"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "trna-role"
+                  },
+                  "practice": {
+                    "question": "Which two labels describe the matching groups in this picture?",
+                    "first": "A codon and an anticodon",
+                    "second": "Two folded proteins",
+                    "correctIndex": 0,
+                    "hint": "Look at the three-letter groups where the strands meet."
+                  }
+                },
+                {
+                  "id": "incoming-trna",
+                  "x": 76,
+                  "y": 44,
+                  "label": "Incoming tRNA + amino acid",
+                  "description": "Another tRNA approaches carrying a specific amino acid matched to the next codon along the mRNA.",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "trna-role"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "trna-role"
+                  },
+                  "practice": {
+                    "question": "What does the approaching tRNA carry?",
+                    "first": "An amino acid",
+                    "second": "A complete chromosome",
+                    "correctIndex": 0,
+                    "hint": "Trace the small unit attached to the carrier."
+                  },
+                  "reading": {
+                    "resourceRef": "dna-reading",
+                    "cue": "molecules act as molecular adapters",
+                    "glossaryRef": "dna-glossary",
+                    "term": "tRNA"
+                  }
+                },
+                {
+                  "id": "polypeptide-chain",
+                  "x": 40,
+                  "y": 22,
+                  "label": "Growing amino acid chain",
+                  "description": "Linked amino acids emerge from the ribosome; their order governs how the protein folds.",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "trna-role"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "protein-folding"
+                  },
+                  "practice": {
+                    "question": "Which units form the chain shown leaving the ribosome?",
+                    "first": "Amino acids",
+                    "second": "Complete ribosomes",
+                    "correctIndex": 0,
+                    "hint": "Find what is being added one unit at a time."
+                  }
+                }
               ]
             },
             {
@@ -413,6 +679,82 @@
                   "position": "bottom-right",
                   "anchorX": 74,
                   "anchorY": 79
+                }
+              ],
+              "explore": {
+                "imageHash": "img-bvr-d2d1550f",
+                "aspectRatio": 1.488
+              },
+              "explorePoints": [
+                {
+                  "id": "normal-sequence",
+                  "x": 24,
+                  "y": 21,
+                  "label": "Original reading frame",
+                  "description": "Codons are read in strict groups of three bases, producing the normal blue amino acid sequence on the right.",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "frameshift-deletion"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "frameshift-deletion"
+                  },
+                  "practice": {
+                    "question": "What do the repeating three-letter brackets mark?",
+                    "first": "Whole genes",
+                    "second": "Codons",
+                    "correctIndex": 1,
+                    "hint": "Count the letters inside a single bracket."
+                  }
+                },
+                {
+                  "id": "point-substitution",
+                  "x": 24,
+                  "y": 50,
+                  "label": "Single substitution",
+                  "description": "Swapping one base alters at most one codon (and zero amino acids if the new codon is silent, like CCU → CCC).",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "silent-mutation"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "silent-mutation"
+                  },
+                  "practice": {
+                    "question": "If one letter changes but the amino acid stays the same, how is this substitution described?",
+                    "first": "A frameshift",
+                    "second": "Silent",
+                    "correctIndex": 1,
+                    "hint": "Check whether the matched amino acid changed."
+                  }
+                },
+                {
+                  "id": "frameshift-effect",
+                  "x": 74,
+                  "y": 79,
+                  "label": "Downstream frameshift",
+                  "description": "Deleting one base shifts every three-base codon afterward, disrupting all downstream amino acids.",
+                  "check": {
+                    "resourceRef": "dna-quiz",
+                    "itemKey": "frameshift-deletion"
+                  },
+                  "explain": {
+                    "resourceRef": "dna-frames",
+                    "itemKey": "frameshift-deletion"
+                  },
+                  "practice": {
+                    "question": "What does the shifted spacing of the brackets illustrate?",
+                    "first": "An unchanged grouping at every position",
+                    "second": "A change in how later letters are grouped",
+                    "correctIndex": 1,
+                    "hint": "Compare the boundaries after the missing letter."
+                  },
+                  "reading": {
+                    "resourceRef": "dna-reading",
+                    "cue": "shifts every downstream reading frame"
+                  }
                 }
               ]
             }
@@ -674,7 +1016,15 @@
               "5'-TUC-GGU-CUU-3'"
             ],
             "correctAnswer": "5'-AUG-CCU-GAA-3'",
-            "conceptLabel": "transcription base pairing"
+            "conceptLabel": "transcription base pairing",
+            "studyKey": "transcription-pairing",
+            "optionFeedback": [
+              "RNA uses Uracil (U) instead of Thymine (T) — replace every T in your complementary strand with U.",
+              "Matching A→U, T→A, C→G, and G→C along 3′-TAC-GGA-CTT-5′ produces 5′-AUG-CCU-GAA-3′.",
+              "Copying the template strand directly skips complementary base pairing — A must pair with U and C with G.",
+              "RNA never uses Thymine (T), and T in DNA pairs with Adenine (A) in mRNA."
+            ],
+            "transferPrompt": "A DNA template segment reads 3′-TAC-CGT-ATC-5′. Transcribe the complementary 5′→3′ mRNA sequence and explain why U appears instead of T."
           },
           {
             "type": "mcq",
@@ -686,7 +1036,15 @@
               "DNA molecules cannot store enough bases to code for more than one amino acid"
             ],
             "correctAnswer": "DNA stays protected inside the nucleus while mRNA carries a working copy to ribosomes in the cytoplasm",
-            "conceptLabel": "role of mrna in eukaryotes"
+            "conceptLabel": "role of mrna in eukaryotes",
+            "studyKey": "mrna-messenger",
+            "optionFeedback": [
+              "DNA does not transform into protein — it remains a nucleic acid template inside the nucleus.",
+              "Ribosomes read single-stranded mRNA containing Uracil, not double-stranded DNA.",
+              "DNA stays protected inside the nucleus while mobile mRNA carries a disposable working copy through nuclear pores to ribosomes.",
+              "A single DNA molecule stores thousands of genes coding for many long proteins."
+            ],
+            "transferPrompt": "Compare DNA in the nucleus and mRNA in the cytoplasm to a master architectural blueprint kept in a vault versus working copies sent to a construction site. Explain one strength and one limit of that analogy."
           },
           {
             "type": "mcq",
@@ -698,7 +1056,15 @@
               "Carrying finished folded proteins backward through nuclear pores into DNA"
             ],
             "correctAnswer": "Matching its anticodon to an mRNA codon and delivering the corresponding amino acid",
-            "conceptLabel": "role of trna in translation"
+            "conceptLabel": "role of trna in translation",
+            "studyKey": "trna-role",
+            "optionFeedback": [
+              "Each tRNA matches its three-base anticodon to a complementary mRNA codon and delivers the matching amino acid to the growing chain.",
+              "RNA polymerase unwinds DNA during transcription in the nucleus — tRNA operates during translation at the ribosome.",
+              "Stop codons signal the end of translation so the ribosome releases the finished polypeptide properly.",
+              "Finished proteins fold in the cytoplasm or ER rather than rewriting DNA backward in the nucleus."
+            ],
+            "transferPrompt": "If an mRNA codon inside the ribosome reads 5′-GGA-3′ (Glycine), state the complementary tRNA anticodon and explain what the tRNA delivers."
           },
           {
             "type": "mcq",
@@ -710,7 +1076,15 @@
               "The amino acid sequence and folded protein remain unchanged (a silent mutation)"
             ],
             "correctAnswer": "The amino acid sequence and folded protein remain unchanged (a silent mutation)",
-            "conceptLabel": "silent mutation and code redundancy"
+            "conceptLabel": "silent mutation and code redundancy",
+            "studyKey": "silent-mutation",
+            "optionFeedback": [
+              "A single-base substitution changes only one codon — reading-frame shifts are caused by insertions or deletions.",
+              "Only a nonsense mutation (creating a premature stop codon) halts the ribosome early; CCC still codes for Proline.",
+              "Cells do not automatically delete a gene because of a synonymous codon swap.",
+              "Because the genetic code is redundant, both CCU and CCC specify Proline — leaving the amino acid chain and folded protein unchanged."
+            ],
+            "transferPrompt": "A point mutation changes an mRNA codon from UAU to UAC, and both codons specify Tyrosine. Classify this mutation and explain why the protein’s folding does not change."
           },
           {
             "type": "mcq",
@@ -722,7 +1096,15 @@
               "A substitution only occurs in cytoplasm, whereas deletions only occur in gametes"
             ],
             "correctAnswer": "A single-base deletion shifts the three-base reading frame for every downstream codon",
-            "conceptLabel": "frameshift vs point substitution"
+            "conceptLabel": "frameshift vs point substitution",
+            "studyKey": "frameshift-deletion",
+            "optionFeedback": [
+              "RNA polymerase still transcribes the mutated DNA strand — the disruption happens when the ribosome reads shifted three-base codons.",
+              "Deleting one nucleotide shifts the three-base reading frame for every downstream codon, altering many amino acids or creating an early stop.",
+              "Base deletions change the genetic sequence rather than damaging the nuclear membrane.",
+              "Both substitutions and deletions can occur in somatic cells or gametes."
+            ],
+            "transferPrompt": "Compare the effects of deleting ONE base versus deleting THREE consecutive bases early in a coding sequence. Why is a 3-base deletion usually less disruptive to the rest of the chain?"
           },
           {
             "type": "mcq",
@@ -734,7 +1116,15 @@
               "Proteins regularly rewrite DNA sequences backward when a cell needs a new trait"
             ],
             "correctAnswer": "Mutations can be neutral, harmful, or beneficial, and only mutations in gametes are inherited by offspring",
-            "conceptLabel": "mutation outcomes and heritability"
+            "conceptLabel": "mutation outcomes and heritability",
+            "studyKey": "mutation-inheritance",
+            "optionFeedback": [
+              "Many mutations are silent or neutral, and some can be beneficial in a given environment — not all cause disease.",
+              "Mutations in body (somatic) cells like skin cells affect only descendants of those cells, not offspring.",
+              "Mutations vary in effect (neutral, harmful, or beneficial), and only mutations in gametes (sperm or egg cells) can be passed to offspring.",
+              "Genetic information flows from DNA → RNA → protein; proteins do not rewrite DNA sequences backward."
+            ],
+            "transferPrompt": "A UV-induced DNA mutation occurs in a single skin cell on a person’s arm. Explain whether that person’s future children will inherit the mutation and why."
           },
           {
             "type": "shortAnswer",
@@ -769,22 +1159,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Because DNA uses complementary base pairing, the template sequence ____ transcribes into the mRNA sequence ____."
+            "text": "Because DNA uses complementary base pairing, the template sequence ____ transcribes into the mRNA sequence ____.",
+            "studyKey": "transcription-pairing"
           },
           {
-            "text": "Transcription takes place in the ____, whereas translation takes place at a ____ in the ____."
+            "text": "Transcription takes place in the ____, whereas translation takes place at a ____ in the ____.",
+            "studyKey": "cell-locations"
           },
           {
-            "text": "During translation, each tRNA matches its ____ to an mRNA ____ and adds one ____ to the growing chain."
+            "text": "During translation, each tRNA matches its ____ to an mRNA ____ and adds one ____ to the growing chain.",
+            "studyKey": "trna-role"
           },
           {
-            "text": "The sequence of amino acids determines how the protein ____, which directly controls its ____."
+            "text": "The sequence of amino acids determines how the protein ____, which directly controls its ____.",
+            "studyKey": "protein-folding"
           },
           {
-            "text": "Changing ____ to ____ is a ____ mutation because it changes ____ amino acid(s) in the finished polypeptide."
+            "text": "Changing ____ to ____ is a ____ mutation because it changes ____ amino acid(s) in the finished polypeptide.",
+            "studyKey": "silent-mutation"
           },
           {
-            "text": "A single-base deletion near the start of a gene has a larger impact than most substitutions because ____."
+            "text": "A single-base deletion near the start of a gene has a larger impact than most substitutions because ____.",
+            "studyKey": "frameshift-deletion"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Developing | 5 — Precise Biologist |\n|---|---|---|---|\n| Sequence Accuracy | Mixes up T and U or skips complementary pairing | Transcribes most codons accurately with one slip | Accurately pairs DNA → mRNA (with U) → amino acids |\n| Mechanism & Location | Confuses transcription and translation or says DNA leaves the nucleus | Names both steps and locations accurately | Connects nucleus (transcription), ribosome/tRNA (translation), and 3D protein folding |\n| Mutation Evidence | Labels all mutations as harmful without checking codons | Identifies mutation type from sequence change | Uses codon reading frames to explain why silent, missense, and frameshift outcomes differ |"

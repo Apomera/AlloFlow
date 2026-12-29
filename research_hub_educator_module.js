@@ -826,14 +826,14 @@ function _alloE2T(key, fallback, params) {
         look: _alloE2T("research_hub_ed.ui.matrix_look_authorship", "Review student voice and oral explanation rather than AI usage counts.")
       }
     ];
-    return /* @__PURE__ */ React.createElement("details", { className: "rhe-panel", "data-educator-evidence-matrix": "true", style: { padding: "10px 14px", borderRadius: "12px", background: "#fff", border: "1px solid #cbd5e1" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "13px", fontWeight: 800, color: "#1e293b", minHeight: "44px", display: "flex", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CA} "), _alloE2T("research_hub_ed.ui.process_matrix_title", "Process-vs-product evidence matrix (non-graded descriptors)")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px", overflowX: "auto" } }, /* @__PURE__ */ React.createElement("table", { className: "rhe-table", style: { width: "100%", borderCollapse: "collapse", fontSize: "12px", color: "#1e293b" } }, /* @__PURE__ */ React.createElement("caption", { style: { textAlign: "left", fontSize: "12px", color: "#475569", marginBottom: "6px", fontStyle: "italic" } }, _alloE2T("research_hub_ed.ui.process_matrix_caption", "Observable process evidence for educator judgment. No numeric scores or automatic ratings are assigned.")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "6px 8px", borderBottom: "2px solid #cbd5e1" } }, _alloE2T("research_hub_ed.ui.matrix_col_dimension", "Inquiry dimension")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "6px 8px", borderBottom: "2px solid #cbd5e1" } }, _alloE2T("research_hub_ed.ui.matrix_col_observed", "Observed in portfolio")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "left", padding: "6px 8px", borderBottom: "2px solid #cbd5e1" } }, _alloE2T("research_hub_ed.ui.matrix_col_lens", "Assessment lens")))), /* @__PURE__ */ React.createElement("tbody", null, rows.map(function(r) {
-      return /* @__PURE__ */ React.createElement("tr", { key: r.dim }, /* @__PURE__ */ React.createElement("th", { scope: "row", style: { textAlign: "left", padding: "6px 8px", borderBottom: "1px solid #e2e8f0", fontWeight: 800 } }, r.dim), /* @__PURE__ */ React.createElement("td", { style: { padding: "6px 8px", borderBottom: "1px solid #e2e8f0" } }, r.obs), /* @__PURE__ */ React.createElement("td", { style: { padding: "6px 8px", borderBottom: "1px solid #e2e8f0", color: "#475569" } }, r.look));
+    return /* @__PURE__ */ React.createElement("details", { className: "rhe-panel", "data-educator-evidence-matrix": "true", style: { padding: "10px 14px", borderRadius: "12px", background: "#fff", border: "1px solid #cbd5e1" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "13px", fontWeight: 800, color: "#1e293b", minHeight: "44px", display: "flex", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CA} "), _alloE2T("research_hub_ed.ui.process_matrix_title", "Process-vs-product evidence matrix (non-graded descriptors)")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px", overflowX: "auto" } }, /* @__PURE__ */ React.createElement("table", { className: "rhe-table", style: { width: "100%", borderCollapse: "collapse", fontSize: "12px", color: "#1e293b" } }, /* @__PURE__ */ React.createElement("caption", { style: { textAlign: "start", fontSize: "12px", color: "#475569", marginBottom: "6px", fontStyle: "italic" } }, _alloE2T("research_hub_ed.ui.process_matrix_caption", "Observable process evidence for educator judgment. No numeric scores or automatic ratings are assigned.")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "start", padding: "6px 8px", borderBottom: "2px solid #cbd5e1" } }, _alloE2T("research_hub_ed.ui.matrix_col_dimension", "Inquiry dimension")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "start", padding: "6px 8px", borderBottom: "2px solid #cbd5e1" } }, _alloE2T("research_hub_ed.ui.matrix_col_observed", "Observed in portfolio")), /* @__PURE__ */ React.createElement("th", { scope: "col", style: { textAlign: "start", padding: "6px 8px", borderBottom: "2px solid #cbd5e1" } }, _alloE2T("research_hub_ed.ui.matrix_col_lens", "Assessment lens")))), /* @__PURE__ */ React.createElement("tbody", null, rows.map(function(r) {
+      return /* @__PURE__ */ React.createElement("tr", { key: r.dim }, /* @__PURE__ */ React.createElement("th", { scope: "row", style: { textAlign: "start", padding: "6px 8px", borderBottom: "1px solid #e2e8f0", fontWeight: 800 } }, r.dim), /* @__PURE__ */ React.createElement("td", { style: { padding: "6px 8px", borderBottom: "1px solid #e2e8f0" } }, r.obs), /* @__PURE__ */ React.createElement("td", { style: { padding: "6px 8px", borderBottom: "1px solid #e2e8f0", color: "#475569" } }, r.look));
     })))));
   }
   function ConferencePromptsPanel(props) {
     var prompts = props.prompts || [];
     if (!prompts.length) return null;
-    return /* @__PURE__ */ React.createElement("details", { className: "rhe-panel", "data-educator-conference-prompts": "true", style: { padding: "10px 14px", borderRadius: "12px", background: "#fff", border: "1px solid #c7d2fe" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "13px", fontWeight: 800, color: "#1e293b", minHeight: "44px", display: "flex", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4AC} "), _alloE2T("research_hub_ed.ui.conference_prompts_title", "1-on-1 UDL conferencing prompts ({count})", { count: prompts.length })), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px", display: "grid", gap: "8px" } }, /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "12px", color: "#475569", lineHeight: 1.5 } }, _alloE2T("research_hub_ed.ui.conference_udl_tip", "UDL conference options: invite the learner to respond orally, play back a saved voice note, point to a diagram or model version, or annotate in writing.")), /* @__PURE__ */ React.createElement("ol", { style: { margin: 0, paddingLeft: "20px", fontSize: "12px", color: "#1e293b", lineHeight: 1.55, display: "grid", gap: "6px" } }, prompts.map(function(item, idx) {
+    return /* @__PURE__ */ React.createElement("details", { className: "rhe-panel", "data-educator-conference-prompts": "true", style: { padding: "10px 14px", borderRadius: "12px", background: "#fff", border: "1px solid #c7d2fe" } }, /* @__PURE__ */ React.createElement("summary", { style: { cursor: "pointer", fontSize: "13px", fontWeight: 800, color: "#1e293b", minHeight: "44px", display: "flex", alignItems: "center" } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4AC} "), _alloE2T("research_hub_ed.ui.conference_prompts_title", "1-on-1 UDL conferencing prompts ({count})", { count: prompts.length })), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "8px", display: "grid", gap: "8px" } }, /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: "12px", color: "#475569", lineHeight: 1.5 } }, _alloE2T("research_hub_ed.ui.conference_udl_tip", "UDL conference options: invite the learner to respond orally, play back a saved voice note, point to a diagram or model version, or annotate in writing.")), /* @__PURE__ */ React.createElement("ol", { style: { margin: 0, paddingInlineStart: "20px", fontSize: "12px", color: "#1e293b", lineHeight: 1.55, display: "grid", gap: "6px" } }, prompts.map(function(item, idx) {
       return /* @__PURE__ */ React.createElement("li", { key: idx }, /* @__PURE__ */ React.createElement("strong", { style: { color: "#6b21a8" } }, item.signal, ":"), " ", item.question);
     }))));
   }
@@ -1310,7 +1310,43 @@ function _alloE2T(key, fallback, params) {
     var showProvenance = focusLens === "all" || focusLens === "provenance";
     var showTrajectories = focusLens === "all" || focusLens === "trajectories";
     var showFlags = focusLens === "all" || focusLens === "flags";
-    return /* @__PURE__ */ React.createElement("div", { "data-research-hub-educator": "true", "data-help-key": "research_hub_educator_dashboard", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, style: { display: "flex", flexDirection: "column", gap: "12px" } }, /* @__PURE__ */ React.createElement(DashboardHeader, { journal: j }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" } }, /* @__PURE__ */ React.createElement(
+    var handleEducatorActionsKeyDown = function(e) {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      var items = Array.from(e.currentTarget.querySelectorAll("a[href], button:not([disabled])")).filter(function(el) {
+        return !el.hidden && el.getAttribute("aria-hidden") !== "true" && !el.closest("[hidden], [inert]");
+      });
+      var cur = items.indexOf(e.target);
+      if (cur < 0 || items.length < 2) return;
+      var rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+      } catch (_) {
+        rtl = false;
+      }
+      var next = cur;
+      if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = items.length - 1;
+      else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % items.length;
+      else next = (cur - 1 + items.length) % items.length;
+      e.preventDefault();
+      items[next] && items[next].focus();
+    };
+    return /* @__PURE__ */ React.createElement("div", { "data-research-hub-educator": "true", "data-help-key": "research_hub_educator_dashboard", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, onKeyDown: function(e) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      try {
+        if (e.target && typeof e.target.matches === "function" && e.target.matches("select:open")) return;
+      } catch (_) {
+      }
+      var openDet = e.target && typeof e.target.closest === "function" ? e.target.closest("details[open]") : null;
+      if (openDet && e.currentTarget.contains(openDet)) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDet.open = false;
+        var sum = openDet.querySelector(":scope > summary");
+        if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+      }
+    }, style: { display: "flex", flexDirection: "column", gap: "12px", textAlign: "start" } }, /* @__PURE__ */ React.createElement(DashboardHeader, { journal: j }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px" } }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1332,7 +1368,7 @@ function _alloE2T(key, fallback, params) {
       },
       "\u2190 ",
       t("research_hub.educator_view_exit") || "Return to student view"
-    ), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 700, color: "#334155" } }, /* @__PURE__ */ React.createElement("span", null, _alloE2T("research_hub_ed.ui.focus_lens", "Focus:")), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { "data-educator-toolbar-actions": "true", onKeyDown: handleEducatorActionsKeyDown, style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" } }, /* @__PURE__ */ React.createElement("label", { style: { display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: 700, color: "#334155" } }, /* @__PURE__ */ React.createElement("span", null, _alloE2T("research_hub_ed.ui.focus_lens", "Focus:")), /* @__PURE__ */ React.createElement(
       "select",
       {
         "data-educator-focus-filter": "true",

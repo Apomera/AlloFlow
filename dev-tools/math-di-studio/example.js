@@ -15,8 +15,8 @@ sample.demo='alone';sample.transfer='alone';
 const stages=['Read the work','Teach the difference','Check again'];
 const advanceExample=(text,i)=>button(text,'exampleStep('+i+')',true);
 function exampleStep(i){
- el('top').innerHTML='<small>Teacher example · Fictional responses · Contains answers</small><h1>Make ten to add</h1>'+
-  '<nav aria-label="Worked example">'+stages.map((name,j)=>'<button '+(i===j?'aria-current="page"':'')+' onclick="exampleStep('+j+')">'+(j+1)+' · '+name+'</button>').join('')+'</nav>';
+ setSafeDom(el('top'),'<small>Teacher example · Fictional responses · Contains answers</small><h1>Make ten to add</h1>'+
+  '<nav aria-label="Worked example">'+stages.map((name,j)=>'<button '+(i===j?'aria-current="page"':'')+' onclick="exampleStep('+j+')">'+(j+1)+' · '+name+'</button>').join('')+'</nav>');
  let body='';
  if(i===0){
   const a=ev.series(sample,'A'),hits=ev.patterns(data,a).hits[0].length;
@@ -46,7 +46,7 @@ function exampleStep(i){
    row(button('Start the example again','exampleStep(0)'),'<a class="link main" href="Start.html#mixed" target="_blank" rel="noopener">Try mixed review ↗</a>',
     '<a class="link" href="Students/Mixed-practice.html" target="_blank" rel="noopener">Try as a student ↗</a>','<a class="link" href="Start.html">Open Studio</a>')+'</section>';
  }
- el('view').innerHTML=body;
+ setSafeDom(el('view'),body);
  el('foot').textContent='This example is separate from teacher records. The numbers and responses are fictional. Keep this page with the teacher.';
  focusTitle();
 }

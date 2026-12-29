@@ -1576,6 +1576,8 @@ function LiveLessonRunPanel(props) {
           const ta = document.createElement("textarea");
           ta.value = text;
           ta.setAttribute("readonly", "");
+          ta.setAttribute("aria-hidden", "true");
+          ta.tabIndex = -1;
           ta.style.cssText = "position:fixed;left:-9999px;top:0";
           document.body.appendChild(ta);
           ta.select();
@@ -1722,6 +1724,25 @@ function LiveLessonRunPanel(props) {
     {
       "data-live-lesson-run": "",
       "data-help-key": "live_lesson_run_panel",
+      onKeyDown: (event) => {
+        if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        const activeEl = document.activeElement;
+        try {
+          if (activeEl && activeEl.tagName === "SELECT" && typeof activeEl.matches === "function" && activeEl.matches(":open")) return;
+        } catch (_) {
+        }
+        const openDetails = activeEl && typeof activeEl.closest === "function" && activeEl.closest("details[open]") || event.target && typeof event.target.closest === "function" && event.target.closest("details[open]");
+        if (openDetails && event.currentTarget.contains(openDetails)) {
+          event.preventDefault();
+          event.stopPropagation();
+          if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
+          openDetails.open = false;
+          try {
+            openDetails.querySelector(":scope > summary")?.focus();
+          } catch (_) {
+          }
+        }
+      },
       "aria-label": preparationOnly ? _alloW2T("live_lesson.ui.prepare_live_run", "Prepare live run") : companionActive ? t("live_lesson.companion_title") || "Live moderation companion" : t("live_lesson.title") || "Lesson path",
       "data-live-companion-mode": companionActive ? "focused" : "off",
       style: {
@@ -1744,7 +1765,7 @@ function LiveLessonRunPanel(props) {
           setCompanionMode((current) => !current);
         },
         style: {
-          marginLeft: "auto",
+          marginInlineStart: "auto",
           minHeight: 44,
           minWidth: 44,
           border: "1px solid #818cf8",
@@ -1763,7 +1784,7 @@ function LiveLessonRunPanel(props) {
       "span",
       {
         style: {
-          marginLeft: preparationOnly ? "auto" : 0,
+          marginInlineStart: preparationOnly ? "auto" : 0,
           color: "#1d4ed8",
           fontSize: "0.66rem",
           fontWeight: 800
@@ -2633,6 +2654,7 @@ function LiveLessonRunPanel(props) {
       "input",
       {
         type: "search",
+        "data-live-lesson-step-filter": "true",
         value: stepFilter,
         "aria-label": t("live_lesson.filter_steps_aria") || "Filter lesson steps",
         placeholder: t("live_lesson.filter_steps_ph") || "Filter steps\u2026",
@@ -2642,7 +2664,19 @@ function LiveLessonRunPanel(props) {
           if (event.key === "Escape" && stepFilter) {
             event.preventDefault();
             event.stopPropagation();
+            if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === "function") event.nativeEvent.stopPropagation();
             setStepFilter("");
+          } else if (event.key === "ArrowDown") {
+            const panel = event.currentTarget.closest("[data-live-lesson-run]");
+            const selectEl = panel && panel.querySelector('select[data-help-key="live_lesson_step_controls"]:not([disabled])');
+            if (selectEl && typeof selectEl.focus === "function") {
+              event.preventDefault();
+              event.stopPropagation();
+              try {
+                selectEl.focus();
+              } catch (_) {
+              }
+            }
           }
         },
         style: {
@@ -2662,7 +2696,15 @@ function LiveLessonRunPanel(props) {
       "button",
       {
         type: "button",
-        onClick: () => setStepFilter(""),
+        "data-live-lesson-step-filter-clear": "true",
+        onClick: (event) => {
+          const input = event.currentTarget.previousElementSibling;
+          setStepFilter("");
+          try {
+            input && typeof input.focus === "function" && input.focus();
+          } catch (_) {
+          }
+        },
         style: { ...buttonBase, padding: "0.25rem 0.45rem", fontSize: "0.62rem" }
       },
       t("common.clear") || "Clear"
@@ -2907,30 +2949,83 @@ function LessonWalkthroughStageBar(props) {
     t = (key) => key
   } = props || {};
   const [cueOpen, setCueOpen] = React.useState(false);
+  const barRef = React.useRef(null);
+  const cueOpenRef = React.useRef(cueOpen);
+  cueOpenRef.current = cueOpen;
+  const restoreCueToggleFocusRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!cueOpen && restoreCueToggleFocusRef.current) {
+      restoreCueToggleFocusRef.current = false;
+      try {
+        barRef.current?.querySelector('[data-walkthrough-cue-toggle="true"]')?.focus();
+      } catch (_) {
+      }
+    }
+  }, [cueOpen]);
   const step = steps[currentIndex] || null;
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex + 1 < steps.length;
   React.useEffect(() => {
     if (!step || typeof window === "undefined") return void 0;
     const onKeyDown = (event) => {
-      if (!event || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!event || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target;
       const tag = String(target && target.tagName || "").toLowerCase();
-      if (target && (target.isContentEditable || tag === "input" || tag === "textarea" || tag === "select")) return;
-      if (event.key === "ArrowRight" && hasNext) {
-        event.preventDefault();
-        onNext();
-      } else if (event.key === "ArrowLeft" && hasPrev) {
-        event.preventDefault();
-        onPrev();
-      } else if (event.key === "Escape") {
+      if (event.key === "Escape") {
+        try {
+          if (target && tag === "select" && typeof target.matches === "function" && target.matches(":open")) return;
+        } catch (_) {
+        }
+        if (cueOpenRef.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          restoreCueToggleFocusRef.current = true;
+          setCueOpen(false);
+          return;
+        }
+        if (target && (target.isContentEditable || tag === "input" || tag === "textarea" || tag === "select")) return;
         event.preventDefault();
         onExit();
+        return;
+      }
+      if (target && (target.isContentEditable || tag === "input" || tag === "textarea" || tag === "select")) return;
+      const isRtl = typeof document !== "undefined" && document.documentElement?.dir === "rtl" || barRef.current && typeof window.getComputedStyle === "function" && window.getComputedStyle(barRef.current).direction === "rtl";
+      const nextKey = isRtl ? "ArrowLeft" : "ArrowRight";
+      const prevKey = isRtl ? "ArrowRight" : "ArrowLeft";
+      if (event.key === nextKey && hasNext) {
+        event.preventDefault();
+        onNext();
+      } else if (event.key === prevKey && hasPrev) {
+        event.preventDefault();
+        onPrev();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [step, hasPrev, hasNext, onPrev, onNext, onExit]);
+  const handleQuickChipsKeyDown = (event) => {
+    if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key;
+    if (key !== "ArrowRight" && key !== "ArrowLeft" && key !== "Home" && key !== "End") return;
+    const group = event.currentTarget;
+    if (!group) return;
+    const buttons = Array.from(group.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true");
+    if (buttons.length < 2) return;
+    const idx = buttons.indexOf(document.activeElement);
+    if (idx === -1) return;
+    const isRtl = typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(group).direction === "rtl" || typeof document !== "undefined" && document.documentElement?.dir === "rtl";
+    let nextIdx = idx;
+    if (key === "Home") nextIdx = 0;
+    else if (key === "End") nextIdx = buttons.length - 1;
+    else if (key === "ArrowRight") nextIdx = isRtl ? (idx - 1 + buttons.length) % buttons.length : (idx + 1) % buttons.length;
+    else if (key === "ArrowLeft") nextIdx = isRtl ? (idx + 1) % buttons.length : (idx - 1 + buttons.length) % buttons.length;
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      buttons[nextIdx].focus();
+    } catch (_) {
+    }
+  };
   if (!step) return null;
   const cue = normalizeLivePresenterCue(
     presenterCuesByResourceId && Object.prototype.hasOwnProperty.call(presenterCuesByResourceId, step.id) ? presenterCuesByResourceId[step.id] : null
@@ -2948,6 +3043,7 @@ function LessonWalkthroughStageBar(props) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
+      ref: barRef,
       "data-lesson-walkthrough-bar": "true",
       role: "region",
       "aria-label": _alloW2T("walkthrough.stage_aria", "Lesson Preview Walkthrough"),
@@ -2971,7 +3067,7 @@ function LessonWalkthroughStageBar(props) {
           type: "button",
           "data-walkthrough-stop-bg": "true",
           onClick: onStopBackgroundBuild,
-          className: "ms-1 rounded bg-sky-900 px-1.5 py-0.5 text-xs font-black text-white hover:bg-sky-800"
+          className: "ms-1 min-h-11 min-w-11 inline-flex items-center justify-center rounded bg-sky-900 px-2.5 py-1 text-xs font-black text-white hover:bg-sky-800"
         },
         _alloW2T("common.stop", "Stop")
       )
@@ -3110,7 +3206,7 @@ function LessonWalkthroughStageBar(props) {
         className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/50 bg-indigo-900/70 px-2.5 py-1.5 text-xs"
       },
       /* @__PURE__ */ React.createElement("div", { className: "flex min-w-0 flex-1 flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 font-black text-emerald-200" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F399}\uFE0F"), vBadge), /* @__PURE__ */ React.createElement("span", { "aria-live": "polite", "data-voice-interim": String(voiceInterimText || "").trim() ? "true" : void 0, className: `min-w-0 truncate ${String(voiceInterimText || "").trim() ? "italic text-amber-200 font-semibold" : "text-indigo-100"}` }, String(voiceInterimText || "").trim() ? _alloW2T("walkthrough.voice_hearing", "Hearing: \u201C{text}\u201D", { text: String(voiceInterimText).trim() }) : lastVoiceNarration || _alloW2T("walkthrough.voice_hint", "Say read this, next step, play walkthrough, or exit preview."))),
-      /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, voiceWhisperAvailable && typeof onToggleVoiceStandby === "function" && /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { "data-walkthrough-quick-chips": "true", role: "group", "aria-label": _alloW2T("walkthrough.voice_shortcuts_aria", "Voice quick commands"), onKeyDown: handleQuickChipsKeyDown, className: "flex flex-wrap items-center gap-1" }, voiceWhisperAvailable && typeof onToggleVoiceStandby === "function" && /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",

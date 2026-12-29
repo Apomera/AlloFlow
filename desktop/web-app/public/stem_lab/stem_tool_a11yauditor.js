@@ -69,7 +69,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
       '.theme-contrast #allo-a11y-lab .al-reticle-orbit, .theme-contrast #allo-a11y-lab .al-rail-flow, .theme-contrast #allo-a11y-lab .al-beacon-pulse, #allo-a11y-lab.al-contrast .al-reticle-orbit, #allo-a11y-lab.al-contrast .al-rail-flow, #allo-a11y-lab.al-contrast .al-beacon-pulse { animation: none !important; }',
       '#allo-a11y-lab.al-reduced-motion *, #allo-a11y-lab.al-reduced-motion .al-card, #allo-a11y-lab.al-reduced-motion .al-reticle-orbit, #allo-a11y-lab.al-reduced-motion .al-reticle-bloom, #allo-a11y-lab.al-reduced-motion .al-rail-flow, #allo-a11y-lab.al-reduced-motion .al-beacon-pulse, #allo-a11y-lab.al-reduced-motion .al-halo-breathe, #allo-a11y-lab.al-reduced-motion .al-arc-breathe { animation: none !important; transition: none !important; transform: none !important; }',
       '#allo-a11y-lab.al-reduced-motion .al-sheen-sweep { display: none !important; animation: none !important; }',
-      '@media (prefers-reduced-motion: reduce) { #allo-a11y-lab .al-card, #allo-a11y-lab .al-reticle-orbit, #allo-a11y-lab .al-reticle-bloom, #allo-a11y-lab .al-rail-flow, #allo-a11y-lab .al-beacon-pulse, #allo-a11y-lab .al-halo-breathe, #allo-a11y-lab .al-arc-breathe { animation: none !important; transition: none !important; transform: none !important; } #allo-a11y-lab .al-sheen-sweep { display: none !important; animation: none !important; } }'
+      '@media (prefers-reduced-motion: reduce) { #allo-a11y-lab .al-card, #allo-a11y-lab .al-reticle-orbit, #allo-a11y-lab .al-reticle-bloom, #allo-a11y-lab .al-rail-flow, #allo-a11y-lab .al-beacon-pulse, #allo-a11y-lab .al-halo-breathe, #allo-a11y-lab .al-arc-breathe { animation: none !important; transition: none !important; transform: none !important; } #allo-a11y-lab .al-sheen-sweep { display: none !important; animation: none !important; } }',
+      '#allo-a11y-lab :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #0f766e !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(20,184,166,0.22) !important; }',
+      '#allo-a11y-lab.al-dark :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #38bdf8 !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(56,189,248,0.24) !important; }',
+      '#allo-a11y-lab.al-contrast :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible, .theme-contrast #allo-a11y-lab :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '@media (forced-colors: active) { #allo-a11y-lab :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; forced-color-adjust: auto !important; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -2089,6 +2093,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
 
       // ── Mounted flag to prevent stale setState on unmounted component (StrictMode-safe) ──
       var _mounted = React.useRef(true);
+      var _a11yLiveState = React.useState('');
+      var a11yLiveStatus = _a11yLiveState[0];
+      var setA11yLiveStatus = _a11yLiveState[1];
       React.useEffect(function() {
         _mounted.current = true;
         return function() { _mounted.current = false; };
@@ -2575,6 +2582,50 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
         if (addToast) addToast(t('stem.a11yauditor.toast_report_downloaded', 'Audit report downloaded!'), 'success');
       };
 
+      // ── Export strict-CSP zero-PII HTML Compliance Report ──
+      var exportA11yHtmlReport = function() {
+        var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+        var da = deterministicAudit;
+        var aiPart = auditResult && auditResult.score >= 0 ? auditResult : null;
+        var summaryRows = [
+          ['Standard Reference', 'WCAG 2.2 AA (ADA Title II baseline: WCAG 2.1 AA)'],
+          ['Audits Completed', String(auditsCompleted)],
+          ['Common WCAG Criteria Explored', Math.min(10, criteriaExplored) + ' / 10'],
+          ['Measured Findings (Code-Checked)', da ? String((da.findings || []).length) : '0 (run an audit to populate)'],
+          ['Measured Warnings (Human Review)', da ? String((da.warnings || []).length) : '0'],
+          ['AI Score Estimate', aiPart ? (String(aiPart.score) + '/100 (Grade ' + (aiPart.grade || '-') + ')') : 'Offline / deterministic mode']
+        ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+        var findingItems = da && Array.isArray(da.findings) && da.findings.length
+          ? da.findings.map(function(f) { return '<li><strong>' + esc(f.wcag || 'WCAG') + ' ' + esc(f.criterion) + ':</strong> ' + esc(f.detail) + '</li>'; }).join('')
+          : '<li>No deterministic HTML failures recorded yet. Paste HTML or run an audit to list code-verified issues.</li>';
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Digital Accessibility Audit Report</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;width:36%;}.box{border:1.5px solid #0f766e;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+          '<h1>AlloFlow Digital Accessibility Lab Report</h1><p>Zero-PII printable offline summary \u00B7 Automated checks never replace keyboard and screen-reader testing.</p>' +
+          '<table><tbody>' + summaryRows + '</tbody></table>' +
+          '<h2>Measured Findings</h2><ul>' + findingItems + '</ul>' +
+          '<div class="box"><strong>Manual Verification Checklist</strong><p>1. Can every interactive control be reached and activated using Tab, Shift+Tab, Enter, Space, and Escape?<br>________________________________________________________________________</p>' +
+          '<p>2. Which finding would you fix first to help screen-reader or low-vision users most?<br>________________________________________________________________________</p></div></body></html>';
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var u = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = u;
+            a.download = 'a11y-audit-report.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+            var msg = t('stem.a11yauditor.html_report_exported_sr', 'Downloaded printable Accessibility Audit Report (.html).');
+            setA11yLiveStatus(msg);
+            if (typeof announceToSR === 'function') announceToSR(msg);
+            if (addToast) addToast(msg, 'success');
+          }
+        } catch (_) {}
+      };
+
       // Knowbility cards count (and earn XP) once each, not once per click.
       var exploreKnowbility = function (id, xp) {
         if (knowbilitySeen.indexOf(id) >= 0) return;
@@ -2959,6 +3010,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
         id: 'allo-a11y-lab',
         className: 'space-y-4 animate-in fade-in duration-200' + (isDark ? ' al-dark' : '') + (isContrast ? ' al-contrast' : '') + (reduceMotion ? ' al-reduced-motion' : '')
       },
+        h('div', {
+          role: 'status',
+          'aria-live': 'polite',
+          'aria-atomic': 'true',
+          'data-a11y-live-status': '1',
+          className: 'sr-only',
+          style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 }
+        }, a11yLiveStatus),
 
         // Civic Tech Workbench Hero Header
         h('div', { className: 'al-hero al-panel rounded-2xl border-2 p-3.5 md:p-4 ' + (isContrast ? 'bg-black border-yellow-300' : 'bg-gradient-to-r from-teal-50 via-white to-cyan-50 border-teal-200') },
@@ -3008,7 +3067,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
             h('div', { className: 'flex flex-wrap items-center gap-1.5' },
               h('span', { className: 'bg-white text-teal-900 border border-teal-300 px-2.5 py-1 rounded-full text-xs font-bold' }, '🔍 ' + auditsCompleted + ' ' + t('stem.a11yauditor.metric_audits', 'audits')),
               h('span', { className: 'bg-white text-indigo-900 border border-indigo-300 px-2.5 py-1 rounded-full text-xs font-bold' }, '📖 ' + Math.min(10, criteriaExplored) + '/10 ' + t('stem.a11yauditor.metric_wcag', 'WCAG')),
-              h('span', { className: 'bg-white text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-bold' }, '🏅 ' + badges.length + '/' + AUDIT_BADGES.length)
+              h('span', { className: 'bg-white text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-bold' }, '🏅 ' + badges.length + '/' + AUDIT_BADGES.length),
+              h('button', {
+                type: 'button',
+                'data-a11yauditor-export': 'html',
+                onClick: exportA11yHtmlReport,
+                className: 'min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border border-teal-700 bg-teal-700 text-white hover:bg-teal-800 transition-colors',
+                'aria-label': t('stem.a11yauditor.export_report_html_aria', 'Export Accessibility Audit Report as printable HTML')
+              }, '\u2B07 ' + t('stem.a11yauditor.export_report_html', 'Export Report (.html)'))
             )
           )
         ),

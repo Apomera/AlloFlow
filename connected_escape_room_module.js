@@ -2112,9 +2112,30 @@ PLAYER MATERIAL END
 
   // connected_escape_room_accessibility.jsx
   var { useEffect: useEffect5 } = window.React;
+  function rovingButtonsKeyDown(event) {
+    if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+    const btns = Array.from(event.currentTarget.querySelectorAll("button:not([disabled])")).filter((b) => !b.hidden && b.getAttribute("aria-hidden") !== "true" && !b.closest("[hidden], [inert]"));
+    const cur = btns.indexOf(event.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    } catch (_) {
+      rtl = false;
+    }
+    let nextIdx = cur;
+    if (event.key === "Home") nextIdx = 0;
+    else if (event.key === "End") nextIdx = btns.length - 1;
+    else if (event.key === "ArrowRight" && !rtl || event.key === "ArrowLeft" && rtl) nextIdx = (cur + 1) % btns.length;
+    else nextIdx = (cur - 1 + btns.length) % btns.length;
+    event.preventDefault();
+    btns[nextIdx]?.focus();
+  }
   function useRoomDialog(dialogRef, closeRef) {
     useEffect5(() => {
       const dialog = dialogRef.current, previous = document.activeElement, changed = /* @__PURE__ */ new Map();
+      if (!dialog) return void 0;
       const stack = typeof window !== "undefined" ? window.__alloFocusTrapStack = window.__alloFocusTrapStack || [] : [];
       const trap = { root: dialog };
       stack.push(trap);
@@ -2128,7 +2149,7 @@ PLAYER MATERIAL END
       const liveSel = '[aria-live], [role="status"], [role="alert"], [role="log"], [data-toast-region]';
       const isolate = () => {
         for (let branch = dialog; branch?.parentElement && branch !== document.body; branch = branch.parentElement) {
-          for (const sibling of branch.parentElement.children) if (sibling !== branch && !changed.has(sibling) && !["SCRIPT", "STYLE"].includes(sibling.tagName) && !sibling.matches?.(liveSel) && !sibling.querySelector?.(liveSel)) {
+          for (const sibling of branch.parentElement.children) if (sibling !== branch && !changed.has(sibling) && !["SCRIPT", "STYLE"].includes(sibling.tagName) && !sibling.matches?.(liveSel) && !sibling.querySelector?.(liveSel) && !sibling.matches?.("[data-allo-reading-settings]") && !sibling.querySelector?.("[data-allo-reading-settings]")) {
             changed.set(sibling, sibling.inert);
             sibling.inert = true;
           }
@@ -2144,12 +2165,26 @@ PLAYER MATERIAL END
       dialog.querySelector("button")?.focus();
       const key = (event) => {
         if (event.defaultPrevented) return;
+        if (event.target?.closest?.("[data-allo-reading-settings]")) return;
         if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (!isTopTrap()) return;
         if (event.key === "Escape") {
+          try {
+            if (event.target?.matches?.("select:open")) return;
+          } catch (_) {
+          }
+          const openDetails = event.target?.closest?.("details[open]");
+          if (openDetails && dialog.contains(openDetails)) {
+            event.preventDefault();
+            event.stopPropagation();
+            openDetails.open = false;
+            openDetails.querySelector(":scope > summary")?.focus({ preventScroll: true });
+            return;
+          }
           event.preventDefault();
           event.stopPropagation();
           closeRef.current?.();
+          return;
         }
         if (event.key !== "Tab") return;
         const items = focusable(), index = items.indexOf(document.activeElement);
@@ -2166,6 +2201,7 @@ PLAYER MATERIAL END
       };
       const contain = (event) => {
         if (!isTopTrap()) return;
+        if (event.target?.closest?.("[data-allo-reading-settings]")) return;
         if (!dialog.contains(event.target)) (focusable()[0] || dialog).focus();
       };
       dialog.addEventListener("keydown", key);
@@ -2175,6 +2211,7 @@ PLAYER MATERIAL END
         dialog.removeEventListener("keydown", key);
         document.removeEventListener("focusin", contain);
         const idx = stack.lastIndexOf(trap);
+        const wasTop = stack.length > 0 && idx === stack.length - 1;
         if (idx !== -1) stack.splice(idx, 1);
         changed.forEach((value, el) => {
           el.inert = value;
@@ -2183,7 +2220,7 @@ PLAYER MATERIAL END
           lockState.count = Math.max(0, lockState.count - 1);
           if (lockState.count === 0) document.body.style.overflow = lockState.overflow;
         }
-        if (previous?.isConnected && typeof previous.focus === "function") previous.focus();
+        if (wasTop && previous?.isConnected && typeof previous.focus === "function") previous.focus();
       };
     }, []);
   }
@@ -2853,7 +2890,7 @@ PLAYER MATERIAL END
       const targetNode = room.nodes.find((n) => n.id === check.nodeId);
       const prereqNodes = (targetNode?.requires || []).map((rid) => room.nodes.find((x) => x.reward?.id === rid)).filter(Boolean);
       return /* @__PURE__ */ React8.createElement("li", { key: check.nodeId }, /* @__PURE__ */ React8.createElement("strong", null, md.inline(targetNode?.name)), " \xB7 ", check.status === "matched" ? tr8(t, "review_match", "Solution matched") : check.status === "unavailable" ? tr8(t, "review_unavailable", "Not checked") : tr8(t, "review_attention", "Needs review"), check.reason && /* @__PURE__ */ React8.createElement("p", null, md.inline(check.reason)), check.status === "needs-review" && !check.matches && /* @__PURE__ */ React8.createElement("p", null, tr8(t, "review_mismatch", "The reviewer did not reproduce the stored solution from these clues.")), check.suggestion && /* @__PURE__ */ React8.createElement("p", null, md.inline(check.suggestion)), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", "data-edit-reviewed": check.nodeId, disabled: !!stage || !!libraryChoice, onClick: () => editReviewedObject(check.nodeId) }, tr8(t, "edit_reviewed_clues", "Edit this object\u2019s clues")), prereqNodes.map((pre) => /* @__PURE__ */ React8.createElement("button", { type: "button", key: pre.id, disabled: !!stage || !!libraryChoice, onClick: () => editReviewedObject(pre.id) }, tr8(t, "edit_prereq_clue", "Edit clue: {name}", { name: md.plain(pre.name) })))));
-    }))), /* @__PURE__ */ React8.createElement("nav", { className: "cer-row", "aria-label": tr8(t, "preview_views", "Room preview views"), style: { marginTop: 18 } }, /* @__PURE__ */ React8.createElement("button", { type: "button", "aria-pressed": view === "review", onClick: () => setView("review") }, tr8(t, "review", "Review clues and solutions")), /* @__PURE__ */ React8.createElement("button", { type: "button", "aria-pressed": view === "play", onClick: () => setView("play") }, tr8(t, "try_room", "Try the room")), view === "play" && /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => {
+    }))), /* @__PURE__ */ React8.createElement("nav", { className: "cer-row", "data-cer-preview-nav": "true", onKeyDown: rovingButtonsKeyDown, "aria-label": tr8(t, "preview_views", "Room preview views"), style: { marginTop: 18 } }, /* @__PURE__ */ React8.createElement("button", { type: "button", "aria-pressed": view === "review", onClick: () => setView("review") }, tr8(t, "review", "Review clues and solutions")), /* @__PURE__ */ React8.createElement("button", { type: "button", "aria-pressed": view === "play", onClick: () => setView("play") }, tr8(t, "try_room", "Try the room")), view === "play" && /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => {
       setPreview(emptyProgress());
       setPreviewNotice("");
       setPreviewTone("info");
@@ -3257,7 +3294,7 @@ PLAYER MATERIAL END
       }
     };
     if ((!room || state?.mode !== "connected-room" || !state.isActive) && endedReflection) {
-      return /* @__PURE__ */ React8.createElement("div", { ref: overlayRef, tabIndex: -1, className: "cer cer-overlay", role: "dialog", "aria-modal": "true", "aria-label": tr8(t, "reflection_saved_after_end", "Your saved escape room explanation"), "data-cer-ended-reflection-recovery": "true" }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("div", { className: "cer-shell" }, /* @__PURE__ */ React8.createElement("section", { className: "cer-panel" }, /* @__PURE__ */ React8.createElement("h2", null, tr8(t, "reflection_saved_after_end", "Your escape room explanation was preserved")), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "reflection_saved_after_end_help", "Your teacher ended the live room, so we saved your written reflection on this device. You can download a copy before returning to the lesson.")), /* @__PURE__ */ React8.createElement("div", { className: "cer-evidence-context", dir: "auto", style: { whiteSpace: "pre-wrap" } }, endedReflection.text), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", className: "cer-primary", onClick: () => downloadEndedReflection(false) }, tr8(t, "personal_reflection_download", "Download my explanation")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => downloadEndedReflection(true) }, tr8(t, "personal_reflection_download_portfolio", "Download debrief portfolio (HTML)")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => setEndedReflection(null) }, tr8(t, "close", "Close"))))));
+      return /* @__PURE__ */ React8.createElement(EndedReflectionRecoveryDialog, { endedReflection, onDownload: downloadEndedReflection, onClose: () => setEndedReflection(null), t });
     }
     if (!room || state?.mode !== "connected-room" || !state.isActive) return null;
     if (invalid.length) return /* @__PURE__ */ React8.createElement("div", { ref: overlayRef, tabIndex: -1, className: "cer cer-overlay" }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("div", { className: "cer-shell" }, /* @__PURE__ */ React8.createElement("p", { role: "alert" }, tr8(t, "invalid_room", "This room could not be opened. Ask the teacher to regenerate it."))));
@@ -3265,6 +3302,12 @@ PLAYER MATERIAL END
     return /* @__PURE__ */ React8.createElement("div", { ref: overlayRef, tabIndex: -1, className: "cer cer-overlay", role: "region", "aria-label": tr8(t, "live_room", "Collaborative escape room") }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("div", { className: "cer-shell" }, atLimit && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-warn", role: "status" }, tr8(t, "action_limit", "This room has reached its action limit. Ask the teacher to restart it. Your team can still review its discoveries.")), !joined && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert" }, tr8(t, "joining", "Joining your team\u2026"), " ", /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: joining, onClick: join }, tr8(t, "retry_join", "Retry joining"))), state.isPaused && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-warn", role: "status" }, tr8(t, "paused", "Room paused. You can still inspect objects and read the journal. Your draft is kept.")), error && /* @__PURE__ */ React8.createElement("p", { className: "cer-alert cer-error", role: "alert" }, error), /* @__PURE__ */ React8.createElement(RoomView, { key: scope, workspaceKey: "allo-connected-workspace:" + scope, activityData: { actions: state.teamProgress?.All?.connectedActions, attemptId: state.attemptId, uid: user?.uid }, room, progress, onAction: action, pendingAction: pending ? { request: pending, sending, slow, error, needsRecovery: recovered && !samePendingRequest(state.teamProgress?.All?.connectedActions?.[user?.uid], pending), retryBlocked: sending || state.isPaused || atLimit, onRetry: () => transmit(pending), onCancel: cancelPending } : null, disabled: !joined || state.isPaused || atLimit, notice, noticeTone, hintPolicy: state.hintPolicy || "open", onReflectionDraftChange: (val) => {
       reflectionDraftRef.current = val;
     }, onSafetyFlag, t })));
+  }
+  function EndedReflectionRecoveryDialog({ endedReflection, onDownload, onClose, t }) {
+    const dialogRef = useRef5(null), closeRef = useRef5(onClose);
+    closeRef.current = onClose;
+    useRoomDialog(dialogRef, closeRef);
+    return /* @__PURE__ */ React8.createElement("div", { ref: dialogRef, tabIndex: -1, className: "cer cer-overlay", role: "dialog", "aria-modal": "true", "aria-label": tr8(t, "reflection_saved_after_end", "Your saved escape room explanation"), "data-cer-ended-reflection-recovery": "true" }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement("div", { className: "cer-shell" }, /* @__PURE__ */ React8.createElement("section", { className: "cer-panel" }, /* @__PURE__ */ React8.createElement("h2", null, tr8(t, "reflection_saved_after_end", "Your escape room explanation was preserved")), /* @__PURE__ */ React8.createElement("p", { className: "cer-muted" }, tr8(t, "reflection_saved_after_end_help", "Your teacher ended the live room, so we saved your written reflection on this device. You can download a copy before returning to the lesson.")), /* @__PURE__ */ React8.createElement("div", { className: "cer-evidence-context", dir: "auto", style: { whiteSpace: "pre-wrap" } }, endedReflection.text), /* @__PURE__ */ React8.createElement("div", { className: "cer-row", "data-cer-recovery-actions": "true", onKeyDown: rovingButtonsKeyDown }, /* @__PURE__ */ React8.createElement("button", { type: "button", className: "cer-primary", onClick: () => onDownload(false) }, tr8(t, "personal_reflection_download", "Download my explanation")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: () => onDownload(true) }, tr8(t, "personal_reflection_download_portfolio", "Download debrief portfolio (HTML)")), /* @__PURE__ */ React8.createElement("button", { type: "button", onClick: onClose }, tr8(t, "close", "Close"))))));
   }
   function ConnectedTeacher(props) {
     const { sessionData, activeSessionCode, appId, t } = props, md = cerMd8();
@@ -3345,7 +3388,7 @@ PLAYER MATERIAL END
       }
       if (action === "end" && await write({ "escapeRoomState.isActive": false, "escapeRoomState.isPaused": false }) && mountedRef.current) setConfirm("");
     };
-    return /* @__PURE__ */ React8.createElement("section", { className: "cer cer-teacher", "aria-label": tr8(t, "teacher_controls", "Escape room teacher controls") }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement(ConnectedHost, { ...props }), /* @__PURE__ */ React8.createElement("header", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("div", null, /* @__PURE__ */ React8.createElement("h2", null, md.inline(room.title)), /* @__PURE__ */ React8.createElement("p", null, tr8(t, "teacher_intro", "Everyone investigates the same room. Discoveries and hints are shared."))), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("span", { className: "cer-status-pill", "data-elapsed-minutes": true }, tr8(t, "elapsed_time", "Elapsed: {min}m", { min: elapsedMin })), /* @__PURE__ */ React8.createElement("strong", { className: "cer-status-pill", "data-room-state": teacherState }, state.isPaused ? tr8(t, "paused_short", "Paused") : isComplete ? tr8(t, "complete", "Complete") : tr8(t, "live", "Live")))), /* @__PURE__ */ React8.createElement("p", { role: "status" }, tr8(t, "teacher_progress", "{count}/{total} discoveries \xB7 {waiting} actions awaiting confirmation", { count: found.length, total: room.nodes.length, waiting }), " (", teacherPct, "%)"), /* @__PURE__ */ React8.createElement("div", { className: "cer-progress", role: "progressbar", "aria-label": tr8(t, "team_progress", "Team progress"), "aria-valuemin": 0, "aria-valuemax": room.nodes.length, "aria-valuenow": found.length, "aria-valuetext": tr8(t, "team_progress_valuetext", "{count} of {total} discoveries ({pct}%)", { count: found.length, total: room.nodes.length, pct: teacherPct }) }, /* @__PURE__ */ React8.createElement("div", { style: { width: teacherPct + "%" } })), (error || hostError) && /* @__PURE__ */ React8.createElement("p", { role: "alert", className: "cer-alert cer-error" }, error || hostError), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy || runtime.locks.has(scope), onClick: () => write({ "escapeRoomState.isPaused": !state.isPaused }) }, state.isPaused ? tr8(t, "resume", "Resume room") : tr8(t, "pause", "Pause room")), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy, onClick: (event) => {
+    return /* @__PURE__ */ React8.createElement("section", { className: "cer cer-teacher", "aria-label": tr8(t, "teacher_controls", "Escape room teacher controls") }, /* @__PURE__ */ React8.createElement(Styles, null), /* @__PURE__ */ React8.createElement(ConnectedHost, { ...props }), /* @__PURE__ */ React8.createElement("header", { className: "cer-row cer-between" }, /* @__PURE__ */ React8.createElement("div", null, /* @__PURE__ */ React8.createElement("h2", null, md.inline(room.title)), /* @__PURE__ */ React8.createElement("p", null, tr8(t, "teacher_intro", "Everyone investigates the same room. Discoveries and hints are shared."))), /* @__PURE__ */ React8.createElement("div", { className: "cer-row" }, /* @__PURE__ */ React8.createElement("span", { className: "cer-status-pill", "data-elapsed-minutes": true }, tr8(t, "elapsed_time", "Elapsed: {min}m", { min: elapsedMin })), /* @__PURE__ */ React8.createElement("strong", { className: "cer-status-pill", "data-room-state": teacherState }, state.isPaused ? tr8(t, "paused_short", "Paused") : isComplete ? tr8(t, "complete", "Complete") : tr8(t, "live", "Live")))), /* @__PURE__ */ React8.createElement("p", { role: "status" }, tr8(t, "teacher_progress", "{count}/{total} discoveries \xB7 {waiting} actions awaiting confirmation", { count: found.length, total: room.nodes.length, waiting }), " (", teacherPct, "%)"), /* @__PURE__ */ React8.createElement("div", { className: "cer-progress", role: "progressbar", "aria-label": tr8(t, "team_progress", "Team progress"), "aria-valuemin": 0, "aria-valuemax": room.nodes.length, "aria-valuenow": found.length, "aria-valuetext": tr8(t, "team_progress_valuetext", "{count} of {total} discoveries ({pct}%)", { count: found.length, total: room.nodes.length, pct: teacherPct }) }, /* @__PURE__ */ React8.createElement("div", { style: { width: teacherPct + "%" } })), (error || hostError) && /* @__PURE__ */ React8.createElement("p", { role: "alert", className: "cer-alert cer-error" }, error || hostError), /* @__PURE__ */ React8.createElement("div", { className: "cer-row", "data-cer-teacher-actions": "true", onKeyDown: rovingButtonsKeyDown }, /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy || runtime.locks.has(scope), onClick: () => write({ "escapeRoomState.isPaused": !state.isPaused }) }, state.isPaused ? tr8(t, "resume", "Resume room") : tr8(t, "pause", "Pause room")), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy, onClick: (event) => {
       confirmTriggerRef.current = event.currentTarget;
       setConfirm("restart");
     } }, tr8(t, "restart", "Restart this room")), /* @__PURE__ */ React8.createElement("button", { type: "button", disabled: busy, onClick: (event) => {
@@ -3368,7 +3411,13 @@ PLAYER MATERIAL END
         if (nextPublic) update["escapeRoomState.connectedRoom"] = nextPublic;
       }
       return write(update);
-    }, requestedNode: requestedSupport, t })), /* @__PURE__ */ React8.createElement("details", null, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "solutions", "Teacher clues and solutions")), room.nodes.map((n) => /* @__PURE__ */ React8.createElement("section", { key: n.id }, /* @__PURE__ */ React8.createElement("h3", null, md.inline(n.name)), /* @__PURE__ */ React8.createElement("p", null, md.inline(n.instruction)), /* @__PURE__ */ React8.createElement("p", { "data-teacher-solution-key": n.id }, /* @__PURE__ */ React8.createElement("strong", null, tr8(t, "answer_key_label", "Answer key: ")), md.inline(solutionSummary(room, n))), /* @__PURE__ */ React8.createElement("div", null, md.block(n.explanation || n.reward.text)), /* @__PURE__ */ React8.createElement("ol", null, n.hints.map((h, i) => /* @__PURE__ */ React8.createElement("li", { key: i }, md.inline(h))))))), /* @__PURE__ */ React8.createElement(RoomDebrief, { room, progress, teacher: true, t }));
+    }, requestedNode: requestedSupport, t })), /* @__PURE__ */ React8.createElement("details", { "data-cer-teacher-solutions": "true", onKeyDown: (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector(":scope > summary")?.focus({ preventScroll: true });
+    } }, /* @__PURE__ */ React8.createElement("summary", null, tr8(t, "solutions", "Teacher clues and solutions")), room.nodes.map((n) => /* @__PURE__ */ React8.createElement("section", { key: n.id }, /* @__PURE__ */ React8.createElement("h3", null, md.inline(n.name)), /* @__PURE__ */ React8.createElement("p", null, md.inline(n.instruction)), /* @__PURE__ */ React8.createElement("p", { "data-teacher-solution-key": n.id }, /* @__PURE__ */ React8.createElement("strong", null, tr8(t, "answer_key_label", "Answer key: ")), md.inline(solutionSummary(room, n))), /* @__PURE__ */ React8.createElement("div", null, md.block(n.explanation || n.reward.text)), /* @__PURE__ */ React8.createElement("ol", null, n.hints.map((h, i) => /* @__PURE__ */ React8.createElement("li", { key: i }, md.inline(h))))))), /* @__PURE__ */ React8.createElement(RoomDebrief, { room, progress, teacher: true, t }));
   }
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.ConnectedEscapeRoomEngine = connected_escape_room_engine_exports;

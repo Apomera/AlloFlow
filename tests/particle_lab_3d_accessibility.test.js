@@ -185,7 +185,7 @@ describe('Particle Lab 3D interaction surface accessibility contract', () => {
     expect(source).toContain('exitReplay: exitReplay');
     expect(source).toContain('snapshot: particleSnapshot');
     expect(source).toContain("id: 'particle-replay-indicator'");
-    expect(source).toContain("'aria-label': 'Replay view at '");
+    expect(source).toMatch(/'aria-label': (?:__alloT\('stem\.particlelab3d\.[a-z0-9_]+',\s*)?'Replay view at /);
     expect(source).toContain("'aria-label': replayMode ? 'Return to live simulation'");
     expect(source).toContain("replayMode ? 'Return to live' : 'Follow latest'");
     expect(source).toContain('Returned to the live chamber.');
@@ -205,8 +205,8 @@ describe('Particle Lab 3D interaction surface accessibility contract', () => {
   });
 
   it('keeps compact controls touchable on small screens while preserving dense desktop layouts', () => {
-    expect(source).toContain("className: 'min-h-11 rounded px-2 py-1 text-[10px] font-black uppercase tracking-wide sm:min-h-6");
-    expect(source).toContain("className: 'min-h-11 rounded px-2 py-1 text-[10px] font-black sm:min-h-6");
+    expect(source).toMatch(/className: 'min-h-11 rounded px-2 py-1 (?:text-\[10px\]|text-xs) font-black uppercase tracking-wide sm:min-h-6/);
+    expect(source).toMatch(/className: 'min-h-11 rounded px-2 py-1 (?:text-\[10px\]|text-xs) font-black sm:min-h-6/);
     expect(source).toContain("pointer-events-auto -mr-1 flex min-h-11 min-w-11");
     expect(source).toContain("sm:min-h-6 sm:min-w-6");
   });
@@ -230,7 +230,7 @@ describe('Particle Lab 3D interaction surface accessibility contract', () => {
 
   it('removes persistent 7, 8, and 9 pixel utility text and sizes compact buttons', () => {
     expect(source).not.toMatch(/text-\[(?:7|8|9)px\]/);
-    expect(source).toContain("min-h-11 rounded px-2 py-1 text-[10px]");
+    expect(source).toMatch(/min-h-11 rounded px-2 py-1 (?:text-\[10px\]|text-xs)/);
     expect(source).toContain("min-h-11 w-full rounded-lg");
   });
 
@@ -450,7 +450,7 @@ describe('Particle Lab 3D interaction surface accessibility contract', () => {
     expect(source).toContain('audio.ctx.close()'); // and must not outlive the tool
     expect(source).toContain("['A', 'Audio cues: pressure tone, wall-hit clicks, pump whoosh']");
     expect(source).toContain('function energyDistribution(particles, massRatioB, binCount)');
-    expect(source).toContain("'Paired histogram of kinetic energy per particle. Species A mean '");
+    expect(source).toContain("'Paired histogram of kinetic energy per particle. Species A mean ");
     expect(source).toContain('unless the heat bath is on'); // the model note says what a model unit is and what the sliders do
     // The container is a live piston: the walls do work while running, redistribute without work while paused, and
     // the scene never rebuilds for it. Only the replay-exit effect still keys on the box.

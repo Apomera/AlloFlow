@@ -114,7 +114,6 @@ describe('Packets engineering & security Quick Wins (2026-12-18)', () => {
     const resultsJs = read('packets-results.js');
 
     expect(resultsJs).not.toMatch(/\bwindow\.prompt\s*\(/);
-    expect(resultsJs).toMatch(/unlockResultsBundleText[\s\S]{0,240}__proto__/);
 
     const dom = new JSDOM(resultsHtml, {
       url: 'https://packets.example.test/packets-results.html',
@@ -178,6 +177,28 @@ describe('Packets engineering & security Quick Wins (2026-12-18)', () => {
     expect(doc.activeElement).toBe(saveBtn);
     expect(dom.window.AlloRTIVault.create).not.toHaveBeenCalled();
 
+    // Inspect what reaches the vault, including nested keys, through each JSON parser.
+    const files = doc.getElementById('files');
+    const unlock = vi.fn(async () => { throw new Error('Invalid test bundle'); });
+    dom.window.AlloRTIVault.unlock = unlock;
+    const raw = '{"kind":"packets-rti-locked/1","__proto__":{"polluted":true},"data":{"prototype":1,"constructor":2,"value":3}}';
+    for (const useHelper of [false, true]) {
+      if (useHelper) dom.window.eval(read('packets_studio_helpers.js'));
+      const file = new dom.window.File([raw], 'locked.json', { type: 'application/json' });
+      Object.defineProperty(files, 'files', { configurable: true, value: [file] });
+      files.dispatchEvent(new dom.window.Event('change'));
+      await vi.waitFor(() => expect(dialog.hidden).toBe(false));
+      input.value = 'test-passphrase';
+      submit.click();
+      await vi.waitFor(() => expect(unlock).toHaveBeenCalledTimes(1));
+      const parsed = unlock.mock.calls[0][0];
+      expect(Object.keys(parsed).sort()).toEqual(['data', 'kind']);
+      expect(Object.keys(parsed.data)).toEqual(['value']);
+      expect(parsed.data.value).toBe(3);
+      expect(input.value).toBe('');
+      unlock.mockClear();
+    }
+
     dom.window.close();
   });
 
@@ -186,15 +207,41 @@ describe('Packets engineering & security Quick Wins (2026-12-18)', () => {
     const rtiJs = read('packets-rti.js');
     const draftJs = read('packets_class_draft.js');
 
-    // Unconditional LITE_REMEMBER_KEY removal on uncheck
-    expect(classJs).toMatch(/localStorage\.removeItem\(MB_REMEMBER_KEY\);\s*localStorage\.removeItem\(LITE_REMEMBER_KEY\);/);
+    // Unchecking the active connection must remove its token from both stores,
+    // without deleting another teacher's independently saved connection.
+    const { window } = new JSDOM(read('packets-class.html'), {
+      url: 'https://packets.example.test/packets-class.html', runScripts: 'outside-only'
+    });
+    try {
+      const doc = window.document, storage = window.localStorage;
+      for (const script of doc.querySelectorAll('script[src^="packets_class"],script[src="packets_studio_helpers.js"],script[src="packets-class.js"]')) {
+        window.eval(read(script.getAttribute('src')));
+      }
+      const keys = ['alloflow-packets-mailbox/1', 'alloflow-packets-mailbox-lite/1'];
+      const url = 'https://script.google.com/macros/s/sample/exec';
+      const saved = JSON.stringify({v:1, url, token:'T'.repeat(30)});
+      const other = JSON.stringify({v:1, url:url.replace('sample','second'), token:'U'.repeat(30)});
+      doc.getElementById('endpoint').value = url;
+      const remember = doc.getElementById('mb-remember');
+      for (const pair of [[saved,saved], [saved,other], [other,saved], ['{bad',saved]]) {
+        keys.forEach((key,i) => storage.setItem(key, pair[i]));
+        remember.checked = true;
+        remember.click();
+        expect(remember.checked).toBe(false);
+        expect(keys.map(key => storage.getItem(key))).toEqual(pair.map(value => value === saved ? null : value));
+      }
+    } finally { window.close(); }
     // Tightened mailbox URL regex matching packets_class_mailbox.js
     expect(classJs).toContain('const MAILBOX_URL_RE = /^https:\\/\\/script\\.google\\.com\\/(?:a\\/macros\\/([A-Za-z0-9.-]+)\\/|macros\\/)s\\/[A-Za-z0-9_-]+\\/exec$/;');
     expect(classJs).not.toContain('const keepable = (url, token) => /^https:\\/\\/script\\.google\\.com\\/\\S+\\/exec$/');
     // Revivers present at all updated JSON.parse sites
-    expect(classJs).toContain("JSON.parse(localStorage.getItem(key) || 'null', safeJsonReviver)");
-    expect(classJs).toContain('JSON.parse(raw, safeJsonReviver)');
-    expect(rtiJs).toMatch(/JSON\.parse\(\(await file\.text\(\)\)\.replace\(\/\^\\uFEFF\/, ''\), \(k, v\) =>/);
+    expect(classJs).toContain("parseJsonSafe(readStorage(key, ''), null)");
+    expect(classJs).toContain("parseJsonSafe(localStorage.getItem(key) || '', null)");
+    expect(classJs).toContain("const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;");
+    expect(classJs.match(/JSON\.parse\([^\n]+?\)/g)).toEqual(['JSON.parse(raw, safeJsonReviver)']);
+    expect(rtiJs).toContain('data = parseJsonStrict(await file.text())');
+    expect(rtiJs).toContain('sh.safeJsonParse(raw, { throwOnError: true })');
+    expect(rtiJs).toContain("JSON.parse(String(raw || '').replace(/^\\uFEFF/, ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v)");
     expect(draftJs).toMatch(/JSON\.parse\(raw\.trimStart\(\), \(k, v\) =>/);
 
     // Functional check: packets_class_draft.decode passes a reviver that strips __proto__ / constructor / prototype

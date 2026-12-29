@@ -376,24 +376,81 @@
     }).join('\n');
   }
 
+  function defaultDaysForIncoming(domain, stepNum) {
+    var s = Math.max(0, Math.round(Number(stepNum) || 0));
+    if (domain === 'math') {
+      if (s === 1) return ['math', 'number_line', 'math', 'word_problem', 'math_check'];
+      if (s === 2 || s === 4) return ['place_value', 'number_line', 'place_value', 'word_problem', 'math_check'];
+      if (s === 3 || s === 11) return ['number_line', 'place_value', 'number_line', 'word_problem', 'math_check'];
+      if (s === 5 || s === 6 || s === 12) return ['area_model', 'word_problem', 'area_model', 'math', 'math_check'];
+      if (s === 7 || s === 8) return ['fractions', 'number_line', 'fractions', 'word_problem', 'math_check'];
+      if (s === 9) return ['time', 'number_line', 'time', 'word_problem', 'math_check'];
+      if (s === 10 || s === 13 || s === 14 || s === 15 || s === 17) return ['balance', 'number_line', 'balance', 'word_problem', 'math_check'];
+      if (s === 16) return ['math', 'area_model', 'math', 'word_problem', 'math_check'];
+      if (s >= 18) return ['word_problem', 'balance', 'word_problem', 'number_line', 'math_check'];
+      return ['place_value', 'number_line', 'area_model', 'word_problem', 'math_check'];
+    }
+    if (s >= 9) return ['morphology', 'vocab', 'morphology', 'fluency', 'block:morphology_upper_20'];
+    if (s >= 7) return ['spelling', 'chain', 'spelling', 'fluency', 'block:rapid_firmup_10'];
+    if (s >= 1 && s <= 2) return ['phonics', 'chain', 'phonics', 'fluency', 'block:literacy_k3_20'];
+    return ['chain', 'spelling', 'chain', 'fluency', 'block:literacy_k3_20'];
+  }
+
   function parseIncomingWeekHash(hashStr) {
     var h = String(hashStr || '').replace(/^#/, '');
     if (!h) return null;
     var title = '';
     var rowsRaw = '';
+    var learnersRaw = '';
+    var wordsRaw = '';
+    var domain = '';
+    var stepRaw = '';
+    var hasTriage = false;
     h.split('&').forEach(function (part) {
-      var eq = part.indexOf('=');
-      if (eq <= 0) return;
-      var k = part.slice(0, eq).trim().toLowerCase();
-      var rawVal = part.slice(eq + 1);
+      var trimmed = String(part || '').trim();
+      if (!trimmed) return;
+      var eq = trimmed.indexOf('=');
+      if (eq < 0) {
+        if (trimmed.toLowerCase() === 'triage') hasTriage = true;
+        return;
+      }
+      if (eq === 0) return;
+      var k = trimmed.slice(0, eq).trim().toLowerCase();
+      var rawVal = trimmed.slice(eq + 1);
       var val = '';
       try { val = decodeURIComponent(rawVal.replace(/\+/g, ' ')); } catch (_) { val = rawVal; }
       if (k === 'title') title = cleanStr(val, 120);
       else if (k === 'rows') rowsRaw = String(val || '').slice(0, 6000);
+      else if (k === 'learners') learnersRaw = String(val || '').slice(0, 600);
+      else if (k === 'words') wordsRaw = String(val || '').slice(0, 600);
+      else if (k === 'domain') domain = cleanStr(val, 24).toLowerCase();
+      else if (k === 'step') stepRaw = cleanStr(val, 12);
+      else if (k === 'triage' && val && val !== '0' && val.toLowerCase() !== 'false') hasTriage = true;
     });
+    var parsedLearners = learnersRaw
+      ? String(learnersRaw).split(/[,;]+/).map(cleanCodeName).filter(Boolean).filter(function (v, idx, arr) { return arr.indexOf(v) === idx; }).slice(0, 6)
+      : [];
+    var parsedWords = wordsRaw ? parseWords(wordsRaw) : [];
     var groups = rowsRaw ? parseWeekRows(rowsRaw) : [];
+    if (!groups.length && parsedLearners.length && !hasTriage) {
+      var domNorm = domain === 'math' ? 'math' : 'reading';
+      var stepNum = Math.max(0, Math.min(domNorm === 'math' ? 20 : 16, Math.round(Number(stepRaw) || 0)));
+      var groupLabel = title || ((domNorm === 'math' ? 'Math' : 'Small Group') + (stepNum ? (' · Step ' + stepNum) : ' · Targeted Rotation'));
+      groups = [{
+        label: cleanStr(groupLabel, 80),
+        time: '9:00–9:15',
+        learners: parsedLearners,
+        words: parsedWords,
+        days: defaultDaysForIncoming(domNorm, stepNum)
+      }];
+    }
     if (!groups.length) return null;
-    return buildWeekPlanObject(title || 'Weekly Small-Group Rotation', groups);
+    var plan = buildWeekPlanObject(title || 'Weekly Small-Group Rotation', groups);
+    if (parsedLearners.length) plan.incomingLearners = parsedLearners;
+    if (parsedWords.length) plan.incomingWords = parsedWords;
+    if (domain) plan.incomingDomain = domain;
+    if (stepRaw) plan.incomingStep = stepRaw;
+    return plan;
   }
 
   function buildWeekPlannerHref(plan) {
@@ -498,13 +555,34 @@
     return '\ufeff' + lines.join('\r\n') + '\r\n';
   }
 
+  function slotCueForToken(token) {
+    var key = cleanStr(token, 64).toLowerCase();
+    if (!key || key === '-' || key === 'none' || key === 'off') return { cue: 'rest', badge: 'OFF' };
+    if (key.indexOf('block:') === 0) return { cue: 'block', badge: 'BLK' };
+    if (/^(?:math|place_value|number_line|area_model|time|word_problem|fractions|balance|math_check|manipulatives|visual_math)$/.test(key)) {
+      return { cue: 'math', badge: 'MATH' };
+    }
+    return { cue: 'literacy', badge: 'LIT' };
+  }
+
+  function prefersReducedMotion(win) {
+    var w = win || (typeof window !== 'undefined' ? window : null);
+    try {
+      return !!(w && typeof w.matchMedia === 'function' && w.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
   function buildWeeklyScheduleHtml(plan, opts) {
     var p = plan || { title: 'Weekly Small-Group Rotation', groups: [] };
     var o = opts || {};
+    var cvdOn = !!o.cvdPalette;
     var bodyRows = (p.groups || []).map(function (g) {
       var cells = (g.days || []).slice(0, 5).map(function (tok) {
         var act = resolveCellAction(tok, g.learners, g.words);
-        return '<td>' + (act ? ('<strong>' + escHtml(act.label) + '</strong><br><span class="chk">&#9744; Done</span>') : '<span class="sub">—</span>') + '</td>';
+        var sc = slotCueForToken(tok);
+        return '<td data-cvd-cue="' + escHtml(sc.cue) + '">' + (act ? ('<span class="cue">[' + escHtml(sc.badge) + ']</span> <strong>' + escHtml(act.label) + '</strong><br><span class="chk">&#9744; Done</span>') : '<span class="sub">—</span>') + '</td>';
       }).join('');
       return '<tr><td><strong>' + escHtml(g.label) + '</strong>' +
         (g.time ? ('<br><span class="sub">' + escHtml(g.time) + '</span>') : '') +
@@ -513,18 +591,30 @@
         '</td>' + cells + '</tr>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    var cvdCss = cvdOn
+      ? ':root{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-green:#009E73;--cvd-vermillion:#D55E00;--cvd-sky:#56B4E9}' +
+        'th{background:#E6F2FA;border-bottom:2.5px solid var(--cvd-blue)}.codes{color:var(--cvd-blue)}' +
+        'td[data-cvd-cue="math"]{border-left:4px solid var(--cvd-blue)}td[data-cvd-cue="literacy"]{border-left:4px solid var(--cvd-green)}' +
+        'td[data-cvd-cue="block"]{border-left:4px dashed var(--cvd-vermillion)}.cue{font-weight:700;font-size:.76rem;color:var(--cvd-blue)}'
+      : '.cue{font-weight:700;font-size:.76rem;color:#333}';
+
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(p.title) + '</title>\n' +
-      '<style>@page{size:landscape;margin:12mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:16px auto;max-width:1040px;line-height:1.38}' +
+      '<style>:root{color-scheme:light}@page{size:landscape;margin:12mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:16px auto;max-width:1040px;line-height:1.38}' +
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.88rem;color:#333;margin:0 0 12px}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1.5px solid #333;padding:8px;text-align:left;vertical-align:top;font-size:.9rem}' +
       'th{background:#eef3f1}.sub{font-size:.8rem;color:#333}.codes{font-size:.82rem;font-weight:700;color:#124e45}.chk{font-size:.8rem;color:#333}' +
+      cvdCss +
+      ':focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){th,td{border-color:CanvasText}}' +
+      '@media print{body{margin:0;color:#000;background:#fff}.meta,.sub,.codes,.chk,.cue{color:#000}th{background:#fff;color:#000}th,td{border-color:#000}}' +
       '</style>\n</head>\n<body>\n' +
       '<h1>' + escHtml(p.title) + '</h1>\n' +
       '<p class="meta"><strong>Generated:</strong> ' + escHtml(todayIso(o.now)) + ' &nbsp;|&nbsp; Sub-ready small-group intervention schedule · Code names only · Zero AI · Zero scripts.</p>\n' +
-      '<table><thead><tr><th>Small Group &amp; Code Names</th><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th></tr></thead><tbody>\n' +
+      '<table><thead><tr><th scope="col">Small Group &amp; Code Names</th><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th></tr></thead><tbody>\n' +
       bodyRows + '\n</tbody></table>\n' +
       '<p class="meta">AlloFlow Packets · Open <code>packets-week-planner.html</code> or <code>packets-lesson-block.html</code> to launch any day’s studio live.</p>\n' +
       '</body>\n</html>\n';
@@ -538,7 +628,8 @@
     var groups = Array.isArray(p.groups) ? p.groups : [];
     var title = String(p.title || 'Weekly Small-Group Rotation').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 120) || 'Weekly Small-Group Rotation';
     var rows = groups.map(function (g) {
-      var info = g.label + ' (' + g.learners.join(', ') + ')' + (g.words ? (' · Focus: ' + g.words) : '');
+      var wordText = Array.isArray(g.words) ? g.words.filter(Boolean).join(', ') : cleanStr(g.words, 160);
+      var info = g.label + ' (' + g.learners.join(', ') + ')' + (wordText ? (' · Focus: ' + wordText) : '');
       var cells = [info, g.time || '—'];
       for (var d = 0; d < 5; d++) {
         var act = resolveCellAction(g.days[d], g.learners, g.words);
@@ -620,7 +711,7 @@
     var p = plan && Array.isArray(plan.groups) ? plan : buildWeekPlanObject('Weekly Small-Group Rotation', []);
     if (!p.groups.length) return null;
     var dateStr = todayIso(o.now);
-    var scheduleHtml = buildWeeklyScheduleHtml(p);
+    var scheduleHtml = buildWeeklyScheduleHtml(p, { now: o.now });
     var scheduleDocx = buildWeeklyScheduleDocx(p, { docxLib: o.docxLib, now: o.now });
     var familyHtml = buildWeeklyFamilyNotesHtml(p, {
       homeLang: o.homeLang || '',
@@ -762,6 +853,88 @@
     var $ = function (id) { return doc.getElementById(id); };
     var presetSel = $('wk-preset');
 
+    function ensureSrStatus() {
+      var node = $('wk-sr-status');
+      if (!node && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'wk-sr-status';
+        node.className = 'sr-only';
+        var host = $('main') || doc.body;
+        host.appendChild(node);
+      }
+      if (node) {
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+      }
+      return node;
+    }
+    function announce(msg) {
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = String(msg == null ? '' : msg);
+    }
+    function setStatus(msg) {
+      if ($('wk-status')) $('wk-status').textContent = String(msg == null ? '' : msg);
+      announce(msg);
+    }
+    function wireRovingButtons(container, selector) {
+      if (!container || !container.dataset || container.dataset.wkRovingWired === '1') return;
+      container.dataset.wkRovingWired = '1';
+      container.addEventListener('keydown', function (ev) {
+        if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+        var k = ev.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+        var list = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+        if (list.length < 2) return;
+        var idx = list.indexOf(doc.activeElement);
+        if (idx < 0) return;
+        ev.preventDefault();
+        var next = idx;
+        if (k === 'ArrowRight') next = (idx + 1) % list.length;
+        else if (k === 'ArrowLeft') next = (idx - 1 + list.length) % list.length;
+        else if (k === 'Home') next = 0;
+        else if (k === 'End') next = list.length - 1;
+        if (list[next] && typeof list[next].focus === 'function') list[next].focus();
+      });
+    }
+    ensureSrStatus();
+
+    var cvdOn = !!(doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+    function applyCvdPalette(on) {
+      cvdOn = !!on;
+      if (doc.documentElement) {
+        if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('wk-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+        btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+      }
+    }
+    function toggleCvdPalette() {
+      applyCvdPalette(!cvdOn);
+      announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+    }
+    var toolbar = doc.querySelector('.wk-toolbar');
+    if (toolbar && !$('wk-cvd-toggle')) {
+      var cvdBtn = doc.createElement('button');
+      cvdBtn.type = 'button';
+      cvdBtn.className = 'btn';
+      cvdBtn.id = 'wk-cvd-toggle';
+      cvdBtn.setAttribute('data-cvd-toggle', '1');
+      cvdBtn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      cvdBtn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+      cvdBtn.addEventListener('click', toggleCvdPalette);
+      toolbar.appendChild(cvdBtn);
+    }
+    if (toolbar) wireRovingButtons(toolbar, 'button');
+    var boardActions = doc.querySelector('.wk-board-actions');
+    if (boardActions) wireRovingButtons(boardActions, 'a, button');
+    var setupActions = doc.querySelector('#wk-setup > .actions');
+    if (setupActions) wireRovingButtons(setupActions, 'button');
+    if ($('wk-roster-chips')) wireRovingButtons($('wk-roster-chips'), 'button[data-wk-code]');
+
     PRESETS.forEach(function (p) {
       var opt = doc.createElement('option');
       opt.value = p.id;
@@ -808,6 +981,7 @@
         var th = doc.createElement('th');
         th.scope = 'col';
         th.textContent = DAYS[di] + (di === todayCol ? ' (Today)' : '');
+        th.setAttribute('data-cvd-cue', di === todayCol ? 'today' : 'day');
         if (di === todayCol) th.className = 'wk-today-col';
         hRow.appendChild(th);
       });
@@ -832,8 +1006,12 @@
         dayIndices.forEach(function (di) {
           var td = doc.createElement('td');
           var act = resolveCellAction(g.days[di], g.learners, g.words);
+          var sc = slotCueForToken(g.days[di]);
+          td.setAttribute('data-cvd-cue', sc.cue);
+          td.setAttribute('data-wk-slot-cue', sc.badge);
           if (!act) {
             var rest = doc.createElement('span'); rest.className = 'wk-cell-rest'; rest.textContent = '—';
+            rest.setAttribute('data-cvd-cue', 'rest');
             td.appendChild(rest);
           } else {
             var a = doc.createElement('a');
@@ -841,12 +1019,15 @@
             a.href = act.href;
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
+            a.setAttribute('data-cvd-cue', sc.cue);
+            a.setAttribute('data-wk-slot-cue', sc.badge);
             a.textContent = act.label;
             td.appendChild(a);
             if (act.firmKey && firmCounts[act.firmKey]) {
               var br = doc.createElement('br');
               var pill = doc.createElement('span');
               pill.className = 'wk-firmup-pill';
+              pill.setAttribute('data-cvd-cue', 'firmup');
               pill.textContent = firmCounts[act.firmKey] + ' firm-up waiting';
               td.appendChild(br);
               td.appendChild(pill);
@@ -921,6 +1102,7 @@
         var card = doc.createElement('div');
         card.className = 'wk-group-edit-card';
         card.setAttribute('data-wk-group-idx', String(idx));
+        card.setAttribute('data-cvd-cue', 'group-row');
 
         var head = doc.createElement('div');
         head.className = 'wk-group-edit-head';
@@ -1159,6 +1341,7 @@
         var f = $('wk-roster-file').files && $('wk-roster-file').files[0];
         $('wk-roster-file').value = '';
         if (!f) return;
+        if (f.size > 2 * 1024 * 1024) { $('wk-status').textContent = 'Choose a roster file up to 2 MB.'; return; }
         f.text().then(function (txt) {
           var res = extractCodeNamesFromRoster(txt);
           if (!res.ok) { $('wk-status').textContent = res.error; return; }
@@ -1207,50 +1390,60 @@
     }
 
     presetSel.addEventListener('change', function () {
-      if (presetSel.value !== '__custom__') applyPreset(presetSel.value);
+      if (presetSel.value !== '__custom__') {
+        applyPreset(presetSel.value);
+        announce('Loaded rotation template: ' + (presetSel.selectedOptions && presetSel.selectedOptions[0] ? presetSel.selectedOptions[0].textContent : presetSel.value) + '.');
+      }
     });
     $('wk-rows').addEventListener('input', function () { presetSel.value = '__custom__'; renderGrid(); });
     $('wk-title').addEventListener('input', renderGrid);
-    if ($('wk-day-filter')) $('wk-day-filter').addEventListener('change', renderGrid);
+    if ($('wk-day-filter')) {
+      $('wk-day-filter').addEventListener('change', function () {
+        renderGrid();
+        var sel = $('wk-day-filter');
+        var lbl = sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : sel.value;
+        announce('Showing schedule view: ' + lbl + '.');
+      });
+    }
 
     $('wk-print-grid').addEventListener('click', function () {
       var plan = currentPlan();
-      if (!plan.groups.length) { $('wk-status').textContent = 'Add at least one group row first.'; return; }
+      if (!plan.groups.length) { setStatus('Add at least one group row first.'); return; }
       var name = 'Packets-weekly-schedule-' + todayIso() + '.html';
-      downloadBlob(doc, win, name, buildWeeklyScheduleHtml(plan), 'text/html;charset=utf-8');
-      $('wk-status').textContent = 'Downloaded ' + name + ' (landscape printable Mon–Fri schedule).';
+      downloadBlob(doc, win, name, buildWeeklyScheduleHtml(plan, { cvdPalette: cvdOn }), 'text/html;charset=utf-8');
+      setStatus('Downloaded ' + name + ' (landscape printable Mon–Fri schedule).');
     });
     if ($('wk-copy-text')) {
       $('wk-copy-text').addEventListener('click', function () {
         var plan = currentPlan();
         var txt = buildWeeklyScheduleText(plan);
-        if (!txt) { $('wk-status').textContent = 'Add at least one group row first.'; return; }
+        if (!txt) { setStatus('Add at least one group row first.'); return; }
         var fallback = function () {
           var name = 'Packets-weekly-rotation-' + todayIso() + '.txt';
           downloadBlob(doc, win, name, txt + '\n', 'text/plain;charset=utf-8');
-          $('wk-status').textContent = 'Downloaded ' + name + ' (code names only).';
+          setStatus('Downloaded ' + name + ' (code names only).');
         };
         copyTextOffline(doc, win, txt, function () {
-          $('wk-status').textContent = 'Copied weekly rotation summary (code names only).';
+          setStatus('Copied weekly rotation summary (code names only).');
         }, fallback);
       });
     }
     if ($('wk-export-docx')) {
       $('wk-export-docx').addEventListener('click', function () {
         var plan = currentPlan();
-        if (!plan.groups.length) { $('wk-status').textContent = 'Add at least one group row first.'; return; }
+        if (!plan.groups.length) { setStatus('Add at least one group row first.'); return; }
         var res = buildWeeklyScheduleDocx(plan, { docxLib: win.AlloPacketDocx });
         if (!res || !win.AlloPacketDocx || !win.AlloPacketDocx.downloadDocx(res, win, doc)) {
-          $('wk-status').textContent = 'Word (.docx) export is unavailable in this browser.';
+          setStatus('Word (.docx) export is unavailable in this browser.');
           return;
         }
-        $('wk-status').textContent = 'Downloaded ' + res.filename + ' (editable Word weekly small-group schedule).';
+        setStatus('Downloaded ' + res.filename + ' (editable Word weekly small-group schedule).');
       });
     }
     if ($('wk-export-zip')) {
       $('wk-export-zip').addEventListener('click', function () {
         var plan = currentPlan();
-        if (!plan.groups.length) { $('wk-status').textContent = 'Add at least one group row first.'; return; }
+        if (!plan.groups.length) { setStatus('Add at least one group row first.'); return; }
         var lang = famLangSel ? String(famLangSel.value || '') : '';
         var kit = buildWeeklySubBinderZip(plan, {
           homeLang: lang,
@@ -1259,38 +1452,39 @@
           stationBilingual: win.AlloPacketStationBilingual,
           familyNoteApi: win.AlloPacketFamilyNote
         });
-        if (!kit) { $('wk-status').textContent = 'Weekly Sub Binder (.zip) export is unavailable in this browser.'; return; }
+        if (!kit) { setStatus('Weekly Sub Binder (.zip) export is unavailable in this browser.'); return; }
         downloadBlob(doc, win, kit.filename, kit.parts, 'application/zip');
-        $('wk-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.count + ' files: printable schedule, editable Word .docx, family notes, CSV, JSON backup & sub README).';
+        setStatus('Downloaded ' + kit.filename + ' (' + kit.count + ' files: printable schedule, editable Word .docx, family notes, CSV, JSON backup & sub README).');
       });
     }
     $('wk-export-csv').addEventListener('click', function () {
       var plan = currentPlan();
-      if (!plan.groups.length) { $('wk-status').textContent = 'Add at least one group row first.'; return; }
+      if (!plan.groups.length) { setStatus('Add at least one group row first.'); return; }
       var name = 'Packets-weekly-schedule-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, buildWeeklyScheduleCsv(plan), 'text/csv;charset=utf-8');
-      $('wk-status').textContent = 'Saved ' + name + '.';
+      setStatus('Saved ' + name + '.');
     });
     $('wk-save-json').addEventListener('click', function () {
       var plan = currentPlan();
       var name = 'Packets-weekly-rotation-' + todayIso() + '.json';
       downloadBlob(doc, win, name, JSON.stringify(plan, null, 2) + '\n', 'application/json;charset=utf-8');
-      $('wk-status').textContent = 'Saved ' + name + '.';
+      setStatus('Saved ' + name + '.');
     });
     $('wk-load-json').addEventListener('click', function () { $('wk-json-file').click(); });
     $('wk-json-file').addEventListener('change', function () {
       var f = $('wk-json-file').files && $('wk-json-file').files[0];
       $('wk-json-file').value = '';
       if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { setStatus('Choose a schedule file up to 2 MB.'); return; }
       f.text().then(function (txt) {
         var res = parseWeekPlanFile(txt);
-        if (!res.ok) { $('wk-status').textContent = res.error; return; }
+        if (!res.ok) { setStatus(res.error); return; }
         presetSel.value = '__custom__';
         $('wk-title').value = res.plan.title;
         $('wk-rows').value = formatWeekRows(res.plan.groups);
         renderGrid();
-        $('wk-status').textContent = 'Loaded "' + res.plan.title + '" (' + res.plan.groups.length + ' groups).';
-      }, function () { $('wk-status').textContent = 'Could not read that schedule file.'; });
+        setStatus('Loaded "' + res.plan.title + '" (' + res.plan.groups.length + ' groups).');
+      }, function () { setStatus('Could not read that schedule file.'); });
     });
 
     if ($('wk-text-size')) {
@@ -1298,12 +1492,14 @@
         var on = doc.body.classList.toggle('wk-text-lg');
         $('wk-text-size').setAttribute('aria-pressed', String(on));
         $('wk-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
     if ($('wk-board-toggle')) {
       $('wk-board-toggle').addEventListener('click', function () {
         var on = doc.body.classList.toggle('wk-board-mode');
         $('wk-board-toggle').setAttribute('aria-pressed', String(on));
+        announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
       });
     }
     doc.addEventListener('keydown', function (ev) {
@@ -1312,9 +1508,26 @@
       var tag = tgt && tgt.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      if (k === 'escape' && doc.body.classList.contains('wk-board-mode')) { ev.preventDefault(); $('wk-board-toggle').click(); if ($('wk-board-toggle').focus) try { $('wk-board-toggle').focus(); } catch (_) {} return; }
+      if (k === 'escape') {
+        if (doc.body.classList.contains('wk-board-mode')) {
+          ev.preventDefault();
+          $('wk-board-toggle').click();
+          if ($('wk-board-toggle').focus) try { $('wk-board-toggle').focus(); } catch (_) {}
+          return;
+        }
+        var openFold = doc.querySelector('details[open]');
+        if (openFold) {
+          ev.preventDefault();
+          openFold.open = false;
+          var sum = openFold.querySelector('summary');
+          if (sum && sum.focus) try { sum.focus(); } catch (_) {}
+          announce('Closed expanded details panel.');
+          return;
+        }
+      }
       if ($('wk-disable-shortcuts') && $('wk-disable-shortcuts').checked) return;
       if (k === 'b') { ev.preventDefault(); $('wk-board-toggle').click(); }
+      else if (k === 'c') { ev.preventDefault(); toggleCvdPalette(); }
     });
 
     var rawWkHash = win && win.location ? String(win.location.hash || '') : '';
@@ -1323,6 +1536,20 @@
       presetSel.value = '__custom__';
       $('wk-title').value = incoming.title;
       $('wk-rows').value = formatWeekRows(incoming.groups);
+      var prefillLearners = (incoming.incomingLearners && incoming.incomingLearners.length)
+        ? incoming.incomingLearners
+        : ((incoming.groups[0] && Array.isArray(incoming.groups[0].learners))
+          ? incoming.groups[0].learners.filter(function (c) { return c && c !== 'SmallGroup'; })
+          : []);
+      if (prefillLearners.length && $('wk-add-codes') && !String($('wk-add-codes').value || '').trim()) {
+        $('wk-add-codes').value = prefillLearners.join(', ');
+      }
+      var prefillWords = (incoming.incomingWords && incoming.incomingWords.length)
+        ? incoming.incomingWords
+        : ((incoming.groups[0] && Array.isArray(incoming.groups[0].words)) ? incoming.groups[0].words : []);
+      if (prefillWords.length && $('wk-add-words') && !String($('wk-add-words').value || '').trim()) {
+        $('wk-add-words').value = prefillWords.join(', ');
+      }
       renderGrid();
       $('wk-status').textContent = 'Loaded "' + incoming.title + '" (' + incoming.groups.length + (incoming.groups.length === 1 ? ' small group' : ' small groups') + ', code names only).';
       if (win && win.history && typeof win.history.replaceState === 'function' && win.location && win.location.href) {
@@ -1385,7 +1612,7 @@
           var newCard = doc.querySelector('.wk-group-edit-card[data-wk-group-idx="' + (cur.length - 1) + '"] [data-wk-field="label"]');
           if (newCard) {
             if (typeof newCard.scrollIntoView === 'function') {
-              try { newCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+              try { newCard.scrollIntoView({ behavior: prefersReducedMotion(win) ? 'auto' : 'smooth', block: 'center' }); } catch (_) {}
             }
             if (typeof newCard.focus === 'function') {
               try { newCard.focus(); } catch (_) {}
@@ -1421,6 +1648,8 @@
     buildWeeklyScheduleDocx: buildWeeklyScheduleDocx,
     buildWeeklySubBinderZip: buildWeeklySubBinderZip,
     buildWeeklyExitTicketHref: buildWeeklyExitTicketHref,
+    slotCueForToken: slotCueForToken,
+    prefersReducedMotion: prefersReducedMotion,
     mount: mount
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

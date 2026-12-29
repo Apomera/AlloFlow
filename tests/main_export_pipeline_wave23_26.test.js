@@ -891,7 +891,9 @@ describe('Wave 26 · Secondary Exporters, Submission Inbox & Audio Escaping', ()
         'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         'runBuilderPreflight', '_builderFinalizeDocumentForExport', '_builderStripEditorBreakMetadata',
         '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'Blob', 'window', 'document', 'XMLSerializer', 't',
-        builderTextScopeFrom(exportPreviewSrc) + 'return (' + cb.code + ');'
+        builderTextScopeFrom(exportPreviewSrc) +
+          exportPreviewSrc.slice(exportPreviewSrc.indexOf('function _builderSyncLiveFormState('), exportPreviewSrc.indexOf('function _builderRefreshFinalDocumentFields(')) +
+          'return (' + cb.code + ');'
       )(
         { current: { contentDocument: doc } },
         { includeTeacherKey: false },

@@ -746,11 +746,14 @@ describe('Wave 6: Mid-sentence pause/resume, silent Chunk keyboard nav, 25 Kokor
       expect(ds.querySelector('[data-read-along-sentence]').textContent).toBe('Sentence 1 of 3');
     } finally { domSilent.window.close(); }
 
-    // 7. Maker page: 25 Kokoro voices (including British English), .txt/.md passage loader, and print sheet glossary!
+    // 7. Maker page: local voices plus the full Kokoro pack, passage loader and glossary.
     const page = await openMakerPage();
     try {
       const voiceOpts = [...page.$('f-voice').querySelectorAll('option')].map((o) => o.value);
-      expect(voiceOpts.length).toBe(25);
+      expect(new Set(voiceOpts).size).toBe(35);
+      expect(voiceOpts.filter(v => v.endsWith('_fast'))).toHaveLength(10);
+      expect(voiceOpts.filter(v => !v.endsWith('_fast'))).toHaveLength(25);
+      expect(voiceOpts[0]).toBe('af_heart_fast');
       expect(voiceOpts).toContain('bf_emma');
       expect(voiceOpts).toContain('bm_george');
       expect(page.$('passage-load')).toBeTruthy();

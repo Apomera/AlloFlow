@@ -100,7 +100,7 @@ const PlaceReview=(()=>{
   const box=node('details','return-choice-talk return-column-model');
   box.append(node('summary','','Column model for problem '+(i+1)));
   const art=node('div','');
-  art.innerHTML=grid.chart(info.model,i,'model');
+  setSafeDom(art,grid.chart(info.model,i,'model'));
   const guide=node('ol','');
   for(const {title,words} of info.steps){
    const item=node('li','');item.append(node('strong','',title+' · '),words);

@@ -1,0 +1,298 @@
+{
+  "version": "1.0.0",
+  "defaultLang": "en",
+  "order": [
+    "en",
+    "fr",
+    "pt",
+    "es",
+    "ar",
+    "so",
+    "sw",
+    "ht",
+    "vi",
+    "zh",
+    "ln",
+    "rw"
+  ],
+  "honestTranslationNote": "Community translations cover all 12 official Portland Public Schools vital-document languages to welcome waitlisted adult learners; native-speaker review and phrasing suggestions from PAE staff, tutors, and community members are always welcome.",
+  "intakeAddress": "Portland Adult Education · 14 Locust St., Portland, ME 04101",
+  "languages": {
+    "en": {
+      "code": "en",
+      "label": "English",
+      "nativeName": "English",
+      "dir": "ltr",
+      "title": "Welcome to Portland Adult Education — Free Phone Study Guide",
+      "subtitle": "Practice 15 minutes a day while waiting for your class",
+      "steps": [
+        "Open your phone camera and scan the QR code to open the free PAE Learning Lab.",
+        "Tap \"Save Offline\" on Wi-Fi so you can study on the bus or at home with zero internet.",
+        "Practice 15 minutes a day (phonics, listening, everyday English, or math) and check off your tracker below."
+      ],
+      "trackerTitle": "My 4-Week Study Tracker (15 min/day)",
+      "weekLabels": [
+        "Week 1",
+        "Week 2",
+        "Week 3",
+        "Week 4"
+      ],
+      "intakeReturnNote": "Bring this sheet back to 14 Locust St intake to show your study hours.",
+      "smsShareTemplate": "Welcome to Portland Adult Education! Practice free English, HiSET, Citizenship, or job skills on your phone (15 min/day, works offline, no password): {URL}",
+      "privacyNote": "Free · No password · No account needed"
+    },
+    "fr": {
+      "code": "fr",
+      "label": "French",
+      "nativeName": "Français",
+      "dir": "ltr",
+      "title": "Bienvenue à Portland Adult Education — Guide d'étude gratuit sur téléphone",
+      "subtitle": "Pratiquez 15 minutes par jour en attendant le début de votre cours",
+      "steps": [
+        "Ouvrez l'appareil photo de votre téléphone et scannez le code QR pour ouvrir le laboratoire PAE gratuit.",
+        "Appuyez sur « Enregistrer hors ligne » avec le Wi-Fi pour étudier dans le bus ou à la maison sans internet.",
+        "Pratiquez 15 minutes par jour (phonétique, écoute, anglais quotidien ou maths) et cochez votre tableau ci-dessous."
+      ],
+      "trackerTitle": "Mon suivi d'étude sur 4 semaines (15 min/jour)",
+      "weekLabels": [
+        "Semaine 1",
+        "Semaine 2",
+        "Semaine 3",
+        "Semaine 4"
+      ],
+      "intakeReturnNote": "Rapportez cette feuille au bureau d'accueil (14 Locust St) pour montrer vos heures d'étude.",
+      "smsShareTemplate": "Bienvenue à Portland Adult Education ! Pratiquez gratuitement l'anglais, le HiSET, la citoyenneté ou les compétences pro sur votre téléphone (15 min/jour, hors ligne, sans mot de passe) : {URL}",
+      "privacyNote": "Gratuit · Sans mot de passe · Aucun compte requis"
+    },
+    "pt": {
+      "code": "pt",
+      "label": "Portuguese",
+      "nativeName": "Português",
+      "dir": "ltr",
+      "title": "Bem-vindo à Portland Adult Education — Guia Gratuito de Estudo no Telemóvel",
+      "subtitle": "Pratique 15 minutos por dia enquanto espera pela sua turma",
+      "steps": [
+        "Abra a câmara do telemóvel e leia o código QR para abrir o laboratório gratuito da PAE.",
+        "Toque em «Guardar sem internet» quando tiver Wi-Fi para estudar no autocarro ou em casa sem gastar dados.",
+        "Pratique 15 minutos por dia (fonética, audição, inglês do dia a dia ou matemática) e marque o seu progresso abaixo."
+      ],
+      "trackerTitle": "O Meu Registo de Estudo de 4 Semanas (15 min/dia)",
+      "weekLabels": [
+        "Semana 1",
+        "Semana 2",
+        "Semana 3",
+        "Semana 4"
+      ],
+      "intakeReturnNote": "Traga esta folha de volta à receção em 14 Locust St para mostrar as suas horas de estudo.",
+      "smsShareTemplate": "Bem-vindo à Portland Adult Education! Pratique inglês, HiSET, cidadania ou trabalho grátis no telemóvel (15 min/dia, funciona sem internet, sem palavra-passe): {URL}",
+      "privacyNote": "Grátis · Sem palavra-passe · Não precisa de conta"
+    },
+    "es": {
+      "code": "es",
+      "label": "Spanish",
+      "nativeName": "Español",
+      "dir": "ltr",
+      "title": "Bienvenido a Portland Adult Education — Guía Gratuita de Estudio en el Teléfono",
+      "subtitle": "Practique 15 minutos al día mientras espera su clase",
+      "steps": [
+        "Abra la cámara de su teléfono y escanee el código QR para abrir el laboratorio gratuito de PAE.",
+        "Toque «Guardar sin conexión» con Wi-Fi para estudiar en el autobús o en casa sin internet.",
+        "Practique 15 minutos al día (fonética, escucha, inglés diario o matemáticas) y marque su avance abajo."
+      ],
+      "trackerTitle": "Mi Registro de Estudio de 4 Semanas (15 min/día)",
+      "weekLabels": [
+        "Semana 1",
+        "Semana 2",
+        "Semana 3",
+        "Semana 4"
+      ],
+      "intakeReturnNote": "Traiga esta hoja de regreso a la oficina de inscripción en 14 Locust St para mostrar sus horas de estudio.",
+      "smsShareTemplate": "¡Bienvenido a Portland Adult Education! Practique inglés, HiSET, ciudadanía o habilidades laborales gratis en su teléfono (15 min/día, sin internet, sin contraseña): {URL}",
+      "privacyNote": "Gratis · Sin contraseña · No necesita cuenta"
+    },
+    "ar": {
+      "code": "ar",
+      "label": "Arabic",
+      "nativeName": "العربية",
+      "dir": "rtl",
+      "title": "مرحباً بك في تعليم الكبار في بورتلاند — دليل الدراسة المجاني على الهاتف",
+      "subtitle": "تدرّب 15 دقيقة يومياً أثناء انتظار بدء فصلك الدراسي",
+      "steps": [
+        "افتح كاميرا هاتفك وامسح رمز الاستجابة السريعة (QR) لفتح مختبر التعلّم المجاني.",
+        "اضغط على «حفظ دون إنترنت» أثناء وجود شبكة Wi-Fi لتتمكن من الدراسة في الحافلة أو في المنزل دون إنترنت.",
+        "تدرّب 15 دقيقة يومياً (الصوتيات، الاستماع، الإنجليزية اليومية أو الرياضيات) وضع علامة في جدولك أدناه."
+      ],
+      "trackerTitle": "جدول متابعة دراستي لمدة 4 أسابيع (15 دقيقة يومياً)",
+      "weekLabels": [
+        "الأسبوع 1",
+        "الأسبوع 2",
+        "الأسبوع 3",
+        "الأسبوع 4"
+      ],
+      "intakeReturnNote": "أحضر هذه الورقة معك إلى مكتب التسجيل في 14 Locust St لإظهار ساعات دراستك.",
+      "smsShareTemplate": "مرحباً بك في تعليم الكبار في بورتلاند! تدرّب مجاناً على الإنجليزية أو HiSET أو الجنسية أو مهارات العمل على هاتفك (15 دقيقة يومياً، يعمل دون إنترنت، بدون كلمة مرور): {URL}",
+      "privacyNote": "مجاني · بدون كلمة مرور · لا حاجة لحساب"
+    },
+    "so": {
+      "code": "so",
+      "label": "Somali",
+      "nativeName": "Soomaali",
+      "dir": "ltr",
+      "title": "Ku soo dhawoow Waxbarashada Dadka Waaweyn ee Portland — Hagaha Waxbarashada Telefoonka ee Bilaashka ah",
+      "subtitle": "Ku tababaro 15 daqiiqo maalintii inta aad sugayso fasalkaaga",
+      "steps": [
+        "Fur kamaradda telefoonkaaga oo iskaan garee koodhka QR si aad u furto Shaybaarka Waxbarashada PAE ee bilaashka ah.",
+        "Taabo \"Kaydi Internet La'aan\" marka aad Wi-Fi haysato si aad ugu waxbarato baska ama guriga adigoon internet isticmaalin.",
+        "Ku tababaro 15 daqiiqo maalintii (dhawaaqa, dhegeysiga, Ingiriisiga maalinlaha ah, ama xisaabta) oo calaamadee jadwalka hoose."
+      ],
+      "trackerTitle": "Jadwalkayga Waxbarashada 4-ta Toddobaad (15 daqiiqo/maalin)",
+      "weekLabels": [
+        "Toddobaadka 1",
+        "Toddobaadka 2",
+        "Toddobaadka 3",
+        "Toddobaadka 4"
+      ],
+      "intakeReturnNote": "Warqaddan ku soo celi xafiiska diiwaangelinta ee 14 Locust St si aad u muujiso saacadahaaga waxbarasho.",
+      "smsShareTemplate": "Ku soo dhawoow Portland Adult Education! Si bilaash ah ugu baro Ingiriisiga, HiSET, muwaadinimada, ama xirfadaha shaqada telefoonkaaga (15 daqiiqo/maalin, internet la'aan, furaha sirta looma baahna): {URL}",
+      "privacyNote": "Bilaash · Fure sireed looma baahna · Akoon looma baahna"
+    },
+    "sw": {
+      "code": "sw",
+      "label": "Swahili",
+      "nativeName": "Kiswahili",
+      "dir": "ltr",
+      "title": "Karibu Portland Adult Education — Mwongozo wa Bure wa Kusoma kwa Simu",
+      "subtitle": "Fanya mazoezi dakika 15 kila siku unaposubiri darasa lako",
+      "steps": [
+        "Fungua kamera ya simu yako na uskani msimbo wa QR ili kufungua Maabara ya Bure ya Kujifunza ya PAE.",
+        "Gusa \"Hifadhi Nje ya Mtandao\" ukiwa na Wi-Fi ili usome kwenye basi au nyumbani bila intaneti.",
+        "Fanya mazoezi dakika 15 kila siku (sauti za herufi, kusikiliza, Kiingereza cha kila siku, au hisabati) kisha weka alama hapa chini."
+      ],
+      "trackerTitle": "Orodha Yangu ya Masomo ya Wiki 4 (Dakika 15/siku)",
+      "weekLabels": [
+        "Wiki ya 1",
+        "Wiki ya 2",
+        "Wiki ya 3",
+        "Wiki ya 4"
+      ],
+      "intakeReturnNote": "Leta karatasi hii tena ofisi ya usajili katika 14 Locust St kuonyesha saa zako za masomo.",
+      "smsShareTemplate": "Karibu Portland Adult Education! Jifunze bure Kiingereza, HiSET, uraia, au ujuzi wa kazi kwenye simu yako (dakika 15/siku, inafanya kazi bila intaneti, hakuna nenosiri): {URL}",
+      "privacyNote": "Bure · Hakuna nenosiri · Hakuna akaunti inayohitajika"
+    },
+    "ht": {
+      "code": "ht",
+      "label": "Haitian Creole",
+      "nativeName": "Kreyòl Ayisyen",
+      "dir": "ltr",
+      "title": "Byenveni nan Portland Adult Education — Gid Etid Gratis sou Telefòn",
+      "subtitle": "Pratike 15 minit chak jou pandan w ap tann klas ou a",
+      "steps": [
+        "Ouvri kamera telefòn ou epi skane kòd QR la pou ouvri Laboratwa Aprantisaj PAE gratis la.",
+        "Peze \"Anrejistre san Entènèt\" lè w gen Wi-Fi pou w ka etidye nan bis la oswa lakay ou san entènèt.",
+        "Pratike 15 minit chak jou (son lèt, koute, anglè chak jou, oswa matematik) epi make tablo w anba a."
+      ],
+      "trackerTitle": "Tablo Swivi Etid Mwen pou 4 Semèn (15 minit/jou)",
+      "weekLabels": [
+        "Semèn 1",
+        "Semèn 2",
+        "Semèn 3",
+        "Semèn 4"
+      ],
+      "intakeReturnNote": "Pote fèy sa a tounen nan biwo enskripsyon 14 Locust St la pou montre kantite èdtan etid ou fè.",
+      "smsShareTemplate": "Byenveni nan Portland Adult Education! Pratike anglè, HiSET, sitwayènte, oswa konpetans travay gratis sou telefòn ou (15 minit/jou, mache san entènèt, san modpas): {URL}",
+      "privacyNote": "Gratis · San modpas · Pa bezwen kont"
+    },
+    "vi": {
+      "code": "vi",
+      "label": "Vietnamese",
+      "nativeName": "Tiếng Việt",
+      "dir": "ltr",
+      "title": "Chào mừng đến với Giáo dục Người lớn Portland — Hướng dẫn Học Miễn phí trên Điện thoại",
+      "subtitle": "Luyện tập 15 phút mỗi ngày trong thời gian chờ lớp học của bạn",
+      "steps": [
+        "Mở máy ảnh điện thoại và quét mã QR để mở Phòng Học tập PAE miễn phí.",
+        "Chạm vào \"Lưu ngoại tuyến\" khi có Wi-Fi để bạn có thể học trên xe buýt hoặc ở nhà mà không cần internet.",
+        "Luyện tập 15 phút mỗi ngày (ngữ âm, nghe hiểu, tiếng Anh hằng ngày hoặc toán) và đánh dấu vào bảng bên dưới."
+      ],
+      "trackerTitle": "Bảng Theo dõi Học tập 4 Tuần (15 phút/ngày)",
+      "weekLabels": [
+        "Tuần 1",
+        "Tuần 2",
+        "Tuần 3",
+        "Tuần 4"
+      ],
+      "intakeReturnNote": "Mang tờ giấy này trở lại văn phòng ghi danh tại 14 Locust St để trình giờ học của bạn.",
+      "smsShareTemplate": "Chào mừng đến với Portland Adult Education! Luyện tiếng Anh, HiSET, quốc tịch hoặc kỹ năng nghề nghiệp miễn phí trên điện thoại (15 phút/ngày, dùng ngoại tuyến, không cần mật khẩu): {URL}",
+      "privacyNote": "Miễn phí · Không cần mật khẩu · Không cần tài khoản"
+    },
+    "zh": {
+      "code": "zh",
+      "label": "Chinese (Simplified)",
+      "nativeName": "简体中文",
+      "dir": "ltr",
+      "title": "欢迎来到波特兰成人教育中心 — 免费手机学习指南",
+      "subtitle": "在等待开课期间，每天练习 15 分钟",
+      "steps": [
+        "打开手机相机扫描二维码，进入免费的 PAE 学习实验室。",
+        "连接 Wi-Fi 时点击“离线保存”，即可在公交车上或家中零流量学习。",
+        "每天练习 15 分钟（自然拼读、听力、日常英语或数学），并在下方记录表打卡。"
+      ],
+      "trackerTitle": "我的 4 周学习打卡表（每天 15 分钟）",
+      "weekLabels": [
+        "第 1 周",
+        "第 2 周",
+        "第 3 周",
+        "第 4 周"
+      ],
+      "intakeReturnNote": "请将此表带回 14 Locust St 报名处，向工作人员出示您的学习时长。",
+      "smsShareTemplate": "欢迎来到波特兰成人教育中心！用手机免费练习英语、HiSET、入籍或求职技能（每天15分钟，支持离线，无需密码）：{URL}",
+      "privacyNote": "免费 · 无需密码 · 无需账号"
+    },
+    "ln": {
+      "code": "ln",
+      "label": "Lingala",
+      "nativeName": "Lingála",
+      "dir": "ltr",
+      "title": "Boyei malamu na Portland Adult Education — Buku ya Boyekoli ya Ofele na Telefone",
+      "subtitle": "Mekaka miniti 15 mokolo na mokolo ntango ozali kozela kelasi na yo",
+      "steps": [
+        "Fungola kamera ya telefone na yo mpe luka code QR mpo na kofungola Laboratware ya Boyekoli ya PAE ya ofele.",
+        "Fina « Bomba kozanga internet » ntango ozali na Wi-Fi mpo oyekola na bisi to na ndako kozanga internet.",
+        "Mekaka miniti 15 mokolo na mokolo (mongongo ya balɛtrɛ, koyoka, Lingelesi ya mokolo na mokolo, to matɛmatiki) mpe tia elembo awa na nse."
+      ],
+      "trackerTitle": "Etanda na Ngai ya Boyekoli ya Pɔsɔ 4 (Miniti 15/mokolo)",
+      "weekLabels": [
+        "Pɔsɔ 1",
+        "Pɔsɔ 2",
+        "Pɔsɔ 3",
+        "Pɔsɔ 4"
+      ],
+      "intakeReturnNote": "Zongisa lokasa oyo na biro ya boyambi na 14 Locust St mpo na kolakisa bangonga na yo ya boyekoli.",
+      "smsShareTemplate": "Boyei malamu na Portland Adult Education! Yekola Lingelesi, HiSET, ekólo to misala ofele na telefone na yo (miniti 15/mokolo, esalaka kozanga internet, kozanga mot de passe): {URL}",
+      "privacyNote": "Ofele · Kozanga mot de passe · Kɔnti esengami te"
+    },
+    "rw": {
+      "code": "rw",
+      "label": "Kinyarwanda",
+      "nativeName": "Ikinyarwanda",
+      "dir": "ltr",
+      "title": "Ikaze muri Portland Adult Education — Imfashanyigisho y'Ubuntu yo Kwiga kuri Telefoni",
+      "subtitle": "Witoze iminota 15 buri munsi mu gihe ugitegereje ishuri ryawe",
+      "steps": [
+        "Fungura kamera ya telefoni yawe usikane kode ya QR kugira ngo ufungure Laboratwari yo Kwiga ya PAE y'ubuntu.",
+        "Kanda kuri \"Bika Nta Interineti\" igihe ufite Wi-Fi kugira ngo wige muri bisi cyangwa mu rugo nta interineti.",
+        "Witoze iminota 15 buri munsi (amajwi y'inyuguti, kumva, Icyongereza cya buri munsi, cyangwa imibare) hanyuma ugaragaze aho ugeze hasi."
+      ],
+      "trackerTitle": "Imbonerahamwe Yanjye yo Kwiga mu Byumweru 4 (Iminota 15/munsi)",
+      "weekLabels": [
+        "Icyumweru cya 1",
+        "Icyumweru cya 2",
+        "Icyumweru cya 3",
+        "Icyumweru cya 4"
+      ],
+      "intakeReturnNote": "Garura uru rupapuro ku biro by'iyandikisha kuri 14 Locust St kugira ngo werekane amasaha wize.",
+      "smsShareTemplate": "Ikaze muri Portland Adult Education! Wige Icyongereza, HiSET, ubwenegihugu cyangwa ubumenyi bw'akazi ku buntu kuri telefoni yawe (iminota 15/munsi, bikora nta interineti, nta jambo ry'ibanga): {URL}",
+      "privacyNote": "Ubuntu · Nta jambo ry'ibanga · Nta konti ikenewe"
+    }
+  }
+}

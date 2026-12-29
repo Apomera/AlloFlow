@@ -171,5 +171,115 @@
     }
     return {manifest:manifest,modelBytes:model,editableWorld:editableWorld,dimensions:dimensions};
   }
-  lab.geometryPrintPackage = {read:read};
+  function escHtml(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+  function formatMm(value) {
+    return Number.isFinite(Number(value)) ? (Math.round(Number(value) * 10) / 10).toFixed(1) + ' mm' : 'Not measured';
+  }
+  function safePreviewDataUrl(url) {
+    var s = String(url || '').trim();
+    return /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
+  }
+  var PRINT_SHEET_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  function buildPrintSheetHtml(pkg, opts) {
+    var data = pkg && typeof pkg === 'object' ? pkg : {};
+    var options = opts && typeof opts === 'object' ? opts : {};
+    var manifest = data.manifest && typeof data.manifest === 'object' ? data.manifest : data;
+    var model = manifest.model && typeof manifest.model === 'object' ? manifest.model : {};
+    var source = manifest.source && typeof manifest.source === 'object' ? manifest.source : {};
+    var dims = data.dimensions && typeof data.dimensions === 'object' ? data.dimensions : (model.dimensionsMm && typeof model.dimensionsMm === 'object' ? model.dimensionsMm : {});
+    var editableWorld = data.editableWorld && typeof data.editableWorld === 'object' ? data.editableWorld : null;
+    var title = String(options.title || manifest.title || 'Geometry World Print Package').slice(0, 120);
+    var description = String(options.description || manifest.description || '3D fabrication geometry handoff and preflight verification sheet.').slice(0, 320);
+    var rawLang = String(options.lang || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
+    var isRtl = options.dir === 'rtl' || (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:-|$)/i.test(rawLang);
+    var scaleMm = Number.isFinite(Number(source.millimetersPerBlock)) ? Number(source.millimetersPerBlock) + ' mm / block' : 'Not declared';
+    var turnDeg = source.printTurnDegrees === 90 ? '90° bed turn applied' : '0° original orientation';
+    var blockCount = editableWorld && Array.isArray(editableWorld.blocks) ? String(editableWorld.blocks.length) + ' block(s)' : (source.editableFile ? 'Included (' + String(source.editableFile) + ')' : 'Mesh only');
+    var shaPrefix = typeof model.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(model.sha256) ? model.sha256.toLowerCase().slice(0, 16) + '…' : 'Pending local SHA-256 check';
+    var preview = safePreviewDataUrl(options.previewDataUrl || data.previewDataUrl);
+    var rows = [
+      ['Package Schema', String(manifest.schema || 'alloflow-print-package/1')],
+      ['Model File & Units', String(model.file || 'model.stl') + ' · ' + String(model.units || 'mm') + ' (' + String(model.coordinateSystem || 'z-up') + ')'],
+      ['Measured Envelope', formatMm(dims.width) + ' × ' + formatMm(dims.depth) + ' × ' + formatMm(dims.height)],
+      ['Scale & Orientation', scaleMm + ' · ' + turnDeg],
+      ['Material & Status', String(manifest.material || 'PLA') + ' · ' + String(manifest.reviewStatus || 'AWAITING_SLICER_AND_STAFF_REVIEW')],
+      ['Editable World', blockCount],
+      ['STL Integrity Digest', shaPrefix]
+    ];
+    var css = [
+      '*,*::before,*::after{box-sizing:border-box}',
+      ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}',
+      '@page{margin:14mm}',
+      'html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#ffffff;line-height:1.5}',
+      '.sheet{max-width:820px;width:100%;margin:0 auto;padding:16px}',
+      '.hdr{border-bottom:3px solid #0284c7;padding-bottom:12px;margin-bottom:16px}',
+      '.badge{display:inline-block;max-width:100%;font-size:12px;font-weight:700;background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;padding:3px 10px;border-radius:999px;margin-bottom:8px}',
+      'h1{margin:0 0 6px;font-size:clamp(20px,4vw,28px);line-height:1.25;overflow-wrap:anywhere}',
+      'h2{margin:18px 0 8px;font-size:17px;line-height:1.3;color:#0f172a}',
+      '.desc{margin:0;font-size:14px;color:#334155;overflow-wrap:anywhere}',
+      '.pii-header{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;font-size:13px;color:#1e293b}',
+      '.pii-field{display:inline-flex;align-items:baseline;gap:6px;flex:1 1 130px;min-width:0}',
+      '.pii-blank{flex:1 1 60px;min-width:48px;border-bottom:1px solid #64748b;height:14px}',
+      '.table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #cbd5e1;border-radius:8px}',
+      'table{width:100%;border-collapse:collapse;table-layout:fixed}',
+      'th,td{border-bottom:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;font-size:13px;overflow-wrap:anywhere;word-break:break-word}',
+      'tr:last-child th,tr:last-child td{border-bottom:0}',
+      'th{background:#f8fafc;font-weight:700;width:38%}',
+      '.preview{margin:14px 0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc}',
+      '.preview img{display:block;max-width:100%;height:auto;margin:0 auto}',
+      '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}',
+      '.prompt p{margin:0 0 8px;font-size:14px;font-weight:600;overflow-wrap:anywhere}',
+      '.line{border-bottom:1px solid #94a3b8;height:24px}',
+      '.foot{margin-top:16px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:12px;color:#475569;overflow-wrap:anywhere}',
+      ':focus-visible{outline:3px solid #0284c7;outline-offset:2px}',
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}',
+      '@media (forced-colors: active){html,body,.sheet,.hdr,.badge,.pii-header,.table-wrap,.preview,.prompt,table,th,td{forced-color-adjust:auto;background:Canvas !important;color:CanvasText !important;border-color:CanvasText !important}:focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important}}',
+      '@media print{.sheet{max-width:none;padding:0}}'
+    ].join('');
+    return '<!doctype html>\n<html lang="' + escHtml(rawLang) + '"' + (isRtl ? ' dir="rtl"' : '') + '>\n<head>\n'
+      + '<meta charset="utf-8">\n'
+      + '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+      + '<meta http-equiv="Content-Security-Policy" content="' + PRINT_SHEET_CSP + '">\n'
+      + '<meta name="referrer" content="no-referrer">\n'
+      + '<title>' + escHtml(title) + ' — Printable Geometry Sheet</title>\n'
+      + '<style>' + css + '</style>\n'
+      + '</head>\n<body>\n<main class="sheet">\n'
+      + '<header class="hdr">\n'
+      + '<span class="badge">Zero-PII Offline Printable Geometry Sheet</span>\n'
+      + '<h1>' + escHtml(title) + '</h1>\n'
+      + '<p class="desc">' + escHtml(description) + '</p>\n'
+      + '<div class="pii-header" aria-label="Zero-PII write-in header">'
+      + '<span class="pii-field"><strong>Initials / Seat:</strong><span class="pii-blank" aria-hidden="true"></span></span>'
+      + '<span class="pii-field"><strong>Date:</strong><span class="pii-blank" aria-hidden="true"></span></span>'
+      + '<span class="pii-field"><strong>Class / Period:</strong><span class="pii-blank" aria-hidden="true"></span></span>'
+      + '</div>\n'
+      + '</header>\n'
+      + '<section aria-labelledby="geo-spec-heading">\n'
+      + '<h2 id="geo-spec-heading">Geometry &amp; Print Package Specifications</h2>\n'
+      + '<div class="table-wrap" tabindex="0" role="region" aria-label="Geometry print specifications"><table><tbody>'
+      + rows.map(function (r) { return '<tr><th scope="row">' + escHtml(r[0]) + '</th><td>' + escHtml(r[1]) + '</td></tr>'; }).join('')
+      + '</tbody></table></div>\n'
+      + '</section>\n'
+      + (preview ? '<figure class="preview"><img src="' + escHtml(preview) + '" alt="Geometry World 3D model preview"><figcaption class="desc">Local model preview snapshot</figcaption></figure>\n' : '')
+      + '<section aria-labelledby="geo-reflect-heading">\n'
+      + '<h2 id="geo-reflect-heading">Preflight &amp; Geometry Reflection</h2>\n'
+      + '<div class="prompt"><p>1. Verify the width, depth, and height in millimeters. Does the model fit the printer build volume with safe overhangs?</p><div class="line"></div><div class="line"></div></div>\n'
+      + '<div class="prompt"><p>2. Which faces rest on the build plate after orientation, and what design adjustment would reduce material waste?</p><div class="line"></div><div class="line"></div></div>\n'
+      + '</section>\n'
+      + '<footer class="foot">Local zero-PII print specification generated offline by AlloFlow Geometry Print Package (no accounts, no trackers, no scripts).</footer>\n'
+      + '</main>\n</body>\n</html>';
+  }
+  lab.geometryPrintPackage = {
+    read: read,
+    buildPrintSheetHtml: buildPrintSheetHtml,
+    renderPrintSheetHtml: buildPrintSheetHtml,
+    PRINT_SHEET_CSP: PRINT_SHEET_CSP
+  };
 })();

@@ -165,7 +165,11 @@ describe('on Open a practice file: the place and the results go through the page
 describe('the code that does it', () => {
   it('is small, uses the storage only under the one name, and the file still reads as closed on Look inside a file', () => {
     const shell = SOURCE.slice(SOURCE.indexOf('  function takeHomeShell('), SOURCE.indexOf('  function takeHomeShell(') + 40000);
-    expect(shell.match(/localStorage\.\w+\(([^,)]*)/g)).toEqual(['localStorage.setItem(storageKey', 'localStorage.removeItem(storageKey', 'localStorage.getItem(storageKey']);
+    const browserPlace = SOURCE.slice(SOURCE.indexOf('  function takeHomeBrowserPlace('), SOURCE.indexOf('  function takeHomeReadingPlace('));
+    const readingPlace = SOURCE.slice(SOURCE.indexOf('  function takeHomeReadingPlace('), SOURCE.indexOf('  function takeHomeShell('));
+    expect(readingPlace).not.toMatch(/\b(?:localStorage|sessionStorage|indexedDB)\b/);
+    expect(shell).not.toMatch(/\blocalStorage\./);
+    expect(browserPlace.match(/localStorage\.\w+\(([^,)]*)/g)).toEqual(['localStorage.setItem(storageKey', 'localStorage.removeItem(storageKey', 'localStorage.getItem(storageKey']);
     expect(shell.match(/postMessage\(/g)).toHaveLength(1);
     // 2026-11-23: the snapshot is read with safeParse (it drops __proto__ keys) since the 11-21 hardening pass.
     expect(shell).toContain("win.parent !== win && safeParse(doc.getElementById('packet-store-snapshot').textContent)");

@@ -114,7 +114,7 @@ describe('Migration camera choice guide', () => {
   });
 
   it('preserves descriptive relationships through translated labels and camera round trips', () => {
-    const ui = fixture({ t: (key, fallback) => key.startsWith('stem.migration.cam_') || key === 'stem.migration.camera_label' || key === 'stem.migration.camera_selected_view' ? 'Translated: ' + fallback : fallback });
+    const ui = fixture({ t: (key, fallback) => key.startsWith('stem.migration.cam_') || /^stem\.migration\.fd_[a-z]+_purpose$/.test(key) || key === 'stem.migration.camera_label' || key === 'stem.migration.camera_selected_view' ? 'Translated: ' + fallback : fallback });
     const group = ui.group(), headingId = group.getAttribute('aria-labelledby');
     const ids = choices.map(id => ui.button(id).getAttribute('aria-describedby'));
     expect(document.getElementById(headingId).textContent).toBe('Translated: Camera');

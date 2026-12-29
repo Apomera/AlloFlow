@@ -24,20 +24,20 @@ function buildMailboxLite() {
     section('function doGet()', 'function requireMailboxOwner_()')
       .replace("service: 'alloflow-class-mailbox',", "service: 'alloflow-class-mailbox', lite: true, liteCrypto: 1,")
       .replace("return Utilities.getUuid()", "return 'lite1_' + Utilities.getUuid()"),
-    section('function participantToken(', "  if (a === 'putpack')")
-      .replace(/activities: SUPPORTED_ACTIVITY_TYPES.slice\(\), delivery: SUPPORTED_DELIVERY.slice\(\)/, "lite: true, liteCrypto: 1, activities: [], delivery: []")
+    section('function participantToken(', "  if (a === 'checkdrive')")
+      .replace(/activities: SUPPORTED_ACTIVITY_TYPES.slice\(\), delivery: mailboxDelivery_\(\), driveCheck: 1, submissionPages: 1/, "lite: true, liteCrypto: 1, packetWindow: 1, closeCursor: 1, activities: [], delivery: []")
       .replace('return Utilities.base64EncodeWebSafe(bytes)', "return 'lp1_' + Utilities.base64EncodeWebSafe(bytes)")
       .replace('!isToken(p.k)', "!/^lh1_[A-Za-z0-9_-]{43}$/.test(String(p.k || ''))")
       .replace('isToken(PRECONFIGURED_ADMIN_TOKEN, 24, 96)', "isToken(PRECONFIGURED_ADMIN_TOKEN, 24, 96) && PRECONFIGURED_ADMIN_TOKEN.indexOf('lite1_') === 0")
       .replace(/  if \(a === 'claim'\)[\s\S]*?  var cache =/, "  if (a === 'claim') return out({ ok: false, e: 'claimed' });\n  var cache =")
-      .replace(/^ +if .*saveTokenNote\(.*$/gm, '')
-      .replace(/  \/\/ Cheap ownership check[\s\S]*?(?=  if \(a === 'auth'\))/, '')
+      .replace(/^ +props.setProperty\('mailbox_new_folder'.*$/gm, '')
+      .replace(/^ +\/\/ Signing in must not create.*$/gm, '')
       .replace(/  \/\/ Server-side session recovery[\s\S]*?(?=  if \(a === 'mysessions'\))/, ''),
     "  return out({ ok: false, e: 'live-only' });\n}",
     // Keep actor, path, rate, projection, transaction and phase checks in
     // Apps Script. Only devices can inspect the contents of sealed values.
     "function liteBox(v, max) { return typeof v === 'string' && v.length <= max && /^E1\\.[A-Za-z0-9_-]{16}\\.[A-Za-z0-9_-]{23,}$/.test(v); }",
-    section('function cleanBox(', 'function mbMakeDriveItemPrivate_(')
+    section('function cleanBox(', '// Full mailbox storage.')
       .replace(/function normalizeParticipantMessage[\s\S]*?(?=function send\()/,
         'function normalizeParticipantMessage(v) { return liteBox(v, MAX_MSG_CHARS) ? v : null; }\n')
       .replace('if (!validateJsonValue(value, 0)) return out', 'if (!liteBox(value, MAX_MSG_CHARS)) return out')

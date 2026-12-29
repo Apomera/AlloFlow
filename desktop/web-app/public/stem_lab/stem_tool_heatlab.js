@@ -3250,6 +3250,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       document.head.appendChild(a11ySt);
     }
   })();
+
+  // ── Wave 22: Reduced motion parity (WCAG 2.3.3, 0 SSR bytes) ──
+  function __alloEnsureHeatLabW22A11yCss() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-heatlab-w22-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-heatlab-w22-a11y-css';
+    st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    document.head.appendChild(st);
+  }
+  __alloEnsureHeatLabW22A11yCss();
+
   window.StemLab.registerTool('heatLab', {
     icon: '🌡️',
     label: 'Heat & Thermodynamics Lab',
@@ -3306,6 +3317,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     ],
 
     render: function (ctx) {
+      try { __alloEnsureHeatLabW22A11yCss(); } catch (e) {}
       try { __alloCtx_heatlab = ctx; } catch (e) {}
       var React = ctx.React;
       var h = React.createElement;

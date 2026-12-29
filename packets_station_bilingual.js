@@ -3005,8 +3005,15 @@
       qr_fallback_heading: "Kung hindi gumana ang scan",
     } },
   };
-  var WORD_SOUND_CODES = SUPPORTED_LANGUAGES.concat(Object.keys(WORD_SOUND_TEXT_PACKS));
-  var ALL_LANGUAGES = WORD_SOUND_CODES.slice();
+  // Promote all 8 extended packs (uk, ru, hi, bn, ur, ne, ko, tl) into LANGUAGES and
+  // SUPPORTED_LANGUAGES so every consumer automatically receives all 22 home languages
+  // while keeping WORD_SOUND_TEXT_PACKS, ALL_LANGUAGES, and getLanguagePack backward-compatible.
+  Object.keys(WORD_SOUND_TEXT_PACKS).forEach(function (code) {
+    if (!LANGUAGES[code]) LANGUAGES[code] = WORD_SOUND_TEXT_PACKS[code];
+    if (SUPPORTED_LANGUAGES.indexOf(code) < 0) SUPPORTED_LANGUAGES.push(code);
+  });
+  var WORD_SOUND_CODES = SUPPORTED_LANGUAGES.slice();
+  var ALL_LANGUAGES = SUPPORTED_LANGUAGES.slice();
   function normalizeHomeLanguages(langs, glossary, wordSounds) {
     var allowed = wordSounds ? WORD_SOUND_CODES : SUPPORTED_LANGUAGES;
     var out = [];
@@ -4535,7 +4542,7 @@
       copyBtn.type = 'button';
       copyBtn.className = 'btn btn-text btn-small bi-copy-btn';
       copyBtn.setAttribute('data-copy-bi-note', '1');
-      var copyLabel = isCheck || codes.some(function (c) { return WORD_SOUND_TEXT_PACKS[c]; }) ? 'Copy directions' : 'Copy family note';
+      var copyLabel = isCheck || codes.some(function (c) { var pk = LANGUAGES[c] || WORD_SOUND_TEXT_PACKS[c]; return !(pk && pk.strings && pk.strings.family_note); }) ? 'Copy directions' : 'Copy family note';
       copyBtn.textContent = copyLabel;
       var payload = copyTextParts.join('\n\n');
       copyBtn.addEventListener('click', function () {

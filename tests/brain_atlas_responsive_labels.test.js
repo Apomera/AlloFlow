@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, makeCtx, newStore, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const strings = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
 const translate = (key, fallback) => key.split('.').reduce((value, part) => value?.[part], strings) || fallback || key;
@@ -87,13 +88,9 @@ describe('Brain Atlas readable and directly selectable callouts', () => {
   it.each(['small', 'medium', 'large'])('keeps the action-potential plot free of text with %s labels', diagramLabelSize => {
     const s = setup(1160, { view: 'neuron', diagramLabelSize });
     const chart = s.canvas._brainActionPotential;
-    expect(chart.panel.w).toBeGreaterThan(s.canvas.width * .9);
-    expect(chart.phaseCards.x).toBeGreaterThan(chart.plot.x + chart.plot.w + 20);
-    expect(chart.phaseCards.x + chart.phaseCards.w).toBeLessThan(chart.panel.x + chart.panel.w);
-    const records = s.ctx.textRecords.filter(r => r.y > chart.panel.y && r.y < chart.panel.y + chart.panel.h);
-    expect(records.some(r => r.text === '1  Depolarization')).toBe(true);
-    expect(records.some(r => r.text === '2  Repolarization')).toBe(true);
-    expect(records.some(r => r.text === '3  Hyperpolarization')).toBe(true);
+    expect(chart.panel.x + chart.panel.w).toBeLessThanOrEqual(s.canvas.width);
+    const records = s.ctx.textRecords.filter(r => r.x > chart.panel.x && r.x < chart.panel.x + chart.panel.w && r.y > chart.panel.y && r.y < chart.panel.y + chart.panel.h);
+    for (const word of ['Voltage at this gap (mV)', '+30', '−55 threshold', '−70 rest']) expect(records.some(r => r.text === word), word).toBe(true);
     for (const record of records) {
       expect(parseFloat(/([\d.]+)px/.exec(record.font)[1])).toBeGreaterThanOrEqual(12);
       expect(record.x > chart.plot.x && record.x < chart.plot.x + chart.plot.w && record.y > chart.plot.y && record.y < chart.plot.y + chart.plot.h).toBe(false);
@@ -204,7 +201,7 @@ describe('Brain Atlas readable and directly selectable callouts', () => {
     s.click(0.94, 0.94);
     expect(s.store.toolData.brainAtlas.selectedRegion).toBe('');
   });
-  it.each(['visualPathway', 'limbicPapezLoop'])('keeps moved %s nodes separate and selectable at their rendered positions', view => {
+  it.each(['visualPathway', 'limbicPapezLoop', 'crossLateral'])('keeps moved %s nodes separate and selectable at their rendered positions', view => {
     const s = setup(760, { view });
     const targets = s.canvas._brainDiagramTargets;
     expect(targets.length).toBeGreaterThan(5);
@@ -220,55 +217,29 @@ describe('Brain Atlas readable and directly selectable callouts', () => {
       expect(s.store.toolData.brainAtlas.selectedRegion).toBe(target.id);
     }
   });
-  it('keeps the crossing landmarks above a separate, selectable fixation experiment', () => {
-    const s = setup(1160, { view: 'crossLateral' });
-    const targets = s.canvas._brainDiagramTargets;
-    const experiment = targets.find(target => target.id === 'fixation_task_cross');
-    expect(targets).toHaveLength(8);
-    const medulla = s.ctx.fillText.mock.calls.find(call => call[0] === 'Medulla Pyramids');
-    const caption = s.ctx.fillText.mock.calls.find(call => call[0] === 'FIXATION TASK');
-    expect(medulla[2] + 20).toBeLessThan(experiment.y * s.canvas.height);
-    expect(caption[2]).toBeGreaterThan(experiment.y * s.canvas.height);
-    for (const target of targets) {
-      expect(target.y + target.h).toBeLessThan(1);
-      if (target !== experiment) expect(target.y + target.h).toBeLessThan(experiment.y);
-      s.click(target.x + target.w / 2, target.y + target.h / 2);
-      expect(s.store.toolData.brainAtlas.selectedRegion).toBe(target.id);
-    }
-  });
   it('anchors the nodal leader in the axon gap and paints its label after the leader', () => {
     const s = setup(1160, { view: 'neuron' });
     const { width: w, height: h } = s.canvas;
-    const gap = s.canvas._brainDiagramTargets.find(target => target.id === 'node_ranvier' && target.y < 0.5);
-    const anchorX = (gap.x + gap.w / 2) * w;
-    const lineIndex = s.ctx.lineTo.mock.calls.findIndex(([x, y]) => Math.abs(x - anchorX) < 0.01 && Math.abs(y - h * 0.48) < 0.01);
+    const name = s.canvas._brainDiagramTargets.find(target => target.id === 'node_ranvier');
+    const source = readFileSync('stem_lab/stem_tool_brainatlas.js', 'utf8').replace(/\r\n/g, '\n');
+    const at = new Function(sliceBetween(source, 'var BRAIN_ATLAS_MODEL_NAME_FIXES', '\nvar BA_ANATOMY_LANDMARKS') + sliceBetween(source, 'var BA_SPIKE_SAMPLES', '\nfunction __alloBrainAtlasVoltageLabel(') + ';return __alloNeuronAt;')();
+    const [x, y] = at(0.5125);
+    const lineIndex = s.ctx.lineTo.mock.calls.findIndex(([px, py]) => Math.abs(px - x) < 0.01 && Math.abs(py - y) < 14);
     const labelIndex = s.ctx.fillText.mock.calls.findIndex(([text]) => text === 'Nodes of Ranvier');
-    expect(gap.x).toBeGreaterThan(0.53);
-    expect(gap.x + gap.w).toBeLessThanOrEqual(0.544001);
     expect(lineIndex).toBeGreaterThanOrEqual(0);
     expect(s.ctx.lineTo.mock.invocationCallOrder[lineIndex]).toBeLessThan(s.ctx.fillText.mock.invocationCallOrder[labelIndex]);
-    s.click(gap.x + gap.w / 2, gap.y + gap.h / 2);
+    s.click(name.x + name.w / 2, name.y + name.h / 2);
     expect(s.store.toolData.brainAtlas.selectedRegion).toBe('node_ranvier');
-    s.click(0.50, 0.575);
+    s.store.toolData.brainAtlas.selectedRegion = null; s.render();
+    s.click(x / w, y / h);
     expect(s.store.toolData.brainAtlas.selectedRegion).toBe('node_ranvier');
   });
-  it.each([
-    ['prenatal_neural_tube', 'approximately the fifth and sixth weeks of obstetric gestation.'],
-    ['prenatal_brain_regions', 'the basic brain plan takes shape.'],
-    ['prenatal_neuron_production', 'developing cortex is still relatively smooth.'],
-    ['prenatal_cortical_migration', 'helping build the layered cerebral cortex.'],
-    ['prenatal_connections', 'incoming signals find developing cortical targets.'],
-    ['prenatal_folding_networks', 'synapses, dendrites, and long-range networks grow.']
-  ])('shows the complete %s milestone copy at readable size inside its card', (id, ending) => {
-    const s = setup(1160, { view: 'prenatalDevelopment', selectedRegion: id });
-    const body = s.ctx.textRecords.filter(record => record.font.startsWith('13px') && record.x > s.canvas.width * 0.57);
-    expect(body.length).toBeGreaterThan(2);
-    expect(body.map(record => record.text).join(' ')).toContain(ending);
-    for (const record of body) {
-      expect(record.text).not.toContain('\u2026');
-      expect(record.y).toBeGreaterThan(s.canvas.height * 0.225 + 12);
-      expect(record.y).toBeLessThan(s.canvas.height * 0.525 - 12);
-    }
+  it.each([5, 8, 14, 20, 26, 34])('week %i before birth: every name is complete and readable', week => {
+    const s = setup(1160, { view: 'prenatalDevelopment', prenatalWeek: week });
+    const targets = [...s.canvas._brainDiagramTargets]; expect(targets.length).toBeGreaterThan(1);
+    for (const record of s.ctx.textRecords) { expect(record.text).not.toContain('\u2026'); expect(parseFloat(/([\d.]+)px/.exec(record.font)[1]) * 1160 / 1040, record.text).toBeGreaterThanOrEqual(12); }
+    const target = targets.at(-1); s.click(target.x + target.w / 2, target.y + target.h / 2);
+    expect(s.store.toolData.brainAtlas.growPart).toBe(target.id);
   });
   it.each([
     ['languageNetwork', 'semantic_language', 'Semantic hub', '#115e59'],
@@ -283,18 +254,18 @@ describe('Brain Atlas readable and directly selectable callouts', () => {
     s.click(target.x + target.w / 2, target.y + target.h / 2);
     expect(s.store.toolData.brainAtlas.selectedRegion).toBe(id);
   });
-  it('keeps lifespan chart axes readable against the dark plot', () => {
-    const s = setup(1160, { view: 'synapses' });
-    for (const label of ['0.25', 'peak', 'Age (years)']) {
-      const record = s.ctx.textRecords.find(record => record.text === label);
-      expect(record.font).toBe('11px Inter,system-ui,sans-serif');
-      expect(record.color).toBe('#cbd5e1');
-    }
+  it.each([['neuron', 'large'], ['synapses', 'large'], ['neuromyths', 'large'], ['signalJourney', 'large'], ['neuron', 'medium'], ['synapses', 'medium'], ['neuromyths', 'medium'], ['signalJourney', 'medium']])('%s with %s labels: every word in the picture is complete and readable', (view, diagramLabelSize) => {
+    const s = setup(1160, { view, diagramLabelSize });
+    expect(s.ctx.textRecords.length).toBeGreaterThan(9);
+    // Na, K and the charges are symbols inside drawn ions; the panels under the picture spell them out.
+    for (const record of s.ctx.textRecords) { expect(record.text).not.toContain('\u2026'); if (/[a-z]{3}/.test(record.text)) expect(parseFloat(/([\d.]+)px/.exec(record.font)[1]) * 1160 / 1040, record.text).toBeGreaterThanOrEqual(12); }
   });
   it('keeps marker selection available when optional labels are hidden', () => {
     const s = setup(280, { diagramLabelDensity: 'essential' });
     expect(s.targets()).toHaveLength(0);
-    s.click(0.28, 0.32);
+    // Centre of the frontal lobe's dot: plate point (at) through the lateral fit, as a canvas fraction.
+    const at = /lateral: \{\n\s+frontal: \{ at: \[(\d+), (\d+)\]/.exec(readFileSync('stem_lab/stem_tool_brainatlas.js', 'utf8').replace(/\r\n/g, '\n')).slice(1).map(Number);
+    s.click((75 + at[0] * 0.69) / 840, (12 + at[1] * 0.69) / 640);
     expect(s.store.toolData.brainAtlas.selectedRegion).toBe('frontal');
     s.render(); expect(s.targets().map(target => target.id)).toEqual(['frontal']);
   });

@@ -139,7 +139,18 @@ function UDLGuideButton({ handleToggleShowUDLGuide, showUDLGuide, t: rawT, subti
   const MessageSquare = icon("MessageSquare");
   const ChevronDown = icon("ChevronDown");
   const ArrowRight = icon("ArrowRight");
-  return /* @__PURE__ */ React.createElement(
+  const prevExpandedRef = React.useRef(Boolean(showUDLGuide));
+  const [liveStatus, setLiveStatus] = React.useState("");
+  React.useEffect(() => {
+    const next = Boolean(showUDLGuide);
+    if (prevExpandedRef.current !== next) {
+      prevExpandedRef.current = next;
+      const label = t("sidebar.ai_guide") || "AI Guide & Assistant";
+      const stateWord = next ? t("common.open") || "Open" : t("common.close") || "Closed";
+      setLiveStatus(`${label}: ${stateWord}`);
+    }
+  }, [showUDLGuide, t]);
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -153,8 +164,8 @@ function UDLGuideButton({ handleToggleShowUDLGuide, showUDLGuide, t: rawT, subti
     },
     /* @__PURE__ */ React.createElement(_UdlGuideButtonA11yStyle, null),
     /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: `p-2 rounded-2xl shrink-0 ${showUDLGuide ? "bg-indigo-700" : "bg-indigo-100 text-indigo-700"}` }, /* @__PURE__ */ React.createElement(MessageSquare, { size: 20, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("div", { className: "text-start min-w-0 break-words" }, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm leading-snug" }, t("sidebar.ai_guide")), /* @__PURE__ */ React.createElement("div", { className: `text-xs leading-snug ${showUDLGuide ? "text-indigo-100" : "text-slate-600"}` }, subtitle || t("sidebar.ai_guide_sub_plain")))),
-    showUDLGuide ? /* @__PURE__ */ React.createElement(ChevronDown, { size: 20, className: "shrink-0", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(ArrowRight, { size: 20, "aria-hidden": "true", className: "shrink-0 opacity-60 group-hover:opacity-100 transition-opacity motion-reduce:transition-none" })
-  );
+    showUDLGuide ? /* @__PURE__ */ React.createElement(ChevronDown, { size: 20, className: "shrink-0", "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(ArrowRight, { size: 20, "aria-hidden": "true", className: "shrink-0 opacity-60 group-hover:opacity-100 transition-opacity motion-reduce:transition-none rtl:rotate-180" })
+  ), /* @__PURE__ */ React.createElement("span", { role: "status", "aria-live": "polite", "aria-atomic": "true", "data-udl-guide-status": "true", className: "sr-only" }, liveStatus));
 }
 
   window.AlloModules = window.AlloModules || {};

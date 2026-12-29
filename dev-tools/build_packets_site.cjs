@@ -45,11 +45,21 @@ const RUNTIME = [
   { from: 'packets_class_scan.js', how: 'renders a private student link locally on request', files: ['qrcode.js'] },
   { from: 'packets-lesson.js', how: 'loads the single activity builder needed by the opened student link', files: [
     'word_sounds_core.js', 'packet_math_practice_builder.js', 'packet_read_along_builder.js', 'packets_class_recordings.js'] },
-  { from: 'packets-symbol-runner.js', how: 'fetch / adds a script (sound banks, word store index, Word export)', files: ['audio_bank/phonemes.json', 'audio_bank/letters.json', 'audio_bank/words.json', 'word_audio_shards/index.json', 'packets_docx.js'] },
-  { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'packets_zip.js', 'packets_docx.js', 'packets_handoff.js'] },
+  { from: 'packets-symbol-runner.js', how: 'fetch / adds a script (sound banks, word store index, Word export)', files: ['audio_bank/phonemes.json', 'audio_bank/letters.json', 'word_audio_shards/index.json', 'packets_docx.js'] },
+  { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'packets_zip.js', 'packets_docx.js', 'packets_handoff.js', 'word_sounds_take_home_loader.js', 'word_sounds_pronunciations.js'] },
   { from: 'packets_vocab_media.js', how: 'fetch / adds a script', files: ['word_audio_shards/index.json', 'packets_audio_kit.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js'] },
   { from: 'packets-read-along.js', how: 'adds a script', files: ['word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'packets_my_words.js', 'packets_vocab_bank_en.js', 'packets_docx.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
-  { from: 'packets-vocab.js', how: 'adds a script', files: ['packets_audio_kit.js', 'syllable_table_en.js'] },
+  { from: 'packets-vocab.js', how: 'adds a script (audio kit, syllables, check directions, and printable cards on demand)', files: ['packets_audio_kit.js', 'syllable_table_en.js', 'packets_check_directions.js', 'packets-print-cards.js'] },
+  { from: 'packets-reading-plan.js', how: 'loads optional take-home, results-reader, strand builders, and Guided Reading pathway scripts on demand', files: [
+    'packets_results_reader.js', 'word_sounds_take_home_loader.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js',
+    'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packet_maze_builder.js', 'packets_comp_passages.js',
+    'packet_comprehension_builder.js', 'packet_playlist_builder.js', 'packet_hs_placement_builder.js',
+    'packets_pathway_passage.js', 'packets_pathway_checks.js', 'packets_pathway_bank.js', 'packets_pathway_deep_banks.js',
+    'packets_pathway_expanded_modes.js', 'packets_pathway_powerup.js', 'packets_pathway_minibooks.js',
+    'packets_pathway_generators.js', 'packet_pathway_builder.js', 'packets_pathway_returns.js',
+    'packets_pathway_oral.js', 'packets_pathway_engine.js'] },
+  { from: 'packets-rti.js', how: 'loads probe builder, word list, take-home loader, and optional vault crypto scripts on demand', files: [
+    'word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'packet_maze_builder.js', 'packets_qr_crypto.js'] },
   { from: 'packets-print-cards.js', how: 'adds a script', files: ['syllable_table_en.js', 'packets_docx.js', 'packets_zip.js'] },
   { from: 'word_practice_media.js', how: 'adds a script', files: ['syllable_table_en.js'] },
   { from: 'packets-pictures.js', how: 'adds a script', files: ['word_picture_matcher.js', 'packets_zip.js', 'packets_docx.js'] },
@@ -59,13 +69,16 @@ const RUNTIME = [
   { from: 'kokoro_fast_tts_loader.js', how: 'fetches 10 fast on-device ONNX voice models (2.3–6.5 MB each), lexicon, and tokenizer', files: ['runtime_assets/tts/heart_v2g_noint8.onnx', 'runtime_assets/tts/hadley.onnx', 'runtime_assets/tts/everly.onnx', 'runtime_assets/tts/wren.onnx', 'runtime_assets/tts/trevor.onnx', 'runtime_assets/tts/miles.onnx', 'runtime_assets/tts/bryony.onnx', 'runtime_assets/tts/maeve.onnx', 'runtime_assets/tts/hugh.onnx', 'runtime_assets/tts/edwin.onnx', 'runtime_assets/tts/us.plx2', 'runtime_assets/tts/tokenizer.json'] },
   { from: 'packets_handoff.js', how: 'adds a script / stylesheet (one-toggle sealed QR and printable cards)', files: ['packets_qr_crypto.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
   { from: 'packets-cat.js', how: 'fetch / adds a script (CAT audio pool index, Word export)', files: ['packets_cat_pools/index.json', 'packets_docx.js'] },
-  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips, HS reading builders, grammar & morphology audio, and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js', 'packet_hs_placement_builder.js', 'packets_docx.js'] },
+  { from: 'packets-packs.js', how: 'adds a script (core pack builders, pre-recorded Read aloud clips, HS reading builders, grammar & morphology audio, and Word export on demand)', files: ['word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packet_sort_write_adapters.js', 'packet_choice_builder.js', 'packet_maze_builder.js', 'packet_manipulative_builder.js', 'packet_stem_lab_builder.js', 'packet_life_skills_builder.js', 'packet_aac_builder.js', 'packet_sel_builder.js', 'packet_playlist_builder.js', 'packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js', 'packet_hs_placement_builder.js', 'packets_docx.js'] },
   { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips, HS reading builders, Word export, and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_read_aloud_sel.js', 'packets_read_aloud_choice.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'word_sounds_core.js', 'packet_aac_builder.js', 'packets_docx.js'] },
   { from: 'packets-morphology.js', how: 'adds a script (Word worksheet export and lazy Morphology context audio)', files: ['packets_docx.js', 'packets_morph_context_audio.js'] },
   { from: 'packets-comprehension.js', how: 'adds scripts on demand (Word worksheet export, Morphology bank, 3-Strand Tier 1 Bundle builders, and optional passage audio shard index)', files: ['packets_docx.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_comp_audio_shards/index.json'] },
   { from: 'packets-grammar.js', how: 'adds a script (Word worksheet export and lazy zone Grammar audio shards)', files: ['packets_docx.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js'] },
-  { from: 'packets-my-progress.js', how: 'adds scripts on demand (personalized 3-strand offline ZIP pack builders and grammar/morphology audio)', files: ['packets_zip.js', 'word_sounds_take_home_loader.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js', 'packets_gram_model_audio.js', 'packet_maze_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js'] },
+  { from: 'packets-my-progress.js', how: 'adds scripts on demand (personalized 3-strand offline ZIP pack builders and grammar/morphology audio)', files: ['packets_zip.js', 'word_sounds_take_home_loader.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_audio_shards/bridge.js', 'packets_gram_audio_shards/builder.js', 'packets_gram_audio_shards/advanced.js', 'packet_maze_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js'] },
   { from: 'packets-pathway.js', how: 'fetch (optional local word, phoneme, letter recordings and CAT practice word pools)', files: ['word_audio_shards/index.json', 'packets_cat_pools/index.json', 'audio_bank/phonemes.json', 'audio_bank/letters.json'] },
+  { from: 'packets-pathway.js', how: 'loads optional word, grammar, comprehension, take-home, and results-reader scripts on demand', files: [
+    'word_sounds_take_home_loader.js', 'packets_results_reader.js', 'word_sounds_wordlist_en.js',
+    'packets_grammar_bank.js', 'packets_comp_passages.js'] },
   { from: 'packets-pathway.js', how: 'loads local audio for picture activities on demand', files: ['packets_pathway_picture_audio.js'] },
   { from: 'packets-pathway.js', how: 'shows a local Word Sounds example after a clue', files: ['packets_pathway_word_pictures.svg'] },
   { from: 'packets_pathway_recordings.js', how: 'loads the selected Guided Reading lesson, activity or extra practice recording on demand',
@@ -86,8 +99,16 @@ const RUNTIME = [
   { from: 'packets-math-pathway.js', how: 'loads one local step-range shard of Vertex AI Gemini prompt recordings on demand', files: [
     'packets_math_pathway_audio/common.js', 'packets_math_pathway_audio/steps_01_05.js',
     'packets_math_pathway_audio/steps_06_10.js', 'packets_math_pathway_audio/steps_11_14.js',
-    'packets_math_pathway_audio/steps_15_18.js'] },
-  { from: 'packets-aac.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+    'packets_math_pathway_audio/steps_15_18.js', 'packets_math_pathway_audio/steps_19_20.js'] },
+  { from: 'packets-math-pathway.js', how: 'loads offline packet packager and optional results reader on demand', files: [
+    'word_sounds_take_home_loader.js', 'packets_results_reader.js'] },
+  { from: 'packets-check.js', how: 'loads check file writer, audio directions, and Word export on demand', files: [
+    'word_sounds_take_home_loader.js', 'packets_check_directions.js', 'packets_docx.js'] },
+  { from: 'packets-math-routines.js', how: 'lazy-loads local Gemini prompt recording shards on the live Math Routines page', files: [
+    'packets_math_pathway_audio/common.js', 'packets_math_pathway_audio/steps_01_05.js',
+    'packets_math_pathway_audio/steps_06_10.js', 'packets_math_pathway_audio/steps_11_14.js',
+    'packets_math_pathway_audio/steps_15_18.js', 'packets_math_pathway_audio/steps_19_20.js'] },
+  { from: 'packets-aac.js', how: 'adds a script (Word worksheet export) and fetches Core-Word recordings from the word store index', files: ['packets_docx.js', 'word_audio_shards/index.json'] },
   { from: 'packets-choice.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_choice.js'] },
   { from: 'packets-compile.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-life-skills.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_life_skills.js'] },
@@ -96,7 +117,7 @@ const RUNTIME = [
   { from: 'packets-maze.js', how: 'adds a script (Word worksheet export and Direct Instruction Teacher script)', files: ['packets_docx.js', 'packets-print-cards.js'] },
   { from: 'packets-open.js', how: 'registers an opt-in offline launcher service worker for packets-open.html shell files only', files: ['packets-open-sw.js'] },
   { from: 'packets-class.js', how: 'adds optional passphrase vault scripts on demand when locking or unlocking class files', files: ['packets_qr_crypto.js', 'packets_rti_vault.js'] },
-  { from: 'packets-class.js', how: 'adds a script (Class Mailbox setup wizard on demand)', files: ['mailbox_script_source_module.js'] },
+  { from: 'packets-class.js', how: 'adds a script (Class Mailbox setup wizard, results reader, and vocabulary builder on demand)', files: ['mailbox_script_source_module.js', 'packets_results_reader.js', 'packet_vocab_builder.js'] },
   { from: 'packets_drive_deliver.js', how: 'adds a script (DOMAIN-locked School Portal and zero-scope Mailbox Lite setup wizards on demand)', files: ['packets_domain_portal_source.js', 'packets_mailbox_lite_source.js'] },
   { from: 'packets-qr.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-results.js', how: 'adds a script (Word/ZIP exports, L1 phonology, language goals, private class review, and optional passphrase vault on demand)', files: ['packets_zip.js', 'packets_docx.js', 'word_sounds_phonemes_en.js', 'packets_l1_phonology.js', 'packets_language_goals.js', 'packets_learning_review.js', 'packets_learning_review_ui.js', 'packets_verify_core.js', 'packets_qr_crypto.js', 'packets_rti_vault.js'] },
@@ -111,9 +132,6 @@ const RUNTIME = [
     'packets_story_trail_kokoro_bank.js',
     'packets_story_trail_sounds.js', 'packets_story_trail_examples.js', 'packets_story_trail_listening.js',
     'packets_story_trail_books.js', 'packets_story_trail_readback.js',
-    'packets_story_trail_words_1.js', 'packets_story_trail_words_2.js', 'packets_story_trail_words_3.js', 'packets_story_trail_words_4.js',
-    'packets_story_trail_words_5.js', 'packets_story_trail_words_6.js', 'packets_story_trail_words_7.js', 'packets_story_trail_words_8.js',
-    'packets_story_trail_words_9.js', 'packets_story_trail_words_10.js',
     'packets_story_trail_harbor.js',
     'packets_story_trail_oren.js', 'packets_story_trail_oren_phonics.js', 'packets_story_trail_oren_vocab.js', 'packets_story_trail_oren_math.js',
     'packets_story_trail_bram.js', 'packets_story_trail_bram_phonics.js', 'packets_story_trail_bram_vocab.js', 'packets_story_trail_bram_math.js',
@@ -130,6 +148,7 @@ const RUNTIME = [
 const INDEXES = [
   { from: 'packets_story_trail_shard_loader.js', list: 'word_audio_shards/index.json', how: 'Story Trail recordings for selected words', kind: 'word-audio-index' },
   { from: 'packets-make.js', list: 'word_audio_shards/index.json', how: 'the word store: fetches only the files its index names', kind: 'word-audio-index' },
+  { from: 'packets-aac.js', list: 'word_audio_shards/index.json', how: 'AAC Core-Word recordings from the word store', kind: 'word-audio-index' },
   { from: 'packets-cat.js', list: 'packets_cat_pools/index.json', how: 'pre-session mixed-level CAT audio pools (one loaded before Start)', kind: 'cat-pool-index' },
   { from: 'word_sounds_symbols_en.js', how: 'picture shards ("url" in its shard list), fetched by packets-make.js, packets-read-along.js, packets_vocab_media.js', kind: 'url-list' },
   { from: 'packets_vocab_bank_en.js', how: 'vocabulary bank shards ("url"), fetched by its load()/loadLetter()', kind: 'url-list' },
@@ -142,7 +161,19 @@ const INDEXES = [
 ];
 // Quoted addresses of files in this repository that a copied script names but the Packets pages never load.
 const NOT_LOADED = {
-  'audio_bank/words.json@packets-make.js': 'a comment: the maker does not use the 11 MB bank (packets-symbol-runner.js does, and it is copied)',
+  'audio_bank/words.json@packets-make.js': 'a comment: the maker uses word_audio_shards/ instead of the 11 MB bank',
+  'audio_bank/words.json@packets-symbol-runner.js': 'legacy fallback only; all built-in Symbol Runner word pools are 100% covered by word_audio_shards/index.json',
+  'packets_gram_model_audio.js@packets-my-progress.js': 'unreachable fallback retired in favor of packets_gram_audio_shards/{bridge,builder,advanced}.js (all 24 grammar units have valid zones)',
+  'packets_story_trail_words_1.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
+  'packets_story_trail_words_2.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
+  'packets_story_trail_words_3.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
+  'packets_story_trail_words_4.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
+  'packets_story_trail_words_5.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
+  'packets_story_trail_words_6.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
+  'packets_story_trail_words_7.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
+  'packets_story_trail_words_8.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
+  'packets_story_trail_words_9.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
+  'packets_story_trail_words_10.js@packets_story_trail.js': 'legacy shard fallback; packets-story-trail.html loads packets_story_trail_shard_loader.js (word_audio_shards/ + packets_story_trail_words_delta.js) covering 100% of clips',
   'data/vendor/fonts/source.json': 'a comment naming where the embedded fonts came from',
   'data/word_sounds_blocklist_en.txt': 'a comment naming the source list',
   'word_sounds_module.js': 'a comment naming the app module a rule was copied from',
@@ -168,12 +199,39 @@ const ALLOW = {
   'packets-make.html': { microphone: 'packets-words.js records a word for My words (getUserMedia audio, MediaRecorder)' },
   'packets-read-along.html': { microphone: 'packets-read-along.js records the teacher reading each sentence (getUserMedia audio, MediaRecorder)' },
   'packets-pathway.html': { microphone: 'packets_pathway_reading_tools.js offers optional local playback during an oral reading observation (getUserMedia audio, MediaRecorder). Only an explicit private backpack export can include voice.' },
+  'packets-literacy-cbm.html': { microphone: 'Optional, local in-memory oral reading fluency recording for teacher WCPM review (getUserMedia audio, MediaRecorder)' },
+  'packets-story-trail.html': { microphone: 'Optional, local in-memory Story Trail read-aloud recording for self-playback (getUserMedia audio, MediaRecorder)' },
 };
 // Never copied, whatever names it.
 const EXCLUDED = [/(^|\/)\.codex-artifacts(\/|$)/i, /(^|\/)\.env(\.|$)/i, /\.(key|pem|p12|pfx)$/i, /credential/i, /secret/i, /(^|\/)tests?\//i, /(^|\/)reports\//i,
   /(^|\/)docs\/drafts\//i, /(^|\/)node_modules\//i, /(^|\/)\.git(\/|$)/i, /(^|\/)\.claude\//i, /\.(map|log)$/i];
 // Optional outbound-network helper pages omitted by --offline-only for air-gapped district hosting.
 const OUTBOUND_OPTIONAL_PAGES = ['packets-pictures.html', 'packets-vocab-lookup.html', 'packets-voice.html', 'packets-feedback.html', 'packets-drive.html'];
+// Hugging Face-only TTS runtime graphs & loaders omitted by --offline-only (local ort121 + Fast ONNX voices stay included).
+const OFFLINE_OMITTED_RUNTIME_GRAPHS = new Set(['kokoro', 'piper']);
+const OFFLINE_OMITTED_RUNTIME_FILES = new Set(['kokoro_tts_loader.js', 'piper_tts_loader.js']);
+// Optional extra ONNX voice models omitted by --slim-voices (keeps default heart_v2g_noint8.onnx + lexicon + tokenizer; saves ~46.95 MiB).
+const SLIM_OMITTED_VOICES = new Set([
+  'runtime_assets/tts/hadley.onnx',
+  'runtime_assets/tts/everly.onnx',
+  'runtime_assets/tts/wren.onnx',
+  'runtime_assets/tts/trevor.onnx',
+  'runtime_assets/tts/miles.onnx',
+  'runtime_assets/tts/bryony.onnx',
+  'runtime_assets/tts/maeve.onnx',
+  'runtime_assets/tts/hugh.onnx',
+  'runtime_assets/tts/edwin.onnx',
+]);
+// All script.google.com-enabled pages stamped & verified with <meta name="alloflow-mailbox-domain"> in Mode B domain-locked builds.
+const MAILBOX_DOMAIN_PAGES = [
+  'packets-class.html',
+  'packets-lesson.html',
+  'packets-drive.html',
+  'packets-pathway.html',
+  'packets-math-pathway.html',
+  'packets-story-trail.html',
+  'packets-district-console.html',
+];
 const LICENSES = ['LICENSE', 'THIRD_PARTY_LICENSES.md'];
 
 const rel = (p) => p.split(path.sep).join('/');
@@ -235,6 +293,8 @@ function plan(options) {
       grew = true;
       const text = read(entry.from);
       for (const f of entry.files) {
+        if (opt.offlineOnly && OFFLINE_OMITTED_RUNTIME_FILES.has(f)) continue;
+        if (opt.slimVoices && SLIM_OMITTED_VOICES.has(f)) continue;
         // The first line that names it in code (not in a comment).
         const line = text.split('\n').findIndex((ln) => !/^\s*(\/\/|\*|\/\*)/.test(ln) && (ln.includes("'" + f + "'") || ln.includes('"' + f + '"'))) + 1;
         if (!line) fail(entry.from + ' no longer names ' + f + ': read it again and update RUNTIME in dev-tools/build_packets_site.cjs.');
@@ -283,6 +343,7 @@ function plan(options) {
       urls.forEach((u) => want(u, idx.from + ' (' + idx.how + ')'));
       runtime.push({ file: urls.length + ' shards: ' + [...new Set(urls.map((u) => path.posix.dirname(u)))].join(', '), from: idx.from + ':' + lineOf(text, '"url":"' + urls[0] + '"'), how: idx.how });
     } else if (idx.kind === 'runtime-graph') {
+      if (opt.offlineOnly && OFFLINE_OMITTED_RUNTIME_GRAPHS.has(idx.graph)) continue;
       if (!files.has(idx.list)) continue;
       const cat = JSON.parse(read(idx.list));
       const graph = cat.graphs && cat.graphs[idx.graph];
@@ -310,6 +371,8 @@ function plan(options) {
         const v = m[1];
         if (v.includes('//') || files.has(v) || !isFile(v)) continue;
         if (isSubset && /^packets[\w-]*\.html$/.test(v)) continue; // a subset build leaves other pages out
+        if (opt.offlineOnly && OFFLINE_OMITTED_RUNTIME_FILES.has(v)) continue;
+        if (opt.slimVoices && SLIM_OMITTED_VOICES.has(v)) continue;
         if (NOT_LOADED[v] || NOT_LOADED[v + '@' + p]) continue;
         // Inside a comment at the end of a line.
         const before = ln.slice(0, m.index);
@@ -537,14 +600,19 @@ function loadDistrictConfig(source) {
   return out;
 }
 
-function stripExternalCspHosts(html) {
+function stripExternalCspHosts(html, options) {
+  const allowLoopback = !!(options && options.allowLoopbackHub);
   return String(html || '').replace(
     /(<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*\bcontent=")([^"]*)(")/gi,
     function (_, before, policy, after) {
       const directives = policy.split(';').map((raw) => raw.trim()).filter(Boolean).map((dir) => {
         const tokens = dir.split(/\s+/);
         const name = tokens[0];
-        const kept = tokens.slice(1).filter((tok) => !/^https?:\/\//i.test(tok));
+        const kept = tokens.slice(1).filter((tok) => {
+          if (!/^https?:\/\//i.test(tok)) return true;
+          if (allowLoopback && /^http:\/\/(?:localhost|127\.0\.0\.1)(?::(?:\d+|\*))?(?:\/.*)?$/i.test(tok)) return true;
+          return false;
+        });
         if (!kept.length && tokens.length > 1) kept.push("'none'");
         return kept.length ? (name + ' ' + kept.join(' ')) : name;
       });
@@ -561,7 +629,7 @@ function build(options) {
   const allowedMailboxDomain = dc && dc.allowedMailboxDomain ? dc.allowedMailboxDomain : null;
   const classroomOAuth = (!opt.offlineOnly && dc && dc.classroomOAuth && dc.classroomOAuth.enabled === true) ? dc.classroomOAuth : null;
   const log = opt.quiet ? () => {} : (s) => console.log(s);
-  const p = plan({ pages: opt.pages, offlineOnly: !!opt.offlineOnly });
+  const p = plan({ pages: opt.pages, offlineOnly: !!opt.offlineOnly, slimVoices: !!opt.slimVoices });
   if (fs.existsSync(out)) {
     const there = fs.readdirSync(out);
     if (there.length) {
@@ -629,7 +697,7 @@ function build(options) {
           ? updated.replace('<meta name="referrer" content="no-referrer">', '<meta name="referrer" content="no-referrer">\n' + offlineMeta)
           : updated.replace('</head>', offlineMeta + '\n</head>');
       }
-      const stripped = stripExternalCspHosts(updated);
+      const stripped = stripExternalCspHosts(updated, { allowLoopbackHub: !!opt.allowLoopbackHub });
       if (stripped !== updated) {
         tightenedCspCount++;
         updated = stripped;
@@ -658,7 +726,7 @@ function build(options) {
   }
   if (allowedMailboxDomain) {
     const lockedPages = [];
-    for (const page of ['packets-class.html', 'packets-lesson.html', 'packets-drive.html']) {
+    for (const page of MAILBOX_DOMAIN_PAGES) {
       if (!p.pages.includes(page)) continue;
       const pagePath = path.join(out, page);
       const html = fs.readFileSync(pagePath, 'utf8');
@@ -732,7 +800,7 @@ function build(options) {
         .filter((s) => s.pages.length)
     : OTHER_SITES;
   const manifest = { kind: 'alloflow-packets-site/1', built: new Date().toISOString(), source: 'dev-tools/build_packets_site.cjs',
-    offlineOnly: !!opt.offlineOnly, files: entries.length, bytes: total,
+    offlineOnly: !!opt.offlineOnly, ...(opt.offlineOnly && opt.allowLoopbackHub ? { allowLoopbackHub: true } : {}), ...(opt.slimVoices ? { slimVoices: true } : {}), files: entries.length, bytes: total,
     runtime: p.runtime, otherSites: manifestOtherSites, entries };
   fs.writeFileSync(path.join(out, MANIFEST), JSON.stringify(manifest, null, 1) + '\n');
   log('Built ' + out);
@@ -773,6 +841,7 @@ if (require.main === module) {
       const p = plan({
         pages: arg('pages') ? String(arg('pages')).split(',').filter(Boolean) : undefined,
         offlineOnly: !!arg('offline-only'),
+        slimVoices: !!arg('slim-voices'),
       });
       if (arg('district-rti-key')) validateDistrictRtiKey(arg('district-rti-key'));
       if (arg('district-config')) loadDistrictConfig(String(arg('district-config')));
@@ -794,6 +863,8 @@ if (require.main === module) {
         out: arg('out'),
         meaningAudio: arg('meaning-audio'),
         offlineOnly: !!arg('offline-only'),
+        allowLoopbackHub: !!arg('allow-loopback-hub'),
+        slimVoices: !!arg('slim-voices'),
         districtRtiKey: arg('district-rti-key') || undefined,
         districtConfig: arg('district-config') ? String(arg('district-config')) : undefined,
       });
@@ -806,4 +877,4 @@ if (require.main === module) {
     }
   } catch (e) { console.error(e.packetsSite ? 'build_packets_site: ' + e.message : e); process.exitCode = 1; }
 }
-module.exports = { plan, build, headersText, redirectsText, stripExternalCspHosts, checkOut, copyMeaningAudio, inspectMeaningAudio, validateDistrictRtiKey, loadDistrictConfig, OUTBOUND_OPTIONAL_PAGES, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };
+module.exports = { plan, build, headersText, redirectsText, stripExternalCspHosts, checkOut, copyMeaningAudio, inspectMeaningAudio, validateDistrictRtiKey, loadDistrictConfig, OUTBOUND_OPTIONAL_PAGES, OFFLINE_OMITTED_RUNTIME_GRAPHS, OFFLINE_OMITTED_RUNTIME_FILES, SLIM_OMITTED_VOICES, MAILBOX_DOMAIN_PAGES, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };

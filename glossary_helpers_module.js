@@ -12,9 +12,13 @@ function beginGlossaryTask(deps, index, fields = [], channel = 'entry', resource
     const entryId = entry && (entry.entryId || entry.glossaryEntryId || entry.id);
     const entryKey = entryId ? (entry.entryId || entry.glossaryEntryId ? 'entry:' : 'id:') + entryId : 'index:' + index;
     const registry = safeDeps.glossaryTaskRegistry;
-    const key = JSON.stringify([origin.id, channel, entryKey]);
+    // Another import of the same lesson can have identical resource and word
+    // IDs. Keep its requests and their eventual results independent.
+    const resourceInstanceId = origin._artifactInstanceId || '';
+    const invocationInstanceId = safeDeps.generatedContent?._artifactInstanceId || '';
+    const key = JSON.stringify([origin.id, resourceInstanceId, channel, entryKey]);
     const controller = new AbortController();
-    const token = { controller, channel, entryKey, resourceId: origin.id, invocationId: safeDeps.generatedContent?.id };
+    const token = { controller, channel, entryKey, resourceId: origin.id, resourceInstanceId, invocationId: safeDeps.generatedContent?.id, invocationInstanceId };
     if (registry) {
         const previous = registry.get(key);
         if (previous) previous.controller.abort();
@@ -25,7 +29,8 @@ function beginGlossaryTask(deps, index, fields = [], channel = 'entry', resource
         const res = typeof safeDeps.getGlossaryLive === 'function' ? safeDeps.getGlossaryLive() : { resource: origin };
         return (res && typeof res === 'object') ? res : { resource: origin };
     };
-    const sameResource = resource => resource && resource.type === 'glossary' && resource.id === origin.id && Array.isArray(resource.data);
+    const sameResource = resource => resource && resource.type === 'glossary' && resource.id === origin.id
+        && (resource._artifactInstanceId || '') === resourceInstanceId && Array.isArray(resource.data);
     const locate = resource => {
         if (!sameResource(resource)) return -1;
         if (index == null) return 0;
@@ -70,10 +75,10 @@ function beginGlossaryTask(deps, index, fields = [], channel = 'entry', resource
         },
         busy(setter, value) {
             if (typeof setter !== 'function') return;
-            // Always clear busy state on `false` (even after abort or resource switch) so
-            // spinners never stay stuck if the user returns to the entry.
+            // On return the host restores pending work from the registry. An
+            // earlier copy finishing must leave the open copy's spinner alone.
             if (value === false) {
-                if (!registry || registry.get(key) === token) {
+                if (sameResource(live().resource) && (!registry || registry.get(key) === token)) {
                     setter(previous => {
                         if (!previous || !Object.prototype.hasOwnProperty.call(previous, entryKey)) return previous;
                         const next = { ...previous };

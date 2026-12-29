@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "sss-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "sss-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "sss-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "sss-visual-shapes",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sss-visual-sort-compare",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "sss-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "sss-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "sss-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "sss-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sss-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sss-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "sss-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -227,6 +273,68 @@
                   "anchorX": 88,
                   "anchorY": 49
                 }
+              ],
+              "explore": {
+                "imageHash": "img-45r-11ad94ac",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "three-corners",
+                  "label": "Three corners",
+                  "description": "Follow the green triangle. Stop at each corner.",
+                  "x": 28,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "sss-quiz",
+                    "itemKey": "question-74f48eb969"
+                  },
+                  "explain": {
+                    "resourceRef": "sss-frames",
+                    "itemKey": "frame-8ec8981688"
+                  },
+                  "reading": {
+                    "resourceRef": "sss-reading",
+                    "cue": "3 straight sides",
+                    "glossaryRef": "sss-glossary",
+                    "term": "Triangle"
+                  },
+                  "practice": {
+                    "question": "How many corners will you find?",
+                    "first": "Four",
+                    "second": "Three",
+                    "correctIndex": 1,
+                    "hint": "Start at the top point and go all the way around."
+                  }
+                },
+                {
+                  "id": "six-sides",
+                  "label": "Six sides",
+                  "description": "Look at the green shape at the end. Each side is straight.",
+                  "x": 88,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "sss-quiz",
+                    "itemKey": "question-189ae3e589"
+                  },
+                  "explain": {
+                    "resourceRef": "sss-frames",
+                    "itemKey": "frame-8ec8981688"
+                  },
+                  "reading": {
+                    "resourceRef": "sss-reading",
+                    "cue": "honeycomb cell",
+                    "glossaryRef": "sss-glossary",
+                    "term": "Hexagon"
+                  },
+                  "practice": {
+                    "question": "Which shape has more sides than a square?",
+                    "first": "The hexagon",
+                    "second": "The triangle",
+                    "correctIndex": 0,
+                    "hint": "Touch each straight edge once. A square has four."
+                  }
+                }
               ]
             },
             {
@@ -264,6 +372,68 @@
                   "position": "bottom-right",
                   "anchorX": 85,
                   "anchorY": 52
+                }
+              ],
+              "explore": {
+                "imageHash": "img-90r-67d913c3",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-ball-can-roll",
+                  "label": "A ball can roll",
+                  "description": "Find the soccer ball. It is round like a sphere.",
+                  "x": 17,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "sss-quiz",
+                    "itemKey": "question-ae2e91f769"
+                  },
+                  "explain": {
+                    "resourceRef": "sss-frames",
+                    "itemKey": "frame-e61d0d0a04"
+                  },
+                  "reading": {
+                    "resourceRef": "sss-reading",
+                    "cue": "rolls in every",
+                    "glossaryRef": "sss-glossary",
+                    "term": "Sphere"
+                  },
+                  "practice": {
+                    "question": "Which could roll in any direction?",
+                    "first": "The gift box",
+                    "second": "The ball",
+                    "correctIndex": 1,
+                    "hint": "Think about the shape with no flat faces."
+                  }
+                },
+                {
+                  "id": "a-pointy-tip",
+                  "label": "A pointy tip",
+                  "description": "The cone and party hat have a point on top. The drum has a flat top.",
+                  "x": 89,
+                  "y": 51,
+                  "check": {
+                    "resourceRef": "sss-quiz",
+                    "itemKey": "question-480f09ff15"
+                  },
+                  "explain": {
+                    "resourceRef": "sss-frames",
+                    "itemKey": "frame-e61d0d0a04"
+                  },
+                  "reading": {
+                    "resourceRef": "sss-reading",
+                    "cue": "pointy tip",
+                    "glossaryRef": "sss-glossary",
+                    "term": "Cylinder and Cone"
+                  },
+                  "practice": {
+                    "question": "Which shape looks like the party hat?",
+                    "first": "The cone",
+                    "second": "The cylinder",
+                    "correctIndex": 0,
+                    "hint": "Look for one tip above a round bottom."
+                  }
                 }
               ]
             }
@@ -390,6 +560,68 @@
                   "anchorX": 50,
                   "anchorY": 74
                 }
+              ],
+              "explore": {
+                "imageHash": "img-blj-3ff62912",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "same-color",
+                  "label": "Same color",
+                  "description": "All the shapes in this top left box are red. Some have corners.",
+                  "x": 25,
+                  "y": 35,
+                  "check": {
+                    "resourceRef": "sss-quiz",
+                    "itemKey": "question-90ead9ab02"
+                  },
+                  "explain": {
+                    "resourceRef": "sss-frames",
+                    "itemKey": "frame-9c976ac51b"
+                  },
+                  "reading": {
+                    "resourceRef": "sss-reading",
+                    "cue": "Sort by color",
+                    "glossaryRef": "sss-glossary",
+                    "term": "Sorting Rule"
+                  },
+                  "practice": {
+                    "question": "What could go in the red box?",
+                    "first": "A blue circle",
+                    "second": "A red star",
+                    "correctIndex": 1,
+                    "hint": "Look at the color shared by the three pieces."
+                  }
+                },
+                {
+                  "id": "same-shape",
+                  "label": "Same shape",
+                  "description": "Both pieces in the bottom right box are triangles. Their colors are different.",
+                  "x": 74,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "sss-quiz",
+                    "itemKey": "question-90ead9ab02"
+                  },
+                  "explain": {
+                    "resourceRef": "sss-frames",
+                    "itemKey": "frame-9c976ac51b"
+                  },
+                  "reading": {
+                    "resourceRef": "sss-reading",
+                    "cue": "Sort by shape",
+                    "glossaryRef": "sss-glossary",
+                    "term": "Sorting Rule"
+                  },
+                  "practice": {
+                    "question": "Which piece could join these triangles?",
+                    "first": "A red square",
+                    "second": "A yellow triangle",
+                    "correctIndex": 1,
+                    "hint": "Look for three corners, whatever the color."
+                  }
+                }
               ]
             },
             {
@@ -421,6 +653,60 @@
                   "position": "top-right",
                   "anchorX": 87,
                   "anchorY": 48
+                }
+              ],
+              "explore": {
+                "imageHash": "img-a0b-238b9c51",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "start-at-the-line",
+                  "label": "Start at the line",
+                  "description": "Both plants start at the same line. Look at how high their tops reach.",
+                  "x": 19,
+                  "y": 50,
+                  "explain": {
+                    "resourceRef": "sss-frames",
+                    "itemKey": "frame-10e2eee7f1"
+                  },
+                  "reading": {
+                    "resourceRef": "sss-reading",
+                    "cue": "Line up both bottoms"
+                  },
+                  "practice": {
+                    "question": "Which plant is taller?",
+                    "first": "The sunflower",
+                    "second": "The little sprout",
+                    "correctIndex": 0,
+                    "hint": "Start at the ground line. Move your finger up each plant."
+                  }
+                },
+                {
+                  "id": "watch-the-lower-pan",
+                  "label": "Watch the lower pan",
+                  "description": "The melon sits on the lower side of the balance. The berry sits higher.",
+                  "x": 64,
+                  "y": 59,
+                  "check": {
+                    "resourceRef": "sss-quiz",
+                    "itemKey": "question-89b0760fad"
+                  },
+                  "explain": {
+                    "resourceRef": "sss-frames",
+                    "itemKey": "frame-c2e5a95b01"
+                  },
+                  "reading": {
+                    "resourceRef": "sss-reading",
+                    "cue": "balance scale to see"
+                  },
+                  "practice": {
+                    "question": "Which fruit does this balance show is lighter?",
+                    "first": "The berry",
+                    "second": "The melon",
+                    "correctIndex": 0,
+                    "hint": "Find the pan that went up."
+                  }
                 }
               ]
             }
@@ -679,7 +965,8 @@
               "It stays a triangle with 3 sides and 3 corners"
             ],
             "correctAnswer": "It stays a triangle with 3 sides and 3 corners",
-            "conceptLabel": "shape constancy regardless of orientation"
+            "conceptLabel": "shape constancy regardless of orientation",
+            "studyKey": "question-74f48eb969"
           },
           {
             "type": "mcq",
@@ -691,7 +978,8 @@
               "A square gift box with 6 flat faces"
             ],
             "correctAnswer": "A soccer ball you can roll on grass",
-            "conceptLabel": "identifying 3d sphere objects"
+            "conceptLabel": "identifying 3d sphere objects",
+            "studyKey": "question-ae2e91f769"
           },
           {
             "type": "mcq",
@@ -703,7 +991,8 @@
               "0 straight sides"
             ],
             "correctAnswer": "6 straight sides",
-            "conceptLabel": "counting hexagon sides"
+            "conceptLabel": "counting hexagon sides",
+            "studyKey": "question-189ae3e589"
           },
           {
             "type": "mcq",
@@ -715,7 +1004,8 @@
               "A solid cone"
             ],
             "correctAnswer": "A solid cone",
-            "conceptLabel": "identifying 3d cone attributes"
+            "conceptLabel": "identifying 3d cone attributes",
+            "studyKey": "question-480f09ff15"
           },
           {
             "type": "mcq",
@@ -727,7 +1017,8 @@
               "Neither scale pan moves because fruit has no weight"
             ],
             "correctAnswer": "The watermelon side goes down because it is heavier",
-            "conceptLabel": "comparing heavier vs lighter on a balance scale"
+            "conceptLabel": "comparing heavier vs lighter on a balance scale",
+            "studyKey": "question-89b0760fad"
           },
           {
             "type": "mcq",
@@ -739,7 +1030,8 @@
               "Sorting shapes by if they roll"
             ],
             "correctAnswer": "Sorting shapes by their color",
-            "conceptLabel": "identifying a sorting rule"
+            "conceptLabel": "identifying a sorting rule",
+            "studyKey": "question-90ead9ab02"
           },
           {
             "type": "shortAnswer",
@@ -774,19 +1066,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "I know this is a ____ because it has ____ straight sides and ____ corners."
+            "text": "I know this is a ____ because it has ____ straight sides and ____ corners.",
+            "studyKey": "frame-8ec8981688"
           },
           {
-            "text": "A ____ is a flat 2D shape, and a ____ is a solid 3D shape I can hold."
+            "text": "A ____ is a flat 2D shape, and a ____ is a solid 3D shape I can hold.",
+            "studyKey": "frame-e61d0d0a04"
           },
           {
-            "text": "I sorted my objects by ____! There are ____ in Group 1 and ____ in Group 2."
+            "text": "I sorted my objects by ____! There are ____ in Group 1 and ____ in Group 2.",
+            "studyKey": "frame-9c976ac51b"
           },
           {
-            "text": "The ____ is taller than the ____ when both start on the same line."
+            "text": "The ____ is taller than the ____ when both start on the same line.",
+            "studyKey": "frame-10e2eee7f1"
           },
           {
-            "text": "The ____ is heavier than the ____ because its balance pan goes DOWN!"
+            "text": "The ____ is heavier than the ____ because its balance pan goes DOWN!",
+            "studyKey": "frame-c2e5a95b01"
           }
         ],
         "rubric": "| Skill | 1 — Getting Started | 3 — Growing Shape Explorer | 5 — Super Shape Detective |\n|---|---|---|---|\n| 2D & 3D Shapes | Names 1–2 shapes with help | Names flat vs. solid shapes accurately | Names 2D and 3D shapes AND counts sides/corners or tells if they roll/stack |\n| Sorting & Comparing | Groups objects randomly | Sorts by 1 clear rule | Sorts by a clear rule, counts each group, and compares taller/heavier accurately |"

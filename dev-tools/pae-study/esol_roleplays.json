@@ -1,0 +1,984 @@
+{
+  "roleplays": [
+    {
+      "id": "rp-clinic",
+      "title": "Clinic & Pharmacy Visit",
+      "level": "ESOL 2–3",
+      "setting": "Portland Community Health Center, Congress Street, Portland, Maine",
+      "learnerRole": "Adult patient checking in for a sick visit and confirming prescription directions",
+      "partnerRole": "Hannah, Medical Assistant & Care Coordinator",
+      "voiceGender": "female",
+      "goal": "Check in clearly, request an interpreter if helpful, describe your symptoms accurately, and confirm medication dosage and pharmacy pickup.",
+      "turns": [
+        {
+          "turnId": "t1",
+          "speaker": "Hannah (Medical Assistant)",
+          "partnerLine": "Good morning and welcome to Portland Community Health Center. May I have your full name, your date of birth, and whether you would like an interpreter today?",
+          "choices": [
+            {
+              "id": "rp-clinic-t1-a",
+              "text": "Good morning. My name is Amina Farah, my birthday is April 12, 1989, and yes, I would like a Somali interpreter if possible.",
+              "quality": "best",
+              "feedback": "Excellent check-in! You gave your full name, date of birth, and politely requested an interpreter right away."
+            },
+            {
+              "id": "rp-clinic-t1-b",
+              "text": "Hi, I am Amina. I have an appointment with the doctor today.",
+              "quality": "ok",
+              "feedback": "Friendly start! Adding your last name, date of birth, and whether you want an interpreter helps the clinic check you in faster."
+            },
+            {
+              "id": "rp-clinic-t1-c",
+              "text": "Sick today, need doctor now please.",
+              "quality": "retry",
+              "feedback": "You shared why you came, which is good. Next time, answer the check-in question first with your full name and date of birth so staff can find your chart."
+            }
+          ],
+          "idealSpokenModel": "Good morning. My name is Amina Farah, my date of birth is April 12, 1989, and I would like an interpreter today, please.",
+          "culturalTip": "At Maine health clinics, you have a legal right to a free medical interpreter, and staff always ask for your full name and date of birth to confirm your chart."
+        },
+        {
+          "turnId": "t2",
+          "speaker": "Hannah (Medical Assistant)",
+          "partnerLine": "Thank you, Amina, I have requested an interpreter for your exam room. Before the nurse comes in, what symptoms are bothering you and how long have they lasted?",
+          "choices": [
+            {
+              "id": "rp-clinic-t2-a",
+              "text": "I feel bad and my chest hurts sometimes.",
+              "quality": "ok",
+              "feedback": "Clear symptom, and it helps the nurse know where it hurts. Try adding how many days it has lasted and whether you have a fever or cough."
+            },
+            {
+              "id": "rp-clinic-t2-b",
+              "text": "I have had a sore throat, a dry cough, and a mild fever for four days, and it feels worse at night.",
+              "quality": "best",
+              "feedback": "Super clear and specific! Naming each symptom, how long it has lasted, and when it feels worse gives your care team exactly what they need."
+            },
+            {
+              "id": "rp-clinic-t2-c",
+              "text": "Maybe cold, maybe tired, I do not know.",
+              "quality": "retry",
+              "feedback": "It is completely fine not to know the diagnosis! Focus on describing simple physical signs like fever, cough, headache, and how many days you felt them."
+            }
+          ],
+          "idealSpokenModel": "I have had a sore throat, a dry cough, and a mild fever for four days, and it feels worse at night.",
+          "culturalTip": "U.S. clinics rely on specific timelines like 'for four days' or 'since Tuesday' rather than expecting you to name the illness yourself."
+        },
+        {
+          "turnId": "t3",
+          "speaker": "Hannah (Medical Assistant)",
+          "partnerLine": "That is very helpful information for the provider. Are you taking any regular medications right now, and do you have any allergies to medicine?",
+          "choices": [
+            {
+              "id": "rp-clinic-t3-a",
+              "text": "Nothing, just pills at home sometimes.",
+              "quality": "retry",
+              "feedback": "Thank you for answering honestly. Because even over-the-counter pain relievers can interact with prescriptions, try naming what you took or showing a photo of the bottle."
+            },
+            {
+              "id": "rp-clinic-t3-b",
+              "text": "No allergies, and I only took ibuprofen this morning.",
+              "quality": "ok",
+              "feedback": "Good, clear answer! If you know the strength or how many tablets you took, sharing that extra detail makes your safety check even stronger."
+            },
+            {
+              "id": "rp-clinic-t3-c",
+              "text": "I have no medication allergies. I do not take daily prescriptions, but I took two ibuprofen tablets at eight o'clock this morning.",
+              "quality": "best",
+              "feedback": "Outstanding! You clearly answered both parts of the question and shared the exact medicine and time you took it."
+            }
+          ],
+          "idealSpokenModel": "I have no medication allergies, and I only took two ibuprofen tablets at eight o'clock this morning.",
+          "culturalTip": "Taking a quick phone photo of your medicine bottles at home is a widely accepted way to share exact names and doses at Maine clinics."
+        },
+        {
+          "turnId": "t4",
+          "speaker": "Hannah (Medical Assistant)",
+          "partnerLine": "The doctor sent your antibiotic prescription to the pharmacy on Forest Avenue. Before you leave, do you have any questions about how to take the medicine?",
+          "choices": [
+            {
+              "id": "rp-clinic-t4-a",
+              "text": "Yes, please. Should I take it with food, how many times a day, and should I finish the whole bottle even if I feel better?",
+              "quality": "best",
+              "feedback": "Fantastic safety questions! Asking about food, daily timing, and finishing the full prescription prevents side effects and keeps the infection from returning."
+            },
+            {
+              "id": "rp-clinic-t4-b",
+              "text": "How many times do I take it each day?",
+              "quality": "ok",
+              "feedback": "Great question to ask! You can also ask whether to take it with food and whether you need to finish every pill."
+            },
+            {
+              "id": "rp-clinic-t4-c",
+              "text": "No questions, I will just guess from the bottle later.",
+              "quality": "retry",
+              "feedback": "Pharmacy labels can be small and confusing. Always feel welcome to ask staff to explain the dose slowly or write it down before you leave."
+            }
+          ],
+          "idealSpokenModel": "Yes, please. Should I take this medicine with food, how many times a day, and should I finish the whole bottle?",
+          "culturalTip": "Pharmacists in Maine are happy to explain directions in plain English or print large-type or translated instructions when you ask at the pickup counter."
+        },
+        {
+          "turnId": "t5",
+          "speaker": "Hannah (Medical Assistant)",
+          "partnerLine": "Take one pill twice a day with food for ten days, with no refill needed. Please call us if your fever stays high after three days.",
+          "choices": [
+            {
+              "id": "rp-clinic-t5-a",
+              "text": "Okay, bye, thank you.",
+              "quality": "retry",
+              "feedback": "Polite goodbye! Repeating the key directions back in your own words helps make sure you and the nurse have the exact same plan."
+            },
+            {
+              "id": "rp-clinic-t5-b",
+              "text": "Got it, thank you. I will pick it up on Forest Avenue and call if I still feel sick.",
+              "quality": "ok",
+              "feedback": "Nice summary! Adding the exact dose—one pill twice a day with food—makes your confirmation even clearer."
+            },
+            {
+              "id": "rp-clinic-t5-c",
+              "text": "Let me repeat that to be sure: one pill twice a day with food for ten days, and I will call if my fever continues after three days. Thank you!",
+              "quality": "best",
+              "feedback": "Perfect teach-back! Repeating the dosage and warning sign shows strong health communication and protects your recovery."
+            }
+          ],
+          "idealSpokenModel": "Let me repeat that to be sure: one pill twice a day with food for ten days, and I will call if my fever stays high.",
+          "culturalTip": "Using 'Let me repeat that to be sure' is called teach-back, and doctors and nurses appreciate it because it prevents medication mistakes."
+        }
+      ]
+    },
+    {
+      "id": "rp-school",
+      "title": "PPS Parent-Teacher Conference",
+      "level": "ESOL 2–3",
+      "setting": "Elementary School Classroom, Portland Public Schools, Portland, Maine",
+      "learnerRole": "Parent or guardian meeting with your child's fourth-grade teacher",
+      "partnerRole": "Ms. Rivera, Fourth-Grade Teacher",
+      "voiceGender": "female",
+      "goal": "Greet your child's teacher, request an interpreter if needed, discuss reading and math progress, and plan simple homework support at home.",
+      "turns": [
+        {
+          "turnId": "t1",
+          "speaker": "Ms. Rivera (Fourth-Grade Teacher)",
+          "partnerLine": "Welcome, thank you so much for coming in today! Before we begin talking about Samuel, would you like me to connect a phone interpreter for our meeting?",
+          "choices": [
+            {
+              "id": "rp-school-t1-a",
+              "text": "Thank you for meeting with me, Ms. Rivera. I speak some English, and having a French interpreter on the line would help me understand every detail.",
+              "quality": "best",
+              "feedback": "Warm and confident! You thanked the teacher and clearly asked for language support so you can advocate fully for your child."
+            },
+            {
+              "id": "rp-school-t1-b",
+              "text": "Hello, yes, an interpreter please.",
+              "quality": "ok",
+              "feedback": "Clear and polite request! Mentioning your preferred language helps the teacher connect the right interpreter right away."
+            },
+            {
+              "id": "rp-school-t1-c",
+              "text": "No, I do not understand much, it is fine.",
+              "quality": "retry",
+              "feedback": "You never have to feel shy about asking for help! Portland Public Schools provides free interpreters so every parent can ask questions comfortably."
+            }
+          ],
+          "idealSpokenModel": "Thank you for meeting with me, Ms. Rivera. Having an interpreter on the line would help me understand every detail.",
+          "culturalTip": "Portland Public Schools offers free interpreters in more than a dozen languages for conferences, and teachers see requesting one as a sign of engaged parenting."
+        },
+        {
+          "turnId": "t2",
+          "speaker": "Ms. Rivera (Fourth-Grade Teacher)",
+          "partnerLine": "Samuel is a kind classmate and he is doing very well in math problem solving. How does his homework seem to go at home in the evenings?",
+          "choices": [
+            {
+              "id": "rp-school-t2-a",
+              "text": "Homework is hard for me sometimes.",
+              "quality": "ok",
+              "feedback": "Thank you for being honest—many parents feel this way! Sharing which subject feels hardest helps the teacher give you specific tips."
+            },
+            {
+              "id": "rp-school-t2-b",
+              "text": "I am happy to hear that! He enjoys math, though sometimes he gets frustrated with long English reading questions and I am not sure how to help.",
+              "quality": "best",
+              "feedback": "Wonderful partnership! You celebrated Samuel's strength and gave the teacher a clear picture of where he needs support at home."
+            },
+            {
+              "id": "rp-school-t2-c",
+              "text": "I do not check it because I work.",
+              "quality": "retry",
+              "feedback": "Working evening shifts is very common in Portland! You can share your work schedule positively and ask what quick routine works in just ten or fifteen minutes."
+            }
+          ],
+          "idealSpokenModel": "I am happy to hear that. He enjoys math, though sometimes he struggles with long English reading questions at home.",
+          "culturalTip": "In U.S. schools, parent-teacher conferences are a two-way conversation—teachers genuinely want to hear what you notice at home."
+        },
+        {
+          "turnId": "t3",
+          "speaker": "Ms. Rivera (Fourth-Grade Teacher)",
+          "partnerLine": "That makes complete sense, and we are working on reading vocabulary in small groups. What kinds of stories or topics does Samuel like talking about at home?",
+          "choices": [
+            {
+              "id": "rp-school-t3-a",
+              "text": "Nothing much, only soccer and videos.",
+              "quality": "retry",
+              "feedback": "Soccer is actually a great reading hook! Sharing your child's hobbies helps teachers pick exciting books that motivate them to read."
+            },
+            {
+              "id": "rp-school-t3-b",
+              "text": "He loves soccer, ocean animals, and talking about our family stories. Can we read together in our home language too, or only in English?",
+              "quality": "best",
+              "feedback": "What a thoughtful question! Sharing his interests and asking about home-language reading shows deep support for his bilingual growth."
+            },
+            {
+              "id": "rp-school-t3-c",
+              "text": "He likes soccer and animals.",
+              "quality": "ok",
+              "feedback": "Helpful answer! Adding a question about what kind of books to read at home keeps the conversation moving forward."
+            }
+          ],
+          "idealSpokenModel": "He loves soccer and ocean animals. Can we also read together in our home language to help his vocabulary grow?",
+          "culturalTip": "Educators strongly encourage reading and talking in your home language because strong first-language vocabulary directly boosts English reading skills."
+        },
+        {
+          "turnId": "t4",
+          "speaker": "Ms. Rivera (Fourth-Grade Teacher)",
+          "partnerLine": "Yes, reading in your home language is wonderful! If he reads for fifteen minutes each night and practices multiplication flashcards twice a week, does that fit your routine?",
+          "choices": [
+            {
+              "id": "rp-school-t4-a",
+              "text": "Yes, fifteen minutes before bedtime works well for us. Could you send home a set of flashcards or a list of free library books at his level?",
+              "quality": "best",
+              "feedback": "Clear, realistic, and proactive! Confirming the routine and asking for materials makes it easy to succeed right away."
+            },
+            {
+              "id": "rp-school-t4-b",
+              "text": "Yes, we will try to do that every night.",
+              "quality": "ok",
+              "feedback": "Positive commitment! Feel free to ask the teacher for flashcards, book lists, or after-school homework club information whenever you need supplies."
+            },
+            {
+              "id": "rp-school-t4-c",
+              "text": "No, that is too much work for parents.",
+              "quality": "retry",
+              "feedback": "It is okay if a plan feels too busy! Instead of saying no abruptly, try offering what fits your schedule, like ten minutes after dinner or reading on weekends."
+            }
+          ],
+          "idealSpokenModel": "Yes, fifteen minutes before bedtime works well for us. Could you send home flashcards or a book list at his level?",
+          "culturalTip": "Portland Public Library branches offer free library cards, bilingual books, and homework help—teachers love connecting families with free school and library resources."
+        },
+        {
+          "turnId": "t5",
+          "speaker": "Ms. Rivera (Fourth-Grade Teacher)",
+          "partnerLine": "I will put flashcards and a book list in his folder tomorrow. What is the best way to reach you if I want to share a quick update next month?",
+          "choices": [
+            {
+              "id": "rp-school-t5-a",
+              "text": "Just tell Samuel to tell me.",
+              "quality": "retry",
+              "feedback": "Kids often forget messages in their backpacks! Giving your preferred phone or text contact ensures you get school updates directly."
+            },
+            {
+              "id": "rp-school-t5-b",
+              "text": "Text message is best for me, at 207-555-0162.",
+              "quality": "ok",
+              "feedback": "Clear and helpful! Adding whether translated messages help and thanking the teacher wraps up the conference warmly."
+            },
+            {
+              "id": "rp-school-t5-c",
+              "text": "Translated text messages at 207-555-0162 work best while I am at work. Thank you so much for supporting Samuel—I look forward to our check-in next month.",
+              "quality": "best",
+              "feedback": "Polished and warm closing! You gave your exact preferred channel, your phone number, and thanked the teacher for partnering with you."
+            }
+          ],
+          "idealSpokenModel": "Translated text messages at 207-555-0162 work best during my work hours. Thank you so much for supporting Samuel.",
+          "culturalTip": "Most PPS teachers use school messaging apps that automatically translate texts into your preferred language, so always mention which language works best for quick messages."
+        }
+      ]
+    },
+    {
+      "id": "rp-shift",
+      "title": "Calling Out Sick & Shift Change",
+      "level": "ESOL 3–4",
+      "setting": "Morning Phone Call to a Hospitality Supervisor in Portland's Old Port",
+      "learnerRole": "Team member calling early before an afternoon shift due to a sudden fever",
+      "partnerRole": "David, Shift Supervisor",
+      "voiceGender": "male",
+      "goal": "Give clear advance notice when calling out sick, discuss coverage options professionally, check clinic-note policy, and confirm your next shift.",
+      "turns": [
+        {
+          "turnId": "t1",
+          "speaker": "David (Shift Supervisor)",
+          "partnerLine": "Harbor View Kitchen, this is David speaking. Who is calling, and how can I help you this morning?",
+          "choices": [
+            {
+              "id": "rp-shift-t1-a",
+              "text": "Hi David, this is Mateo Silva. I am calling early because I woke up with a fever and cannot safely come in for my two o'clock shift today.",
+              "quality": "best",
+              "feedback": "Professional, direct, and considerate! You gave your full name, called well ahead of time, and clearly named the shift you will miss."
+            },
+            {
+              "id": "rp-shift-t1-b",
+              "text": "Hi David, it is Mateo. I am sick today and cannot come to work.",
+              "quality": "ok",
+              "feedback": "Clear reason and polite greeting! Adding your exact shift time helps your supervisor adjust the schedule immediately."
+            },
+            {
+              "id": "rp-shift-t1-c",
+              "text": "Hey, I am not coming in later, sorry.",
+              "quality": "retry",
+              "feedback": "Remember to say your name right away on the phone and clearly explain that you are sick and which shift you are scheduled for."
+            }
+          ],
+          "idealSpokenModel": "Hi David, this is Mateo Silva. I woke up with a fever and cannot come in for my two o'clock shift today.",
+          "culturalTip": "In Maine food service and healthcare workplaces, calling at least two to four hours before a shift—especially with a fever—is considered responsible and protects coworkers and guests."
+        },
+        {
+          "turnId": "t2",
+          "speaker": "David (Shift Supervisor)",
+          "partnerLine": "Thanks for giving me plenty of notice, Mateo, and I hope you feel better. Have you checked if anyone on the prep team might be able to cover today?",
+          "choices": [
+            {
+              "id": "rp-shift-t2-a",
+              "text": "No, that is your job, not mine.",
+              "quality": "retry",
+              "feedback": "Even when managers handle final scheduling, sounding cooperative builds strong trust. Try letting them know what you tried or offering to message a coworker."
+            },
+            {
+              "id": "rp-shift-t2-b",
+              "text": "Not yet, but I can text Carlos right now to ask.",
+              "quality": "ok",
+              "feedback": "Helpful attitude! Adding a quick note that you will follow up with David once you hear back makes it even more reliable."
+            },
+            {
+              "id": "rp-shift-t2-c",
+              "text": "I texted Carlos and Nadia earlier, and Nadia said she might be able to cover from two to eight if you approve it. Would you like me to have her call you?",
+              "quality": "best",
+              "feedback": "Gold-standard workplace communication! Offering a concrete coverage option while respecting the supervisor's approval shows real leadership."
+            }
+          ],
+          "idealSpokenModel": "I texted Nadia earlier, and she may be able to cover my shift if you approve it. Should I ask her to call you?",
+          "culturalTip": "Always check with your supervisor before finalizing a shift swap so payroll, overtime limits, and floor coverage stay accurate."
+        },
+        {
+          "turnId": "t3",
+          "speaker": "David (Shift Supervisor)",
+          "partnerLine": "Yes, please have Nadia call me in the next hour. Do you think you will need tomorrow off as well, and do you know our note policy?",
+          "choices": [
+            {
+              "id": "rp-shift-t3-a",
+              "text": "I hope to be back tomorrow, and I am seeing the clinic this afternoon. If I miss two days in a row, should I bring a doctor's note?",
+              "quality": "best",
+              "feedback": "Smart and proactive! You gave a realistic estimate and asked clearly about the handbook policy before any misunderstanding could happen."
+            },
+            {
+              "id": "rp-shift-t3-b",
+              "text": "I do not know yet, maybe tomorrow too.",
+              "quality": "ok",
+              "feedback": "Honest answer! Pair it with when you will update David and ask whether a clinic note is required."
+            },
+            {
+              "id": "rp-shift-t3-c",
+              "text": "I will just show up whenever I feel better.",
+              "quality": "retry",
+              "feedback": "Supervisors need advance notice to plan each day's roster. Promise a specific check-in time so they know whether to hold your next shift."
+            }
+          ],
+          "idealSpokenModel": "I hope to return tomorrow, and I am visiting the clinic today. If I miss two shifts, should I bring a clinic note?",
+          "culturalTip": "Under Maine's Earned Paid Leave law, many eligible employees earn paid time off, and asking calmly about notice and documentation rules protects your standing at work."
+        },
+        {
+          "turnId": "t4",
+          "speaker": "David (Shift Supervisor)",
+          "partnerLine": "A clinic note is only needed if you miss three days in a row. If you want to make up your hours, could you pick up a Saturday morning shift?",
+          "choices": [
+            {
+              "id": "rp-shift-t4-a",
+              "text": "Maybe, I guess, if I do not sleep in.",
+              "quality": "retry",
+              "feedback": "Even if you are unsure, sound dependable by checking your calendar or confirming the exact hours before saying yes."
+            },
+            {
+              "id": "rp-shift-t4-b",
+              "text": "Thank you for offering! What are the exact hours for Saturday morning? As long as I am fully recovered, I would be happy to take it.",
+              "quality": "best",
+              "feedback": "Very professional! You expressed appreciation, confirmed the exact hours first, and tied your commitment to being healthy."
+            },
+            {
+              "id": "rp-shift-t4-c",
+              "text": "Sure, I can work Saturday morning.",
+              "quality": "ok",
+              "feedback": "Great willingness to help! Double-checking the start and end times prevents any schedule mix-up."
+            }
+          ],
+          "idealSpokenModel": "Thank you for offering. What are the exact hours for Saturday morning? If I am fully recovered, I would be happy to take it.",
+          "culturalTip": "Before accepting an extra shift, always confirm the exact start time, end time, and whether METRO bus service runs early enough on weekends."
+        },
+        {
+          "turnId": "t5",
+          "speaker": "David (Shift Supervisor)",
+          "partnerLine": "Saturday is seven in the morning until one in the afternoon. Please text me by eight tomorrow morning to confirm whether you are ready for your Thursday shift.",
+          "choices": [
+            {
+              "id": "rp-shift-t5-a",
+              "text": "Will do, David. I will ask Nadia to call you now, text you by eight tomorrow morning, and plan on Thursday plus Saturday seven to one once I recover. Thanks again!",
+              "quality": "best",
+              "feedback": "Crystal-clear wrap-up! Repeating all three next steps shows reliability and leaves zero doubt about expectations."
+            },
+            {
+              "id": "rp-shift-t5-b",
+              "text": "Okay, I will text you tomorrow morning. Thanks, David.",
+              "quality": "ok",
+              "feedback": "Polite and clear! Repeating the deadline—by eight tomorrow morning—and the Saturday hours makes your confirmation even stronger."
+            },
+            {
+              "id": "rp-shift-t5-c",
+              "text": "Okay, bye.",
+              "quality": "retry",
+              "feedback": "Before hanging up on a work call, briefly confirm the agreed time to follow up so your supervisor knows you heard the plan clearly."
+            }
+          ],
+          "idealSpokenModel": "Will do, David. I will text you by eight tomorrow morning to confirm Thursday, and I appreciate your flexibility.",
+          "culturalTip": "Ending a work phone call with a quick recap of times and next steps is a hallmark of strong U.S. workplace communication."
+        }
+      ]
+    },
+    {
+      "id": "rp-landlord",
+      "title": "Apartment Heat & Repair Request",
+      "level": "ESOL 3–4",
+      "setting": "Phone Call with a Property Manager in Portland's Parkside Neighborhood in January",
+      "learnerRole": "Tenant reporting a cold radiator during a freezing Maine winter week",
+      "partnerRole": "Mark, Property Manager",
+      "voiceGender": "male",
+      "goal": "Report a winter heating problem politely and firmly, document dates and room temperature, confirm a repair entry window, and request written confirmation.",
+      "turns": [
+        {
+          "turnId": "t1",
+          "speaker": "Mark (Property Manager)",
+          "partnerLine": "Parkside Property Management, this is Mark. Can you give me your name, your apartment number, and tell me what maintenance issue you are calling about?",
+          "choices": [
+            {
+              "id": "rp-landlord-t1-a",
+              "text": "Hello Mark, this is Jean-Luc Baptiste in Apartment 3B on Grant Street. I am calling because the radiator in our bedroom stopped heating and the room is very cold.",
+              "quality": "best",
+              "feedback": "Clear, calm, and complete! Giving your name, building, apartment number, and exact issue right away gets your repair ticket started immediately."
+            },
+            {
+              "id": "rp-landlord-t1-b",
+              "text": "Hi, my apartment is freezing and the heat is broken.",
+              "quality": "ok",
+              "feedback": "You stated the urgent issue clearly! Adding your full name and apartment number helps the manager pull up your unit right away."
+            },
+            {
+              "id": "rp-landlord-t1-c",
+              "text": "You never fix anything in this building, it is freezing!",
+              "quality": "retry",
+              "feedback": "Being cold in winter is genuinely stressful! Starting with calm facts—your unit number and what stopped working—usually gets faster action and creates a clear record."
+            }
+          ],
+          "idealSpokenModel": "Hello Mark, this is Jean-Luc Baptiste in Apartment 3B on Grant Street. The bedroom radiator stopped heating and the room is very cold.",
+          "culturalTip": "Staying polite while stating exact facts (unit number, room, and problem) helps your request get logged quickly and keeps a professional paper trail."
+        },
+        {
+          "turnId": "t2",
+          "speaker": "Mark (Property Manager)",
+          "partnerLine": "I am sorry to hear that, Jean-Luc, especially with tonight's snowstorm. When did the radiator stop working, and is the heat still running in your living room?",
+          "choices": [
+            {
+              "id": "rp-landlord-t2-a",
+              "text": "I think maybe a few days ago, I am not sure.",
+              "quality": "ok",
+              "feedback": "Thanks for answering! Checking a thermometer or giving the specific day it started helps the technician diagnose whether it is an air lock or a boiler issue."
+            },
+            {
+              "id": "rp-landlord-t2-b",
+              "text": "It stopped getting warm on Tuesday evening, January fourteenth. The living room radiator is lukewarm, and our bedroom thermometer reads fifty-nine degrees this morning.",
+              "quality": "best",
+              "feedback": "Excellent documentation! Sharing the exact date, comparing rooms, and reporting the temperature gives strong, clear evidence for urgent winter service."
+            },
+            {
+              "id": "rp-landlord-t2-c",
+              "text": "It is just super cold everywhere, fix it today.",
+              "quality": "retry",
+              "feedback": "Specific details—like the date it started and whether any radiator is warm—help maintenance bring the right tools on the very first visit."
+            }
+          ],
+          "idealSpokenModel": "It stopped heating on Tuesday evening, January fourteenth. The living room is lukewarm, and our bedroom thermometer reads fifty-nine degrees.",
+          "culturalTip": "Under Maine housing law, landlords must keep rental units heated to at least 68 degrees Fahrenheit during winter, so noting the date and indoor temperature is very useful."
+        },
+        {
+          "turnId": "t3",
+          "speaker": "Mark (Property Manager)",
+          "partnerLine": "Fifty-nine degrees is definitely too cold, so I will mark this urgent. Can our technician visit tomorrow between nine and noon, and may we enter if you are out?",
+          "choices": [
+            {
+              "id": "rp-landlord-t3-a",
+              "text": "Wait, I do not want anyone coming whenever they feel like it.",
+              "quality": "retry",
+              "feedback": "Protecting your privacy is completely reasonable! You can express that calmly by giving a clear entry window or asking to be home when the technician arrives."
+            },
+            {
+              "id": "rp-landlord-t3-b",
+              "text": "Tomorrow between nine and noon works for me. My wife will be home until eleven, and if the technician arrives after eleven, you have permission to enter and lock the door after.",
+              "quality": "best",
+              "feedback": "Clear, organized, and respectful! You confirmed the exact window, shared who will be home, and set clear boundaries for entry."
+            },
+            {
+              "id": "rp-landlord-t3-c",
+              "text": "Yes, tomorrow morning is fine.",
+              "quality": "ok",
+              "feedback": "Good confirmation! Also let the manager know whether someone will be home or whether maintenance has permission to use their key."
+            }
+          ],
+          "idealSpokenModel": "Tomorrow between nine and noon works well. Someone will be home until eleven, and you have permission to enter during that window.",
+          "culturalTip": "In Maine, landlords normally give 24 hours' notice before entering except in emergencies, and tenants can confirm a specific arrival window."
+        },
+        {
+          "turnId": "t4",
+          "speaker": "Mark (Property Manager)",
+          "partnerLine": "Thank you, I put that note on the work order. If the heat drops even lower tonight, please call our after-hours emergency line at 207-555-0194 right away.",
+          "choices": [
+            {
+              "id": "rp-landlord-t4-a",
+              "text": "Okay, I will try to remember it.",
+              "quality": "ok",
+              "feedback": "Glad you acknowledged it! Repeating the phone number out loud ensures you wrote down every digit accurately."
+            },
+            {
+              "id": "rp-landlord-t4-b",
+              "text": "Thank you, let me read that back: 207-555-0194 for after-hours heating emergencies. Also, is it safe to leave the bedroom door open tonight so warm air circulates?",
+              "quality": "best",
+              "feedback": "Smart and thorough! You verified every digit of the emergency number and asked a practical safety question for the night."
+            },
+            {
+              "id": "rp-landlord-t4-c",
+              "text": "I will just use the kitchen oven to heat the apartment tonight.",
+              "quality": "retry",
+              "feedback": "Never use an oven or stove to heat an apartment—it creates a serious fire and carbon monoxide hazard! Ask instead about safe temporary heat or the emergency line."
+            }
+          ],
+          "idealSpokenModel": "Let me read that back: 207-555-0194 for after-hours emergencies. Thank you for prioritizing our heating repair.",
+          "culturalTip": "Never heat an apartment with a kitchen stove or unvented heater; Maine fire departments advise calling the emergency repair line or 211 if heat fails in freezing weather."
+        },
+        {
+          "turnId": "t5",
+          "speaker": "Mark (Property Manager)",
+          "partnerLine": "Yes, keeping interior doors open helps a lot, and thank you for checking. Would you like me to send a text or email with your ticket number and arrival window?",
+          "choices": [
+            {
+              "id": "rp-landlord-t5-a",
+              "text": "No need, I trust you.",
+              "quality": "retry",
+              "feedback": "Even with a helpful landlord, getting a text or email confirmation protects both of you and keeps the date, time, and ticket number in writing."
+            },
+            {
+              "id": "rp-landlord-t5-b",
+              "text": "Yes, please email it to me.",
+              "quality": "ok",
+              "feedback": "Smart choice to get it in writing! Confirming your email or phone number and thanking Mark wraps up the call smoothly."
+            },
+            {
+              "id": "rp-landlord-t5-c",
+              "text": "Yes, please text the ticket number and the nine-to-noon window to my cell at 207-555-0183 so I have it in writing. Thank you for your quick help, Mark.",
+              "quality": "best",
+              "feedback": "Exemplary tenant communication! You secured written documentation with your exact contact number while keeping the relationship polite and collaborative."
+            }
+          ],
+          "idealSpokenModel": "Yes, please text the repair ticket number and the nine-to-noon window to 207-555-0183 so I have it in writing. Thank you.",
+          "culturalTip": "Keeping repair requests and confirmation numbers by text or email is standard best practice for Maine renters."
+        }
+      ]
+    },
+    {
+      "id": "rp-jobfair",
+      "title": "Portland Job Fair & Elevator Pitch",
+      "level": "ESOL 4–5",
+      "setting": "Greater Portland Career Fair at the Maine CareerCenter, Lancaster Street, Portland, Maine",
+      "learnerRole": "Job seeker with international professional experience exploring Maine career pathways",
+      "partnerRole": "Claire, Talent Recruiter for a Greater Portland Healthcare & Logistics Network",
+      "voiceGender": "female",
+      "goal": "Deliver a confident elevator pitch connecting prior international experience to Maine roles, clarify availability and work authorization, and ask strong questions about training and next steps.",
+      "turns": [
+        {
+          "turnId": "t1",
+          "speaker": "Claire (Talent Recruiter)",
+          "partnerLine": "Welcome to our table—I am Claire from Casco Bay Health and Logistics. Tell me a little about yourself and what kinds of roles interest you today.",
+          "choices": [
+            {
+              "id": "rp-jobfair-t1-a",
+              "text": "Hello Claire, nice to meet you! My name is Laila Mansour. I have five years of inventory and patient-supply coordination experience abroad, and I am exploring healthcare support and supply-chain roles here in Portland.",
+              "quality": "best",
+              "feedback": "Confident, concise elevator pitch! You introduced yourself warmly, highlighted real international experience, and connected it directly to the employer's work."
+            },
+            {
+              "id": "rp-jobfair-t1-b",
+              "text": "Hi, I am Laila. I am looking for any full-time job right now.",
+              "quality": "ok",
+              "feedback": "Friendly greeting! Recruiters remember candidates who mention one or two specific strengths or roles instead of saying 'any job.'"
+            },
+            {
+              "id": "rp-jobfair-t1-c",
+              "text": "Here is my resume, just tell me if you are hiring.",
+              "quality": "retry",
+              "feedback": "Handing over your resume is great, but pair it with a warm greeting and two short sentences about your background so the recruiter connects with you."
+            }
+          ],
+          "idealSpokenModel": "Hello Claire, I am Laila Mansour. I have five years of supply coordination experience and I am exploring healthcare logistics roles here in Portland.",
+          "culturalTip": "At U.S. job fairs, a 20- to 30-second 'elevator pitch' that names your experience and target role makes a much stronger impression than asking for 'any job.'"
+        },
+        {
+          "turnId": "t2",
+          "speaker": "Claire (Talent Recruiter)",
+          "partnerLine": "That inventory background sounds very relevant to our clinic supply team. Can you share one example of a skill from your previous work that translates well to our team?",
+          "choices": [
+            {
+              "id": "rp-jobfair-t2-a",
+              "text": "I worked hard and I always came on time.",
+              "quality": "ok",
+              "feedback": "Dependability matters a lot! Adding a concrete example—like tracking stock levels, using spreadsheets, or helping bilingual customers—makes your pitch stand out."
+            },
+            {
+              "id": "rp-jobfair-t2-b",
+              "text": "In my previous hospital role, I tracked medical supplies in Excel, prevented stock shortages, and communicated with multilingual staff—skills I am also strengthening through Portland Adult Education classes.",
+              "quality": "best",
+              "feedback": "Compelling and specific! You named concrete transferable skills, showed measurable value, and highlighted your current local professional development."
+            },
+            {
+              "id": "rp-jobfair-t2-c",
+              "text": "My old job was in another country, so maybe it does not count here.",
+              "quality": "retry",
+              "feedback": "Never undersell your international experience! Organization, teamwork, digital tools, and customer care are valuable transferable skills in every Maine workplace."
+            }
+          ],
+          "idealSpokenModel": "In my previous role, I tracked medical supplies in spreadsheets, prevented shortages, and worked smoothly across multilingual teams.",
+          "culturalTip": "Maine employers increasingly value New Mainers' international skills and multilingual communication—frame your past work confidently as an asset."
+        },
+        {
+          "turnId": "t3",
+          "speaker": "Claire (Talent Recruiter)",
+          "partnerLine": "Those spreadsheet and multilingual skills are huge assets here. Could you share your shift availability, your Portland commute plan, and confirm your United States work authorization?",
+          "choices": [
+            {
+              "id": "rp-jobfair-t3-a",
+              "text": "Yes, I have valid U.S. work authorization, I live near a direct METRO bus route in Portland, and I am available full-time on first or second shift Monday through Saturday.",
+              "quality": "best",
+              "feedback": "Crisp, reassuring, and thorough! You answered all three practical hiring questions clearly and showed strong readiness to start."
+            },
+            {
+              "id": "rp-jobfair-t3-b",
+              "text": "Yes, I can work full-time and I have my work permit.",
+              "quality": "ok",
+              "feedback": "Direct and clear! Mentioning which shifts fit you best and your reliable commute gives the recruiter even more confidence."
+            },
+            {
+              "id": "rp-jobfair-t3-c",
+              "text": "Why are you asking about my papers? That feels personal.",
+              "quality": "retry",
+              "feedback": "It is understandable to feel cautious about immigration questions! U.S. employers are legally allowed to ask simply whether you are authorized to work in the United States, without asking about your country or status details."
+            }
+          ],
+          "idealSpokenModel": "Yes, I am authorized to work in the United States, I have a reliable METRO bus commute, and I am available full-time on day or evening shifts.",
+          "culturalTip": "In U.S. hiring, employers may ask 'Are you legally authorized to work in the U.S.?'—a simple 'Yes, I am authorized to work in the United States' is all you need to share."
+        },
+        {
+          "turnId": "t4",
+          "speaker": "Claire (Talent Recruiter)",
+          "partnerLine": "Great—we also offer paid onboarding and tuition support for Maine certifications after six months. What questions do you have for me about the team or training?",
+          "choices": [
+            {
+              "id": "rp-jobfair-t4-a",
+              "text": "No questions, everything sounds fine.",
+              "quality": "retry",
+              "feedback": "Saying you have no questions can look like low interest. Prepare one or two easy questions about training, a typical day, or growth paths."
+            },
+            {
+              "id": "rp-jobfair-t4-b",
+              "text": "How much does the job pay?",
+              "quality": "ok",
+              "feedback": "Pay is an important question! Pairing it with curiosity about onboarding or daily responsibilities creates a well-rounded, professional impression."
+            },
+            {
+              "id": "rp-jobfair-t4-c",
+              "text": "That training support sounds wonderful. What does the first thirty days of onboarding look like, and which Maine certifications do supply coordinators usually earn to grow?",
+              "quality": "best",
+              "feedback": "Impressive, forward-looking question! Asking about onboarding and certification pathways shows motivation and long-term commitment."
+            }
+          ],
+          "idealSpokenModel": "That training support sounds great. What does the first thirty days of onboarding look like, and how can employees grow into certified roles?",
+          "culturalTip": "Asking thoughtful questions about training and growth at a job fair signals strong professionalism and helps you see if the employer invests in staff."
+        },
+        {
+          "turnId": "t5",
+          "speaker": "Claire (Talent Recruiter)",
+          "partnerLine": "You shadow a senior coordinator for two weeks to learn our scanning software. Please apply online by Friday and email me so I can flag your application.",
+          "choices": [
+            {
+              "id": "rp-jobfair-t5-a",
+              "text": "Thank you, Claire! I will submit my online application by Thursday evening and send you a short follow-up email with my resume attached. It was a pleasure speaking with you.",
+              "quality": "best",
+              "feedback": "Memorable closing! Committing to a clear timeline before the deadline and mentioning a follow-up email puts you ahead of most applicants."
+            },
+            {
+              "id": "rp-jobfair-t5-b",
+              "text": "Thank you, I will apply online this week.",
+              "quality": "ok",
+              "feedback": "Polite close! Remember to also mention emailing Claire directly so she remembers to pull your application."
+            },
+            {
+              "id": "rp-jobfair-t5-c",
+              "text": "Okay, call me when you have an interview for me.",
+              "quality": "retry",
+              "feedback": "In U.S. job searches, candidates usually take the next step by applying online and sending a brief thank-you email within 24 hours."
+            }
+          ],
+          "idealSpokenModel": "Thank you, Claire. I will apply online by Thursday and send you a brief follow-up email with my resume. It was great meeting you.",
+          "culturalTip": "Sending a short, polite thank-you email within 24 hours of a job fair—mentioning one detail you discussed—dramatically increases interview callbacks."
+        }
+      ]
+    },
+    {
+      "id": "rp-bank",
+      "title": "Credit Union Account & Direct Deposit",
+      "level": "ESOL 4–5",
+      "setting": "Local Maine Credit Union Branch on Forest Avenue, Portland, Maine",
+      "learnerRole": "New Portland resident opening a checking account and setting up payroll direct deposit",
+      "partnerRole": "Ben, Member Services Representative",
+      "voiceGender": "male",
+      "goal": "Ask clearly about checking account fees and overdraft rules, confirm identification requirements, and collect the exact routing and account details needed for employer direct deposit.",
+      "turns": [
+        {
+          "turnId": "t1",
+          "speaker": "Ben (Member Services Representative)",
+          "partnerLine": "Good afternoon and welcome to Pine Tree Credit Union, I am Ben. What kind of account or banking service can I help you set up today?",
+          "choices": [
+            {
+              "id": "rp-bank-t1-a",
+              "text": "Good afternoon, Ben. I just started a new job in Portland, and I would like to open a basic checking account and get direct deposit information for my employer.",
+              "quality": "best",
+              "feedback": "Clear, polite, and focused! Telling Ben both goals upfront helps him guide you to the right account and prepare your direct deposit form."
+            },
+            {
+              "id": "rp-bank-t1-b",
+              "text": "Hi, I need a bank account for my paycheck.",
+              "quality": "ok",
+              "feedback": "Clear goal! Mentioning that you specifically want a checking account and direct deposit details makes the conversation even smoother."
+            },
+            {
+              "id": "rp-bank-t1-c",
+              "text": "Give me an account and a card quickly, please.",
+              "quality": "retry",
+              "feedback": "Opening an account takes a few calm questions so you choose the lowest-fee option. Start with a polite greeting and state that you want to open a checking account."
+            }
+          ],
+          "idealSpokenModel": "Good afternoon, Ben. I recently started a new job in Portland, and I would like to open a basic checking account for direct deposit.",
+          "culturalTip": "Credit unions in Maine are member-owned nonprofits that often offer lower fees and friendlier local guidance than large national banks."
+        },
+        {
+          "turnId": "t2",
+          "speaker": "Ben (Member Services Representative)",
+          "partnerLine": "Congratulations on the new job, and our Everyday Checking includes a debit card and online banking. What questions do you have about monthly fees or minimum balances?",
+          "choices": [
+            {
+              "id": "rp-bank-t2-a",
+              "text": "Does this account charge a monthly maintenance fee, is there a minimum balance I must keep, and are local ATMs free to use?",
+              "quality": "best",
+              "feedback": "Savvy financial questions! Asking about monthly fees, minimum balances, and ATM access protects every dollar of your paycheck."
+            },
+            {
+              "id": "rp-bank-t2-b",
+              "text": "Is this account free every month?",
+              "quality": "ok",
+              "feedback": "Good essential question! You can also ask about minimum balance rules and ATM fees so there are no surprises later."
+            },
+            {
+              "id": "rp-bank-t2-c",
+              "text": "Whatever you think is best, I do not need to know the fees.",
+              "quality": "retry",
+              "feedback": "Always ask about fees before signing banking paperwork! Representatives expect these questions and are required to explain every fee clearly."
+            }
+          ],
+          "idealSpokenModel": "Does this account have a monthly maintenance fee, a minimum balance requirement, or any ATM fees I should know about?",
+          "culturalTip": "Before opening any U.S. checking account, ask for the one-page fee schedule—every bank and credit union must provide it clearly in writing."
+        },
+        {
+          "turnId": "t3",
+          "speaker": "Ben (Member Services Representative)",
+          "partnerLine": "There is no monthly fee or minimum balance, and credit union ATMs across Maine are free. Would you like debit overdraft declined automatically to avoid overdraft fees?",
+          "choices": [
+            {
+              "id": "rp-bank-t3-a",
+              "text": "I am not sure what overdraft means, just turn everything on.",
+              "quality": "retry",
+              "feedback": "Never feel embarrassed to ask what a banking word means! Turning on overdraft can trigger $25 to $35 fees per purchase if your balance runs low."
+            },
+            {
+              "id": "rp-bank-t3-b",
+              "text": "Yes, please decline purchases if there is not enough money, because I want to avoid overdraft fees. Can I also set up free low-balance text alerts?",
+              "quality": "best",
+              "feedback": "Smart money management! Declining debit overdrafts and asking for free low-balance alerts is one of the best ways to protect your budget."
+            },
+            {
+              "id": "rp-bank-t3-c",
+              "text": "Yes, please turn off overdraft fees.",
+              "quality": "ok",
+              "feedback": "Wise decision! Asking about low-balance text alerts gives you an extra layer of protection."
+            }
+          ],
+          "idealSpokenModel": "Yes, please decline debit purchases if my balance is too low so I avoid overdraft fees, and help me turn on free low-balance alerts.",
+          "culturalTip": "In the U.S., you have the right to opt out of debit-card overdraft coverage so a card simply declines instead of charging a costly overdraft fee."
+        },
+        {
+          "turnId": "t4",
+          "speaker": "Ben (Member Services Representative)",
+          "partnerLine": "Absolutely, I will opt you out of debit overdraft and help set up free alerts. What photo ID and proof of Portland address did you bring today?",
+          "choices": [
+            {
+              "id": "rp-bank-t4-a",
+              "text": "I brought my Maine state ID, my apartment lease with my Congress Street address, and my Social Security card. Is five dollars enough for the membership share deposit?",
+              "quality": "best",
+              "feedback": "Prepared and well-informed! You brought both photo ID and proof of address, and you asked smartly about the credit union's small membership share deposit."
+            },
+            {
+              "id": "rp-bank-t4-b",
+              "text": "I have my photo ID and my lease right here.",
+              "quality": "ok",
+              "feedback": "Great preparation! Asking if a small opening deposit is required helps you finish smoothly."
+            },
+            {
+              "id": "rp-bank-t4-c",
+              "text": "I forgot my ID at home, can I just tell you my name?",
+              "quality": "retry",
+              "feedback": "Federal banking rules require official ID to verify your identity. If you ever forget a document, politely ask which exact IDs to bring back on your next visit."
+            }
+          ],
+          "idealSpokenModel": "I brought my photo ID, my apartment lease for proof of address, and a small opening deposit. Do you need any other documents?",
+          "culturalTip": "Credit unions typically ask for a small refundable deposit—often $5—in a share savings account to become a member, alongside photo ID and proof of address."
+        },
+        {
+          "turnId": "t5",
+          "speaker": "Ben (Member Services Representative)",
+          "partnerLine": "Your account is open, and here is your direct deposit letter with our routing and account numbers. Do you have any questions about giving this to payroll?",
+          "choices": [
+            {
+              "id": "rp-bank-t5-a",
+              "text": "Thanks, I will just lose this paper later and call you.",
+              "quality": "retry",
+              "feedback": "Keep your direct deposit letter in a safe folder at home! Never share your account number with strangers, only with your employer's human resources or payroll office."
+            },
+            {
+              "id": "rp-bank-t5-b",
+              "text": "Thank you, Ben! So I give this letter to my employer's payroll office, and my paychecks will deposit directly—about how many pay periods does it take to start?",
+              "quality": "best",
+              "feedback": "Thorough and practical! Confirming who receives the letter and when direct deposit begins helps you plan your rent and bills smoothly."
+            },
+            {
+              "id": "rp-bank-t5-c",
+              "text": "Thank you, Ben. I will give this to my manager tomorrow.",
+              "quality": "ok",
+              "feedback": "Polite closing! Asking how many pay cycles it takes before direct deposit starts helps you know whether to expect one paper check first."
+            }
+          ],
+          "idealSpokenModel": "Thank you, Ben. I will give this direct deposit letter to payroll tomorrow. How many pay periods does it usually take to start?",
+          "culturalTip": "Direct deposit often takes one to two pay cycles to activate, so ask your employer whether your first paycheck will be a paper check."
+        }
+      ]
+    }
+  ],
+  "shadowingDrills": [
+    {
+      "id": "sh-01",
+      "category": "Work & Shifts",
+      "phrase": "Good morning, I am calling to let you know I cannot make my two o'clock shift today.",
+      "stressGuide": "Good MOR-ning, I am CALL-ing to let you KNOW I CAN-not make my TWO o'CLOCK shift to-DAY.",
+      "focusSound": "Clear stress on 'CAN-not' vs 'can' and crisp final /t/ in 'shift'",
+      "tip": "Pause briefly after 'Good morning' and stress both syllables of 'CAN-not' clearly so your supervisor never confuses it with 'can.'"
+    },
+    {
+      "id": "sh-02",
+      "category": "Work & Shifts",
+      "phrase": "Could you show me how to clock in and check next week's schedule?",
+      "stressGuide": "Could you SHOW me how to CLOCK IN and check NEXT week's SCHE-dule?",
+      "focusSound": "Linked phrasal verb 'clock in' (/klɑːk ɪn/) and rising question intonation",
+      "tip": "Link 'clock in' smoothly as one beat, pronounce 'schedule' as SKEH-jool, and let your voice rise gently on the final word."
+    },
+    {
+      "id": "sh-03",
+      "category": "Work & Shifts",
+      "phrase": "I finished the morning checklist and sanitized every work station before lunch.",
+      "stressGuide": "I FI-nished the MOR-ning CHECK-list and SA-ni-tized EV-ery WORK sta-tion be-FORE lunch.",
+      "focusSound": "Past-tense -ed endings: /t/ in 'finished' vs /d/ in 'sanitized'",
+      "tip": "Keep 'finished' to two syllables ending in a crisp /t/ sound (FIN-isht), and let 'sanitized' end smoothly with a voiced /d/ sound."
+    },
+    {
+      "id": "sh-04",
+      "category": "Health & Clinic",
+      "phrase": "I have an appointment at ten thirty, and I would like a free interpreter, please.",
+      "stressGuide": "I have an ap-POINT-ment at TEN THIR-ty, and I would LIKE a FREE in-TER-pre-ter, PLEASE.",
+      "focusSound": "Voiceless /θ/ in 'thirty' and middle-syllable stress in 'in-TER-pre-ter'",
+      "tip": "Place the tip of your tongue gently between your front teeth for 'thirty,' and lift your voice on the second syllable of 'in-TER-pre-ter.'"
+    },
+    {
+      "id": "sh-05",
+      "category": "Health & Clinic",
+      "phrase": "Should I take this medicine with food twice a day, or before I go to sleep?",
+      "stressGuide": "Should I TAKE this ME-di-cine with FOOD TWICE a day, or be-FORE I go to SLEEP?",
+      "focusSound": "Choice-question intonation: rise on 'twice a day,' fall on 'sleep'",
+      "tip": "In 'A or B' questions, let your pitch rise slightly on the first option ('twice a day') and drop clearly on the second option ('sleep')."
+    },
+    {
+      "id": "sh-06",
+      "category": "Health & Clinic",
+      "phrase": "My throat has been sore for three days, and I have a mild fever.",
+      "stressGuide": "My THROAT has been SORE for THREE days, and I have a MILD FE-ver.",
+      "focusSound": "/θr/ cluster in 'throat' and 'three,' plus /v/ vs /f/ in 'fever'",
+      "tip": "Start 'throat' and 'three' with your tongue between your teeth before pulling back for /r/, and touch your top teeth lightly to your bottom lip for the /v/ in 'fever.'"
+    },
+    {
+      "id": "sh-07",
+      "category": "Phone & Numbers",
+      "phrase": "My phone number is 207-555-0148, and my apartment is 3B.",
+      "stressGuide": "My PHONE num-ber is TWO-oh-SE-ven, FIVE-five-FIVE, oh-one-FOUR-eight, and my a-PART-ment is THREE-B.",
+      "focusSound": "U.S. phone-number chunking (3-3-4 rhythm) and clear consonant-vowel pacing",
+      "tip": "Pause slightly after each dash (207 · 555 · 0148) so the listener can write down every digit without asking you to start over."
+    },
+    {
+      "id": "sh-08",
+      "category": "Phone & Numbers",
+      "phrase": "Excuse me, did you say thirteen Congress Street or thirty Congress Street?",
+      "stressGuide": "Ex-CUSE me, did you say thir-TEEN CON-gress Street or THIR-ty CON-gress Street?",
+      "focusSound": "Word-stress contrast between -teen ('thir-TEEN') and -ty ('THIR-ty')",
+      "tip": "Stretch and stress the final syllable in 'thir-TEEN,' and hit the first syllable hard with a quick soft ending in 'THIR-ty.'"
+    },
+    {
+      "id": "sh-09",
+      "category": "Phone & Numbers",
+      "phrase": "Could you please repeat that confirmation number slowly so I can write it down?",
+      "stressGuide": "Could you PLEASE re-PEAT that con-fir-MA-tion num-ber SLOW-ly so I can WRITE it DOWN?",
+      "focusSound": "/r/ vs /l/ contrast ('repeat', 'slowly', 'write') and polite request rhythm",
+      "tip": "Keep your tongue tip off the roof of your mouth for /r/ in 'repeat' and 'write,' and touch the ridge behind your top teeth for /l/ in 'slowly.'"
+    },
+    {
+      "id": "sh-10",
+      "category": "Polite Requests",
+      "phrase": "Could I please reschedule my appointment for Tuesday morning?",
+      "stressGuide": "Could I PLEASE re-SCHE-dule my ap-POINT-ment for TUES-day MOR-ning?",
+      "focusSound": "Polite modal 'Could I please...' and rising intonation at the end",
+      "tip": "Using 'Could I please' with a warm rising tone at the end sounds polite and natural in clinics, schools, and Maine workplaces."
+    },
+    {
+      "id": "sh-11",
+      "category": "Polite Requests",
+      "phrase": "Excuse me, would you mind spelling your last name for me?",
+      "stressGuide": "Ex-CUSE me, would you MIND SPEL-ling your LAST name for me?",
+      "focusSound": "Connected speech in 'would you' (/wʊdʒə/) and gentle polite intonation",
+      "tip": "Native speakers often blend 'would you' softly into 'wuh-joo'; keep your tone light and friendly when asking someone to spell a name."
+    },
+    {
+      "id": "sh-12",
+      "category": "Polite Requests",
+      "phrase": "Thank you so much for your patience and for explaining the next steps clearly.",
+      "stressGuide": "THANK you so MUCH for your PA-tience and for ex-PLAIN-ing the NEXT steps CLEAR-ly.",
+      "focusSound": "Warm falling gratitude contour and crisp /ks/ + /st/ clusters in 'next steps'",
+      "tip": "Slow down slightly on 'THANK you so MUCH' and release the /t/ and /s/ cleanly across 'next steps' to end any conversation on a confident note."
+    }
+  ]
+}

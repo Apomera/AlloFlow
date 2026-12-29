@@ -127,7 +127,7 @@ describe('Geometry World reflection support model', () => {
   });
 
   it.each([
-    [{ title: 'Angle investigation', objectives: ['Compare turns'] }, 'saved-angle', 'geometry', 'What quantity are you investigating'],
+    [{ title: 'Angle investigation', objectives: ['Compare turns'] }, 'saved-angle', 'angles', 'Would a square corner fit between the arms'],
     [{ title: 'Trace perimeter', objectives: ['Trace the outside boundary'] }, 'saved-boundary', 'perimeter', 'outside boundary'],
     [{}, 'scaleUp', 'scale', 'Which dimensions change']
   ])('uses the lesson question instead of unrelated measurement quantities (%s)', (lesson, key, concept, question) => {

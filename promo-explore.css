@@ -29,3 +29,10 @@
     .role-story:not([hidden]) { animation:role-in .22s ease-out }
     @keyframes role-in { from { opacity:.45; transform:translateY(5px) } }
 }
+@media (forced-colors: active) {
+    .role-picker,.role-preview,.cycle-pairs p[lang] { background:Canvas; color:CanvasText; border:1px solid CanvasText; box-shadow:none }
+    .home-example-glossary dt::before { background:Canvas; color:CanvasText; border:1px solid CanvasText }
+    .cycle-check button,.role-heading select { background:ButtonFace; color:ButtonText; border:1px solid ButtonText }
+    .cycle-check button[aria-pressed="true"],.cycle-check button[aria-pressed=true] { forced-color-adjust:none; background:Highlight; color:HighlightText; border:2px solid Highlight }
+    .role-picker :focus-visible,.cycle-check button:focus-visible,a:focus-visible { outline:3px solid Highlight; outline-offset:3px }
+}

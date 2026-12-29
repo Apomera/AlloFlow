@@ -1,0 +1,608 @@
+{
+  "title": "PAE Digital Literacy Interactive Sandboxes",
+  "version": "3.0",
+  "summary": "Hands-on practice for reading real vs. phishing emails, writing a professional job reply, completing safe portal forms, building strong passphrases, and organizing files cleanly.",
+  "emailInbox": {
+    "title": "Inbox Safety & Professional Email Lab",
+    "instructions": "Inspect each message carefully. Check the sender address, tone, attachments, and requests before deciding whether it is Legitimate or Phishing/Scam.",
+    "emails": [
+      {
+        "id": "email-pae-lab",
+        "fromName": "PAE Learning Lab Staff",
+        "fromEmail": "learninglab@pae-portland.example",
+        "subject": "Reminder: Drop-In Chromebook & Study Lab Hours This Week",
+        "date": "Tue, Apr 14, 9:15 AM",
+        "body": "Hello Learner,\n\nThis is a friendly reminder that the Portland Adult Education Learning Lab is open for drop-in ESOL, HiSET, and digital literacy study support Tuesday through Thursday from 9:00 AM to 6:00 PM.\n\nChromebooks are available to borrow inside the lab during your study session. Please bring your student folder and log your study hours before signing out.\n\nSee you in class,\nPAE Learning Lab Team",
+        "attachmentName": "PAE_Spring_Lab_Schedule.pdf",
+        "isPhishing": false,
+        "redFlags": [
+          "Sender domain matches the fictional Portland Adult Education program (pae-portland.example).",
+          "Provides normal schedule information with a standard PDF handout and no urgent threats.",
+          "Does not ask for passwords, bank numbers, gift cards, or personal ID numbers."
+        ],
+        "explanation": "This is a legitimate program reminder. Real school and adult-education reminders share schedules calmly and never demand money, passwords, or sensitive ID numbers by email."
+      },
+      {
+        "id": "email-clinic-appt",
+        "fromName": "Casco Bay Community Health Clinic",
+        "fromEmail": "appointments@cascobayclinic.example",
+        "subject": "Appointment Confirmation: Thursday at 10:30 AM",
+        "date": "Tue, Apr 14, 11:05 AM",
+        "body": "Hello Alex,\n\nThis message confirms your routine clinic visit on Thursday, April 16 at 10:30 AM at our Congress Street clinic.\n\nPlease arrive 15 minutes early with your photo ID and current medication list. If you need a free medical interpreter or need to reschedule, please call the front desk number printed on your appointment card.\n\nThank you,\nCasco Bay Community Health Clinic",
+        "isPhishing": false,
+        "redFlags": [
+          "Uses a calm, factual appointment reminder format without high-pressure deadlines.",
+          "Directs you to call the verified phone number on your printed appointment card.",
+          "Never requests payment, Social Security numbers, or login passwords inside the email."
+        ],
+        "explanation": "This is a legitimate clinic appointment confirmation. Healthcare clinics remind you of your visit time and tell you to call their official desk or use your patient portal rather than sending sensitive data by email."
+      },
+      {
+        "id": "email-employer-interview",
+        "fromName": "Harborview Senior Care HR",
+        "fromEmail": "hr@harborviewcare-me.example",
+        "subject": "Interview Invitation: Patient Care Aide / CNA Role",
+        "date": "Wed, Apr 15, 1:40 PM",
+        "body": "Dear Alex Rivera,\n\nThank you for submitting your application to Harborview Senior Care in Portland. We would like to invite you to an in-person interview for our Patient Care Aide / CNA opening.\n\nWe have interview times available on Monday, April 20 at 10:00 AM or Tuesday, April 21 at 2:00 PM at our main reception desk. Please reply to this email to confirm which time works best for you and attach an updated PDF copy of your resume.\n\nBest regards,\nJordan Lee\nHuman Resources Coordinator",
+        "attachmentName": "Interview_Directions_Portland.pdf",
+        "isPhishing": false,
+        "redFlags": [
+          "Refers to a specific job you applied for and offers concrete in-person interview options.",
+          "Asks only for interview availability and a standard PDF resume attachment.",
+          "Does not promise instant cash, ask for banking info, or require paying an upfront fee."
+        ],
+        "explanation": "This is a legitimate employer interview invitation. Real employers schedule an interview before hiring and only ask for standard job documents such as a resume or references."
+      },
+      {
+        "id": "email-metro-route",
+        "fromName": "Greater Portland METRO Rider Alerts",
+        "fromEmail": "alerts@gpmetro-transit.example",
+        "subject": "Spring Schedule Notice: Route 1 and Route 4 Stop Update",
+        "date": "Wed, Apr 15, 4:20 PM",
+        "body": "Hello METRO Rider,\n\nStarting Monday, April 27, Route 1 and Route 4 will follow updated weekday departure times along Congress Street and Brighton Avenue to improve on-time connections at the Elm Street Pulse hub.\n\nPrinted pocket schedules are available on buses and at the Pulse customer counter. No account action or payment is needed.\n\nSafe travels,\nGreater Portland METRO",
+        "isPhishing": false,
+        "redFlags": [
+          "Clearly states that no account login, personal data, or payment is required.",
+          "Contains specific local transit details and directs riders to official bus stops and printed schedules.",
+          "No suspicious executable attachments or urgent threat language."
+        ],
+        "explanation": "This is a legitimate community transit notice. Informational service alerts never ask you to verify a credit card or click an emergency payment link."
+      },
+      {
+        "id": "email-phish-ezpass",
+        "fromName": "Maine E-ZPass Billing Notice",
+        "fromEmail": "urgent-fine@maine-ezpass-paynow.example",
+        "subject": "FINAL WARNING: Unpaid $6.85 Turnpike Toll — License Suspended in 24 Hours",
+        "date": "Thu, Apr 16, 7:52 AM",
+        "body": "URGENT DRIVER NOTICE:\n\nOur system detected an unpaid Maine Turnpike toll of $6.85 on your vehicle record. If you do not pay within 24 hours, a $250 late penalty will be added and your Maine driver's license will be suspended immediately.\n\nGo to [maine-ezpass-paynow.example/urgent-fine] and enter your debit card number, billing ZIP code, and driver's license number right now to clear your record.",
+        "isPhishing": true,
+        "redFlags": [
+          "Extreme urgency and fear tactics claiming your driver's license will be suspended in 24 hours.",
+          "Look-alike sender domain (maine-ezpass-paynow.example) designed to imitate an official toll agency.",
+          "Pressures you to enter debit card and license details immediately through an unverified link."
+        ],
+        "explanation": "This is a classic unpaid-toll phishing scam. Real toll agencies send official mailed notices or let you check your balance by typing the known official agency address yourself—never through urgent threat emails."
+      },
+      {
+        "id": "email-phish-uscis",
+        "fromName": "USCIS Case Officer Desk",
+        "fromEmail": "case-officer@uscis-fee-alert.example",
+        "subject": "IMMEDIATE ACTION: Pay $450 Immigration Processing Fee Today",
+        "date": "Thu, Apr 16, 10:18 AM",
+        "body": "ATTENTION APPLICANT,\n\nYour immigration paperwork has an unpaid balance of $450.00. If you do not pay before 5:00 PM today, your application will be canceled permanently.\n\nTo avoid delay, buy three $150 retail gift cards from a local grocery store and reply to this email with photos of the back of each card showing the secret PIN codes. Do not tell anyone about this message.",
+        "isPhishing": true,
+        "redFlags": [
+          "Demands payment in retail gift cards and secret PIN codes—government agencies NEVER accept gift cards.",
+          "Uses a non-government sender domain (uscis-fee-alert.example) instead of an official .gov address.",
+          "Threatens immediate case cancellation and tells you to keep the message secret."
+        ],
+        "explanation": "This is an immigration fee scam. USCIS and all U.S. government agencies only use official .gov websites and never ask for gift cards, wire transfers, or secrecy."
+      },
+      {
+        "id": "email-phish-bank",
+        "fromName": "Pine Tree Credit Union Security",
+        "fromEmail": "security@pinetre-creditunoin-verify.example",
+        "subject": "Account Suspended — Verify Password and SSN Within 2 Hours",
+        "date": "Thu, Apr 16, 12:44 PM",
+        "body": "Dear Valued Costumer,\n\nWe detect unusual activity on your checking account and have temporarily locked your funds. To restore access within 2 hours, open the attached unlock tool and reply with your full Social Security Number, debit card PIN, and online banking password.\n\nFailure to verify today will close your account permanently.",
+        "attachmentName": "Account_Unlock_Form.exe",
+        "isPhishing": true,
+        "redFlags": [
+          "Misspelled domain name (pinetre-creditunoin-verify.example) and grammar errors like 'Valued Costumer'.",
+          "Dangerous .exe program attachment that can install malware on a computer.",
+          "Asks for your Social Security Number, debit PIN, and banking password by email."
+        ],
+        "explanation": "This is a banking phishing attack. Legitimate banks and credit unions never email .exe programs and will never ask you to send your PIN, password, or SSN by email. Always call the number on the back of your card."
+      },
+      {
+        "id": "email-phish-jobcheck",
+        "fromName": "Apex Global Remote Payroll",
+        "fromEmail": "hiring-fast@apex-remote-payroll.example",
+        "subject": "HIRED IMMEDIATELY: $48/hr Data Entry — Deposit Start-Up Check Today",
+        "date": "Thu, Apr 16, 3:09 PM",
+        "body": "Congratulations!\n\nYou are hired immediately for a work-from-home data entry job paying $48 per hour with no interview required!\n\nWe will email you a $2,850 mobile check today. Deposit the check into your personal bank account, keep $750 as your first bonus, and send $2,100 right away via instant cash app to our office equipment vendor so they can ship your laptop.",
+        "attachmentName": "Mobile_Check_Instructions.zip",
+        "isPhishing": true,
+        "redFlags": [
+          "Too-good-to-be-true offer ($48/hr remote job with zero interview).",
+          "Fake check overpayment trick: asks you to deposit a check and send money back via instant cash app.",
+          "Suspicious compressed .zip attachment from an unfamiliar hiring address."
+        ],
+        "explanation": "This is a fake-check job scam. The deposited check will bounce days later, and the bank will take the full $2,850 back from your account while the scammer keeps the $2,100 you sent."
+      }
+    ],
+    "replyTask": {
+      "id": "reply-employer-interview",
+      "sourceEmailId": "email-employer-interview",
+      "title": "Guided Reply: Confirming a Maine Employer Interview",
+      "instructions": "Practice replying to Jordan Lee at Harborview Senior Care. Choose the most professional option for each part of the email, including attaching your sample resume PDF.",
+      "recipientName": "Harborview Senior Care HR",
+      "recipientEmail": "hr@harborviewcare-me.example",
+      "mockAttachmentRequired": "Resume_Sample_2027.pdf",
+      "steps": [
+        {
+          "id": "reply-step-subject",
+          "field": "subject",
+          "label": "1. Subject Line",
+          "prompt": "Which subject line is clearest and most professional for replying to the interview invitation?",
+          "choices": [
+            "Re: Interview Invitation: Patient Care Aide / CNA Role — Alex Rivera",
+            "hey i want the job pls",
+            "URGENT READ NOW!!!",
+            "(leave subject completely blank)"
+          ],
+          "answer": 0,
+          "explanation": "Keeping the original subject line with 'Re:' and adding your name helps HR match your reply to your application immediately.",
+          "choiceFeedback": [
+            "Great choice! Keeping 'Re:' and including your name makes your email easy for HR to track.",
+            "Too casual for a job interview reply. Use capital letters and mention the role clearly.",
+            "All-caps and exclamation marks look unprofessional and may trigger spam filters.",
+            "Never leave a job email subject line blank—hiring managers sort messages by subject."
+          ]
+        },
+        {
+          "id": "reply-step-greeting",
+          "field": "greeting",
+          "label": "2. Greeting",
+          "prompt": "How should you greet the Human Resources Coordinator who signed the email 'Jordan Lee'?",
+          "choices": [
+            "Yo Jordan,",
+            "Dear Jordan Lee,",
+            "Hey there boss,",
+            "To whoever reads this,"
+          ],
+          "answer": 1,
+          "explanation": "'Dear Jordan Lee,' (or 'Hello Jordan Lee,') is polite, respectful, and uses the contact's actual name from the invitation.",
+          "choiceFeedback": [
+            "Too informal for a job interview email.",
+            "Excellent! Addressing the HR coordinator politely by name shows attention to detail.",
+            "Avoid slang like 'boss' before you are hired.",
+            "You already know the sender's name (Jordan Lee), so use it directly."
+          ]
+        },
+        {
+          "id": "reply-step-body",
+          "field": "body",
+          "label": "3. Message Body",
+          "prompt": "Which email body answers every question from the employer clearly and professionally?",
+          "choices": [
+            "Monday works.",
+            "Can you tell me how much money this pays first before I decide if I want to come?",
+            "Thank you for inviting me to interview for the Patient Care Aide / CNA position. I am available on Monday, April 20 at 10:00 AM, and I have attached my updated resume PDF for your review. I look forward to meeting with you.",
+            "I attached my resume, call me whenever you want because I am busy most days."
+          ],
+          "answer": 2,
+          "explanation": "A strong interview reply thanks the employer, confirms a specific date and time, notes the attached resume, and ends on a positive note.",
+          "choiceFeedback": [
+            "Too brief—thank the employer, state the full date and time, and mention your attached resume.",
+            "Wait until the interview or offer stage to discuss pay; first confirm your interest and schedule.",
+            "Spot on! You thanked HR, confirmed an exact date and time, and noted the attached resume.",
+            "Saying 'I am busy most days' sounds unhelpful and skips confirming one of the offered times."
+          ]
+        },
+        {
+          "id": "reply-step-attachment",
+          "field": "attachment",
+          "label": "4. Mock File Attachment",
+          "prompt": "The employer requested an updated PDF copy of your resume. Which file should you attach?",
+          "choices": [
+            "IMG_4829.jpg",
+            "grocery_list.txt",
+            "Resume_Draft_OLD_2022.docx",
+            "Resume_Sample_2027.pdf"
+          ],
+          "answer": 3,
+          "explanation": "Always attach the requested PDF format with a clean, current filename so it opens cleanly on any employer computer.",
+          "choiceFeedback": [
+            "A raw camera filename (.jpg) is hard to read and not the requested PDF format.",
+            "Double-check your attachment name before clicking Send so you never attach a personal note.",
+            "This file is an outdated 2022 draft in Word format, not your updated PDF resume.",
+            "Perfect! Resume_Sample_2027.pdf is current, clearly named, and in the exact PDF format requested."
+          ]
+        },
+        {
+          "id": "reply-step-signoff",
+          "field": "signOff",
+          "label": "5. Professional Sign-Off",
+          "prompt": "Which closing and signature finishes the email professionally?",
+          "choices": [
+            "Later! — A",
+            "Sincerely,\nAlex Rivera\n(207) 555-0148 (Sample)",
+            "Sent from my phone thx",
+            "Bye"
+          ],
+          "answer": 1,
+          "explanation": "Close with a polite word such as 'Sincerely,' or 'Best regards,' followed by your full name and a reliable sample phone number.",
+          "choiceFeedback": [
+            "Too casual and leaves out your full name and contact number.",
+            "Great job! A polite closing with your full name and phone number makes it easy for HR to reach you.",
+            "Avoid texting abbreviations like 'thx' in employer emails.",
+            "Too abrupt for a workplace email."
+          ]
+        }
+      ],
+      "sampleCompletedEmail": "To: hr@harborviewcare-me.example\nSubject: Re: Interview Invitation: Patient Care Aide / CNA Role — Alex Rivera\nAttachment: Resume_Sample_2027.pdf\n\nDear Jordan Lee,\n\nThank you for inviting me to interview for the Patient Care Aide / CNA position. I am available on Monday, April 20 at 10:00 AM, and I have attached my updated resume PDF for your review. I look forward to meeting with you.\n\nSincerely,\nAlex Rivera\n(207) 555-0148 (Sample)"
+    }
+  },
+  "portalForms": {
+    "jobApplication": {
+      "id": "sandbox-job-app",
+      "title": "Safe Online Job Application Portal",
+      "employerName": "Casco Bay Care & Hospitality (Practice Portal)",
+      "safetyBanner": "Safe Practice Sandbox: Never type your real Social Security Number, bank account, or home address here. Use a fictional sample name such as Alex Rivera.",
+      "fields": [
+        {
+          "id": "applicantAlias",
+          "name": "applicantAlias",
+          "label": "Fictional Applicant Name (Alias)",
+          "type": "text",
+          "required": true,
+          "placeholder": "e.g., Alex Rivera (Sample)",
+          "validationHint": "Enter a fictional first and last name (at least two words, capitalized neatly, zero real PII)."
+        },
+        {
+          "id": "position",
+          "name": "position",
+          "label": "Position Applying For",
+          "type": "select",
+          "required": true,
+          "options": [
+            "Certified Nursing Assistant (CNA)",
+            "Medical Office Receptionist",
+            "Hospitality & Guest Services Associate",
+            "Warehouse & Logistics Associate",
+            "Commercial Driver Trainee (CDL-B)"
+          ],
+          "validationHint": "Choose one specific job title so the hiring manager knows where to route your application."
+        },
+        {
+          "id": "shiftAvailability",
+          "name": "shiftAvailability",
+          "label": "Shift Availability (Check all that apply)",
+          "type": "checkbox-group",
+          "required": true,
+          "minSelected": 1,
+          "options": [
+            "Morning (7:00 AM – 3:00 PM)",
+            "Evening (3:00 PM – 11:00 PM)",
+            "Overnight (11:00 PM – 7:00 AM)",
+            "Weekends"
+          ],
+          "validationHint": "Select at least one shift you can reliably work, including bus or childcare commute time."
+        },
+        {
+          "id": "startDate",
+          "name": "startDate",
+          "label": "Earliest Available Start Date",
+          "type": "date",
+          "required": true,
+          "defaultValue": "2027-05-01",
+          "validationHint": "Pick a realistic upcoming start date (YYYY-MM-DD)."
+        },
+        {
+          "id": "mockResumeFile",
+          "name": "mockResumeFile",
+          "label": "Attach Mock Resume File",
+          "type": "mock-file",
+          "required": true,
+          "recommendedFile": "Resume_Sample_2027.pdf",
+          "options": [
+            {
+              "filename": "Resume_Sample_2027.pdf",
+              "isRecommended": true,
+              "feedback": "Professional PDF resume with a clear filename—ready to upload!"
+            },
+            {
+              "filename": "Cover_Letter_CNA.docx",
+              "isRecommended": false,
+              "feedback": "This is a cover letter, not your resume. Choose your PDF resume for the Resume upload box."
+            },
+            {
+              "filename": "IMG_4829.jpg",
+              "isRecommended": false,
+              "feedback": "Avoid uploading an unrenamed phone photo (.jpg) when an employer expects a clean PDF resume."
+            },
+            {
+              "filename": "notes_draft.txt",
+              "isRecommended": false,
+              "feedback": "Plain draft notes should never be uploaded as a job resume."
+            }
+          ],
+          "validationHint": "Select Resume_Sample_2027.pdf to practice verifying the right file before clicking Submit."
+        },
+        {
+          "id": "workAuthorization",
+          "name": "workAuthorization",
+          "label": "General Work Authorization Confirmation",
+          "type": "checkbox",
+          "required": true,
+          "checkboxText": "I confirm I am legally authorized to work in the United States (general yes/no confirmation only — no SSN or ID card number needed to apply).",
+          "validationHint": "Online applications ask a simple yes/no work-authorization question; official I-9 documents are shown only after you are hired."
+        }
+      ],
+      "feedbackRules": [
+        {
+          "id": "rule-alias",
+          "check": "Fictional first and last name entered cleanly",
+          "passMessage": "Applicant name looks neat and uses a safe fictional practice name.",
+          "fixMessage": "Type a fictional first and last name (like 'Alex Rivera') with capital letters."
+        },
+        {
+          "id": "rule-position",
+          "check": "Target job position selected",
+          "passMessage": "Clear job role selected for the hiring manager.",
+          "fixMessage": "Select a position from the dropdown menu."
+        },
+        {
+          "id": "rule-shifts",
+          "check": "At least one shift checkbox selected",
+          "passMessage": "Shift availability is clearly marked.",
+          "fixMessage": "Check at least one shift you are available to work."
+        },
+        {
+          "id": "rule-date",
+          "check": "Available start date entered",
+          "passMessage": "Start date is filled in.",
+          "fixMessage": "Choose an earliest available start date."
+        },
+        {
+          "id": "rule-file",
+          "check": "Professional PDF resume selected",
+          "passMessage": "Resume_Sample_2027.pdf is the right format and filename.",
+          "fixMessage": "Switch your mock attachment to Resume_Sample_2027.pdf."
+        },
+        {
+          "id": "rule-workauth",
+          "check": "Work authorization confirmation checked",
+          "passMessage": "Work authorization confirmation is complete.",
+          "fixMessage": "Check the general work-authorization confirmation box before submitting."
+        }
+      ],
+      "privacyTips": [
+        "Real employers do NOT require your Social Security Number or bank account details on an initial public web form.",
+        "Never pay an application fee or buy gift cards to apply for a job.",
+        "Sign out of your browser and clear downloads when applying on a shared Learning Lab Chromebook."
+      ]
+    },
+    "passwordChallenge": {
+      "id": "sandbox-password-strength",
+      "title": "Password & Passphrase Strength Lab",
+      "instructions": "Evaluate each sample password against the 4 safety rules, then test creating your own practice passphrase locally (never type a real password you use for email or banking).",
+      "rules": [
+        {
+          "id": "len-12",
+          "label": "At least 12 characters long",
+          "description": "Longer passwords are exponentially harder for automated tools to guess.",
+          "tip": "Aim for 14 to 20 characters by combining 3 or 4 unrelated words."
+        },
+        {
+          "id": "passphrase-words",
+          "label": "Uses multi-word passphrase pattern",
+          "description": "Combine 3+ ordinary unrelated words instead of one dictionary word.",
+          "tip": "Example pattern: Harbor + Kettle + 48 + Birch."
+        },
+        {
+          "id": "mixed-classes",
+          "label": "Mixes character classes",
+          "description": "Include uppercase letters, lowercase letters, numbers, and at least one symbol.",
+          "tip": "Use hyphens, stars, or numbers between words so it stays easy to type."
+        },
+        {
+          "id": "no-personal-common",
+          "label": "No personal name, city, or 123456",
+          "description": "Avoid names, birth years, 'password', 'qwerty', '123456', or your local city name.",
+          "tip": "Attackers test common sequences, names, and city names first."
+        }
+      ],
+      "samples": [
+        {
+          "id": "pw-sample-1",
+          "samplePassword": "123456",
+          "strength": "Weak",
+          "score": 0,
+          "passedRuleIds": [],
+          "failedRuleIds": ["len-12", "passphrase-words", "mixed-classes", "no-personal-common"],
+          "explanation": "Extremely weak: 123456 is the most commonly guessed password in the world and takes less than a second to crack.",
+          "betterAlternative": "Cedar-Lamp-74-River!"
+        },
+        {
+          "id": "pw-sample-2",
+          "samplePassword": "Maria1992",
+          "strength": "Weak",
+          "score": 1,
+          "passedRuleIds": ["mixed-classes"],
+          "failedRuleIds": ["len-12", "passphrase-words", "no-personal-common"],
+          "explanation": "Too short (9 characters) and combines a personal name with a birth year, which attackers guess rapidly.",
+          "betterAlternative": "Blueberry-Train-58-Cloud"
+        },
+        {
+          "id": "pw-sample-3",
+          "samplePassword": "Portland2027!",
+          "strength": "Fair",
+          "score": 2,
+          "passedRuleIds": ["len-12", "mixed-classes"],
+          "failedRuleIds": ["passphrase-words", "no-personal-common"],
+          "explanation": "Reaches 13 characters and mixes symbols, but uses one predictable local city name plus the current year.",
+          "betterAlternative": "Granite!Apricot-63-Ferry"
+        },
+        {
+          "id": "pw-sample-4",
+          "samplePassword": "BlueHarbor-Coffee7!",
+          "strength": "Strong",
+          "score": 4,
+          "passedRuleIds": ["len-12", "passphrase-words", "mixed-classes", "no-personal-common"],
+          "explanation": "Strong 19-character passphrase combining three distinct words, uppercase/lowercase letters, a number, and symbols.",
+          "betterAlternative": "BlueHarbor-Coffee7! (already strong)"
+        },
+        {
+          "id": "pw-sample-5",
+          "samplePassword": "Maple*Lighthouse*48*Kayak",
+          "strength": "Very Strong",
+          "score": 4,
+          "passedRuleIds": ["len-12", "passphrase-words", "mixed-classes", "no-personal-common"],
+          "explanation": "Very strong 25-character passphrase using four unrelated words separated by symbols and a number—memorable for humans and tough for bots.",
+          "betterAlternative": "Maple*Lighthouse*48*Kayak (already very strong)"
+        }
+      ],
+      "practicePrompt": "Try typing a fictional practice passphrase below (never enter a real password you use anywhere else) to watch all 4 strength checks turn green."
+    }
+  },
+  "fileOrganizer": {
+    "title": "Chromebook & Drive Folder Organizer",
+    "instructions": "Sort all 12 everyday documents into the correct folder (Jobs, School, or Health), then complete the 3 file-renaming challenges.",
+    "folders": ["Jobs", "School", "Health"],
+    "files": [
+      {
+        "id": "file-resume",
+        "name": "Resume_2027.pdf",
+        "sizeLabel": "184 KB",
+        "targetFolder": "Jobs",
+        "hint": "Employment summary used when applying to Maine employers."
+      },
+      {
+        "id": "file-cover-letter",
+        "name": "Cover_Letter_CNA.docx",
+        "sizeLabel": "42 KB",
+        "targetFolder": "Jobs",
+        "hint": "Introduction letter written for a CNA job application."
+      },
+      {
+        "id": "file-references",
+        "name": "Employer_References.pdf",
+        "sizeLabel": "118 KB",
+        "targetFolder": "Jobs",
+        "hint": "Contact list of past supervisors and workplace mentors for job interviews."
+      },
+      {
+        "id": "file-pay-stub",
+        "name": "Pay_Stub_Jan.pdf",
+        "sizeLabel": "96 KB",
+        "targetFolder": "Jobs",
+        "hint": "Earnings and tax withholding statement from work."
+      },
+      {
+        "id": "file-hiset-math",
+        "name": "HiSET_Math_Notes.docx",
+        "sizeLabel": "215 KB",
+        "targetFolder": "School",
+        "hint": "High school equivalency algebra and geometry study notes."
+      },
+      {
+        "id": "file-esol-vocab",
+        "name": "ESOL_Vocab_List.pdf",
+        "sizeLabel": "164 KB",
+        "targetFolder": "School",
+        "hint": "English class vocabulary words and workplace phrases."
+      },
+      {
+        "id": "file-casas-practice",
+        "name": "CASAS_Practice_Sheet.pdf",
+        "sizeLabel": "310 KB",
+        "targetFolder": "School",
+        "hint": "Reading and math placement practice worksheet for adult education."
+      },
+      {
+        "id": "file-lab-hours",
+        "name": "Learning_Lab_Hours.csv",
+        "sizeLabel": "18 KB",
+        "targetFolder": "School",
+        "hint": "Spreadsheet tracking your PAE Learning Lab study sessions."
+      },
+      {
+        "id": "file-mychart",
+        "name": "MyChart_Visit_Summary.pdf",
+        "sizeLabel": "276 KB",
+        "targetFolder": "Health",
+        "hint": "After-visit medical notes downloaded from your patient portal."
+      },
+      {
+        "id": "file-prescriptions",
+        "name": "Prescription_List.pdf",
+        "sizeLabel": "88 KB",
+        "targetFolder": "Health",
+        "hint": "Current list of doctor-prescribed medications and dosages."
+      },
+      {
+        "id": "file-clinic-appt",
+        "name": "Clinic_Appointment.png",
+        "sizeLabel": "412 KB",
+        "targetFolder": "Health",
+        "hint": "Screenshot of your upcoming medical clinic visit confirmation."
+      },
+      {
+        "id": "file-immunization",
+        "name": "Immunization_Record.pdf",
+        "sizeLabel": "245 KB",
+        "targetFolder": "Health",
+        "hint": "Vaccination history needed for clinic records or CNA clinical clearance."
+      }
+    ],
+    "renamingChallenges": [
+      {
+        "id": "rename-1",
+        "originalName": "IMG_4829.jpg",
+        "context": "You scanned a printed copy of your 2027 resume on a phone and transferred it to your Chromebook.",
+        "prompt": "Which new filename follows best practices so you and an employer can recognize it immediately?",
+        "choices": [
+          "Resume_Scan_2027.jpg",
+          "pic1.jpg",
+          "IMG_4829_copy.jpg",
+          "new stuff???.jpg"
+        ],
+        "answer": 0,
+        "bestName": "Resume_Scan_2027.jpg",
+        "explanation": "Descriptive words plus the year and underscores make files easy to search and safe across every computer and web portal."
+      },
+      {
+        "id": "rename-2",
+        "originalName": "Document (3).pdf",
+        "context": "You downloaded your completed CNA training certificate from the class portal to upload to a hospital job site.",
+        "prompt": "Which filename is clearest and avoids spaces or confusing duplicate numbers?",
+        "choices": [
+          "Document (3) FINAL.pdf",
+          "cert.pdf",
+          "Alex_Rivera_CNA_Certificate_2027.pdf",
+          "a/b/c_file.pdf"
+        ],
+        "answer": 2,
+        "bestName": "Alex_Rivera_CNA_Certificate_2027.pdf",
+        "explanation": "Including your name, document type, and year (without illegal characters like slashes) helps HR identify your credential instantly."
+      },
+      {
+        "id": "rename-3",
+        "originalName": "final FINAL new2.docx",
+        "context": "You finished editing your cover letter for Harborview Senior Care and want to save a clean final copy in your Jobs folder.",
+        "prompt": "Which filename is cleanest and prevents mixing up old drafts?",
+        "choices": [
+          "final_FINAL_new3_reallyfinal.docx",
+          "Cover_Letter_Harborview_2027.docx",
+          "untitled.docx",
+          "letter for job!!!.docx"
+        ],
+        "answer": 1,
+        "bestName": "Cover_Letter_Harborview_2027.docx",
+        "explanation": "Naming the document type, employer name, and year keeps your Jobs folder tidy and prevents attaching the wrong employer's cover letter."
+      }
+    ]
+  }
+}

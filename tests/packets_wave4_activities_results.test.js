@@ -289,11 +289,11 @@ describe('Wave 4 Results Dashboard', () => {
     // and two were renamed (Maze Reading, STEM quick checks).
     // 2026-12-10: the same 21 links, now in subject order (reading, vocabulary and writing, math and STEM, life skills, packs, results),
     // preserving the 2026-12-09 plain-language names.
-    // 2026-12-20: packets-results.html carries all 44 canonical TOP_MENU_GROUPS links from packets-page.js.
+    // The Results menu follows the full canonical TOP_MENU_GROUPS in packets-page.js.
     const topMenuMatch = /var TOP_MENU_GROUPS = (\[[\s\S]*?\n  \]);/.exec(read('packets-page.js'));
     expect(topMenuMatch).toBeTruthy();
     const canonicalLinks = new Function('return (' + topMenuMatch[1] + ');')().flatMap((g) => g.links);
-    expect(menuLinks.length).toBe(44);
+    expect(menuLinks.length).toBe(54);
     expect(menuLinks).toEqual(canonicalLinks);
     expect(menuLinks).toContainEqual(['packets-results.html', 'Add up results']);
     expect(menuLinks).toContainEqual(['packets-rti.html', 'RTI studies and local norms']);

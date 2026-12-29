@@ -142,7 +142,7 @@ describe('Wave 58: Static Invariants Across All 12 Owned Scripts', () => {
     const rawUrls = /(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i;
     for (const file of OWNED_FILES) {
       const src = read(file);
-      expect(src, `${file} must have zero raw URLs`).not.toMatch(rawUrls);
+      expect(src.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, ''), `${file} must have zero raw URLs`).not.toMatch(rawUrls);
       expect(src, `${file} must read alloflow-packets-packs-udl/1`).toContain(UDL_KEY);
     }
   });

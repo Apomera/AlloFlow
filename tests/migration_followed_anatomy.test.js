@@ -235,24 +235,24 @@ describe('Trace anatomy on a validated followed bird wing', () => {
   it('uses the existing region buttons and notes for a camera-fixed comparison without recording or changing the draft', () => {
     const observations = { drafts: { 'canada_goose:inner-wing': 'Inner-wing draft.', 'canada_goose:primaries': 'Primary-feather draft.' }, records: {} };
     const ui = fixture({ flightShowAnatomy: false, flightStudyRegion: 'inner-wing', flightStudyObservationOpen: true, flightStudyObservations: observations });
-    ui.follow(0); expect(notePrompt(ui)).toContain('Distinguish anatomical side from screen side');
+    ui.follow(0); expect(notePrompt(ui)).toContain('On your screen it can look the other way round');
     ui.toggleAnatomy(); const activity = ui.host.querySelector('[data-followed-anatomy-activity]').textContent;
     expect(activity).toContain('Predict which wing segment'); expect(activity).toContain('Hold the camera fixed');
     expect(activity).toContain('cycle positions 3 and 7'); expect(activity).toContain('Inner wing (2) and Primary feathers (3)');
-    expect(notePrompt(ui)).toContain('Name the followed left or right side and the cycle positions in your note');
+    expect(notePrompt(ui)).toContain('In your note, write which side you followed, left or right, and the position numbers');
     expect(ui.host.querySelector("[data-migration-id=\"migration-study-observation-note\"]").value).toBe('Inner-wing draft.');
     expect(ui.node(node => node.props?.['data-study-region'] === 'inner-wing').props['aria-label']).toBe('Observe Inner wing');
     expect(ui.node(node => node.props?.['data-study-region'] === 'primaries').props['aria-label']).toBe('Observe Primary feathers');
     ui.region('primaries'); expect(ui.host.querySelector("[data-migration-id=\"migration-study-observation-note\"]").value).toBe('Primary-feather draft.');
-    expect(notePrompt(ui)).toContain('Name the followed left or right side'); expect(ui.state.flightStudyObservations).toBe(observations);
+    expect(notePrompt(ui)).toContain('write which side you followed'); expect(ui.state.flightStudyObservations).toBe(observations);
     expect(ui.state.flightStudyObservations.records).toEqual({});
   });
 
   it('keeps region-specific prompts when anatomy is off, no side is followed, or a non-wing region is selected', () => {
     const ui = fixture({ flightShowAnatomy: false, flightStudyRegion: 'inner-wing', flightStudyObservationOpen: true }); ui.follow(0);
-    expect(notePrompt(ui)).toContain('Distinguish anatomical side from screen side'); expect(notePrompt(ui)).not.toContain('Name the followed');
-    ui.toggleAnatomy(); expect(notePrompt(ui)).toContain('Name the followed'); ui.follow(0);
-    expect(notePrompt(ui)).toContain('Predict how the outer tips move relative to the body'); expect(notePrompt(ui)).not.toContain('Name the followed');
+    expect(notePrompt(ui)).toContain('On your screen it can look the other way round'); expect(notePrompt(ui)).not.toContain('write which side you followed');
+    ui.toggleAnatomy(); expect(notePrompt(ui)).toContain('write which side you followed'); ui.follow(0);
+    expect(notePrompt(ui)).toContain('Predict how the outer tips move compared with the body'); expect(notePrompt(ui)).not.toContain('write which side you followed');
     ui.follow(1); ui.region('head'); expect(ui.host.querySelector("[data-migration-id=\"migration-study-motion-evidence-prompt\"]")).toBeNull();
     expect(ui.host.querySelector("[data-migration-id=\"migration-study-observation-prompt\"]").textContent).toContain('Predict which parts of the white cheek and chinstrap');
     expect(ui.host.querySelector("[data-migration-id=\"migration-study-observation-prompt\"]").textContent).toContain('Compare Profile with From below');
@@ -271,7 +271,7 @@ describe('Trace anatomy on a validated followed bird wing', () => {
     const ui = fixture({ flightSpecies: 'monarch', flightShowAnatomy: true, flightStudyObservationOpen: true }); ui.follow(0);
     expect(ui.live.flightWingtipFollowSide).toBe(0); expect(ui.anatomyToggle()).toBeNull();
     expect(ui.host.querySelector('[data-followed-anatomy-activity]')).toBeNull(); expect(ui.anatomySide()).toBeNull();
-    expect(notePrompt(ui)).not.toContain('Name the followed left or right side and the cycle positions');
+    expect(notePrompt(ui)).not.toContain('write which side you followed');
     expect(ui.host.querySelector("[data-migration-id=\"migration-study-observation-prompt\"]").textContent).toContain('These are butterfly wings');
   });
 });

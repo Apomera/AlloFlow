@@ -127,6 +127,7 @@ describe('Communications Studio passes axe', () => {
     await setValue(field(dialog, 'What we learned'), 'Fractions.');
     await click(button(dialog, 'Draft from my notes'));
     await setValue(field(dialog, 'Also in'), 'Spanish');
+    await click(dialog.querySelector('[data-comms-reviewed]'));
     await click(button(dialog, 'Draft in Spanish'));
     await click(dialog.querySelector('[data-comms-back-translate]'));
     expect(dialog.querySelector('[data-comms-back-check]')).toBeTruthy();

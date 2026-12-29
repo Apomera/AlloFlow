@@ -580,7 +580,7 @@ describe('Geometry World touch flight and placement feedback', function() {
     expect(sheet.getAttribute('role')).toBe('group');
     expect(sheet.getAttribute('aria-label')).toBe('More actions');
     // 7d9bda5674 added Redo beside Undo in the touch sheet.
-    expect(Array.from(sheet.querySelectorAll('button')).map(function(button) { return button.textContent; })).toEqual(['Place', 'Break', 'Blocks', 'Ruler', 'Angle', 'Net', 'Match', 'Fly', 'Undo', 'Redo', 'Home', 'Clear', 'Hide']);
+    expect(Array.from(sheet.querySelectorAll('button')).map(function(button) { return button.textContent; })).toEqual(['Place', 'Break', 'Blocks', 'Ruler', 'Angle', 'Net', 'Views', 'Slice', 'Mirror', 'Points', 'Match', 'Fly', 'Undo', 'Redo', 'Home', 'Clear', 'Hide']);
     expect(sheet.querySelector('[data-gw-touch-action="undo"]').disabled).toBe(true);
     // Blocks swaps the column to building and closes the sheet.
     React.act(function() { sheet.querySelector('[data-gw-touch-action="blocks"]').click(); });

@@ -146,6 +146,30 @@ window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
 
+  // ── Scoped :focus-visible & forced-colors accessibility CSS (WCAG 2.4.7 / 2.4.11) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-lifeskills-focus-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-lifeskills-focus-a11y-css';
+    var scopes = ['[data-lifeskills-root]', '[data-stem-tool-shell="lifeSkills"]'];
+    var focusSel = scopes.map(function(s) {
+      return s + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + s + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(s) {
+      return s + ' :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"])';
+    }).join(', ');
+    st.textContent = [
+      focusSel + ' { outline: 3px solid #0f766e !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(15,118,110,0.22) !important; }',
+      '.theme-contrast [data-lifeskills-root] :focus-visible, .theme-contrast [data-stem-tool-shell="lifeSkills"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '@media (forced-colors: active) {',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; }',
+      '  ' + activeSel + ' * { color: HighlightText !important; forced-color-adjust: none !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // ── Accessibility live region (WCAG 4.1.3) ──
   (function() {
     if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-lifeskills')) return;
@@ -10453,7 +10477,7 @@ window.StemLab = window.StemLab || {
       // is assigned further down and `var` hoists the declaration, not the value.
       var TAB_IDS = ['appointments', 'battle', 'bodycare', 'budget', 'carcare', 'challenge', 'communication', 'contract', 'cooking', 'credit', 'data', 'decision', 'dental', 'digitalsafety', 'foodconfidence', 'homerepair', 'homesafety', 'homesys', 'insurance', 'interviewstudio', 'laundry', 'learn', 'meds', 'overview', 'paycheck', 'prooflocker', 'records', 'resumebuilder', 'science', 'sleep', 'timemanagement', 'transport', 'workreadiness'];
       var tab = TAB_IDS.indexOf(d.tab) !== -1 ? d.tab : 'overview';
-      var glassCard = 'bg-white/70 backdrop-blur-md rounded-2xl border border-white/40 shadow-lg p-4';
+      var glassCard = 'bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-lg p-4';
       var rawRole = asText(d.lsLifeRole);
       var lsLifeRole = ['youth', 'teen', 'transition'].indexOf(rawRole) !== -1 ? rawRole : 'teen';
       var rawSupport = asText(d.lsSupportMode);
@@ -13549,7 +13573,7 @@ window.StemLab = window.StemLab || {
       var domainAllowedIds = activeDomainObj && Array.isArray(activeDomainObj.ids) ? activeDomainObj.ids : null;
       var searchNeedle = lsTabSearch.trim().toLowerCase();
 
-      return h('div', { className: 'space-y-4' },
+      return h('div', { className: 'space-y-4', 'data-lifeskills-root': 'true' },
 
         // Badge toast
         asText(d.badgeToast) && h('div', { className: 'fixed top-4 right-4 z-50 bg-gradient-to-r from-amber-700 to-yellow-700 text-white px-4 py-2 rounded-xl shadow-lg text-sm font-bold animate-bounce' }, '\uD83C\uDFC6 Badge: ' + asText(d.badgeToast)),

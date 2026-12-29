@@ -74,6 +74,8 @@
     .stage-btn {
       min-height: 44px;
       min-width: 44px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
       padding: 0.4rem 0.75rem;
       border-radius: 999px;
       border: 1px solid rgba(148, 163, 184, 0.55);
@@ -88,47 +90,153 @@
       color: #0f172a;
       border-color: #94a3b8;
     }
+    main#main {
+      width: 100%;
+      max-width: 64rem;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: absolute;
+      left: 0.75rem;
+      top: -4rem;
+      z-index: 100;
+      padding: 0.6rem 1rem;
+      border-radius: 0.5rem;
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #0f172a;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible {
+      top: 0.75rem;
+      outline: 3px solid #818cf8;
+      outline-offset: 2px;
+    }
+    body.stage-contrast .skip-link {
+      background: #000000;
+      color: #ffff00;
+      border-color: #ffff00;
+    }
+    body.stage-contrast .skip-link:focus-visible {
+      outline-color: #ffff00;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid #818cf8;
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    @media (forced-colors: active) {
+      body,
+      #stage-root,
+      .stage-btn,
+      .skip-link {
+        background: Canvas;
+        color: CanvasText;
+        border-color: CanvasText;
+      }
+      .stage-btn {
+        border: 2px solid ButtonText;
+        color: ButtonText;
+      }
+      .skip-link:focus-visible,
+      .stage-btn:focus-visible,
+      a:focus-visible,
+      button:focus-visible,
+      select:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
   </style>
 </head>
 <body>
-  <main id="stage-root" role="main" aria-label="Classroom public stage"></main>
-  <div class="stage-toolbar" id="stage-toolbar" role="toolbar" aria-label="Projector display controls">
-    <button type="button" class="stage-btn stage-ctrl" id="stage-font-dec" aria-label="Decrease stage text size">A−</button>
-    <button type="button" class="stage-btn stage-ctrl" id="stage-font-inc" aria-label="Increase stage text size">A+</button>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <main id="main" tabindex="-1" role="main" aria-label="Classroom public stage">
+    <div id="stage-root" aria-label="Classroom public stage"></div>
+  </main>
+  <div class="stage-toolbar" id="stage-toolbar" role="toolbar" lang="en" aria-label="Projector display controls">
+    <button type="button" dir="ltr" class="stage-btn stage-ctrl" id="stage-font-dec" aria-label="Decrease stage text size">A−</button>
+    <button type="button" dir="ltr" class="stage-btn stage-ctrl" id="stage-font-inc" aria-label="Increase stage text size">A+</button>
     <select class="stage-btn stage-ctrl" id="stage-learner-lang" aria-label="Private language support" hidden></select>
     <button type="button" class="stage-btn stage-ctrl" id="stage-read-aloud" aria-pressed="false">🔊 Read aloud</button>
     <button type="button" class="stage-btn stage-ctrl" id="stage-theme-toggle" data-stage-theme="dark">☀ Light room</button>
     <button type="button" class="stage-btn stage-ctrl" id="stage-fullscreen">⛶ Fullscreen</button>
     <button type="button" class="stage-btn" id="stage-toolbar-toggle" aria-expanded="true" title="Hide or show toolbar (shortcut: H)">⌄ Hide</button>
   </div>
-  <script src="./teaching_workspace_core_module.js"></script>
+  <div id="stage-sr-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+  <script src="./teaching_workspace_core_module.js?v=00daab36"></script>
   <script>
     (function () {
       'use strict';
       var root = document.getElementById('stage-root');
+      var mainEl = document.getElementById('main');
+      var srStatusEl = document.getElementById('stage-sr-status');
       var Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
       if (!root || !Core) return;
+
+      function announceStageStatus(message) {
+        if (!srStatusEl || !message) return;
+        srStatusEl.textContent = '';
+        srStatusEl.textContent = String(message);
+      }
 
       var params = new URLSearchParams(window.location.search || '');
       var channelName = (params.get('channel') || 'alloflow-public-stage').slice(0, 80);
       var initialTitle = (params.get('title') || 'AlloFlow Classroom').slice(0, 140);
 
       var latestPayload = null;
+      function notifyOpener(type, publication) {
+        try {
+          if (!window.opener || window.opener.closed) return;
+          var origin = window.location.origin;
+          window.opener.postMessage({ type: type, channel: channelName, publication: publication },
+            origin && origin !== 'null' ? origin : '*');
+        } catch (_) {}
+      }
       var learnerLang = '';
       var learnerSel = document.getElementById('stage-learner-lang');
+      var words = Core.lessonWords('en');
 
       function applyLearnerSupport(payload) {
-        if (!payload || payload.kind !== 'stage') return payload;
+        if (!payload || payload.kind !== 'stage') {
+          if (learnerSel) learnerSel.hidden = true;
+          return payload;
+        }
         var list = Array.isArray(payload.availableSupports) ? payload.availableSupports : [];
         if (learnerSel) {
           if (list.length > 0) {
             learnerSel.hidden = false;
-            var html = '<option value="">Lesson language</option>';
+            learnerSel.replaceChildren(new Option(words.language, ''));
             for (var i = 0; i < list.length; i++) {
               var opt = list[i];
-              html += '<option value="' + String(opt.lang).replace(/"/g, '&quot;') + '"' + (learnerLang === opt.lang ? ' selected' : '') + '>' + String(opt.label || opt.lang).replace(/</g, '&lt;') + '</option>';
+              var item = new Option(opt.label || opt.lang, opt.lang, false, learnerLang === opt.lang);
+              item.lang = Core.languageTag(opt.lang) || 'en';
+              learnerSel.appendChild(item);
             }
-            learnerSel.innerHTML = html;
           } else {
             learnerSel.hidden = true;
           }
@@ -148,7 +256,7 @@
         speaking = false;
         if (readBtn) {
           readBtn.setAttribute('aria-pressed', 'false');
-          readBtn.textContent = '🔊 Read aloud';
+          readBtn.textContent = '🔊 ' + words.read;
         }
         try {
           if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
@@ -172,22 +280,42 @@
           var rem = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
           var m = Math.floor(rem / 60);
           var s = rem % 60;
-          clockEl.textContent = rem === 0 ? '00:00 · Time’s up' : ((m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s);
+          clockEl.textContent = rem === 0 ? '00:00 · ' + words.done : ((m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s);
           if (rem === 0) stopCountdownTick();
         }
         updateClock();
         countdownInterval = setInterval(updateClock, 1000);
       }
 
-      function render(payload) {
-        stopStageSpeech();
-        stopCountdownTick();
+      function render(payload, publication) {
         var safe = (payload && (payload.kind === 'stage' || payload.kind === 'waiting'))
           ? payload
           : Core.buildWaitingStagePayload(initialTitle);
+        var lang = Core.languageTag(safe.lessonLanguage) || 'en';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = Core.textDirection(lang);
+        words = Core.lessonWords(lang);
+        var controlsLang = words === Core.lessonWords('en') ? 'en' : lang;
+        document.title = 'AlloFlow — ' + words.stage;
+        if (mainEl) mainEl.setAttribute('aria-label', words.stage);
+        root.setAttribute('aria-label', words.stage);
+        if (toolbarEl) toolbarEl.lang = controlsLang;
+        if (learnerSel) learnerSel.setAttribute('aria-label', words.support);
+        if (decBtn) decBtn.setAttribute('aria-label', words.smaller);
+        if (incBtn) incBtn.setAttribute('aria-label', words.larger);
+        applyTheme();
+        updateToolbar();
+        stopStageSpeech();
+        stopCountdownTick();
         latestPayload = safe;
         root.innerHTML = Core.renderPublicStageHtml(applyLearnerSupport(safe));
         startCountdownTick();
+        if (safe.kind === 'stage') {
+          announceStageStatus(safe.stepTitle || safe.title || words.stage);
+          if (Number.isSafeInteger(publication)) {
+            notifyOpener('alloflow:public-stage-displayed', publication);
+          }
+        }
       }
 
       if (learnerSel) {
@@ -196,9 +324,6 @@
           if (latestPayload) render(latestPayload);
         });
       }
-
-      // Always begin on a neutral waiting screen until the teacher explicitly publishes.
-      render(Core.buildWaitingStagePayload(initialTitle));
 
       var PREFS_KEY = 'alloflow_public_stage_prefs_v1';
       var savedPrefs = {};
@@ -213,7 +338,8 @@
         } catch (_) {}
       }
       function applyScale() {
-        root.style.fontSize = scalePct + '%';
+        // Stage content uses rem, so adjust the document root for A− / A+.
+        document.documentElement.style.fontSize = scalePct + '%';
         root.setAttribute('data-stage-scale', String(scalePct));
       }
       function applyTheme() {
@@ -222,7 +348,7 @@
         document.body.classList.toggle('stage-contrast', mode === 'contrast');
         if (themeBtn) {
           themeBtn.setAttribute('data-stage-theme', mode);
-          themeBtn.textContent = mode === 'dark' ? '☀ Light room' : (mode === 'light' ? '◼ High contrast' : '🌙 Dark room');
+          themeBtn.textContent = mode === 'dark' ? '☀ ' + words.light : (mode === 'light' ? '◼ ' + words.contrast : '🌙 ' + words.dark);
         }
       }
       var decBtn = document.getElementById('stage-font-dec');
@@ -231,12 +357,13 @@
       var fsBtn = document.getElementById('stage-fullscreen');
       applyScale();
       applyTheme();
-      if (decBtn) decBtn.addEventListener('click', function () { scalePct = Math.max(85, scalePct - 15); applyScale(); saveStagePrefs(); });
-      if (incBtn) incBtn.addEventListener('click', function () { scalePct = Math.min(160, scalePct + 15); applyScale(); saveStagePrefs(); });
+      if (decBtn) decBtn.addEventListener('click', function () { scalePct = Math.max(85, scalePct - 15); applyScale(); saveStagePrefs(); announceStageStatus('Text size ' + scalePct + '%'); });
+      if (incBtn) incBtn.addEventListener('click', function () { scalePct = Math.min(160, scalePct + 15); applyScale(); saveStagePrefs(); announceStageStatus('Text size ' + scalePct + '%'); });
       if (themeBtn) themeBtn.addEventListener('click', function () {
         themeIdx = (themeIdx + 1) % themeModes.length;
         applyTheme();
         saveStagePrefs();
+        announceStageStatus('Display theme: ' + themeModes[themeIdx]);
       });
       if (readBtn) readBtn.addEventListener('click', function () {
         if (speaking) { stopStageSpeech(); return; }
@@ -245,7 +372,8 @@
           || (effective && effective.prompt)
           || (effective && effective.stepTitle)
           || initialTitle;
-        var spokenLang = (effective && effective.supportDirection && effective.supportDirection.lang) || 'en';
+        var spokenLang = (effective && effective.supportDirection && effective.supportDirection.lang)
+          || (effective && effective.lessonLanguage) || 'en';
         try {
           if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
             window.speechSynthesis.cancel();
@@ -255,7 +383,7 @@
             utter.onerror = stopStageSpeech;
             speaking = true;
             readBtn.setAttribute('aria-pressed', 'true');
-            readBtn.textContent = '⏹ Stop';
+            readBtn.textContent = '⏹ ' + words.stop;
             window.speechSynthesis.speak(utter);
           }
         } catch (_) { stopStageSpeech(); }
@@ -263,17 +391,30 @@
       window.addEventListener('beforeunload', stopStageSpeech);
       var toolbarEl = document.getElementById('stage-toolbar');
       var toolbarToggleBtn = document.getElementById('stage-toolbar-toggle');
-      function toggleToolbarHidden() {
+      function updateToolbar() {
         if (!toolbarEl || !toolbarToggleBtn) return;
-        var hidden = toolbarEl.classList.toggle('toolbar-hidden');
+        var hidden = toolbarEl.classList.contains('toolbar-hidden');
+        toolbarEl.setAttribute('aria-label', words.toolbar);
+        toolbarToggleBtn.title = words.toolbar + ' (H)';
         toolbarToggleBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-        toolbarToggleBtn.textContent = hidden ? '⚙ Controls (H)' : '⌄ Hide';
+        toolbarToggleBtn.textContent = hidden ? '⚙ ' + words.controls + ' (H)' : '⌄ ' + words.hide;
+        if (fsBtn) fsBtn.textContent = '⛶ ' + (document.fullscreenElement ? words.exit : words.fullscreen);
       }
+      function toggleToolbarHidden() {
+        toolbarEl.classList.toggle('toolbar-hidden');
+        updateToolbar();
+        var isHidden = toolbarEl.classList.contains('toolbar-hidden');
+        announceStageStatus(isHidden ? 'Projector controls hidden' : 'Projector controls shown');
+        if (isHidden) toolbarToggleBtn.focus();
+      }
+      document.addEventListener('fullscreenchange', updateToolbar);
+      // Always begin on a neutral waiting screen until the teacher explicitly publishes.
+      render(Core.buildWaitingStagePayload(initialTitle));
       if (toolbarToggleBtn) toolbarToggleBtn.addEventListener('click', toggleToolbarHidden);
-      if (fsBtn) fsBtn.addEventListener('click', function () {
+      if (fsBtn) fsBtn.addEventListener('click', async function () {
         try {
-          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
-          else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+          if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+          else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
         } catch (_) {}
       });
       window.addEventListener('keydown', function (e) {
@@ -314,17 +455,19 @@
         } catch (_) {}
       }
 
-      try {
-        if (window.opener && typeof window.opener.postMessage === 'function') {
-          var openerOrigin = (window.location && window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
-          window.opener.postMessage({ type: 'alloflow:public-stage-ready', channel: channelName }, openerOrigin);
+      notifyOpener('alloflow:public-stage-ready');
+      window.addEventListener('pagehide', function () { notifyOpener('alloflow:public-stage-gone'); });
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+          render(Core.buildWaitingStagePayload(initialTitle));
+          notifyOpener('alloflow:public-stage-ready');
         }
-      } catch (_) {}
+      });
 
       window.addEventListener('message', function (ev) {
         if (window.location.origin && window.location.origin !== 'null' && ev.origin !== window.location.origin) return;
-        if (ev && ev.data && ev.data.type === 'alloflow:public-stage') {
-          render(ev.data.payload);
+        if (ev && ev.source === window.opener && ev.data && ev.data.type === 'alloflow:public-stage') {
+          render(ev.data.payload, ev.data.publication);
         }
       });
     })();

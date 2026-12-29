@@ -1147,9 +1147,12 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const label = (key, fallback) => { const value = t(key); return value && value !== key ? value : fallback; };
           // Game and XP goals are met inside the app; a downloaded or printed student copy cannot track them.
           const appOnlyGoal = goal => !isTeacher && !(cfg && cfg.audience === 'teacher') && (goal.kind === 'game' || goal.kind === 'xp');
-          const goals = (Array.isArray(data.objectives) ? data.objectives : []).filter(goal => goal && typeof goal.label === 'string' && goal.label.trim() && !appOnlyGoal(goal));
+          const authoredGoals = (Array.isArray(data.objectives) ? data.objectives : []).filter(goal => goal && typeof goal.label === 'string' && goal.label.trim());
+          let goals = authoredGoals.filter(goal => !appOnlyGoal(goal));
           const board = data.choiceBoard && data.choiceBoard.enabled === true ? data.choiceBoard : null;
           const _rawChoices = board ? (Array.isArray(board.choices) ? board.choices : (Array.isArray(board.options) ? board.options : [])) : [];
+          const _grouped = board && ['one', 'count', 'all'].includes(board.rule);
+          const _cardIds = new Set();
           const choices = _rawChoices.map(choice => {
               if (typeof choice === 'string') return choice.trim() ? { label: choice.trim(), description: '', resourceRef: '', icon: '', typeLabel: '' } : null;
               if (!choice || typeof choice !== 'object') return null;
@@ -1161,10 +1164,50 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   icon: typeof choice.icon === 'string' ? choice.icon.trim() : '',
                   typeLabel: typeof choice.typeLabel === 'string' ? choice.typeLabel.trim() : '',
               } : null;
-          }).filter(Boolean);
+          }).filter(choice => {
+              if (!choice || !_grouped) return !!choice;
+              const id = choice.resourceRef;
+              if (!id || id.length > 120 || ['__proto__','constructor','prototype'].includes(id) || _cardIds.has(id) || _cardIds.size >= 6) return false;
+              _cardIds.add(id);
+              return true;
+          });
           const _dirId = String(item.id || 'directions');
           const _dirIdJson = JSON.stringify(_dirId).replace(/</g, '\\u003c');
           const _dirInteractive = !isWorksheet && !isTeacher && !(cfg && cfg.audience === 'teacher');
+          // A reopened project can carry the rule without the two derived goals.
+          // Rebuild them once, treating a link as a single activity even on paper.
+          const count = !_grouped ? 0 : board.rule === 'all' ? choices.length : board.rule === 'one' ? 1 : Number(board.requiredCount);
+          const _required = !_grouped ? 0 : Number.isInteger(count) && count >= 1 && count <= 6 ? count : 7;
+          const _unavailable = _grouped && (_required > choices.length || choices.length < 2);
+          const _previous = kind => goals.find(g => g.kind === kind && g.boardGoal === true)?.label;
+          const _authoredLabel = value => typeof value === 'string' && value.trim() ? value.trim().slice(0, 240) : '';
+          if (_grouped) {
+              const ruleLabel = _unavailable ? label('directions.rule_unavailable', 'There are too few available cards for this goal. Ask your teacher to update the pack.')
+                : (_previous('choice') || _authoredLabel(board.accessLabel) || (board.rule === 'all' ? label('directions.complete_all', 'Complete all activities')
+                  : board.rule === 'one' ? label('directions.choose_one', 'Choose one activity') : label('directions.choose_count', 'Choose any {n} activities').replace('{n}', String(_required))));
+              const question = _previous('manual') || _authoredLabel(board.explanation) || label('directions.explain_learning', 'Show or explain what you learned and how you know.');
+              goals = goals.filter(g => !g.boardGoal && !(g.kind === 'visited' && _cardIds.has(g.resourceRef)));
+              goals.unshift({kind:'choice', boardGoal:true, label:ruleLabel}, {kind:'manual', boardGoal:true, label:question});
+          } else {
+              goals = goals.filter(g => !g.boardGoal);
+          }
+          const _accessIndex = _grouped ? 0 : -1;
+          const _appNote = authoredGoals.some(appOnlyGoal) ? '<p class="alloflow-dir-app-goal">' + _escTxt(label('directions.offline_app_goal', 'Finish game and XP goals in AlloFlow. They do not count toward this paper or offline checklist.')) + '</p>' : '';
+          const _boardInstructions = !_grouped ? '' : '<p class="alloflow-dir-board-rule"><strong>' + _escTxt(goals[0].label) + '</strong>'
+            + (_dirInteractive ? ' <span class="alloflow-dir-used" aria-live="polite">' + _escTxt(label('directions.offline_used', 'Activities marked')) + ' <b>0</b></span>' : '') + '</p><p>'
+            + (_dirInteractive ? _escTxt(label('directions.offline_note', 'Mark each activity you used. Check the explanation goal after you show your thinking. These marks are your own record.')) : _escTxt(label('directions.paper_print', 'Mark the activities you used. Write, speak, draw or use paper to show your thinking.'))) + '</p>';
+          const _writingLines = '<div class="alloflow-dir-lines" aria-hidden="true"><hr><hr><hr></div>';
+          const _responseSpace = !_grouped ? '' : '<section class="alloflow-dir-answer"><h3>' + _escTxt(label('directions.my_answer', 'My explanation')) + '</h3>'
+            + '<p><strong>' + _escTxt(goals[1].label) + '</strong></p><p>' + _escTxt(label('directions.paper_start', 'Draw or write your idea. Circle a detail and show how it helped you decide.')) + '</p>'
+            + (_dirInteractive ? '<div class="alloflow-dir-writing no-print"><textarea style="width:100%;max-width:100%;box-sizing:border-box" rows="4" maxlength="1000" class="alloflow-response-input alloflow-dir-explanation" data-allo-dir-private data-allo-response-optional data-allo-response-key="'
+              + _escTxt(_dirId + ':directions:explanation') + '" data-allo-response-type="short-answer" data-allo-question="'
+              + _escTxt(goals[1].label) + '" aria-label="' + _escTxt(label('directions.my_answer', 'My explanation')) + '"></textarea>'
+              + '<label style="display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700"><input type="checkbox" autocomplete="off" disabled data-dir-include data-allo-response-optional> '
+              + _escTxt(label('directions.offline_include', 'Include this writing in my next submission and printout')) + '</label><span>' + _escTxt(label('directions.offline_hint', 'Editing turns sharing off. This device may keep a draft. Check your work before sharing.')) + '</span>'
+              + '<p role="status" data-dir-included="' + _escTxt(label('directions.offline_shared', 'This writing will be included. Earlier copies keep what you shared then.')) + '" data-dir-withheld="' + _escTxt(label('directions.offline_withheld', 'This writing is left out of your next submission and printout.')) + '">' + _escTxt(label('directions.offline_withheld', 'This writing is left out of your next submission and printout.')) + '</p></div>'
+              + '<p class="alloflow-dir-paper-answer" dir="auto" style="display:none;white-space:pre-wrap"></p>' : '')
+            + '<div class="alloflow-dir-paper-only"' + (_dirInteractive ? ' style="display:none"' : '') + '><p>' + _escTxt(label('directions.offline_paper_method', 'How I showed my thinking')) + ' __________________________</p>' + _writingLines
+            + '<p><strong>' + _escTxt(label('directions.review_space', 'Teacher review')) + '</strong> · ' + _escTxt(label('directions.offline_paper_notes', 'What to try next')) + ' ____________________________</p></div></section>';
           const _dirControlsHtml = (_dirInteractive && (goals.length > 0 || choices.length > 0))
             ? '<div class="alloflow-dir-controls no-print" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;">'
               + (goals.length > 0 ? '<span class="alloflow-dir-progress" role="status" aria-live="polite" data-total="' + goals.length + '" data-template="' + _escTxt(label('directions.goals_progress', '{done} / {total} goals completed')) + '" style="display:inline-flex;align-items:center;padding:4px 10px;border-radius:9999px;font-size:12px;font-weight:700;background:#fffbeb;color:#78350f;border:1px solid #fcd34d;">' + _escTxt(label('directions.goals_progress', '{done} / {total} goals completed').replace('{done}', '0').replace('{total}', String(goals.length))) + '</span>' : '')
@@ -1173,18 +1216,30 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
             : '';
           const _goalsHeading = _escTxt(label('directions.goals_heading', 'Your goals'));
           const goalHtml = !goals.length ? '' : (_dirInteractive
-            ? '<section class="alloflow-dir-goals"><h3>' + _goalsHeading + '</h3><ul class="alloflow-dir-goal-list" style="list-style:none;padding-left:0;margin:8px 0;">' + goals.map((goal, gi) => '<li class="alloflow-dir-goal-item" style="margin:8px 0;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;color:#0f172a;"><label class="alloflow-dir-goal-label" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" class="alloflow-dir-goal-cb alloflow-response-input" value="' + gi + '" data-allo-response-key="' + _escTxt(_dirId + ':directions:goals') + '" data-allo-response-type="goal-checklist" data-allo-part-label="' + _goalsHeading + '" data-allo-question="' + _goalsHeading + '" style="margin-top:3px;flex-shrink:0;" /> <span class="alloflow-dir-goal-text">' + _escTxt(goal.label) + '</span></label></li>').join('') + '</ul></section>'
+            ? '<section class="alloflow-dir-goals"><h3>' + _goalsHeading + '</h3><ul class="alloflow-dir-goal-list" style="list-style:none;padding-left:0;margin:8px 0;">' + goals.map((goal, gi) => '<li class="alloflow-dir-goal-item" style="margin:8px 0;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;color:#0f172a;"><label class="alloflow-dir-goal-label" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;"><input type="checkbox" class="alloflow-dir-goal-cb alloflow-response-input" ' + (gi === _accessIndex ? 'data-choice-access="true" disabled ' : '') + 'value="' + gi + '" data-allo-response-key="' + _escTxt(_dirId + ':directions:goals') + '" data-allo-response-type="goal-checklist" data-allo-part-label="' + _goalsHeading + '" data-allo-question="' + _goalsHeading + '" style="margin-top:3px;flex-shrink:0;" /> <span class="alloflow-dir-goal-text">' + _escTxt(goal.label) + '</span></label></li>').join('') + '</ul></section>'
             : '<section><h3>' + _goalsHeading + '</h3><ul style="list-style:none;padding-left:0;">' + goals.map(goal => '<li style="margin:8px 0;"><span aria-hidden="true">&#x2610; </span>' + _escTxt(goal.label) + '</li>').join('') + '</ul></section>');
           const _choiceHeading = board ? _escTxt(board.title || label('directions.choice_board_title', 'Choose an activity')) : '';
           const _choiceQuestion = board ? _escTxt(board.prompt || board.title || label('directions.choice_board_title', 'Choose an activity')) : '';
           const _choiceMetaHtml = (choice) => {
               const badge = choice.typeLabel ? ' <span class="alloflow-dir-choice-type" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;">' + _escTxt(choice.typeLabel) + '</span>' : '';
-              const refLink = choice.resourceRef ? ' <a class="alloflow-dir-choice-ref" href="#' + _escTxt(choice.resourceRef) + '" style="display:inline-block;margin-top:4px;font-size:0.85em;color:#4f46e5;text-decoration:underline;font-weight:600;">' + _escTxt(label('directions.jump_to_resource', 'Jump to resource')) + ' →</a>' : '';
+              const refLink = !isWorksheet && choice.resourceRef ? ' <a class="alloflow-dir-choice-ref" href="#' + _escTxt(choice.resourceRef) + '" style="display:inline-block;margin-top:4px;font-size:0.85em;color:#4f46e5;text-decoration:underline;font-weight:600;">' + _escTxt(label('directions.jump_to_resource', 'Jump to resource')) + ' →</a>' : '';
               return { iconPrefix: choice.icon ? ('<span aria-hidden="true">' + _escTxt(choice.icon) + ' </span>') : '', badge, refLink };
           };
           const choiceHtml = !choices.length ? '' : (_dirInteractive
-            ? '<section class="alloflow-dir-choices"><h3>' + _choiceHeading + '</h3>' + (board.prompt ? '<p>' + _escTxt(board.prompt) + '</p>' : '') + '<ul class="alloflow-dir-choice-list" role="radiogroup" aria-label="' + _choiceHeading + '" style="list-style:none;padding-left:0;margin:8px 0;">' + choices.map((choice, ci) => { const cm = _choiceMetaHtml(choice); return '<li class="alloflow-dir-choice-item" style="margin:8px 0;"><label class="alloflow-dir-choice-card mcq-label" style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;color:#0f172a;cursor:pointer;"><input type="radio" name="' + _escTxt(_dirId + '-dir-choice') + '" class="alloflow-dir-choice-rb alloflow-response-input" value="' + ci + '" data-allo-response-key="' + _escTxt(_dirId + ':directions:choice') + '" data-allo-response-type="choice-board" data-allo-part-label="' + _choiceHeading + '" data-allo-question="' + _choiceQuestion + '" style="margin-top:3px;flex-shrink:0;" /> <span class="alloflow-dir-choice-body" style="flex:1;">' + cm.iconPrefix + '<strong>' + _escTxt(choice.label) + '</strong>' + cm.badge + (choice.description ? ' <span class="alloflow-dir-choice-desc" style="display:block;margin-top:4px;font-weight:normal;color:#334155;">' + _escTxt(choice.description) + '</span>' : '') + cm.refLink + '</span></label></li>'; }).join('') + '</ul></section>'
-            : '<section><h3>' + _choiceHeading + '</h3>' + (board.prompt ? '<p>' + _escTxt(board.prompt) + '</p>' : '') + '<ul>' + choices.map(choice => { const cm = _choiceMetaHtml(choice); return '<li style="margin:8px 0;">' + cm.iconPrefix + '<strong>' + _escTxt(choice.label) + '</strong>' + cm.badge + (choice.description ? '<p>' + _escTxt(choice.description) + '</p>' : '') + (cm.refLink ? '<div>' + cm.refLink + '</div>' : '') + '</li>'; }).join('') + '</ul></section>');
+            ? '<section class="alloflow-dir-choices"><h3>' + _choiceHeading + '</h3>' + (board.prompt ? '<p>' + _escTxt(board.prompt) + '</p>' : '') + '<ul class="alloflow-dir-choice-list" role="' + (_grouped ? 'list' : 'radiogroup') + '" aria-label="' + _choiceHeading + '" style="list-style:none;padding-left:0;margin:8px 0;">' + choices.map((choice, ci) => { const cm = _choiceMetaHtml(choice); return '<li class="alloflow-dir-choice-item"' + (_grouped ? '' : ' role="none"') + ' style="margin:8px 0;"><label class="alloflow-dir-choice-card mcq-label" style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;color:#0f172a;cursor:pointer;"><input type="' + (_grouped ? 'checkbox' : 'radio') + '" name="' + _escTxt(_dirId + '-dir-choice') + '" class="alloflow-dir-choice-rb alloflow-response-input" value="' + ci + '" data-allo-response-key="' + _escTxt(_dirId + ':directions:choice') + '" data-allo-response-type="choice-board" data-allo-part-label="' + _choiceHeading + '" data-allo-question="' + _choiceQuestion + '" style="margin-top:3px;flex-shrink:0;" /> <span class="alloflow-dir-choice-body" style="flex:1;">' + cm.iconPrefix + '<strong>' + _escTxt(choice.label) + '</strong>' + cm.badge + (choice.description ? ' <span class="alloflow-dir-choice-desc" style="display:block;margin-top:4px;font-weight:normal;color:#334155;">' + _escTxt(choice.description) + '</span>' : '') + cm.refLink + '</span></label></li>'; }).join('') + '</ul></section>'
+            : '<section class="alloflow-dir-choices"><h3>' + _choiceHeading + '</h3>' + (board.prompt ? '<p>' + _escTxt(board.prompt) + '</p>' : '') + '<ul' + (_grouped ? ' style="list-style:none;padding-inline-start:0"' : '') + '>' + choices.map(choice => { const cm = _choiceMetaHtml(choice); return '<li style="margin:8px 0;">' + (_grouped ? '&#x2610; ' : '') + cm.iconPrefix + '<strong>' + _escTxt(choice.label) + '</strong>' + cm.badge + (choice.description ? '<p>' + _escTxt(choice.description) + '</p>' : '') + (cm.refLink ? '<div>' + cm.refLink + '</div>' : '') + '</li>'; }).join('') + '</ul></section>');
+          const _sheetStyle = !_grouped ? '' : '<style>'
+              + '.alloflow-directions-section .alloflow-dir-answer{break-inside:avoid;border-top:1px solid #94a3b8;padding-top:6px;margin-top:12px}'
+              + '.alloflow-directions-section .alloflow-dir-lines hr{margin:0;border:0;border-bottom:1px solid #94a3b8;height:2.3em}'
+              + '.alloflow-directions-section .alloflow-dir-used{padding-inline-start:.7em;font-size:.9em}'
+              + '@media print{.alloflow-directions-section{padding-inline:12px!important;padding-bottom:9pt!important;border-left:none!important;font:11.5pt/1.35 system-ui,sans-serif;break-inside:auto!important}'
+              + '.section.alloflow-directions-section>.resource-header{margin:6pt 0 9pt!important;padding:0 0 5pt!important;font-size:14pt!important;line-height:1.25!important}'
+              + '.alloflow-directions-section :is(h2,h3){break-after:avoid;margin:10pt 0 4pt}.alloflow-directions-section p{margin:.3em 0}'
+              + '.alloflow-directions-section li{break-inside:avoid}.alloflow-directions-section .alloflow-dir-choices li p{margin-top:1pt;padding-inline-start:1.25em}'
+              + '.alloflow-directions-section :is(.alloflow-dir-choice-ref,.alloflow-dir-writing){display:none!important}'
+              + '.alloflow-directions-section :is(.alloflow-dir-paper-only,.alloflow-dir-paper-answer:not(:empty)){display:block!important}'
+              + '.alloflow-dir-paper-answer:not(:empty)+.alloflow-dir-paper-only .alloflow-dir-lines{display:none!important}}'
+              + '</style>';
           const _dirStyle = (_dirInteractive && (goals.length > 0 || choices.length > 0))
             ? '<style>'
               + '.alloflow-directions-section .alloflow-dir-goal-item.is-checked{background:#ecfdf5;border-color:#10b981;color:#065f46;}'
@@ -1197,14 +1252,27 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
             ? '<script>(function(){'
               + 'var s=document.currentScript;'
               + 'var sec=(s&&s.closest&&s.closest("[data-directions-section]"))||document.getElementById(' + _dirIdJson + ');'
-              + 'if(!sec||sec.dataset.alloDirBound==="1")return;'
-              + 'sec.dataset.alloDirBound="1";'
+              + 'if(!sec||sec.__alloDirBound==="1")return;'
+              + 'sec.__alloDirBound="1";'
               + 'var prog=sec.querySelector(".alloflow-dir-progress");'
               + 'var cbs=Array.prototype.slice.call(sec.querySelectorAll(".alloflow-dir-goal-cb"));'
               + 'var rbs=Array.prototype.slice.call(sec.querySelectorAll(".alloflow-dir-choice-rb"));'
               + 'var resetBtn=sec.querySelector(".alloflow-dir-reset");'
+              + 'var writing=sec.querySelector("[data-allo-dir-private]"),include=sec.querySelector("[data-dir-include]"),included=sec.querySelector("[data-dir-included]"),paper=sec.querySelector(".alloflow-dir-paper-answer");'
+              + 'function syncWriting(allow){if(!writing||!include)return;include.disabled=!writing.value.trim();'
+              + 'if(!allow||include.disabled)include.checked=false;writing._alloDirIncluded=include.checked?writing.value:"";'
+              + 'if(paper)paper.textContent=writing._alloDirIncluded;'
+              + 'if(included){var next=included.getAttribute(include.checked?"data-dir-included":"data-dir-withheld");if(included.textContent!==next)included.textContent=next;}}'
+              + 'if(writing&&include){syncWriting(false);include.addEventListener("change",function(){syncWriting(true);});'
+              + 'writing.addEventListener("input",function(){syncWriting(false);});'
+              + 'window.addEventListener("alloflow-responses-restored",function(){syncWriting(false);});'
+              + 'window.addEventListener("beforeprint",function(){syncWriting(writing._alloDirIncluded===writing.value);});}'
               + 'function syncDirState(){'
               + 'var done=0;'
+              + 'var access=sec.querySelector("[data-choice-access]");'
+              + 'if(access){var needed=' + _required + ';var count=rbs.filter(function(el){return el.checked;}).length;'
+              + 'var tally=sec.querySelector(".alloflow-dir-used b");if(tally&&tally.textContent!==String(count))tally.textContent=String(count);'
+              + 'var enough=' + (_unavailable ? 'false' : 'count>=needed') + ';if(access.checked!==enough){access.checked=enough;access.dispatchEvent(new Event("change",{bubbles:true}));}}'
               + 'cbs.forEach(function(cb){var item=cb.closest(".alloflow-dir-goal-item");if(cb.checked){done++;if(item)item.classList.add("is-checked");}else if(item){item.classList.remove("is-checked");}});'
               + 'rbs.forEach(function(rb){var card=rb.closest(".alloflow-dir-choice-card");if(card){if(rb.checked)card.classList.add("is-selected");else card.classList.remove("is-selected");}});'
               + 'if(prog){var tpl=prog.getAttribute("data-template")||"{done} / {total} goals completed";var tot=prog.getAttribute("data-total")||String(cbs.length);prog.textContent=tpl.replace("{done}",String(done)).replace("{total}",tot);}'
@@ -1213,6 +1281,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               + 'if(resetBtn){resetBtn.addEventListener("click",function(){'
               + 'cbs.forEach(function(cb){cb.checked=false;});'
               + 'rbs.forEach(function(rb){rb.checked=false;});'
+              + 'var explanation=sec.querySelector(".alloflow-dir-explanation");if(explanation){explanation.value="";explanation.dispatchEvent(new Event("input",{bubbles:true}));}'
               + 'if(cbs[0])cbs[0].dispatchEvent(new Event("change",{bubbles:true}));'
               + 'if(rbs[0])rbs[0].dispatchEvent(new Event("change",{bubbles:true}));'
               + 'syncDirState();'
@@ -1225,7 +1294,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
             : '';
           const _dirParse = typeof _alloParseDocDirectionsMarkdown === 'function' ? _alloParseDocDirectionsMarkdown : _alloParsePreviewMarkdown;
           const _dirBodyHtml = String(_dirParse(body, { minHeadingLevel: 3 }) || '').replace(/<(\/?)h[12](\b[^>]*)>/gi, '<$1h3$2>');
-          return '<section class="section alloflow-directions-section" id="' + _escTxt(_dirId) + '" data-directions-section="' + _escTxt(_dirId) + '" data-ka-readable style="border-left:4px solid #d97706;border-radius:12px;overflow-wrap:anywhere;"><h2 class="resource-header">' + _escTxt(title) + '</h2>' + _dirBodyHtml + _dirControlsHtml + goalHtml + choiceHtml + _dirStyle + _dirScript + '</section>';
+          return '<section class="section alloflow-directions-section" id="' + _escTxt(_dirId) + '" data-directions-section="' + _escTxt(_dirId) + '" data-ka-readable style="border-left:4px solid #d97706;border-radius:12px;overflow-wrap:anywhere;"><h2 class="resource-header">' + _escTxt(title) + '</h2>' + _dirBodyHtml + _dirControlsHtml + _boardInstructions + _appNote + goalHtml + choiceHtml + _responseSpace + _sheetStyle + _dirStyle + _dirScript + '</section>';
       }
       if (item.type === 'simplified') {
           const sourceExcerptsHTML = studentSourceExcerptsHTML(item.data);
@@ -2657,8 +2726,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                  <script>
                    (function () {
                      var root = document.getElementById('${_vennSectionId}');
-                     if (!root || root.getAttribute('data-venn-ready') === '1') return;
-                     root.setAttribute('data-venn-ready', '1');
+                     if (!root || root.__alloVennReady === '1') return;
+                     root.__alloVennReady = '1';
                      var bank = root.querySelector('[data-venn-bank]');
                      var status = root.querySelector('.alloflow-venn-status');
                      var placeButtons = Array.prototype.slice.call(root.querySelectorAll('[data-venn-place-zone]'));
@@ -2982,8 +3051,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                  <script>
                    (function () {
                      var root = document.getElementById('${sectionId}');
-                     if (!root || root.getAttribute('data-flow-ready') === '1') return;
-                     root.setAttribute('data-flow-ready', '1');
+                     if (!root || root.__alloFlowReady === '1') return;
+                     root.__alloFlowReady = '1';
                      var status = root.querySelector('.alloflow-venn-status');
                      function selects() { return Array.prototype.slice.call(root.querySelectorAll('select.alloflow-flow-response')); }
                      function copy(key, fallback, vars) {
@@ -4564,9 +4633,15 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const quizQuestions = (Array.isArray(item.data?.questions) ? item.data.questions : []).map(q => hideQuizTranslations && q && typeof q === 'object'
               ? Object.fromEntries(Object.entries(q).filter(([field]) => !/_en$/.test(field))) : q);
           const quizId = String(item.id || 'quiz');
-          // Graded or teacher-release quiz: the student copy carries no key and no self-check
-          // (a file has no release step); answers still save and submit.
-          const quizGraded = !isTeacher && (cfg.assessmentMode === true || item.data?.answerKeysWithheld === true || ['teacher-graded', 'teacher-release'].includes(item.data?.deliverySettings?.feedbackTiming));
+          // A student file has no authenticated release event. Keep the answer
+          // controls, but include a key only for immediate practice. Earlier
+          // practice packs omit the setting. An unknown explicit value must
+          // never turn delayed feedback into an immediate disclosure.
+          const quizSettings = item.data?.deliverySettings || {};
+          const timing = quizSettings.feedbackTiming;
+          const immediate = timing === undefined || (typeof timing === 'string' && timing.trim().toLowerCase() === 'immediate');
+          const quizGraded = !isTeacher && (cfg.assessmentMode === true || item.data?.answerKeysWithheld === true ||
+              quizSettings.quickCheckMode === true || !immediate);
           const quizGradedNote = (() => { const value = t('quiz.graded.student_note'); return typeof value === 'string' && value && value !== 'quiz.graded.student_note' ? value : 'Your teacher will check your answers.'; })();
           // Student-facing quiz chrome, escaped for both text and attribute use.
           const _qL = (key, fallback, n) => { const value = t(key); return _escTxt((typeof value === 'string' && value.trim() && value !== key ? value : fallback).replace('{n}', n)); };
@@ -4672,10 +4747,13 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               if (kl === 'fillblank' || kl === 'fill-blank') return 'fill-blank';
               return k;
           };
-          const hasCheckableFill = !quizGraded && quizQuestions.some((q) => q && _normDocQuizType(q.type) === 'fill-blank' && typeof q.expectedFill === 'string' && q.expectedFill.trim());
-          const hasCheckableMulti = !quizGraded && quizQuestions.some((q) => q && _normDocQuizType(q.type) === 'multi-select' && Array.isArray(q.correctAnswers) && q.correctAnswers.length > 0);
-          const hasCheckableNumeric = !quizGraded && quizQuestions.some((q) => q && _normDocQuizType(q.type) === 'numeric-response' && q.correctValue !== undefined && q.correctValue !== null && !Number.isNaN(Number(q.correctValue)));
-          const hasCheckableStructured = !quizGraded && quizQuestions.some((q) => {
+          const keyOnHold = q => !!(q?.keyWithheld || ['disputed', 'stale'].includes(q?.keyCheck?.status)
+              || window.AlloModules?.QuizLiveAggregators?.isAnswerKeyDisputed?.(q));
+          const practiceQuestions = quizGraded ? [] : quizQuestions.filter(q => q && !keyOnHold(q));
+          const hasCheckableFill = practiceQuestions.some((q) => q && _normDocQuizType(q.type) === 'fill-blank' && typeof q.expectedFill === 'string' && q.expectedFill.trim());
+          const hasCheckableMulti = practiceQuestions.some((q) => q && _normDocQuizType(q.type) === 'multi-select' && Array.isArray(q.correctAnswers) && q.correctAnswers.length > 0);
+          const hasCheckableNumeric = practiceQuestions.some((q) => q && _normDocQuizType(q.type) === 'numeric-response' && q.correctValue !== undefined && q.correctValue !== null && !Number.isNaN(Number(q.correctValue)));
+          const hasCheckableStructured = practiceQuestions.some((q) => {
               const qt = _normDocQuizType(q?.type);
               return (qt === 'sequence-sense' && Array.isArray(q?.items) && q.items.length >= 2 && (Boolean(q?.orderingPrinciple) || Number.isInteger(q?.intentionallyWrongIndex)))
                   || (qt === 'relation-mismatch' && Array.isArray(q?.pairs) && q.pairs.length >= 2 && (Number.isInteger(q?.wrongPairIndex) || Boolean(q?.correctPartnerForWrong)))
@@ -4683,7 +4761,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   || (qt === 'matching' && Array.isArray(q?.pairs) && q.pairs.length >= 2)
                   || (qt === 'ordering' && Array.isArray(q?.items) && q.items.length >= 2);
           });
-          const hasSelfCheckableQuestions = hasCheckableFill || hasCheckableMulti || hasCheckableNumeric || hasCheckableStructured || quizQuestions.some((q) => _normDocQuizType(q?.type) === 'mcq');
+          const hasSelfCheckableQuestions = hasCheckableFill || hasCheckableMulti || hasCheckableNumeric || hasCheckableStructured || practiceQuestions.some(q => _normDocQuizType(q.type) === 'mcq' && _resolveCorrectIdx(q) >= 0);
           // Classify this resource's actual rendered formats, rather than the
           // other quizzes in a packet. Missing types retain legacy MCQ behavior.
           const quizQuestionTypes = quizQuestions.map(q => _normDocQuizType(q?.type));
@@ -4694,12 +4772,15 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const quizHeading = typeof translatedQuizHeading === 'string' && translatedQuizHeading.trim() && translatedQuizHeading !== quizHeadingKey
               ? translatedQuizHeading : openResponsesOnly ? 'Open responses' : multipleChoiceOnly ? 'Multiple Choice' : 'Questions';
           return `
-              <div class="section" id="${_escTxt(item.id)}" style="border-left:4px solid ${tv.color};border-radius:12px;">
+              <div class="section" id="${_escTxt(item.id)}${isTeacher ? '-teacher-key' : ''}" style="border-left:4px solid ${tv.color};border-radius:12px;">
                   ${enhancedHeader}
-                  <div class="quiz-box" data-quiz-id="${_escTxt(item.id)}">
+                  <div class="quiz-box" data-quiz-id="${_escTxt(item.id)}"${quizGraded ? ' data-quiz-graded' : ''}>
                       <h3>${_escTxt(quizHeading)}</h3>
                       ${quizQuestions.map((q, i) => {
                           const itemType = _normDocQuizType(q.type);
+                          const keyUnderReview = keyOnHold(q);
+                          const learnerPractice = !isTeacher && !isWorksheet && !quizGraded && !keyUnderReview;
+                          const quizListen = (part, label) => `<button type="button" class="allo-ka-play" data-ka-mode="browser" data-quiz-read="${part}" data-ka-for="${controlIdBase}_${part}" aria-pressed="false" style="padding:6px 10px;min-height:44px;border:1px solid currentColor;border-radius:8px;font-weight:600;">${label}</button>`;
                           const responseKey = quizId + ':q' + i;
                           const responseKeyAttr = _escTxt(responseKey);
                           const controlIdBase = ('allo_' + (isTeacher ? 'teacher_' : '') + quizId + '_' + i).replace(/[^A-Za-z0-9_-]/g, '_');
@@ -4722,18 +4803,33 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           const reasoningLabel = `${_escQuiz(reasoningPrompt)} <span>(${q.requireReasoning ? 'required' : 'optional'}; reviewed separately from the choice score)</span>`;
                           const reasoningHtml = reasoningPrompt ? `<div data-assessment-reasoning>${isWorksheet ? `<p class="alloflow-response-label">${reasoningLabel}</p>${ruledLines(3)}` : `<label id="${controlIdBase}_reasoning_label" for="${controlIdBase}_reasoning" class="alloflow-response-label">${reasoningLabel}</label><textarea id="${controlIdBase}_reasoning" class="interactive-textarea alloflow-response-input" data-allo-response-key="${responseKeyAttr}:reasoning" data-allo-response-type="reasoning"${labeledResponseAttrs(controlIdBase + '_reasoning_label')} rows="3"${q.requireReasoning ? ' required' : ''} style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-size:0.95rem;resize:vertical"></textarea>`}</div>` : '';
                           const _quizTransferCriteria = Array.isArray(q.transferCriteria) ? q.transferCriteria.filter(v => typeof v === 'string' && v.trim()) : [];
-                          const _quizTransferHtml = (q.transferPrompt || _quizTransferCriteria.length)
+                          const correctIdx = itemType === 'mcq' ? _resolveCorrectIdx(q) : -1;
+                          const correctAttr = quizGraded ? ' data-correct=""' : (!isTeacher && (isWorksheet || keyUnderReview)) ? '' : correctIdx >= 0 ? ` data-correct="${correctIdx}"` : '';
+                          const optsArr = _docMcqOptions(q);
+                          const feedbackId = learnerPractice && correctIdx >= 0 ? controlIdBase + '_feedback' : '';
+                          // Bind the text directly to its radio so the hint follows the displayed
+                          // choice. Never embed an answer list or an instructor note as a hint.
+                          const choiceFeedback = feedbackId && Array.isArray(q.optionFeedback) &&
+                              q.optionFeedback.length === optsArr.length && q.optionFeedback.every(value => typeof value === 'string')
+                              ? q.optionFeedback.map(value => value.trim()) : [];
+                          const hasClues = choiceFeedback.some(Boolean);
+                          if (hasClues && typeof q.explanation === 'string' && q.explanation.trim() && choiceFeedback[correctIdx] !== q.explanation.trim()) {
+                              choiceFeedback[correctIdx] = [choiceFeedback[correctIdx], q.explanation.trim()].filter(Boolean).join(' ');
+                          }
+                          const transferPrompt = typeof q.transferPrompt === 'string' ? q.transferPrompt.trim() : '';
+                          const _quizTransferHtml = (isTeacher || (!quizGraded && !keyUnderReview)) && (transferPrompt || _quizTransferCriteria.length)
                               ? `<div class="alloflow-quiz-transfer" style="margin-top:10px;padding:10px 12px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;">
-                                  <p style="margin:0 0 6px;font-weight:700;color:#312e81;font-size:0.9em;">${_qL('quiz.transfer_heading', 'Apply this idea to a new example (unscored)')}</p>
-                                  ${q.transferPrompt ? `<p style="margin:0 0 6px;color:#1e293b;font-size:0.9em;">${_escQuiz(q.transferPrompt)}</p>` : ''}
+                                  ${hasClues ? '' : `<p style="margin:0 0 6px;font-weight:700;color:#312e81;font-size:0.9em;">${_qL('quiz.ui.apply_this_idea_to_a_new', 'Apply this idea to a new example (unscored)')}</p>`}
+                                  ${transferPrompt ? `<p id="${controlIdBase}_transfer_prompt" data-quiz-spoken="example" style="margin:0 0 6px;color:#1e293b;font-size:0.9em;">${_escQuiz(transferPrompt)}</p>` : ''}
+                                  ${learnerPractice && transferPrompt ? quizListen('example', _qL('quiz.ui.listen_to_example', 'Listen to the new example')) : ''}
                                   ${_quizTransferCriteria.length ? `<ul style="margin:0 0 6px;padding-left:18px;font-size:0.86em;color:#334155;">${_quizTransferCriteria.map(c => `<li>${_escTxt(c)}</li>`).join('')}</ul>` : ''}
-                                  ${isTeacher ? '' : (isWorksheet ? ruledLines(3) : `<textarea class="interactive-textarea alloflow-response-input" rows="3" data-allo-response-key="${responseKeyAttr}:transfer" data-allo-response-type="free-response" aria-label="${_qL('quiz.transfer_heading', 'Apply this idea to a new example')}" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-size:0.92rem;resize:vertical;box-sizing:border-box;"></textarea>`)}
+                                  ${isTeacher ? '' : (isWorksheet ? ruledLines(3) : `<textarea class="interactive-textarea alloflow-response-input" rows="3" data-allo-response-key="${responseKeyAttr}:transfer" data-allo-response-type="unscored-practice" data-allo-response-optional data-allo-part-label="${_qL('quiz.ui.apply_this_idea_to_a_new', 'Apply this idea to a new example (unscored)')}" ${transferPrompt ? `aria-describedby="${controlIdBase}_transfer_prompt" data-allo-question="${_escTxt(transferPrompt)}"` : ''} aria-label="${_qL('quiz.ui.apply_this_idea_to_a_new', 'Apply this idea to a new example')}" style="width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;font-size:0.92rem;resize:vertical;box-sizing:border-box;"></textarea>`)}
                                 </div>`
                               : '';
                           const _quizTeacherExtras = (optList) => {
                               const expText = String(q.explanation || q.rationale || '').trim();
                               if (!isTeacher) {
-                                  return (!quizGraded && !isWorksheet && !cfg.assessmentMode && expText)
+                                  return (learnerPractice && expText)
                                       ? `<details class="alloflow-quiz-explanation-reveal alloflow-keep-closed-print" style="margin-top:8px;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:0.9em;"><summary style="cursor:pointer;font-weight:700;color:#334155;">${_qL('quiz.show_explanation', 'Show explanation')}</summary><p style="margin:6px 0 0;color:#1e293b;">${_escQuiz(expText)}</p></details>`
                                       : '';
                               }
@@ -4755,7 +4851,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               const options = Array.isArray(q.options) ? q.options : [];
                               const correctAnswers = Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
                               const correctMultiIndices = correctAnswers.map((a) => _resolveOptionListIdx(options, a)).filter((idx) => idx >= 0).filter((v, idx, arr) => arr.indexOf(v) === idx).sort((a, b) => a - b);
-                              const multiAttr = !quizGraded && !isTeacher && !isWorksheet && correctMultiIndices.length ? ` data-correct-multi="${correctMultiIndices.join(',')}"` : '';
+                              const multiAttr = learnerPractice && correctMultiIndices.length ? ` data-correct-multi="${correctMultiIndices.join(',')}"` : '';
                               const multiFeedback = multiAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="multi-select"${multiAttr}${questionGroupAttrs}>
@@ -4783,7 +4879,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           }
                           if (itemType === 'fill-blank') {
                               // Practice copies only: graded and assessment exports never carry the answer.
-                              const fillAnswers = quizGraded || isTeacher || isWorksheet ? [] : [q.expectedFill].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : []).filter(v => typeof v === 'string' && v.trim());
+                              const fillAnswers = !learnerPractice ? [] : [q.expectedFill].concat(Array.isArray(q.acceptableAlternatives) ? q.acceptableAlternatives : []).filter(v => typeof v === 'string' && v.trim());
                               const fillPolicy = fillAnswers.length && (q.fillBlankPolicy === 'exact' || q.spellingPolicy === 'exact' || q.blankPolicy === 'exact' || q.caseSensitive === true || q.exactMatch === true) ? ' data-fill-policy="exact"' : '';
                               const fillAttr = fillAnswers.length ? ` data-fill-answers="${_escTxt(fillAnswers.map(v => encodeURIComponent(v.trim())).join('|'))}"${fillPolicy}` : '';
                               const fillFeedback = fillAnswers.length ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
@@ -4855,7 +4951,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                       ? 'item #' + (misplacedPositions[0] + 1) + ' is misplaced'
                                       : 'items #' + misplacedPositions.map((position) => position + 1).join(' and #') + (misplacedPositions.length === 2 && misplacedPositions[1] === misplacedPositions[0] + 1 ? ' are swapped (either counts)' : ' are out of place');
                               const _seqPrincipleIdx = _resolveOptionListIdx(principleOpts, q.orderingPrinciple);
-                              const _seqKeyAttr = !quizGraded && !isTeacher && !isWorksheet ? ` data-sequence-key="${_escTxt(encodeURIComponent(JSON.stringify({ short: shortSequence, verdict: misplacedPositions.length === 0 ? 'yes' : 'no', items1: misplacedPositions.map((p) => p + 1), order: correctOrderNumbers, principleIdx: _seqPrincipleIdx })))}"` : '';
+                              const _seqKeyAttr = learnerPractice ? ` data-sequence-key="${_escTxt(encodeURIComponent(JSON.stringify({ short: shortSequence, verdict: misplacedPositions.length === 0 ? 'yes' : 'no', items1: misplacedPositions.map((p) => p + 1), order: correctOrderNumbers, principleIdx: _seqPrincipleIdx })))}"` : '';
                               const _seqFeedback = _seqKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="sequence-sense"${_seqKeyAttr}${questionGroupAttrs}>
@@ -4897,7 +4993,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               const candidates = Array.isArray(q.candidatePartners) ? q.candidatePartners : [];
                               const _wrongPairIdx = Number.isInteger(q.wrongPairIndex) ? q.wrongPairIndex : 0;
                               const _partnerIdx = _resolveOptionListIdx(candidates, q.correctPartnerForWrong);
-                              const _relKeyAttr = !quizGraded && !isTeacher && !isWorksheet ? ` data-relation-key="${_escTxt(encodeURIComponent(JSON.stringify({ wrongPair: _wrongPairIdx, partner: _partnerIdx })))}"` : '';
+                              const _relKeyAttr = learnerPractice ? ` data-relation-key="${_escTxt(encodeURIComponent(JSON.stringify({ wrongPair: _wrongPairIdx, partner: _partnerIdx })))}"` : '';
                               const _relFeedback = _relKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="relation-mismatch"${_relKeyAttr}${questionGroupAttrs}>
@@ -4925,7 +5021,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               const evidenceOptions = Array.isArray(q.evidenceOptions) ? q.evidenceOptions : [];
                               const _aeAnsIdx = _resolveOptionListIdx(answerOptions, q.correctAnswer);
                               const _aeEvIdx = _resolveOptionListIdx(evidenceOptions, q.correctEvidence);
-                              const _aeKeyAttr = !quizGraded && !isTeacher && !isWorksheet && (_aeAnsIdx >= 0 || _aeEvIdx >= 0) ? ` data-answer-evidence-key="${_escTxt(encodeURIComponent(JSON.stringify({ answer: _aeAnsIdx, evidence: _aeEvIdx })))}"` : '';
+                              const _aeKeyAttr = learnerPractice && (_aeAnsIdx >= 0 || _aeEvIdx >= 0) ? ` data-answer-evidence-key="${_escTxt(encodeURIComponent(JSON.stringify({ answer: _aeAnsIdx, evidence: _aeEvIdx })))}"` : '';
                               const _aeFeedback = _aeKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="answer-evidence"${_aeKeyAttr}${questionGroupAttrs}>
@@ -4948,7 +5044,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           if (itemType === 'numeric-response') {
                               const acceptedUnits = [q.unit, ...(Array.isArray(q.acceptableUnits) ? q.acceptableUnits : [])].filter((value, idx, list) => value && list.indexOf(value) === idx);
                               const toleranceText = q.tolerance !== undefined && q.tolerance !== null ? ` ± ${_escTxt(q.tolerance)}` : '';
-                              const _numKeyAttr = !quizGraded && !isTeacher && !isWorksheet && q.correctValue !== undefined && q.correctValue !== null && !Number.isNaN(Number(q.correctValue)) ? ` data-numeric-key="${_escTxt(encodeURIComponent(JSON.stringify({ value: Number(q.correctValue), tolerance: q.tolerance != null && !Number.isNaN(Number(q.tolerance)) ? Number(q.tolerance) : 0, units: acceptedUnits, requireUnit: Boolean(q.requireUnit && acceptedUnits.length > 0) })))}"` : '';
+                              const _numKeyAttr = learnerPractice && q.correctValue !== undefined && q.correctValue !== null && !Number.isNaN(Number(q.correctValue)) ? ` data-numeric-key="${_escTxt(encodeURIComponent(JSON.stringify({ value: Number(q.correctValue), tolerance: q.tolerance != null && !Number.isNaN(Number(q.tolerance)) ? Number(q.tolerance) : 0, units: acceptedUnits, requireUnit: Boolean(q.requireUnit && acceptedUnits.length > 0) })))}"` : '';
                               const _numFeedback = _numKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="numeric-response"${_numKeyAttr}${questionGroupAttrs}>
@@ -4976,7 +5072,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                   if (rightOrder.every((v, idx) => v === idx)) rightOrder.push(rightOrder.shift());
                               }
                               const expectedLetters = pairs.map((_, idx) => String.fromCharCode(65 + rightOrder.indexOf(idx)));
-                              const matchKeyAttr = !quizGraded && !isTeacher && !isWorksheet && pairs.length >= 2 ? ` data-matching-key="${_escTxt(encodeURIComponent(JSON.stringify(expectedLetters)))}"` : '';
+                              const matchKeyAttr = learnerPractice && pairs.length >= 2 ? ` data-matching-key="${_escTxt(encodeURIComponent(JSON.stringify(expectedLetters)))}"` : '';
                               const matchFeedback = matchKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               const choicesHtml = rightOrder.map((origIdx, letterIdx) => `<li style="margin:4px 0;"><strong>${String.fromCharCode(65 + letterIdx)}.</strong> ${_escQuiz(pairs[origIdx]?.right || pairs[origIdx]?.match || pairs[origIdx]?.answer || '')}</li>`).join('');
                               return `
@@ -5015,7 +5111,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                   if (dispOrder.every((v, idx) => v === idx)) dispOrder.push(dispOrder.shift());
                               }
                               const expectedPositions = dispOrder.map((origIdx) => String(origIdx + 1));
-                              const orderKeyAttr = !quizGraded && !isTeacher && !isWorksheet && canonicalItems.length >= 2 ? ` data-ordering-key="${_escTxt(encodeURIComponent(JSON.stringify(expectedPositions)))}"` : '';
+                              const orderKeyAttr = learnerPractice && canonicalItems.length >= 2 ? ` data-ordering-key="${_escTxt(encodeURIComponent(JSON.stringify(expectedPositions)))}"` : '';
                               const orderFeedback = orderKeyAttr ? `<p id="${controlIdBase}_feedback" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : '';
                               return `
                               <div class="question" data-item-type="ordering"${orderKeyAttr}${questionGroupAttrs}>
@@ -5037,10 +5133,20 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               </div>`;
                           }
                           // Default: MCQ render (existing behavior preserved; stem image now shared via stem)
-                          const correctIdx = _resolveCorrectIdx(q);
-                          const correctAttr = quizGraded ? ' data-correct=""' : correctIdx >= 0 ? ` data-correct="${correctIdx}"` : '';
-                          const optsArr = _docMcqOptions(q);
-                          const feedbackId = !quizGraded && !isTeacher && !isWorksheet && correctIdx >= 0 ? controlIdBase + '_feedback' : '';
+                          const practiceExtras = hasClues ? `
+                              <div data-quiz-choice-support hidden>
+                                  ${quizListen('choice', _qL('quiz.ui.listen_to_feedback', 'Listen to feedback'))}
+                                  <input type="hidden" data-quiz-practice-history data-allo-response-key="${responseKeyAttr}:practice" data-allo-response-type="unscored-practice" data-allo-response-optional data-allo-part-label="${choiceFeedback.every(Boolean) ? _qL('quiz.ui.practice_clues_offered', 'Practice choices in order (feedback offered, unscored)') : _qL('quiz.ui.first_response_and_revisions', 'First response and revisions')}">
+                                  <details data-quiz-practice-sequence hidden>
+                                      <summary style="cursor:pointer;padding:10px 0;">${_qL('quiz.ui.first_response_and_revisions', 'First response and revisions')}</summary>
+                                      <p dir="ltr"></p>
+                                  </details>
+                              </div>` : '';
+                          const transferBlock = hasClues && _quizTransferHtml ? `
+                              <details data-quiz-new-example hidden class="alloflow-keep-closed-print">
+                                  <summary style="cursor:pointer;min-height:44px;align-content:center;font-weight:700;">${_qL('quiz.ui.apply_this_idea_to_a_new', 'Apply this idea to a new example (unscored)')}</summary>
+                                  ${_quizTransferHtml}
+                              </details>` : _quizTransferHtml;
                           return `
                           <div class="question" data-item-type="mcq"${correctAttr}${questionGroupAttrs}>
                               ${stem}
@@ -5049,17 +5155,18 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                       <label class="mcq-label">
                                           ${isWorksheet
                                               ? fillableCircle()
-                                              : `<input type="radio" name="${controlIdBase}_mcq" value="${optIdx}" data-allo-response-key="${responseKeyAttr}:mcq">`}
+                                              : `<input type="radio" name="${controlIdBase}_mcq" value="${optIdx}" data-allo-response-key="${responseKeyAttr}:mcq"${hasClues ? ` data-choice-feedback="${_escTxt(choiceFeedback[optIdx])}"` : ''}>`}
                                           ${Array.isArray(q.optionImageUrls) && q.optionImageUrls[optIdx] ? `<img src="${_escTxt(q.optionImageUrls[optIdx])}" alt="${_escTxt(typeof q.optionImageAltTexts?.[optIdx] === 'string' ? q.optionImageAltTexts[optIdx] : opt)}" style="display:block;max-width:140px;max-height:80px;object-fit:contain;border-radius:4px;border:1px solid #e2e8f0;margin-bottom:4px;background:#fff"/>` : ''}
                                           <span>${optIdx < 26 ? `<span class="alloflow-option-letter" style="font-weight:700;margin-inline-end:4px;">${String.fromCharCode(65 + optIdx)}.</span> ` : ''}${_escQuiz(opt)} ${q.options_en && q.options_en[optIdx] ? `<span${quizTranslationAttrs} style="color:#888; font-size:0.9em;">(${_escQuiz(q.options_en[optIdx])})</span>` : ''}</span>${!isWorksheet && !isTeacher && optIdx < 9 ? `<kbd class="alloflow-keycap" aria-hidden="true">${optIdx + 1}</kbd>` : ''}
                                       </label>
                                   `).join('')}
                               </div>
-                              ${feedbackId ? `<p id="${feedbackId}" class="alloflow-quiz-feedback" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : ''}
+                              ${feedbackId ? `<p id="${feedbackId}" class="alloflow-quiz-feedback" data-quiz-spoken="choice" role="status" aria-live="polite" aria-atomic="true" hidden data-correct-label="${_qL('export.quiz_feedback_correct', 'Correct')}" data-review-label="${_qL('export.quiz_feedback_review', 'Review needed')}" data-unanswered-label="${_qL('export.quiz_feedback_unanswered', 'Unanswered')}" style="margin:0.5rem 0;font-weight:700;"></p>` : ''}
+                              ${practiceExtras}
                               ${reasoningHtml}
-                              ${_quizTransferHtml}
+                              ${transferBlock}
                               ${isTeacher ? (() => { const _mcqLtr = correctIdx >= 0 && correctIdx < 26 ? String.fromCharCode(65 + correctIdx) : ''; const _rawAns = String(q.correctAnswer ?? ''); const _ansDisp = _mcqLtr && _rawAns.trim().toUpperCase() !== _mcqLtr ? `${_mcqLtr}. ${_escQuiz(_rawAns)}` : _escQuiz(_rawAns); return `<p class="answer-key" style="color: #15803d; font-weight: bold; margin-top: 10px;">${t('output.quiz_answer')}: ${_ansDisp}</p>`; })() : ''}
-                              ${_quizTeacherExtras(optsArr)}
+                              ${hasClues ? '' : _quizTeacherExtras(optsArr)}
                           </div>
                       `;
                       }).join('')}
@@ -5306,8 +5413,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                       (function() {
                           var script = document.currentScript;
                           var sec = (script && script.closest && script.closest('[data-faq-section]')) || document.getElementById(${_resourceIdJson});
-                          if (!sec || sec.dataset.alloRuntimeBound === '1') return;
-                          sec.dataset.alloRuntimeBound = '1';
+                          if (!sec || sec.__alloRuntimeBound === '1') return;
+                          sec.__alloRuntimeBound = '1';
                           var items = sec.querySelectorAll('details.alloflow-faq-item');
                           var btnExpand = sec.querySelector('.alloflow-faq-expand');
                           var btnCollapse = sec.querySelector('.alloflow-faq-collapse');
@@ -5790,6 +5897,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           const _savedAns = typeof _savedEntry === 'object' && _savedEntry ? String(_savedEntry.answer || '') : (typeof _savedEntry === 'string' ? _savedEntry : String(_mathSavedResp[`answer:${i}`] || _mathSavedResp[`${item.id}:math:${i}:answer`] || ''));
                           const pNeedsReview = isTeacher && p._verification && p._verification.reviewRequired && !p._verification.teacherReviewed;
                           const pQuestionText = (i + 1) + '. ' + pQ;
+                          const prompts = !cfg.assessmentMode ? [p.practiceTask, ...(Array.isArray(p.practiceCues) ? p.practiceCues.slice(0, 3) : [])]
+                              .filter(s => typeof s === 'string' && s.trim()) : [];
                           return `
                           <div class="alloflow-math-problem${_mathCompact ? ' alloflow-math-compact' : ''}" style="margin-bottom: ${_mathCompact ? 14 : 30}px; border-bottom: 1px dashed #cbd5e1; padding-bottom: ${_mathCompact ? 10 : 20}px; page-break-inside: avoid;">
                               ${pNeedsReview ? `<div class="alloflow-math-verify-note teacher-view" style="margin:0 0 10px 25px;padding:8px 12px;background:#fefce8;border:1px solid #fde047;border-left:4px solid #ca8a04;border-radius:6px;font-size:0.85em;color:#854d0e;font-weight:600;">${_uiL('math.verify_review_notice', 'Teacher review recommended: verify automated solution steps before distributing.')}</div>` : ''}
@@ -5797,6 +5906,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                   <span style="font-weight: bold; color: #475569; font-size: 1.1em;">${i + 1}.</span>
                                   <div class="alloflow-own-font" style="font-size:1.2em; ${_ownFontInline("'Times New Roman', serif")} font-weight:bold; color:#1e293b;">
                                       ${formatMath(pQ)}
+                                      ${prompts.length ? '<div class="alloflow-math-practice" style="font-size:0.85em;font-weight:normal;margin-top:8px;">' +
+                                          prompts.map(s => '<div dir="auto">' + _escTxt(s) + '</div>').join('') + '</div>' : ''}
                                   </div>
                               </div>
                               ${pDiagram ? `<div class="alloflow-math-diagram" style="margin:0 0 14px 25px;padding:12px;background:white;border:1px solid #cbd5e1;border-radius:8px;text-align:center;overflow-x:auto;">${pDiagram}</div>` : ''}
@@ -5854,8 +5965,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                     <script>
                         (function() {
                             var sec = document.getElementById(${_resourceIdJson});
-                            if (!sec || sec.dataset.alloRuntimeBound === '1') return;
-                            sec.dataset.alloRuntimeBound = '1';
+                            if (!sec || sec.__alloRuntimeBound === '1') return;
+                            sec.__alloRuntimeBound = '1';
                             var items = sec.querySelectorAll('details.alloflow-math-solution');
                             var btnShow = sec.querySelector('.alloflow-math-reveal-all');
                             var btnHide = sec.querySelector('.alloflow-math-hide-all');
@@ -6082,7 +6193,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
       } else if (item.type === 'concept-sort') {
           const categories = (item.data.categories || []).filter(c => c && c.id != null);
           const _csValidCatIds = new Set(categories.map(c => c.id));
-          const rawSortItems = item.data.items || [];
+          const rawSortItems = (item.data.items || []).map(ci => ci && item.data.hidePictures === true ? { ...ci, image: null } : ci);
+          const _csReasonRequired = item.data.requireReasons === true;
+          const _csReasonLabel = _csReasonRequired ? _uiL('resource_nav.adjust.require_label', 'Required') : _uiL('concept_sort.placement_reason_requested', 'Teacher asked');
           const _csIndexedItems = rawSortItems.map((ci, rawIndex) => ({ ci, originalIndex: rawIndex })).filter(entry => entry.ci && entry.ci.isSelected !== false && entry.ci.selected !== false);
           const _csFilteredEntries = !isTeacher
               ? _csIndexedItems.filter(entry => entry.ci.categoryId !== '__uncategorized' && (!_csValidCatIds.size || !entry.ci.categoryId || _csValidCatIds.has(entry.ci.categoryId)))
@@ -6114,9 +6227,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const _csImgPx = _csImgPxMap[cfg.conceptSortImageSize] || _csImgPxMap.medium;
           const _csCanSelfCheck = cfg.assessmentMode !== true;
           // Cards the teacher marked "Ask why" get a writing line on paper copies.
-          const _csAskOnPaper = (ci) => ci && ci.askReason === true && !isTeacher && !(cfg.conceptSortInteractive !== false && !isWorksheet);
+          const _csAskOnPaper = (ci) => ci && (_csReasonRequired || ci.askReason === true) && !isTeacher && !(cfg.conceptSortInteractive !== false && !isWorksheet);
           // On the interactive page the same card gets an optional typed note, saved with the response.
-          const _csAskTyped = (ci) => ci && ci.askReason === true && !isTeacher && !isWorksheet && cfg.conceptSortInteractive !== false;
+          const _csAskTyped = (ci) => ci && (_csReasonRequired || ci.askReason === true) && !isTeacher && !isWorksheet && cfg.conceptSortInteractive !== false;
 
           const categoryCardsHtml = `
               <div class="alloflow-cs-categories" data-cs-section="${_escTxt(item.id)}" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;" role="list" aria-label="${_uiL('a11y.sorting_categories', 'Sorting categories')}">
@@ -6126,6 +6239,12 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                           <div role="listitem" class="alloflow-cs-dropzone" data-category-id="${_escTxt(cat.id)}" data-category-label="${_escTxt(cat.label)}" data-category-color="${catColor}" style="flex: 1; min-width: 160px; border: 2px solid ${catColor}; border-radius: 12px; background: ${catColor}11; padding: 14px 12px; text-align: center; break-inside: avoid; page-break-inside: avoid;">
                               <div class="alloflow-cs-category-kicker" style="font-size: max(12px, 0.7em); text-transform: uppercase; letter-spacing: 0.05em; color: ${catColor}; font-weight: bold; margin-bottom: 4px;">${_uiL('export.cs_category', 'Category')}</div>
                               <div class="alloflow-cs-category-label" style="font-size: 1.05em; font-weight: bold; color: #1e293b;">${_escTxt(cat.label)}</div>
+                    ${typeof cat.sortHint === 'string' && cat.sortHint ? '<div class="alloflow-cs-hint" style="margin-top:6px;font-size:0.9em;">' +
+                      (cat.hintOnDemand && !isWorksheet && !isTeacher && cfg.conceptSortInteractive !== false
+                        ? '<details><summary>' + _uiL('resource_nav.adjust.category_hint', 'Category hint') + '</summary>' + _escTxt(cat.sortHint) + '</details>'
+                        : _escTxt(cat.sortHint)) + '</div>' : ''}
+                    ${typeof cat.sortExample === 'string' && cat.sortExample ? '<div class="alloflow-cs-example" style="margin-top:6px;font-size:0.9em;"><strong>' +
+                      _uiL('resource_nav.adjust.model', 'Example only') + '</strong> · ' + _escTxt(cat.sortExample) + '</div>' : ''}
                               ${(cfg.conceptSortInteractive !== false && !isWorksheet) ? `<button type="button" class="alloflow-cs-place-btn" data-place-for="${_escTxt(cat.id)}" disabled style="margin-top:8px;padding:7px 10px;background:#4f46e5;color:#fff;border:0;border-radius:6px;font-weight:700;cursor:pointer;">${_uiL('export.cs_place_in', 'Place selected item in {category}', { category: cat.label })}</button>` : ''}
                               <div class="alloflow-cs-dropzone-target" data-dropzone-for="${_escTxt(cat.id)}" style="margin-top: 10px; min-height: 36px; border: 2px dashed transparent; border-radius: 6px; transition: border-color 0.15s; display: none;"></div>
                           </div>
@@ -6154,8 +6273,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               ${imageHtml}
                               <div class="alloflow-cs-item-text" style="flex: 1; min-width: 0; font-size: 1em; line-height: 1.5; color: #1e293b; overflow-wrap: anywhere;">${_escTxt(ci.content)}</div>
                               ${!isTeacher && !(cfg.conceptSortInteractive !== false && !isWorksheet) ? `<div class="alloflow-cs-write" aria-hidden="true" style="flex: 0 1 9rem; min-width: 6rem; align-self: flex-end; font-size: max(12px, 0.75em); color: #475569;">${_uiL('export.cs_category', 'Category')}<div style="border-bottom: 1.5px solid #64748b; height: 1.6em;"></div></div>` : ''}
-                              ${_csAskTyped(ci) ? `<div class="alloflow-cs-reason" data-cs-ask-reason="true" style="flex: 1 0 100%;"><label for="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" class="alloflow-response-label" style="display: block; font-size: max(12px, 0.8em); font-weight: 700; color: #3730a3;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_uiL('concept_sort.placement_reason_requested', 'Teacher asked')})</span></label><textarea id="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" rows="2" class="interactive-textarea alloflow-response-input" data-allo-response-key="${_escTxt((item.id || 'concept-sort') + ':concept-sort:' + originalIndex + ':reason')}" data-allo-response-type="free-response" data-allo-part-label="${_uiL('concept_sort.your_reason_label', 'Your note')}" data-allo-question="${csQuestionLabel}" style="width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px; border: 1px solid #94a3b8; border-radius: 6px; resize: vertical;"></textarea></div>` : ''}
-                              ${_csAskOnPaper(ci) ? `<div class="alloflow-cs-reason-line" data-cs-ask-reason="true" style="flex: 1 0 100%; font-size: max(12px, 0.8em); color: #3730a3; font-weight: 700;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_uiL('concept_sort.placement_reason_requested', 'Teacher asked')})</span><div aria-hidden="true" style="border-bottom: 1.5px solid #64748b; height: 1.6em;"></div></div>` : ''}
+                              ${_csAskTyped(ci) ? `<div class="alloflow-cs-reason" data-cs-ask-reason="true" style="flex: 1 0 100%;"><label for="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" class="alloflow-response-label" style="display: block; font-size: max(12px, 0.8em); font-weight: 700; color: #3730a3;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_csReasonLabel})</span></label><textarea ${_csReasonRequired ? 'required aria-required="true" ' : ''}id="alloflow-cs-reason-${_escTxt(String(item.id || 'cs').replace(/[^A-Za-z0-9_-]/g, '_'))}-${originalIndex}" rows="2" class="interactive-textarea alloflow-response-input" data-allo-response-key="${_escTxt((item.id || 'concept-sort') + ':concept-sort:' + originalIndex + ':reason')}" data-allo-response-type="free-response" data-allo-part-label="${_uiL('concept_sort.your_reason_label', 'Your note')}" data-allo-question="${csQuestionLabel}" style="width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px; border: 1px solid #94a3b8; border-radius: 6px; resize: vertical;"></textarea></div>` : ''}
+                              ${_csAskOnPaper(ci) ? `<div class="alloflow-cs-reason-line" data-cs-ask-reason="true" style="flex: 1 0 100%; font-size: max(12px, 0.8em); color: #3730a3; font-weight: 700;">${_uiL('concept_sort.placement_reason_prompt', 'Why does this fit here?')} <span style="font-weight: 400; color: #475569;">(${_csReasonLabel})</span><div aria-hidden="true" style="border-bottom: 1.5px solid #64748b; height: 1.6em;"></div></div>` : ''}
                               ${!isTeacher && !isWorksheet ? `<select hidden class="alloflow-cs-response" data-allo-response-key="${_escTxt((item.id || 'concept-sort') + ':concept-sort:' + originalIndex + ':category')}" data-allo-response-type="concept-sort" data-allo-part-label="${_uiL('export.cs_category', 'Category')}" data-allo-question="${csQuestionLabel}" aria-label="${_uiL('export.cs_item_placement', 'Category placement for concept sort item {n}', { n: idx + 1 })}"><option value="">${_uiL('export.cs_not_sorted', 'Not sorted')}</option>${categories.map(cat => `<option value="${_escTxt(cat.id)}">${_escTxt(cat.label)}</option>`).join('')}</select>` : ''}
                           </div>
                       `;
@@ -6174,7 +6293,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               <div class="alloflow-cs-answer-card" style="flex: 1; min-width: 200px; border: 1px solid ${catColor}55; border-radius: 6px; overflow: hidden; break-inside: avoid; page-break-inside: avoid;">
                                   <div class="alloflow-cs-answer-head" style="background: ${catColor}; color: white; font-size: 0.9em; font-weight: bold; padding: 8px 12px;">${_escTxt(cat.label)}</div>
                                   <ul class="alloflow-cs-answer-items" style="margin: 0; padding: 10px 12px 10px 28px; color: #475569; font-size: 0.9em;">
-                                      ${catItems.map(ci => `<li style="margin-bottom: 4px;">${_escTxt(ci.content)}${ci.askReason === true ? ` <span class="alloflow-cs-ask-reason-key" style="font-size: 0.85em; font-weight: 700; color: #3730a3;">(${_uiL('concept_sort.ask_reason_short', 'Ask why')})</span>` : ''}</li>`).join('')}
+                                      ${catItems.map(ci => `<li style="margin-bottom: 4px;">${_escTxt(ci.content)}${_csReasonRequired || ci.askReason === true ? ` <span class="alloflow-cs-ask-reason-key" style="font-size: 0.85em; font-weight: 700; color: #3730a3;">(${_uiL('concept_sort.ask_reason_short', 'Ask why')}${_csReasonRequired ? ' · ' + _csReasonLabel : ''})</span>` : ''}</li>`).join('')}
                                   </ul>
                               </div>
                           `;
@@ -6184,7 +6303,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           `;
 
           const interactiveControlsHtml = (cfg.conceptSortInteractive !== false && !isWorksheet) ? `
-              <div class="alloflow-cs-controls" data-cs-section="${_escTxt(item.id)}" data-cs-copy-score="${_uiL('export.cs_score', '{correct} of {total} correct')}" data-cs-copy-review="${_uiL('export.cs_to_review', '{n} to review')}" data-cs-copy-unsorted="${_uiL('export.cs_unsorted', '{n} unsorted')}" data-cs-copy-selected="${_uiL('export.cs_selected', 'Selected {item}. Choose a category.')}" data-cs-copy-placed="${_uiL('export.cs_placed', 'Placed {item} in {category}.')}" data-cs-copy-select-aria="${_uiL('export.cs_select_aria', 'Select sortable item: {item}')}" data-cs-copy-selected-aria="${_uiL('export.cs_selected_aria', 'Selected sortable item: {item}')}" style="display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 6px; align-items:center;">
+              <div class="alloflow-cs-controls" ${_csReasonRequired ? 'data-cs-copy-reason="' + _uiL('resource_nav.adjust.need_reason', 'Give a reason for each placement before checking. Reasons do not change your score.') + '"' : ''} data-cs-section="${_escTxt(item.id)}" data-cs-copy-score="${_uiL('export.cs_score', '{correct} of {total} correct')}" data-cs-copy-review="${_uiL('export.cs_to_review', '{n} to review')}" data-cs-copy-unsorted="${_uiL('export.cs_unsorted', '{n} unsorted')}" data-cs-copy-selected="${_uiL('export.cs_selected', 'Selected {item}. Choose a category.')}" data-cs-copy-placed="${_uiL('export.cs_placed', 'Placed {item} in {category}.')}" data-cs-copy-select-aria="${_uiL('export.cs_select_aria', 'Select sortable item: {item}')}" data-cs-copy-selected-aria="${_uiL('export.cs_selected_aria', 'Selected sortable item: {item}')}" style="display:flex; gap:8px; flex-wrap:wrap; margin:14px 0 6px; align-items:center;">
                   ${_csCanSelfCheck ? '<button type="button" class="alloflow-cs-check-btn" style="padding:8px 16px; background:#4f46e5; color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:0.9em;"><span aria-hidden="true">🎯 </span>' + _uiL('export.cs_check', 'Check my sort') + '</button>' : ''}
                   <button type="button" class="alloflow-cs-reset-btn" style="padding:8px 16px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; border-radius:8px; font-weight:600; cursor:pointer; font-size:0.85em;"><span aria-hidden="true">↻ </span>${_uiL('ui_common.reset', 'Reset')}</button>
                   <div class="alloflow-cs-results" role="status" aria-live="polite" aria-atomic="true" style="font-size:0.95em; font-weight:700; color:#1e293b; margin-left:0.5rem;"></div>
@@ -7224,7 +7343,21 @@ function projectStudentGuideData(data, mode) {
                   const guidedOwnText = noteHideAnswers ? '' : d.notesExtra;
                   const guidedTypable = noteTypable && (noteHideAnswers || (!blanks.some(b => b && noteText(b.studentAnswer)) && !noteText(guidedOwnText)));
                   const showTeacherBlankKey = isTeacher && cfg.includeTeacherKey !== false && cfg.assessmentMode !== true;
-                  const itemsHtml = blanks.map((b, i) => {
+                  const lines = blanks.map((b, i) => ({ b, i }));
+                  if (Array.isArray(d.guidedExamples)) {
+                      for (const ex of d.guidedExamples) {
+                          if (Number.isInteger(ex?.at) && ex.at >= 0 && typeof ex.text === 'string' && ex.text.trim()) {
+                              lines.splice(ex.at, 0, { b: ex, example: ex.text });
+                          }
+                      }
+                  }
+                  const wordBank = d.showWordBank === true && !cfg.assessmentMode && !d.answerKeysWithheld
+                      ? [...new Set(blanks.filter(b => !b?.keyWithheld && !b?.answerWithheld && typeof b?.answer === 'string')
+                          .map(b => b.answer.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)) : [];
+                  const itemsHtml = lines.map(({ b, i, example }, n) => {
+                      const section = typeof b?.heading === 'string' && b.heading && b.heading !== lines[n - 1]?.b?.heading
+                          ? '<strong>' + escapeHtml(b.heading) + '</strong><br>' : '';
+                      if (example) return '<li class="alloflow-gn-example" style="list-style:none;margin:6px 0;">' + section + escapeHtml(example) + '</li>';
                       const teacherKeyAns = showTeacherBlankKey ? String((b && (b.answer || b.expectedAnswer)) || '').trim() : '';
                       const studentAns = noteHideAnswers ? '' : String((b && b.studentAnswer) || '').trim();
                       const ans = teacherKeyAns || studentAns;
@@ -7233,15 +7366,17 @@ function projectStudentGuideData(data, mode) {
                           : guidedTypable
                           ? `<input type="text" class="interactive-blank alloflow-response-input" data-allo-response-key="${_escTxt((item.id || 'note-taking') + ':note:blank:' + i)}" data-allo-response-type="free-response" data-allo-part-label="${_escTxt(XL('note_guided_n', 'Guided note {n}', { n: i + 1 }))}" data-allo-question="${_escTxt(((b && (b.before || b.after)) ? ((b.before || '') + ' ___ ' + (b.after || '')).trim() : XL('note_guided_n', 'Guided note {n}', { n: i + 1 })))}" aria-label="${_escTxt(XL('note_guided_missing_n', 'Missing words for guided note {n}', { n: i + 1 }))}" style="width:11em; max-width:100%; padding:4px 8px; border:1px solid #94a3b8; border-radius:6px; font:inherit;">`
                           : (isWorksheet ? fillableBlank() : '<span style="color:#94a3b8;">________</span>');
-                      return `<li style="font-size:0.95em; color:#1e293b; margin-bottom:4px;">${escapeHtml(b && b.before || '')}${filled}${escapeHtml(b && b.after || '')}</li>`;
+                      return `<li value="${i + 1}" style="font-size:0.95em; color:#1e293b; margin-bottom:4px;">${section}${escapeHtml(b && b.before || '')}${filled}${escapeHtml(b && b.after || '')}</li>`;
                   }).join('');
-                  const blanksBlock = blanks.length
+                  const blanksBlock = lines.length
                       ? `<ol style="margin:0 0 8px; padding-left:20px;">${itemsHtml}</ol>`
                       : '<div style="font-size:0.85em; color:#64748b; font-style:italic;">' + escapeHtml(XL('note_no_blanks', 'No guided-note blanks for this entry.')) + '</div>';
                   const own = (guidedOwnText || '').trim()
                       ? `<div style="background:#eef2ff; border-radius:6px; padding:10px; margin-top:8px;"><div style="font-size:max(12px, 0.75em); font-weight:bold; text-transform:uppercase; color:#3730a3; margin-bottom:4px;">${escapeHtml(NL('own_notes', 'My Own Notes'))}</div><div style="font-size:0.95em; color:#1e293b; line-height:1.5; white-space:pre-wrap;">${escapeHtml(guidedOwnText)}</div></div>`
                       : guidedTypable ? noteTypingSection(NL('own_notes', 'My Own Notes'), '#eef2ff', 'own-notes', 4) : isWorksheet ? noteWritingSection(NL('own_notes', 'My Own Notes'), '#eef2ff', 4) : '';
-                  return blanksBlock + own;
+                  const bankHtml = wordBank.length ? '<div class="alloflow-gn-bank" style="padding:10px;margin-bottom:10px;border:1px solid #047857;border-radius:8px;"><strong>' +
+                      escapeHtml(_uiL('resource_nav.adjust.word_bank', 'Word bank')) + '</strong> · ' + escapeHtml(wordBank.join(' · ')) + '</div>' : '';
+                  return bankHtml + blanksBlock + own;
               }
               if (tt === 'q-and-a') {
                   const pairs = (Array.isArray(d.pairs) ? d.pairs : []).filter(p => p && ((p.question || '').trim() || (p.answer || '').trim()));
@@ -8036,12 +8171,18 @@ function projectStudentGuideData(data, mode) {
               const _secSummaryHtml = (s && typeof s.summary === 'string' && s.summary.trim())
                   ? ('<p class="alloflow-anchor-summary alloflow-own-font" style="margin:6px 0 2px;' + _acBFStyle + 'font-size:1em;color:#475569;font-style:italic;">' + escapeHtml(s.summary.trim()) + '</p>')
                   : '';
-              const _bulletsHtml = _acInteractive
+              const _acMarkedPoint = (b, i) => {
+                    const value = _acBulletText(b);
+                    const term = typeof s.keyTerms?.[i] === 'string' && s.keyTerms[i];
+                    const at = term ? value.indexOf(term) : -1;
+                    return at < 0 ? escapeHtml(value) : escapeHtml(value.slice(0, at)) + '<mark>' + escapeHtml(term) + '</mark>' + escapeHtml(value.slice(at + term.length));
+                  };
+                  const _bulletsHtml = _acInteractive
                   ? (bullets.length
                       ? ('<ul style="margin:6px 0 0;padding-left:2px;list-style:none;">' + bullets.map((_, bIdx) => '<li style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="color:' + m.hex + ';font-weight:bold;line-height:1.3;">&#8226;</span>' + (isWorksheet ? fillableBlank(200) : ('<input type="text" class="interactive-blank alloflow-response-input alloflow-own-font" data-allo-response-key="' + _escTxt(String(item.id || 'ac') + ':ac:' + String((s && s.id) || i) + ':' + bIdx + ':free-response') + '" data-allo-response-type="free-response" data-allo-question="' + _escTxt(label + ' (' + (bIdx + 1) + ')') + '" aria-label="' + _escTxt(label + ' ' + (bIdx + 1)) + '" placeholder="' + _uiL('placeholders.type_answer_here', 'Type your answer...') + '" style="' + _acBFStyle + 'flex:1;min-width:140px;font-size:1.05em;">')) + '</li>').join('') + '</ul>')
                       : ('<div class="alloflow-own-font" style="' + _acBFStyle + 'font-size:0.95em;color:#64748b;font-style:italic;">(' + _uiL('anchor_chart.section_left_blank', 'your teacher left this section blank') + ')</div>'))
                   : (bullets.length
-                      ? ('<ul style="margin:6px 0 0;padding-left:2px;list-style:none;">' + bullets.map(b => '<li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:3px;"><span style="color:' + m.hex + ';font-weight:bold;line-height:1.3;">&#8226;</span><span class="alloflow-own-font" style="' + _acBFStyle + 'font-size:1.15em;color:#2d3748;line-height:1.3;">' + escapeHtml(_acBulletText(b)) + '</span></li>').join('') + '</ul>')
+                      ? ('<ul style="margin:6px 0 0;padding-left:2px;list-style:none;">' + bullets.map((b, i) => '<li style="display:flex;align-items:flex-start;gap:8px;margin-bottom:3px;"><span style="color:' + m.hex + ';font-weight:bold;line-height:1.3;">&#8226;</span><span class="alloflow-own-font" style="' + _acBFStyle + 'font-size:1.15em;color:#2d3748;line-height:1.3;">' + _acMarkedPoint(b, i) + '</span></li>').join('') + '</ul>')
                       : ('<div class="alloflow-own-font" style="' + _acBFStyle + 'font-size:0.95em;color:#9ca3af;font-style:italic;">(empty)</div>'));
               const _akRaw = isTeacher && s && s.answerKey ? (Array.isArray(s.answerKey) ? s.answerKey.map((x) => String(x || '').trim()).filter(Boolean).join('; ') : String(s.answerKey).trim()) : '';
               const _akHtml = _akRaw ? ('<div class="answer-key" style="margin-top:8px;padding:6px 8px;background:#eef2ff;border-left:3px solid #4f46e5;border-radius:4px;font-size:0.92em;color:#1e1b4b;"><strong>' + _uiL('brainstorm.answer_key', 'Answer Key') + ':</strong> ' + escapeHtml(_akRaw) + '</div>') : '';
@@ -9178,7 +9319,7 @@ function projectStudentGuideData(data, mode) {
       const _submissionSaveButton = _hasSubmission ? `
         <div id="alloflow-save-cta" style="margin:32px auto 16px;text-align:center;padding:18px 20px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;max-width:600px;break-inside:avoid;page-break-inside:avoid;">
           <p style="margin:0 0 12px 0;font-size:1.05rem;color:#166534;font-weight:700;">${_rt('doneTitle')}</p>
-          <p style="margin:0 0 16px 0;font-size:0.9rem;color:#475569;">${_rt(_mailboxTarget ? 'encryptedMailboxDescription' : 'encryptedFileDescription')}</p>
+          <p data-allo-file-description="${_rt('encryptedFileDescription')}" style="margin:0 0 16px 0;font-size:0.9rem;color:#475569;">${_rt(_mailboxTarget ? 'encryptedMailboxDescription' : 'encryptedFileDescription')}</p>
           <button type="button" id="alloflow-save-submission-btn" style="padding:10px 22px;background:#15803d;color:white;border:none;border-radius:8px;font-weight:700;font-size:0.95rem;cursor:pointer;box-shadow:0 1px 4px rgba(21,128,61,0.22);">📝 ${_rt('saveMyWork')}</button>
           <p style="margin:12px 0 0 0;font-size:max(12px, 0.75rem);color:#475569;">🔐 ${_rt('encryptionHelp')}</p>
         </div>
@@ -9313,9 +9454,10 @@ function projectStudentGuideData(data, mode) {
                                         } catch (fetchErr) {
                                             throw new Error(fetchErr && fetchErr.name === 'AbortError' ? 'no answer in time' : 'offline');
                                         } finally { if (partTimer) clearTimeout(partTimer); }
-                                        if (!parsedResp || parsedResp.ok !== true) throw new Error((parsedResp && parsedResp.e) || ('the mailbox rejected part ' + (partIdx + 1)));
+                                        if (!resp || resp.ok === false || !parsedResp || parsedResp.ok !== true) throw new Error((parsedResp && parsedResp.e) || ('the mailbox rejected part ' + (partIdx + 1)));
                                         receipt = parsedResp;
                                     }
+                                    if (!receipt || typeof receipt.filename !== 'string' || !receipt.filename.trim()) throw new Error('missing file receipt');
                                     mailboxDelivered = true;
                                     btn.textContent = String.fromCharCode(10003) + ' ' + window.__alloflowText('sent', 'Sent to your teacher');
                                     window.__alloflowNotify(window.__alloflowText('sentToTeacher', 'Your encrypted work was sent to your teacher') + (receipt && receipt.filename ? ' (' + receipt.filename + ')' : '') + '.', 'success');
@@ -9330,7 +9472,7 @@ function projectStudentGuideData(data, mode) {
                             var subDir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
                             var subHeading = window.__alloflowText('submissionFor', 'Submission for {name}', { name: nickname });
                             var subDocId = String(payload.documentId || '').slice(0, 8);
-                            var subHtml = '<!DOCTYPE html><html lang="' + _esc(subLang) + '" dir="' + subDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="alloflow-document-id" content="' + _esc(payload.documentId) + '"><title>' + _esc(subHeading) + ' — ' + _esc(payload.docTitle) + '</title><style>:root{color-scheme:light dark}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;min-height:100vh;background:#f8fafc;color:#1e293b}main{max-width:650px;margin:0 auto;padding:3rem 1.25rem;text-align:center}h1{color:#0f3d63}.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:24px;margin-top:24px;box-shadow:0 8px 24px rgba(15,23,42,.08)}.tag{display:inline-block;background:#dbeafe;color:#1e3a8a;padding:5px 12px;border-radius:999px;font-size:.85rem;font-weight:700}.muted{font-size:.85rem;color:#475569;margin-top:16px}.doc-id{font-family:ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}@media(prefers-color-scheme:dark){body{background:#020617;color:#f8fafc}h1{color:#f8fafc}.card{background:#1e293b;border-color:#64748b;box-shadow:none}.tag{background:#1d4ed8;color:#fff}.muted{color:#e2e8f0}}@media(forced-colors:active){.card,.tag{border:2px solid CanvasText}.tag{background:Canvas;color:CanvasText}}</style></head><body><main><h1>📝 ' + _esc(subHeading) + '</h1><div class="card"><p><strong>' + _esc(window.__alloflowText('worksheetLabel', 'Worksheet')) + ':</strong> ' + _esc(payload.docTitle) + '</p><p><strong>' + _esc(window.__alloflowText('savedLabel', 'Saved')) + ':</strong> ' + _esc(new Date().toLocaleString(subLang)) + '</p>' + (subDocId ? '<p class="doc-id"><strong>' + _esc(window.__alloflowText('resourceIdLabel', 'Resource ID')) + ':</strong> ' + _esc(subDocId) + '</p>' : '') + '<p class="tag">🔐 ' + _esc(window.__alloflowText('encryptedClassKey', 'Encrypted with class key')) + '</p><p class="muted">' + _esc(window.__alloflowText('encryptedFileHelp', 'This file contains encrypted responses. Open it in AlloFlow (Document Builder → Import submissions) with the matching class key file to decrypt it.')) + '</p></div><' + 'script type="application/json" id="alloflow-submission">' + JSON.stringify(fileJson).replace(/</g, '\\\\u003c') + '<' + '/script></main></body></html>';
+                            var subHtml = '<!DOCTYPE html><html lang="' + _esc(subLang) + '" dir="' + subDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; object-src &#39;none&#39;;"><meta name="alloflow-document-id" content="' + _esc(payload.documentId) + '"><title>' + _esc(subHeading) + ' — ' + _esc(payload.docTitle) + '</title><style>:root{color-scheme:light dark}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;min-height:100vh;background:#f8fafc;color:#1e293b}main{max-width:650px;margin:0 auto;padding:3rem 1.25rem;text-align:center}h1{color:#0f3d63}.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:24px;margin-top:24px;box-shadow:0 8px 24px rgba(15,23,42,.08)}.tag{display:inline-block;background:#dbeafe;color:#1e3a8a;padding:5px 12px;border-radius:999px;font-size:.85rem;font-weight:700}.muted{font-size:.85rem;color:#475569;margin-top:16px}.doc-id{font-family:ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}@media(prefers-color-scheme:dark){body{background:#020617;color:#f8fafc}h1{color:#f8fafc}.card{background:#1e293b;border-color:#64748b;box-shadow:none}.tag{background:#1d4ed8;color:#fff}.muted{color:#e2e8f0}}@media(forced-colors:active){.card,.tag{border:2px solid CanvasText}.tag{background:Canvas;color:CanvasText}}</style></head><body><main><h1>📝 ' + _esc(subHeading) + '</h1><div class="card"><p><strong>' + _esc(window.__alloflowText('worksheetLabel', 'Worksheet')) + ':</strong> ' + _esc(payload.docTitle) + '</p><p><strong>' + _esc(window.__alloflowText('savedLabel', 'Saved')) + ':</strong> ' + _esc(new Date().toLocaleString(subLang)) + '</p>' + (subDocId ? '<p class="doc-id"><strong>' + _esc(window.__alloflowText('resourceIdLabel', 'Resource ID')) + ':</strong> ' + _esc(subDocId) + '</p>' : '') + '<p class="tag">🔐 ' + _esc(window.__alloflowText('encryptedClassKey', 'Encrypted with class key')) + '</p><p class="muted">' + _esc(window.__alloflowText('encryptedFileHelp', 'This file contains encrypted responses. Open it in AlloFlow (Document Builder → Import submissions) with the matching class key file to decrypt it.')) + '</p></div><' + 'script type="application/json" id="alloflow-submission">' + JSON.stringify(fileJson).replace(/</g, '\\\\u003c') + '<' + '/script></main></body></html>';
                             var blob = new Blob([subHtml], { type: 'text/html;charset=utf-8' });
                             var url2 = URL.createObjectURL(blob);
                             var a = document.createElement('a');
@@ -12145,7 +12287,7 @@ function projectStudentGuideData(data, mode) {
                 }
               } catch (e) {}
               clearHi(active.spans);
-              setPlayButton(active.btn, "\u{1F50A} Read aloud", false);
+              setPlayButton(active.btn, active.btn.getAttribute("data-quiz-read-label") || "\u{1F50A} Read aloud", false);
               if (active.stopBtn) { try { active.stopBtn.remove(); } catch (e) {} }
               active = null;
             }
@@ -12230,6 +12372,14 @@ function projectStudentGuideData(data, mode) {
               var id = btn.getAttribute("data-ka-for");
               var sec = btn.closest(".section") || document;
               var spans = Array.prototype.slice.call(sec.querySelectorAll(".ka-s"));
+              var readPart = btn.getAttribute('data-quiz-read');
+              if (readPart) {
+                var question = btn.closest('.question');
+                var spoken = question && question.querySelector(readPart === 'choice' ? '[data-quiz-spoken="choice"]' : '[data-quiz-spoken="example"]');
+                if (!spoken || spoken.hidden) return;
+                spans = [spoken];
+                if (!btn.hasAttribute('data-quiz-read-label')) btn.setAttribute('data-quiz-read-label', btn.textContent);
+              }
               var mode = btn.getAttribute('data-ka-mode') || 'embedded';
               var audios = [];
               if (mode === 'browser') {
@@ -14244,8 +14394,8 @@ function projectStudentGuideData(data, mode) {
                     var bindGlossaryMatching = function(sec) {
                         if (!sec) return;
                         var checkBtn = sec.querySelector('.alloflow-gm-check-btn');
-                        if (checkBtn && !checkBtn.getAttribute('data-gm-bound')) {
-                            checkBtn.setAttribute('data-gm-bound', '1');
+                        if (checkBtn && !checkBtn.__alloGmBound) {
+                            checkBtn.__alloGmBound = '1';
                             checkBtn.addEventListener('click', function() {
                                 updateGlossaryMatching(sec);
                                 var inputs = Array.from(sec.querySelectorAll('input[data-allo-response-type="match"]'));
@@ -14271,8 +14421,8 @@ function projectStudentGuideData(data, mode) {
                             });
                         }
                         var resetBtn = sec.querySelector('.alloflow-gm-reset-btn');
-                        if (resetBtn && !resetBtn.getAttribute('data-gm-bound')) {
-                            resetBtn.setAttribute('data-gm-bound', '1');
+                        if (resetBtn && !resetBtn.__alloGmBound) {
+                            resetBtn.__alloGmBound = '1';
                             resetBtn.addEventListener('click', function() {
                                 delete sec.dataset.gmChecked;
                                 sec.querySelectorAll('input[data-allo-response-type="match"]').forEach(function(inp) {
@@ -14286,8 +14436,8 @@ function projectStudentGuideData(data, mode) {
                                 updateGlossaryMatching(sec);
                             });
                         }
-                        if (!sec.getAttribute('data-gm-keys-bound')) {
-                            sec.setAttribute('data-gm-keys-bound', '1');
+                        if (!sec.__alloGmKeysBound) {
+                            sec.__alloGmKeysBound = '1';
                             sec.addEventListener('keydown', function(e) {
                                 if (e.key !== 'Enter') return;
                                 var cur = e.target;
@@ -14667,7 +14817,12 @@ function projectStudentGuideData(data, mode) {
                 const _collectNamedResponses = () => {
                     const out = {};
                     Object.keys(_responseGroups).slice(0, 500).forEach((key) => {
-                        const value = _responseValue(_responseGroups[key]);
+                        const controls = _responseGroups[key];
+                        const value = _responseValue(controls);
+                        // Allow local draft recovery without sharing an unfinished explanation.
+                        if (controls.some(c => c.hasAttribute('data-allo-dir-private')) &&
+                            (controls.length !== 1 || controls[0]._alloDirIncluded !== value ||
+                              !controls[0].closest('.alloflow-dir-answer')?.querySelector('[data-dir-include]')?.checked)) return;
                         if (value && value !== '[]') out[_responsePayloadKey(key)] = value;
                     });
                     return out;
@@ -14700,7 +14855,7 @@ function projectStudentGuideData(data, mode) {
                         if (!responseType && key.indexOf(':reflection:') >= 0) responseType = 'reflection';
                         if (!responseType) responseType = control.tagName === 'TEXTAREA' ? 'free-response' : 'structured-response';
                         let question = clean(control.getAttribute('data-allo-question'), 500);
-                        if (questionEl) {
+                        if (questionEl && !(keyPart === 'transfer' && question)) {
                             const prompt = questionEl.querySelector('p strong');
                             if (prompt) question = clean(prompt.textContent, 500).replace(/^\\d+\\.\\s*/, '');
                         }
@@ -14758,7 +14913,8 @@ function projectStudentGuideData(data, mode) {
                             responseType: responseType,
                             partLabel: clean(control.getAttribute('data-allo-part-label'), 100) || partLabels[keyPart] || clean(keyPart.replace(/[-_]+/g, ' '), 100) || 'Response',
                             valueLabels: valueLabels,
-                            manualReview: aiFreeformTypes.indexOf(responseType) === -1
+                            manualReview: aiFreeformTypes.indexOf(responseType) === -1,
+                        ...(responseType === 'unscored-practice' ? { scored: false } : {})
                         });
                     });
                     return { schemaVersion: 1, storageVersion: 2, documentId: _documentId, entries: entries };
@@ -14878,8 +15034,10 @@ function projectStudentGuideData(data, mode) {
                 // screen readers can identify each result and the score. Teachers see the answer key
                 // inline so this UI is only emitted for student-facing exports.
                 document.querySelectorAll('.quiz-box').forEach((quiz) => {
-                    if (quiz.dataset.alloRuntimeBound === '1') return;
-                    quiz.dataset.alloRuntimeBound = '1';
+                    // Listener state belongs to this DOM instance. It must never
+                    // be serialized with a preview and skip setup in the new file.
+                    if (quiz.__alloRuntimeBound === '1') return;
+                    quiz.__alloRuntimeBound = '1';
                     const checkBtn = quiz.querySelector('.quiz-check-btn');
                     const resetBtn = quiz.querySelector('.quiz-reset-btn');
                     const resultsEl = quiz.querySelector('.quiz-results');
@@ -14918,6 +15076,56 @@ function projectStudentGuideData(data, mode) {
                         try { return JSON.parse(decodeURIComponent(raw), function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; }
                     };
                     let hasChecked = false;
+                    // An immediate practice file records choices, never a hidden answer key,
+                    // in the same document + learner workspace as the written response.
+                    const showChoicePractice = (q, remember) => {
+                        const history = q.querySelector('[data-quiz-practice-history]');
+                        if (!history) return;
+                        const picked = q.querySelector('input[data-choice-feedback]:checked');
+                        const feedback = q.querySelector('.alloflow-quiz-feedback');
+                        const support = q.querySelector('[data-quiz-choice-support]');
+                        const sequence = support.querySelector('[data-quiz-practice-sequence]');
+                        const example = q.querySelector('[data-quiz-new-example]');
+                        const attempts = String(history.value || '').split(' → ').filter(letter => /^[A-Z]$/.test(letter));
+                        if (picked && remember) {
+                            const letter = String.fromCharCode(65 + Number(picked.value));
+                            if (attempts[attempts.length - 1] !== letter) {
+                                if (attempts.length >= 10) attempts.splice(1, attempts.length - 9);
+                                attempts.push(letter);
+                                history.value = attempts.join(' → ');
+                                _saveResponseGroup(history.getAttribute('data-allo-response-key'));
+                            }
+                        }
+                        const correct = !!picked && picked.value === q.getAttribute('data-correct');
+                        if (example) {
+                            example.hidden = !correct && attempts.length < 2 && !example.querySelector('textarea')?.value;
+                            if (example.hidden) example.open = false;
+                        }
+                        const writing = !!(example && example.open);
+                        const clue = picked && picked.getAttribute('data-choice-feedback');
+                        sequence.hidden = attempts.length < 2;
+                        sequence.querySelector('p').textContent = attempts.join(' → ');
+                        support.hidden = writing || !picked || (!clue && sequence.hidden);
+                        support.querySelector('[data-quiz-read]').hidden = !clue;
+                        if (picked) {
+                            const status = feedback.getAttribute(correct ? 'data-correct-label' : 'data-review-label');
+                            feedback.textContent = [status, clue].filter(Boolean).join(' · ');
+                            feedback.hidden = writing;
+                        }
+                    };
+                    const stopPracticeAudio = (q) => {
+                        const current = q.querySelector('[data-quiz-read][aria-pressed="true"]');
+                        if (current) current.parentNode.querySelector('.allo-ka-stop')?.click();
+                    };
+                    questions.forEach(q => {
+                        if (!q.querySelector('[data-quiz-practice-history]')) return;
+                        showChoicePractice(q, false);
+                        const example = q.querySelector('[data-quiz-new-example]');
+                        if (example) example.addEventListener('toggle', () => {
+                            stopPracticeAudio(q);
+                            showChoicePractice(q, false);
+                        });
+                    });
                     const clearQuestionFeedback = (q) => {
                         q.style.borderLeft = '';
                         q.style.paddingLeft = '';
@@ -14930,16 +15138,28 @@ function projectStudentGuideData(data, mode) {
                         if (group) group.removeAttribute('aria-invalid');
                     };
                     const reset = () => {
-                        questions.forEach(clearQuestionFeedback);
+                        questions.forEach(q => {
+                            clearQuestionFeedback(q);
+                            stopPracticeAudio(q);
+                            showChoicePractice(q, false);
+                        });
                         hasChecked = false;
                         resultsEl.textContent = '';
                     };
                     const onQuizEdit = (event) => {
-                        if (!hasChecked || !event.target.matches('input, select, textarea, .interactive-blank')) return;
+                        if (!event.target.matches('input, select, textarea, .interactive-blank') || event.target.hasAttribute('data-allo-response-optional')) return;
                         const question = event.target.closest(qSelector);
                         if (!question || !quiz.contains(question)) return;
-                        clearQuestionFeedback(question);
-                        resultsEl.textContent = resultsEl.getAttribute('data-answer-changed-label') || 'An answer changed. Check your answers again for an updated result.';
+                        if (hasChecked) {
+                            clearQuestionFeedback(question);
+                            resultsEl.textContent = resultsEl.getAttribute('data-answer-changed-label') || 'An answer changed. Check your answers again for an updated result.';
+                        }
+                        if (event.target.matches('input[data-choice-feedback]:checked')) {
+                            stopPracticeAudio(question);
+                            const example = question.querySelector('[data-quiz-new-example]');
+                            if (example) example.open = false;
+                            showChoicePractice(question, true);
+                        }
                     };
                     quiz.addEventListener('change', onQuizEdit);
                     quiz.addEventListener('input', onQuizEdit);
@@ -15116,6 +15336,7 @@ function projectStudentGuideData(data, mode) {
                             if (!checked) mark(q, 'skipped');
                             else if (parseInt(checked.value, 10) === target) mark(q, 'correct');
                             else mark(q, 'wrong');
+                            showChoicePractice(q, true);
                         });
                         const total = questions.length;
                         const fmtScore = function(key, fallback, vars) {
@@ -15242,8 +15463,8 @@ function projectStudentGuideData(data, mode) {
                         '}';
                     document.head.appendChild(styleEl);
                     sections.forEach(function(section) {
-                      if (section.dataset.alloRuntimeBound === '1') return;
-                      section.dataset.alloRuntimeBound = '1';
+                      if (section.__alloRuntimeBound === '1') return;
+                      section.__alloRuntimeBound = '1';
                       var grid = section.querySelector('.alloflow-glossary-card-list');
                       if (!grid) return;
                       var cards = grid.querySelectorAll('.alloflow-glossary-card');
@@ -15446,8 +15667,8 @@ function projectStudentGuideData(data, mode) {
                         '}';
                     document.head.appendChild(csStyle);
                     sections.forEach(function(ctrl) {
-                        if (ctrl.dataset.alloRuntimeBound === '1') return;
-                        ctrl.dataset.alloRuntimeBound = '1';
+                        if (ctrl.__alloRuntimeBound === '1') return;
+                        ctrl.__alloRuntimeBound = '1';
                         var sectionId = ctrl.getAttribute('data-cs-section');
                         var stripsContainer = document.querySelector('.alloflow-cs-strips[data-cs-section="' + sectionId + '"]');
                         var categoriesContainer = document.querySelector('.alloflow-cs-categories[data-cs-section="' + sectionId + '"]');
@@ -15580,6 +15801,13 @@ function projectStudentGuideData(data, mode) {
                         });
                         if (checkBtn) checkBtn.addEventListener('click', function() {
                             clearMarks();
+                            var missing = allStrips().map(function(s) { return s.querySelector('.alloflow-cs-reason textarea[required]'); })
+                              .find(function(field) { return field && !field.value.trim(); });
+                            if (missing) {
+                                resultsEl.textContent = csCopy('reason', 'Give a reason for each placement before checking. Reasons do not change your score.');
+                                missing.focus();
+                                return;
+                            }
                             var correct = 0, wrong = 0, skipped = 0;
                             allStrips().forEach(function(s) {
                                 var target = s.parentNode;
@@ -15648,8 +15876,8 @@ function projectStudentGuideData(data, mode) {
                         '}';
                     document.head.appendChild(tlStyle);
                     sections.forEach(function(ctrl) {
-                        if (ctrl.dataset.alloRuntimeBound === '1') return;
-                        ctrl.dataset.alloRuntimeBound = '1';
+                        if (ctrl.__alloRuntimeBound === '1') return;
+                        ctrl.__alloRuntimeBound = '1';
                         var sectionId = ctrl.getAttribute('data-tl-section');
                         var container = document.querySelector('.alloflow-tl-strips[data-tl-section="' + sectionId + '"]');
                         if (!container) return;
@@ -15839,6 +16067,7 @@ function projectStudentGuideData(data, mode) {
                     var _countUnanswered = function() {
                         var missing = 0;
                         Object.keys(_responseGroups || {}).forEach(function(k) {
+                            if (_responseGroups[k][0]?.hasAttribute('data-allo-response-optional')) return;
                             var v = _responseValue(_responseGroups[k]);
                             if (!v || !String(v).trim() || v === '[]') missing++;
                         });
@@ -15900,7 +16129,7 @@ function projectStudentGuideData(data, mode) {
                     }
                     var updateProgress = function () {
                         if (!progressEl) return;
-                        var keys = Object.keys(_responseGroups || {});
+                        var keys = Object.keys(_responseGroups || {}).filter(function (key) { return !_responseGroups[key][0]?.hasAttribute('data-allo-response-optional'); });
                         if (keys.length === 0) { progressEl.hidden = true; return; }
                         var done = 0;
                         keys.forEach(function (k) {

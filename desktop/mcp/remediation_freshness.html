@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Review changes · AlloFlow</title>
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#142d39;font:1rem/1.55 system-ui,sans-serif}
+main,header>div{max-width:78rem;margin:auto;padding:clamp(1rem,4vw,2.6rem)}header{background:#123849;color:white;border-bottom:.32rem solid #48b999}
+header a{color:#bbf9e6}a{color:#09586a;text-underline-offset:.19em}h1,h2,h3,p{margin:.35rem 0 .7rem}h1{font-size:clamp(1.8rem,4.4vw,2.75rem);line-height:1.15}
+h2{font-size:1.35rem}h3{font-size:1.1rem}header p{max-width:67ch}.meta{font-weight:700;font-size:.84rem;letter-spacing:.08em;text-transform:uppercase}
+section,article,.actions{background:white;border:1px solid #bdccce;border-radius:.7rem;margin-bottom:1rem;padding:1rem;overflow-wrap:anywhere}
+article{border-left:.36rem solid #87704b}article[data-state=stale],article[data-state=draft],article[data-state=changed]{border-left-color:#a7361d}
+.filters,.buttons,#stats{display:flex;gap:.7rem;flex-wrap:wrap;align-items:end}#stats{margin-top:1.25rem;gap:.5rem 1.6rem}
+button,input,select,textarea{max-width:100%;font:inherit;border-radius:.35rem;border:1px solid #617c82;padding:.52rem .8rem;color:inherit;background:#fff}
+button{background:#075e57;color:white;border-color:#075e57;font-weight:640;cursor:pointer}button.secondary{color:#164458;background:#edf5f5;border-color:#4a747e}
+label{font-weight:650;display:block;max-width:100%}label input,label select{display:block;margin-top:.25rem}input[type=search]{width:24rem}textarea{width:100%;min-height:6rem;margin-top:.6rem}
+:focus-visible{outline:3px solid #c65a00;outline-offset:4px}header :focus-visible{outline-color:#ffda72}
+code{font-size:.92rem;overflow-wrap:anywhere}strong.flag{padding:.2rem .5rem;color:#713014;background:#ffeed9;border-radius:.35rem}
+#feedback{font-weight:bold}#request{font-family:ui-monospace,monospace;font-size:.94rem}.buttons{margin-top:.9rem}
+[hidden]{display:none!important}@media print{.filters,.buttons,.actions,header a{display:none}article{break-inside:avoid}}
+</style></head><body>
+<header><div><a href="00_START_HERE.html">← Review hub</a>
+<p class="meta">AlloFlow · Private review</p><h1>Review changes</h1>
+<p>Check the source first, then each translation and its audio. A match only compares file versions. It does not certify accessibility or approve publication.</p>
+<div id="stats"></div></div></header>
+<main><section aria-labelledby="actions"><h2 id="actions">Choose the next step</h2>
+<p>Download the filtered list for reviewers or copy a request to the MCPB. Rebuilds create separate drafts. Check the new copy before replacing anything. Rerun the hub in the same output folder after editing.</p>
+<p>Use “Record comparison” only after checking that exact copy against its current source. Older files can lack evidence. Repeating a scan never clears a pending check.</p>
+<div class="filters"><label>Find a document, file or language<input id="query" type="search"></label>
+<label>Review status<select id="status"><option value="">All open items</option><option>stale</option><option>changed</option><option>draft</option><option>unknown</option><option>blocked</option><option>missing</option></select></label>
+<label>Focus<select id="focus"><option value="">All open checks</option><option value="images">Image wording</option><option value="voice">TTS text mismatches</option><option value="rebuild">Rebuild available</option><option value="compare">Ready to compare</option></select></label>
+<button class="secondary" id="scope" hidden>Show all documents</button><button id="csv">Download list (CSV)</button></div><p id="found" role="status"></p></section>
+<noscript><p>Enable JavaScript to filter this list or open REVIEW_CHANGES.json in the same folder.</p></noscript>
+<div class="actions" id="command" hidden><label for="request">Paste this request into the chat connected to AlloFlow</label><textarea id="request" readonly></textarea><p id="feedback" role="status"></p></div>
+<h2 id="heading">Files to check</h2>
+<div id="rows" aria-labelledby="heading" role="region"></div><div class="buttons"><button id="more">Show more files</button></div>
+<script id="queue" type="application/json">@@REVIEW_QUEUE@@</script>
+<script>
+'use strict';
+const el = id => document.getElementById(id), {queue: all, counts} = JSON.parse(el('queue').textContent);
+let shown = [], limit = 60, documentFilter = '';
+const node = (tag, value) => { const n = document.createElement(tag); n.textContent = value; return n; };
+el('stats').append(node('strong', all.length+' to check'));
+for (const [k,n] of Object.entries(counts)) el('stats').append(node('span',n+' '+k));
+async function command(item, action) {
+  const translate = item.rebuild === 'translate_accessible_html';
+  const instruction = action === 'compare'
+    ? (item.status === 'missing' ? 'I confirmed this file is no longer tracked. Retire only this reminder. ' : 'I checked this exact version against its current source. ') +
+      'Call pdf_remediate_build_batch_index for this same batch and output folder with reviewed_versions ["'+item.token+'"]. Keep the existing website settings. This is only a file comparison.'
+    : 'Regenerate this version as a separate draft. Call pdf_remediate_build_batch_index with the same input and output folders and rebuild_version "'+item.token+'". ' + (translate ? 'Show me the proposed translation call and ask before sending text to a model.' : 'Keep the originals and show me the new output for review.');
+  el('command').hidden = false; el('request').value = instruction;
+  el('feedback').textContent = 'Copy the selected request. Nothing runs on this page.';
+  el('request').focus(); el('request').select();
+  try { await navigator.clipboard.writeText(instruction); el('feedback').textContent = 'Copied. Paste into your MCPB chat to continue.'; } catch {}
+}
+function card(item) {
+  const article = document.createElement('article'); article.dataset.state = item.status;
+  article.append(node('h3', item.title));
+  const bar = node('p',''), flag = node('strong',item.status); flag.className = 'flag';
+  bar.append(flag, document.createTextNode('  '+item.language+' · '+item.format)); article.append(bar);
+  article.append(node('code',item.path), node('p', item.reason));
+  if(item.dependencies.length) article.append(node('p','Based on '+item.dependencies.join(' and ')));
+  const links = node('div',''); links.className = 'buttons';
+  function view(href, label, file) {
+    // Only generated, percent-encoded relative links to discovered files.
+    if (!href || /^(?:[a-z][a-z0-9+.-]*:|[/\\])|[\\?#\s]/i.test(href)) return;
+    const a = node('a',label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label',label+' · '+file+' (new tab)'); links.append(a);
+  }
+  view(item.sourceHref,'Open source',item.source);
+  view(item.href,'Open this version',item.path);
+  if(links.childElementCount) article.append(links);
+  if(item.edits) article.append(node('p','Separate edits · '+item.edits.join(', ')));
+  if(item.imageReview) {
+    const loc = item.imageReview.locations.map(x => (x.part ? 'part '+x.part+' · ' : '')+x.field+' '+x.index).join(', ');
+    if (loc) article.append(node('p', loc+(item.imageReview.omitted ? ' and '+item.imageReview.omitted+' more' : '')));
+  }
+  const buttons = node('div',''); buttons.className = 'buttons';
+  function add(text, action) {
+    const b = node('button',text); b.setAttribute('aria-label',text+' · '+item.path);
+    if (action === 'compare') b.className = 'secondary';
+    b.onclick = () => command(item,action); buttons.append(b);
+  }
+  if (item.rebuild) add(item.rebuild === 'translate_accessible_html' ? 'Request new translation' : 'Request rebuild', 'build');
+  if (item.canConfirm) add(item.status === 'missing' ? 'Acknowledge removal' : 'Record comparison', 'compare');
+  if (buttons.childElementCount) article.append(buttons);
+  return article;
+}
+function display(reset) {
+  const q = el('query').value.trim().toLowerCase(), state = el('status').value;
+  if(reset){
+    limit=60; el('rows').replaceChildren();
+    const focus = el('focus').value;
+    const filters = {
+      images: item => item.imageReview,
+      voice: item => item.spokenTextMatches === false,
+      rebuild: item => item.rebuild,
+      compare: item => item.canConfirm && item.status !== 'missing',
+    };
+    shown = all.filter(x => (!documentFilter || x.doc === documentFilter) && (!state || state === x.status) &&
+      (!focus || filters[focus](x)) && [x.title,x.path,x.language,x.format,x.reason].join(' ').toLowerCase().includes(q));
+  }
+  const start = el('rows').childElementCount;
+  for (const i of shown.slice(start,limit)) el('rows').append(card(i));
+  el('more').hidden = shown.length <= limit;
+  el('found').textContent = shown.length ? 'Showing '+Math.min(shown.length,limit)+' of '+shown.length+' matching files.' : all.length ? 'No matching files.' : 'No open version checks.';
+  if(!reset && el('rows').children[start]) { const next = el('rows').children[start]; next.tabIndex = -1; next.focus(); }
+}
+el('query').oninput = () => { documentFilter = ''; el('scope').hidden = true; display(true); };
+el('status').onchange = el('focus').onchange = () => display(true);
+function applyLink() {
+  documentFilter = /^#doc-[a-f0-9]{16}$/.test(location.hash) ? location.hash.slice(1) : '';
+  el('scope').hidden = !documentFilter;
+  display(true);
+}
+el('scope').onclick = () => { location.hash = ''; applyLink(); };
+window.addEventListener('hashchange', applyLink);
+el('more').onclick = () => { limit+=60; display(false); };
+el('csv').onclick = () => {
+  const quote = v => { let s = String(v||''); if (/^[\s\uFEFF]*[=+@-]/.test(s)) s = "'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
+  const data = [['Document','Language','Format','Status','File','Depends on','Reason','Rebuild tool','Recorded reading text','Reviewer','Decision','Notes'],
+    ...shown.map(x => [x.title,x.language,x.format,x.status,x.path,x.dependencies.join(' | '),x.reason,x.rebuild,
+      x.spokenTextMatches === false ? 'Differs' : x.spokenTextMatches === true ? 'Matches reading text only' : '', '', '', ''])];
+  const blob = new Blob(['\uFEFF'+data.map(row => row.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a = node('a',''); a.download='review-changes.csv'; a.href=URL.createObjectURL(blob); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+applyLink();
+</script></main></body></html>

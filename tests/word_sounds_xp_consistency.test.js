@@ -87,6 +87,25 @@ describe('Word Sounds awards and displayed XP agree', () => {
     await tick(2001); expect(recapValue()).toBe(expected + ' ✨');
   });
 
+  it('signals recap visibility only after the last answer and clears it on replay', async () => {
+    const visibility = vi.fn();
+    await mount({wordSoundsSessionGoal: 2, onRecapVisibilityChange: visibility});
+    await answer();
+    await tick(2001);
+    expect(awards).toHaveBeenCalledTimes(1);
+    expect(visibility).not.toHaveBeenCalled();
+    await answer();
+    expect(awards).toHaveBeenCalledTimes(2);
+    await tick(2001);
+    expect(recapValue()).toBe('26 ✨');
+    expect(visibility.mock.calls).toEqual([[true]]);
+    const replay = [...container.querySelectorAll('button')].find(button => button.textContent.includes('Play Again'));
+    await act(async () => replay.click());
+    await tick(120);
+    expect(visibility.mock.calls).toEqual([[true], [false]]);
+    expect(awards).toHaveBeenCalledTimes(2);
+  });
+
   it('adds streak rewards once per response and includes the final award', async () => {
     await mount({wordSoundsSessionGoal: 2}); await answer(); await tick(2001); await answer();
     expect(awards.mock.calls.map(call => call[0])).toEqual([12, 14]);

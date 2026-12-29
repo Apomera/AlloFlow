@@ -846,6 +846,16 @@ const MODULES = [
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
+        name: 'Advisory',
+        filename: 'packets_sel_scope_sequence.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'AlloPediaK3',
+        filename: 'allopedia_k3_articles.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
         name: 'CommunityCatalog',
         filename: 'catalog_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
@@ -1707,6 +1717,7 @@ const PLUGIN_FILES = [
     'stem_lab/stem_tool_ratios.js',
     'stem_lab/stem_tool_areaperimeter.js',
     'stem_lab/stem_tool_timeschedule.js',
+    'stem_lab/stem_tool_timeline.js',
     'stem_lab/stem_tool_platetectonics.js',
     'stem_lab/stem_tool_punnett.js',
     'stem_lab/stem_tool_semiconductor.js',
@@ -2835,12 +2846,20 @@ const CONTENT_HASH_PINNED = new Set([
     'karaoke_encoder_module.js',
     'mailbox_transport_module.js',
     'mailbox_lite_codec_module.js',
+    'mailbox_script_source_module.js',
     'hub_plugin_loader_module.js',
     'packet_exports_module.js',
     'live_session_routing_module.js',
+    'live_aac_module.js',
+    'symbol_studio_module.js',
     'mailbox_live_module.js',
     'view_spotlight_tour_module.js',
     'test_prep_hub_module.js',
+    'reading_library_module.js',
+    'allopedia_k3_articles.js',
+    'sel_hub/sel_hub_module.js',
+    'packets_sel_scope_sequence.js',
+    'note_taking_templates_module.js',
     'view_sidebar_panels_module.js',
     'view_sidebar_activities_module.js',
     'view_sidebar_practice_module.js',
@@ -2848,6 +2867,17 @@ const CONTENT_HASH_PINNED = new Set([
     'maine_sld_practice_module.js',
     'admin_hub_module.js',
     'host_handlers_module.js',
+    'teacher_module.js',
+    'view_lesson_map_module.js',
+    'view_quiz_module.js',
+    'view_math_module.js',
+    'math_helpers_module.js',
+    'math_manipulative_grader_module.js',
+    'utils_pure_module.js',
+    'view_sentence_frames_module.js',
+    'visual_panel_module.js',
+    'view_image_module.js',
+    'stem_lab/stem_lab_module.js',
     'allo_commands_module.js',
     'allo_command_context_module.js',
     'view_canvas_recovery_dialog_module.js',
@@ -3012,7 +3042,9 @@ function finalizeBrowserDeliveryHost(writeOutput) {
         require('./dev-tools/build_word_sounds_shared.cjs').run(true);
         require('./dev-tools/build_doc_pipeline_browser.cjs').sync(true);
     }
-    const manifest = buildBrowserDeliveryManifest({ root: ROOT, fallbackCommit: mode === 'prod' ? gitHash : null });
+    const manifest = buildBrowserDeliveryManifest({
+        root: ROOT, fallbackCommit: mode === 'prod' ? gitHash : null, versioned: hasFlag('versioned-modules')
+    });
     content = replaceBrowserDeliveryHostBlock(content, buildBrowserDeliveryHostBlock(manifest));
     const vendors = assertVendorAssets({ root: ROOT });
     content = replaceOptionalDeliveryBlock(content, buildOptionalDeliveryBlock(vendors.catalog));

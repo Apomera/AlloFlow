@@ -11,6 +11,7 @@ function between(start, end, from = 0) {
 }
 const dataSource = between('const _initAlloData = async () => {', 'if (!_alloQrFirebaseHandoffRequiredButMissing');
 const componentStart = source.indexOf('const AlloFlowContent = () => {');
+const indicatorSource = between('  const _alloSetModuleWaitIndicator =', '  const _alloAwaitModules =', componentStart);
 const moduleWaitSource = between('  const _alloAwaitModules =', '  const generateBilingualText =', componentStart);
 const bilingualSource = between('  const generateBilingualText =', '  let __alloHostHandlersCache = null;', componentStart);
 
@@ -71,6 +72,31 @@ describe('optional data-provider initialization uses its browser export', () => 
 });
 
 describe('the bilingual host wrapper shares its scoped module waiter', () => {
+  it.each([false, true])('shows just one live loading message and clears it when the request settles (offline %s)', async offline => {
+    const { ctx, window } = bilingualFixture();
+    ctx.document = document.implementation.createHTMLDocument();
+    const wait = vm.runInContext(indicatorSource + moduleWaitSource + '\n_alloAwaitModules;', ctx);
+    const pill = () => ctx.document.getElementById('allo-module-loading-pill');
+    let finish;
+    window.__alloEnsureLazyModule.mockImplementation(() => new Promise((resolve, reject) => {
+      finish = () => offline ? reject(new Error('Offline')) : resolve({});
+    }));
+    const loading = wait([['GenDispatcherModule', 'GenDispatcher']], 'Assessment');
+    expect(pill().getAttribute('role')).toBe('status');
+    expect(pill().textContent).toBe('Getting Assessment ready…');
+    expect(ctx.addToast).not.toHaveBeenCalled();
+    finish();
+    if (offline) {
+      await expect(loading).rejects.toThrow('Could not finish loading Assessment');
+      expect(ctx.addToast).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Nothing was changed'), 'error');
+    } else {
+      await loading;
+      expect(ctx.addToast).not.toHaveBeenCalled();
+    }
+    expect(pill()).toBeNull();
+    expect(ctx.document.body.style.cursor).toBe('');
+  });
+
   it('keeps background loading quiet while still reporting a failure', async () => {
     const { ctx, window } = bilingualFixture();
     const wait = vm.runInContext(moduleWaitSource + '\n_alloAwaitModules;', ctx);

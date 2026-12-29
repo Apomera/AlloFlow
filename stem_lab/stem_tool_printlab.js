@@ -1819,6 +1819,28 @@
     plBedFitFrame: plBedFitFrame, plBedFitText: plBedFitText, plSliceFrame: plSliceFrame, plGramsSplit: plGramsSplit, plCompareBars: plCompareBars, plCubeScale: plCubeScale
   };
 
+  function _plEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _PrintLabPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-printlab-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      className: 'rounded-full px-3 py-1 text-[0.6875rem] font-bold',
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('printLab', {
     icon: '🖨️',
     label: 'Print Lab',
@@ -4012,7 +4034,64 @@
                 },
                 className: 'rounded-full px-2.5 py-1 text-[0.6875rem] font-bold',
                 style: { backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.72)', color: isContrast ? '#ffff00' : '#bae6fd', border: isContrast ? '1px solid #ffff00' : '1px solid rgba(56,189,248,0.45)', cursor: 'pointer' }
-              }, __alloT('stem.printlab.listen_status', '🔊 Listen'))
+              }, __alloT('stem.printlab.listen_status', '🔊 Listen')),
+              h(_PrintLabPrintSheetBtn, {
+                React: React,
+                label: __alloT('stem.printlab.print_sheet_btn', '🖨️ Lab Sheet'),
+                ariaLabel: __alloT('stem.printlab.print_sheet_aria', 'Download printable Print Lab engineering sheet (.html)'),
+                style: { minHeight: 44, backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.85)', color: isContrast ? '#ffff00' : '#67e8f9', border: isContrast ? '2px solid #ffff00' : '1px solid rgba(34,211,238,0.55)', cursor: 'pointer' },
+                onExport: function () {
+                  var rows = [
+                    ['Active Workflow Stage', 'Step ' + (activeStepIdx + 1) + ' of 4 \u2014 ' + String(activeTab || 'Design')],
+                    ['Model Format & Parts', String(format || 'RECIPE') + ' \u00B7 ' + String(partCount || 0) + ' part(s)'],
+                    ['Scale Factor', String(unitMm) + ' mm per unit'],
+                    ['Printer Build Volume', bedW + ' \u00D7 ' + bedD + ' \u00D7 ' + bedH + ' mm (' + (fitsBed ? 'Fits bed' : 'Exceeds bed') + ')'],
+                    ['Material & Nozzle', String(chosenMaterial && chosenMaterial.name || 'PLA') + ' \u00B7 ' + String(profile.nozzleMm || 0.4) + ' mm nozzle'],
+                    ['Preflight Readiness', String(preflightStatus || 'Not run')]
+                  ];
+                  var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
+                    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n'
+                    + '<meta name="referrer" content="no-referrer">\n'
+                    + '<title>Print Lab \u2014 Printable Lab Sheet</title>\n<style>'
+                    + 'body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;margin:0;padding:24px;line-height:1.5}'
+                    + '.sheet{max-width:820px;margin:0 auto}.hdr{border-bottom:3px solid #0284c7;padding-bottom:12px;margin-bottom:16px}'
+                    + '.badge{display:inline-block;font-size:12px;font-weight:700;background:#e0f2fe;color:#075985;border:1px solid #7dd3fc;padding:2px 8px;border-radius:999px}'
+                    + '.pii{margin-top:10px;font-size:13px;color:#334155}table{width:100%;border-collapse:collapse;margin:14px 0}'
+                    + 'th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f8fafc;width:36%}'
+                    + '.prompt{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin:10px 0}.line{border-bottom:1px solid #94a3b8;height:24px}'
+                    + ':focus-visible{outline:3px solid #0284c7;outline-offset:2px}'
+                    + '@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}'
+                    + '@media (forced-colors: active){body,.badge,th,td,.prompt{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}}'
+                    + '@media print{body{padding:0}.sheet{max-width:none}}'
+                    + '</style>\n</head>\n<body><main class="sheet">\n'
+                    + '<header class="hdr"><span class="badge">Zero-PII Offline Printable Lab Sheet</span>'
+                    + '<h1>Print Lab \u2014 Printable Lab Sheet</h1>'
+                    + '<p class="pii">Student: ________________________ &nbsp; Name: ________________________ &nbsp; Date: ____________ &nbsp; Class: ________</p></header>\n'
+                    + '<section><h2>3D Fabrication Telemetry</h2><table><tbody>'
+                    + rows.map(function (r) { return '<tr><th scope="row">' + _plEscHtml(r[0]) + '</th><td>' + _plEscHtml(r[1]) + '</td></tr>'; }).join('')
+                    + '</tbody></table></section>\n'
+                    + '<section><h2>Engineering Design &amp; Preflight Reflection</h2>'
+                    + '<div class="prompt"><strong>1. Scale &amp; Bed Fit:</strong> Verify your dimensions against the ' + _plEscHtml(bedW + '\u00D7' + bedD + '\u00D7' + bedH + ' mm') + ' printer bed. Which dimension is most constrained?<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>2. Material Tradeoffs:</strong> Why did you choose ' + _plEscHtml(String(chosenMaterial && chosenMaterial.name || 'PLA')) + ' over another filament for strength, heat, or sustainability?<div class="line"></div><div class="line"></div></div>'
+                    + '<div class="prompt"><strong>3. Structural &amp; Support Review:</strong> Note any overhangs, thin walls, or orientation changes needed before staff review.<div class="line"></div><div class="line"></div></div>'
+                    + '</section>\n</main></body>\n</html>\n';
+                  try {
+                    if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'alloflow-printlab-lab-sheet.html';
+                      a.rel = 'noopener noreferrer';
+                      if (document.body) document.body.appendChild(a);
+                      a.click();
+                      if (a.parentNode) a.parentNode.removeChild(a);
+                      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                      if (typeof ctx.announceToSR === 'function') ctx.announceToSR(__alloT('stem.printlab.print_sheet_sr', 'Downloaded printable Print Lab engineering sheet.'));
+                    }
+                  } catch (_) {}
+                }
+              })
             )
           )
         ),
@@ -4060,7 +4139,7 @@
         ),
         h('nav', { role: 'tablist', 'aria-label': __alloT('stem.printlab.a11y_print_lab_workflow', 'Print Lab workflow'), className: 'grid grid-cols-2 gap-2 rounded-2xl border border-slate-700 bg-slate-900 p-2 sm:grid-cols-4' }, TABS.map(function (name, index) {
           var lower = name.toLowerCase(), selected = activeTab === name;
-          return h('button', { key: name, id: 'print-lab-tab-' + lower, type: 'button', role: 'tab', 'aria-selected': selected ? 'true' : 'false', 'aria-controls': 'print-lab-panel-' + lower, tabIndex: selected ? 0 : -1, onKeyDown: function (event) { onTabKey(event, index); }, onClick: function () { chooseTab(name); }, className: 'min-h-[44px] rounded-xl px-3 text-sm font-black ' + (selected ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-200') }, (index + 1) + '. ' + name);
+          return h('button', { key: name, id: 'print-lab-tab-' + lower, type: 'button', role: 'tab', 'aria-selected': selected ? 'true' : 'false', 'aria-controls': 'print-lab-panel-' + lower, tabIndex: selected ? 0 : -1, onKeyDown: function (event) { onTabKey(event, index); }, onClick: function () { chooseTab(name); }, className: 'min-h-[44px] rounded-xl px-3 text-sm font-black ' + (isContrast ? '' : selected ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-200') }, (index + 1) + '. ' + name);
         })),
         h('div', { id: 'print-lab-panel-' + activeTab.toLowerCase(), role: 'tabpanel', 'aria-labelledby': 'print-lab-tab-' + activeTab.toLowerCase() }, panel),
         h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-xs text-slate-200' }, status)

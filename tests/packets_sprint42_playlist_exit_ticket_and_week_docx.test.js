@@ -196,4 +196,30 @@ describe('Sprint 42: Unit Playlist exit_ticket quiz stages & Weekly Rotation Wor
     expect(downloads[0].type).toBe(DocxLib.MIME);
     expect(dom.window.document.getElementById('wk-status').textContent).toContain('.docx');
   });
+
+  it('omits dangling Focus label for empty words arrays in DOCX, enforces 2 MB guards, and includes accessible print/forced-colors CSS across Week Planner and Lesson Block exports', () => {
+    const LessonBlock = require('../packets_lesson_block.js');
+    const parsedRows = WeekPlanner.parseWeekRows([
+      'Group 1 · Math | 10:30–10:50 | BlueFox, RedPanda |  | place_value | number_line | place_value | time | math_check',
+      'Group 2 · Phonics | 11:00–11:20 | GoldBear | ship, chin | chain | spelling | chain | fluency | orf',
+    ].join('\n'));
+    const plan = WeekPlanner.buildWeekPlanObject('Mixed Rotation', parsedRows);
+    const docx = WeekPlanner.buildWeeklyScheduleDocx(plan, { docxLib: DocxLib, now: new Date('2026-12-13T12:00:00Z') });
+    const xml = extractDocxXml(docx.bytes);
+    expect(xml).toContain('Group 1 · Math (BlueFox, RedPanda)');
+    expect(xml).not.toContain('BlueFox, RedPanda) · Focus:');
+    expect(xml).toContain('Focus: ship, chin');
+
+    const schedHtml = WeekPlanner.buildWeeklyScheduleHtml(plan, { now: new Date('2026-12-13T12:00:00Z') });
+    const subHtml = LessonBlock.buildSubPlanHtml({ title: 'Block', learners: ['BlueFox'], steps: [{ minutes: 5, title: 'Warmup', studio: 'math' }] }, { now: new Date('2026-12-13T12:00:00Z') });
+    const recHtml = LessonBlock.buildBlockReceiptHtml({ title: 'Block', learners: ['BlueFox'], finishedAt: new Date('2026-12-13T12:00:00Z').getTime(), steps: [{ minutes: 5, title: 'Warmup', studio: 'math', elapsedSec: 120, completed: true }] });
+    const dirHtml = LessonBlock.buildStudioDirectoryHtml({ now: new Date('2026-12-13T12:00:00Z') });
+    expect(dirHtml).toContain('14-studio Firm-Up Radar');
+    for (const docHtml of [schedHtml, subHtml, recHtml, dirHtml]) {
+      expect(docHtml).toContain('scope="col"');
+      expect(docHtml).toContain(':root{color-scheme:light}');
+      expect(docHtml).toContain('@media (forced-colors:active)');
+      expect(docHtml).toContain('@media print{');
+    }
+  });
 });

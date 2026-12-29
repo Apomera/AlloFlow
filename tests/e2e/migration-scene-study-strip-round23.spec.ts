@@ -191,7 +191,7 @@ async function expectSelected(page: Page, index: number) {
 async function inspectWithoutChanges(page: Page, before: any, beforeVisual: any, tips: number[][], touch: boolean) {
   await expect(inspect(page)).toHaveAccessibleName('Inspect current 3D view');
   await expect(inspect(page)).toBeEnabled(); await checkTarget(inspect(page));
-  await expect(inspect(page)).toHaveAttribute('aria-controls', 'migration-flight-stage');
+  await expect(inspect(page)).toHaveAttribute('aria-controls', /^migration-flight-stage(-|$)/);
   await activate(page, inspect(page), touch); await expect(stage(page)).toBeFocused();
   const bounds = await stage(page).evaluate(element => {
     const r = element.getBoundingClientRect();
@@ -237,6 +237,7 @@ async function stripLayout(page: Page, phone: boolean) {
     const aside = document.querySelector('.migration-flight-controls')!, canvas = stage.querySelector('canvas')!;
     const rect = (element: Element) => { const r = element.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height }; };
     return { stage: rect(stage), strip: rect(strip), deck: rect(deck), view: rect(view), aside: rect(aside), canvas: rect(canvas),
+      viewPosition: getComputedStyle(view).position, asideOverflow: getComputedStyle(aside).overflowY,
       deckStudy: deck.getAttribute('data-study-strip'), viewport: { width: innerWidth, height: innerHeight },
       scrollWidth: document.documentElement.scrollWidth, buttons: Array.from(strip.querySelectorAll('button')).map(rect) };
   });
@@ -249,7 +250,12 @@ async function stripLayout(page: Page, phone: boolean) {
   expect(layout.strip.bottom, 'The deck must expand to contain the full strip').toBeLessThanOrEqual(layout.deck.bottom + 0.1);
   expect(layout.strip.bottom).toBeLessThanOrEqual(layout.view.bottom + 0.1);
   expect(layout.scrollWidth).toBe(layout.viewport.width);
-  if (!phone) expect(layout.aside.height).toBeCloseTo(678, 1);
+  if (!phone) {
+    // The controls no longer sit in a scroll box of their own. The scene stays in
+    // view beside them while the page scrolls.
+    expect(layout.asideOverflow).toBe('visible'); expect(layout.viewPosition).toBe('sticky');
+    expect(layout.aside.height).toBeGreaterThanOrEqual(layout.stage.height);
+  }
   for (const button of layout.buttons) {
     expect(button.width).toBeGreaterThanOrEqual(44); expect(button.height).toBeGreaterThanOrEqual(44);
     expect(button.left).toBeGreaterThanOrEqual(layout.strip.left - 0.1); expect(button.right).toBeLessThanOrEqual(layout.strip.right + 0.1);
@@ -261,7 +267,7 @@ async function selection(page: Page) {
   return note(page).evaluate((element: HTMLTextAreaElement) => ({ start: element.selectionStart, end: element.selectionEnd, direction: element.selectionDirection }));
 }
 async function continueWithoutChanges(page: Page, before: any, beforeVisual: any, tips: number[][], selected: any, touch: boolean) {
-  await expect(continueNote(page)).toHaveAttribute('aria-controls', 'migration-study-observation-note');
+  await expect(continueNote(page)).toHaveAttribute('aria-controls', /^migration-study-observation-note(-|$)/);
   await expect(continueNote(page)).toBeEnabled();
   await activate(page, continueNote(page), touch); await expect(note(page)).toBeFocused();
   expect(await selection(page), 'Returning to the existing note retains its exact caret/selection').toEqual(selected);

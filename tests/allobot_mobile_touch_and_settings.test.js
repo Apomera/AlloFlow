@@ -104,10 +104,14 @@ describe('AlloBot mobile touch-to-reveal controls and Settings button', () => {
     expect(settingsBtn.className).toContain('pointer-events-none');
 
     // 2. First tap on AlloBot reveals the 4 touchable buttons (does NOT jump straight to chat)
+    const firstTap = touchEvt('touchend', 302, 41);
     await React.act(async () => {
       surface.dispatchEvent(touchEvt('touchstart', 300, 40));
-      surface.dispatchEvent(touchEvt('touchend', 302, 41));
+      surface.dispatchEvent(firstTap);
     });
+    // Without canceling touchend Chromium can click the newly positioned Hide button.
+    expect(firstTap.defaultPrevented).toBe(true);
+    expect(surface.querySelector('[data-allobot-avatar-action="open"]').getAttribute('aria-label')).not.toBe(settingsBtn.getAttribute('aria-label'));
     expect(surface.getAttribute('data-allobot-control-visibility')).toBe('touch-open');
     expect(surface.getAttribute('data-allobot-touch-controls')).toBe('open');
     expect(settingsBtn.className).toContain('opacity-100');
@@ -115,8 +119,11 @@ describe('AlloBot mobile touch-to-reveal controls and Settings button', () => {
     expect(onClick).not.toHaveBeenCalled();
 
     // 3. Tapping Settings fires onVoiceSettingsClick and closes the touch ring cleanly
+    const settingsTap = touchEvt('touchend', 280, 20);
     await React.act(async () => {
       settingsBtn.dispatchEvent(touchEvt('touchstart', 280, 20));
+      settingsBtn.dispatchEvent(settingsTap);
+      expect(settingsTap.defaultPrevented).toBe(false);
       settingsBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
     });
     expect(onVoiceSettingsClick).toHaveBeenCalledTimes(1);
@@ -147,6 +154,111 @@ describe('AlloBot mobile touch-to-reveal controls and Settings button', () => {
       outside.dispatchEvent(touchEvt('touchstart', 10, 400));
     });
     expect(surface.getAttribute('data-allobot-control-visibility')).toBe('touch-hidden');
+  });
+
+  it('keeps the avatar in place and shares one set of controls with the lesson header row', async () => {
+    const { createPortal } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom'));
+    const slot = document.createElement('span');
+    slot.setAttribute('data-lesson-voice-slot', '');
+    slot.getBoundingClientRect = () => ({ right: window.innerWidth - 12, top: 12, height: 48, width: 64 });
+    const row = document.createElement('div');
+    const next = document.createElement('button');
+    document.body.append(slot, row, next);
+    const settings = vi.fn();
+    const bot = await mountBot({
+      activeView: 'image', lessonResourceBar: true, placeLessonControls: contents => createPortal(contents, row),
+      onClick: vi.fn(), onVoiceSettingsClick: settings, onMicClick: vi.fn(), onToggleMute: vi.fn(),
+    });
+    const surface = bot.container.querySelector('[data-allobot-control-surface]');
+    const reveal = async () => React.act(async () => {
+      surface.dispatchEvent(touchEvt('touchstart', 260, 36));
+      surface.dispatchEvent(touchEvt('touchend', 260, 36));
+    });
+    const start = [surface.style.top, surface.style.right];
+    // The header can put Documents on either side of a 64px slot.
+    expect(surface.querySelector('[data-allobot-easel]').getAttribute('transform')).toContain('scale(0.52)');
+    await reveal();
+    expect(row.querySelectorAll('[data-allobot-satellite-kind]')).toHaveLength(4);
+    expect(surface.querySelector('[data-allobot-satellite-kind]')).toBeNull();
+    expect([surface.style.top, surface.style.right]).toEqual(start);
+    const gear = row.querySelector('[data-allobot-satellite-kind="settings"]');
+    await React.act(async () => gear.dispatchEvent(touchEvt('touchstart', 190, 78)));
+    expect(row.contains(gear)).toBe(true);
+    await React.act(async () => gear.click());
+    expect(settings).toHaveBeenCalledOnce();
+    expect(row.childElementCount).toBe(0);
+    await reveal();
+    const mic = row.querySelector('[data-allobot-satellite-kind="mic"]');
+    await React.act(async () => {
+      mic.focus();
+      mic.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(row.childElementCount).toBe(0);
+    expect(document.activeElement).toBe(surface.querySelector('[data-allobot-avatar-action="open"]'));
+    await reveal();
+    await React.act(async () => next.dispatchEvent(touchEvt('touchstart', 122, 201)));
+    expect(row.childElementCount).toBe(1);
+    await React.act(async () => next.click());
+    expect(row.childElementCount).toBe(0);
+  });
+
+  it('opens Student Focus actions in the row without saving the footer as a drag or exiting on Escape', async () => {
+    const { createPortal } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom'));
+    const row = document.createElement('div');
+    document.body.append(row);
+    localStorage.setItem('allo_bot_pos_v2', JSON.stringify({ x: 44, y: 337 }));
+    const bot = await mountBot({
+      activeView: 'simplified', isStudentMode: true, studentActivityShell: true,
+      placeLessonControls: contents => createPortal(contents, row),
+      onClick: vi.fn(), onVoiceSettingsClick: vi.fn(), onMicClick: vi.fn(), onToggleMute: vi.fn(),
+    });
+    const surface = bot.container.querySelector('[data-allobot-control-surface]');
+    const start = [surface.style.top, surface.style.right];
+    surface.getBoundingClientRect = () => ({ right: window.innerWidth - 10, top: 520, height: 64, width: 64 });
+    const exitFocus = vi.fn();
+    window.addEventListener('keydown', exitFocus);
+    try {
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchstart', 253, 550)));
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchmove', 245, 550)));
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchend', 245, 550)));
+      expect(row.querySelectorAll('[data-allobot-satellite-kind]')).toHaveLength(4);
+      expect(surface.querySelector('[data-allobot-satellite-kind]')).toBeNull();
+      expect(surface.getAttribute('data-allobot-default-rest')).toBe('true');
+      expect([surface.style.top, surface.style.right]).toEqual(start);
+      const mic = row.querySelector('[data-allobot-satellite-kind="mic"]');
+      const escape = () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Escape', bubbles: true, cancelable: true,
+      }));
+      await React.act(async () => { mic.focus(); escape(); });
+      expect(exitFocus).not.toHaveBeenCalled();
+      expect(row.childElementCount).toBe(0);
+      expect(document.activeElement).toBe(surface.querySelector('[data-allobot-avatar-action="open"]'));
+      await React.act(async () => { escape(); });
+      expect(exitFocus).toHaveBeenCalledOnce();
+    } finally {
+      window.removeEventListener('keydown', exitFocus);
+    }
+  });
+
+  it.each(['arrow', 'drag'])('moves from the visible Student Focus position on a deliberate %s', async (way) => {
+    localStorage.setItem('allo_bot_pos_v2', JSON.stringify({ x: 44, y: 337 }));
+    const bot = await mountBot({ activeView: 'quiz', isStudentMode: true, studentActivityShell: true });
+    const surface = bot.container.querySelector('[data-allobot-control-surface]');
+    surface.getBoundingClientRect = () => ({ right: window.innerWidth - 12, top: 390, height: 64, width: 64 });
+    expect(surface.getAttribute('data-allobot-default-rest')).toBe('true');
+    if (way === 'arrow') {
+      await React.act(async () => surface.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'ArrowLeft', bubbles: true, cancelable: true,
+      })));
+    } else {
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchstart', 253, 410)));
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchmove', 193, 350)));
+      await React.act(async () => surface.dispatchEvent(touchEvt('touchend', 193, 350)));
+    }
+    expect(surface.hasAttribute('data-allobot-default-rest')).toBe(false);
+    expect(surface.style.right).toBe(way === 'arrow' ? '22px' : '72px');
+    expect(surface.style.top).toBe(way === 'arrow' ? '390px' : '330px');
+    expect(surface.getAttribute('data-allobot-touch-controls')).toBe('hidden');
   });
 
   it('hoists Voice and Text settings portals outside headerCollapsed so Settings opens in compact mobile header mode', () => {

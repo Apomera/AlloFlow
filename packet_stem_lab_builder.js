@@ -11,6 +11,19 @@
 
   var VERSION = 1;
   var ACTIVITY_IDS = ['stem_circuit', 'stem_data_explorer', 'stem_geometry_grid', 'stem_forces_lever'];
+  var LOCKDOWN_CSP = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  function ensureLockdownCsp(html) {
+    var out = String(html || '');
+    if (/<meta\s+[^>]*http-equiv\s*=\s*["']?Content-Security-Policy["']?/i.test(out)) return out;
+    var tag = '<meta http-equiv="Content-Security-Policy" content="' + LOCKDOWN_CSP + '">';
+    if (/<meta\s+charset=["']?utf-8["']?\s*\/?>/i.test(out)) {
+      return out.replace(/(<meta\s+charset=["']?utf-8["']?\s*\/?>)/i, '$1' + tag);
+    }
+    if (/<head\b[^>]*>/i.test(out)) {
+      return out.replace(/(<head\b[^>]*>)/i, '$1' + tag);
+    }
+    return tag + out;
+  }
   var GO_DEEPER_URL_RE = /^https:\/\/alloflow\.dev\/[a-z0-9\/-]+$/i;
   var GO_DEEPER_BY_ACTIVITY = {
     stem_circuit: {
@@ -1051,6 +1064,559 @@
           questionKind: 'numeric',
           unit: 'N',
           answer: '12',
+          tolerance: 0.1,
+        },
+      ],
+    },
+    {
+      id: 'data_pollinator_beehive',
+      activity: 'stem_data_explorer',
+      gradeBand: 'Grades 3-5',
+      subject: 'Life Science',
+      standard: 'NGSS 3-LS4-3',
+      pairedSteamLab: 'beehive',
+      name: 'Pollinator & Beehive Foraging Data Lab (CSV)',
+      title: 'Pollinator and Beehive Foraging Lab',
+      summary: 'Compare honeybee nectar trips across bloom diversity zones and morning temperatures, then build a CER habitat claim (NGSS 3-LS4-3).',
+      cerPrompt: 'Write a Claim-Evidence-Reasoning (CER) statement explaining how bloom diversity and morning temperature affect honeybee foraging trips.',
+      suggestedGlossary: {
+        Pollinator: { es: 'Polinizador', ar: '\u0645\u0644\u0642\u062d' },
+        Nectar: { es: 'N\u00e9ctar', ar: '\u0631\u062d\u064a\u0642' },
+        Foraging: { es: 'Recolecci\u00f3n', ar: '\u062c\u0645\u0639 \u0627\u0644\u063a\u0630\u0627\u0621' },
+        Habitat: { es: 'H\u00e1bitat', ar: '\u0645\u0648\u0637\u0646' },
+        Median: { es: 'Mediana', ar: '\u0627\u0644\u0648\u0633\u064a\u0637' },
+        Mean: { es: 'Media', ar: '\u0627\u0644\u0645\u062a\u0648\u0633\u0637' },
+      },
+      datasetCsv: [
+        'Habitat_Zone, Morning, Nectar_Trips',
+        'Native Meadow, Day 1 (22 C), 44',
+        'Native Meadow, Day 2 (24 C), 48',
+        'Native Meadow, Day 3 (23 C), 52',
+        'Native Meadow, Day 4 (25 C), 48',
+        'Clover Border, Day 1 (20 C), 30',
+        'Clover Border, Day 2 (21 C), 34',
+        'Clover Border, Day 3 (19 C), 32',
+        'Clover Border, Day 4 (22 C), 36',
+        'Mowed Lawn, Day 1 (16 C), 10',
+        'Mowed Lawn, Day 2 (17 C), 14',
+        'Mowed Lawn, Day 3 (15 C), 12',
+        'Mowed Lawn, Day 4 (18 C), 12',
+      ].join('\n'),
+      unit: 'trips',
+      items: [
+        {
+          id: 'dat-bee1',
+          word: 'Native Meadow Mean Trips',
+          prompt: 'Filter the chart to Native Meadow. What is the mean number of honeybee nectar trips per morning?',
+          hint: 'Select Native Meadow. Add the four trip counts (44 + 48 + 52 + 48), then divide by 4.',
+          workedExample: 'Model: Mean = (sum of trials) / (count of trials). Example: counts 20, 24, 28, 24 sum to 96; 96 / 4 = 24 trips.',
+          questionKind: 'numeric',
+          unit: 'trips',
+          answer: '48',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-bee2',
+          word: 'Clover Border Trip Range',
+          prompt: 'Filter to Clover Border and switch to the Dot / Range plot. What is the range (max minus min) of nectar trips?',
+          hint: 'Subtract the smallest Clover Border value (30) from the largest value (36).',
+          workedExample: 'Model: Range = maximum value - minimum value. Example: for readings 18, 21, 25, 22, the range is 25 - 18 = 7 trips.',
+          questionKind: 'numeric',
+          unit: 'trips',
+          answer: '6',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-bee3',
+          word: 'Pollinator Habitat CER Claim',
+          prompt: 'Compare all three bloom zones. Which CER claim is best supported by the beehive foraging data?',
+          hint: 'Compare the typical morning trip counts across Native Meadow (48), Clover Border (33), and Mowed Lawn (12).',
+          workedExample: 'Model: Check the mean for each habitat group in order and match your claim to the strongest pattern across all groups.',
+          questionKind: 'mc',
+          choices: [
+            'Native Meadow supported the most nectar trips on average because diverse blooms attract pollinators',
+            'Mowed Lawn produced more foraging trips than Clover Border',
+            'Bloom diversity made no measurable difference to hive foraging',
+          ],
+          answer: 'Native Meadow supported the most nectar trips on average because diverse blooms attract pollinators',
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'dat-bee-stretch',
+          activity: 'stem_data_explorer',
+          word: 'Stretch: Meadow vs Lawn Foraging Gain',
+          prompt: 'Bonus challenge: How many more nectar trips per morning did Native Meadow average than Mowed Lawn?',
+          hint: 'Find the Native Meadow mean (48 trips) and Mowed Lawn mean (12 trips), then subtract 48 - 12.',
+          workedExample: 'Model: Find each habitat mean separately, then subtract (higher mean - lower mean) to quantify the pollinator habitat gain.',
+          questionKind: 'numeric',
+          unit: 'trips',
+          answer: '36',
+          tolerance: 0.1,
+        },
+      ],
+    },
+    {
+      id: 'data_ecosystem_biomass',
+      activity: 'stem_data_explorer',
+      gradeBand: 'Grades 6-8',
+      subject: 'Life Science',
+      standard: 'NGSS MS-LS2-3',
+      pairedSteamLab: 'ecosystem',
+      name: 'Ecosystem Food Web & Biomass Pyramid (CSV)',
+      title: 'Ecosystem Biomass Pyramid Lab',
+      summary: 'Analyze biomass across producers, consumers, and decomposers to model trophic energy transfer and nutrient cycling (NGSS MS-LS2-3).',
+      cerPrompt: 'Write a CER explanation of why ecosystem biomass decreases at higher trophic levels and how decomposers return matter to producers.',
+      suggestedGlossary: {
+        Producer: { es: 'Productor', ar: '\u0645\u0646\u062a\u062c' },
+        Consumer: { es: 'Consumidor', ar: '\u0645\u0633\u062a\u0647\u0644\u0643' },
+        Decomposer: { es: 'Descomponedor', ar: '\u0645\u062d\u0644\u0644' },
+        Biomass: { es: 'Biomasa', ar: '\u0627\u0644\u0643\u062a\u0644\u0629 \u0627\u0644\u062d\u064a\u0648\u064a\u0629' },
+        Trophic: { es: 'Tr\u00f3fico', ar: '\u063a\u0630\u0627\u0626\u064a' },
+        Ecosystem: { es: 'Ecosistema', ar: '\u0646\u0638\u0627\u0645 \u0628\u064a\u0626\u064a' },
+      },
+      datasetCsv: [
+        'Trophic_Level, Plot, Biomass_g_m2',
+        'Producers, Plot A, 960',
+        'Producers, Plot B, 1000',
+        'Producers, Plot C, 1040',
+        'Primary Consumers, Plot A, 92',
+        'Primary Consumers, Plot B, 100',
+        'Primary Consumers, Plot C, 108',
+        'Secondary Consumers, Plot A, 8',
+        'Secondary Consumers, Plot B, 10',
+        'Secondary Consumers, Plot C, 12',
+        'Decomposers, Plot A, 55',
+        'Decomposers, Plot B, 60',
+        'Decomposers, Plot C, 65',
+      ].join('\n'),
+      unit: 'g/m2',
+      items: [
+        {
+          id: 'dat-eco1',
+          word: 'Primary Consumers Median Biomass',
+          prompt: 'Filter to Primary Consumers. What is the median biomass (in g/m2) across the three meadow plots?',
+          hint: 'Select Primary Consumers. Order the three biomass values from lowest to highest and read the middle value.',
+          workedExample: 'Model: Sort the group values from least to greatest and take the middle number. Example: for 45, 55, 50, sorted order is 45, 50, 55, so the median is 50.',
+          questionKind: 'numeric',
+          unit: 'g/m2',
+          answer: '100',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-eco2',
+          word: 'Decomposer Biomass Range',
+          prompt: 'Filter to Decomposers. What is the range (max minus min) of decomposer biomass across Plots A, B, and C (in g/m2)?',
+          hint: 'Subtract the lowest Decomposers plot (55) from the highest plot (65).',
+          workedExample: 'Model: Range = maximum - minimum within the filtered group. Example: values 32, 38, 41 have range 41 - 32 = 9 g/m2.',
+          questionKind: 'numeric',
+          unit: 'g/m2',
+          answer: '10',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-eco3',
+          word: 'Trophic Pyramid CER Claim',
+          prompt: 'Compare Producers (mean 1000), Primary Consumers (mean 100), and Secondary Consumers (mean 10). Which CER claim fits this biomass pyramid?',
+          hint: 'Divide each consumer level mean by the level below it (100 / 1000 and 10 / 100).',
+          workedExample: 'Model: Check the ratio between consecutive trophic levels. Energy used for movement and lost as heat leaves roughly one-tenth for the next consumer tier.',
+          questionKind: 'mc',
+          choices: [
+            'About 10 percent of biomass energy transfers to each higher consumer level while most dissipates as heat',
+            'Secondary consumers hold more total biomass than producers in a balanced meadow',
+            'Decomposers block all energy from reaching primary consumers',
+          ],
+          answer: 'About 10 percent of biomass energy transfers to each higher consumer level while most dissipates as heat',
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'dat-eco-stretch',
+          activity: 'stem_data_explorer',
+          word: 'Stretch: Consumer Biomass Ratio',
+          prompt: 'Bonus challenge: Compare Primary Consumers (mean 100 g/m2) and Secondary Consumers (mean 10 g/m2). How many times greater is the Primary Consumer mean biomass?',
+          hint: 'Divide the Primary Consumer mean (100) by the Secondary Consumer mean (10).',
+          workedExample: 'Model: To find how many times greater one trophic mean is than another, divide (lower-tier mean) / (higher-tier mean).',
+          questionKind: 'numeric',
+          unit: 'times',
+          answer: '10',
+          tolerance: 0.1,
+        },
+      ],
+    },
+    {
+      id: 'data_weather_fronts',
+      activity: 'stem_data_explorer',
+      gradeBand: 'Grades 4-8',
+      subject: 'Earth Science',
+      standard: 'NGSS MS-ESS2-5',
+      pairedSteamLab: 'weathersystems',
+      name: 'Weather Fronts & Local Microclimate Data Lab (CSV)',
+      title: 'Weather Fronts and Microclimate Lab',
+      summary: 'Compare barometric pressure, humidity, and wind readings across high-pressure skies, warm fronts, and cold fronts (NGSS MS-ESS2-5).',
+      cerPrompt: 'Write a CER weather forecast explaining how barometric pressure and humidity patterns predict approaching precipitation and wind shifts.',
+      suggestedGlossary: {
+        Barometer: { es: 'Bar\u00f3metro', ar: '\u0628\u0627\u0631\u0648\u0645\u062a\u0631' },
+        Pressure: { es: 'Presi\u00f3n', ar: '\u0636\u063a\u0637' },
+        Humidity: { es: 'Humedad', ar: '\u0631\u0637\u0648\u0628\u0629' },
+        Front: { es: 'Frente', ar: '\u062c\u0628\u0647\u0629 \u0647\u0648\u0627\u0626\u064a\u0629' },
+        Precipitation: { es: 'Precipitaci\u00f3n', ar: '\u0647\u0637\u0648\u0644' },
+        Microclimate: { es: 'Microclima', ar: '\u0645\u0646\u0627\u062e \u0645\u062d\u0644\u064a' },
+      },
+      datasetCsv: [
+        'Weather_System, Station_Reading, Pressure_hPa',
+        'High Pressure Clear, 6 AM (38% RH 4 kt), 1024',
+        'High Pressure Clear, Noon (35% RH 6 kt), 1026',
+        'High Pressure Clear, 6 PM (40% RH 5 kt), 1022',
+        'Warm Front Drizzle, 6 AM (78% RH 11 kt), 1008',
+        'Warm Front Drizzle, Noon (82% RH 13 kt), 1006',
+        'Warm Front Drizzle, 6 PM (86% RH 14 kt), 1004',
+        'Cold Front Storm, 6 AM (88% RH 18 kt), 996',
+        'Cold Front Storm, Noon (94% RH 24 kt), 990',
+        'Cold Front Storm, 6 PM (90% RH 21 kt), 993',
+      ].join('\n'),
+      unit: 'hPa',
+      items: [
+        {
+          id: 'dat-wx1',
+          word: 'High Pressure Mean Reading',
+          prompt: 'Filter to High Pressure Clear. What is the mean barometric pressure (in hPa)?',
+          hint: 'Select High Pressure Clear. Add 1024 + 1026 + 1022, then divide by 3.',
+          workedExample: 'Model: Mean = (sum of readings) / (number of readings). Example: 1012, 1015, 1018 sum to 3045; 3045 / 3 = 1015 hPa.',
+          questionKind: 'numeric',
+          unit: 'hPa',
+          answer: '1024',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-wx2',
+          word: 'Cold Front Minimum Pressure',
+          prompt: 'Filter to Cold Front Storm. What is the lowest barometric pressure recorded during peak winds (in hPa)?',
+          hint: 'Select Cold Front Storm and inspect the shortest bar or leftmost dot on the Dot / Range plot.',
+          workedExample: 'Model: Filter to the storm group and read the smallest numeric value (minimum) from the bars or dot plot.',
+          questionKind: 'numeric',
+          unit: 'hPa',
+          answer: '990',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-wx3',
+          word: 'Weather Front CER Forecast',
+          prompt: 'Compare pressure, humidity (RH), and wind (kt) across all three weather systems. Which forecast claim is best supported?',
+          hint: 'Notice how pressure drops from 1024 hPa (Clear) to 1006 hPa (Warm Front) to 993 hPa (Cold Front) while humidity and wind climb.',
+          workedExample: 'Model: Compare the group centers side by side. Falling air pressure signals rising moist air, higher humidity, stronger winds, and precipitation.',
+          questionKind: 'mc',
+          choices: [
+            'Falling barometric pressure accompanies rising humidity, stronger winds, and active front precipitation',
+            'Higher barometric pressure causes heavier rainstorms and stronger gusts',
+            'Barometric pressure stays identical across clear skies and cold fronts',
+          ],
+          answer: 'Falling barometric pressure accompanies rising humidity, stronger winds, and active front precipitation',
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'dat-wx-stretch',
+          activity: 'stem_data_explorer',
+          word: 'Stretch: Full Week Pressure Swing',
+          prompt: 'Bonus challenge: Select All groups. What is the total barometric pressure range (max minus min) across all nine station readings (in hPa)?',
+          hint: 'Find the highest reading (1026 hPa) and lowest reading (990 hPa), then subtract 1026 - 990.',
+          workedExample: 'Model: Select All groups so every station reading is included, then compute Range = overall max - overall min.',
+          questionKind: 'numeric',
+          unit: 'hPa',
+          answer: '36',
+          tolerance: 0.1,
+        },
+      ],
+    },
+    {
+      id: 'data_punnett_inheritance',
+      activity: 'stem_data_explorer',
+      gradeBand: 'Grades 7-10',
+      subject: 'Life Science',
+      standard: 'NGSS MS-LS3-2',
+      pairedSteamLab: 'punnett',
+      name: 'Punnett Inheritance & Trait Ratio Lab (CSV)',
+      title: 'Punnett Inheritance Ratio Lab',
+      summary: 'Compare predicted Punnett square ratios against observed dominant-trait percentages across Bb x Bb, Bb x bb, and BB x bb crosses (NGSS MS-LS3-2).',
+      cerPrompt: 'Write a CER genetics claim explaining why single trials vary around Punnett square predictions while multi-trial averages match theoretical ratios.',
+      suggestedGlossary: {
+        Allele: { es: 'Alelo', ar: '\u0623\u0644\u064a\u0644' },
+        Dominant: { es: 'Dominante', ar: '\u0633\u0627\u0626\u062f' },
+        Recessive: { es: 'Recesivo', ar: '\u0645\u062a\u0646\u062d\u064a' },
+        Genotype: { es: 'Genotipo', ar: '\u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0627\u0644\u062c\u064a\u0646\u064a' },
+        Phenotype: { es: 'Fenotipo', ar: '\u0627\u0644\u0635\u0641\u0629 \u0627\u0644\u0638\u0627\u0647\u0631\u064a\u0629' },
+        Ratio: { es: 'Proporci\u00f3n', ar: '\u0646\u0633\u0628\u0629' },
+      },
+      datasetCsv: [
+        'Cross_Type, Lab_Trial, Dominant_Pct',
+        'Bb x Bb (Expected 75%), Trial 1, 72',
+        'Bb x Bb (Expected 75%), Trial 2, 76',
+        'Bb x Bb (Expected 75%), Trial 3, 74',
+        'Bb x Bb (Expected 75%), Trial 4, 78',
+        'Bb x bb (Expected 50%), Trial 1, 48',
+        'Bb x bb (Expected 50%), Trial 2, 52',
+        'Bb x bb (Expected 50%), Trial 3, 46',
+        'Bb x bb (Expected 50%), Trial 4, 54',
+        'BB x bb (Expected 100%), Trial 1, 100',
+        'BB x bb (Expected 100%), Trial 2, 100',
+        'BB x bb (Expected 100%), Trial 3, 100',
+        'BB x bb (Expected 100%), Trial 4, 100',
+      ].join('\n'),
+      unit: '%',
+      items: [
+        {
+          id: 'dat-pun1',
+          word: 'Heterozygous Cross Mean Ratio',
+          prompt: 'Filter to Bb x Bb (Expected 75%). What is the mean observed percentage of offspring with the dominant phenotype?',
+          hint: 'Select Bb x Bb (Expected 75%). Add 72 + 76 + 74 + 78, then divide by 4.',
+          workedExample: 'Model: Mean = (sum of trial percentages) / (number of trials). Example: trials 44, 50, 52, 54 sum to 200; 200 / 4 = 50%.',
+          questionKind: 'numeric',
+          unit: '%',
+          answer: '75',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-pun2',
+          word: 'Test-Cross Sampling Range',
+          prompt: 'Filter to Bb x bb (Expected 50%). What is the range (max minus min) of observed dominant percentages across the four trials?',
+          hint: 'Subtract the lowest Bb x bb trial (46) from the highest trial (54).',
+          workedExample: 'Model: Range = maximum trial value - minimum trial value. Example: trials 71, 74, 77, 78 have range 78 - 71 = 7%.',
+          questionKind: 'numeric',
+          unit: '%',
+          answer: '8',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-pun3',
+          word: 'Inheritance Probability CER Claim',
+          prompt: 'Compare all three crosses. Why did every BB x bb trial reach 100% dominant phenotype while Bb x Bb varied between 72% and 78%?',
+          hint: 'Check which alleles each parent can pass on in BB x bb versus Bb x Bb.',
+          workedExample: 'Model: A BB parent can only pass a dominant B allele (100% Bb offspring), whereas two Bb parents produce 3 dominant outcomes out of 4 by chance, so finite trials fluctuate around 75%.',
+          questionKind: 'mc',
+          choices: [
+            'Every BB x bb offspring inherits a dominant B allele, while Bb x Bb is probabilistic and averages near 75 percent across trials',
+            'Recessive alleles vanish permanently after one generation of Bb x Bb crosses',
+            'Punnett squares only predict outcomes when two homozygous dominant parents cross',
+          ],
+          answer: 'Every BB x bb offspring inherits a dominant B allele, while Bb x Bb is probabilistic and averages near 75 percent across trials',
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'dat-pun-stretch',
+          activity: 'stem_data_explorer',
+          word: 'Stretch: Cross Ratio Difference',
+          prompt: 'Bonus challenge: How many percentage points higher is the Bb x Bb (Expected 75%) mean than the Bb x bb (Expected 50%) mean?',
+          hint: 'Subtract the Bb x bb mean (50%) from the Bb x Bb mean (75%).',
+          workedExample: 'Model: Compute each cross group mean separately, then subtract (larger mean - smaller mean) to compare expected dominant phenotype rates.',
+          questionKind: 'numeric',
+          unit: '%',
+          answer: '25',
+          tolerance: 0.1,
+        },
+      ],
+    },
+    {
+      id: 'circuit_solar_microgrid',
+      activity: 'stem_circuit',
+      gradeBand: 'Grades 5-9',
+      subject: 'Earth & Energy',
+      standard: 'NGSS MS-PS3-5',
+      pairedSteamLab: 'renewables',
+      name: 'Solar Panel & Microgrid Circuit Lab (12V)',
+      title: 'Solar Microgrid Circuit Lab',
+      summary: 'Test a 12V parallel solar-battery microgrid powering school and clinic loads independently, measure current, and evaluate reliability (NGSS MS-PS3-5).',
+      cerPrompt: 'Write a CER engineering claim explaining why parallel microgrid wiring keeps essential loads running when another branch disconnects.',
+      suggestedGlossary: {
+        Solar: { es: 'Solar', ar: '\u0634\u0645\u0633\u064a' },
+        Microgrid: { es: 'Microrred', ar: '\u0634\u0628\u0643\u0629 \u0645\u0635\u063a\u0631\u0629' },
+        Parallel: { es: 'Paralelo', ar: '\u062a\u0648\u0627\u0632\u064a' },
+        Voltage: { es: 'Voltaje', ar: '\u0627\u0644\u062c\u0647\u062f' },
+        Current: { es: 'Corriente', ar: '\u062a\u064a\u0627\u0631' },
+        Load: { es: 'Carga', ar: '\u062d\u0645\u0644 \u0643\u0647\u0631\u0628\u0627\u0626\u064a' },
+      },
+      items: [
+        {
+          id: 'cir-sol1',
+          word: 'Clinic Load Branch Current',
+          prompt: 'Close the Solar Main Switch and Clinic Switch while leaving the School Switch open. What is the current (in amps) through the 12-ohm Clinic Load on the 12V solar bus?',
+          hint: 'Use Ohm law on Branch 2 alone: Current = 12V / 12 ohms.',
+          workedExample: 'Model: When only one parallel branch is closed, total current equals that branch current: I = V / R_branch. Example: 12V across a 6-ohm load draws 12 / 6 = 2 A.',
+          topology: 'parallel',
+          voltage: 12,
+          switches: [
+            { id: 'swm', label: 'Solar Main Switch', closed: false, branch: -1 },
+            { id: 'sw1', label: 'School Switch', closed: false, branch: 0 },
+            { id: 'sw2', label: 'Clinic Switch', closed: false, branch: 1 },
+          ],
+          bulbs: [
+            { id: 'b1', label: 'School Load', resistance: 4, branch: 0 },
+            { id: 'b2', label: 'Clinic Load', resistance: 12, branch: 1 },
+          ],
+          questionKind: 'numeric',
+          unit: 'A',
+          answer: '1',
+          tolerance: 0.05,
+        },
+        {
+          id: 'cir-sol2',
+          word: 'Full Microgrid Total Current',
+          prompt: 'Close all three switches (Solar Main, School 4-ohm Load, and Clinic 12-ohm Load). What is the total current (in amps) supplied by the 12V solar array?',
+          hint: 'School draws 12V / 4 ohms = 3 A and Clinic draws 12V / 12 ohms = 1 A. Add both branch currents.',
+          workedExample: 'Model: In a parallel microgrid, each closed branch draws I = V / R_branch, and total supply current is the sum I1 + I2. Example: 2 A + 3 A = 5 A.',
+          topology: 'parallel',
+          voltage: 12,
+          switches: [
+            { id: 'swm', label: 'Solar Main Switch', closed: false, branch: -1 },
+            { id: 'sw1', label: 'School Switch', closed: false, branch: 0 },
+            { id: 'sw2', label: 'Clinic Switch', closed: false, branch: 1 },
+          ],
+          bulbs: [
+            { id: 'b1', label: 'School Load', resistance: 4, branch: 0 },
+            { id: 'b2', label: 'Clinic Load', resistance: 12, branch: 1 },
+          ],
+          questionKind: 'numeric',
+          unit: 'A',
+          answer: '4',
+          tolerance: 0.05,
+        },
+        {
+          id: 'cir-sol3',
+          word: 'Microgrid Reliability CER Claim',
+          prompt: 'If a storm opens the School Switch while the Solar Main and Clinic Switch remain closed, what happens to the Clinic Load?',
+          hint: 'Test opening the School Switch on the board while keeping Solar Main and Clinic Switch closed.',
+          workedExample: 'Model: Parallel loads connect independently to the solar bus, so disconnecting one branch removes its current draw without breaking the other loop.',
+          topology: 'parallel',
+          voltage: 12,
+          switches: [
+            { id: 'swm', label: 'Solar Main Switch', closed: false, branch: -1 },
+            { id: 'sw1', label: 'School Switch', closed: false, branch: 0 },
+            { id: 'sw2', label: 'Clinic Switch', closed: false, branch: 1 },
+          ],
+          bulbs: [
+            { id: 'b1', label: 'School Load', resistance: 4, branch: 0 },
+            { id: 'b2', label: 'Clinic Load', resistance: 12, branch: 1 },
+          ],
+          questionKind: 'mc',
+          choices: [
+            'The Clinic Load stays powered at full 12V because parallel branches form independent loops',
+            'The Clinic Load shuts off immediately because all current stops',
+            'The Clinic Load voltage doubles to 24V automatically',
+          ],
+          answer: 'The Clinic Load stays powered at full 12V because parallel branches form independent loops',
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'cir-sol-stretch',
+          activity: 'stem_circuit',
+          word: 'Stretch: Microgrid Equivalent Resistance',
+          prompt: 'Bonus challenge: With both the 4-ohm School Load and 12-ohm Clinic Load closed on the 12V solar bus (4 A total), what is the equivalent resistance (in ohms)?',
+          hint: 'Divide bus voltage (12V) by total current (4 A), or compute 1 / (1/4 + 1/12).',
+          workedExample: 'Model: Use R_eq = V / I_total for parallel loads. Example: a 12V array supplying 6 A total sees R_eq = 12 / 6 = 2 ohms.',
+          topology: 'parallel',
+          voltage: 12,
+          switches: [
+            { id: 'swm', label: 'Solar Main Switch', closed: false, branch: -1 },
+            { id: 'sw1', label: 'School Switch', closed: false, branch: 0 },
+            { id: 'sw2', label: 'Clinic Switch', closed: false, branch: 1 },
+          ],
+          bulbs: [
+            { id: 'b1', label: 'School Load', resistance: 4, branch: 0 },
+            { id: 'b2', label: 'Clinic Load', resistance: 12, branch: 1 },
+          ],
+          questionKind: 'numeric',
+          unit: 'ohms',
+          answer: '3',
+          tolerance: 0.05,
+        },
+      ],
+    },
+    {
+      id: 'data_ai_fact_check_audit',
+      activity: 'stem_data_explorer',
+      gradeBand: 'Grades 6-12',
+      subject: 'AI & Data Literacy',
+      standard: 'ISTE 1.3.b',
+      pairedSteamLab: 'llm_literacy',
+      name: 'AI Fact-Check & Source Evidence Audit (CSV)',
+      title: 'AI Fact-Check and Evidence Audit',
+      summary: 'Audit AI study summaries by comparing verified citation percentages across source-grounded, ungrounded, and high-temperature prompts (ISTE 1.3.b).',
+      cerPrompt: 'Write a CER media-literacy claim explaining why fluent AI wording never replaces primary-source citation verification.',
+      suggestedGlossary: {
+        Claim: { es: 'Afirmaci\u00f3n', ar: '\u0627\u062f\u0639\u0627\u0621' },
+        Citation: { es: 'Cita', ar: '\u0627\u0633\u062a\u0634\u0647\u0627\u062f' },
+        Source: { es: 'Fuente', ar: '\u0645\u0635\u062f\u0631' },
+        Evidence: { es: 'Evidencia', ar: '\u062f\u0644\u064a\u0644' },
+        Hallucination: { es: 'Alucinaci\u00f3n', ar: '\u0647\u0644\u0648\u0633\u0629' },
+        Verify: { es: 'Verificar', ar: '\u062a\u062d\u0642\u0642' },
+      },
+      datasetCsv: [
+        'Prompt_Condition, Audit_Set, Verified_Pct',
+        'Source-Grounded Prompt, Audit 1, 90',
+        'Source-Grounded Prompt, Audit 2, 94',
+        'Source-Grounded Prompt, Audit 3, 92',
+        'Source-Grounded Prompt, Audit 4, 96',
+        'Ungrounded Memory Prompt, Audit 1, 56',
+        'Ungrounded Memory Prompt, Audit 2, 62',
+        'Ungrounded Memory Prompt, Audit 3, 60',
+        'Ungrounded Memory Prompt, Audit 4, 62',
+        'High-Temp Creative Prompt, Audit 1, 24',
+        'High-Temp Creative Prompt, Audit 2, 30',
+        'High-Temp Creative Prompt, Audit 3, 28',
+        'High-Temp Creative Prompt, Audit 4, 38',
+      ].join('\n'),
+      unit: '%',
+      items: [
+        {
+          id: 'dat-ai1',
+          word: 'Source-Grounded Mean Accuracy',
+          prompt: 'Filter to Source-Grounded Prompt. What is the mean percentage of claims verified against primary sources?',
+          hint: 'Select Source-Grounded Prompt. Add 90 + 94 + 92 + 96, then divide by 4.',
+          workedExample: 'Model: Mean = (sum of audit percentages) / (number of audits). Example: audits 80, 84, 88, 84 sum to 336; 336 / 4 = 84%.',
+          questionKind: 'numeric',
+          unit: '%',
+          answer: '93',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-ai2',
+          word: 'High-Temp Audit Range',
+          prompt: 'Filter to High-Temp Creative Prompt. What is the range (max minus min) of verified citation accuracy across the four audits?',
+          hint: 'Subtract the lowest High-Temp audit (24%) from the highest (38%).',
+          workedExample: 'Model: Range = maximum - minimum in the filtered condition. Example: audits 40, 46, 52, 44 have range 52 - 40 = 12%.',
+          questionKind: 'numeric',
+          unit: '%',
+          answer: '14',
+          tolerance: 0.1,
+        },
+        {
+          id: 'dat-ai3',
+          word: 'AI Source Audit CER Claim',
+          prompt: 'Compare all three prompt conditions. Which evidence-based media-literacy claim is best supported by the audit data?',
+          hint: 'Compare means across Source-Grounded (93%), Ungrounded Memory (60%), and High-Temp Creative (30%), and notice none reached 100%.',
+          workedExample: 'Model: Compare every group mean and check whether even the best condition still contained unverified claims requiring human review.',
+          questionKind: 'mc',
+          choices: [
+            'Providing primary sources raised verified accuracy to 93 percent, yet every AI output still needs human citation checking',
+            'High-temperature prompts always verify more citations than source-grounded prompts',
+            'Ungrounded AI summaries reach 100 percent accuracy whenever the tone sounds confident',
+          ],
+          answer: 'Providing primary sources raised verified accuracy to 93 percent, yet every AI output still needs human citation checking',
+        },
+      ],
+      stretchItems: [
+        {
+          id: 'dat-ai-stretch',
+          activity: 'stem_data_explorer',
+          word: 'Stretch: Grounding Accuracy Lift',
+          prompt: 'Bonus challenge: How many percentage points higher is the Source-Grounded Prompt mean verified accuracy than the High-Temp Creative Prompt mean?',
+          hint: 'Find the Source-Grounded mean (93%) and High-Temp mean (30%), then subtract 93 - 30.',
+          workedExample: 'Model: Compute the mean for each prompt condition separately, then subtract (grounded mean - ungrounded/high-temp mean).',
+          questionKind: 'numeric',
+          unit: '%',
+          answer: '63',
           tolerance: 0.1,
         },
       ],
@@ -3353,49 +3919,119 @@
     '.frc-crate{position:absolute;left:12px;bottom:8px;padding:4px 10px;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:.86rem;border:2px solid var(--ink)}',
     '.frc-ramp-dims{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-weight:700;font-size:.9rem}',
     '.frc-ramp-ctrls{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}',
+    '.stem-cvd-btn[aria-pressed=true]{background:#0072B2;color:#ffffff;border-color:#0072B2;font-weight:700}',
+    '[data-cvd-toggle="1"]:focus-visible,.stem-mc-btn:focus-visible,.geo-tile:focus-visible,.frc-notch-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    // Okabe-Ito Colorblind-Friendly (CVD) Palette Overrides + Non-Color Stroke/Pattern Cues
+    ':root[data-cvd-palette="okabe-ito"]{--accent:#0072B2;--accent-ink:#ffffff;--ok:#006B4E;--ok-bg:#E6F5F0;--warn:#D55E00;--warn-bg:#FDF0E6;--soft:#E8F3FA;--focus:#E69F00;--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7;--cvd-yellow:#F0E442}',
+    ':root[data-cvd-palette="okabe-ito"] .cir-board.is-closed{border:3px solid #0072B2}',
+    ':root[data-cvd-palette="okabe-ito"] .cir-loop-badge.is-on{border:2px solid #009E73;background:#E6F5F0;color:#006B4E}',
+    ':root[data-cvd-palette="okabe-ito"] .cir-loop-badge.is-off{border:2px dashed #D55E00;background:#FDF0E6;color:#9A3E00}',
+    ':root[data-cvd-palette="okabe-ito"] .cir-series-loop.is-flow{border:4px double #009E73;background:#E6F5F0;color:#006B4E}',
+    ':root[data-cvd-palette="okabe-ito"] .cir-branch-trace.is-branch-on .cir-branch-line{border-top:4px solid #009E73}',
+    ':root[data-cvd-palette="okabe-ito"] .cir-bulb.is-lit,:root[data-cvd-palette="okabe-ito"] .cir-bulb.is-bright{border:3px solid #009E73;background-color:#E6F5F0;background-image:repeating-linear-gradient(45deg,transparent,transparent 8px,rgba(0,158,115,.14) 8px,rgba(0,158,115,.14) 12px)}',
+    ':root[data-cvd-palette="okabe-ito"] .cir-bulb.is-dim{border:3px dotted #E69F00;background-color:#FFF7E6;background-image:repeating-linear-gradient(-45deg,transparent,transparent 6px,rgba(230,159,0,.16) 6px,rgba(230,159,0,.16) 10px)}',
+    ':root[data-cvd-palette="okabe-ito"] .dat-bar-fill{background-color:#0072B2;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.24) 0,rgba(255,255,255,.24) 4px,transparent 4px,transparent 8px)}',
+    ':root[data-cvd-palette="okabe-ito"] .dat-range-band{background:#E8F3FA;border:2px dashed #0072B2}',
+    ':root[data-cvd-palette="okabe-ito"] .dat-med-mark{background:#D55E00;width:4px}',
+    ':root[data-cvd-palette="okabe-ito"] .dat-dot{background:#0072B2;border:2px solid #000000;border-radius:3px;transform:rotate(45deg)}',
+    ':root[data-cvd-palette="okabe-ito"] .geo-tile.is-shaded{background-color:#0072B2;border-color:#0072B2;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.24) 0,rgba(255,255,255,.24) 3px,transparent 3px,transparent 7px)}',
+    ':root[data-cvd-palette="okabe-ito"] .geo-shape{border:3px solid #0072B2;background-color:#E8F3FA}',
+    ':root[data-cvd-palette="okabe-ito"] .geo-shape-triangle{background-color:#0072B2;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0,rgba(255,255,255,.28) 4px,transparent 4px,transparent 8px)}',
+    ':root[data-cvd-palette="okabe-ito"] .geo-ray-top{background:#D55E00;height:5px}',
+    ':root[data-cvd-palette="okabe-ito"] .geo-ref-90{border-top:2px dotted #0072B2;border-right:2px dotted #0072B2;opacity:1}',
+    ':root[data-cvd-palette="okabe-ito"] .frc-beam.is-balanced{border-bottom:7px double #009E73}',
+    ':root[data-cvd-palette="okabe-ito"] .frc-weight{background:#0072B2;color:#ffffff;border:2px solid #000000}',
+    ':root[data-cvd-palette="okabe-ito"] .frc-fulcrum{background:#D55E00}',
+    ':root[data-cvd-palette="okabe-ito"] .frc-ramp-tri{background-color:#E8F3FA;background-image:repeating-linear-gradient(45deg,rgba(0,114,178,.18) 0,rgba(0,114,178,.18) 4px,transparent 4px,transparent 9px);border-right:4px solid #0072B2}',
+    ':root[data-cvd-palette="okabe-ito"] .frc-crate{background:#D55E00;color:#ffffff;border:2px solid #000000}',
     '@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}.frc-beam,.frc-ramp-tri{transition:none}}',
-    '@media (forced-colors:active){.geo-tile.is-shaded,.dat-bar-fill,.cir-sw.is-closed,.stem-btn-sm[aria-pressed=true],[data-read-aloud-btn][aria-pressed=true],.stem-mc-btn.is-right,.frc-weight,.frc-crate,.frc-fulcrum{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}.stem-mc-btn.is-tried{border:2px dashed CanvasText}}',
-    '@media print{.stem-tools-row,.stem-actions,[data-read-aloud-btn]{display:none!important}}',
+    '@media (forced-colors:active){.geo-tile.is-shaded,.dat-bar-fill,.cir-sw.is-closed,.stem-btn-sm[aria-pressed=true],[data-read-aloud-btn][aria-pressed=true],[data-cvd-toggle="1"][aria-pressed=true],.stem-mc-btn.is-right,.frc-weight,.frc-crate,.frc-fulcrum{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}.stem-mc-btn.is-tried{border:2px dashed CanvasText}}',
+    '@media print{.stem-tools-row,.stem-actions,[data-read-aloud-btn],[data-cvd-toggle="1"]{display:none!important}}',
   ].join('\n');
 
   function stemReadAloudWrapper(origRender, dirKey) {
     return function (item, ctx) {
       var handle = origRender(item, ctx) || {};
-      if (!ctx || typeof ctx.readAloud !== 'function') return handle;
-      var L = ctx.L || {};
-      return ctx.readAloud({
-        handle: handle,
-        btnClass: 'stem-btn-sm',
-        toolsRow: '.stem-tools-row',
-        rowClass: 'row stem-tools-row',
-        anchorSelectors: ['.stem-prompt'],
-        // 2026-11-30: getParts gives the parts getText joins, so Read aloud can play a recording of each part.
-        getParts: function () {
-          var parts = [];
-          var add = function (s) {
-            var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-            if (t && parts.indexOf(t) < 0) parts.push(t);
-          };
-          add(item && item.prompt);
-          add(dirKey && L[dirKey]);
-          return parts;
-        },
-        getText: function () {
-          return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
-        },
-        // 2026-11-29: the answer buttons of a multiple-choice question (and of the angle names), read after the
-        // question in the order on screen. Each button shows its own number ("1. "), which the reader says for it.
-        // A typed number has no choices. The lab's own buttons (switches, steppers, filters) are tools, not choices.
-        getChoices: function () {
-          var out = [];
-          var list = ctx.root ? ctx.root.querySelectorAll('.stem-mc-btn') : [];
-          for (var i = 0; i < list.length; i++) {
-            if (list[i].closest && list[i].closest('[hidden]')) continue;
-            out.push(String(list[i].textContent || '').replace(/\s+/g, ' ').trim().replace(/^\d+\.\s+/, ''));
+      var wrappedHandle = handle;
+      if (ctx && typeof ctx.readAloud === 'function') {
+        var L = ctx.L || {};
+        wrappedHandle = ctx.readAloud({
+          handle: handle,
+          btnClass: 'stem-btn-sm',
+          toolsRow: '.stem-tools-row',
+          rowClass: 'row stem-tools-row',
+          anchorSelectors: ['.stem-prompt'],
+          // 2026-11-30: getParts gives the parts getText joins, so Read aloud can play a recording of each part.
+          getParts: function () {
+            var parts = [];
+            var add = function (s) {
+              var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+              if (t && parts.indexOf(t) < 0) parts.push(t);
+            };
+            add(item && item.prompt);
+            add(dirKey && L[dirKey]);
+            return parts;
+          },
+          getText: function () {
+            return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+          },
+          // 2026-11-29: the answer buttons of a multiple-choice question (and of the angle names), read after the
+          // question in the order on screen. Each button shows its own number ("1. "), which the reader says for it.
+          // A typed number has no choices. The lab's own buttons (switches, steppers, filters) are tools, not choices.
+          getChoices: function () {
+            var out = [];
+            var list = ctx.root ? ctx.root.querySelectorAll('.stem-mc-btn') : [];
+            for (var i = 0; i < list.length; i++) {
+              if (list[i].closest && list[i].closest('[hidden]')) continue;
+              out.push(String(list[i].textContent || '').replace(/\s+/g, ' ').trim().replace(/^\d+\.\s+/, ''));
+            }
+            return out;
+          },
+        });
+      }
+      if (ctx && ctx.root && typeof ctx.el === 'function' && !ctx.root.querySelector('[data-cvd-toggle="1"]')) {
+        var doc = ctx.root.ownerDocument || (typeof document !== 'undefined' ? document : null);
+        var docEl = doc && doc.documentElement ? doc.documentElement : null;
+        var toolsRow = ctx.root.querySelector('.stem-tools-row');
+        if (!toolsRow) {
+          toolsRow = ctx.el('div', { class: 'row stem-tools-row' });
+          var promptNode = ctx.root.querySelector('.stem-prompt');
+          if (promptNode && promptNode.parentNode) {
+            promptNode.parentNode.insertBefore(toolsRow, promptNode.nextSibling);
+          } else {
+            ctx.root.insertBefore(toolsRow, ctx.root.firstChild);
           }
-          return out;
-        },
-      });
+        }
+        var isOn = !!(docEl && docEl.getAttribute('data-cvd-palette') === 'okabe-ito');
+        var cvdBtn = ctx.el('button', {
+          type: 'button',
+          class: 'stem-btn-sm stem-cvd-btn',
+          'data-cvd-toggle': '1',
+          'aria-pressed': isOn ? 'true' : 'false',
+          text: isOn ? 'Colorblind palette: On' : 'Colorblind palette',
+          on: {
+            click: function () {
+              var next = !(docEl && docEl.getAttribute('data-cvd-palette') === 'okabe-ito');
+              if (docEl) {
+                if (next) docEl.setAttribute('data-cvd-palette', 'okabe-ito');
+                else docEl.removeAttribute('data-cvd-palette');
+              }
+              cvdBtn.setAttribute('aria-pressed', next ? 'true' : 'false');
+              cvdBtn.textContent = next ? 'Colorblind palette: On' : 'Colorblind palette';
+              var msg = next
+                ? 'Okabe-Ito colorblind palette turned on.'
+                : 'Okabe-Ito colorblind palette turned off.';
+              if (typeof ctx.announce === 'function') ctx.announce(msg);
+              else if (doc) {
+                var liveNode = doc.getElementById('live');
+                if (liveNode) liveNode.textContent = msg;
+              }
+            },
+          },
+        });
+        toolsRow.appendChild(cvdBtn);
+      }
+      return wrappedHandle;
     };
   }
 
@@ -3637,7 +4273,7 @@
       stationBilingual: opts.stationBilingual || root.AlloPacketStationBilingual,
     };
 
-    var baseHtml = loader.buildHtml(lesson, buildOpts);
+    var baseHtml = ensureLockdownCsp(loader.buildHtml(lesson, buildOpts));
     var cleanLearner = codeName(opts.learner || '');
     var html = cleanLearner ? withCodeName(baseHtml, cleanLearner) : baseHtml;
     var plain = fileName(lesson.title, lesson.mode, '');

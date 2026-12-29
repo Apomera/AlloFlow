@@ -1494,11 +1494,16 @@ function _htmlToStructuredText(html, markdown) {
     const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
     const selOpt = sel.selectedOptions && sel.selectedOptions[0];
     const hasVal = (o) => o && !o.disabled && String(o.getAttribute && o.getAttribute('value') != null ? o.getAttribute('value') : (o.value != null ? o.value : o.textContent || '')).trim() !== '';
+    if (sel.multiple) {
+      return opts.filter(o => o.selected && hasVal(o) && !o.closest('[hidden], [aria-hidden="true"], optgroup[disabled]'))
+        .map(o => String(o.textContent || o.value || '').replace(/\s+/g, ' ').trim()).join(', ');
+    }
     const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o)) || null;
     return chosen ? String(chosen.textContent || chosen.value || '').replace(/\s+/g, ' ').trim() : '';
   };
   const _chromeSel = '.alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status';
   const doc = new DOMParser().parseFromString(html || '', 'text/html');
+  if (typeof _alloPrepareStaticFields === 'function') _alloPrepareStaticFields(doc, true);
   // An activity's cards and steps are listed once; its View as text copy is for the web page.
   doc.querySelectorAll('details.diagram-text-fallback[data-allo-activity-text]').forEach((d) => d.remove());
   doc.querySelectorAll('.alloflow-venn-activity').forEach((act) => {
@@ -1794,6 +1799,7 @@ function _htmlToDocxSpec(html) {
   const _cleanXml = (s) => String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
   const _stripTeacherOnly = !!(opts && opts.includeTeacherOnly === false);
   const doc = new DOMParser().parseFromString(html || '', 'text/html');
+  if (typeof _alloPrepareStaticFields === 'function') _alloPrepareStaticFields(doc, true);
   if (_stripTeacherOnly) {
     const _docxTeacherSel = typeof _ALLO_TEACHER_ONLY_SEL === 'string'
       ? _ALLO_TEACHER_ONLY_SEL
@@ -1869,6 +1875,10 @@ function _htmlToDocxSpec(html) {
     const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
     const selOpt = sel.selectedOptions && sel.selectedOptions[0];
     const hasVal = (o) => o && !o.disabled && String(o.getAttribute && o.getAttribute('value') != null ? o.getAttribute('value') : (o.value != null ? o.value : o.textContent || '')).trim() !== '';
+    if (sel.multiple) {
+      return opts.filter(o => o.selected && hasVal(o) && !o.closest('[hidden], [aria-hidden="true"], optgroup[disabled]'))
+        .map(o => String(o.textContent || o.value || '').replace(/\s+/g, ' ').trim()).join(', ');
+    }
     const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o)) || null;
     return chosen ? String(chosen.textContent || chosen.value || '').replace(/\s+/g, ' ').trim() : '';
   };
@@ -1907,6 +1917,8 @@ function _htmlToDocxSpec(html) {
     if (upperTag === 'INPUT' && String(el.getAttribute('type') || '').toLowerCase() === 'hidden') return true;
     if (upperTag === 'SVG' && el.closest && el.closest('.alloflow-inline-chart')) return true;
     const cls = (el.className && String(el.className)) || '';
+    // The slide preview numbers each section. Office formats paginate independently.
+    if (el.matches && el.matches('.slide .slide-num') && /^\s*\d+\s*\/\s*\d+\s*$/.test(el.textContent || '')) return true;
     if (upperTag === 'A' && (/\b(?:allo-)?skip-link\b/i.test(cls) || (/^#(?:main-content|main|content|a11y-report-main)$/i.test(String(el.getAttribute('href') || '').trim()) && /^\s*skip\s+to\b/i.test(String(el.textContent || ''))))) return true;
     if (SKIP[upperTag]) return true;
     // allo-block editor chrome (controls, remove buttons, upload labels) is
@@ -2020,6 +2032,17 @@ function _htmlToDocxSpec(html) {
     };
     return _cleanSp(walkMath(mathEl)) || _cleanSp(mathEl.getAttribute('data-allo-latex') || '');
   };
+  // Track form destinations on the run carrying the value, after private controls
+  // have been removed. DTBook and ODT both preserve internal links in their text.
+  const fieldTargets = new Set();
+  for (const link of doc.querySelectorAll('a[href^="#"]')) {
+    const id = link.getAttribute('href').slice(1);
+    if (/^[a-z_][\w.-]*$/i.test(id) && !/^(?:h|dtbfn)\d+$/i.test(id)) fieldTargets.add(id);
+  }
+  const keepFieldTarget = (field, run) => {
+    if (run && typeof opts?.onStaticField === 'function') opts.onStaticField();
+    if (run && field.id && fieldTargets.delete(field.id)) run.fieldId = field.id;
+  };
   const inlineRuns = (el, fmt) => {
     fmt = fmt || {};
     const ownLang = el && el.getAttribute && (el.getAttribute('lang') || el.getAttribute('xml:lang'));
@@ -2093,9 +2116,11 @@ function _htmlToDocxSpec(html) {
             out.push({ text: ' ' + '_'.repeat(w) + ' ', bold: false, italic: false, underline: false, link: null });
           }
         }
+        keepFieldTarget(n, out[out.length - 1]);
         continue;
       }
       if (tag === 'TEXTAREA') {
+        const first = out.length;
         const val = _cleanXml((typeof n.value === 'string' && n.value ? n.value : n.textContent) || '').trim();
         if (val) {
           const taLines = val.split(/\r?\n/);
@@ -2106,9 +2131,11 @@ function _htmlToDocxSpec(html) {
         } else {
           out.push({ text: ' ' + '_'.repeat(24) + ' ', bold: false, italic: false, underline: false, link: null });
         }
+        keepFieldTarget(n, out[first]);
         continue;
       }
       if (tag === 'SELECT') {
+        const first = out.length;
         const chosenText = _cleanXml(_readSelectedOptionText(n));
         const isHid = (n.hasAttribute && n.hasAttribute('hidden')) || (n.getAttribute && n.getAttribute('aria-hidden') === 'true') || !!(n.style && n.style.display === 'none');
         if (isHid) {
@@ -2120,6 +2147,7 @@ function _htmlToDocxSpec(html) {
         } else {
           out.push({ text: ' ' + '_'.repeat(14) + ' ', bold: false, italic: false, underline: false, link: null });
         }
+        keepFieldTarget(n, out[first]);
         continue;
       }
       const _rawAnchorHref = tag === 'A' ? String(n.getAttribute('href') || '').trim() : '';
@@ -2639,6 +2667,7 @@ function _odtRuns(runs, footnotes) {
     if (r.bold) t = '<text:span text:style-name="T_Bold">' + t + '</text:span>';
     if (r.lang) t = '<text:span text:style-name="' + _odtLangStyleName(r.lang) + '">' + t + '</text:span>';
     if (r.link) t = '<text:a xlink:href="' + _expXmlEsc(r.link) + '">' + t + '</text:a>';
+    if (r.fieldId) t = '<text:bookmark text:name="' + _expXmlEsc(r.fieldId) + '"/>' + t;
     return t;
   }).join('');
 }
@@ -3092,11 +3121,12 @@ function _expDtbookRuns(runs) {
     if (r.bold) t = '<strong>' + t + '</strong>';
     if (r.lang) t = '<span xml:lang="' + _expXmlEsc(r.lang) + '">' + t + '</span>';
     if (r.link) t = '<a href="' + _expXmlEsc(r.link) + '">' + t + '</a>';
+    if (r.fieldId) t = '<span id="' + _expXmlEsc(r.fieldId) + '">' + t + '</span>';
     return t;
   }).join('');
 }
-function _htmlToDtbookXml(html, lang, uid, publisher) {
-  const spec = _htmlToDocxSpec(html);
+function _htmlToDtbookXml(html, lang, uid, publisher, onStaticField) {
+  const spec = _htmlToDocxSpec(html, { onStaticField });
   const L = lang || spec.lang || 'en';
   const title = _expXmlEsc(spec.title || 'Document');
   const out = [];
@@ -3360,11 +3390,84 @@ function _alloSpeechMathSvg(root, opts) {
     } catch (_) {}
   });
 }
+// Remove private fields before a serializer unwraps a form/label, reads textContent,
+// or converts selected options to ordinary text. Keep the published answers carried
+// by the custom sorting widgets only in their visible card/strip.
+function _alloPrepareStaticFields(root, addLabels, options) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('template').forEach(t => t.remove());
+  const controls = root.querySelectorAll('input,textarea,select');
+  if (!controls.length) return;
+  // A detached DOMParser document has no computed styles. Inspect only local,
+  // unconditional rules in an inert sheet, with bounded, simple selectors.
+  const concealed = new Set();
+  const hides = style => style && (/^none$/i.test(style.display) || /^(hidden|collapse)$/i.test(style.visibility)
+    || /^hidden$/i.test(style.getPropertyValue('content-visibility')));
+  const owner = root.ownerDocument || root;
+  const selectors = new Set();
+  let cssBudget = 512 * 1024;
+  for (const style of owner.querySelectorAll('style')) {
+    const css = style.textContent || '';
+    if (!/^(?:all|screen)?$/i.test((style.getAttribute('media') || '').trim()) || !/(?:none|hidden|collapse)\b/i.test(css)) continue;
+    cssBudget -= css.length;
+    if (cssBudget < 0) throw new Error('Too much embedded CSS to check form visibility safely.');
+    const sheet = new window.CSSStyleSheet();
+    sheet.replaceSync(css);
+    for (const rule of sheet.cssRules) {
+      if (!rule.selectorText || !hides(rule.style)) continue;
+      for (const selector of rule.selectorText.split(',')) {
+        const s = selector.trim();
+        if (!s || s.length > 160 || !/^[\w.#*>\[\]"'= -]+$/.test(s) || s.split(/[ >]+/).length > 4) continue;
+        selectors.add(s);
+        if (selectors.size > 256) throw new Error('Too many embedded selectors to check form visibility safely.');
+      }
+    }
+  }
+  if (selectors.size) owner.querySelectorAll(Array.from(selectors).join(',')).forEach(el => concealed.add(el));
+  const labelled = addLabels ? new Set(Array.from(root.querySelectorAll('label[for]'), l => l.getAttribute('for'))) : null;
+  const hidden = (field) => {
+    const placement = field.matches('select.alloflow-cs-response') && field.closest('.alloflow-cs-strip,.alloflow-cs-card')
+      || field.matches('select.alloflow-venn-response') && field.closest('.alloflow-venn-card');
+    for (let el = field; el; el = el.parentElement) {
+      if (el.hasAttribute('hidden') && !(el === field && placement)) return true;
+      if (/^true$/i.test(String(el.getAttribute('aria-hidden') || '').trim())) return true;
+      if (hides(el.style) || concealed.has(el)) return true;
+    }
+    return false;
+  };
+  for (const field of controls) {
+    // Only the interactive PDF overlay needs an empty password widget. Never
+    // leave even a default value for print, the accessibility tree or a clone.
+    if (options?.blankPasswordWidgets && field.localName === 'input' && field.type === 'password') {
+      if (hidden(field)) { field.remove(); continue; }
+      field.removeAttribute('value');
+      field.value = '';
+      continue;
+    }
+    if ((field.localName === 'input' && /^(hidden|file|password|image|button|submit|reset)$/i.test((field.getAttribute('type') || '').trim()))
+        || /(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(field.getAttribute('autocomplete') || '')
+        || hidden(field)) {
+      field.remove();
+      continue;
+    }
+    if (addLabels && !field.closest('label') && !labelled.has(field.id) && !field.hasAttribute('aria-labelledby') && !field.hasAttribute('hidden')) {
+      const prompt = (field.getAttribute('placeholder') || '').trim();
+      const promptInSpan = options?.readAlong && !String(field.value || '').trim() && field.matches('input,textarea');
+      const label = (field.getAttribute('aria-label') || field.getAttribute('data-label') || (promptInSpan ? '' : prompt)).trim();
+      if (promptInSpan && label === prompt) continue;
+      if (label) field.before(field.ownerDocument.createTextNode(label + ' '));
+    }
+  }
+}
 function _alloChosenSelectText(sel) {
   if (!sel) return '';
   const opts = sel.options ? Array.from(sel.options) : Array.from(sel.querySelectorAll('option'));
   const selOpt = sel.selectedOptions && sel.selectedOptions[0];
   const hasVal = (o) => o && !o.disabled && String(o.getAttribute && o.getAttribute('value') != null ? o.getAttribute('value') : (o.value != null ? o.value : o.textContent || '')).trim() !== '';
+  if (sel.multiple) {
+    return opts.filter(o => o.selected && hasVal(o) && !o.closest('[hidden], [aria-hidden="true"], optgroup[disabled]'))
+      .map(o => String(o.textContent || o.value || '').replace(/\s+/g, ' ').trim()).join(', ');
+  }
   const chosen = (hasVal(selOpt) ? selOpt : null) || opts.find((o) => (o.selected || o.hasAttribute('selected')) && hasVal(o)) || null;
   return chosen ? String(chosen.textContent || chosen.value || '').replace(/\s+/g, ' ').trim() : '';
 }
@@ -3443,19 +3546,29 @@ function _alloStaticContainer(doc, element, tag) {
   element.replaceWith(container);
   return container;
 }
-function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank) {
+function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank, onStaticField, readAlong = false) {
   if (!doc || !root || !root.querySelectorAll) return;
   const alloSel = 'input[data-allo-field],textarea[data-allo-field],select[data-allo-field],input[data-allo-response-key],textarea[data-allo-response-key],select[data-allo-response-key],.alloflow-response-input,.alloflow-response-select,.interactive-blank,.interactive-textarea,.alloflow-cs-response,.alloflow-venn-response';
   const replaceText = (el, text) => {
-    if (alloFieldsOnly || !el.id) { el.replaceWith(doc.createTextNode(text)); return; }
-    const replacement = doc.createElement('span');
-    replacement.id = el.id;
+    if (typeof onStaticField === 'function') onStaticField();
+    const prev = el.previousSibling;
+    if (prev && /^\S/.test(text) && (prev.nodeType === 1 || /\S$/.test(prev.nodeValue || ''))) el.before(' ');
+    if (/\S$/.test(text) && /^[\p{L}\p{N}]/u.test(el.nextSibling?.nodeValue || '')) el.after(' ');
+    const block = el.localName === 'textarea' && el.parentElement?.matches('body,main,div,section,article,fieldset');
+    if (alloFieldsOnly || (!readAlong && !block && !el.id && !el.lang && !el.dir)) { el.replaceWith(doc.createTextNode(text)); return; }
+    const replacement = doc.createElement(block && !readAlong ? 'p' : 'span');
+    if (readAlong) replacement.className = 'allo-static-control';
+    if (el.id) replacement.id = el.id;
     if (el.lang) replacement.lang = el.lang;
     if (el.dir) replacement.dir = el.dir;
     replacement.textContent = text;
     el.replaceWith(replacement);
   };
-  if (!alloFieldsOnly) root.querySelectorAll('label').forEach(label => _alloStaticContainer(doc, label, 'span'));
+  if (!alloFieldsOnly) root.querySelectorAll('label').forEach(label => {
+    const span = _alloStaticContainer(doc, label, 'span');
+    if (readAlong) span.classList.add('allo-static-label');
+  });
+  const emptyText = el => (readAlong && (el.getAttribute('placeholder') || '').trim()) || blankToken;
   root.querySelectorAll('input,textarea,select').forEach((el) => {
     const tag = (el.tagName || '').toLowerCase();
     const isHidden = el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true' || (el.style && (el.style.display === 'none' || el.style.visibility === 'hidden'));
@@ -3467,30 +3580,23 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
       if (type === 'radio' || type === 'checkbox') {
         if (isHidden) { el.remove(); return; }
         const checked = el.checked || el.hasAttribute('checked');
-        if (!alloFieldsOnly) replaceText(el, checked ? '[x] ' : '[ ] ');
+        if (!alloFieldsOnly) replaceText(el, type === 'radio' ? (checked ? '(x) ' : '( ) ') : (checked ? '[x] ' : '[ ] '));
         else el.remove();
         return;
       }
       if (isHidden) { el.remove(); return; }
       const val = String(el.value || el.getAttribute('value') || '').trim();
       if (val) replaceText(el, val);
-      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
+      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, emptyText(el));
       else el.remove();
       return;
     }
     if (tag === 'textarea') {
       if (isHidden) { el.remove(); return; }
       const val = String(el.value || el.textContent || '').trim();
-      const outTxt = val || (emitEmptyBlank !== false && isAlloField ? blankToken : '');
+      const outTxt = val || (emitEmptyBlank !== false && isAlloField ? emptyText(el) : '');
       if (!outTxt) { el.remove(); return; }
-      if (el.closest && el.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,caption,dt,dd,th,td')) {
-        replaceText(el, outTxt);
-      } else {
-        const p = doc.createElement('p');
-        if (el.id) p.id = el.id;
-        p.textContent = outTxt;
-        el.replaceWith(p);
-      }
+      replaceText(el, outTxt);
       return;
     }
     if (tag === 'select') {
@@ -3509,6 +3615,19 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
     }
   });
 }
+// Read-along exports use the same control, label and ID policy as regular EPUB.
+function _alloStaticReadAlongControls(doc) {
+  const root = doc.body || doc;
+  _alloPrepareStaticFields(root, true, { readAlong: true });
+  root.querySelectorAll('form').forEach(form => _alloStaticContainer(doc, form, 'div'));
+  _alloReplaceFormControlsForText(doc, root, '_____', false, true, null, true);
+  root.querySelectorAll('button').forEach((el) => {
+    const text = (el.textContent || el.getAttribute('aria-label') || '').trim();
+    const span = _alloStaticContainer(doc, el, 'span');
+    span.classList.add('allo-static-control');
+    span.textContent = text;
+  });
+}
 // Assign a stable id to every leaf text block + return the per-block spoken text.
 // Reuses existing ids when present so the SMIL references match the xhtml. Strips
 // non-spoken editor chrome (same intent as _audioReadyText) so audio == on-screen.
@@ -3521,6 +3640,7 @@ function _collectMoSegments(html, opts) {
   if (!(opts && opts.includeTeacherOnly)) {
     root.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => el.remove());
   }
+  _alloPrepareStaticFields(root, false);
   _alloDedupeVennActivityDom(root);
   _alloUnwrapInlineTermsToSpan(doc, root);
   root.querySelectorAll('select[hidden]').forEach((sel) => {
@@ -3608,39 +3728,7 @@ function _collectMoSegments(html, opts) {
     segments.push({ id: _id, text });
     if (/^h[1-6]$/.test(_tag)) headings.push({ id: _id, level: parseInt(_tag[1], 10), text });
   });
-  // Staticize interactive controls for EPUB3 XHTML conformance (matching MCP read-along builder)
-  // while preserving every segment id assigned above so SMIL targets never break.
-  root.querySelectorAll('input,select,textarea,button').forEach((el) => {
-    const tag = String(el.tagName || '').toLowerCase();
-    const type = String(el.getAttribute('type') || '').toLowerCase();
-    if (tag === 'input' && type === 'hidden') { el.remove(); return; }
-    let val = '';
-    if (tag === 'input' && (type === 'checkbox' || type === 'radio')) {
-      val = el.hasAttribute('checked') ? (type === 'checkbox' ? '[x]' : '(x)') : (type === 'checkbox' ? '[ ]' : '( )');
-    } else if (tag === 'select') {
-      val = _alloChosenSelectText(el) || '';
-    } else if (tag === 'textarea') {
-      val = String(el.textContent || el.getAttribute('placeholder') || '').trim();
-    } else if (tag === 'button') {
-      val = String(el.textContent || el.getAttribute('aria-label') || '').trim();
-    } else {
-      val = String(el.getAttribute('value') || el.getAttribute('placeholder') || '_____').trim();
-    }
-    const span = doc.createElement('span');
-    span.setAttribute('class', 'allo-static-control');
-    if (el.getAttribute('id')) span.setAttribute('id', el.getAttribute('id'));
-    if (el.getAttribute('lang')) span.setAttribute('lang', el.getAttribute('lang'));
-    span.textContent = val;
-    el.replaceWith(span);
-  });
-  root.querySelectorAll('label').forEach((lbl) => {
-    const span = doc.createElement('span');
-    span.setAttribute('class', 'allo-static-label');
-    if (lbl.getAttribute('id')) span.setAttribute('id', lbl.getAttribute('id'));
-    if (lbl.getAttribute('lang')) span.setAttribute('lang', lbl.getAttribute('lang'));
-    while (lbl.firstChild) span.appendChild(lbl.firstChild);
-    lbl.replaceWith(span);
-  });
+  _alloStaticReadAlongControls(doc);
   // Serialize as XML, not innerHTML: the read-along content.xhtml is application/xhtml+xml and MUST
   // be well-formed. innerHTML leaves void elements unclosed (<input data-allo-field>, <col>, <source>,
   // …) and named entities (&mdash; &copy;) that are undefined in XML, so epubcheck / Apple Books /
@@ -3859,6 +3947,12 @@ function validateEpubStructure(files) {
     for (const seg of parts) { if (seg === '' || seg === '.') continue; if (seg === '..') out.pop(); else out.push(seg); }
     return out.join('/');
   };
+  // Index the serialized documents, after form conversion and chapter splitting.
+  const xhtmlIds = new Map();
+  const xhtmlLinks = new Map();
+  const decodeFragment = (value) => {
+    try { return decodeURIComponent(value); } catch (_) { return value; }
+  };
   // XML well-formedness via DOMParser (browser/jsdom); returns an error string or null.
   const xmlError = (p) => {
     if (typeof DOMParser === 'undefined') return null;
@@ -3866,6 +3960,8 @@ function validateEpubStructure(files) {
       const d = new DOMParser().parseFromString(get(p), 'application/xml');
       const pe = d.getElementsByTagName('parsererror')[0];
       if (!pe && /\.xhtml?$/i.test(p)) {
+        xhtmlIds.set(p, new Set(Array.from(d.querySelectorAll('[id]'), el => el.getAttribute('id'))));
+        xhtmlLinks.set(p, Array.from(d.querySelectorAll('a[href],area[href]'), el => el.getAttribute('href')));
         for (const label of d.querySelectorAll('label[for]')) {
           const target = d.getElementById(label.getAttribute('for'));
           if (!target || !/^(button|input|meter|output|progress|select|textarea)$/i.test(target.localName)
@@ -3875,7 +3971,7 @@ function validateEpubStructure(files) {
         }
       }
       return pe ? String(pe.textContent || 'XML parse error').replace(/\s+/g, ' ').trim().slice(0, 200) : null;
-    } catch (_) { return null; }
+    } catch (_) { return 'Unable to parse the packaged XML.'; }
   };
   // 1. OCF mimetype.
   if (!has('mimetype')) err('mimetype-missing', "OCF requires a 'mimetype' entry.");
@@ -3894,7 +3990,7 @@ function validateEpubStructure(files) {
   if (opfPath && has(opfPath)) {
     const opf = get(opfPath);
     const xe = xmlError(opfPath); if (xe) err('opf-malformed', 'content.opf is not well-formed XML: ' + xe);
-    const items = {};
+    const items = Object.create(null);
     let im; const itemRe = /<item\b([^>]*?)\/?>/g;
     while ((im = itemRe.exec(opf))) {
       const a = im[1];
@@ -3946,8 +4042,15 @@ function validateEpubStructure(files) {
       }
     }
     // 4. SMIL cross-checks: text-src ids exist; audio-src files exist; SMIL well-formed.
-    const idCache = {};
-    const idsOf = (path) => { if (idCache[path]) return idCache[path]; const set = new Set(); let mm; const idRe = /\bid\s*=\s*"([^"]+)"/g; const s = get(path); while ((mm = idRe.exec(s))) set.add(mm[1]); idCache[path] = set; return set; };
+    const idsOf = (path) => {
+      if (!xhtmlIds.has(path)) {
+        // No DOMParser in some offline harnesses. Match attributes, not data-id.
+        const ids = new Set();
+        get(path).replace(/\sid\s*=\s*(["'])([^"']+)\1/g, (_, quote, id) => { ids.add(id); return _; });
+        xhtmlIds.set(path, ids);
+      }
+      return xhtmlIds.get(path);
+    };
     for (const id of Object.keys(items)) {
       const it = items[id];
       if (!/smil/i.test(it.mediaType) || !has(it.resolved)) continue;
@@ -3962,21 +4065,25 @@ function validateEpubStructure(files) {
       let am; const aRe = /<audio\b[^>]*?\bsrc\s*=\s*"([^"]+)"/g;
       while ((am = aRe.exec(smil))) { const target = resolveRel(it.resolved, am[1]); if (!has(target)) err('smil-audio-missing', "SMIL audio src '" + am[1] + "' is not in the package (a missing clip invalidates the whole EPUB)."); }
     }
-    // 5. Nav TOC cross-checks: every internal <a href> target file and #fragment id exists.
+    // 5. Internal links in content pages need the same checks as the TOC.
     for (const id of Object.keys(items)) {
       const it = items[id];
-      if (!/\bnav\b/.test(it.props) || !has(it.resolved)) continue;
-      const navStr = get(it.resolved);
-      let nm; const navRe = /<a\b[^>]*?\bhref\s*=\s*"([^"]+)"/g;
-      while ((nm = navRe.exec(navStr))) {
-        const href = String(nm[1] || '').trim();
-        if (!href || /^(?:https?:|mailto:|tel:)/i.test(href)) continue;
+      const nav = /\bnav\b/.test(it.props);
+      if ((!nav && !/xhtml\+xml/i.test(it.mediaType)) || !has(it.resolved)) continue;
+      const links = xhtmlLinks.get(it.resolved) || [];
+      if (!xhtmlLinks.has(it.resolved)) {
+        get(it.resolved).replace(/<(?:a|area)\b[^>]*?\shref\s*=\s*(["'])([^"']+)\1/gi, (_, quote, href) => { links.push(href); return _; });
+      }
+      for (const raw of links) {
+        const href = String(raw || '').trim();
+        if (!href || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue;
         const hash = href.indexOf('#');
-        const target = href.startsWith('#') ? it.resolved : resolveRel(it.resolved, href);
-        if (!target || !has(target)) { err('nav-target-missing', "Nav link '" + href + "' points to a file not in the package."); continue; }
+        const target = /^[#?]/.test(href) ? it.resolved : resolveRel(it.resolved, href);
+        const code = nav ? 'nav' : 'xhtml';
+        if (!target || !has(target)) { err(code + '-target-missing', it.href + ' links to a missing file in the package.'); continue; }
         if (hash >= 0) {
-          const frag = href.slice(hash + 1);
-          if (frag && !idsOf(target).has(frag)) err('nav-id-missing', "Nav link '" + href + "' references id '" + frag + "' absent from " + target + ".");
+          const frag = decodeFragment(href.slice(hash + 1));
+          if (frag && /\.xhtml?$/i.test(target) && !idsOf(target).has(frag)) err(code + '-id-missing', it.href + " links to missing id '" + frag.slice(0, 120) + "' in " + target + ".");
         }
       }
     }
@@ -4043,11 +4150,12 @@ function _altFmtXhtmlFromHtml(html, opts) {
     if (!(opts && opts.includeTeacherOnly)) {
       d.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => { try { el.remove(); } catch (_) {} });
     }
+    _alloPrepareStaticFields(d, true);
     _alloDedupeVennActivityDom(d);
     d.querySelectorAll('form').forEach(form => _alloStaticContainer(d, form, 'div'));
     d.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,#allo-builder-view-filter,#allo-builder-paper-css,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,script,iframe,object,embed,base,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((el) => el.remove());
     d.querySelectorAll('ins[data-allo-change-id]').forEach((ins) => { const p = ins.parentNode; if (p) { while (ins.firstChild) p.insertBefore(ins.firstChild, ins); p.removeChild(ins); } });
-    _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true);
+    _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true, opts?.onStaticField);
     _alloUnwrapInlineTermsToSpan(d, d);
     d.querySelectorAll('button.alloflow-ws-cell').forEach((btn) => {
       const span = d.createElement('span');
@@ -4143,6 +4251,7 @@ function _altFmtXhtmlFromHtml(html, opts) {
     });
     xhtml = new XMLSerializer().serializeToString(d.documentElement).replace(/\sxmlns="([^"]+)"(?=[^<>]*\sxmlns="\1")/g, '');
   } catch (_) {
+    if (/<(?:input|textarea|select|template)\b/i.test(String(html))) throw new Error('Could not safely convert the form fields for EPUB.');
     xhtml = String(html).replace(/(<li\b[^>]*?)\s+role=(["'])\s*doc-(?:footnote|endnote)\s*\2/gi, '$1').replace(/<br>/g, '<br/>').replace(/<hr>/g, '<hr/>').replace(/<img([^>]*[^/])>/g, '<img$1/>').replace(/&nbsp;/g, '&#160;');
   }
   // ALWAYS restore the XHTML namespace on the ROOT element. The old `!includes('xmlns')`
@@ -4261,7 +4370,9 @@ function _buildEpubPackageFiles(html, opts) {
         const headPrefix = contentXhtml.slice(0, bodySearchStart + bodyRelM.index);
         chapterEntries = spineParts.map((part) => {
           const rewrittenMarkup = part.markup.replace(/\bhref="#([^"]+)"/g, (full, targetId) => {
-            const targetHref = idToHref.get(targetId);
+            let key = targetId;
+            try { key = decodeURIComponent(targetId); } catch (_) {}
+            const targetHref = idToHref.get(key);
             if (!targetHref || targetHref === part.href) return full;
             return 'href="' + targetHref + '#' + targetId + '"';
           });
@@ -4389,8 +4500,10 @@ function _buildEpubPackageFiles(html, opts) {
   }
   // Self-check here rather than at each call site, so no caller can skip it. Advisory:
   // a structural warning should surface, not block a download the user asked for.
-  let validation = { valid: true, issues: [] };
-  try { validation = validateEpubStructure(files); } catch (_) {}
+  let validation;
+  try { validation = validateEpubStructure(files); } catch (_) {
+    validation = { valid: false, issues: [{ severity: 'error', code: 'epub-check-unavailable', message: 'The EPUB structural check did not finish.' }] };
+  }
   return { files, binaryFiles, title, lang, uid, headings: headingSources.length, images: imageAssets.length, chapters: chapterEntries ? chapterEntries.length : 1, validation, storeFirst: 'mimetype' };
 }
 
@@ -4415,7 +4528,7 @@ function _buildDaisyPackageFiles(html, opts) {
   const _daisyPublisher = (_daisyBrand && _daisyBrand.name) ? (_daisyBrand.name + ' (via AlloFlow)') : 'AlloFlow';
   return {
     files: {
-      'dtbook.xml': _htmlToDtbookXml(cleanHtml, lang, uid, _daisyPublisher),
+      'dtbook.xml': _htmlToDtbookXml(cleanHtml, lang, uid, _daisyPublisher, o.onStaticField),
       'navigation.ncx': _htmlToDaisyNcx(cleanHtml, title, uid, lang),
       'book.smil': _htmlToDaisySmil(cleanHtml, uid),
       'package.opf': _DAISY_OPF_XML(title, lang, uid, _daisyPublisher),
@@ -4429,6 +4542,7 @@ function _buildDaisyPackageFiles(html, opts) {
 // one line per block. The old tag-strip embossed <style> bodies, shattered a line at
 // every inline tag, and its greedy &[^;]+; could swallow real text across newlines.
 function _alloPrepAltFmtPlainDom(d, opts) {
+  if (typeof _alloPrepareStaticFields === 'function') _alloPrepareStaticFields(d, true);
   d.querySelectorAll('button.alloflow-inline-term').forEach((btn) => { try { btn.replaceWith(d.createTextNode(btn.textContent || '')); } catch (_) {} });
   d.querySelectorAll('.alloflow-ws-words').forEach((wrap) => {
     Array.from(wrap.querySelectorAll('button.alloflow-ws-word')).forEach((btn, idx) => {
@@ -4450,7 +4564,7 @@ function _alloPrepAltFmtPlainDom(d, opts) {
     d.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => { try { el.remove(); } catch (_) {} });
   }
   _alloDedupeVennActivityDom(d);
-  _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true);
+  _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true, opts?.onStaticField);
 }
 function _altFmtHtmlToPlainText(html, opts) {
   if (!html || typeof html !== 'string') return '';
@@ -4499,6 +4613,7 @@ function _altFmtHtmlToPlainText(html, opts) {
     d.querySelectorAll('p,li,tr,caption,figcaption,blockquote,div,dt,dd,pre,br').forEach((el) => { try { el.appendChild(d.createTextNode('\n')); } catch (_) {} });
     return ((d.body && d.body.textContent) || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   } catch (_) {
+    if (/<(?:input|textarea|select|template)\b/i.test(String(html))) throw new Error('Could not safely convert the form fields for Braille.');
     return String(html).replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]*>/g, '\n').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&#?[a-z0-9]+;/gi, ' ').replace(/\n{3,}/g, '\n\n').trim();
   }
 }
@@ -5379,11 +5494,16 @@ function _ensurePptxLib() {
 function _docxSpecToSlides(spec) {
   const slides = [];
   let cur = null;
+  let breakPending = false;
+  const runLanguage = (runs) => {
+    const first = (runs || []).find((r) => r && String(r.text || '').trim());
+    return first && first.lang ? { lang: first.lang } : {};
+  };
   const MAX_LINES = 13;
   const runsText = (runs) => (runs || []).map((r) => (r.br ? ' ' : r.img ? (r.img.alt ? '[Image: ' + r.img.alt + ']' : '') : (r.text || ''))).join('').replace(/\s+/g, ' ').trim();
   const extractRichRuns = (runs) => {
     if (!Array.isArray(runs) || !runs.length) return null;
-    const hasFmt = runs.some((r) => r && (r.bold || r.italic || r.underline || r.strike || r.sup || r.sub || r.highlight || r.code || (r.link && /^https?:\/\/|^mailto:/i.test(String(r.link)))));
+    const hasFmt = runs.some((r) => r && (r.lang || r.bold || r.italic || r.underline || r.strike || r.sup || r.sub || r.highlight || r.code || (r.link && /^https?:\/\/|^mailto:/i.test(String(r.link)))));
     if (!hasFmt) return null;
     const out = [];
     for (const r of runs) {
@@ -5391,6 +5511,7 @@ function _docxSpecToSlides(spec) {
       const t = r.br ? ' ' : r.img ? (r.img.alt ? '[Image: ' + r.img.alt + ']' : '') : String(r.text || '');
       if (!t) continue;
       const seg = { text: t };
+      if (r.lang) seg.lang = r.lang;
       if (r.bold) seg.bold = true;
       if (r.italic) seg.italic = true;
       if (r.underline) seg.underline = true;
@@ -5426,10 +5547,14 @@ function _docxSpecToSlides(spec) {
       if (!cur.notes.includes(line)) cur.notes.push(line);
     }
   };
-  const cleanTitle = (title) => String(title || '').replace(/ \(cont\.\)$/i, '').trim();
-  const newSlide = (title, continuation) => {
-    const base = cleanTitle(title || spec.title || 'Document').slice(0, 120) || 'Document';
-    cur = { title: continuation ? base + ' (cont.)' : base, items: [], lineEst: 0 };
+  let baseTitle = '', titleLanguage = {};
+  const newSlide = (title, continuation, language) => {
+    if (!continuation) {
+      baseTitle = String(title || spec.title || 'Document').trim() || 'Document';
+      titleLanguage = language || {};
+    }
+    breakPending = false;
+    cur = { title: continuation ? baseTitle + ' (cont.)' : baseTitle, ...titleLanguage, items: [], lineEst: 0 };
     slides.push(cur);
   };
   const estimateLines = (text, width) => {
@@ -5455,7 +5580,7 @@ function _docxSpecToSlides(spec) {
   const pushItem = (item, lines) => {
     const needed = Math.max(1, Math.min(MAX_LINES, lines || 1));
     if (!cur) newSlide(spec.title || 'Document', false);
-    if (cur.items.length && cur.lineEst + needed > MAX_LINES) newSlide(cur.title, true);
+    else if (breakPending || (cur.items.length && cur.lineEst + needed > MAX_LINES)) newSlide(cur.title, true);
     cur.items.push(item);
     cur.lineEst += needed;
   };
@@ -5464,8 +5589,8 @@ function _docxSpecToSlides(spec) {
     if (b.type === 'heading') {
       const text = runsText(b.runs);
       if (!text) continue;
-      if (b.level <= 2) newSlide(text, false);
-      else splitText(text, 420).forEach((part) => pushItem({ kind: 'subhead', text: part }, Math.min(3, estimateLines(part, 70) + 1)));
+      if (b.level <= 2) newSlide(text, false, runLanguage(b.runs));
+      else splitText(text, 420).forEach((part) => pushItem({ kind: 'subhead', text: part, ...runLanguage(b.runs) }, Math.min(3, estimateLines(part, 70) + 1)));
     } else if (b.type === 'paragraph') {
       if (b.codeBlock) {
         const codeRaw = (b.runs || []).map((r) => (r.br ? '\n' : (r.text || ''))).join('').replace(/^\n+|\n+$/g, '');
@@ -5480,7 +5605,7 @@ function _docxSpecToSlides(spec) {
       const parts = splitText(text, 650);
       const richRuns = parts.length === 1 ? extractRichRuns(b.runs) : null;
       parts.forEach((part, pi) => {
-        pushItem({ kind: 'text', text: part, ...(b.quote ? { quote: true } : {}), ...(b.caption ? { caption: true } : {}), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, b.quote ? 68 : 76));
+        pushItem({ kind: 'text', text: part, ...runLanguage(b.runs), ...(b.quote ? { quote: true } : {}), ...(b.caption ? { caption: true } : {}), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, b.quote ? 68 : 76));
         if (pi === 0) noteFootnoteRefs(b.runs);
       });
     } else if (b.type === 'list') {
@@ -5492,13 +5617,13 @@ function _docxSpecToSlides(spec) {
         const itemOrdered = (item.ordered !== undefined ? item.ordered : b.ordered) === true;
         const numberStart = Number.isSafeInteger(item.numberStart) && item.numberStart >= 1 ? item.numberStart : undefined;
         parts.forEach((part, pi) => {
-          pushItem({ kind: 'bullet', text: part, level: Math.min(item.level || 0, 4), ordered: itemOrdered, ...(pi === 0 && numberStart !== undefined ? { numberStart } : {}), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
+          pushItem({ kind: 'bullet', text: part, ...runLanguage(item.runs), level: Math.min(item.level || 0, 4), ordered: itemOrdered, ...(pi === 0 && numberStart !== undefined ? { numberStart } : {}), ...(richRuns ? { richRuns } : {}), ...(pi === 0 && links.length ? { links } : {}) }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
           if (pi === 0) noteFootnoteRefs(item.runs);
           logicalBullets++;
         });
       }
     } else if (b.type === 'table') {
-      const rows = (b.rows || []).map((r) => ({ header: !!r.header, cells: (r.cells || []).map((c) => ({ text: runsText(c.runs), header: !!c.header, scope: c.scope || '', colSpan: c.colSpan || 1, rowSpan: c.rowSpan || 1 })) }));
+      const rows = (b.rows || []).map((r) => ({ header: !!r.header, cells: (r.cells || []).map((c) => ({ text: runsText(c.runs), ...runLanguage(c.runs), header: !!c.header, scope: c.scope || '', colSpan: c.colSpan || 1, rowSpan: c.rowSpan || 1 })) }));
       if (!rows.length) continue;
       logicalTables++;
       const tableColumns = Math.max(1, ...rows.map((row) => row.cells.reduce((sum, c) => sum + Math.max(1, c.colSpan || 1), 0)));
@@ -5524,9 +5649,11 @@ function _docxSpecToSlides(spec) {
       logicalImages++;
       pushItem({ kind: 'image', src: b.src || null, alt: b.alt || '', decorative: b.decorative === true, width: b.width, height: b.height }, 8);
     } else if (b.type === 'pagebreak') {
-      if (cur && cur.items.length) newSlide(cur.title, true);
+      // Defer the break until content arrives. A following heading already
+      // opens a slide, and a trailing page break needs no continuation.
+      if (cur && cur.items.length) breakPending = true;
     } else if (b.type === 'hr') {
-      if (cur && cur.items.length) pushItem({ kind: 'hr' }, 1);
+      if (cur && cur.items.length && !breakPending) pushItem({ kind: 'hr' }, 1);
     }
   }
   const counts = { slides: slides.length, images: logicalImages, tables: logicalTables, bullets: logicalBullets, titled: slides.filter((slide) => !!slide.title).length };
@@ -5598,7 +5725,20 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
     p.company = (_pptxBrand && _pptxBrand.name) ? _pptxBrand.name : 'AlloFlow';
   } catch (_) {}
   try { p.layout = 'LAYOUT_16x9'; } catch (_) {}
-  try { p.lang = deck.lang || 'en'; p.rtlMode = !!deck.rtl; } catch (_) {}
+  // PptxGenJS uses the individual runs and table cells when writing a:rPr.
+  // Accept only language tags safe to embed verbatim in an XML attribute.
+  const validLang = (raw) => {
+    const tag = String(raw || '').trim().replace(/_/g, '-');
+    return /^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/.test(tag) ? tag : '';
+  };
+  const docLang = validLang(deck.lang) || 'en-US';
+  const languageOptions = (raw) => {
+    const lang = validLang(raw) || docLang;
+    const rtlMode = lang === docLang ? !!deck.rtl : /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|syr)(?:-|$)/i.test(lang);
+    return { lang, rtlMode, align: rtlMode ? 'right' : 'left' };
+  };
+  const defaults = languageOptions(docLang);
+  try { p.lang = docLang; p.rtlMode = !!deck.rtl; } catch (_) {}
   const _pptxFooterLabel = (_pptxBrand && (_pptxBrand.footerText || _pptxBrand.headerText || _pptxBrand.name))
     ? ((deck.title || 'Accessible deck') + ' · ' + (_pptxBrand.footerText || _pptxBrand.headerText || _pptxBrand.name))
     : (deck.title || 'Accessible deck');
@@ -5608,9 +5748,9 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
   try {
     if (typeof p.defineSlideMaster === 'function') {
       const masterObjects = [
-        { placeholder: { options: { name: 'slideTitle', type: 'title', x: (_pptxLogoDataUrl && deck.rtl) ? 1.95 : 0.5, y: 0.22, w: _pptxLogoDataUrl ? 7.55 : 8.65, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, valign: 'mid', align: deck.rtl ? 'right' : 'left' }, text: '' } },
+        { placeholder: { options: { name: 'slideTitle', type: 'title', x: (_pptxLogoDataUrl && deck.rtl) ? 1.95 : 0.5, y: 0.22, w: _pptxLogoDataUrl ? 7.55 : 8.65, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, valign: 'mid', ...defaults }, text: '' } },
         { line: { x: 0.5, y: 1.02, w: 9, h: 0, line: { color: th.tableBorder, pt: 1 } } },
-        { text: { text: _pptxFooterLabel, options: { x: 0.5, y: 5.28, w: 7.7, h: 0.18, fontSize: 8, color: th.body, transparency: 28, margin: 0, fit: 'shrink' } } },
+        { text: { text: _pptxFooterLabel, options: { ...defaults, x: 0.5, y: 5.28, w: 7.7, h: 0.18, fontSize: 8, color: th.body, transparency: 28, margin: 0, fit: 'shrink' } } },
         { slideNumber: { x: 9.0, y: 5.25, w: 0.45, h: 0.2, fontSize: 9, color: th.body, align: 'right' } },
       ];
       if (_pptxLogoDataUrl) {
@@ -5639,7 +5779,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
     try { slide.background = { color: th.bg }; } catch (_) {}
     let y = s.title ? 1.16 : 0.35;
     if (s.title) {
-      slide.addText(s.title, hasTitleMaster ? { placeholder: 'slideTitle' } : { x: 0.5, y: 0.22, w: 9, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, align: deck.rtl ? 'right' : 'left' });
+      slide.addText(s.title, hasTitleMaster ? { placeholder: 'slideTitle', ...languageOptions(s.lang) } : { x: 0.5, y: 0.22, w: 9, h: 0.72, fontSize: 27, bold: true, color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.02, ...languageOptions(s.lang) });
     }
     let runs = [];
     const estimateRunLines = (run) => {
@@ -5650,6 +5790,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
       const lastIdx = richRuns.length - 1;
       richRuns.forEach((seg, idx) => {
         const segOpts = {
+          lang: validLang(seg.lang) || baseOpts.lang, rtlMode: baseOpts.rtlMode, align: baseOpts.align,
           fontSize: baseOpts.fontSize,
           ...(idx === 0 && baseOpts.bullet ? { bullet: baseOpts.bullet } : {}),
           ...(idx === 0 && baseOpts.hanging !== undefined ? { hanging: baseOpts.hanging } : {}),
@@ -5681,7 +5822,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
               ? { type: 'number', numberType: 'arabicPeriod', ...(Number.isSafeInteger(r.numberStart) && r.numberStart >= 1 ? { numberStartAt: r.numberStart } : {}), indent: bulletIndent }
               : { indent: bulletIndent })
           : undefined;
-        const baseOpts = { bullet: bulletSpec, hanging: r.kind === 'bullet' ? 4 : undefined, bold: r.kind === 'subhead', ...(r.caption ? { italic: true } : {}), fontSize: r.kind === 'subhead' ? 19 : (r.caption ? 12.5 : 15.5), breakLine: true, paraSpaceAfterPt: r.kind === 'subhead' ? 5 : (r.caption ? 4 : 3) };
+        const baseOpts = { ...languageOptions(r.lang), bullet: bulletSpec, hanging: r.kind === 'bullet' ? 4 : undefined, bold: r.kind === 'subhead', ...(r.caption ? { italic: true } : {}), fontSize: r.kind === 'subhead' ? 19 : (r.caption ? 12.5 : 15.5), breakLine: true, paraSpaceAfterPt: r.kind === 'subhead' ? 5 : (r.caption ? 4 : 3) };
         if (Array.isArray(r.richRuns) && r.richRuns.length) {
           pushRichRuns(textRunsPayload, r.richRuns, baseOpts, !!r.caption);
         } else if (Array.isArray(r.links) && r.links.length === 1 && r.links[0].text === r.text) {
@@ -5690,14 +5831,14 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           textRunsPayload.push({ text: r.text, options: baseOpts });
           if (Array.isArray(r.links) && r.links.length) {
             for (const lk of r.links) {
-              textRunsPayload.push({ text: lk.text + ' (' + lk.url + ')', options: { fontSize: 12.5, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
+              textRunsPayload.push({ text: lk.text + ' (' + lk.url + ')', options: { ...languageOptions(r.lang), fontSize: 12.5, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
             }
           }
         }
       }
       slide.addText(
         textRunsPayload,
-        { x: 0.55, y, w: 8.9, h, valign: 'top', color: th.body, fontFace: th.font, fit: 'shrink', margin: 0.04, breakLine: false, align: deck.rtl ? 'right' : 'left', rtlMode: !!deck.rtl }
+        { x: 0.55, y, w: 8.9, h, valign: 'top', color: th.body, fontFace: th.font, fit: 'shrink', margin: 0.04, breakLine: false, ...defaults }
       );
       y += h + 0.08;
       runs = [];
@@ -5715,7 +5856,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           } catch (_) {}
         }
         const quotePayload = [];
-        const qOpts = { italic: true, fontSize: 15, color: th.title, breakLine: true, paraSpaceAfterPt: 4 };
+        const qOpts = { ...languageOptions(it.lang), italic: true, fontSize: 15, color: th.title, breakLine: true, paraSpaceAfterPt: 4 };
         if (Array.isArray(it.richRuns) && it.richRuns.length) {
           pushRichRuns(quotePayload, it.richRuns, qOpts, true);
         } else if (Array.isArray(it.links) && it.links.length === 1 && it.links[0].text === it.text) {
@@ -5724,13 +5865,13 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           quotePayload.push({ text: it.text, options: qOpts });
           if (Array.isArray(it.links) && it.links.length) {
             for (const lk of it.links) {
-              quotePayload.push({ text: lk.text + ' (' + lk.url + ')', options: { fontSize: 12.5, italic: true, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
+              quotePayload.push({ text: lk.text + ' (' + lk.url + ')', options: { ...languageOptions(it.lang), fontSize: 12.5, italic: true, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
             }
           }
         }
         slide.addText(
           quotePayload,
-          { x: deck.rtl ? 0.55 : 0.72, y, w: 8.62, h: qH, valign: 'top', color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.04, breakLine: false, align: deck.rtl ? 'right' : 'left', rtlMode: !!deck.rtl }
+          { x: deck.rtl ? 0.55 : 0.72, y, w: 8.62, h: qH, valign: 'top', color: th.title, fontFace: th.font, fit: 'shrink', margin: 0.04, breakLine: false, ...languageOptions(it.lang) }
         );
         y += qH + 0.1;
       } else if (it.kind === 'code') {
@@ -5739,7 +5880,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
         const cH = Math.min(cAvail, Math.max(0.55, cLines * 0.24 + 0.18));
         slide.addText(
           String(it.text || ''),
-          { x: 0.55, y, w: 8.9, h: cH, valign: 'top', fontFace: 'Courier New', fontSize: 12.5, color: th.body, fill: { color: th.tableHeadFill }, line: { color: th.tableBorder, width: 0.75 }, margin: 0.08, fit: 'shrink', align: 'left', rtlMode: false }
+          { x: 0.55, y, w: 8.9, h: cH, valign: 'top', fontFace: 'Courier New', fontSize: 12.5, color: th.body, fill: { color: th.tableHeadFill }, line: { color: th.tableBorder, width: 0.75 }, margin: 0.08, fit: 'shrink', lang: docLang, align: 'left', rtlMode: false }
         );
         y += cH + 0.12;
       } else if (it.kind === 'hr') {
@@ -5753,14 +5894,14 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
         const tableRows = it.rows.map((r) => r.cells.map((c) => {
           const text = (typeof c === 'string') ? c : (c && c.text) || '';
           const colSpan = (c && c.colSpan) || 1, rowSpan = (c && c.rowSpan) || 1;
-          return { text, options: { ...((r.header || (c && c.header)) ? { bold: true, fill: th.tableHeadFill, color: th.tableHeadText } : {}), ...(colSpan > 1 ? { colspan: colSpan } : {}), ...(rowSpan > 1 ? { rowspan: rowSpan } : {}), margin: 0.035, valign: 'middle', align: deck.rtl ? 'right' : 'left' } };
+          return { text, options: { ...((r.header || (c && c.header)) ? { bold: true, fill: th.tableHeadFill, color: th.tableHeadText } : {}), ...(colSpan > 1 ? { colspan: colSpan } : {}), ...(rowSpan > 1 ? { rowspan: rowSpan } : {}), margin: 0.035, valign: 'middle', ...languageOptions(c && c.lang) } };
         }));
         const columnCount = Math.max(1, ...it.rows.map((row) => row.cells.reduce((sum, c) => sum + Math.max(1, (c && c.colSpan) || 1), 0)));
         const fontSize = Math.max(9, Math.min(12, 13 - Math.max(0, columnCount - 3) * 0.6));
         const hasFirstRow = Boolean(it.rows[0] && (it.rows[0].header || (Array.isArray(it.rows[0].cells) && it.rows[0].cells.every((c) => c && c.header))));
         const hasFirstCol = it.rows.some((row) => Array.isArray(row.cells) && row.cells[0] && (row.cells[0].scope === 'row' || (!row.header && row.cells[0].header)));
         slide.addTable(tableRows, {
-          x: 0.55, y, w: 8.9, fontSize,
+          ...defaults, x: 0.55, y, w: 8.9, fontSize,
           border: { type: 'solid', color: th.tableBorder, pt: 0.6 },
           color: th.body, fontFace: th.font, margin: 0.035,
           autoPage: false,
@@ -5782,7 +5923,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           } catch (_) { /* degrade below */ }
         }
         if (!placed && !isDeco) {
-          slide.addText('[Image: ' + (it.alt || 'no description available') + ']', { x: 0.55, y, w: 8.9, h: 0.55, italic: true, fontSize: 13.5, color: th.body, fit: 'shrink', margin: 0.04, align: deck.rtl ? 'right' : 'left' });
+          slide.addText('[Image: ' + (it.alt || 'no description available') + ']', { x: 0.55, y, w: 8.9, h: 0.55, italic: true, fontSize: 13.5, color: th.body, fit: 'shrink', margin: 0.04, ...defaults });
           y += 0.62;
         }
       }
@@ -6504,7 +6645,7 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
     return {
       blob,
       fileName: safeTitle + '-accessible.docx',
-      message: 'Accessible Word file downloaded. Verify it in Word: Review > Check Accessibility.',
+      message: 'Word file prepared. In Word, choose Review > Check Accessibility before sharing.',
       counts: spec.counts,
     };
   }
@@ -6531,7 +6672,7 @@ async function _buildAccessibleOfficeExport({ html, title, format, includeTeache
   return {
     blob,
     fileName: safeTitle + '-accessible.odt',
-    message: 'Accessible OpenDocument file downloaded. Verify it in LibreOffice or Word before distributing.',
+    message: 'OpenDocument file prepared. Check it in LibreOffice or Word before sharing.',
   };
 }
 
@@ -6852,6 +6993,7 @@ function _alloProjectSpeech(root, fallback) {
   return unsupported;
 }
 function _narrationPrepareDocument(doc, options) {
+  if (typeof _alloPrepareStaticFields === 'function') _alloPrepareStaticFields(doc, false);
   _alloDedupeVennActivityDom(doc);
   _alloProjectSpeech(doc.body || doc, options?.language);
   _alloReplaceFormControlsForText(doc, doc.body || doc, ' blank ', true, !(options && options.languageRuns));
@@ -9136,6 +9278,7 @@ function PdfAuditView(props) {
   // The dialog previously had aria-modal + Escape but no Tab trap, so keyboard
   // users could tab into the inert page behind it.
   const pdfModalRef = useRef(null);
+  const auditBackdropDownRef = useRef(false);
   _alloUseFocusTrap(pdfModalRef, !!(pdfAuditResult || pdfAuditLoading));
   // Input kind: tagged-PDF export only applies to PDF bytes — pdf-lib cannot
   // load Office zip containers, so the tagged buttons are gated on this.
@@ -13240,15 +13383,33 @@ function PdfAuditView(props) {
           className="allo-docsuite pdf-workspace fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog" aria-modal="true" aria-label={t('pdf_audit.modal_aria') || 'PDF Accessibility Audit'}
           tabIndex={-1}
+          onMouseDown={(e) => {
+            if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) { auditBackdropDownRef.current = false; return; }
+            auditBackdropDownRef.current = (e.target === e.currentTarget);
+          }}
           onClick={(e) => {
-            if (e.target === e.currentTarget && !_modalDismissBusy) {
+            if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
+            const allow = auditBackdropDownRef.current;
+            auditBackdropDownRef.current = false;
+            if (allow && e.target === e.currentTarget && !_modalDismissBusy) {
               _requestCloseAudit();
             }
           }}
           onKeyDown={(e) => {
             // The host handles Escape in help mode during capture. Leave the document open.
+            if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
             if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'Escape') {
+              try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
+              const openDetails = e.target && typeof e.target.closest === 'function' ? e.target.closest('details[open]') : null;
+              if (openDetails && e.currentTarget.contains(openDetails)) {
+                e.preventDefault();
+                e.stopPropagation();
+                openDetails.open = false;
+                const sum = openDetails.querySelector(':scope > summary');
+                if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+                return;
+              }
               e.stopPropagation();
               if (!_modalDismissBusy) _requestCloseAudit();
             }
@@ -13345,7 +13506,7 @@ function PdfAuditView(props) {
                   <div className="text-start space-y-4">
                     <h3 className="text-lg font-black text-slate-800 mb-1 text-center">{t('pdf_audit.web.heading') || '🌐 Website & HTML Accessibility'}</h3>
                     <p className="text-xs text-slate-600 text-center">{t('pdf_audit.web.static_scope_subheading') || 'Static HTML/source evidence under WCAG 2.2 AA; live behavior and external styles require review'}</p>
-                    <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">{__t("pdf_audit.ui.static_html_source_audit_only_live", "Static HTML/source audit only: live scripts, external CSS, responsive states, and interaction behavior are not evaluated. Scores are evidence, not a conformance certificate.")}</p>
+                    <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">{__t("pdf_audit.ui.static_html_source_audit_only_live", "Static HTML/source audit only: live scripts, external CSS, responsive states, and interaction behavior are not evaluated. Scores are evidence, not a conformance certificate.")}</p>
 
                     {/* URL Input */}
                     <div>
@@ -15226,7 +15387,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                   </>
                 )}
                 <div className="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100">
-                  <label className="flex-1 px-4 py-2 bg-amber-50 text-amber-700 rounded-xl font-bold text-xs hover:bg-amber-100 transition-colors flex items-center justify-center gap-2 cursor-pointer border border-amber-200" title={t('pdf_audit.load_project_tooltip') || 'Open a .alloflow.json project file (AlloFlow saves one to your Downloads after each remediation) — your document, scores, history, and settings all come back.'}>
+                  <label className="flex-1 px-4 py-2 bg-amber-50 text-amber-900 rounded-xl font-bold text-xs hover:bg-amber-100 transition-colors flex items-center justify-center gap-2 cursor-pointer border border-amber-200" title={t('pdf_audit.load_project_tooltip') || 'Open a .alloflow.json project file (AlloFlow saves one to your Downloads after each remediation) — your document, scores, history, and settings all come back.'}>
                     📂 {t('pdf_audit.continue_session') || 'Continue a previous session'}
                     <input type="file" accept=".json,.alloflow.json" className="hidden" disabled={_modalDismissBusy} onChange={(e) => _loadProjectFromFileInput(e, { sidebar: false })} />
                   </label>
@@ -15430,17 +15591,23 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                     role="tablist"
                     aria-label={t('pdf_audit.tabs.aria') || 'Audit view'}
                     onKeyDown={(e) => {
+                      if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
                       e.preventDefault();
-                      const nextTab = e.key === 'Home' ? 'results' : e.key === 'End' ? 'original' : (pdfAuditTab === 'results' ? 'original' : 'results');
+                      let rtl = false;
+                      try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                      const tabs = ['results', 'original'];
+                      const cur = tabs.indexOf(pdfAuditTab);
+                      const nextIdx = e.key === 'Home' ? 0 : e.key === 'End' ? 1 : ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) ? (cur + 1) % 2 : (cur + 1) % 2;
+                      const nextTab = tabs[nextIdx];
                       setPdfAuditTab(nextTab);
                       const nextBtn = e.currentTarget.querySelector(nextTab === 'results' ? '#pdf-audit-tab-results' : '#pdf-audit-tab-original');
                       if (nextBtn && typeof nextBtn.focus === 'function') nextBtn.focus();
                     }}
                     className="flex gap-1 mb-3 bg-slate-100 p-1 rounded-xl w-fit"
                   >
-                    <button id="pdf-audit-tab-results" type="button" data-help-key="pdf_audit_results_tab_remediation_btn" role="tab" aria-selected={pdfAuditTab === 'results'} aria-controls={pdfAuditTab === 'results' ? 'pdf-audit-tabpanel-active' : undefined} tabIndex={pdfAuditTab === 'results' ? 0 : -1} onClick={() => setPdfAuditTab('results')} className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors ${pdfAuditTab === 'results' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>{t('pdf_audit.tabs.remediation_results') || 'Remediation Results'}</button>
-                    <button id="pdf-audit-tab-original" type="button" data-help-key="pdf_audit_results_tab_original_btn" role="tab" aria-selected={pdfAuditTab === 'original'} aria-controls={pdfAuditTab === 'original' ? 'pdf-audit-tabpanel-active' : undefined} tabIndex={pdfAuditTab === 'original' ? 0 : -1} onClick={() => setPdfAuditTab('original')} className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors ${pdfAuditTab === 'original' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>{t('pdf_audit.tabs.original_audit') || 'Original Audit'}</button>
+                    <button id="pdf-audit-tab-results" type="button" data-help-key="pdf_audit_results_tab_remediation_btn" role="tab" aria-selected={pdfAuditTab === 'results'} aria-controls={pdfAuditTab === 'results' ? 'pdf-audit-tabpanel-active' : undefined} tabIndex={pdfAuditTab === 'results' ? 0 : -1} onClick={() => setPdfAuditTab('results')} className={`min-h-11 px-4 py-2 rounded-lg text-xs font-bold transition-colors ${pdfAuditTab === 'results' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>{t('pdf_audit.tabs.remediation_results') || 'Remediation Results'}</button>
+                    <button id="pdf-audit-tab-original" type="button" data-help-key="pdf_audit_results_tab_original_btn" role="tab" aria-selected={pdfAuditTab === 'original'} aria-controls={pdfAuditTab === 'original' ? 'pdf-audit-tabpanel-active' : undefined} tabIndex={pdfAuditTab === 'original' ? 0 : -1} onClick={() => setPdfAuditTab('original')} className={`min-h-11 px-4 py-2 rounded-lg text-xs font-bold transition-colors ${pdfAuditTab === 'original' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>{t('pdf_audit.tabs.original_audit') || 'Original Audit'}</button>
                   </div>
                 )}
                 {!pdfFixResult && (
@@ -16061,7 +16228,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       <div className="text-xs text-indigo-900 mb-2">
                         <span className="font-bold">{__t("pdf_audit.ui.multi_session_remediation", "📖 Multi-session remediation")}</span> {__t("pdf_audit.ui.for_long_pdfs_you_can_tackle", "— for long PDFs you can tackle a page range now and finish later. The remediated HTML grows incrementally across sessions.")}</div>
                       {pendingPdfFile && !pendingPdfBase64 && (
-                        <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1.5 mb-2 flex items-start gap-1.5" role="status">
+                        <div className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded px-2 py-1.5 mb-2 flex items-start gap-1.5" role="status">
                           <span aria-hidden="true">📎</span>
                           <span>{t('pdf_audit.multi_session.no_pdf_attached') || "Original PDF isn't attached to this session — you'll be prompted to re-select it from disk when you start the fix. (Project files don't include the PDF bytes to stay small.)"}</span>
                         </div>
@@ -16675,7 +16842,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   return (
                                     <React.Fragment key={s.step}>
                                       {i > 0 && <div className={`flex-1 h-0.5 rounded ${completedStep ? 'bg-green-400' : currentStep ? 'bg-indigo-300' : 'bg-slate-200'}`}></div>}
-                                      <div className={`flex items-center gap-1 px-2 py-1 rounded-lg font-bold whitespace-nowrap ${completedStep ? 'bg-green-50 text-green-700 border border-green-200' : currentStep ? 'bg-indigo-50 text-indigo-700 border border-indigo-300 animate-pulse motion-reduce:animate-none' : 'text-slate-600'}`}>
+                                      <div className={`flex items-center gap-1 px-2 py-1 rounded-lg font-bold whitespace-nowrap ${completedStep ? 'bg-green-50 text-green-900 border border-green-200' : currentStep ? 'bg-indigo-50 text-indigo-700 border border-indigo-300 animate-pulse motion-reduce:animate-none' : 'text-slate-600'}`}>
                                         <span>{completedStep ? '✅' : s.icon}</span>
                                         <span>{s.label}</span>
                                       </div>
@@ -16898,7 +17065,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                       Now per-page guards keep the salvaged pages and surface failures here
                                       so the user can see "we tried hard and got most of it." */}
                                   {extractionData.metadata && Array.isArray(extractionData.metadata.pageErrors) && extractionData.metadata.pageErrors.length > 0 && (
-                                    <div className="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1">{__t("pdf_audit.ui.stage_1_partial_extraction_page", "⚠️ Stage 1 partial extraction: page")}{extractionData.metadata.pageErrors.length === 1 ? '' : 's'} {extractionData.metadata.pageErrors.map(e => e.pageNum).join(', ')} {__t("pdf_audit.ui.failed_to_parse_other_pages_were", "failed to parse — other pages were salvaged. Check the fidelity panel for content-coverage impact.")}</div>
+                                    <div className="mt-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded px-2 py-1">{__t("pdf_audit.ui.stage_1_partial_extraction_page", "⚠️ Stage 1 partial extraction: page")}{extractionData.metadata.pageErrors.length === 1 ? '' : 's'} {extractionData.metadata.pageErrors.map(e => e.pageNum).join(', ')} {__t("pdf_audit.ui.failed_to_parse_other_pages_were", "failed to parse — other pages were salvaged. Check the fidelity panel for content-coverage impact.")}</div>
                                   )}
                                 </div>
                               </div>
@@ -17682,7 +17849,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                         <ul className="mt-2 space-y-1 max-h-64 overflow-y-auto">
                                           {fidelityResult.missing.slice(0, 50).map((m, i) => (
                                             <li key={i} className="flex items-baseline gap-2">
-                                              <code className="bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded font-mono text-xs">{m.word}</code>
+                                              <code className="bg-amber-50 text-amber-900 px-1.5 py-0.5 rounded font-mono text-xs">{m.word}</code>
                                               <span className="text-slate-500 text-xs">{m.missingCount === 1 ? __t("pdf_audit.ui.missing_once", "missing once") : __t("pdf_audit.ui.missing_3", "{v1}× missing", { v1: m.missingCount })}</span>
                                             </li>
                                           ))}
@@ -18008,7 +18175,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     </div>
                                   </div>
                                   {chunk.integrityReason && chunk.integrityReason !== 'ok' && (
-                                    <div className="text-xs bg-amber-50 border border-amber-200 rounded p-1.5 text-amber-800">
+                                    <div className="text-xs bg-amber-50 border border-amber-200 rounded p-1.5 text-amber-900">
                                       <span className="font-bold">{t('pdf_audit.live_chunk.integrity_note') || 'Integrity note:'}</span> {chunk.integrityReason}
                                     </div>
                                   )}
@@ -18208,7 +18375,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       <div id="pdf-review-findings" className="pdf-workspace-review mt-4 bg-white rounded-2xl border-2 border-amber-300 p-4 space-y-2" role="region" aria-label={t('pdf_audit.review_queue.aria') || 'Findings that need human judgment'}>
                         <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="text-sm font-black text-amber-900 flex-1">{t('pdf_audit.review_queue.heading') || 'Needs your judgment'}</h4>
-                          <span className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">{_rfSource.committed ? (t('pdf_audit.review_queue.current') || 'current result') : ((t('pdf_audit.review_queue.as_of') || 'as of pass') + ' ' + _rfSource.passNumber)}</span>
+                          <span className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5">{_rfSource.committed ? (t('pdf_audit.review_queue.current') || 'current result') : ((t('pdf_audit.review_queue.as_of') || 'as of pass') + ' ' + _rfSource.passNumber)}</span>
                           {_canTriage && _rfOpen.length > 0 && !_remediationInFlight && (
                             <button type="button" onClick={() => _runReviewTriage(_rfOpen)} disabled={_triageBusy} className="text-xs font-bold px-2 py-0.5 rounded bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-60" title={t('pdf_audit.review_queue.triage_title') || 'Ask the AI to fix or judge each remaining finding. Fixes are gated (same words, images and links) and re-checked by the engines; nothing is marked reviewed for you.'}>{_triageBusy ? (t('pdf_audit.review_queue.triage_busy') || 'Asking AI…') : (t('pdf_audit.review_queue.triage_button') || 'Ask AI to resolve')}</button>
                           )}
@@ -18766,7 +18933,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           )}
                           <details data-help-key="pdf_audit_dashboard_bar" className="pdf-workspace-evidence"><summary>{__t("pdf_audit.ui.detailed_evidence_review_tools", "Detailed evidence & review tools")}</summary><div className="pdf-workspace-evidence-grid" role="navigation" aria-label={t('pdf_audit.dashboard.aria') || 'Remediation results overview and section navigation'}>
                             <span className={'text-xs font-black whitespace-nowrap ' + (pdfFixResult._aiVerificationIncomplete ? 'text-slate-500' : 'text-emerald-800')} title={(pdfFixResult._aiVerificationIncomplete ? ((t('pdf_audit.dashboard.score_incomplete_title') || 'Structural/automated checks only — the AI semantic audit was throttled and did not finish, so this is NOT a verified content score.') + ' ') : '') + (t('pdf_audit.dashboard.score_title') || 'Content audit score (HTML reconstruction: AI rubric + axe), before → after. This is NOT PDF/UA conformance of the exported PDF — see the PDF/UA chip.')}>
-                              {(pdfFixResult.beforeScore ?? pdfAuditResult?.score ?? '–')} → {pdfFixResult._aiVerificationIncomplete ? (<span className="text-slate-500">{'—'}</span>) : (<>{(pdfFixResult.afterScore ?? '–')}<span className="font-normal text-slate-500">/100</span></>)} {pdfFixResult._aiVerificationIncomplete && Number.isFinite(pdfFixResult._estimatedMinimumScore) ? (<_AlloQualifier className="ms-1 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold uppercase tracking-wide" text={t('pdf_audit.dashboard.estimated_min_title') || 'Lower-confidence estimate: the lower of the last successful AI audit and the current automated checks. Complete the final audit for a verified score.'}>{t('pdf_audit.dashboard.estimated_min') || 'est. min'} {pdfFixResult._estimatedMinimumScore}/100</_AlloQualifier>) : null} {_govTag === (t('pdf_audit.dashboard.automated_tag') || 'automated') ? <_AlloQualifier className="font-normal text-slate-600 text-xs uppercase tracking-wide" text={t('pdf_audit.dashboard.automated_tag_title') || 'Headline governed by the automated layer (axe-core / IBM Equal Access) — the lower of the engines. The AI content rubric may be higher; see the breakdown below.'}>{_govTag}</_AlloQualifier> : <span className="font-normal text-slate-600 text-xs uppercase tracking-wide">{_govTag}</span>}{pdfFixResult.fidelityLimited ? <_AlloQualifier className="text-amber-600 font-bold" text={t('pdf_audit.dashboard.fidelity_limited_title') || 'Asterisk: content fidelity is limited on this run (reduced coverage or fidelity notes) — a high score must not be read as “all good”. See the fidelity panel below for the specifics.'}>*</_AlloQualifier> : null}
+                              {(pdfFixResult.beforeScore ?? pdfAuditResult?.score ?? '–')} → {pdfFixResult._aiVerificationIncomplete ? (<span className="text-slate-500">{'—'}</span>) : (<>{(pdfFixResult.afterScore ?? '–')}<span className="font-normal text-slate-500">/100</span></>)} {pdfFixResult._aiVerificationIncomplete && Number.isFinite(pdfFixResult._estimatedMinimumScore) ? (<_AlloQualifier className="ms-1 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold uppercase tracking-wide" text={t('pdf_audit.dashboard.estimated_min_title') || 'Lower-confidence estimate: the lower of the last successful AI audit and the current automated checks. Complete the final audit for a verified score.'}>{t('pdf_audit.dashboard.estimated_min') || 'est. min'} {pdfFixResult._estimatedMinimumScore}/100</_AlloQualifier>) : null} {_govTag === (t('pdf_audit.dashboard.automated_tag') || 'automated') ? <_AlloQualifier className="font-normal text-slate-600 text-xs uppercase tracking-wide" text={t('pdf_audit.dashboard.automated_tag_title') || 'Headline governed by the automated layer (axe-core / IBM Equal Access) — the lower of the engines. The AI content rubric may be higher; see the breakdown below.'}>{_govTag}</_AlloQualifier> : <span className="font-normal text-slate-600 text-xs uppercase tracking-wide">{_govTag}</span>}{pdfFixResult.fidelityLimited ? <_AlloQualifier className="text-amber-600 font-bold" text={t('pdf_audit.dashboard.fidelity_limited_title') || 'Asterisk: content fidelity is limited on this run (reduced coverage or fidelity notes) — a high score must not be read as “all good”. See the fidelity panel below for the specifics.'}>*</_AlloQualifier> : null}
                             </span>
                             {/* #1 score↔fidelity coupling — a high accessibility number must not read as
                                 "all good" when source content may not have carried over. */}
@@ -18888,7 +19055,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               const _low = _ro < 80;
                               const _mid = !_low && _ro < 90;
                               return (
-                                <_AlloQualifier className={'px-1.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ' + (_low ? 'bg-amber-100 text-amber-700' : (_mid ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-600'))}
+                                <_AlloQualifier className={'px-1.5 py-0.5 rounded-full text-xs font-bold whitespace-nowrap ' + (_low ? 'bg-amber-100 text-amber-900' : (_mid ? 'bg-amber-50 text-amber-900' : 'bg-slate-100 text-slate-600'))}
                                   text={'Supplemental content-stream sequence: ' + (Math.round(_ro * 10) / 10) + '%. This is a layout diagnostic only; no saved StructTreeRoot /K fingerprint was available for this older artifact.'}>
                                   {(_low ? '⚠️ ' : '') + (t('pdf_audit.dashboard.reading_order') || 'Reading order') + ' (stream): ' + (Math.round(_ro * 10) / 10) + '%'}
                                 </_AlloQualifier>
@@ -18941,7 +19108,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         {pdfAutoContinueRunning ? (
                           <button type="button"
                             onClick={() => { try { pdfAutoContinueAbortRef.current = true; } catch (_) {} _remOpLog('Stop pressed — finishing the current round, then stopping.', { button: 'stop-after-round', documentEpoch: pdfDocumentEpoch }); addToast(t('toasts.stopping_after_round') || 'Stopping after the current round — what’s done is kept.', 'info'); }}
-                            className="text-xs px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-400 rounded-md font-bold inline-flex items-center gap-1 hover:bg-amber-100"
+                            className="text-xs px-2.5 py-1 bg-amber-50 text-amber-900 border border-amber-400 rounded-md font-bold inline-flex items-center gap-1 hover:bg-amber-100"
                             title={t('pdf_audit.stop_then_new_title') || 'Remediation is still improving the document. Stop it (keeps what’s done) — then this becomes “Start New Audit”.'}
                           >
                             ⏹ {t('pdf_audit.stop_running') || 'Stop (still working…)'}
@@ -19051,7 +19218,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   im.removeAttribute('data-allo-latex');
                                   let sib = im.nextElementSibling;
                                   while (sib && sib.matches && (sib.matches('details.allo-math-source') || sib.matches('details.allo-chart-data'))) { const nx = sib.nextElementSibling; sib.remove(); sib = nx; }
-                                }); _advance(); }} className="px-3 py-1.5 bg-amber-50 border border-amber-400 text-amber-800 rounded-lg font-bold hover:bg-amber-100" title={t('pdf_audit.imgreview.strip_title') || 'Removes the AI-transcribed LaTeX/MathML and chart-data blocks for THIS image (the description stays). Use when the transcription is wrong.'}>🧹 {t('pdf_audit.imgreview.strip') || 'Strip AI extras'}</button>
+                                }); _advance(); }} className="px-3 py-1.5 bg-amber-50 border border-amber-400 text-amber-900 rounded-lg font-bold hover:bg-amber-100" title={t('pdf_audit.imgreview.strip_title') || 'Removes the AI-transcribed LaTeX/MathML and chart-data blocks for THIS image (the description stays). Use when the transcription is wrong.'}>🧹 {t('pdf_audit.imgreview.strip') || 'Strip AI extras'}</button>
                               )}
                               <button type="button" onClick={_advance} className="px-3 py-1.5 text-slate-600 font-bold hover:text-slate-800">{t('pdf_audit.imgreview.skip') || 'Skip'}</button>
                             </div>
@@ -19068,7 +19235,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               embedded faithful, or garbled?". Heuristic + disclosed; never a measured accuracy. */}
                           {pdfFixResult.ocrAccuracy && typeof pdfFixResult.ocrAccuracy.score === 'number' && (() => {
                             const _oa = pdfFixResult.ocrAccuracy;
-                            const _cls = _oa.band === 'good' ? 'bg-emerald-100 text-emerald-700' : (_oa.band === 'fair' ? 'bg-amber-50 text-amber-700' : 'bg-amber-100 text-amber-800');
+                            const _cls = _oa.band === 'good' ? 'bg-emerald-100 text-emerald-900' : (_oa.band === 'fair' ? 'bg-amber-50 text-amber-900' : 'bg-amber-100 text-amber-900');
                             const _lbl = _oa.band === 'good' ? (t('pdf_audit.dashboard.ocr_good') || 'Good') : (_oa.band === 'fair' ? (t('pdf_audit.dashboard.ocr_fair') || 'Fair') : (t('pdf_audit.dashboard.ocr_poor') || 'Poor'));
                             return (
                               <_AlloQualifier className={'text-xs px-2 py-0.5 rounded-full font-bold ' + _cls}
@@ -19165,7 +19332,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         // couldn't run, an ABSENT badge read as "validation isn't a thing". One amber
                         // line says what happened and where the manual button is.
                         if (!_ltv && veraPdfAutoSkipped) return (
-                          <div className="text-center mt-1.5"><span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300">
+                          <div className="text-center mt-1.5"><span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300">
                             ⚠ {veraPdfAutoSkipped === 'transport-blocked'
                               ? (t('pdf_audit.pdfua_badge.auto_skipped_popup') || 'PDF/UA validation could not run (pop-up blocked / validator still starting) — use "Independently validate with veraPDF" below.')
                               : (t('pdf_audit.pdfua_badge.auto_skipped_failed') || 'PDF/UA auto-validation did not complete — use "Independently validate with veraPDF" below.')}
@@ -19716,7 +19883,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     const tt = _totals(v);
                                     const status = _statusOf(v);
                                     const color = status === 'pass' ? 'bg-green-50 border-green-200 text-green-800' :
-                                                  status === 'warn' ? 'bg-amber-50 border-amber-200 text-amber-800' :
+                                                  status === 'warn' ? 'bg-amber-50 border-amber-200 text-amber-900' :
                                                   status === 'fail' ? 'bg-red-50 border-red-200 text-red-800' :
                                                   'bg-slate-50 border-slate-200 text-slate-600';
                                     const icon = status === 'pass' ? '✓' : status === 'warn' ? '⚠' : status === 'fail' ? '✗' : '○';
@@ -21088,7 +21255,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             }
                             _runTypesetExport({ sanitized: true });
                           }}
-                          className={_hasExecutableActiveContent ? "px-4 py-2.5 bg-amber-50 text-amber-800 border border-amber-400 rounded-xl font-bold text-sm hover:bg-amber-100 transition-colors flex items-center gap-1.5" : "px-4 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl font-bold text-sm hover:bg-emerald-100 transition-colors flex items-center gap-1.5"}
+                          className={_hasExecutableActiveContent ? "px-4 py-2.5 bg-amber-50 text-amber-900 border border-amber-400 rounded-xl font-bold text-sm hover:bg-amber-100 transition-colors flex items-center gap-1.5" : "px-4 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl font-bold text-sm hover:bg-emerald-100 transition-colors flex items-center gap-1.5"}
                           title={_hasExecutableActiveContent ? 'Advanced: preserve the original PDF layout and its executable actions. Use only after a security review; the clean tagged PDF is the recommended distributable copy.' : (t('pdf_audit.tagged_pdf.sanitized_title') || "Rebuild a CLEAN tagged PDF from the remediated content instead of tagging the original file. Because it regenerates the PDF, it drops embedded JavaScript, open/launch actions, file attachments, and original metadata.")}
                         >
                           {_hasExecutableActiveContent ? '⚠ Preserve source actions (advanced)' : ('🧼 ' + (t('pdf_audit.tagged_pdf.sanitized_label') || 'Rebuild clean (drops embedded scripts)'))}
@@ -22087,7 +22254,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         return (
                           <div className="mb-2">
                             {_lowPages.length > 0 && (
-                              <div className="mb-1.5 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 flex items-center gap-2 flex-wrap">
+                              <div className="mb-1.5 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-center gap-2 flex-wrap">
                                 <span>⚠ {t('pdf_audit.low_conf_ocr') || 'Low OCR confidence on'} {__t("pdf_audit.score.page", "page")}{_lowPages.length === 1 ? '' : 's'} {_lowPages.slice(0, 8).join(', ')}{_lowPages.length > 8 ? '…' : ''}. {t('pdf_audit.low_conf_ocr_hint') || 'The text may be misread.'}</span>
                                 <button type="button" onClick={() => _reRun({ pages: _lowPages })} disabled={_remediationBusy || pdfAutoContinueRunning} className="ml-auto px-2 py-0.5 bg-white border border-amber-400 text-amber-800 rounded-full font-bold hover:bg-amber-100 disabled:opacity-40 shrink-0">{__t("pdf_audit.ui.re_ocr", "🔄 Re-OCR")} {_lowPages.length} {_lowPages.length === 1 ? (t('pdf_audit.page') || 'page') : (t('pdf_audit.pages') || 'pages')}</button>
                               </div>
@@ -22698,8 +22865,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         </button>
 
                         {/* Translate with free-text input + datalist suggestions */}
-                        <div className="flex gap-1.5">
-                          <input id="pdf-translate-lang" list="pdf-translate-suggestions" className="flex-1 text-xs border border-violet-600 rounded-lg px-2 py-2 bg-white text-slate-700" aria-label={t('pdf_audit.translate.lang_aria') || 'Translation language — type any language or pick from suggestions'} placeholder={t('pdf_audit.translate.lang_placeholder') || '🌐 Type language (e.g. Spanish, Tagalog, Dari...)'} />
+                        <div className="flex flex-wrap gap-1.5">
+                          <input id="pdf-translate-lang" list="pdf-translate-suggestions" className="flex-1 min-w-0 basis-40 text-xs border border-violet-600 rounded-lg px-2 py-2 bg-white text-slate-700" aria-label={t('pdf_audit.translate.lang_aria') || 'Translation language — type any language or pick from suggestions'} placeholder={t('pdf_audit.translate.lang_placeholder') || '🌐 Type language (e.g. Spanish, Tagalog, Dari...)'} />
                           <datalist id="pdf-translate-suggestions">
                             <option value="Spanish" /><option value="French" /><option value="Arabic" />
                             <option value="Somali" /><option value="Vietnamese" /><option value="Portuguese" />
@@ -22754,8 +22921,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         </div>
 
                         {/* Simplify with grade level dropdown */}
-                        <div className="flex gap-1.5">
-                          <select id="pdf-simplify-level" className="flex-1 text-xs border border-violet-600 rounded-lg px-2 py-2 bg-white text-slate-700" aria-label={t('pdf_audit.simplify.level_aria') || 'Simplification grade level'} defaultValue="5th">
+                        <div className="flex flex-wrap gap-1.5">
+                          <select id="pdf-simplify-level" className="flex-1 min-w-0 basis-40 text-xs border border-violet-600 rounded-lg px-2 py-2 bg-white text-slate-700" aria-label={t('pdf_audit.simplify.level_aria') || 'Simplification grade level'} defaultValue="5th">
                             <option value="K">{__t("pdf_audit.ui.kindergarten", "📖 Kindergarten")}</option>
                             <option value="1st">{__t("pdf_audit.ui.1st_grade", "📖 1st Grade")}</option>
                             <option value="2nd">{__t("pdf_audit.ui.2nd_grade", "📖 2nd Grade")}</option>
@@ -22827,7 +22994,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, repeatTableHeaders: !!srRepeatTableHeaders };
                           addToast((t('toasts.generating') || 'Generating ') + segments.length + (" " + __t("pdf_audit.ui.audio_sections", "audio sections…") + " ") + (segments.length > 20 ? (t('toasts.audio_big_doc') || 'Big document — you can pause anytime and resume later; finished sections are kept.') : ''), 'info');
                           _runAudioJob();
-                        }} className="px-4 py-2 bg-amber-50 text-amber-700 rounded-xl font-bold text-xs hover:bg-amber-100 transition-colors">
+                        }} className="px-4 py-2 bg-amber-50 text-amber-900 rounded-xl font-bold text-xs hover:bg-amber-100 transition-colors">
                           🎧 {t('pdf_audit.audio.btn') || 'Download Audio'}
                         </button>}
                         {/* SR-style audio (2026-06-11, maintainer ask): the same
@@ -22841,7 +23008,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, srMode: true, repeatTableHeaders: !!srRepeatTableHeaders };
                           addToast((t('toasts.generating_sr') || 'Generating screen-reader-style audio — structure announced (headings, lists, tables): ') + segments.length + (" " + __t("pdf_audit.ui.sections", "sections…")), 'info');
                           _runAudioJob();
-                        }} className="px-4 py-2 bg-amber-50 text-amber-700 rounded-xl font-bold text-xs hover:bg-amber-100 transition-colors" title={t('pdf_audit.audio.sr_title') || 'Same voice, but announcing the structure the way a screen reader would: "Heading level 2…", "List, 5 items…", "Table, 3 rows…", image descriptions. Hear the structural experience without running a screen reader.'}>
+                        }} className="px-4 py-2 bg-amber-50 text-amber-900 rounded-xl font-bold text-xs hover:bg-amber-100 transition-colors" title={t('pdf_audit.audio.sr_title') || 'Same voice, but announcing the structure the way a screen reader would: "Heading level 2…", "List, 5 items…", "Table, 3 rows…", image descriptions. Hear the structural experience without running a screen reader.'}>
                           🦻 {t('pdf_audit.audio.sr_btn') || 'Audio (screen-reader style)'}
                         </button>}
                         {callTTS && !audioJob && (
@@ -23343,7 +23510,7 @@ Return ONLY the plain-language summary.`, false));
           className="allo-docsuite fixed inset-0 z-[210] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog" aria-modal="true" aria-labelledby="pdf-close-confirm-title"
           onClick={(e) => { if (e.target === e.currentTarget) setShowCloseConfirm(false); }}
-          onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setShowCloseConfirm(false); } }}
+          onKeyDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {} e.preventDefault(); e.stopPropagation(); setShowCloseConfirm(false); } }}
           tabIndex={-1}
           ref={closeConfirmTrapRef} /* M23: shared Tab trap; the hook focuses the first button and restores focus on close */
         >
@@ -23428,7 +23595,7 @@ Return ONLY the plain-language summary.`, false));
       {pdfPreviewOpen && pdfFixResult && (
         <div className="allo-docsuite fixed inset-0 z-[70] bg-black/50 flex items-stretch" role="dialog" aria-modal="true" aria-label={t('pdf_audit.preview.modal_aria') || 'Accessible document preview and editor'}
           ref={pdfPreviewTrapRef} tabIndex={-1}
-          onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); } }}>
+          onKeyDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {} const openDetails = e.target && typeof e.target.closest === 'function' ? e.target.closest('details[open]') : null; if (openDetails && e.currentTarget.contains(openDetails)) { e.preventDefault(); e.stopPropagation(); openDetails.open = false; const sum = openDetails.querySelector(':scope > summary'); if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true }); return; } e.preventDefault(); e.stopPropagation(); _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); } }}>
           <div className="flex flex-1 m-4 gap-0 animate-in motion-reduce:animate-none fade-in duration-200">
             {/* Left panel: controls */}
             <div className="w-72 bg-white rounded-l-2xl border-2 border-e-0 border-indigo-600 p-4 flex flex-col gap-3 overflow-y-auto shrink-0">
@@ -23579,7 +23746,7 @@ Return ONLY the plain-language summary.`, false));
                     <p className="text-xs text-amber-700 mt-1">{t('export_preview.writing.remediation_caution') || '⚠ This wording comes from the source document — apply spelling or grammar changes thoughtfully; the original author’s phrasing may be intentional.'}</p>
                     <p className="text-xs text-slate-500 mt-1">{t('export_preview.writing.spell_hint') || '💡 Browser correction menus can be limited in embedded previews. Run Writing Check to see spelling corrections here as Apply buttons.'}</p>
                     {wc && wc.status === 'error' && <div className="mt-1.5 text-xs text-red-700 bg-red-50 border border-red-200 rounded p-1.5">{wc.error}</div>}
-                    {wc && wc.status === 'done' && wc.items.length === 0 && <div className="mt-1.5 text-xs text-green-700 bg-green-50 border border-green-200 rounded p-1.5">✓ {t('export_preview.writing.clean') || 'No spelling or grammar suggestions found.'}</div>}
+                    {wc && wc.status === 'done' && wc.items.length === 0 && <div className="mt-1.5 text-xs text-green-900 bg-green-50 border border-green-200 rounded p-1.5">✓ {t('export_preview.writing.clean') || 'No spelling or grammar suggestions found.'}</div>}
                     {wc && wc.status === 'done' && wc.items.length > 0 && (
                       <div className="mt-1.5 space-y-1.5 max-h-64 overflow-y-auto">
                         <div className="text-xs font-bold text-slate-600">{wc.items.length} {t('export_preview.writing.suggestions') || 'suggestion(s)'}{wc.capped ? (" " + __t("pdf_audit.ui.first_150_shown", "(first 150 shown)")) : ''} — {t('export_preview.writing.suggestions_note') || 'nothing is changed unless you Apply it'}:</div>
@@ -26015,7 +26182,7 @@ Return ONLY the plain-language summary.`, false));
                               doc.open(); doc.write(html); doc.close();
                               try { doc.designMode = 'on'; } catch(e) {}
                               addToast(t('toasts.template_2') + tmpl.name + __t("pdf_audit.ui.applied_click_any_text_to_edit", "\" applied — click any text to edit"), 'success');
-                            }} className="w-full text-xs font-bold text-amber-700 py-1.5 bg-amber-50 border border-amber-600 rounded-lg hover:bg-amber-100 transition-colors text-start px-2 flex items-center justify-between">
+                            }} className="w-full text-xs font-bold text-amber-900 py-1.5 bg-amber-50 border border-amber-600 rounded-lg hover:bg-amber-100 transition-colors text-start px-2 flex items-center justify-between">
                               <span>📐 {tmpl.name}</span>
                               <span className="text-xs text-amber-700">{tmpl.structure?.filter(s => s && s.type === 'heading').length || 0} {__t("pdf_audit.audio.sections", "sections")}</span>
                             </button>
@@ -26466,7 +26633,7 @@ Return ONLY the plain-language summary.`, false));
                   } else {
                     addToast(t('toasts.downloaded') + blobs.length + '/' + segments.length, 'success');
                   }
-                }} className="w-full px-3 py-2 bg-amber-50 text-amber-700 rounded-lg text-xs font-bold border border-amber-600 hover:bg-amber-100 transition-colors flex items-center gap-2 disabled:opacity-50">{__t("pdf_audit.ui.download_audio", "🎧 Download Audio")}</button>
+                }} className="w-full px-3 py-2 bg-amber-50 text-amber-900 rounded-lg text-xs font-bold border border-amber-600 hover:bg-amber-100 transition-colors flex items-center gap-2 disabled:opacity-50">{__t("pdf_audit.ui.download_audio", "🎧 Download Audio")}</button>
               )}
 
               {/* Re-run axe-core on edited content */}
@@ -26708,7 +26875,7 @@ Return ONLY the plain-language summary.`, false));
               {pdfFieldCandidates && (
                 <div className="allo-docsuite fixed inset-0 z-[300] bg-slate-900/70 flex items-center justify-center p-4" role="presentation" onClick={() => setPdfFieldCandidates(null)}>
                   <div role="dialog" aria-modal="true" aria-label={t('pdf_audit.fillable.pdf_panel_aria') || 'Review detected PDF form fields'} className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}
-                    ref={pdfFieldsTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setPdfFieldCandidates(null); } }}>
+                    ref={pdfFieldsTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {} e.preventDefault(); e.stopPropagation(); setPdfFieldCandidates(null); } }}>
                     <div className="px-4 py-3 border-b border-slate-200">
                       <div className="text-sm font-black text-slate-800">📝 {(t('pdf_audit.fillable.pdf_panel_heading') || 'Blanks found on the original pages — review before placing fields')}</div>
                       <div className="text-xs text-slate-600 mt-0.5">{pdfFieldCandidates.length} {t('pdf_audit.fillable.pdf_found') || 'blanks across'} {new Set(pdfFieldCandidates.map((c) => c.page)).size} {t('pdf_audit.fillable.pdf_pages') || 'page(s)'} — {t('pdf_audit.fillable.pdf_note') || 'fields go exactly where the blanks print. ~ marks position-estimated ones.'}</div>
@@ -26719,7 +26886,7 @@ Return ONLY the plain-language summary.`, false));
                           <input type="checkbox" checked={!!pdfFieldAccepted[c.id]} onChange={(e) => setPdfFieldAccepted((prev) => { const nx = { ...prev }; if (e.target.checked) nx[c.id] = { label: c.label }; else delete nx[c.id]; return nx; })} aria-label={(t('pdf_audit.fillable.include_aria') || 'Include field: ') + (c.label || c.context)} className="shrink-0" />
                           <span className="text-base shrink-0" aria-hidden="true">{c.kind === 'checkbox' ? '☑️' : '✍️'}</span>
                           <input aria-label={(t('pdf_audit.fillable.label_aria') || 'Label for field') + ': ' + (c.label || c.context || c.id)} value={(pdfFieldAccepted[c.id] && pdfFieldAccepted[c.id].label != null) ? pdfFieldAccepted[c.id].label : c.label} onChange={(e) => setPdfFieldAccepted((prev) => prev[c.id] ? { ...prev, [c.id]: { label: e.target.value } } : prev)} disabled={!pdfFieldAccepted[c.id]} placeholder={t('pdf_audit.fillable.label_ph') || 'Field label (needed for screen readers)'} className={`w-40 text-xs border rounded px-2 py-1 ${(!c.label && !(pdfFieldAccepted[c.id] && pdfFieldAccepted[c.id].label)) ? 'border-amber-400 bg-amber-50' : 'border-slate-300 bg-white'}`} />
-                          {c.confidence === 'approx' && <span className="shrink-0 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-300 rounded-full px-1.5" title={t('pdf_audit.fillable.approx_title') || 'Position estimated from character widths — check this one in the result.'}>~</span>}
+                          {c.confidence === 'approx' && <span className="shrink-0 text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-full px-1.5" title={t('pdf_audit.fillable.approx_title') || 'Position estimated from character widths — check this one in the result.'}>~</span>}
                           <span className="flex-1 min-w-0 text-xs text-slate-600 truncate font-mono" title={c.context}>{c.context}</span>
                         </div>
                       ))}
@@ -26767,7 +26934,7 @@ Return ONLY the plain-language summary.`, false));
               {fillableCandidates && (
                 <div className="allo-docsuite fixed inset-0 z-[300] bg-slate-900/70 flex items-center justify-center p-4" role="presentation" onClick={() => setFillableCandidates(null)}>
                   <div role="dialog" aria-modal="true" aria-label={t('pdf_audit.fillable.panel_aria') || 'Review detected form fields'} className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}
-                    ref={fillableTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setFillableCandidates(null); } }}>
+                    ref={fillableTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {} e.preventDefault(); e.stopPropagation(); setFillableCandidates(null); } }}>
                     <div className="px-4 py-3 border-b border-slate-200">
                       <div className="text-sm font-black text-slate-800">📝 {(t('pdf_audit.fillable.panel_heading') || 'Detected blanks — review before converting')}</div>
                       <div className="text-xs text-slate-600 mt-0.5">{fillableCandidates.filter((c) => c.kind === 'text').length} {t('pdf_audit.fillable.text_fields') || 'text fields'} · {fillableCandidates.filter((c) => c.kind === 'checkbox').length} {t('pdf_audit.fillable.checkboxes') || 'checkboxes'} — {t('pdf_audit.fillable.panel_note') || 'uncheck any false positives; edit labels (screen readers announce them).'}</div>
@@ -26807,12 +26974,12 @@ Return ONLY the plain-language summary.`, false));
               {showPlainCompare && pdfFixResult && pdfFixResult._plainLanguage && (
                 <div className="allo-docsuite fixed inset-0 z-[300] bg-slate-900/70 flex items-center justify-center p-4" role="presentation" onClick={() => setShowPlainCompare(false)}>
                   <div role="dialog" aria-modal="true" aria-label={t('pdf_audit.plain.compare_aria') || 'Original and plain-language version, side by side'} className="bg-white rounded-2xl shadow-2xl w-full h-full max-w-[1400px] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}
-                    ref={plainCompareTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setShowPlainCompare(false); } }}>
+                    ref={plainCompareTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {} e.preventDefault(); e.stopPropagation(); setShowPlainCompare(false); } }}>
                     <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200">
                       <span className="text-sm font-black text-slate-800">⚖ {t('pdf_audit.plain.compare_heading') || 'Original ↔ Plain language'}</span>
                       <div className="flex items-center gap-2">
                         {pdfFixResult._plainLanguage.chunksFailed > 0 && (
-                          <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-300 rounded-full px-2 py-0.5">⚠ {pdfFixResult._plainLanguage.chunksFailed}/{pdfFixResult._plainLanguage.chunksTotal} {t('pdf_audit.translate.kept_original') || 'sections kept the original text'}</span>
+                          <span className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-full px-2 py-0.5">⚠ {pdfFixResult._plainLanguage.chunksFailed}/{pdfFixResult._plainLanguage.chunksTotal} {t('pdf_audit.translate.kept_original') || 'sections kept the original text'}</span>
                         )}
                         {_companionIsStale(pdfFixResult._plainLanguage) && (<span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-300 rounded-full px-2 py-0.5" title={t('pdf_audit.plain.stale_title') || 'The document changed after this plain-language version was made — regenerate it to re-sync.'}>⚠ {t('pdf_audit.companion.stale') || 'out of date — regenerate'}</span>)}
                         <button type="button" onClick={() => setShowPlainCompare(false)} className="px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-200" aria-label={t('pdf_audit.translate.compare_close') || 'Close comparison'}>✕ {t('pdf_audit.translate.close') || 'Close'}</button>
@@ -26837,12 +27004,12 @@ Return ONLY the plain-language summary.`, false));
               {showTranslationCompare && pdfFixResult && pdfFixResult._translation && (
                 <div className="allo-docsuite fixed inset-0 z-[300] bg-slate-900/70 flex items-center justify-center p-4" role="presentation" onClick={() => setShowTranslationCompare(false)}>
                   <div role="dialog" aria-modal="true" aria-label={t('pdf_audit.translate.compare_aria') || 'Original and translated document, side by side'} className="bg-white rounded-2xl shadow-2xl w-full h-full max-w-[1400px] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}
-                    ref={translateCompareTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); setShowTranslationCompare(false); } }}>
+                    ref={translateCompareTrapRef} tabIndex={-1} onKeyDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {} e.preventDefault(); e.stopPropagation(); setShowTranslationCompare(false); } }}>
                     <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200">
                       <span className="text-sm font-black text-slate-800">⚖ {(t('pdf_audit.translate.compare_heading') || 'Original ↔ ') + pdfFixResult._translation.lang}</span>
                       <div className="flex items-center gap-2">
                         {pdfFixResult._translation.chunksFailed > 0 && (
-                          <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-300 rounded-full px-2 py-0.5">⚠ {pdfFixResult._translation.chunksFailed}/{pdfFixResult._translation.chunksTotal} {t('pdf_audit.translate.kept_original') || 'sections kept the original text'}</span>
+                          <span className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-full px-2 py-0.5">⚠ {pdfFixResult._translation.chunksFailed}/{pdfFixResult._translation.chunksTotal} {t('pdf_audit.translate.kept_original') || 'sections kept the original text'}</span>
                         )}
                         {_companionIsStale(pdfFixResult._translation) && (<span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-300 rounded-full px-2 py-0.5" title={t('pdf_audit.translate.stale_title') || 'The document changed after this translation was made — regenerate it to re-sync.'}>⚠ {t('pdf_audit.companion.stale') || 'out of date — regenerate'}</span>)}
                         <button type="button" onClick={() => setShowTranslationCompare(false)} className="px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold text-slate-700 hover:bg-slate-200" aria-label={t('pdf_audit.translate.compare_close') || 'Close comparison'}>✕ {t('pdf_audit.translate.close') || 'Close'}</button>

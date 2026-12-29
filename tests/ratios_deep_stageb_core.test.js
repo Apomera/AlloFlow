@@ -195,7 +195,7 @@ describe('proportional relationship detective (7.RP.2)', () => {
 
 describe('missions are regenerable and internally consistent', () => {
   it('builds all four missions for many seeds with matching keys', () => {
-    expect(P.missionIds).toEqual(['scale', 'mixture', 'recipe', 'detective']);
+    expect(P.missionIds).toEqual(['scale', 'mixture', 'recipe', 'detective', 'race', 'gears']);
     for (let s = 1; s <= 60; s++) {
       const sc = P.buildMission('scale', s);
       expect(sc.steps.map((x) => x.id)).toEqual(['length', 'area', 'redrawL', 'redrawW']);

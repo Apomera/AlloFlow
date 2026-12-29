@@ -3,6 +3,41 @@
   const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild, service = w.AlloPacketClassMailbox;
   const levels = w.AlloPacketClassLevels;
   const returns = w.AlloPacketClassReturns;
+
+  // On-demand local script loader (strict CSP 'self' allowlist; supports http/https/file).
+  const OPTIONAL_CLASS_LOADS = Object.create(null);
+  const OPTIONAL_CLASS_SCRIPTS = {
+    'packets_results_reader.js': () => w.AlloPacketResults || null,
+    'packet_vocab_builder.js': () => w.AlloPacketVocab || null
+  };
+  function ensureClassOptionalScript(file) {
+    const getter = Object.prototype.hasOwnProperty.call(OPTIONAL_CLASS_SCRIPTS, file) ? OPTIONAL_CLASS_SCRIPTS[file] : null;
+    if (!getter) return Promise.resolve(null);
+    const ready = getter();
+    if (ready) return Promise.resolve(ready);
+    if (!doc || !doc.head) return Promise.resolve(null);
+    if (!OPTIONAL_CLASS_LOADS[file]) {
+      OPTIONAL_CLASS_LOADS[file] = new Promise(resolve => {
+        let settled = false;
+        const sc = doc.createElement('script');
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          sc.onload = sc.onerror = null;
+          sc.remove();
+          const val = getter();
+          if (!val) delete OPTIONAL_CLASS_LOADS[file];
+          resolve(val || null);
+        };
+        const timer = setTimeout(finish, 12000);
+        sc.src = file;
+        sc.onload = sc.onerror = finish;
+        try { doc.head.appendChild(sc); } catch (_) { finish(); }
+      });
+    }
+    return OPTIONAL_CLASS_LOADS[file];
+  }
   const studioHelpers = () => (w && w.AlloPacketStudioHelpers) ? w.AlloPacketStudioHelpers : null;
   const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
   const parseJsonSafe = (raw, fallback = null) => {
@@ -27,12 +62,81 @@
   const $ = id => doc.getElementById(id);
   const show = (id, on) => { $(id).hidden = !on; };
   const say = (id, text) => { $(id).textContent = text; };
+  function ensureSrStatus() {
+    let node = $('class-sr-status');
+    if (!node && doc && doc.body) {
+      node = doc.createElement('div');
+      node.id = 'class-sr-status';
+      node.className = 'sr-only';
+      ($('main') || doc.body).appendChild(node);
+    }
+    if (node) {
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+    }
+    const notice = $('notice');
+    if (notice) {
+      notice.setAttribute('role', 'status');
+      notice.setAttribute('aria-live', 'polite');
+      notice.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+  function announce(msg) {
+    const sr = ensureSrStatus();
+    if (sr) sr.textContent = String(msg == null ? '' : msg);
+  }
+  function prefersReducedMotion() {
+    try { return !!(w && w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; }
+  }
+  function safeScrollIntoView(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    const merged = Object.assign({ block: 'nearest' }, opts || {});
+    if (prefersReducedMotion()) merged.behavior = 'auto';
+    try { node.scrollIntoView(merged); } catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+  }
+  let cvdOn = !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  function applyCvdPalette(on) {
+    cvdOn = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdOn) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else doc.documentElement.removeAttribute('data-cvd-palette');
+    }
+    const btn = $('class-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+      btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdOn);
+    announce(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function wireRovingBar(container, selector) {
+    if (!container || container.getAttribute('data-class-roving') === '1') return;
+    container.setAttribute('data-class-roving', '1');
+    container.addEventListener('keydown', ev => {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      const k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      const list = Array.from(container.querySelectorAll(selector)).filter(n => !n.hidden && !n.disabled && !(n.closest && n.closest('[hidden]')));
+      if (list.length < 2) return;
+      let idx = list.indexOf(doc.activeElement);
+      if (idx < 0 && ev.target) idx = list.indexOf(ev.target);
+      if (idx < 0) return;
+      ev.preventDefault();
+      const next = k === 'Home' ? 0 : k === 'End' ? list.length - 1 : (idx + (k === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+      if (list[next] && typeof list[next].focus === 'function') list[next].focus();
+    });
+  }
   const pages = ['class', 'materials', 'review', 'share-panel', 'dashboard', 'progress'];
   let sampleClass = false, startingWithNames = false;
   const previews = [];
   let group, variants = [], page = 'class', busy = false, requiresReview = false;
   let pendingTitle;
   let client, tracking, reopening = false, remaining = [], timer, polling, lastCheck = 0, liteClassRoster = null;
+  let downloadedReturns = 0;
   let prepared, filePlan, fileFrom, lastReviewData;
   const links = new Map(), submissions = new Map(), latest = new Map(), closed = new Set();
   const many = (n, one, more) => n + ' ' + (n === 1 ? one : more || one + 's');
@@ -87,6 +191,7 @@
     drafts.visit(name);
     show('resume', name === 'class' && !group);
     const making = name !== 'dashboard' && name !== 'progress';
+    if (!making && !w.AlloPacketResults) ensureClassOptionalScript('packets_results_reader.js');
     show('local', name === 'class' || name === 'share-panel');
     doc.querySelector('.steps').hidden = !making;
     doc.querySelector('.class-head p').hidden = name !== 'class' || !!group;
@@ -95,15 +200,20 @@
       if (i === step) li.setAttribute('aria-current', 'step');
       else li.removeAttribute('aria-current');
       li.classList.toggle('done', i < step);
+      li.setAttribute('data-cvd-cue', i === step ? 'step-active' : i < step ? 'step-done' : 'step-pending');
       const btn = li.querySelector('.step-btn');
-      if (btn) btn.disabled = !(i < step);
+      if (btn) {
+        btn.disabled = !(i < step);
+        btn.setAttribute('data-cvd-cue', i === step ? 'step-active' : i < step ? 'step-done' : 'step-pending');
+      }
     });
     const title = $(name).querySelector('h2');
     // A file picker can replace the contents of the same busy panel. Wait
     // for the task to release it before returning keyboard focus inside.
     if ($(name).inert) pendingTitle = title;
     else title.focus({ preventScroll: true });
-    title.scrollIntoView({ block: 'nearest' });
+    safeScrollIntoView(title, { block: 'nearest' });
+    if (title && title.textContent) announce('Opened ' + title.textContent.trim() + '.');
   }
   async function task(job) {
     if (busy) return;
@@ -128,6 +238,7 @@
     const sh = studioHelpers();
     if (sh && typeof sh.downloadBlob === 'function' && w && w.URL && typeof w.URL.createObjectURL === 'function') {
       sh.downloadBlob(doc, w, name, contents, mime, { revokeMs: 30000 });
+      announce('Saved ' + name + '.');
       return;
     }
     const blob = contents instanceof Blob ? contents : new Blob([contents], { type: mime });
@@ -138,6 +249,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(href), 30000);
+    announce('Saved ' + name + '.');
   }
   function openFile(source, handle) {
     const el = $(source);
@@ -287,15 +399,20 @@
     for (const student of group.students) {
       const row = add(host, 'details'), label = add(row, 'summary');
       row.setAttribute('name','student-editor');
+      row.setAttribute('data-cvd-cue', Object.keys(student.profile || {}).length ? 'student-custom' : 'student-default');
       const r = { code:student.code, row, label };
       rows.push(r);
       add(label, 'strong', student.code);
       const info = add(label, 'span', '', 'small');
-      const update = () => { info.textContent = brief(kit.resolve(group, student)); refreshRoll(); };
+      const update = () => {
+        info.textContent = brief(kit.resolve(group, student));
+        row.setAttribute('data-cvd-cue', Object.keys(student.profile || {}).length ? 'student-custom' : 'student-default');
+        refreshRoll();
+      };
       info.textContent = brief(kit.resolve(group, student));
       row.ontoggle = () => {
         if (!row.open || !row.isConnected) return;
-        if (label.getBoundingClientRect().top < 0) label.scrollIntoView({block:'start'});
+        if (label.getBoundingClientRect().top < 0) safeScrollIntoView(label, { block: 'start' });
         if (row.childElementCount > 1) return;
         fields(row, student.profile, base, update);
         const tools = add(row, 'div', '', 'class-tools');
@@ -306,7 +423,7 @@
           row.open = false;
           next.row.open = true;
           next.label.focus({preventScroll:true});
-          next.label.scrollIntoView({block:'start'});
+          safeScrollIntoView(next.label, { block: 'start' });
         });
         r.next.hidden = matches.indexOf(r) === matches.length - 1;
         button(tools, 'Done', () => {
@@ -319,7 +436,7 @@
     filter();
   }
   for (const panel of doc.querySelectorAll('details[name="class-settings"]')) panel.ontoggle = () => {
-    if (panel.open && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({block:'start'});
+    if (panel.open && panel.getBoundingClientRect().top < 0) safeScrollIntoView(panel, { block: 'start' });
   };
   function refreshRoll() {
     const plans = kit.plan(group);
@@ -375,7 +492,11 @@
     const same = !fresh && group && next && group.students.length === next.students.length &&
       group.students.every((s,i) => s.code === next.students[i].code);
     group = next;
+    w.AlloPacketClassActiveCodes = () => (group && Array.isArray(group.students)) ? group.students.map(s => s.code) : [];
     if (!same) {
+      missingAudio = new Map();
+      missingAudioLang = '';
+      sharedDraft?.resetSession();
       drafts.reset();
       edits.reset(group);
       materials.clear();
@@ -392,6 +513,49 @@
     for (const el of $('class').querySelectorAll('details')) el.open = false;
     $('common').replaceChildren();
     $('individuals').replaceChildren();
+    let kioskBar = $('class-kiosk-bar');
+    if (kioskBar) kioskBar.remove();
+    if (next && Array.isArray(next.students) && next.students.length && $('students')) {
+      const codesParam = next.students.slice(0, 40).map(s => encodeURIComponent(String(s.code || '').trim()) + ':1').filter(Boolean).join(',');
+      if (codesParam) {
+        kioskBar = doc.createElement('div');
+        kioskBar.id = 'class-kiosk-bar';
+        kioskBar.className = 'class-kiosk-bar no-print';
+        kioskBar.setAttribute('data-class-kiosk-bar', '1');
+        kioskBar.setAttribute('data-cvd-cue', 'kiosk-bar');
+        add(kioskBar, 'strong', 'Chromebook Pathway Kiosk (' + next.students.length + ' code names)');
+        const rLink = add(kioskBar, 'a', 'Open Guided Reading Kiosk');
+        rLink.className = 'btn btn-small';
+        rLink.href = 'packets-pathway.html#zen=1&roster=' + codesParam;
+        rLink.target = '_blank';
+        rLink.rel = 'noopener noreferrer';
+        rLink.setAttribute('data-class-reading-kiosk', '1');
+        const mLink = add(kioskBar, 'a', 'Open Guided Math Kiosk');
+        mLink.className = 'btn btn-small';
+        mLink.href = 'packets-math-pathway.html#zen=1&roster=' + codesParam;
+        mLink.target = '_blank';
+        mLink.rel = 'noopener noreferrer';
+        mLink.setAttribute('data-class-math-kiosk', '1');
+        const stLink = add(kioskBar, 'a', 'Open Story Trail');
+        stLink.className = 'btn btn-small';
+        stLink.href = 'packets-story-trail.html#roster=' + codesParam;
+        stLink.target = '_blank';
+        stLink.rel = 'noopener noreferrer';
+        stLink.setAttribute('data-class-story-trail-kiosk', '1');
+        const learnersCsv = next.students.slice(0, 40).map(s => String(s.code || '').trim()).filter(Boolean).join(',');
+        if (learnersCsv) {
+          const wkLink = add(kioskBar, 'a', 'Weekly Rotation Planner');
+          wkLink.className = 'btn btn-small';
+          wkLink.href = 'packets-week-planner.html#learners=' + encodeURIComponent(learnersCsv)
+            + '&title=' + encodeURIComponent((next.name ? (next.name + ' — ') : '') + 'Weekly Small-Group Rotation');
+          wkLink.target = '_blank';
+          wkLink.rel = 'noopener noreferrer';
+          wkLink.setAttribute('data-class-week-planner', '1');
+        }
+        $('students').insertBefore(kioskBar, $('students').firstChild);
+        wireRovingBar(kioskBar, 'a');
+      }
+    }
     if (next) rebuildSettings();
   }
   function setClass(next, sample) {
@@ -437,6 +601,10 @@
     button(box, 'Edit this lesson', () => materials.editStudent(select.value));
   }
   async function make(lesson) {
+    if (!w.AlloPacketVocab && lesson && Array.isArray(lesson.variants) &&
+        lesson.variants.some(v => v && v.profile && (v.profile.focus === 'vocab_meaning' || v.profile.focus === 'read_along'))) {
+      await ensureClassOptionalScript('packet_vocab_builder.js');
+    }
     const data = { recording: reading.recording };
     for (const id of ['words', 'facts', 'passage', 'lang']) data[id] = $(id).value;
     lastReviewData = data;
@@ -480,7 +648,8 @@
       if (lesson.mixed) {
         const recipients = add(heading, 'span', '', 'version-students');
         names = add(recipients, 'strong', v.codes.join(', '));
-        add(recipients, 'span', v.targeted ? 'Retry list' : 'Regular practice', v.targeted ? 'retry-kind' : 'regular-kind');
+        const kindBadge = add(recipients, 'span', v.targeted ? 'Retry list' : 'Regular practice', v.targeted ? 'retry-kind' : 'regular-kind');
+        kindBadge.setAttribute('data-cvd-cue', v.targeted ? 'version-retry' : 'version-regular');
         title = add(heading, 'span', description.join(' · '), 'small');
       } else {
         title = add(heading, 'strong', description.join(' · '));
@@ -490,6 +659,7 @@
         const buildInput = guidedDi ? Object.assign({}, source(v), { guidedDi: true }) : source(v);
         if (!v.ready) v.ready = await build.make(p, buildInput, returns.packetId(), v.targeted, lesson.trial);
         const r = v.ready;
+        row.setAttribute('data-cvd-cue', v.targeted ? 'version-retry' : 'version-ready');
         ready += v.codes.length;
         title.textContent = description.concat(p.focus === 'read_along' ? r.sample :
           many(r.total, (p.focus === 'math_ccc' || p.focus === 'math_rehearsal') ? 'fact' : 'word')).join(' · ');
@@ -548,6 +718,7 @@
       } catch (e) {
         const reason = e.message || 'Change the material or choose a different activity.';
         issue(v, reason, true);
+        row.setAttribute('data-cvd-cue', 'version-fix');
         title.textContent += ' · Needs a fix';
         add(row, 'p', reason);
       }
@@ -562,6 +733,7 @@
     const labels = {words:'Edit words', facts:'Edit math facts', passage:'Edit passage'};
     for (const item of [...issues.values()].sort((a,b) => Number(b.blocked) - Number(a.blocked))) {
       const notice = add(checks, 'div', '', 'warning');
+      notice.setAttribute('data-cvd-cue', item.blocked ? 'issue-blocked' : 'issue-warning');
       add(notice, 'strong', (item.blocked ? 'Needs a fix' : item.type === 'passage' ? 'Check the recording' : 'Words left out') + ' · ' + item.codes.join(', '));
       add(notice, 'p', item.message);
       button(notice, labels[item.type], () => materials.editMaterial(item.type, item.codes[0])).className = 'bare';
@@ -778,7 +950,7 @@
           lastJumpIdx = nextIdx;
           const target = rowControls[nextIdx];
           if (target) {
-            if (typeof target.li.scrollIntoView === 'function') { try { target.li.scrollIntoView({ block: 'center' }); } catch (_) {} }
+            if (typeof target.li.scrollIntoView === 'function') safeScrollIntoView(target.li, { block: 'center' });
             if (target.missBtn && typeof target.missBtn.focus === 'function') target.missBtn.focus();
           }
         });
@@ -1338,7 +1510,88 @@
     $, add, button, say, show, save, task, problem, reading, materials, edits,
     getClass: () => group, setClass, isSample: () => sampleClass
   });
+  // A reusable materials file is separate from the private roster and the individual lesson draft.
+  const draftHelper = w.AlloPacketTeacherDrafts;
+  let missingAudio = new Map(), missingAudioLang = '';
+  const sharedDraft = draftHelper?.mount({
+    editor: 'class', host: 'materials', fields: 'today guided-di-warmups draft-name', clear: [],
+    note: 'Only shared lesson materials and selected recordings travel with this copy. Use Save for later below for a private draft with your class and individual settings.',
+    capture(media) {
+      const words = !$('word-box').hidden, hasPassage = !$('passage-box').hidden;
+      const passage = hasPassage ? $('passage').value : '';
+      const lang = hasPassage ? $('lang').value : 'en';
+      const data = {
+        words: words ? $('words').value : '',
+        choices: words && !$('class-choice-tools').hidden ? $('class-choices').value : '',
+        facts: $('fact-box').hidden ? '' : $('facts').value,
+        passage, lang, voice: '', audio: []
+      };
+      const recording = reading.recording;
+      const hasLive = !!(passage && recording?.lang === lang);
+      const hasMissing = !!(passage && missingAudio.size && missingAudioLang === lang);
+      if (hasLive || hasMissing) {
+        const keys = new Set();
+        for (const [index, row] of w.AlloPacketReadAlong.splitPassage(passage).entries()) {
+          const key = w.AlloPacketReadAlong.clipKey(row.text);
+          if (keys.has(key)) continue;
+          const liveClip = hasLive && recording.clips[key];
+          if (liveClip) {
+            keys.add(key);
+            data.audio.push({ key, ref: media.add('recording','Passage sentence ' + (index + 1), liveClip),
+              source: recording.clipSources[key] || 'teacher', times: recording.timings?.[key] || [] });
+          } else if (hasMissing && missingAudio.has(key)) {
+            const omitted = missingAudio.get(key);
+            keys.add(key);
+            data.audio.push({ key, ref: media.add('recording','Passage sentence ' + (index + 1), ''),
+              source: omitted.source || 'teacher', times: omitted.times || [] });
+          }
+        }
+        if (hasLive && data.audio.length) data.voice = recording.voice || '';
+      }
+      return data;
+    },
+    validate(data, media) {
+      if (!draftHelper.exact(data,'words choices facts passage lang voice audio') || !Array.isArray(data.audio)
+          || !Object.prototype.hasOwnProperty.call(languages, data.lang)
+          || !['words','choices','facts','passage','lang','voice'].every(key => typeof data[key] === 'string')) return false;
+      sharedRecording(data, media);
+      return true;
+    },
+    apply(data, media) {
+      const nextMissing = new Map();
+      const recording = sharedRecording(data, media, nextMissing);
+      missingAudio = nextMissing;
+      missingAudioLang = nextMissing.size ? data.lang : '';
+      $('words').value = data.words;
+      $('class-choices').value = data.choices;
+      $('facts').value = data.facts;
+      reading.restore(data.passage, data.lang, recording);
+      clearVersions();
+      materials.open();
+      drafts.changed();
+    }
+  });
+  function sharedRecording(data, media, omitted) {
+    const clips = Object.create(null), clipSources = Object.create(null), timings = Object.create(null);
+    const keys = new Set(w.AlloPacketReadAlong.splitPassage(data.passage).map(row => w.AlloPacketReadAlong.clipKey(row.text)));
+    for (const entry of data.audio) {
+      draftHelper.check(draftHelper.exact(entry,'key ref source times') && keys.has(entry.key));
+      const uri = media.get(entry.ref, 'recording');
+      if (!uri) {
+        if (omitted) omitted.set(entry.key, { source: entry.source, times: entry.times });
+        continue;
+      }
+      clips[entry.key] = uri;
+      clipSources[entry.key] = entry.source;
+      timings[entry.key] = entry.times;
+    }
+    return Object.keys(clips).length ? w.AlloPacketClassRecordings.clean({
+      text: data.passage, lang: data.lang, voice: data.voice, clips, clipSources, timings
+    }, languages) : null;
+  }
   for (const name of ['input','change','click']) $('materials').addEventListener(name,event => {
+    if (event.target.closest('#teacher-draft')) return;
+    if (name !== 'click') sharedDraft?.changed();
     if (!group || event.composedPath().includes($('draft-tools'))) return;
     if (name === 'click' && (!event.target.closest('button') ||
         ['make','back','recording-open','recording-make','pick-done','personal-more'].includes(event.target.id))) return;
@@ -1388,6 +1641,7 @@
     if (!files || !files.length) return;
     task(async () => {
       say('notice', 'Checking the selected files…');
+      await ensureClassOptionalScript('packets_results_reader.js');
       const opened = await w.AlloPacketClassImport.openSelection(files, kit, w.AlloPacketResults, { unlockVault: unlockClassVaultFile });
       if (opened.draft) return drafts.resume(opened.draft);
       setClass(opened.group);
@@ -1830,6 +2084,7 @@
     $('refresh').disabled = false;
     fileFrom = null;
     links.clear(); latest.clear(); submissions.clear(); closed.clear();
+    downloadedReturns = 0;
     client = null; tracking = null; remaining = []; liteClassRoster = null;
     if ($('lite-class-qr')) show('lite-class-qr', false);
     if ($('lite-class-qr-status')) say('lite-class-qr-status', '');
@@ -1837,6 +2092,7 @@
     if ($('lite-pin-opt')) show('lite-pin-opt', false);
     if ($('lite-use-pin')) $('lite-use-pin').checked = false;
     $('endpoint').value = $('owner').value = '';
+    if ($('mb-storage-status')) say('mb-storage-status', '');
     say('receipt', '');
     say('return-checked', '');
     $('return-more').open = false;
@@ -1854,7 +2110,7 @@
   const LITE_REMEMBER_KEY = 'alloflow-packets-mailbox-lite/1';   // kept by the live turn-in section; a Lite mailbox works here too
   const MAILBOX_URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
   const keepable = (url, token) => {
-    if (typeof url !== 'string' || url.length > 1024 || typeof token !== 'string' || !/^\S{16,200}$/.test(token)) return false;
+    if (typeof url !== 'string' || url.length > 1024 || typeof token !== 'string' || !/^[A-Za-z0-9_-]{24,96}$/.test(token)) return false;
     const m = MAILBOX_URL_RE.exec(url);
     if (!m) return false;
     try { if (new URL(url).href !== url) return false; } catch (_) { return false; }
@@ -1885,10 +2141,11 @@
     const select = $('life');
     if (!select) return;
     select.textContent = '';
-    const choices = mode === 'lite'
-      ? [['1', '1 hour'], ['2', '2 hours'], ['4', '4 hours'], ['6', '6 hours (max for Lite)']]
+    const legacyLite = mode === 'lite' && client.maxHours === 0.5;
+    const choices = legacyLite ? [['0.5', '30 minutes (update for longer links)']] : mode === 'lite'
+      ? [['0.5', '30 minutes'], ['1', '1 hour'], ['2', '2 hours'], ['4', '4 hours'], ['6', '6 hours (max for Lite)']]
       : [['1', '1 day'], ['7', '7 days'], ['14', '14 days']];
-    const defaultVal = mode === 'lite' ? '4' : '7';
+    const defaultVal = legacyLite ? '0.5' : mode === 'lite' ? '4' : '7';
     for (const [val, label] of choices) {
       const opt = doc.createElement('option');
       opt.value = val;
@@ -1930,9 +2187,10 @@
     const mailboxHash = w.AlloWordSoundsTakeHome.sha256(url).hex;
     if (reopening && mailboxHash !== tracking.mailboxHash) throw Error('Use the mailbox address that created these links.');
     say('notice', 'Connecting to your Class Mailbox…');
-    client = await service.connect(url, token);
+    const next = await service.connect(url, token);
+    if (reopening && next.mode === 'lite') throw Error('Mailbox Lite sessions stay active only in the original browser tab and cannot be reopened from a tracking file.');
+    client = next;
     if (reopening) {
-      if (client.mode === 'lite') throw Error('Mailbox Lite sessions stay active only in the original browser tab and cannot be reopened from a tracking file.');
       return dashboard();
     }
     tracking = { kind: 'alloflow-packets-assignment', version: 1, mailboxHash, rows: [] };
@@ -1943,8 +2201,10 @@
     if (modeNote) {
       show('mailbox-mode-note', true);
       modeNote.textContent = client.mode === 'lite'
-        ? 'Connected to Mailbox Lite (encrypted, no Drive storage). Links stay open up to 6 hours — keep this tab open or save results before closing.'
-        : 'Connected to Full Class Mailbox (Drive-backed, 1–14 days).';
+        ? (client.maxHours === 0.5 ? 'Older Mailbox Lite script. Update for links longer than 30 minutes. ' : 'Mailbox Lite · Encrypted links for up to 6 hours. ') +
+          'Keep this tab open and save results before closing. Temporary storage may clear early.'
+        : (client.driveVerified ? 'Full Class Mailbox · Teacher token and Drive storage verified. Links last 1–14 days.'
+          : 'Full Class Mailbox · Teacher token accepted. This older script cannot test Drive. Update and test before sharing links.');
     }
     show('credentials', false);
     show('offline', false);
@@ -1952,28 +2212,37 @@
   }
   $('connect').onclick = () => task(async () => {
     const url = $('endpoint').value.trim(), token = $('owner').value.trim();
-    $('owner').value = '';
     await connectMailboxWith(url, token);
-    rememberMailbox(url, token);
+    $('owner').value = '';
+    if ($('mb-remember')?.checked && !rememberMailbox(url, token)) {
+      if ($('mb-storage-status')) say('mb-storage-status', 'Connected for this tab. The browser could not save these credentials. Keep a private copy of the address and token before leaving.');
+      $('mb-remember').checked = false;
+    }
+  });
+  $('endpoint').addEventListener('input', () => {
+    const saved = readRememberedMailbox();
+    if (saved && $('mb-remember') && saved.url !== $('endpoint').value.trim()) $('mb-remember').checked = false;
   });
   if ($('mb-remember')) $('mb-remember').onchange = () => {
     if (!$('mb-remember').checked) {
       try {
-        localStorage.removeItem(MB_REMEMBER_KEY);
-        localStorage.removeItem(LITE_REMEMBER_KEY);
-      } catch (_) {}
-      say('mb-wizard-status', 'Forgotten. This computer no longer keeps your mailbox address and token.');
+        const url = $('endpoint').value.trim() || readRememberedMailbox()?.url;
+        for (const key of [MB_REMEMBER_KEY, LITE_REMEMBER_KEY]) {
+          const saved = parseJsonSafe(localStorage.getItem(key) || '', null);
+          if (url && saved?.url === url) localStorage.removeItem(key);
+        }
+      } catch (_) { say('mb-wizard-status', 'Could not remove the saved connection. Check browser storage.'); return; }
+      say('mb-wizard-status', 'Packets will not remember this address and token. Other saved connections are unchanged.');
       return;
     }
-    say('mb-wizard-status', rememberMailbox($('endpoint').value.trim(), $('owner').value.trim())
-      ? 'Remembered on this computer. Next time, your address and token are filled in for you.'
-      : 'Fill in the web app address and your token. This computer remembers them once Connect to my mailbox works.');
+    say('mb-wizard-status', 'This browser will save the address and token after a successful connection.');
   };
   if ($('use-saved-mailbox')) {
     $('use-saved-mailbox').onclick = () => task(async () => {
       const saved = readSavedAlloFlowMailbox();
       if (!saved) throw Error('No saved AlloFlow Mailbox found in this browser.');
       await connectMailboxWith(saved.url, saved.admin);
+      $('owner').value = '';
     });
   }
 
@@ -1987,7 +2256,7 @@
     const MAILBOX_TOKEN_RE = /^[A-Za-z0-9_-]{24,96}$/;
     const MAILBOX_MANIFEST = JSON.stringify({
       timeZone: 'America/New_York',
-      dependencies: {},
+      dependencies: { enabledAdvancedServices: [{ userSymbol: 'Drive', version: 'v3', serviceId: 'drive' }] },
       exceptionLogging: 'STACKDRIVER',
       runtimeVersion: 'V8',
       webapp: { access: 'ANYONE_ANONYMOUS', executeAs: 'USER_DEPLOYING' },
@@ -2118,16 +2387,18 @@
           say('mb-wizard-status', 'That connection file is over 1 MB. Choose a Mailbox connection JSON file.');
           return;
         }
-        const parsed = parseJsonSafe(await file.text(), null);
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
-            parsed.kind !== 'alloflow-mailbox-connection/1' || parsed.version !== 1 ||
-            typeof parsed.url !== 'string' || typeof parsed.adminToken !== 'string' ||
-            !MAILBOX_ENDPOINT_RE.test(parsed.url.trim()) || !MAILBOX_TOKEN_RE.test(parsed.adminToken.trim())) {
+        let parsed;
+        try { parsed = parseJsonSafe(await file.text(), null); } catch (_) {}
+        const token = parsed?.kind === 'alloflow-session-mailbox' && parsed.v === 1 ? parsed.admin :
+          parsed?.kind === 'alloflow-mailbox-connection/1' && parsed.version === 1 ? parsed.adminToken : null;
+        if (typeof parsed?.url !== 'string' || typeof token !== 'string' || !keepable(parsed.url.trim(), token.trim()) ||
+            (parsed.admin != null && parsed.adminToken != null && parsed.admin !== parsed.adminToken)) {
           say('mb-wizard-status', 'Could not read that file as a Class Mailbox connection file.');
           return;
         }
+        if ($('mb-remember') && $('endpoint').value.trim() !== parsed.url.trim()) $('mb-remember').checked = false;
         $('endpoint').value = parsed.url.trim();
-        $('owner').value = parsed.adminToken.trim();
+        $('owner').value = token.trim();
         say('mb-wizard-status', 'Your address and token are filled in below. Choose Connect to my mailbox.');
       };
     }
@@ -2270,6 +2541,7 @@
   }
   $('retry').onclick = $('publish').onclick = () => task(publish);
   $('track').onclick = () => {
+    if (client?.mode === 'lite') return;
     if (fileFrom) saveChecklist(tracking);
     else save('Packets-teacher-tracking.json', JSON.stringify(kit.track(tracking), null, 2));
   };
@@ -2335,6 +2607,8 @@
   }
   $('results').onclick = () => {
     save('Packets-class-results.zip', new Blob(buildMailboxResultsZipParts(), { type: 'application/zip' }));
+    downloadedReturns = submissions.size;
+    if (client?.mode === 'lite') draw();
   };
   if ($('open-in-results')) {
     $('open-in-results').onclick = () => {
@@ -2351,6 +2625,12 @@
       ).catch(() => say('receipt', 'Could not hand results to Add up results. Use Save mailbox results (.zip) instead.'));
     };
   }
+  function liteAtRisk() {
+    return client?.mode === 'lite' && (links.size || submissions.size > downloadedReturns);
+  }
+  w.addEventListener('beforeunload', event => {
+    if (liteAtRisk()) { event.preventDefault(); event.returnValue = ''; }
+  });
   $('disconnect').onclick = () => {
     if (fileFrom) {
       const to = fileFrom === 'share-panel' && variants.length ? 'share-panel' : 'class';
@@ -2358,7 +2638,9 @@
       go(to);
       return;
     }
-    if (links.size && !w.confirm('Close this dashboard? Save your tracking file and copy the student links first. Active links will keep working.')) return;
+    if (client?.mode === 'lite') {
+      if (liteAtRisk() && !w.confirm('Leave Mailbox Lite? This tab holds your only collection keys. Check now and download your results first. Open links may still accept work until expiry. You cannot reopen this dashboard.')) return;
+    } else if (links.size && !w.confirm('Close this dashboard? Save your tracking file and copy the student links first. Active links will keep working.')) return;
     reset();
     go(variants.length ? 'review' : 'class');
   };
@@ -2422,13 +2704,23 @@
         $('backup-close').focus();
       } catch (e) { say('backup-status',e.message); }
     };
+    const restoreTriggerFocus = () => {
+      if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+        try { trigger.focus({ preventScroll: true }); } catch (_) { try { trigger.focus(); } catch (__) {} }
+      }
+    };
     const close = () => {
       saveButton.onclick = null;
       if (dialog.open && dialog.close) dialog.close();
-      else { dialog.removeAttribute('open'); trigger?.focus(); }
+      else { dialog.removeAttribute('open'); restoreTriggerFocus(); }
     };
     $('backup-close').onclick = close;
-    dialog.onclose = () => { if (!dialog.open) saveButton.onclick = null; };
+    dialog.onclose = () => {
+      if (!dialog.open) {
+        saveButton.onclick = null;
+        restoreTriggerFocus();
+      }
+    };
     if (dialog.showModal) dialog.showModal();
     else {
       dialog.setAttribute('open','');
@@ -2469,7 +2761,15 @@
       if (!client || !links.has(id) ||
           !w.confirm('Close the link for ' + code + '? It will stop opening and accepting results.')) return;
       task(async () => {
-        await client.revoke(id);
+        const active = client;
+        if (active.mode === 'lite') {
+          const finalCheck = await refresh(true);
+          if (active !== client) return;
+          if (!finalCheck || finalCheck.error) throw Error('Could not confirm the final check. The link is still open. Try again.');
+          if (finalCheck.message && !w.confirm(finalCheck.message + ' Close this link anyway?')) return;
+        }
+        await active.revoke(id);
+        if (active !== client) return;
         closed.add(id);
         links.delete(id);
         draw();
@@ -2491,14 +2791,21 @@
       work.skipped && many(work.skipped, 'file or result', 'files or results') + ' skipped'].filter(Boolean);
     show('file-report', report.length);
     say('file-report', report.join(' · ') + (unmatched ? '. Review progress can use other practice from this class.' : ''));
-    show('keep', !offline && !reopening);
+    const lite = client?.mode === 'lite';
+    show('keep', !offline && !reopening && !lite);
     show('retry', remaining.length > 0);
-    show('track', !combined);
+    show('track', !combined && !lite);
     show('refresh', !offline);
     show('add-returns', offline);
     show('return-more', !offline);
     show('poll-note', !offline);
     show('results', submissions.size > 0);
+    if ($('lite-download-note')) {
+      show('lite-download-note', lite && submissions.size > 0);
+      say('lite-download-note', submissions.size > downloadedReturns
+        ? many(submissions.size - downloadedReturns, 'result') + ' in this tab since your last download.'
+        : 'Download requested. Check the ZIP on this device before leaving.');
+    }
     if ($('open-in-results')) show('open-in-results', submissions.size > 0);
     const hasOpenLinks = !offline && !reopening && liveOpenLinkEntries().length > 0;
     if ($('download-link-slips')) show('download-link-slips', hasOpenLinks);
@@ -2508,7 +2815,8 @@
     say('return-help', offline ? (received.size === tracking.rows.length ?
       'All files accounted for. A teacher copy saves checkmarks without scores.' :
       'Add CSV, JSON or ZIP results. Save a teacher copy to keep the checkmarks.') :
-      (reopening ? 'Only the original tab can share student links.' : 'Share each link or QR code privately. Save the tracking file to check later.'));
+      (lite ? 'Mailbox Lite uses temporary storage. Keep this tab open. Check returns and save the ZIP before links expire or you leave. A tracking file cannot restore these links.'
+        : reopening ? 'Only the original tab can share student links.' : 'Share each link or QR code privately. Save the tracking file to check later.'));
     say('track', offline ? 'Save teacher copy' : 'Save tracking file');
     say('disconnect', offline ? (fileFrom === 'share-panel' && variants.length ? 'Back to sharing' : 'Back to class') : 'Disconnect and close');
     $('progress-returns').classList.toggle('btn-primary', canReview);
@@ -2534,6 +2842,8 @@
     try {
       const rows = await active.collect(tracking.rows.map(r => r.packId), Array.from(submissions.keys()));
       if (active !== client) return;
+      if (rows && rows.length) await ensureClassOptionalScript('packets_results_reader.js');
+      if (active !== client) return;
       const accepted = [];
       let rejected = false;
       for (const item of rows) {
@@ -2552,6 +2862,7 @@
       // receipt for each link. Review needs all accepted days.
       for (const {item,answer,s,r} of accepted) {
         submissions.set(item.name, { takeHomeResult: answer, session: s });
+        if (active.acknowledge) active.acknowledge(item.packId, item.name).catch(() => { /* Student keeps their copy. */ });
         const received = Date.parse(item.submission.mailboxReceipt.receivedAt) || 0;
         if (!latest.has(r.packId) || latest.get(r.packId).received < received) {
           latest.set(r.packId, { session: s, received });
@@ -2560,7 +2871,8 @@
       draw();
       say('return-checked', ' · Checked ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}));
       const message = rows.more || rows.incomplete || rejected
-        ? 'Some returns could not be matched or are outside the latest 300 submissions. Check the AlloFlow inbox before following up.'
+        ? (active.mode === 'lite' ? 'A temporary link or part of a return is unavailable or unmatched. Check again and ask students for their saved copies.'
+          : 'Some returns are unavailable or unmatched, or the mailbox index is incomplete. Check again and review the AlloFlow inbox before following up.')
         : '';
       if ($('receipt').textContent !== message) say('receipt', message);
       return {message};
@@ -2589,6 +2901,7 @@
         type: 'application/zip',
         arrayBuffer: () => Promise.resolve(got.bytes)
       };
+      await ensureClassOptionalScript('packets_results_reader.js');
       const work = await w.AlloPacketClassImport.readFiles([fakeZip], w.AlloPacketResults);
       if (!work.sessions.length) {
         problem('No usable student results were found in the QR handoff. Save the ZIP from Collect by sealed QR and open it with your class file.');
@@ -2623,7 +2936,74 @@
       const target = btn.getAttribute('data-step');
       if (target && pages.includes(target) && target !== page) go(target);
     });
+    wireRovingBar(stepsNav, '.step-btn');
+    stepsNav.querySelectorAll('li').forEach((li, i) => {
+      const cue = i === 0 ? 'step-active' : 'step-pending';
+      li.setAttribute('data-cvd-cue', cue);
+      const b = li.querySelector('.step-btn');
+      if (b) b.setAttribute('data-cvd-cue', cue);
+    });
   }
+  ensureSrStatus();
+  const classHead = doc.querySelector('.class-head');
+  if (classHead && !$('class-cvd-toggle')) {
+    const cvdBtn = doc.createElement('button');
+    cvdBtn.type = 'button';
+    cvdBtn.className = 'btn btn-small';
+    cvdBtn.id = 'class-cvd-toggle';
+    cvdBtn.setAttribute('data-cvd-toggle', '1');
+    cvdBtn.setAttribute('aria-pressed', cvdOn ? 'true' : 'false');
+    cvdBtn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    cvdBtn.addEventListener('click', toggleCvdPalette);
+    classHead.appendChild(cvdBtn);
+  }
+  const returnFilters = $('return-filters');
+  if (returnFilters) {
+    returnFilters.querySelectorAll('button').forEach(b => {
+      if (b.id) b.setAttribute('data-cvd-cue', 'filter-' + b.id.replace(/^view-/, ''));
+    });
+    wireRovingBar(returnFilters, 'button');
+  }
+  const scriptActions = $('class-script-panel') && $('class-script-panel').querySelector('.actions');
+  if (scriptActions) wireRovingBar(scriptActions, 'button');
+  doc.addEventListener('keydown', ev => {
+    if (!ev || ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const t = ev.target;
+    const tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
+    const inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!(t && t.isContentEditable);
+    if (inField) return;
+    if (t && t.closest && t.closest('dialog[open], [role="dialog"]')) return;
+    const k = String(ev.key || '');
+    if (k === 'c' || k === 'C') {
+      ev.preventDefault();
+      toggleCvdPalette();
+      return;
+    }
+    if (k === 'Escape') {
+      if ($('class-script-panel') && !$('class-script-panel').hidden) {
+        ev.preventDefault();
+        closeClassScript();
+        announce('Closed teacher script.');
+        return;
+      }
+      if ($('class-log-panel') && !$('class-log-panel').hidden) {
+        ev.preventDefault();
+        $('class-log-panel').hidden = true;
+        if ($('class-log-toggle') && typeof $('class-log-toggle').focus === 'function') $('class-log-toggle').focus();
+        announce('Closed class log panel.');
+        return;
+      }
+      const activeSection = $(page);
+      const openFold = activeSection && activeSection.querySelector('details[open]');
+      if (openFold) {
+        ev.preventDefault();
+        openFold.open = false;
+        const sum = openFold.querySelector('summary');
+        if (sum && typeof sum.focus === 'function') sum.focus();
+        announce('Closed expanded panel.');
+      }
+    }
+  });
   if (typeof w.addEventListener === 'function') {
     w.addEventListener('pagehide', () => { stopClassTimer(); clearInterval(timer); });
   }

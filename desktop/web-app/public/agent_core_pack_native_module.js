@@ -448,7 +448,13 @@
     c.str(own(d, 'realWorld'), basePath + '.realWorld', true);
     c.list(own(d, 'steps'), basePath + '.steps', 0, 100, function (step, sp) {
       if (typeof step === 'string') c.str(step, sp);
-      else if (c.obj(step, sp)) c.fields(step, sp, ['explanation'], ['latex']);
+      else if (c.obj(step, sp)) {
+        c.fields(step, sp, ['explanation'], ['latex']);
+        var hint = own(step, 'hint');
+        if (hint !== undefined && (typeof hint !== 'string' || hint.length > 1000)) {
+          appendIssue(errList, issue('invalid-math-hint', sp + '.hint', 'A learner hint must be plain text up to 1000 characters.'));
+        }
+      }
     }, true);
     validateMathGraph(own(d, 'graphData'), basePath + '.graphData', errList);
     return true;

@@ -118,15 +118,15 @@ describe('Migration flight notebook exports and completion', () => {
     expect(content.charCodeAt(0)).toBe(0xfeff);
     const rows = parseCsv(content);
     expect(rows).toHaveLength(5);
-    expect(rows[0]).toMatchObject({ Snapshot: 'Current baseline', 'Species ID': 'canada_goose', 'Wind (m/s)': '-4', 'Ground speed (mph)': '31', 'Modeled drafting credit (%)': '22' });
-    expect(rows[1]).toMatchObject({ Trial: '1', Snapshot: 'Baseline', 'Wind (m/s)': '-4', Comparison: 'Controlled comparison' });
-    expect(rows[2]).toMatchObject({ Trial: '1', Snapshot: 'Trial', 'Wind (m/s)': '8', 'Ground speed (mph)': '58', 'Prediction when recorded': 'Initial prediction' });
+    expect(rows[0]).toMatchObject({ Snapshot: 'Current baseline', 'Species ID': 'canada_goose', 'Wind (mph)': '-9', 'Ground speed (mph)': '31', 'Help from the bird ahead (%)': '22' });
+    expect(rows[1]).toMatchObject({ Trial: '1', Snapshot: 'Baseline', 'Wind (mph)': '-9', Comparison: 'Fair test: one thing changed' });
+    expect(rows[2]).toMatchObject({ Trial: '1', Snapshot: 'Trial', 'Wind (mph)': '18', 'Ground speed (mph)': '58', 'Prediction when recorded': 'Initial prediction' });
     expect(rows[4]).toMatchObject({ Trial: '2', 'Species ID': 'snow_goose', Comparison: 'Other conditions changed' });
     expect(rows.every(row => Object.values(row).every(value => value !== undefined))).toBe(true);
     expect(rows[2]['Current prediction']).toBe('\'=1+1,"bird"\nNext line');
     expect(rows[2]['Evidence I noticed']).toBe('\'@SUM(1,2)\r\nA "quoted" line');
     expect(rows[2].Explanation).toBe('\'\t=2+2');
-    expect(rows[2]['Model note']).toContain('species airspeed stays fixed');
+    expect(rows[2]['Model note']).toContain('the animal’s own speed stays the same');
     expect(JSON.stringify(ui.state)).toBe(before);
     expect(revoke).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1000);
@@ -158,8 +158,19 @@ describe('Migration flight notebook exports and completion', () => {
     expect(doc.body.textContent).toContain('<img src=x onerror="alert(1)">');
     expect(doc.body.textContent).toContain('<script>attack()</script>\nWing & wind');
     expect(doc.body.textContent).toContain('Ground speed (mph)');
-    expect(doc.body.textContent).toContain('Wind (m/s)');
-    expect(doc.body.textContent).toContain('Real flights also vary with gusts');
+    expect(doc.body.textContent).toContain('Wind (mph)');
+    expect(doc.body.textContent).toContain('Real flights also change with gusts');
+  });
+
+  it('holds the prediction that was tapped on the card when nothing was typed', async () => {
+    const options = tool._testing.lab.stations((key, fallback) => fallback).find(one => one.id === 'flight3d').options, tapped = options[1].label;
+    const ui = notebook({ poe: { flight3d: { pick: 1, first: 1 } } });
+    ui.action('baseline').props.onClick(); ui.draw(); ui.record(8);
+    ui.action('export-csv').props.onClick(); ui.action('export-html').props.onClick();
+    const rows = parseCsv(await blobs[0].text());
+    expect(rows.map(row => row.Snapshot)).toEqual(['Current baseline', 'Baseline', 'Trial']);
+    rows.forEach(row => { expect(row['Current prediction']).toBe(tapped); expect(row['Prediction when recorded']).toBe(tapped); });
+    expect(new DOMParser().parseFromString(await blobs[1].text(), 'text/html').body.textContent).toContain('Current prediction' + tapped);
   });
 
   it('reports download failures and removes its temporary anchor', () => {

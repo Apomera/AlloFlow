@@ -97,6 +97,40 @@
             "label": "I measured a real room or object and found both its perimeter and area",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ap-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ap-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ap-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ap-math",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ap-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ap-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "ap-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "ap-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "3rd-4th Grade • 3 goals • hands-on measurement"
@@ -131,7 +165,61 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Eight-by-five yard boundary",
               "caption": "An 8-by-5 yard needs 26 feet of fence if each tile side represents one foot.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-7q7-86d3f625",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "trace-the-fence",
+                  "label": "Trace the fence",
+                  "description": "Start at a corner and trace all four edges. Each tile has a side length of one foot.",
+                  "x": 43,
+                  "y": 22,
+                  "check": {
+                    "resourceRef": "ap-quiz",
+                    "itemKey": "question-163d612e1c"
+                  },
+                  "reading": {
+                    "resourceRef": "ap-reading",
+                    "cue": "distance all the way around",
+                    "glossaryRef": "ap-glossary",
+                    "term": "Perimeter"
+                  },
+                  "practice": {
+                    "question": "You traced 8 feet and then 5 feet. How much fence is left before you reach the start?",
+                    "first": "13 feet",
+                    "second": "0 feet",
+                    "correctIndex": 0,
+                    "hint": "Two sides take you to the opposite corner. Follow the other two edges home."
+                  }
+                },
+                {
+                  "id": "cover-the-yard",
+                  "label": "Cover the yard",
+                  "description": "A full row holds eight tiles. Count how many equal rows fill the yard.",
+                  "x": 35,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "ap-quiz",
+                    "itemKey": "question-d0efa09a1b"
+                  },
+                  "reading": {
+                    "resourceRef": "ap-reading",
+                    "cue": "Each row holds 8 tiles",
+                    "glossaryRef": "ap-glossary",
+                    "term": "Area"
+                  },
+                  "practice": {
+                    "question": "After you place two rows of eight, how many tiles still need to go in?",
+                    "first": "24 tiles",
+                    "second": "16 tiles",
+                    "correctIndex": 0,
+                    "hint": "Count the empty rows in a five-row yard and put eight tiles in each."
+                  }
+                }
+              ]
             },
             {
               "id": "ap-lesson-2",
@@ -293,7 +381,59 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: One square unit beside six identical square units.",
               "caption": "A length unit measures a side. A square unit covers space.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-3xz-4c770e50",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "measure-with-one-square",
+                  "label": "Measure with one square",
+                  "description": "The separate tile is one square unit. It shows the size of every space you count in the rectangle.",
+                  "x": 29,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "ap-quiz",
+                    "itemKey": "question-ede2e5d3fc"
+                  },
+                  "reading": {
+                    "resourceRef": "ap-reading",
+                    "cue": "you are literally counting squares",
+                    "glossaryRef": "ap-glossary",
+                    "term": "Square unit"
+                  },
+                  "practice": {
+                    "question": "If this tile measures one inch on each side, what does it cover?",
+                    "first": "Four square inches",
+                    "second": "One square inch",
+                    "correctIndex": 1,
+                    "hint": "Four inches would trace the edge. For area, count how many tiles cover the face."
+                  }
+                },
+                {
+                  "id": "copy-the-whole-rectangle",
+                  "label": "Copy the whole rectangle",
+                  "description": "Six matching tiles fill the rectangle. Imagine a second copy beside it with no overlap.",
+                  "x": 66,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "ap-quiz",
+                    "itemKey": "question-d0efa09a1b"
+                  },
+                  "reading": {
+                    "resourceRef": "ap-reading",
+                    "cue": "how much space is covered inside"
+                  },
+                  "practice": {
+                    "question": "What area do the two copies cover together?",
+                    "first": "8 square units",
+                    "second": "12 square units",
+                    "correctIndex": 1,
+                    "hint": "Each copy uses all six tiles. Count six more when the second copy arrives."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -385,7 +525,61 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Same perimeter comparison",
               "caption": "A 6-by-6 square and a 10-by-2 rectangle both have perimeter 24 units.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-7j3-0ad2c8ce",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "same-fence",
+                  "label": "Same fence",
+                  "description": "The square has four sides that are each six units long. The long rectangle uses two tens and two twos.",
+                  "x": 22,
+                  "y": 22,
+                  "check": {
+                    "resourceRef": "ap-quiz",
+                    "itemKey": "question-4ce565c468"
+                  },
+                  "reading": {
+                    "resourceRef": "ap-reading",
+                    "cue": "same perimeter and completely different areas",
+                    "glossaryRef": "ap-glossary",
+                    "term": "Rectangle"
+                  },
+                  "practice": {
+                    "question": "What happens to the fence length if we switch between these two yards?",
+                    "first": "It stays at the same 24 units.",
+                    "second": "It grows with the longer side.",
+                    "correctIndex": 0,
+                    "hint": "As the long sides grow, the short sides shrink. Add all four sides of each shape."
+                  }
+                },
+                {
+                  "id": "different-floors",
+                  "label": "Different floors",
+                  "description": "One shape holds six rows of six tiles. The thinner one holds two rows of ten tiles.",
+                  "x": 69,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "ap-quiz",
+                    "itemKey": "question-4ce565c468"
+                  },
+                  "reading": {
+                    "resourceRef": "ap-reading",
+                    "cue": "but area only 20 square feet",
+                    "glossaryRef": "ap-glossary",
+                    "term": "Square"
+                  },
+                  "practice": {
+                    "question": "How many more tiles fit inside the square?",
+                    "first": "4 more",
+                    "second": "16 more",
+                    "correctIndex": 1,
+                    "hint": "Compare 36 tiles with 20 tiles. The difference in side lengths counts only one direction."
+                  }
+                }
+              ]
             },
             {
               "id": "ap-lesson-6",
@@ -613,11 +807,13 @@
             "steps": [
               {
                 "explanation": "Fence means perimeter — the distance around the outside.",
-                "latex": ""
+                "latex": "",
+                "hint": "Trace the fence with your finger. Where do you end up?"
               },
               {
                 "explanation": "Add all four sides: 8 + 5 + 8 + 5.",
-                "latex": ""
+                "latex": "",
+                "hint": "Sketch the yard. Label the opposite sides, then add every edge you traced."
               },
               {
                 "explanation": "That equals 26 feet of fence.",
@@ -632,11 +828,13 @@
             "steps": [
               {
                 "explanation": "Covering the inside means area.",
-                "latex": ""
+                "latex": "",
+                "hint": "Imagine laying little square pieces of grass. What part of the yard do they cover?"
               },
               {
                 "explanation": "Multiply length times width: 8 times 5.",
-                "latex": ""
+                "latex": "",
+                "hint": "Draw one row of square feet. How many rows like that fit across the yard?"
               },
               {
                 "explanation": "That equals 40 SQUARE feet — square units because you are covering space.",
@@ -651,11 +849,13 @@
             "steps": [
               {
                 "explanation": "A square has four equal sides, so perimeter is 7 + 7 + 7 + 7, or 4 times 7.",
-                "latex": ""
+                "latex": "",
+                "hint": "Trace the edge of the rug. Then shade the surface. Which measurement goes with each action?"
               },
               {
                 "explanation": "That gives a perimeter of 28 feet.",
-                "latex": ""
+                "latex": "",
+                "hint": "Add the side lengths for the border. Count rows of squares for the surface. Label each result with its own unit."
               },
               {
                 "explanation": "Area is length times width: 7 times 7 equals 49 square feet.",
@@ -670,11 +870,13 @@
             "steps": [
               {
                 "explanation": "Check both perimeters: 6+6+6+6 = 24, and 2+10+2+10 = 24. Both use all the fence.",
-                "latex": ""
+                "latex": "",
+                "hint": "Sketch both yards on the same grid. Check the amount of fence around each one."
               },
               {
                 "explanation": "Area of the square: 6 times 6 equals 36 square feet.",
-                "latex": ""
+                "latex": "",
+                "hint": "Count the squares inside each yard by rows. Which drawing encloses more squares?"
               },
               {
                 "explanation": "Area of the long one: 2 times 10 equals 20 square feet. Same fence, much less yard.",
@@ -689,11 +891,13 @@
             "steps": [
               {
                 "explanation": "Carpet covers the floor, so find the area first.",
-                "latex": ""
+                "latex": "",
+                "hint": "What does the price tag pay for? Shade that much floor in your drawing."
               },
               {
                 "explanation": "30 times 20 equals 600 square feet.",
-                "latex": ""
+                "latex": "",
+                "hint": "Find how many square feet the carpet must cover. Use the price for each of those squares to get the cost."
               },
               {
                 "explanation": "Multiply by the price: 600 times $2 equals $1,200.",
@@ -708,11 +912,13 @@
             "steps": [
               {
                 "explanation": "Area equals length times width, so 9 times the width equals 36.",
-                "latex": ""
+                "latex": "",
+                "hint": "Think of the floor as rows of tiles. Which dimension tells how many tiles go in a row?"
               },
               {
                 "explanation": "Ask: 9 times what makes 36? Or divide 36 by 9.",
-                "latex": ""
+                "latex": "",
+                "hint": "Write length × unknown width = area. Which operation will undo the multiplication?"
               },
               {
                 "explanation": "The width is 4 feet.",
@@ -856,7 +1062,8 @@
               "The length of the longest single side of a shape"
             ],
             "correctAnswer": "The distance all the way around the outside of a shape",
-            "conceptLabel": "perimeter meaning"
+            "conceptLabel": "perimeter meaning",
+            "studyKey": "question-163d612e1c"
           },
           {
             "type": "mcq",
@@ -868,7 +1075,8 @@
               "24 meters"
             ],
             "correctAnswer": "24 square meters",
-            "conceptLabel": "computing area"
+            "conceptLabel": "computing area",
+            "studyKey": "question-d0efa09a1b"
           },
           {
             "type": "mcq",
@@ -880,7 +1088,8 @@
               "Because you are counting how many unit squares cover the shape"
             ],
             "correctAnswer": "Because you are counting how many unit squares cover the shape",
-            "conceptLabel": "why square units"
+            "conceptLabel": "why square units",
+            "studyKey": "question-ede2e5d3fc"
           },
           {
             "type": "mcq",
@@ -892,7 +1101,8 @@
               "Buying tile for the bathroom floor"
             ],
             "correctAnswer": "Buying baseboard trim to go around a room",
-            "conceptLabel": "choosing the right measure"
+            "conceptLabel": "choosing the right measure",
+            "studyKey": "question-714178f9ed"
           },
           {
             "type": "mcq",
@@ -904,7 +1114,8 @@
               "They are identical in every way"
             ],
             "correctAnswer": "They have the same perimeter but A has much more area",
-            "conceptLabel": "same perimeter different area"
+            "conceptLabel": "same perimeter different area",
+            "studyKey": "question-4ce565c468"
           },
           {
             "type": "shortAnswer",
@@ -997,7 +1208,61 @@
               "decorative": false,
               "imagenPrompt": "Exact diagram specification: Another pair of equal-perimeter garden plans",
               "caption": "Both designs use 24 units of boundary. Compare 11 and 32 square units of covered space.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-753-d43b9ba7",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "an-extra-long-strip",
+                  "label": "An extra-long strip",
+                  "description": "Imagine using each tile edge as one foot. An 11-by-1 strip looks long, but its two ends are very short.",
+                  "x": 46,
+                  "y": 18,
+                  "check": {
+                    "resourceRef": "ap-quiz",
+                    "itemKey": "question-714178f9ed"
+                  },
+                  "reading": {
+                    "resourceRef": "ap-reading",
+                    "cue": "putting trim around a room",
+                    "glossaryRef": "ap-glossary",
+                    "term": "Length"
+                  },
+                  "practice": {
+                    "question": "How much trim goes around the whole strip?",
+                    "first": "24 feet",
+                    "second": "22 feet",
+                    "correctIndex": 0,
+                    "hint": "After tracing both long sides, include a one-foot end twice."
+                  }
+                },
+                {
+                  "id": "test-the-pattern",
+                  "label": "Test the pattern",
+                  "description": "A rectangle eight tiles by four tiles uses a border of 24 units. Compare its floor with the thin strip.",
+                  "x": 54,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "ap-quiz",
+                    "itemKey": "question-4ce565c468"
+                  },
+                  "reading": {
+                    "resourceRef": "ap-reading",
+                    "cue": "the more area you get from the same perimeter",
+                    "glossaryRef": "ap-glossary",
+                    "term": "Width"
+                  },
+                  "practice": {
+                    "question": "Which shape holds more tiles with this border?",
+                    "first": "The 11-by-1 strip",
+                    "second": "The 8-by-4 rectangle",
+                    "correctIndex": 1,
+                    "hint": "Compare four rows of eight with a single row of eleven. A long row alone cannot tell you the area."
+                  }
+                }
+              ]
             }
           ]
         }

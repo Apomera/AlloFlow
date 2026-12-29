@@ -16,6 +16,38 @@
   var RECHECK_GAP = 2;
   var MAX_PROBLEMS = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
 
   var PRESETS = [
     {
@@ -260,6 +292,7 @@
     var o = opts || {};
     var cross = Math.max(0, Number(o.crossCount) || 0);
     var highlightLast = Math.max(0, Number(o.highlightLast) || 0);
+    var cvd = !!o.cvdPalette;
     var perRow = 5;
     for (var i = 0; i < count; i++) {
       var col = i % perRow;
@@ -267,19 +300,21 @@
       var x = x0 + col * 32;
       var y = y0 + row * 32;
       var isHi = highlightLast > 0 && i >= (count - highlightLast);
-      parent.appendChild(svgEl(doc, 'rect', {
+      var rectAttrs = {
         x: x, y: y, width: 26, height: 26, rx: 3,
-        fill: isHi ? '#10b981' : '#0f766e',
-        stroke: isHi ? '#065f46' : '#115e59',
-        'stroke-width': isHi ? 2 : 1.3
-      }));
+        fill: cvd ? (isHi ? OKABE_ITO.green : OKABE_ITO.blue) : (isHi ? '#10b981' : '#0f766e'),
+        stroke: cvd ? (isHi ? '#004D38' : '#003B5C') : (isHi ? '#065f46' : '#115e59'),
+        'stroke-width': isHi ? (cvd ? 2.4 : 2) : (cvd ? 1.8 : 1.3)
+      };
+      if (cvd && isHi) rectAttrs['stroke-dasharray'] = '4 2';
+      parent.appendChild(svgEl(doc, 'rect', rectAttrs));
       // Subtle 3x3 internal grid to evoke a 100-flat
       for (var g = 1; g <= 2; g++) {
-        parent.appendChild(svgEl(doc, 'line', { x1: x + g * 8.6, y1: y + 1, x2: x + g * 8.6, y2: y + 25, stroke: '#99f6e4', 'stroke-width': 0.7, opacity: 0.6 }));
-        parent.appendChild(svgEl(doc, 'line', { x1: x + 1, y1: y + g * 8.6, x2: x + 25, y2: y + g * 8.6, stroke: '#99f6e4', 'stroke-width': 0.7, opacity: 0.6 }));
+        parent.appendChild(svgEl(doc, 'line', { x1: x + g * 8.6, y1: y + 1, x2: x + g * 8.6, y2: y + 25, stroke: cvd ? '#E6F4FA' : '#99f6e4', 'stroke-width': 0.8, opacity: cvd ? 0.8 : 0.6 }));
+        parent.appendChild(svgEl(doc, 'line', { x1: x + 1, y1: y + g * 8.6, x2: x + 25, y2: y + g * 8.6, stroke: cvd ? '#E6F4FA' : '#99f6e4', 'stroke-width': 0.8, opacity: cvd ? 0.8 : 0.6 }));
       }
       if (cross > 0 && i >= (count - cross)) {
-        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 28, x2: x + 28, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.5 }));
+        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 28, x2: x + 28, y2: y - 2, stroke: cvd ? OKABE_ITO.vermillion : '#b91c1c', 'stroke-width': cvd ? 2.8 : 2.5 }));
       }
     }
   }
@@ -288,6 +323,7 @@
     var o = opts || {};
     var cross = Math.max(0, Number(o.crossCount) || 0);
     var highlightLast = Math.max(0, Number(o.highlightLast) || 0);
+    var cvd = !!o.cvdPalette;
     var perRow = 10;
     for (var i = 0; i < count; i++) {
       var col = i % perRow;
@@ -295,14 +331,21 @@
       var x = x0 + col * 14;
       var y = y0 + row * 40;
       var isHi = highlightLast > 0 && i >= (count - highlightLast);
-      parent.appendChild(svgEl(doc, 'rect', {
+      var rodAttrs = {
         x: x, y: y, width: 9, height: 34, rx: 2,
-        fill: isHi ? '#10b981' : '#1d4ed8',
-        stroke: isHi ? '#065f46' : '#1e3a8a',
-        'stroke-width': isHi ? 1.8 : 1.1
-      }));
+        fill: cvd ? (isHi ? OKABE_ITO.green : OKABE_ITO.purple) : (isHi ? '#10b981' : '#1d4ed8'),
+        stroke: cvd ? (isHi ? '#004D38' : '#6B2D52') : (isHi ? '#065f46' : '#1e3a8a'),
+        'stroke-width': isHi ? (cvd ? 2.2 : 1.8) : (cvd ? 1.5 : 1.1)
+      };
+      if (cvd) rodAttrs['stroke-dasharray'] = isHi ? '3 1.5' : '5 1.5';
+      parent.appendChild(svgEl(doc, 'rect', rodAttrs));
+      if (cvd) {
+        for (var n = 1; n <= 3; n++) {
+          parent.appendChild(svgEl(doc, 'line', { x1: x + 1, y1: y + n * 8.5, x2: x + 8, y2: y + n * 8.5, stroke: '#ffffff', 'stroke-width': 0.9, opacity: 0.75 }));
+        }
+      }
       if (cross > 0 && i >= (count - cross)) {
-        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 36, x2: x + 11, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.2 }));
+        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 36, x2: x + 11, y2: y - 2, stroke: cvd ? OKABE_ITO.vermillion : '#b91c1c', 'stroke-width': cvd ? 2.6 : 2.2 }));
       }
     }
   }
@@ -311,6 +354,7 @@
     var o = opts || {};
     var cross = Math.max(0, Number(o.crossCount) || 0);
     var highlightLast = Math.max(0, Number(o.highlightLast) || 0);
+    var cvd = !!o.cvdPalette;
     var perRow = 5;
     for (var i = 0; i < count; i++) {
       var col = i % perRow;
@@ -318,14 +362,16 @@
       var x = x0 + col * 16 + (row >= 2 ? 92 : 0);
       var y = y0 + (row % 2) * 16 + (row >= 4 ? 38 : 0);
       var isHi = highlightLast > 0 && i >= (count - highlightLast);
-      parent.appendChild(svgEl(doc, 'rect', {
+      var cubeAttrs = {
         x: x, y: y, width: 12, height: 12, rx: 2,
-        fill: isHi ? '#10b981' : '#d97706',
-        stroke: isHi ? '#065f46' : '#92400e',
-        'stroke-width': isHi ? 1.8 : 1.1
-      }));
+        fill: cvd ? (isHi ? OKABE_ITO.sky : OKABE_ITO.orange) : (isHi ? '#10b981' : '#d97706'),
+        stroke: cvd ? (isHi ? OKABE_ITO.blue : '#7A4E00') : (isHi ? '#065f46' : '#92400e'),
+        'stroke-width': isHi ? (cvd ? 2.2 : 1.8) : (cvd ? 1.5 : 1.1)
+      };
+      if (cvd && isHi) cubeAttrs['stroke-dasharray'] = '3 1.5';
+      parent.appendChild(svgEl(doc, 'rect', cubeAttrs));
       if (cross > 0 && i >= (count - cross)) {
-        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 14, x2: x + 14, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.2 }));
+        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 14, x2: x + 14, y2: y - 2, stroke: cvd ? OKABE_ITO.vermillion : '#b91c1c', 'stroke-width': cvd ? 2.6 : 2.2 }));
       }
     }
   }
@@ -334,32 +380,37 @@
     var o = opts || {};
     var showTrade = stage === 'trade';
     var revealAnswer = !!o.revealAnswer;
+    var cvd = isCvdActive(doc, o);
     var W = 640;
     var H = prob.hasHundreds ? 268 : 254;
     var cols = prob.hasHundreds
       ? [
-          { key: 'h', title: 'Hundreds (100)', x: 14, w: 196, color: '#0f766e' },
-          { key: 't', title: 'Tens (10)', x: 222, w: 196, color: '#1d4ed8' },
-          { key: 'o', title: 'Ones (1)', x: 430, w: 196, color: '#b45309' }
+          { key: 'h', title: 'Hundreds (100)', x: 14, w: 196, color: cvd ? OKABE_ITO.blue : '#0f766e', dash: '' },
+          { key: 't', title: 'Tens (10)', x: 222, w: 196, color: cvd ? '#7E3561' : '#1d4ed8', dash: '6 2' },
+          { key: 'o', title: 'Ones (1)', x: 430, w: 196, color: cvd ? OKABE_ITO.vermillion : '#b45309', dash: '2 2' }
         ]
       : [
-          { key: 't', title: 'Tens (10)', x: 20, w: 292, color: '#1d4ed8' },
-          { key: 'o', title: 'Ones (1)', x: 328, w: 292, color: '#b45309' }
+          { key: 't', title: 'Tens (10)', x: 20, w: 292, color: cvd ? '#7E3561' : '#1d4ed8', dash: '6 2' },
+          { key: 'o', title: 'Ones (1)', x: 328, w: 292, color: cvd ? OKABE_ITO.vermillion : '#b45309', dash: '2 2' }
         ];
 
-    var svg = svgEl(doc, 'svg', {
+    var svgAttrs = {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'pv-visual-svg',
       role: 'img',
       'aria-label': 'Base-10 place-value chart for ' + prob.expr + (showTrade ? ' showing 10-for-1 regrouping trade' : ' showing starting place-value blocks')
-    });
+    };
+    if (cvd) svgAttrs['data-cvd-palette'] = 'okabe-ito';
+    var svg = svgEl(doc, 'svg', svgAttrs);
 
-    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: cvd ? OKABE_ITO.blue : '#cbd5e1', 'stroke-width': cvd ? 2 : 1.5 }));
 
     // Draw column frames & headers
     cols.forEach(function (c) {
-      svg.appendChild(svgEl(doc, 'rect', { x: c.x, y: 12, width: c.w, height: H - 64, rx: 8, fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.2 }));
-      svg.appendChild(svgEl(doc, 'rect', { x: c.x, y: 12, width: c.w, height: 28, rx: 8, fill: '#eef6f3', stroke: '#cbd5e1', 'stroke-width': 1 }));
+      var frameAttrs = { x: c.x, y: 12, width: c.w, height: H - 64, rx: 8, fill: '#f8fafc', stroke: cvd ? c.color : '#cbd5e1', 'stroke-width': cvd ? 1.8 : 1.2 };
+      if (cvd && c.dash) frameAttrs['stroke-dasharray'] = c.dash;
+      svg.appendChild(svgEl(doc, 'rect', frameAttrs));
+      svg.appendChild(svgEl(doc, 'rect', { x: c.x, y: 12, width: c.w, height: 28, rx: 8, fill: cvd ? '#E6F4FA' : '#eef6f3', stroke: cvd ? c.color : '#cbd5e1', 'stroke-width': cvd ? 1.4 : 1 }));
       svg.appendChild(svgEl(doc, 'text', { x: c.x + c.w / 2, y: 31, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: c.color }, c.title));
     });
 
@@ -380,65 +431,65 @@
         });
         if (cH) {
           svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.h + ' hundreds'));
-          drawHundreds(doc, svg, cH.x + 12, 60, prob.ad.h);
+          drawHundreds(doc, svg, cH.x + 12, 60, prob.ad.h, { cvdPalette: cvd });
           svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.h + ' hundreds'));
-          drawHundreds(doc, svg, cH.x + 12, 139, prob.bd.h);
+          drawHundreds(doc, svg, cH.x + 12, 139, prob.bd.h, { cvdPalette: cvd });
         }
         if (cT) {
           svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.t + ' tens'));
-          drawTens(doc, svg, cT.x + 12, 60, prob.ad.t);
+          drawTens(doc, svg, cT.x + 12, 60, prob.ad.t, { cvdPalette: cvd });
           svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.t + ' tens'));
-          drawTens(doc, svg, cT.x + 12, 139, prob.bd.t);
+          drawTens(doc, svg, cT.x + 12, 139, prob.bd.t, { cvdPalette: cvd });
         }
         if (cO) {
           svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.o + ' ones'));
-          drawOnes(doc, svg, cO.x + 12, 62, prob.ad.o);
+          drawOnes(doc, svg, cO.x + 12, 62, prob.ad.o, { cvdPalette: cvd });
           svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.o + ' ones'));
-          drawOnes(doc, svg, cO.x + 12, 141, prob.bd.o);
+          drawOnes(doc, svg, cO.x + 12, 141, prob.bd.o, { cvdPalette: cvd });
         }
       } else {
-        // After 10-for-1 trade: highlight newly traded ten rod / hundred flat in emerald
+        // After 10-for-1 trade: highlight newly traded ten rod / hundred flat
         if (cH) {
-          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#0f766e' }, plural(prob.rd.h, 'hundred', 'hundreds') + (prob.needsTensRegroup ? ' (+1 traded)' : '')));
-          drawHundreds(doc, svg, cH.x + 12, 68, prob.rd.h, { highlightLast: prob.needsTensRegroup ? 1 : 0 });
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cH.color }, plural(prob.rd.h, 'hundred', 'hundreds') + (prob.needsTensRegroup ? ' (+1 traded)' : '')));
+          drawHundreds(doc, svg, cH.x + 12, 68, prob.rd.h, { highlightLast: prob.needsTensRegroup ? 1 : 0, cvdPalette: cvd });
         }
         if (cT) {
-          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#1d4ed8' }, plural(prob.rd.t, 'ten', 'tens') + (prob.needsOnesRegroup ? ' (+1 traded)' : '')));
-          drawTens(doc, svg, cT.x + 12, 68, prob.rd.t, { highlightLast: prob.needsOnesRegroup ? 1 : 0 });
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cT.color }, plural(prob.rd.t, 'ten', 'tens') + (prob.needsOnesRegroup ? ' (+1 traded)' : '')));
+          drawTens(doc, svg, cT.x + 12, 68, prob.rd.t, { highlightLast: prob.needsOnesRegroup ? 1 : 0, cvdPalette: cvd });
         }
         if (cO) {
-          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#b45309' }, plural(prob.rd.o, 'one', 'ones') + (prob.needsOnesRegroup ? ' (10 traded →)' : '')));
-          drawOnes(doc, svg, cO.x + 12, 70, prob.rd.o);
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cO.color }, plural(prob.rd.o, 'one', 'ones') + (prob.needsOnesRegroup ? ' (10 traded →)' : '')));
+          drawOnes(doc, svg, cO.x + 12, 70, prob.rd.o, { cvdPalette: cvd });
         }
       }
     } else {
       // Subtraction
       if (!showTrade) {
         if (cH) {
-          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#0f766e' }, 'Start: ' + prob.ad.h + '  (take away ' + prob.bd.h + ')'));
-          drawHundreds(doc, svg, cH.x + 12, 68, prob.ad.h);
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cH.color }, 'Start: ' + prob.ad.h + '  (take away ' + prob.bd.h + ')'));
+          drawHundreds(doc, svg, cH.x + 12, 68, prob.ad.h, { cvdPalette: cvd });
         }
         if (cT) {
-          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#1d4ed8' }, 'Start: ' + prob.ad.t + '  (take away ' + prob.bd.t + ')'));
-          drawTens(doc, svg, cT.x + 12, 68, prob.ad.t);
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cT.color }, 'Start: ' + prob.ad.t + '  (take away ' + prob.bd.t + ')'));
+          drawTens(doc, svg, cT.x + 12, 68, prob.ad.t, { cvdPalette: cvd });
         }
         if (cO) {
-          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#b45309' }, 'Start: ' + prob.ad.o + '  (take away ' + prob.bd.o + ')'));
-          drawOnes(doc, svg, cO.x + 12, 70, prob.ad.o);
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: cO.color }, 'Start: ' + prob.ad.o + '  (take away ' + prob.bd.o + ')'));
+          drawOnes(doc, svg, cO.x + 12, 70, prob.ad.o, { cvdPalette: cvd });
         }
       } else {
         // Regrouped starting blocks with subtracted blocks crossed out
         if (cH) {
-          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: '#0f766e' }, prob.work.h + ' − ' + prob.bd.h + (revealAnswer ? (' = ' + prob.rd.h + ' left') : '')));
-          drawHundreds(doc, svg, cH.x + 12, 68, prob.work.h, { crossCount: prob.bd.h });
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cH.color }, prob.work.h + ' − ' + prob.bd.h + (revealAnswer ? (' = ' + prob.rd.h + ' left') : '')));
+          drawHundreds(doc, svg, cH.x + 12, 68, prob.work.h, { crossCount: prob.bd.h, cvdPalette: cvd });
         }
         if (cT) {
-          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: '#1d4ed8' }, prob.work.t + ' − ' + prob.bd.t + (revealAnswer ? (' = ' + prob.rd.t + ' left') : '')));
-          drawTens(doc, svg, cT.x + 12, 68, prob.work.t, { crossCount: prob.bd.t, highlightLast: prob.needsTensRegroup ? 10 : 0 });
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cT.color }, prob.work.t + ' − ' + prob.bd.t + (revealAnswer ? (' = ' + prob.rd.t + ' left') : '')));
+          drawTens(doc, svg, cT.x + 12, 68, prob.work.t, { crossCount: prob.bd.t, highlightLast: prob.needsTensRegroup ? 10 : 0, cvdPalette: cvd });
         }
         if (cO) {
-          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: '#b45309' }, prob.work.o + ' − ' + prob.bd.o + (revealAnswer ? (' = ' + prob.rd.o + ' left') : '')));
-          drawOnes(doc, svg, cO.x + 12, 70, prob.work.o, { crossCount: prob.bd.o, highlightLast: prob.needsOnesRegroup ? 10 : 0 });
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: cO.color }, prob.work.o + ' − ' + prob.bd.o + (revealAnswer ? (' = ' + prob.rd.o + ' left') : '')));
+          drawOnes(doc, svg, cO.x + 12, 70, prob.work.o, { crossCount: prob.bd.o, highlightLast: prob.needsOnesRegroup ? 10 : 0, cvdPalette: cvd });
         }
       }
     }
@@ -455,15 +506,18 @@
       bannerText = prob.regroupTag + ' shown! Count the remaining blocks in each column to find the answer.';
     }
 
-    svg.appendChild(svgEl(doc, 'rect', {
+    var bFill = cvd ? (showTrade ? '#D6F5EB' : '#FFF4D6') : (showTrade ? '#d1fae5' : '#fef3c7');
+    var bStroke = cvd ? (showTrade ? OKABE_ITO.green : OKABE_ITO.orange) : (showTrade ? '#047857' : '#d97706');
+    var bText = cvd ? (showTrade ? '#004D38' : '#5C3800') : (showTrade ? '#065f46' : '#78350f');
+    var bannerAttrs = {
       x: 14, y: H - 40, width: W - 28, height: 28, rx: 7,
-      fill: showTrade ? '#d1fae5' : '#fef3c7',
-      stroke: showTrade ? '#047857' : '#d97706',
-      'stroke-width': 1.2
-    }));
+      fill: bFill, stroke: bStroke, 'stroke-width': cvd ? 1.8 : 1.2
+    };
+    if (cvd && !showTrade) bannerAttrs['stroke-dasharray'] = '5 2';
+    svg.appendChild(svgEl(doc, 'rect', bannerAttrs));
     svg.appendChild(svgEl(doc, 'text', {
       x: W / 2, y: H - 22, 'text-anchor': 'middle', 'font-size': 12.2, 'font-weight': 700,
-      fill: showTrade ? '#065f46' : '#78350f'
+      fill: bText
     }, bannerText));
 
     return svg;
@@ -659,6 +713,7 @@
     var list = Array.isArray(problems) ? problems : [];
     var title = cleanStr(o.title || 'Place Value & Regrouping Base-10 Worksheet', 100);
     var learners = parseLearnerCodes(o.learners).join(', ');
+    var useCvd = !!o.cvdPalette;
 
     var cards = list.map(function (p, i) {
       var cols = p.hasHundreds ? '<th>Hundreds (100)</th><th>Tens (10)</th><th>Ones (1)</th>' : '<th>Tens (10)</th><th>Ones (1)</th>';
@@ -674,18 +729,31 @@
       return '<li><strong>' + (i + 1) + '. ' + escHtml(p.equation) + '</strong> (' + escHtml(p.regroupTag) + ') — ' + escHtml(p.tradeStep) + '</li>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' +
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+        ':root[data-cvd-palette="okabe-ito"] .card{border:2px solid #0072B2}' +
+        ':root[data-cvd-palette="okabe-ito"] th{background:#E6F4FA;border-color:#0072B2;color:#003B5C}' +
+        ':root[data-cvd-palette="okabe-ito"] .mat{border:2px dashed #D55E00;background:#FFFDF7}' +
+        ':root[data-cvd-palette="okabe-ito"] .key{border-top:2px dashed #009E73}'
+      : '';
+
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:20px auto;max-width:780px;line-height:1.45}' +
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.9rem;color:#333;margin:0 0 14px}' +
       '.card{border:1.5px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:14px;page-break-inside:avoid}' +
       '.prob{margin:0 0 8px}.eq{font-size:1.25rem;font-weight:800}.exp{font-size:.9rem;color:#333}' +
       'table{width:100%;border-collapse:collapse;margin-bottom:8px}th,td{border:1px solid #333;padding:6px;text-align:center}' +
       'th{background:#eef3f1;font-size:.9rem}.mat{height:76px}.q{margin:0;font-size:.92rem}' +
       '.key{margin-top:24px;border-top:2px dashed #333;padding-top:12px;page-break-before:always}ol{padding-left:1.3rem}' +
-      '@media print{body{margin:10px}}</style>\n' +
+      ':focus-visible{outline:3px solid #124e45;outline-offset:2px}' +
+      cvdCss +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
+      '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Draw squares (100), rods (10), and dots (1). Circle any group of 10 you trade!</p>\n' +
@@ -724,6 +792,64 @@
     var activeTitle = PRESETS[0].title;
     var waitTimer = null;
     var pendingGroupMarks = {};
+    var cvdPalette = isCvdActive(doc);
+
+    function ensureSrStatus() {
+      var node = $('pv-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'pv-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var text = msg == null ? '' : String(msg);
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = text;
+    }
+
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('pv-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+    }
+
+    function mountCvdToggle() {
+      if ($('pv-cvd-toggle')) return $('pv-cvd-toggle');
+      var host = ($('pv-board-toggle') && $('pv-board-toggle').parentNode) || $('pv-setup');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.id = 'pv-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        if (session && !session.done()) renderLive();
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+
+    ensureSrStatus();
+    mountCvdToggle();
 
     PRESETS.forEach(function (p) {
       var opt = doc.createElement('option');
@@ -810,7 +936,10 @@
     }
 
     presetSel.addEventListener('change', function () {
-      if (presetSel.value !== '__custom__') applyPreset(presetSel.value);
+      if (presetSel.value !== '__custom__') {
+        applyPreset(presetSel.value);
+        announce('Loaded preset: ' + activeTitle + '.');
+      }
     });
     $('pv-problems').addEventListener('input', function () {
       presetSel.value = '__custom__';
@@ -838,6 +967,7 @@
         $('pv-problems').value = res.lines.join('\n');
         $('pv-problems').dispatchEvent(new win.Event('input', { bubbles: true }));
         if ($('pv-gen-status')) $('pv-gen-status').textContent = 'Built: ' + res.summary;
+        announce('Built custom place-value problems: ' + res.summary);
       };
       $('pv-gen-build').addEventListener('click', function () { pvGenSeed = 20261218; runPvGen(false); });
       $('pv-gen-next').addEventListener('click', function () { runPvGen(true); });
@@ -1037,8 +1167,10 @@
 
       $('pv-live').hidden = true;
       $('pv-done').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('pv-done'), { block: 'start' });
       var total = lastSummary.outcomes.length;
       $('pv-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' place-value problem' : ' place-value problems') + ' (' + activeTitle + '). Save the CSV for Add up results, print the Base-10 worksheet, or copy Google Form quiz lines.';
+      announce('Place-value lesson complete. Taught ' + total + (total === 1 ? ' problem.' : ' problems.'));
       var stats = $('pv-stats');
       stats.replaceChildren();
       [
@@ -1088,15 +1220,18 @@
       $('pv-done').hidden = true;
       $('pv-live').hidden = false;
       renderLive();
+      scrollIntoViewRespectingMotion(win, $('pv-live'), { block: 'start' });
+      announce('Started live place-value lesson: ' + activeTitle + '.');
     });
 
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
-      var html = buildPlaceValueWorksheetHtml(entries, { title: activeTitle, learners: $('pv-learner').value });
+      var html = buildPlaceValueWorksheetHtml(entries, { title: activeTitle, learners: $('pv-learner').value, cvdPalette: cvdPalette });
       var name = 'Packets-place-value-mat-' + todayIso() + '.html';
       downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (printable Base-10 place-value mat & key).';
+      announce('Downloaded printable place-value worksheet ' + name + '.');
     }
     $('pv-print-sheet').addEventListener('click', function () { downloadSheet(null, $('pv-setup-status')); });
     $('pv-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
@@ -1149,28 +1284,70 @@
       copyOrDownloadFormLines(doc, win, buildPlaceValueFormLines(list), list.length, $('pv-done-status'));
     });
 
-    $('pv-toggle-trade').addEventListener('click', function () { if (session) { session.toggleTrade(); renderLive(); } });
-    $('pv-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
-    $('pv-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
-    $('pv-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
-    $('pv-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('pv-toggle-trade').addEventListener('click', function () {
+      if (!session) return;
+      var shown = session.toggleTrade();
+      renderLive();
+      announce(shown ? 'Showing 10-for-1 regrouping trade.' : 'Showing starting Base-10 blocks.');
+    });
+    $('pv-next-phase').addEventListener('click', function () {
+      if (!session) return;
+      var nextPh = session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Moved to ' + (nextPh === 'model' ? 'Step 2: Base-10 place-value chart and trade.' : (nextPh === 'check' ? 'Step 3: Solve and explain.' : 'next step.')));
+    });
+    $('pv-reveal').addEventListener('click', function () {
+      if (!session) return;
+      session.reveal();
+      var cur = session.current();
+      renderLive();
+      announce(cur && cur.entry ? ('Revealed answer: ' + cur.entry.equation + '.') : 'Revealed answer.');
+    });
+    $('pv-got-it').addEventListener('click', function () {
+      if (!session) return;
+      session.mark(true);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Got it.');
+    });
+    $('pv-not-yet').addEventListener('click', function () {
+      if (!session) return;
+      session.mark(false);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Not yet. Review regrouping steps.');
+    });
     $('pv-save-group-turn').addEventListener('click', function () {
       if (!session) return;
-      session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+      session.markGroup(pendingGroupMarks);
+      resetGroupMarks();
+      renderLive();
+      announce('Recorded small-group marks.');
     });
-    $('pv-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('pv-fix-continue').addEventListener('click', function () {
+      if (!session) return;
+      session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Continuing to next problem.');
+    });
     if ($('pv-undo')) {
       $('pv-undo').addEventListener('click', function () {
-        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); }
       });
     }
     $('pv-finish-early').addEventListener('click', function () { if (session) finishSession(); });
     $('pv-cancel').addEventListener('click', function () {
       stopWaitTimer(); doc.body.classList.remove('pv-board-mode');
       $('pv-live').hidden = true; $('pv-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('pv-setup'), { block: 'start' });
+      announce('Returned to place-value setup.');
     });
     $('pv-teach-again').addEventListener('click', function () {
       $('pv-done').hidden = true; $('pv-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('pv-setup'), { block: 'start' });
+      announce('Ready to choose another place-value deck.');
     });
     if ($('pv-reteach-missed')) {
       $('pv-reteach-missed').addEventListener('click', function () {
@@ -1189,44 +1366,88 @@
         $('pv-setup').hidden = true;
         $('pv-live').hidden = false;
         renderLive();
+        scrollIntoViewRespectingMotion(win, $('pv-live'), { block: 'start' });
+        announce('Started re-teach session for ' + missedEntries.length + ' missed problem(s).');
       });
     }
     CORE.mountShortcutToggle(doc, $('pv-board-toggle') && $('pv-board-toggle').parentNode, { toggleId: 'pv-board-toggle' });
     $('pv-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('pv-board-mode');
       $('pv-board-toggle').setAttribute('aria-pressed', String(on));
+      announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
     });
     if ($('pv-text-size')) {
       $('pv-text-size').addEventListener('click', function () {
         var on = doc.body.classList.toggle('pv-text-lg');
         $('pv-text-size').setAttribute('aria-pressed', String(on));
         $('pv-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
 
+    function navigateControlGroup(tgt, key) {
+      if (!tgt || typeof tgt.closest !== 'function') return false;
+      var group = tgt.closest('.pv-board-tools, .pv-controls, #pv-group-marks');
+      if (!group || typeof group.querySelectorAll !== 'function') return false;
+      var items = Array.prototype.filter.call(group.querySelectorAll('button, a[href]'), function (el) {
+        return el && !el.hidden && !el.disabled && !el.closest('[hidden]');
+      });
+      var idx = items.indexOf(tgt);
+      if (idx < 0 || items.length < 2) return false;
+      var nextIdx = idx;
+      if (key === 'arrowright') nextIdx = (idx + 1) % items.length;
+      else if (key === 'arrowleft') nextIdx = (idx - 1 + items.length) % items.length;
+      else if (key === 'home') nextIdx = 0;
+      else if (key === 'end') nextIdx = items.length - 1;
+      else return false;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+      return true;
+    }
+
     doc.addEventListener('keydown', function (ev) {
-      if ($('pv-live').hidden || !session) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var tgt = ev.target;
       var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
+
       if (k === 'escape' && doc.body.classList.contains('pv-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'pv-board-toggle' }); return; }
+      if (k === 'escape') {
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+          return;
+        }
+        return;
+      }
+
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        if (navigateControlGroup(tgt, k)) { ev.preventDefault(); return; }
+      }
+
+      if ($('pv-live').hidden || !session) return;
+      var ph = session.phase();
       if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'a' && $('pv-text-size')) { ev.preventDefault(); $('pv-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('pv-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'model' || ph === 'check')) { ev.preventDefault(); session.toggleTrade(); renderLive(); return; }
+      if (k === 'c' && $('pv-cvd-toggle')) { ev.preventDefault(); $('pv-cvd-toggle').click(); return; }
+      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); } return; }
+      if (k === 'v' && (ph === 'model' || ph === 'check')) { ev.preventDefault(); $('pv-toggle-trade').click(); return; }
       if (k === ' ' || k === 'enter') {
         if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'expand' || ph === 'model' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+        if (ph === 'expand' || ph === 'model') { ev.preventDefault(); $('pv-next-phase').click(); }
+        else if (ph === 'fix') { ev.preventDefault(); $('pv-fix-continue').click(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
+        ev.preventDefault(); $('pv-reveal').click();
       } else if (k === 'g' && ph === 'check') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('pv-got-it').click();
       } else if (k === 'n' && ph === 'check') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('pv-not-yet').click();
       }
     });
 
@@ -1236,6 +1457,7 @@
       var name = 'Packets-place-value-regrouping-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
       $('pv-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+      announce('Saved place-value results CSV ' + name + '.');
     });
     $('pv-open-results').addEventListener('click', function () {
       if (!lastSummary) return;

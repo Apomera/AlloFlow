@@ -66,7 +66,110 @@
   var show = function (id, on) { var node = $(id); if (node) node.hidden = !on; };
   var count = function (n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); };
   var productName = function () { var node = $('product-name'); return node ? String(node.textContent || '').trim() : ''; };
-  var say = function (text) { setText('said', text); };
+  function ensureSrStatus() {
+    var node = $('said');
+    if (!node && doc && doc.body) {
+      node = el('p');
+      node.id = 'said';
+      node.classList.add('sr-only');
+      doc.body.appendChild(node);
+    }
+    if (node) {
+      if (!node.getAttribute('role')) node.setAttribute('role', 'status');
+      if (!node.getAttribute('aria-live')) node.ariaLive = 'polite';
+      node.ariaAtomic = 'true';
+    }
+    return node;
+  }
+  var say = function (text) {
+    var node = ensureSrStatus();
+    if (node) node.textContent = String(text == null ? '' : text);
+  };
+  function prefersReducedMotion() {
+    try {
+      return !!(win && typeof win.matchMedia === 'function'
+        && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'start';
+    try { node.scrollIntoView({ behavior: behavior, block: block }); }
+    catch (_) { try { node.scrollIntoView(); } catch (__) {} }
+  }
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+  function wireRovingButtons(container, selector) {
+    if (!container || container.dataset.rovingWired === '1') return;
+    container.dataset.rovingWired = '1';
+    container.addEventListener('keydown', function (ev) {
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      var k = ev.key;
+      if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'Home' && k !== 'End') return;
+      var items = Array.prototype.slice.call(container.querySelectorAll(selector)).filter(function (n) { return !n.hidden && !n.disabled; });
+      if (items.length < 2) return;
+      var idx = items.indexOf(doc.activeElement);
+      if (idx < 0) return;
+      ev.preventDefault();
+      var next = idx;
+      if (k === 'ArrowRight') next = (idx + 1) % items.length;
+      else if (k === 'ArrowLeft') next = (idx - 1 + items.length) % items.length;
+      else if (k === 'Home') next = 0;
+      else if (k === 'End') next = items.length - 1;
+      if (items[next] && typeof items[next].focus === 'function') items[next].focus();
+    });
+  }
+  var VERIFY_RESULT_CUES = {
+    closed: { cue: 'verified', label: '\u2713 Verified: no network' },
+    mailbox: { cue: 'mailbox', label: '\u25C6 Class mailbox: one host' },
+    look: { cue: 'tampered', label: '\u26A0 Changed or needs review' },
+    unknown: { cue: 'unknown', label: '? Not checked / unknown' },
+  };
+  function verifyCueFor(result) {
+    var key = String(result || '');
+    return Object.prototype.hasOwnProperty.call(VERIFY_RESULT_CUES, key) ? VERIFY_RESULT_CUES[key] : VERIFY_RESULT_CUES.unknown;
+  }
+  var cvdOn = false;
+  function applyCvdPalette(on) {
+    cvdOn = !!on;
+    if (doc && doc.documentElement) {
+      if (cvdOn) doc.documentElement.dataset.cvdPalette = 'okabe-ito';
+      else delete doc.documentElement.dataset.cvdPalette;
+    }
+    var btn = $('verify-cvd-toggle');
+    if (btn) {
+      btn.ariaPressed = cvdOn ? 'true' : 'false';
+      btn.textContent = cvdOn ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdOn);
+    say(cvdOn ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+  function mountCvdPaletteToggle() {
+    if ($('verify-cvd-toggle')) return $('verify-cvd-toggle');
+    var pick = $('pick');
+    var hostParent = (pick && pick.parentNode) || $('main');
+    if (!hostParent) return null;
+    var bar = el('div', 'actions no-print');
+    bar.id = 'verify-a11y-bar';
+    var btn = button('btn', 'Colorblind palette');
+    btn.id = 'verify-cvd-toggle';
+    btn.dataset.cvdToggle = '1';
+    btn.ariaPressed = 'false';
+    btn.addEventListener('click', toggleCvdPalette);
+    bar.appendChild(btn);
+    if (pick && pick.parentNode === hostParent) hostParent.insertBefore(bar, pick);
+    else hostParent.appendChild(bar);
+    applyCvdPalette(cvdOn);
+    return btn;
+  }
 
   var checked = [];      // { name, when, report }, in the order the files were read
   var busy = false;
@@ -105,7 +208,7 @@
     if (leftOut) said.push(count(leftOut, 'more file was', 'more files were') + ' not read: ' + (capUsed || MAX_FILES) + ' at a time.');
     say(said.join(' '));
     var heading = first ? $('verdict-' + checked.indexOf(first)) : null;
-    if (heading) { heading.focus(); if (heading.scrollIntoView) heading.scrollIntoView(); }
+    if (heading) { heading.focus(); scrollIntoViewRespectingMotion(heading, { block: 'start' }); }
   }
   async function takeFiles(list, maxBatch) {
     var all = Array.prototype.slice.call(list || []);
@@ -255,6 +358,7 @@
       cells.forEach(function (cell, i) {
         var node = el('td', cell && cell.className ? cell.className : '');
         node.setAttribute('data-label', heads[i]);
+        if (cell && cell.cvdCue) node.dataset.cvdCue = cell.cvdCue;
         if (cell && cell.code) add(node, el('code', '', cell.code)); else node.textContent = cell && cell.text != null ? cell.text : String(cell == null ? '' : cell);
         add(row, node);
       });
@@ -272,7 +376,7 @@
     add(body, el('p', 'hint', 'The Content-Security-Policy line near the top of the file, word for word. The browser refuses anything it does not allow.'));
     add(body, el('code', 'rule-text', r.policy.found ? r.policy.text : 'This file has no policy line.'));
     add(body, table('grid-policy', ['Question', 'Answer', 'The part of the policy that says so'], r.policy.facts.map(function (row) {
-      return [row.question, { text: row.answer, className: row.open ? 'is-open' : '' }, row.basis ? { code: row.basis } : ''];
+      return [row.question, { text: row.answer, className: row.open ? 'is-open' : '', cvdCue: row.open ? 'open' : 'closed' }, row.basis ? { code: row.basis } : ''];
     })));
 
     add(body, el('h4', '', 'The script and its hashes'));
@@ -296,7 +400,9 @@
     add(body, el('h4', '', 'What the file says, beside what its code shows'));
     if (r.claims.length) {
       add(body, table('grid-claims', ['About', 'The file says', 'Its code shows', 'Result'], r.claims.map(function (row) {
-        return [row.label, row.says, row.shows, { text: row.verdict, className: 'outcome ' + verdictClass(row.verdict) }];
+        var vCls = verdictClass(row.verdict);
+        var vCue = vCls === 'is-agree' ? 'verified' : vCls === 'is-differs' ? 'tampered' : 'unknown';
+        return [row.label, row.says, row.shows, { text: row.verdict, className: 'outcome ' + vCls, cvdCue: vCue }];
       })));
     } else add(body, el('p', '', 'This file has no manifest block, so it says nothing to compare.'));
 
@@ -306,8 +412,10 @@
       + (c.places > r.findings.length ? ' The first ' + r.findings.length + ' are listed.' : '')));
     if (r.findings.length) {
       add(body, table('grid-found', ['Line', 'Found', 'Kind', 'Why', 'In the file'], r.findings.map(function (f) {
+        var fCls = findingClass(f.cls);
+        var fCue = fCls === 'is-expected' ? 'verified' : fCls === 'is-unexpected' ? 'tampered' : 'unknown';
         return [f.line ? f.line + ' (character ' + f.col + ')' : 'The whole file', f.name + (f.where && f.where !== 'the file' ? ', in ' + f.where : ''),
-          { text: f.cls, className: 'outcome ' + findingClass(f.cls) }, f.why, f.excerpt ? { code: f.excerpt } : ''];
+          { text: f.cls, className: 'outcome ' + fCls, cvdCue: fCue }, f.why, f.excerpt ? { code: f.excerpt } : ''];
       })));
     }
     add(body, el('p', 'hint', r.limits));
@@ -319,8 +427,11 @@
 
   function drawReport(item, index) {
     var r = item.report;
+    var cueInfo = verifyCueFor(r.result);
     var card = el('article', 'report');
     card.setAttribute('data-result', r.result);
+    card.dataset.cvdCue = cueInfo.cue;
+    card.dataset.verifyStatusCue = cueInfo.cue;
     var top = el('div', 'verdict');
     var line = el('h3', 'verdict-line', r.headline || NOT_CHECKED);
     line.id = 'verdict-' + index;
@@ -337,7 +448,12 @@
         if (at + resultsLabel.length < why.length) sub.appendChild(doc.createTextNode(why.slice(at + resultsLabel.length)));
       } else sub.textContent = why;
     }
-    add(top, el('p', 'kicker', (item.sample ? 'Sample file: ' : 'File: ') + item.name), line, sub);
+    var badge = el('p', 'hint');
+    var badgeSpan = el('span', '', cueInfo.label);
+    badgeSpan.dataset.cvdCue = cueInfo.cue;
+    badgeSpan.dataset.verifyBadge = '1';
+    badge.appendChild(badgeSpan);
+    add(top, el('p', 'kicker', (item.sample ? 'Sample file: ' : 'File: ') + item.name), line, sub, badge);
     var facts = el('dl', 'facts-row');
     var mode = r.identity && r.identity.mode;
     if (r.headline) fact(facts, 'Kind', r.kind === 'older' ? KINDS.older : (mode && Object.prototype.hasOwnProperty.call(KINDS, mode) ? KINDS[mode] : KINDS.practice));
@@ -355,7 +471,7 @@
     box.hidden = true;
     var copy = button('btn', 'Copy this report');
     copy.setAttribute('data-copy', String(index));
-    copy.addEventListener('click', function () { copyReport(item, status, box); });
+    copy.addEventListener('click', function () { copyReport(item, status, box, copy); });
     var print = button('btn', 'Print');
     print.setAttribute('data-print', String(index));
     print.addEventListener('click', printPage);
@@ -488,7 +604,7 @@
   // ---------------------------------------------------------------------------
   // Copy and print
   // ---------------------------------------------------------------------------
-  function copyReport(item, status, box) {
+  function copyReport(item, status, box, triggerBtn) {
     var repForCopy = item.report && item.report.plain
       ? Object.assign({}, item.report, { plain: Object.assign({}, item.report.plain, { about: aboutItems(item.report) }) })
       : item.report;
@@ -499,6 +615,14 @@
       area.rows = 10;
       area.setAttribute('aria-label', 'The report as text');
       area.value = text;
+      area.addEventListener('keydown', function (ev) {
+        if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          box.hidden = true;
+          if (triggerBtn && typeof triggerBtn.focus === 'function') triggerBtn.focus();
+        }
+      });
       while (box.firstChild) box.removeChild(box.firstChild);
       add(box, area);
       box.hidden = false;
@@ -543,6 +667,7 @@
   function closeAgain() { reopened.forEach(function (box) { box.open = false; }); reopened = []; }
   function printPage() {
     openAll();
+    say('Opening print view for ' + count(checked.length, 'report') + '.');
     if (typeof win.print === 'function') win.print();
   }
 
@@ -554,6 +679,8 @@
     return !!types && Array.prototype.indexOf.call(types, 'Files') >= 0;
   }
   function start() {
+    ensureSrStatus();
+    mountCvdPaletteToggle();
     var dropEl = $('drop');
     if (!dropEl) return;
     if (!core) {
@@ -563,6 +690,40 @@
       show('samples', false);
       return;
     }
+    wireRovingButtons($('samples'), 'button[data-sample]');
+    doc.addEventListener('keydown', function (ev) {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape') {
+        var dismissed = false;
+        var batchBox = $('batch-copy-box');
+        if (batchBox && !batchBox.hidden) {
+          batchBox.hidden = true;
+          dismissed = true;
+        }
+        Array.prototype.forEach.call(doc.querySelectorAll('.copy-box'), function (box) {
+          if (box && !box.hidden) {
+            box.hidden = true;
+            dismissed = true;
+          }
+        });
+        if (dismissed) {
+          ev.preventDefault();
+          say('Dismissed copy box.');
+          return;
+        }
+        var proof = doc.querySelector('details.proof[open]');
+        if (proof) {
+          ev.preventDefault();
+          proof.open = false;
+          say('Closed page details.');
+        }
+        return;
+      }
+      if ((ev.key === 'c' || ev.key === 'C') && !isEditableTarget(ev.target)) {
+        ev.preventDefault();
+        toggleCvdPalette();
+      }
+    });
     var chooseEl = $('choose');
     var filesEl = $('files');
     var clearEl = $('clear');
@@ -571,18 +732,19 @@
       var folderBtn = button('btn', 'Audit a folder');
       folderBtn.id = 'choose-folder';
       folderBtn.addEventListener('click', function () {
-        if (busy) { say('Still reading the last file.'); return; }
+        if (busy || folderBtn.disabled) { say('Still reading the last file.'); return; }
         var pickP;
         try { pickP = win.showDirectoryPicker({ mode: 'read' }); }
         catch (_) { say('Could not open that folder. Use Choose a file instead.'); return; }
+        folderBtn.disabled = true;
         Promise.resolve(pickP).then(async function (dir) {
           var found = [];
           var walk = async function (handle, depth) {
-            if (!handle || depth > 3 || found.length >= 50) return;
+            if (busy || !handle || depth > 3 || found.length >= 50) return;
             var iter = typeof handle.values === 'function' ? handle.values() : (typeof handle.entries === 'function' ? handle.entries() : null);
             if (!iter) return;
             for await (var entry of iter) {
-              if (found.length >= 50) break;
+              if (busy || found.length >= 50) break;
               var item = Array.isArray(entry) ? entry[1] : entry;
               if (!item || !item.name || item.name.charAt(0) === '.') continue;
               if (item.kind === 'file' && /\.html?$/i.test(item.name)) {
@@ -593,14 +755,17 @@
             }
           };
           await walk(dir, 0);
+          if (busy) return;
           if (!found.length) {
             say('No HTML files were found in that folder.');
             return;
           }
-          takeFiles(found, 50);
+          return takeFiles(found, 50);
         }, function (err) {
           if (err && err.name === 'AbortError') return;
           say('Could not open that folder. Use Choose a file instead.');
+        }).then(function () {
+          folderBtn.disabled = false;
         });
       });
       chooseEl.parentElement.appendChild(doc.createTextNode(' '));

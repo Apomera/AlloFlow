@@ -445,7 +445,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
   const FolderPlus = window.FolderPlus || noop;
   const GripVertical = window.GripVertical || noop;
   const FallbackHistoryIcon = ({ size = 16, ...rest }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...rest}>
       <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
       <path d="M3 3v5h5" />
       <path d="M12 7v5l4 2" />
@@ -1030,10 +1030,21 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
     if (publicId) publicHistoryIdCounts.set(publicId, (publicHistoryIdCounts.get(publicId) || 0) + 1);
   });
   const canReorderResources = isOrganizing && !isSyncMode && !isResourceFilterActive;
+  const resourceSearchRef = React.useRef(null);
   const clearResourceFilters = () => {
     setResourceSearch('');
     setResourceTypeFilter('all');
     setResourceLanguageFilter('');
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => {
+        try {
+          const active = document.activeElement;
+          if ((!active || active === document.body || !active.isConnected) && resourceSearchRef.current && resourceSearchRef.current.isConnected) {
+            resourceSearchRef.current.focus();
+          }
+        } catch (_) {}
+      });
+    }
   };
   // "Uncategorized" includes resources whose unit no longer exists, matching the host filter.
   const knownUnitIds = new Set((Array.isArray(units) ? units : [])
@@ -1280,13 +1291,13 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                             ) : isCanvas ? (
                                 <button type="button"
                                     onClick={onOpenDeviceRecovery}
-                                    className={'flex min-h-11 items-center gap-1 rounded-lg px-2 text-start transition-colors hover:bg-slate-100 ' + (canvasRecoverySaveStatus === 'error' ? 'text-red-700' : canvasRecoverySaveStatus === 'locked' ? 'text-amber-700' : (canvasRecoverySaveStatus === 'saved' ? 'text-emerald-700' : 'text-slate-500'))}
-                                    title={canvasRecoverySaveStatus === 'locked' ? _alloS2T("history_panel.ui.protected_recovery_workspaces_are_locked_in", "Protected recovery workspaces are locked in this tab. Open the manager to unlock.") : String(canvasRecoverySnapshotCount) + ' saved ' + (canvasRecoverySnapshotCount === 1 ? 'workspace' : 'workspaces') + (" " + _alloS2T("history_panel.ui.on_this_device_open_saved_work", "on this device. Open saved work manager."))}
-                                    aria-label={(canvasRecoverySaveStatus === 'error' ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === 'locked' ? (_alloS2T("history_panel.ui.protected_recovery_workspaces_locked", "Protected recovery workspaces locked,") + " ") + canvasRecoverySnapshotCount + ' workspaces' : canvasRecoverySaveStatus === 'idle' ? _alloS2T("history_panel.ui.current_workspace_is_not_saved_yet", "Current workspace is not saved yet") : (safeLastSaved ? (_alloS2T("history_panel.ui.saved_on_this_device_at", "Saved on this device at") + " ") + safeLastSaved.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : _alloS2T("history_panel.ui.on_device_saved_work", "On-device saved work"))) + _alloS2T("history_panel.ui.open_saved_work_manager", ". Open saved work manager.")}
+                                    className={'flex min-h-11 items-center gap-1 rounded-lg px-2 text-start transition-colors hover:bg-slate-100 ' + (canvasRecoverySaveStatus === 'error' ? 'text-red-700' : (canvasRecoverySaveStatus === 'locked' || canvasRecoverySaveStatus === 'partial') ? 'text-amber-700' : (canvasRecoverySaveStatus === 'saved' ? 'text-emerald-700' : 'text-slate-500'))}
+                                    title={canvasRecoverySaveStatus === 'partial' ? _alloS2T("storage.partly_saved", "Partly saved") : canvasRecoverySaveStatus === 'locked' ? _alloS2T("history_panel.ui.protected_recovery_workspaces_are_locked_in", "Protected recovery workspaces are locked in this tab. Open the manager to unlock.") : String(canvasRecoverySnapshotCount) + ' saved ' + (canvasRecoverySnapshotCount === 1 ? 'workspace' : 'workspaces') + (" " + _alloS2T("history_panel.ui.on_this_device_open_saved_work", "on this device. Open saved work manager."))}
+                                    aria-label={(canvasRecoverySaveStatus === 'partial' ? _alloS2T("storage.partly_saved", "Partly saved") : canvasRecoverySaveStatus === 'error' ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === 'locked' ? (_alloS2T("history_panel.ui.protected_recovery_workspaces_locked", "Protected recovery workspaces locked,") + " ") + canvasRecoverySnapshotCount + ' workspaces' : canvasRecoverySaveStatus === 'idle' ? _alloS2T("history_panel.ui.current_workspace_is_not_saved_yet", "Current workspace is not saved yet") : (safeLastSaved ? (_alloS2T("history_panel.ui.saved_on_this_device_at", "Saved on this device at") + " ") + safeLastSaved.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : _alloS2T("history_panel.ui.on_device_saved_work", "On-device saved work"))) + _alloS2T("history_panel.ui.open_saved_work_manager", ". Open saved work manager.")}
                                     data-help-key="history_device_storage">
                                     {(canvasRecoverySaveStatus === 'checking' || canvasRecoverySaveStatus === 'saving' || canvasRecoverySaveStatus === 'restoring') ? (
                                         <RefreshCw size={10} className="animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                                    ) : canvasRecoverySaveStatus === 'error' ? (
+                                    ) : canvasRecoverySaveStatus === 'error' || canvasRecoverySaveStatus === 'partial' ? (
                                         <AlertCircle size={10} aria-hidden="true" />
                                     ) : canvasRecoverySaveStatus === 'locked' ? (
                                         <Lock size={10} aria-hidden="true" />
@@ -1302,6 +1313,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                                     ? _alloS2T("history_panel.ui.restoring_saved_work", "Restoring saved work…")
                                                     : canvasRecoverySaveStatus === 'error'
                                                         ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention")
+                                                        : canvasRecoverySaveStatus === 'partial' ? _alloS2T("storage.partly_saved", "Partly saved")
                                                         : canvasRecoverySaveStatus === 'locked'
                                                             ? (_alloS2T("history_panel.ui.protected_recovery_workspaces_locked_2", "Protected recovery workspaces locked ·") + " ") + canvasRecoverySnapshotCount + (canvasRecoverySnapshotCount === 1 ? ' workspace' : ' workspaces')
                                                         : canvasRecoverySaveStatus === 'idle'
@@ -1588,6 +1600,8 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                             <div className="relative min-w-[150px] flex-1">
                                 <Search size={14} aria-hidden="true" className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-600" style={{ insetInlineStart: '0.625rem' }} />
                                 <input
+                                    ref={resourceSearchRef}
+                                    data-history-resource-search="true"
                                     type="search"
                                     value={resourceSearch}
                                     onChange={(e) => setResourceSearch(e.target.value)}
@@ -1597,6 +1611,13 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                             e.preventDefault();
                                             e.stopPropagation();
                                             setResourceSearch('');
+                                        } else if (e.key === 'ArrowDown') {
+                                            const panel = e.currentTarget.closest('[data-history-panel="true"]') || e.currentTarget.closest('[role="region"]') || document;
+                                            const firstCardBtn = panel?.querySelector('[data-history-item-id] button:not([disabled]), [data-help-key="history_item_card"] button:not([disabled])');
+                                            if (firstCardBtn) {
+                                                e.preventDefault();
+                                                firstCardBtn.focus();
+                                            }
                                         }
                                     }}
                                     placeholder={t('history.search_resources_placeholder')}
@@ -1605,7 +1626,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                     className="min-h-11 w-full rounded-lg border border-slate-300 bg-white py-2 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
                                 />
                                 {resourceSearch && (
-                                    <button type="button" onClick={() => setResourceSearch('')} aria-label={t('history.clear_resource_search_aria')} className="absolute end-0 top-0 min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                                    <button type="button" data-history-search-clear="true" onClick={() => { setResourceSearch(''); try { resourceSearchRef.current?.focus(); } catch (_) {} }} aria-label={t('history.clear_resource_search_aria')} className="absolute end-0 top-0 min-h-11 min-w-11 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900">
                                         <X size={14} className="mx-auto" aria-hidden="true" />
                                     </button>
                                 )}
@@ -2031,10 +2052,11 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                     {getIconForType(itemType)}
                                 </div>
                                 {editingId === itemInstanceId ? (
-                                    <div className="flex min-h-11 min-w-0 flex-grow items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                                    <div className="flex min-h-11 min-w-0 flex-grow items-center gap-1">
                                         <input aria-label={t('common.enter_edit_title')}
                                             type="text"
                                             value={editTitle}
+                                            onClick={(e) => e.stopPropagation()}
                                             onChange={(e) => setEditTitle(e.target.value)}
                                             onKeyDown={(e) => {
                                                 if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2044,8 +2066,8 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                                             className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
                                             autoFocus
                                         />
-                                        <button type="button" onClick={(e) => finishResourceRename(e, itemInstanceId)} className="min-h-11 min-w-11 grid place-items-center rounded-lg text-emerald-700 hover:bg-emerald-50" aria-label={t('common.save')}><Save size={14}/></button>
-                                        <button type="button" onClick={(e) => finishResourceRename(e, itemInstanceId, true)} className="min-h-11 min-w-11 grid place-items-center rounded-lg text-red-700 hover:bg-red-50" aria-label={t('common.cancel')}><X size={14}/></button>
+                                        <button type="button" onClick={(e) => { e.stopPropagation(); finishResourceRename(e, itemInstanceId); }} className="min-h-11 min-w-11 grid place-items-center rounded-lg text-emerald-700 hover:bg-emerald-50" aria-label={t('common.save')}><Save size={14} aria-hidden="true"/></button>
+                                        <button type="button" onClick={(e) => { e.stopPropagation(); finishResourceRename(e, itemInstanceId, true); }} className="min-h-11 min-w-11 grid place-items-center rounded-lg text-red-700 hover:bg-red-50" aria-label={t('common.cancel')}><X size={14} aria-hidden="true"/></button>
                                     </div>
                                 ) : (
                                     <>

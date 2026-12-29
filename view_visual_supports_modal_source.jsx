@@ -373,7 +373,22 @@ function VisualSupportBoardCard(props) {
         )}
       </div>
       {availableCategories.length >= 2 && (
-        <div data-vs-board-cat-filter="true" className="px-3 pt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('filter_categories', 'Filter symbols by word type')}>
+        <div data-vs-board-cat-filter="true" className="px-3 pt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('filter_categories', 'Filter symbols by word type')} onKeyDown={(e) => {
+          if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(b => !b.hidden && !b.closest('[hidden], [inert]'));
+          const cur = btns.indexOf(e.target);
+          if (cur < 0 || btns.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let nextIdx = cur;
+          if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = btns.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+          else nextIdx = (cur - 1 + btns.length) % btns.length;
+          e.preventDefault();
+          btns[nextIdx]?.focus();
+        }}>
           <button
             type="button"
             data-vs-cat-pill="all"
@@ -402,7 +417,15 @@ function VisualSupportBoardCard(props) {
         </div>
       )}
       {phraseOpen && (
-        <div data-vs-phrase-strip="true" data-help-key="visual_supports_phrase_strip" className="mx-3 mt-2.5 rounded-xl border border-purple-200 bg-purple-50/70 p-3 space-y-2">
+        <div data-vs-phrase-strip="true" data-help-key="visual_supports_phrase_strip" onKeyDown={(e) => {
+          if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+          const card = e.currentTarget.closest('[data-vs-board-card]') || e.currentTarget.parentElement;
+          setPhraseOpen(false);
+          card?.querySelector('[data-vs-phrase-strip-toggle="true"]')?.focus();
+        }} className="mx-3 mt-2.5 rounded-xl border border-purple-200 bg-purple-50/70 p-3 space-y-2">
           <div className="flex flex-wrap items-center gap-1.5 min-h-[2.25rem]">
             {phraseWords.length === 0
               ? <span className="text-xs text-purple-900">{btx(tr('phrase_empty_hint', 'Choose "+ Add" on symbols below to build a phrase to speak aloud.'))}</span>
@@ -764,9 +787,11 @@ function VisualSupportsModal(props) {
     if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
     const tabs = ['boards', 'schedules'];
     const current = tabs.indexOf(vsTab);
+    let rtl = false;
+    try { rtl = getComputedStyle(event.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
     let next = null;
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % tabs.length;
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current - 1 + tabs.length) % tabs.length;
+    if ((event.key === 'ArrowRight' && !rtl) || (event.key === 'ArrowLeft' && rtl) || event.key === 'ArrowDown') next = (current + 1) % tabs.length;
+    else if ((event.key === 'ArrowLeft' && !rtl) || (event.key === 'ArrowRight' && rtl) || event.key === 'ArrowUp') next = (current - 1 + tabs.length) % tabs.length;
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = tabs.length - 1;
     if (next === null) return;
@@ -832,6 +857,8 @@ function VisualSupportsModal(props) {
       if (!dialog.isConnected || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || !isTopTrap()) return;
       if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (event.key === 'Escape') {
+        if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
         setShowVisualSupports(false);

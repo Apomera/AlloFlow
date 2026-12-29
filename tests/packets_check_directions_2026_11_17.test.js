@@ -316,7 +316,7 @@ describe('the Get ready screen of a check that carries its directions', () => {
 describe('the pages', () => {
   it('the check maker loads the recordings and hands them to the builder; the pages say what a check now carries', () => {
     const page = read('packets-check.html');
-    expect(page).toContain('<script src="packets_check_directions.js" defer></script>');
+    expect(read('packets-check.js')).toContain("'packets_check_directions.js'");
     expect(read('packets-check.js')).toContain('directions: window.AlloPacketCheckDirections || null');
     expect(page).toContain('About 400 KB: each file carries a recording of its directions in a computer voice, which plays only when the student presses Hear the directions.');
     expect(page).not.toContain('A check file has no sound');

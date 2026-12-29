@@ -2781,6 +2781,78 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         ];
       }
     };
+  // ── Okabe-Ito Colorblind-Safe Guild, Benefit & Conflict Icon Cues Bar ──
+  function CompanionPlantingCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var mt = R.useState(false);
+    var mounted = mt[0];
+    var setMounted = mt[1];
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var barRef = R.useRef(null);
+    R.useEffect(function() { setMounted(true); }, []);
+    R.useEffect(function() {
+      if (!mounted) return;
+      try {
+        var rootEl = barRef.current && typeof barRef.current.closest === 'function'
+          ? barRef.current.closest('[data-companion-tool]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', active ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+    }, [mounted, active]);
+    if (!mounted) return null;
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-companion-tool]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'nfix', txt: '\u2726 Nitrogen Fixer [N\u2082]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'supp', txt: '\u25CF Support / Trellis [SUP]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'mulch', txt: '\u25B2 Living Mulch / Shade [MLC]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'poll', txt: '\u25C6 Pollinator / Pest Repel [POL]', bg: '#56B4E9', fg: '#0f172a' },
+      { k: 'ben', txt: '\u2605 Beneficial Guild Pair [+]', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'conf', txt: '\u2715 Antagonist / Conflict [\u2212]', bg: '#D55E00', fg: '#ffffff' }
+    ];
+    return el('div', {
+      ref: barRef,
+      className: 'cvd-bar cp-cvd-bar',
+      'data-companionplanting-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1' }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#ffffff', color: '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      active && el('div', {
+        'data-companionplanting-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito companion guild, benefit, and conflict icon cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('companionPlanting', {
     icon: '\uD83C\uDF31',
     label: "Companion Planting Lab",
@@ -13509,7 +13581,18 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
             ),
 
-
+            React.createElement(CompanionPlantingCvdBar, {
+              React: React,
+              initial: !!(d && d._cvdPalette),
+              onToggle: function(next) {
+                upd('_cvdPalette', next);
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR(next
+                    ? 'Okabe-Ito colorblind-safe companion guild, benefit, and conflict icon cues enabled.'
+                    : 'Standard Companion Planting palette restored.');
+                }
+              }
+            }),
 
             // ── Cultural Context Panel ──
 

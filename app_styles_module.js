@@ -1113,6 +1113,101 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         /* WCAG 2.4.11/2.4.3: on narrow screens, dock transient toasts at the bottom so they never cover the focused workspace tabs under the header; and while a modal dialog is open, the floating AlloBot stops catching pointer clicks that belong to the dialog (for example its Close button). */
         @media (max-width: 639px) { [data-toast-region] { top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem) !important; } }
         [data-allo-notices] { display: contents; }
+        [data-lesson-resource-bar] { gap: .5rem; }
+        [data-lesson-resource-bar] > :first-child:not([data-lesson-map-rail]) { min-width: 0; }
+        [data-lesson-resource-bar] > :last-child { flex-shrink: 0; gap: .25rem; }
+        [data-lesson-resource-bar] [data-output-documents-toggle] { min-height: 44px; min-width: 44px; justify-content: center; }
+        /* The host omits this slot when voice controls are hidden. Reserve it during
+           the deferred load so a wrapped resource title never moves the active field. */
+        [data-lesson-voice-slot] { display: block; width: 64px; height: 48px; flex: none; }
+        [data-lesson-full-page] { padding-block: .5rem; }
+        [data-lesson-full-page] > :is([data-lesson-map-title], :first-child:not([data-lesson-map-rail])) > :not(#alloflow-resource-heading),
+        [data-lesson-full-page] > :last-child > :not([data-lesson-voice-slot]) { display: none; }
+        [data-lesson-full-page]:not(:has([data-lesson-voice-slot])),
+        body:not(:has([data-allobot-control-surface])) [data-lesson-full-page] { display: none; }
+        [data-lesson-tools-slot] { display: flex; align-items: center; min-width: 44px; min-height: 44px; }
+        [data-lesson-tools-slot] .alloflow-student-tools-launcher {
+            min-height: 44px; min-width: 44px; height: auto; padding: .5rem .625rem;
+            border-radius: .75rem; justify-content: center; gap: .375rem;
+            background: #4338ca; box-shadow: none; color: #fff;
+        }
+        [data-lesson-tools-slot] .alloflow-student-tools-launcher[data-dictation-active="true"] { background: #be123c; }
+        [data-lesson-tools-slot] button:focus-visible { outline: 3px solid var(--allo-rt-focus, #4338ca); outline-offset: 2px; }
+        .theme-contrast [data-lesson-tools-slot] button { color: #ff0 !important; border: 2px solid #ff0; background: #000 !important; }
+        .theme-contrast [data-lesson-tools-slot] button:focus-visible { outline-color: #ff0; }
+        @media (max-width: 1023px) {
+            [data-lesson-tools-slot] .alloflow-student-tools-launcher { padding: .375rem; width: 44px; position: relative; }
+            [data-lesson-tools-slot] button > span.text-sm { display: none; }
+            [data-lesson-tools-slot] button > span:not(.text-sm) {
+                position: absolute; inset-inline-end: -.125rem; inset-block-start: -.125rem;
+                padding: .125rem .25rem; background: #312e81; font-size: .75rem;
+            }
+            [data-lesson-tools-slot] button[data-dictation-active="true"] > span:not(.text-sm) {
+                background: #be123c; font-size: 0; padding: .25rem;
+            }
+        }
+        @media (max-width: 767px) {
+            [data-lesson-resource-bar] { padding: .5rem; gap: .25rem; }
+            [data-lesson-resource-bar] > :first-child:not([data-lesson-map-rail]) { flex: 1; gap: .25rem; }
+            [data-lesson-resource-bar] #alloflow-resource-heading {
+                overflow: visible; white-space: normal; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.25; gap: .375rem;
+            }
+            [data-lesson-resource-bar] #alloflow-resource-heading > svg { flex: none; }
+        }
+        @media (max-width: 370px) {
+            [data-lesson-resource-bar] #alloflow-resource-heading > svg { display: none; }
+        }
+        /* Let the controls wrap before a large type setting leaves only a few letters
+           beside them. Keep the scrollable reading pane and the measured voice slot. */
+        @media screen and (max-width: 639px) {
+            [data-activity-notices-inline]:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-lesson-map-rail]) { container: allo-lesson / inline-size; }
+        }
+        @container allo-lesson (max-width: 17rem) {
+            header.allo-premium-header[data-header-expanded="false"] { padding-inline: 6px; }
+            header.allo-premium-header[data-header-expanded="false"] .allo-premium-appbar { padding-block: 4px; gap: 4px; }
+            header.allo-premium-header .allo-premium-appbar .allo-premium-compact-cluster { gap: 4px; }
+            header.allo-premium-header .allo-premium-appbar .allo-premium-compact-cluster button { padding: 4px; min-height: 44px; }
+            header.allo-premium-header .allo-premium-appbar :is(.allo-premium-pii-row, .allo-premium-pii-row *, .allo-premium-compact-cluster button, .allo-premium-compact-cluster span) { line-height: 1.26 !important; }
+
+            #main-content { padding: 4px 6px; }
+            #workspace-preview-pane { border-radius: 12px; }
+            #workspace-preview-pane #allo-resource { padding: 6px .5rem; min-height: 0; }
+            #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) { flex-wrap: wrap; padding: 6px 8px; gap: 4px; }
+            #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) > :first-child:not([data-lesson-map-rail]) { flex: 1 1 6.25rem; }
+            #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) > :last-child { margin-inline-start: auto; gap: 4px; }
+            #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) #alloflow-resource-heading { line-height: 1.24 !important; }
+            #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) #alloflow-resource-heading > svg { display: none; }
+            #workspace-preview-pane > [data-lesson-resource-bar]:not([data-lesson-full-page]) :is([data-output-documents-toggle], [data-lesson-tools-slot] button) { padding: 4px; width: 44px; height: 44px; }
+
+            #allo-resource [data-lesson-map-rail] { padding: 4px; gap: 4px; margin-block-end: 8px; }
+            #allo-resource [data-lesson-map-rail] :is(button, button span) { line-height: 1.25 !important; }
+            #allo-resource [data-lesson-map-rail] :is([data-lesson-map-back], [data-lesson-map-rail-expand]) {
+                flex-basis: calc(100% - 94px); max-width: 100%; padding: 5px 4px;
+            }
+            #allo-resource [data-lesson-map-rail]:has([data-rail-single]) [data-lesson-map-back] { flex: 1 1 100%; }
+            #allo-resource [data-lesson-map-rail] :is([data-lesson-map-rail-prev], [data-lesson-map-rail-next], [data-lesson-map-rail-collapse], [data-lesson-map-rail-more]) {
+                min-width: 44px; min-height: 44px; padding: 4px 6px;
+            }
+            #allo-resource [data-lesson-map-rail] .lm-rail-picker-wrap { flex: 1 0 100%; }
+            #allo-resource [data-lesson-map-rail] [data-lesson-map-rail-picker] { min-height: 44px; gap: 4px; padding: 4px; justify-content: center; }
+            #allo-resource [data-lesson-map-rail] [data-lesson-map-rail-picker] .truncate { min-inline-size: 0; }
+            #allo-resource [data-lesson-map-rail] [data-lesson-map-rail-picker] > :first-child[aria-hidden="true"] { display: none; }
+
+            #allo-resource [data-original-lesson] [data-reading-card] { padding: 8px 4px; margin-block-start: 0; }
+            #allo-resource [data-original-lesson-heading] h3 { font-size: clamp(1rem, 10.4cqi, 1.375rem); line-height: 1.2 !important; overflow-wrap: anywhere; }
+            #allo-resource [data-original-lesson-actions] { display: flex; flex-wrap: wrap; gap: 6px; }
+            #allo-resource [data-original-lesson-actions] > button { flex: 1 0 min(100%, 5rem); width: auto; padding: 6px; line-height: 1.26 !important; }
+            #allo-resource [data-reader-lesson-preview] [data-reader-passage-actions] > button { line-height: 1.25 !important; }
+
+            #workspace-preview-pane > [data-resource-clarity-footer] { padding: 2px 4px; }
+            [data-resource-nav-row] { gap: 2px 4px; }
+            [data-resource-nav-row] > div:first-child { flex: 1 1 0; min-width: 0; gap: 0 10px; }
+            [data-resource-nav-row] [data-resource-sharing-check] { max-width: 100%; min-width: 0; }
+            [data-resource-nav-row] [data-resource-sharing-check] summary { padding-inline: 2px; text-wrap: balance; overflow-wrap: anywhere; }
+            [data-resource-nav-row] [data-resource-nav-hide] { width: 44px; min-width: 44px; }
+            [data-resource-nav-row] :is(summary, button) { min-height: 44px; line-height: 1.25 !important; }
+            [data-resource-nav-row] > div:first-child > span { white-space: normal; line-height: 1.25 !important; }
+        }
         /* The workspace switches from tabs to side-by-side panes at 1100px. */
         @media (max-width: 1099px) {
             [data-allo-notices] {
@@ -1132,10 +1227,691 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             [data-allo-notices] > [data-toast-region] > div { flex-shrink: 0; flex-wrap: wrap; row-gap: .25rem; }
             [data-allo-notices] > [data-toast-region] > div > span { min-width: min(7rem, 100%); overflow-wrap: anywhere; }
             [data-allo-notices] [data-toast-action] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-            [data-allo-notices] > [data-save-chip] { position: static; align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; }
+            [data-allo-notices] > :is([data-save-chip],[data-allo-module-loading-pill]) { position: static; align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; }
             [data-toast-region]:not(:empty) + [data-save-chip="confirmed"] { display: none; }
         }
+        /* Readings and quizzes use the bottom row for resource navigation.
+           Give notices their own space so even the save retry stays operable. */
+        @media screen {
+            [data-activity-notices-inline] { min-height: 0; height: 100vh; height: 100dvh; }
+            [data-activity-notices-inline] > main { flex: 1 1 0; min-height: 0 !important; }
+            /* Keep the header still through unsaved, saving and saved states,
+               including when the live region contains a screen-reader-only notice. */
+            [data-activity-notices-inline] > [data-allo-notices] {
+                display: flex; flex: none; order: 1; align-items: center; justify-content: center;
+                padding-block-end: env(safe-area-inset-bottom, 0px);
+                position: static; z-index: auto; pointer-events: auto; flex-flow: row wrap;
+                max-height: 30vh; max-height: 30dvh; overflow-y: auto; gap: .25rem;
+            }
+            [data-activity-notices-inline] [data-allo-notices] > [data-toast-region],
+            [data-activity-notices-inline] [data-allo-notices] > [data-save-chip] {
+                position: static; z-index: auto; transform: none; max-height: none;
+                overflow: visible; overflow-wrap: anywhere;
+            }
+            [data-activity-notices-inline] [data-allo-notices] > [data-toast-region]:empty { display: none; }
+            [data-activity-notices-inline] [data-allo-notices] > [data-save-chip] {
+                max-width: 100%; justify-content: center; padding: .1875rem .625rem;
+                border: 0; border-radius: 0; box-shadow: none; gap: .5rem;
+            }
+        }
+        /* Student tasks use the same escape route as the quiz. Keep tools beside
+           that button so neither can sit over a sentence or the keyboard. */
+        [data-student-task-bar] {
+            display: flex; flex: none; align-items: center; justify-content: space-between;
+            gap: .375rem; padding: .375rem .5rem; border-bottom: 1px solid var(--allo-rt-border, #e2e8f0);
+            container: task-actions / inline-size;
+        }
+        [data-student-task-bar] [data-activity-exit-focus] {
+            min-inline-size: 0; flex: 0 1 auto; margin: 0; align-self: stretch; padding-inline: .625rem;
+            line-height: 1.25; white-space: normal; overflow-wrap: anywhere; justify-content: center; border-radius: .75rem;
+        }
+        [data-student-task-bar] [data-lesson-tools-slot] { flex: none; }
+        [data-student-task-bar] button > svg { flex: none; }
+        [data-student-task-bar] [data-exit-compact], [data-study-back] [data-back-compact] { display: none; }
+        @container task-actions (max-width: 17rem) {
+            [data-student-task-bar] [data-activity-exit-focus] { padding: 6px 10px; gap: 6px; border-radius: 12px; }
+            [data-student-task-bar] [data-exit-compact] { display: inline; }
+            [data-student-task-bar] [data-exit-full] { display: none; }
+        }
+        /* Full-page questions have a single exit action. At large type
+           keep the label intact without letting the padding and pill
+           consume the feedback area. */
+        [data-student-activity-shell] :not([data-student-task-bar]) > [data-activity-exit-focus] {
+            max-inline-size: calc(100% - 16px); margin: 8px; padding: 6px 12px;
+            gap: 6px; line-height: 1.25; overflow-wrap: anywhere;
+            border-radius: 12px; justify-content: center;
+        }
+        [data-student-activity-shell] [data-activity-exit-focus] > svg { flex: none; }
+        @container task-actions (min-width: 21rem) {
+            [data-student-task-bar] [data-lesson-tools-slot] { max-inline-size: 46%; }
+            [data-student-task-bar] [data-lesson-tools-slot] > div { min-inline-size: 0; }
+            [data-student-task-bar] [data-lesson-tools-slot] .alloflow-student-tools-launcher {
+                width: auto; max-inline-size: 100%; padding-inline: .625rem;
+            }
+            [data-student-task-bar] [data-lesson-tools-slot] button > span.text-sm { display: block; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+        }
+        body:has(#alloflow-student-tools-panel, [data-help-key="concept_sort_game"], [data-organizer-game="timeline"])
+        [data-allobot-control-surface="true"][data-allobot-control-live="false"] {
+            visibility: hidden; pointer-events: none;
+        }
+        [data-game-help-slot] { display: inline-flex; flex: none; }
+        [data-game-help-slot]:empty { display: none; }
+        /* Help highlights normally use relative positioning. Keep the whole
+           workspace fixed and let the banner take a row inside its dialog. */
+        body.help-mode-active [role="dialog"][data-help-key="concept_sort_game"] {
+            position: fixed; transform: none; transition: none; z-index: 200;
+        }
+        body.help-mode-active [role="dialog"][data-help-key="concept_sort_game"]:hover {
+            background-color: var(--allo-rt-surface, #f8fafc) !important; box-shadow: none !important;
+        }
+        /* These are full screens inside a spaced lesson stack. Keep the
+           device safe area, without inheriting the gap between resources. */
+        #allo-resource [role="dialog"]:is([data-help-key="concept_sort_game"], [data-organizer-game="timeline"]) {
+            margin: 0;
+        }
+        /* General mobile dialog sizing must leave room for the playing area. */
+        [role="dialog"]:is([data-help-key="concept_sort_game"], [data-organizer-game="timeline"]) > [data-game-header] {
+            max-height: 29vh; max-height: 29dvh; overflow: auto;
+        }
+        [role="dialog"][data-organizer-game="timeline"] > [data-org-bank] {
+            max-height: 32vh; max-height: 32dvh;
+        }
+        [role="dialog"] > [data-game-header]:has(> [data-help-mode-banner]) {
+            max-height: 48vh; max-height: 48dvh;
+        }
+        [data-help-key="concept_sort_game"]:has([data-help-mode-banner]) [data-help-key="concept_sort_deck"] {
+            /* Reserve the bucket area while the banner is in the header.
+               This replaces the normal inline tray height during Help. */
+            max-height: 34vh !important; max-height: 34dvh !important;
+        }
+        [data-organizer-game="timeline"] label[data-org-score] {
+            max-inline-size: 100%; flex-wrap: wrap; justify-content: center; border-radius: 1rem;
+        }
+        [data-organizer-game="timeline"] label[data-org-score] input { min-inline-size: 4rem; flex: 1 1 4rem; }
+        [data-organizer-game="timeline"] label[data-org-score] span:last-child { inline-size: auto; white-space: nowrap; }
+        /* A draggable step contains a handle, movement buttons and a separate
+           text button. It is not itself a single drag handle. */
+        [data-organizer-game="timeline"] [data-org-card] { display: block; min-inline-size: 0; }
+        [data-organizer-game="timeline"] [data-sequence-tools] { flex-wrap: wrap; }
+        [data-organizer-game="timeline"] [data-sequence-tools] [data-org-badge] { min-inline-size: 1.5rem; }
+        [data-organizer-game="timeline"] [data-sequence-tools] [data-sequence-handle] { flex: 1 1 auto; }
+        [data-organizer-game="timeline"] [data-org-move-pill] { margin-inline-start: auto; }
+        [data-organizer-game="timeline"] div:has(> [data-org-card-btn]) { flex-wrap: wrap; }
+        [data-organizer-game="timeline"] [data-org-card-btn] {
+            flex-basis: min(100%, 12rem); padding-inline: 6px; unicode-bidi: plaintext;
+        }
+        [data-organizer-game="timeline"] [data-org-card-btn] + [data-speak-btn] {
+            inline-size: max(44px, 1.5rem); block-size: max(44px, 1.5rem);
+        }
+        @media (max-width: 639px) {
+            [data-organizer-game="timeline"] div:has(> [data-org-track]) { padding-inline-start: 16px; }
+            [data-organizer-game="timeline"] [data-org-canvas] [data-org-track] {
+                inset-inline: 4px auto; width: 4px; transform: none;
+            }
+        }
+        [data-game-header] > [data-help-mode-banner] {
+            position: static; transform: none; order: -1; flex: 1 0 100%; max-width: 100%;
+        }
+        [data-game-header] > [data-help-mode-banner] > div { padding: .25rem .5rem; box-shadow: none; }
+        [data-game-header] > [data-help-mode-banner] > div > div { flex-wrap: wrap; }
+        [data-game-header] [data-game-help-slot] > button {
+            position: static; transform: none; animation: none; margin: 0; box-shadow: none;
+            min-inline-size: 44px; min-block-size: 44px;
+        }
+        [data-game-header] [data-game-help-slot] > button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+        [data-game-header] > :has(> [data-game-help-slot]) { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+        @media screen and (max-width: 38rem) {
+            [data-game-header]:has([data-game-help-slot]) { padding: 8px 10px; }
+            [data-game-header] > :has(> [data-game-help-slot]) { gap: .375rem; justify-content: flex-end; width: 100%; }
+            [data-game-header] > :has(> [data-game-help-slot]) :is([data-cs-score-pill], [data-org-score]) {
+                padding-inline: .5rem; max-width: 100%; overflow-wrap: anywhere;
+            }
+            [data-help-key="concept_sort_game"] [data-game-header] > :has(> [data-game-help-slot]) { gap: .25rem; }
+            [data-help-key="concept_sort_game"] [data-game-header] [data-cs-score-pill] { gap: .25rem; padding-inline: .375rem; }
+        }
+        /* At enlarged text sizes, keep Help and Close in a separate column
+           while the game title, score and preferences scroll beside them. */
+        @container student-window (max-width: 19rem) {
+            [role="dialog"] > [data-game-header]:has([data-game-help-slot]) {
+                display: grid; grid-template-columns: minmax(0, 1fr) 48px; min-block-size: 116px;
+                grid-template-rows: repeat(6, max-content); gap: 6px;
+                align-items: start; overflow-anchor: none;
+            }
+            [role="dialog"] > [data-game-header] > div:has(> [data-game-help-slot]) { display: contents; }
+            [role="dialog"] > [data-game-header]:has([data-game-help-slot]) > *, [data-game-header] > div:has(> [data-game-help-slot]) > * { grid-column: 1; }
+            [role="dialog"] [data-game-header] :is([data-game-help-slot], [data-game-help-slot] + button) {
+                grid-column: 2; grid-row: 1 / -1; position: sticky; top: 0; justify-self: center;
+                min-height: 44px; min-width: 44px; height: 44px; width: 44px;
+            }
+            [role="dialog"] [data-game-header] [data-game-help-slot] {
+                transform: translateY(52px);
+            }
+            [role="dialog"] [data-game-header] [data-game-help-slot] > button {
+                height: 44px; width: 44px;
+            }
+            [role="dialog"] [data-game-header] > [data-help-mode-banner] { inline-size: 100%; }
+            [data-game-header] [data-help-mode-banner] > div > span > [aria-hidden="true"] { display: none; }
+            [data-game-header] [data-help-mode-banner] > div > div { justify-content: center; }
+            [data-game-header] :is([data-org-score],[data-cs-score-pill]) { justify-content: center; }
+            [data-organizer-game="timeline"] [data-sequence-guide] > div {
+                border-radius: 14px; max-inline-size: 100%; padding-inline: 10px;
+                overflow-wrap: anywhere; text-align: center;
+            }
+            [data-sequence-guide] [data-org-accent-pill] > div { flex-wrap: wrap; justify-content: center; }
+        }
+        @media screen and (max-height: 32rem) {
+            [data-student-activity-shell]:has([data-allobot-default-rest]) [data-student-task-bar] {
+                padding-inline-end: max(116px, var(--student-voice-space, 88px)); min-height: 78px;
+            }
+        }
+        /* Compact only the launch card. Keep category names, speech and the
+           reasoning option available before a learner starts sorting. */
+        @media screen and (max-width: 52rem), screen and (max-height: 48rem) {
+            [data-student-lesson-activity="concept-sort"] [data-help-key="concept_sort_panel"]:has([data-concept-sort-launch]) { height: auto; }
+            [data-student-lesson-activity] [data-help-key="concept_sort_panel"] > [data-concept-sort-launch] {
+                padding: .7rem .8rem; margin-block: 0 !important; gap: .625rem;
+                justify-content: flex-start; border-style: solid; overflow-wrap: anywhere;
+            }
+            [data-student-lesson-activity] [data-concept-sort-launch] > * { margin-block: 0 !important; max-inline-size: 100%; }
+            [data-student-lesson-activity] [data-concept-sort-launch] > div:first-child:has(> svg) { display: none; }
+            [data-student-lesson-activity] [data-concept-sort-launch] > h3 { font-size: 1.2rem; }
+            [data-student-lesson-activity] [data-concept-sort-launch] > p { line-height: 1.45; }
+            [data-student-lesson-activity] [data-concept-sort-snapshot] { gap: .375rem; }
+            [data-student-lesson-activity] [data-concept-sort-snapshot] > div > span { padding-inline: .45rem; }
+            [data-student-lesson-activity] [data-concept-sort-launch] > div:has(> [data-help-key="concept_sort_start_button"]) {
+                width: 100%; gap: .375rem; align-items: stretch;
+            }
+            [data-student-lesson-activity] [data-concept-sort-launch] > div > button {
+                min-height: 46px; max-width: 100%; padding: .375rem .625rem;
+                box-shadow: none; font-size: 1rem; white-space: normal;
+            }
+            [data-student-lesson-activity] [data-concept-sort-launch] [data-help-key="concept_sort_start_button"] {
+                flex: 1 1 auto; justify-content: center;
+            }
+            [data-student-lesson-activity] [data-help-key="concept_sort_start_button"] > svg { width: 1.25rem; height: 1.25rem; }
+        }
+        /* The normal corner buttons extend outside the avatar. Keep them
+           inside the reserved space even when hidden or keyboard-focused. */
+        [data-student-activity-shell] [data-allobot-default-rest] .allobot-satellite-control {
+            margin: 18px 13px 14px;
+        }
+        /* Instruments around the avatar can extend 24px in either direction.
+           Keep that artwork clear of both the page edge and the collapse key. */
+        [data-student-activity-shell] {
+            --student-voice-edge: 26px; --student-voice-space: 118px;
+        }
+        [data-student-activity-shell] [data-allobot-default-rest] svg[data-allobot-detail] {
+            pointer-events:none;
+        }
+        [data-student-activity-shell] [data-allobot-default-rest][data-allobot-control-visibility="reveal"] .allobot-satellite-control {
+            margin-inline: 0; min-width: 32px !important; min-height: 32px !important;
+        }
+        [data-student-activity-shell] [data-resource-clarity-footer] { align-content: center; }
+        /* Keep both arrows in the interface direction. Only the resource name
+           should truncate, at the end of its own reading direction. */
+        [data-resource-clarity-footer]:has([data-resource-nav-row] > button) { container: resource-nav / inline-size; }
+        [data-resource-nav-row] button.truncate { display: flex; align-items: center; gap: 4px; min-width: 44px; }
+        [data-resource-nav-row] button.text-end { justify-content: flex-end; }
+        [data-resource-nav-title] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        [data-resource-nav-arrow] { flex: none; font-size: 22px; line-height: 1; }
+        @media screen and (max-width: 639px) {
+            /* The second column also contains the 44px collapse button. */
+            [data-resource-nav-row]:has(> button) {
+                grid-template-columns: minmax(0, 1fr) minmax(0, calc(50% + 22px)); gap: 2px 4px;
+            }
+            [data-resource-nav-row] button.truncate { padding-inline: 4px; }
+            [data-resource-nav-row] [data-resource-nav-hide] { width: 44px; min-width: 44px; }
+            [data-resource-nav-row] > div > span { white-space: normal; text-align: center; }
+        }
+        /* At large text sizes a single letter of the activity name can fill
+           the button. Keep the arrows visible and the full accessible names. */
+        @container resource-nav (max-width: 12rem) {
+            [data-resource-nav-title] { display: none; }
+            [data-study-back] [data-back-full] { display: none; }
+            [data-study-back] [data-back-compact] { display: inline; }
+            [data-resource-nav-row] [data-study-back] { padding-inline: 8px; }
+            [data-resource-nav-row] button.truncate { justify-content: center; width: 100%; }
+            [data-resource-nav-row] button { min-height: 44px; padding-block: 4px; }
+        }
+        /* Learner lesson controls share the existing footer and voice slot.
+           Allow the middle labels to wrap when translated or enlarged. */
+        [data-lesson-navigator] {
+            --lesson-link: var(--allo-rt-link, #3730a3);
+            --lesson-paper: var(--allo-rt-surface, #fff);
+            --lesson-ink: var(--allo-rt-fg, #172554);
+            --lesson-line: var(--allo-rt-border, #cbd5e1);
+            font-size: .9375rem; line-height: 1.35;
+        }
+        :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-lesson-navigator] {
+            --lesson-link:#c7d2fe; --lesson-paper:#0f172a; --lesson-ink:#f8fafc; --lesson-line:#64748b;
+        }
+        :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-lesson-navigator] {
+            --lesson-link:#ff0; --lesson-paper:#000; --lesson-ink:#fff; --lesson-line:#fff;
+        }
+        [data-lesson-navigator] :where(button,input) {
+            min-inline-size: 44px; min-block-size: 44px; border-radius: .75rem; padding: 6px 8px;
+            overflow-wrap: anywhere; white-space: normal; color: var(--lesson-link);
+        }
+        [data-lesson-navigator] button {
+            display:flex; gap:6px; align-items:center; justify-content:center;
+            text-align:start; font-weight:700; line-height:1.3;
+        }
+        [data-lesson-navigator] svg { flex:none; }
+        [data-lesson-navigator] svg:is([data-lesson-icon="back"],[data-lesson-icon="next"],[data-lesson-icon="return"]):dir(rtl) { transform:scaleX(-1); }
+        [data-lesson-navigator] :is(button,input):focus-visible { outline:3px solid var(--lesson-link); outline-offset:1px; }
+        [data-lesson-navigator] button:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.2em; }
+        [data-lesson-navigator] [data-lesson-actions] {
+            display:flex; align-items:stretch; justify-content:center; gap:6px; padding-block:2px;
+            font-size:.875rem; max-inline-size:60rem; margin-inline:auto;
+        }
+        [data-lesson-actions] [data-lesson-menu] { flex:1 1 auto; max-inline-size:16rem; }
+        [data-lesson-actions] small { display:block; font-size:.75rem; font-weight:550; }
+        [data-lesson-actions] :is([data-lesson-continue],[data-lesson-back]) { flex:0 1 auto; }
+        [data-lesson-navigator] button[data-lesson-continue] { justify-content:center; text-align:center; }
+        [data-lesson-actions] [data-lesson-back] .lesson-bar-label {
+            overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-inline-size:14rem;
+        }
+        [data-lesson-navigator] :is([data-lesson-continue],[data-lesson-picker] [data-lesson-next]) {
+            background:var(--lesson-link); color:var(--lesson-paper); border:1px solid var(--lesson-link);
+            padding-inline: .875rem;
+        }
+        [data-lesson-actions] [data-resource-nav-hide] { flex:0 0 44px; }
+        [data-lesson-actions] .lesson-bar-short { display:none; }
+        /* Lesson images are part of the reading flow. Keep UI text separate
+           from the passages used for narration and word highlighting. */
+        [data-reading-picture] {
+            --rp-ink:var(--allo-rt-fg, #172f45);
+            --rp-paper:var(--allo-rt-surface, #fff);
+            --rp-link:var(--allo-rt-link, #11635f);
+            --rp-edge:var(--allo-rt-border, #c4dcd9);
+            min-width:0; max-width:100%; margin-block:-.15em 1.25em;
+            border:1px solid var(--rp-edge); border-radius:1rem;
+            color:var(--rp-ink); background:var(--rp-paper);
+            font-size:max(.91em, 1rem); line-height:1.5; text-align:start;
+            overflow-wrap:anywhere; word-break:normal; white-space:normal;
+        }
+        [data-reading-picture][data-rp-speaking] { outline:3px solid var(--rp-link); outline-offset:1px; }
+        [data-reading-picture] button {
+            min-inline-size:44px; min-block-size:44px; max-inline-size:100%;
+            padding:.45em .75em; border:1px solid var(--rp-edge); border-radius:.75em;
+            background:var(--rp-paper); color:var(--rp-link); font:inherit; font-weight:650;
+            white-space:normal; overflow-wrap:anywhere; text-align:start;
+        }
+        [data-reading-picture] button:hover { text-decoration:underline; text-underline-offset:.2em; }
+        [data-reading-picture] button:focus-visible { outline:3px solid var(--allo-rt-focus, #4338ca); outline-offset:2px; }
+        [data-reading-picture] button[aria-pressed=true], [data-reading-picture] button[aria-expanded=true]:not([data-rp-toggle]) {
+            border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor; text-decoration:underline;
+        }
+        [data-reading-picture] [data-rp-toggle] {
+            display:flex; width:100%; align-items:center; gap:.65em; padding:.46em .75em;
+            border:0; border-radius:1rem; line-height:1.3;
+            background:color-mix(in srgb, var(--rp-link) 6%, var(--rp-paper));
+        }
+        [data-reading-picture] [data-rp-toggle][aria-expanded=true] { border-end-start-radius:0; border-end-end-radius:0; }
+        [data-rp-caption] { flex:1; min-inline-size:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:.08em .6em; }
+        [data-rp-caption] > span { font-size:.86em; }
+        [data-rp-caption] bdi { color:var(--rp-ink); min-width:0; font-weight:750; text-wrap:pretty; }
+        [data-rp-toggle] svg { flex:none; }
+        [data-rp-body] { padding:clamp(.55em, 2vw, 1em); display:grid; gap:.7em; min-width:0; grid-template-columns:minmax(0,1fr); }
+        [data-rp-layout], [data-rp-options] { display:flex; align-items:center; gap:.55em; flex-wrap:wrap; }
+        [data-rp-layout] { align-items:flex-start; gap:1em; }
+        [data-rp-text] { min-width:0; flex:1 1 15em; }
+        [data-reading-picture] p { color:var(--rp-ink); margin:0 0 .6em; font:inherit; }
+        [data-rp-scene] { position:relative; display:block; border-radius:.65em; margin-inline:auto; }
+        [data-rp-scene="small"] { flex:none; inline-size:clamp(38px, 2.85em, 58px); }
+        [data-rp-scene="large"] { flex:1 1 13em; max-width:min(100%, 22em); min-width:0; }
+        [data-rp-scene] img { display:block; width:100%; height:auto; border-radius:inherit; }
+        [data-rp-scene] [data-rp-point] {
+            position:absolute; transform:translate(-50%,-50%); pointer-events:none;
+            width:clamp(17px, 12%, 46px); aspect-ratio:1; border-radius:50%;
+            border:3px solid #064e48; box-shadow:0 0 0 2px white, inset 0 0 0 2px white;
+        }
+        [data-rp-scene="small"] [data-rp-point] { width:12px; border-width:2px; box-shadow:0 0 0 1.5px white; }
+        [data-rp-speaking] [data-rp-point] { border-color:#5a3900; background:rgba(255,206,0,.42); box-shadow:0 0 0 3px #ffe368, 0 0 0 5px #422006; }
+        [data-rp-word] { border-block-start:1px solid var(--rp-edge); padding-block-start:.6em; }
+        [data-rp-word] img { flex:none; width:4em; max-width:45%; border-radius:.5em; }
+        [data-rp-word] [data-rp-options] { margin-block:.6em; }
+        [data-rp-word] blockquote { margin:.5em 0; padding-inline-start:.8em; border-inline-start:3px solid var(--rp-link); }
+        [data-reading-picture] [data-rp-guide] { justify-self:start; border:0; font-size:.92em; text-decoration:underline; }
+        [data-rp-guide]::before { content:'+'; margin-inline-end:.45em; }
+        [data-rp-guide][aria-pressed=true]::before { content:'✓'; }
+        @media (forced-colors:active) {
+            [data-rp-point] { forced-color-adjust:none; }
+            [data-reading-picture] button:is([aria-expanded=true], [aria-pressed=true]) { outline:2px dashed Highlight; outline-offset:-4px; }
+        }
+        @media print { [data-reading-picture] { display:none !important; } }
+        /* The learner's evidence stays in normal flow in each activity. */
+        :is([data-evidence],[data-evidence-toggle]) {
+            --ev-fg:var(--allo-rt-fg,#17374a); --ev-bg:var(--allo-rt-surface,#fff);
+            --ev-link:var(--allo-rt-link,#0f635e); --ev-edge:var(--allo-rt-border,#b4cecd);
+            min-inline-size:0; max-inline-size:100%; color:var(--ev-fg); text-align:start;
+            font-size:1rem; line-height:1.5; font-weight:400; overflow-wrap:anywhere; white-space:normal;
+        }
+        [data-evidence] { margin-block:.55rem; }
+        :is([data-evidence-reader],[data-evidence] [data-evidence-shelf] li,[data-evidence-picture][open]) {
+            padding:.75em; border:1px solid var(--ev-edge); border-radius:.8em; background:var(--ev-bg);
+        }
+        [data-evidence-reader] { margin-block-end:1rem; }
+        [data-evidence] :is(p,h3,ol) { padding:0; margin:0; font:inherit; }
+        [data-evidence] h3 { font-weight:750; font-size:1.05em; }
+        [data-evidence] [data-evidence-shelf] { display:grid; grid-template-columns:minmax(0,1fr); gap:.65em; margin-block:.4em; }
+        [data-evidence] [data-evidence-shelf] ol { list-style:none; display:grid; gap:.75em; grid-template-columns:minmax(0,1fr); }
+        [data-evidence] [data-evidence-shelf] li { border-inline-start:4px solid var(--ev-link); }
+        [data-evidence] [data-evidence-shelf] li p + p { margin-block-start:.35em; white-space:pre-wrap; }
+        [data-evidence-actions] { display:flex; flex-wrap:wrap; gap:.45em; align-items:center; margin-block-start:.55em; }
+        [data-evidence-toggle], [data-evidence] :is(button,summary) {
+            cursor:pointer; min-block-size:44px; min-inline-size:min(44px,100%); max-inline-size:100%;
+            border-radius:.7em; padding:.5em .75em; color:var(--ev-link); background:var(--ev-bg);
+            border:1px solid var(--ev-edge); line-height:1.4; font-size:.9375rem; font-weight:650;
+            white-space:normal; overflow-wrap:anywhere; text-align:start;
+        }
+        [data-reader-passage-actions] [data-evidence-toggle] {
+            display:inline-flex; justify-content:center; align-items:center; text-align:center;
+            border-radius:.5rem; font-size:inherit; font-weight:600; line-height:1.4;
+        }
+        @media (max-width:540px) {
+            [data-adapted-reader="student"] [data-reader-passage-actions]:has(> [data-evidence-toggle]) > button {
+                flex:1 1 max(45%,6rem); padding:.25rem .375rem; text-wrap:balance;
+            }
+            [data-adapted-reader="student"]:has([data-evidence-toggle]) [data-reader-toolbar-layout] [data-reading-mode-status="read"]:not(.sr-only) {
+                min-height:0; height:auto; margin-block:0;
+            }
+        }
+        [data-evidence] summary { width:fit-content; list-style-position:inside; }
+        [data-evidence][open] > summary { margin-block-end:.75em; }
+        [data-evidence-toggle]:hover, [data-evidence] :is(button,summary):hover { text-decoration:underline; text-underline-offset:.21em; }
+        [data-evidence-toggle]:focus-visible, [data-evidence] :is(button,summary,textarea):focus-visible {
+            outline:3px solid var(--allo-rt-focus,#4338ca); outline-offset:2px;
+        }
+        [data-evidence-picture][open] > summary .ev-stored { display:none; }
+        [data-evidence] textarea {
+            display:block; margin-block:.4em; width:100%; min-height:5em; text-align:start;
+            color:var(--ev-fg); background:var(--ev-bg); border:1px solid var(--ev-link);
+            font:inherit; border-radius:.6em; padding:.55em; resize:vertical; scroll-margin-block:1em;
+        }
+        [data-evidence] [data-evidence-save] { display:block; width:100%; margin-block:.4em; }
+        [data-evidence] [data-evidence-save] bdi { display:block; text-align:start; color:var(--ev-fg); font-weight:400; margin-block-start:.3em; }
+        [data-evidence] [data-evidence-save][aria-pressed=true] { box-shadow:inset 0 0 0 2px currentColor; }
+        [data-evidence] [data-evidence-save][aria-pressed=true] span::before { content:'✓'; margin-inline-end:.4em; }
+        [data-evidence-save]:hover bdi { text-decoration:none; }
+        [data-evidence] [data-evidence-save]:hover { text-decoration:none; }
+        [data-evidence] [data-evidence-save]:hover > span { text-decoration:underline; }
+        [data-evidence-toggle][aria-expanded=true], [data-evidence] :is([aria-expanded=true],[data-evidence-store],[data-evidence-insert],[data-evidence-writing]) {
+            color:var(--ev-bg); background:var(--ev-link); border-color:var(--ev-link);
+        }
+        [data-evidence] button[aria-disabled=true] { color:var(--ev-fg); background:var(--ev-bg); border-style:dashed; cursor:default; }
+        [data-evidence-actions] [data-evidence-remove] { border-color:transparent; text-decoration:underline; }
+        [data-evidence-sentences] { margin-block:-.4em 1.25em; }
+        @media (max-width:480px) {
+            [data-evidence] [data-evidence-shelf] li, :is([data-evidence-reader],[data-evidence-picture][open]) { padding:.55em; }
+        }
+        @media print { [data-evidence], [data-evidence-toggle] { display:none !important; } }
+        [data-directions-body] a[href] {
+            font-weight:650; color:var(--allo-rt-link, #3730a3); overflow-wrap:anywhere;
+            text-decoration:underline; text-decoration-thickness:.09em; text-underline-offset:.15em;
+        }
+        :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-directions-body] a[href] { color:#c7d2fe; }
+        :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-directions-body] a[href] { color:#ff0; }
+        [data-directions-body] a[href]:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+        @media (forced-colors:active) {
+          [data-directions-body] a[href] { color:LinkText; }
+          [data-directions-body] li[data-lesson-resumed]:focus { outline-color:Highlight; }
+        }
+        [data-directions-body] li[data-lesson-resumed] { scroll-margin-block-start:.6rem; }
+        [data-directions-body] li[data-lesson-resumed]:focus,
+        :is([data-reading-sentence], [data-exact-sentence])[data-lesson-resumed]:focus {
+            background-color:color-mix(in srgb, var(--allo-rt-focus, #4338ca) 12%, transparent);
+            outline:2px solid var(--allo-rt-focus, #4338ca); outline-offset:1px;
+            border-radius:.2em; box-decoration-break:clone; -webkit-box-decoration-break:clone;
+        }
+        @container resource-nav (max-width: 34rem) {
+            [data-lesson-actions] .lesson-bar-label { display:none; }
+            [data-lesson-actions] .lesson-bar-short { display:block; }
+            [data-lesson-navigator] [data-lesson-actions] { gap:2px; }
+            [data-lesson-navigator] [data-lesson-actions] button,
+            [data-lesson-navigator] [data-lesson-actions] button[data-lesson-continue] { padding-inline:6px; gap:4px; }
+        }
+        @container resource-nav (max-width: 21rem) {
+            [data-lesson-actions] [data-lesson-continue] { flex:1 1 auto; }
+            [data-lesson-actions] [data-lesson-continue] svg, [data-lesson-menu] > svg { display:none; }
+        }
+        @container resource-nav (max-width: 16rem) {
+            [data-lesson-actions] [data-lesson-menu] small { display:none; }
+            [data-lesson-navigator] [data-lesson-actions] button,
+            [data-lesson-navigator] [data-lesson-actions] button[data-lesson-continue] { padding-inline:2px; }
+            [data-lesson-actions] [data-lesson-continue=""] .lesson-bar-short { display:none; }
+            [data-lesson-actions] [data-lesson-continue=""] svg { display:block; }
+        }
+        @container resource-nav (max-width: 11.75rem) {
+            [data-lesson-navigator] [data-lesson-actions] {
+                display:grid; grid-template-columns:44px minmax(0,1fr) 44px; gap:4px;
+            }
+            [data-lesson-actions] [data-lesson-menu] { grid-column:2/-1; }
+            [data-lesson-actions] [data-lesson-menu]:first-child { grid-column:1/-1; }
+            [data-lesson-actions] [data-lesson-continue] { grid-column:1/3; }
+            [data-lesson-actions] [data-resource-nav-hide] { grid-column:-2/-1; }
+            [data-lesson-actions] [data-lesson-continue] .lesson-bar-short { display:block; }
+            [data-lesson-actions] [data-lesson-continue] svg { display:none; }
+        }
+        /* Preserve the shell's 16px touch floor without capping large type
+           for the learner's draft, reasoning and teacher's family topic. */
+        @media (pointer:coarse) {
+            [data-scaffolds-learner] [data-writing-key],
+            [data-quiz-view] :is([data-assessment-thinking],[data-assessment-transfer]) textarea,
+            [data-td-learning-review] input[data-td-family-topic] { font-size:max(16px,1rem) !important; }
+        }
+        [data-lesson-picker] {
+            position:fixed; inset:0; margin:auto; inline-size:min(36rem,calc(100% - 20px));
+            max-inline-size:none; max-block-size:calc(100vh - 24px); max-block-size:calc(100dvh - 24px);
+            padding:0; border-radius:1.125rem; background:var(--lesson-paper); color:var(--lesson-ink);
+            border:1px solid var(--lesson-line); box-shadow:0 16px 72px #0f172a33; text-align:start;
+            font-size:1rem; line-height:1.45; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
+            scroll-padding-block: .5rem;
+        }
+        [data-lesson-picker]::backdrop { background:rgba(15,23,42,.54); }
+        [data-lesson-picker] header {
+            display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+            padding:8px 12px; border-bottom:1px solid var(--lesson-line);
+        }
+        @media screen and (min-height:32rem) {
+            [data-lesson-picker] header { position:sticky; inset-block-start:0; z-index:1; background:var(--lesson-paper); }
+            [data-lesson-picker] { scroll-padding-block-start: max(72px,4.5rem); }
+        }
+        [data-lesson-picker] h2 { margin:0; color:inherit; font-size:1.15rem; font-weight:750; }
+        [data-lesson-picker] .lesson-picker-body { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; padding:min(1rem,14px); }
+        [data-lesson-picker] .lesson-current { font-weight:650; }
+        [data-lesson-picker] .lesson-picker-body :is(button,input) {
+            inline-size:100%; border:1px solid var(--lesson-line); padding:10px 12px;
+            display:flex; justify-content:flex-start; align-items:center; gap:10px;
+        }
+        [data-lesson-picker] .lesson-picker-body input {
+            background:var(--lesson-paper); color:var(--lesson-ink); font-size:1rem; margin-block:8px;
+        }
+        [data-lesson-picker] .lesson-picker-body button > span { min-inline-size:0; flex:1; }
+        [data-lesson-picker] :is(small,bdi,strong) { display:block; color:inherit; }
+        [data-lesson-picker] [data-lesson-next] bdi { font-size:.9375rem; font-weight:500; margin-block-start:.2rem; }
+        [data-lesson-picker] small { font-size:.875rem; font-weight:500; }
+        [data-lesson-picker] [aria-expanded=true] [data-lesson-icon="down"] { transform:rotate(180deg); }
+        [data-lesson-picker] :is([data-lesson-goal],[data-lesson-resource]) {
+            border:none; border-bottom:1px solid var(--lesson-line); border-radius:0;
+        }
+        [data-lesson-picker] [aria-current=step] { border-inline-start:4px solid var(--lesson-link); color:var(--lesson-ink); }
+        /* The footer can scroll away or wrap while the keyboard is open.
+           Let recovery actions take up space alongside save status. */
+        [data-allo-notices] > [data-allo-module-loading-pill] {
+            pointer-events: auto; max-inline-size: 100%; min-inline-size: 0;
+        }
+        [data-activity-notices-inline] [data-allo-notices] > [data-allo-module-loading-pill] {
+            position: static; padding: 2px; align-self: center; box-shadow: none;
+            border-radius: .875rem; font-size: .875rem; line-height: 1.25;
+        }
+        [data-allo-notices] [data-allo-module-loading-pill] button {
+            min-block-size: 44px; min-inline-size: 0; padding-inline: .875rem; border-radius: inherit;
+            white-space: normal; overflow-wrap: anywhere; background: #9f1239; color: white;
+        }
+        [data-allo-notices] [data-allo-module-loading-pill] button:focus-visible {
+            outline: 3px solid currentColor; outline-offset: -4px;
+        }
+        [data-student-lesson-activity]:has([data-writing-key]:focus) [data-save-chip="confirmed"] {
+            position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+            clip-path: inset(50%); padding: 0;
+        }
+        [data-student-lesson-activity]:has([data-writing-key]:focus) [data-allobot-default-rest][data-allobot-control-live="false"]:not(:focus-within):not(:hover):not([data-allobot-touch-controls="open"]) svg[data-allobot-detail] {
+            visibility: hidden;
+        }
+        [data-student-lesson-activity]:has([data-writing-key]:focus) [data-student-task-bar] [data-exit-full] { display: none; }
+        [data-student-lesson-activity]:has([data-writing-key]:focus) [data-student-task-bar] [data-exit-compact] {
+            display: inline;
+        }
+        @media (forced-colors: active) {
+            [data-allo-module-loading-pill] button { border: 1px solid ButtonText; }
+        }
+        @media (forced-colors: active) {
+            [data-lesson-navigator] button { border:1px solid ButtonText; }
+            [data-lesson-navigator] :is(button,input):focus-visible { outline-color:Highlight; }
+        }
+        /* With little height, let Exit, the reading controls and resource
+           navigation scroll together. Keep notices and AlloBot in the flow. */
+        /* Container queries also respond to AlloFlow's text size setting.
+           Fixed media breakpoints alone cannot detect enlarged root text. */
+        @media screen and (max-width: 860px) {
+            #root:has(> [data-student-activity-shell]) { container: student-window / inline-size; }
+            @container student-window (max-width: 14rem) {
+                [data-student-activity-shell] { position: relative; overflow: auto; scroll-padding-block: 8px; }
+                [data-student-activity-shell] > [data-allo-notices]:has([data-allo-module-loading-pill]) { order: -1; }
+                [data-student-activity-shell] > #main-content,
+                [data-student-activity-shell] #workspace-preview-pane,
+                [data-student-activity-shell] #allo-resource { flex: 1 0 auto; height: auto; overflow: visible; }
+                [data-student-activity-shell] #screenshot-target { height: auto; }
+                [data-student-activity-shell] [data-reader-toolbar-layout] { position: static; }
+                [data-student-activity-shell] [data-quiz-question-stem] { padding-inline: 4px; }
+                [data-student-activity-shell] [data-assessment-learner-flow] [id^="assessment-question-"] > div > div:has(> div > [data-quiz-question-stem]) {
+                    flex-direction: column; gap: 4px; inline-size: 100%;
+                }
+            }
+        }
+        @media screen and (max-height: 32rem) {
+            [data-student-activity-shell] {
+                position: relative; overflow: auto; scroll-padding-block: .5rem;
+            }
+            [data-student-activity-shell] > [data-allo-notices]:has([data-allo-module-loading-pill]) {
+                order: -1; padding-block: 4px;
+            }
+            [data-student-activity-shell]:has([data-allobot-default-rest]) > [data-allo-notices]:has([data-allo-module-loading-pill]) {
+                padding-inline-end: var(--student-voice-space, 118px);
+            }
+            [data-student-activity-shell] > #main-content,
+            [data-student-activity-shell] #workspace-preview-pane,
+            [data-student-activity-shell] #allo-resource {
+                flex: 1 0 auto; height: auto; overflow: visible;
+            }
+            [data-student-activity-shell] #screenshot-target { height: auto; }
+            [data-student-activity-shell] [data-reader-toolbar-layout] { position: static; }
+            [data-student-activity-shell]:has([data-allobot-default-rest]) :not([data-student-task-bar]) > [data-activity-exit-focus] {
+                align-self: flex-start; margin-block: .875rem; max-inline-size: calc(100% - max(6rem, var(--student-voice-space, 88px)));
+            }
+            [data-student-activity-shell]:has([data-allobot-default-rest]) #workspace-preview-pane:not(:has([data-activity-exit-focus])) {
+                padding-top: 4.5rem;
+            }
+            [data-student-activity-shell] > aside [data-allobot-default-rest] {
+                position: absolute !important; inset: .25rem auto auto !important;
+                inset-inline-end: var(--student-voice-edge, 14px) !important;
+                transition-property: transform, opacity !important;
+            }
+        }
+        @media screen and (min-height: 32.01rem) {
+            /* In portrait, keep the open controls next to AlloBot in the footer.
+               On short screens the row stays by the top of the activity. */
+            [data-student-activity-shell] [data-lesson-voice-row="activity"] { order: 1; }
+            [data-student-activity-shell] [data-resource-clarity-footer] { order: 2; }
+            [data-student-activity-shell]:has([data-allobot-default-rest]) [data-resource-clarity-footer] {
+                min-height: 72px; padding-inline-end: var(--student-voice-space, 84px);
+            }
+            [data-student-activity-shell]:has([data-allobot-default-rest]):not(:has([data-resource-clarity-footer])) > [data-allo-notices] {
+                min-height: 72px; padding-inline-end: var(--student-voice-space, 84px);
+            }
+            [data-student-activity-shell]:not(:has([data-resource-clarity-footer])) > aside [data-allobot-default-rest] {
+                position: absolute !important; inset: .25rem auto auto !important;
+                inset-inline-end: var(--student-voice-edge, 10px) !important;
+                transition-property: transform, opacity !important;
+            }
+            [data-student-activity-shell] > aside:has([data-allobot-default-rest]) { position: relative; }
+            [data-student-activity-shell]:has([data-resource-clarity-footer]) > aside [data-allobot-default-rest] {
+                position: absolute !important; inset: auto auto .25rem !important;
+                inset-inline-end: var(--student-voice-edge, 10px) !important;
+                transition-property: transform, opacity !important;
+            }
+        }
+        @media screen and (max-height: 44rem), screen and (max-width: 25rem) {
+            [data-student-activity-shell] #allo-resource { padding: min(.5rem, 8px); }
+            [data-student-activity-shell] #allo-resource [data-reader-student-focus] > [data-reading-card] {
+                margin-block-start: 8px; padding: min(.75rem, 12px);
+            }
+            /* Let a short choice and its return button share a line. Long
+               labels and enlarged type still wrap onto their own lines. */
+            [data-student-activity-shell] [data-directions-return] > span { flex: 1 1 6rem; }
+            [data-student-activity-shell] [data-reader-quick-tools] [data-reading-versions] { margin-block: 4px; }
+            [data-student-activity-shell] [data-reader-quick-tools] [data-rp-original] { margin-block: 4px 8px; }
+            [data-student-activity-shell] [data-reader-quick-tools] [data-rp-original] [data-rp-toggle] {
+                padding: .4em .5em; gap: .5em; line-height: 1.3 !important;
+            }
+            [data-student-activity-shell] [data-reader-quick-tools] [data-rp-original] + [data-original-source] > :is(h1,h2):first-child {
+                /* Keep the reader's text scale and chosen line spacing. */
+                font-size: 1.2em !important; text-wrap: balance;
+            }
+            [data-student-activity-shell] [data-original-reading-controls] > div:first-child {
+                gap: .25rem; align-items: stretch;
+            }
+            [data-student-activity-shell] [data-original-reading-controls] > :first-child > button {
+                flex: 1 1 5rem; min-inline-size: 44px; min-block-size: 44px;
+                padding: .25rem; gap: .25rem; overflow-wrap: anywhere;
+                line-height: 1.35; text-wrap: balance;
+            }
+            [data-student-activity-shell] [data-original-reading-controls] :is([data-reader-listen], [data-reader-listen-along]) > svg {
+                display: none;
+            }
+        }
+        /* Review must scroll as a single dialog when the action row wraps. */
+        @media screen and (max-height: 36rem), screen and (max-width: 40rem) {
+            [aria-labelledby="assessment-review-title"] > .sticky { position: static; }
+        }
         body:has([role="dialog"][aria-modal="true"]:not([data-stem-tool-surface])) [data-allobot-control-surface="true"] { pointer-events: none !important; }
+        /* Keep compact educator dialogs clear. Live voice controls and save
+           warnings stay available. Confirmations still use their live region. */
+        @media screen and (max-width: 63.99rem), screen and (max-height: 32rem) {
+            body:has([data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
+                     [data-directions-composer="true"][aria-modal="true"], [data-da-host-entry], [aria-labelledby="sa-ac-title"][aria-modal="true"])
+            [data-allobot-control-surface="true"][data-allobot-control-live="false"] { display: none !important; }
+            body:has([data-teacher-surface="dashboard"][aria-modal="true"], [data-communications-studio="true"][aria-modal="true"],
+                     [data-directions-composer="true"][aria-modal="true"], [data-da-host-entry], [aria-labelledby="sa-ac-title"][aria-modal="true"])
+            [data-save-chip="confirmed"] { clip-path: inset(50%); }
+        }
+        /* System palettes can flatten selected and unselected tab backgrounds.
+           Underline the current choice and keep its inset edge separate from
+           the larger keyboard focus ring. Do not change hit areas or wrapping. */
+        @media screen and (forced-colors: active) {
+            :where([data-communications-studio="true"], [aria-labelledby="sa-ac-title"], .da-root,
+                   [data-teacher-surface="dashboard"], [data-directions-composer="true"], [data-directions-result="true"])
+            :is([role="tab"][aria-selected="true"], button[aria-pressed="true"], [role="button"][aria-pressed="true"]),
+            .da-root [aria-current="step"] > span:first-child {
+                text-decoration-line: underline !important;
+                text-decoration-thickness: 0.14em !important;
+                text-underline-offset: 0.17em !important;
+            }
+            :where([data-communications-studio="true"], [aria-labelledby="sa-ac-title"], .da-root,
+                   [data-teacher-surface="dashboard"], [data-directions-composer="true"], [data-directions-result="true"])
+            :is([role="tab"][aria-selected="true"], button[aria-pressed="true"], [role="button"][aria-pressed="true"]):not(:focus-visible) {
+                outline: 1px solid ButtonText !important;
+                outline-offset: -3px !important;
+            }
+        }
+        /* Keep the entire Document Builder ribbon legible. Closing the modal restores the same avatar and its position. */
+        body:has([data-export-preview="true"] .builder-dialog[aria-modal="true"]) [data-allobot-control-surface="true"] { display: none !important; }
+        /* The font library also sets these touch dimensions after loading.
+           Keep the editor still if it arrives while a teacher is typing. */
+        @media (pointer: coarse) {
+            [data-help-key="quiz_quality_panel"] button[data-ai-setup-doorway] { min-height: 48px; padding-block: 10px; }
+        }
         @media screen {
             .theme-contrast .allo-docsuite [data-reading-options] button:hover:not(:disabled) {
                 background-color: #00ff00 !important;
@@ -1229,6 +2005,19 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
            tinted chip was cleared with every other bg-indigo-50 and the dark
            theme recoloured it as body text, so the explanation read as part of
            the original. It becomes a surface chip in the theme's own tokens. */
+        /* Reset only added explanations, even inside an emphasized source
+           word. Keep learner typography and read-aloud highlighting intact. */
+        span[data-reading-gloss] {
+            font-weight: 400;
+            font-style: normal;
+            background-color: #eef2ff;
+            color: #312e81;
+            -webkit-box-decoration-break: clone;
+            box-decoration-break: clone;
+        }
+        @media (forced-colors: active) {
+            span[data-reading-gloss] { border: 1px solid currentColor; }
+        }
         [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) span[data-reading-gloss] {
             background-color: var(--allo-rt-surface) !important;
             color: var(--allo-rt-fg) !important;
@@ -2105,13 +2894,375 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
                 outline-offset: 2px !important;
             }
         }
-        /* Toolbar groups respond to their panel width, including a narrow pane
-           on a desktop. Mode buttons stay together; view controls get their own row. */
+        /* Toolbar groups respond to their panel width, including a narrow pane on a desktop. */
+        [data-lm-plant] { display: block; width: 100%; height: auto; forced-color-adjust: none; --af-sky: #d6effa; --af-air: #f1f9eb; --af-cloud: #ffffffe8; --af-sun: #ffbe3f; --af-sun-edge: #e99821; --af-leaf: #339966; --af-leaf-dark: #086553; --af-leaf-bright: #8bc852; --af-vein: #d3ef87; --af-stem: #185e47; --af-soil: #92603d; --af-soil2: #b87a4b; --af-clay: #6b422c; --af-root: #ffe2a5; --af-mark: #21425f; --af-drop: #71e3ff; --af-land: #abcf98; --af-far: #c1dcc6; }
+        .theme-dark [data-lm-plant] { --af-sky: #18364d; --af-air: #355751; --af-cloud: #7daaba60; --af-sun: #ffcf59; --af-sun-edge: #eeb54d; --af-leaf: #44b77e; --af-leaf-dark: #19765e; --af-leaf-bright: #9ad257; --af-vein: #def7a0; --af-stem: #94c969; --af-soil: #744b39; --af-soil2: #955f41; --af-clay: #40291f; --af-root: #ffdda3; --af-mark: #eff5ff; --af-drop: #75e3ff; --af-land: #447464; --af-far: #37645f; }
+        [data-lesson-spread] { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; gap: 1.375rem; }
+        [data-lesson-spread] [data-lesson-paragraph]::before { content: ""; display: block; height: .875em; }
+        [data-lesson-spread] [data-lesson-term] {
+            border-radius: .22em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+            color: inherit; background: color-mix(in srgb, var(--adapted-highlight) 48%, var(--adapted-paper));
+        }
+        [data-lesson-spread] [data-lesson-guided] { font-size: 1.25rem; line-height: 1.7; }
+        [data-original-lesson-heading] [data-guide-toggle],
+        [data-lesson-progress] button, [data-lesson-diagram] button {
+            border: 1px solid color-mix(in srgb, var(--adapted-ink) 24%, var(--adapted-paper));
+            background: var(--adapted-surface); color: var(--adapted-ink); font-weight: 650;
+            font-size: .875rem; line-height: 1.35; border-radius: .6875rem;
+            min-height: 44px; min-width: 44px; padding: .45rem .875rem; overflow-wrap: anywhere;
+        }
+        [data-original-lesson-heading] [data-guide-toggle][aria-pressed="true"] {
+            color: var(--adapted-focus); box-shadow: inset 0 0 0 2px currentColor;
+        }
+        [data-original-lesson-heading] [data-guide-toggle]:hover,
+        [data-lesson-progress] button:enabled:hover, [data-lesson-diagram] button:hover { border-color: currentColor; }
+        [data-original-lesson-heading] button:focus-visible, [data-lesson-spread] button:focus-visible {
+            outline: 3px solid var(--adapted-focus); outline-offset: 2px;
+        }
+        [data-lesson-progress] { margin-block: 0 1rem; }
+        [data-lesson-progress] > div { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        [data-lesson-progress] [role="status"] { margin-inline-end: auto; font-size: .875rem; font-weight: 700; color: var(--adapted-ink); }
+        [data-lesson-progress] button { padding-inline: .75rem; }
+        [data-lesson-progress] button:disabled { opacity: .48; }
+        [data-lesson-progress]:dir(rtl) svg { transform: scaleX(-1); }
+        [data-lesson-progress] > div[aria-hidden="true"] { margin-top: .5rem; gap: .3rem; }
+        [data-lesson-progress] [aria-hidden="true"] > span {
+            flex: 1; height: .3125rem; border-radius: 1rem; background: color-mix(in srgb, currentColor 18%, transparent);
+        }
+        [data-lesson-progress] [aria-hidden="true"] > [data-filled] { background: #08776c; }
+        [data-diagram-panel] { container-name: lesson-figure; container-type: inline-size; width: 100%; max-width: 29rem; margin-inline: auto; }
+        [data-lesson-diagram] {
+            margin: 0; border-radius: 1rem; background: color-mix(in srgb, #0d9488 6%, var(--adapted-surface)); color: var(--adapted-ink);
+            border: 1px solid color-mix(in srgb, var(--adapted-ink) 18%, var(--adapted-paper)); font-size: 1rem; line-height: 1.5; font-weight: 400; overflow-wrap: anywhere;
+        }
+        [data-lesson-diagram] [data-lm-plant] { border-radius: .9375rem .9375rem 0 0; }
+        [data-lesson-diagram] figcaption { padding: .95rem 1.1rem .75rem; }
+        [data-lesson-diagram] figcaption strong { display: block; font-size: 1.05rem; margin-bottom: .25rem; color: #07665d; }
+        [data-lesson-diagram] figcaption p { margin-block: 0; }
+        [data-lesson-diagram] [data-plant-find] { padding-inline: 0; border: none; background: transparent; text-decoration: underline; text-underline-offset: .2em; }
+        [data-plant-illustration] { position: relative; }
+        [data-plant-labels] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; padding: .7rem .7rem 0; }
+        [data-lesson-diagram] [data-plant-point] {
+            background: var(--adapted-paper); color: var(--adapted-ink); line-height: 1.25; font-size: .875rem;
+            padding: .4rem .575rem; text-wrap: balance; min-width: 0;
+        }
+        [data-lesson-diagram] [data-plant-point][aria-pressed="true"] {
+            color: #ffde7a; background: #142342; border-color: #ffbe3f; font-weight: 750;
+        }
+        .theme-dark [data-lesson-diagram] figcaption strong { color: #99f6e4; }
+        .theme-dark [data-lesson-progress] [aria-hidden="true"] > [data-filled] { background: #5eead4; }
+        .theme-contrast [data-lesson-diagram] figcaption strong { color: inherit; }
+        .theme-contrast [data-lesson-progress] [aria-hidden="true"] > [data-filled] { background: currentColor; }
+        .theme-contrast [data-lesson-spread] [data-lesson-term] { text-decoration: underline double; text-underline-offset: .14em; }
+        @container reader-toolbar (min-width: 49rem) {
+            [data-lesson-spread="illustrated"] { grid-template-columns: minmax(0,1.3fr) minmax(20rem,1fr); gap: clamp(1.5rem, 3vw, 2.5rem); }
+        }
+        @container lesson-figure (min-width: 20rem) {
+            [data-plant-labels]:lang(en) { display: contents; }
+            [data-plant-labels]:lang(en) [data-plant-point] {
+                position: absolute; max-width: 47%; border-radius: 2rem; min-height: 44px; box-shadow: 0 2px 5px #14234220;
+            }
+            /* Coordinates follow the artwork, independently of the direction of the page. */
+            [data-plant-labels]:lang(en) [data-plant-point="light"] { top: 26.5%; left: 4%; }
+            [data-plant-labels]:lang(en) [data-plant-point="air"] { top: 4.5%; right: 4%; }
+            [data-plant-labels]:lang(en) [data-plant-point="water"] { bottom: 5%; left: 4%; }
+            [data-plant-labels]:lang(en) [data-plant-point="oxygen"] { top: 49%; right: 3%; }
+        }
+        @container lesson-figure (max-width: 14rem) { [data-plant-labels] { grid-template-columns: minmax(0,1fr); } }
+        @media (forced-colors: active) {
+            [data-lesson-spread] [data-lesson-term] { text-decoration: underline double; }
+            [data-lesson-diagram] [data-plant-point][aria-pressed="true"] { outline: 2px solid Highlight; }
+        }
+        @media print {
+            [data-diagram-panel], [data-lesson-progress], [data-original-lesson-actions] { display: none !important; }
+            [data-lesson-spread] { display: block; }
+            [data-lesson-spread] [data-original-source] span[hidden] { display: inline !important; }
+        }
         [data-reader-toolbar-layout] { container-type: inline-size; container-name: reader-toolbar; }
         [data-reader-mode-buttons] { flex: 1 1 34rem; }
         [data-reader-view-buttons] { flex: 0 1 auto; }
         [data-reader-primary-tools] button { min-width: 0; overflow-wrap: anywhere; }
         [data-reader-primary-tools] button > svg { flex-shrink: 0; }
+        [data-reader-metadata]:empty { display: none; }
+        [data-original-lesson] [data-reading-card] { padding: clamp(.75rem, 2vw, 1.5rem); }
+        [data-original-lesson] :is([data-reader-metadata], [data-original-lesson-heading]) {
+            font-size: 1.125rem; line-height: 1.4; overflow-wrap: anywhere;
+        }
+        [data-original-lesson] [data-reader-metadata] { margin-block-end: .25rem; }
+        [data-original-lesson-heading] h3 {
+            margin: 0 0 .75rem; font-size: clamp(1.4375rem, 2.2vw, 1.875rem); font-weight: 750;
+            color: var(--adapted-ink); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance;
+        }
+        [data-original-lesson-actions] {
+            display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .375rem .75rem;
+        }
+        [data-original-lesson-actions] > button {
+            display: inline-flex; align-items: center; justify-content: center; gap: .375rem;
+            font-size: .875rem; line-height: 1.35; padding: .425rem .875rem;
+            border-radius: .6875rem; min-height: 46px; max-width: 100%; overflow-wrap: anywhere;
+        }
+        [data-original-lesson-actions] > button > svg { flex-shrink: 0; }
+        [data-original-lesson] [data-diagram-toggle] { min-height: 44px; min-width: 0; padding: .5rem .875rem; font-size: .875rem; border: 1px solid currentColor; border-radius: .625rem; font-weight: 600; }
+        @media (min-width: 900px) {
+            [data-original-lesson-heading] { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.125rem; margin-bottom: 1rem; }
+            [data-original-lesson-heading] h3, [data-original-lesson-actions] { margin-block: 0; }
+        }
+        @media (max-width: 899px) {
+            [data-original-lesson-actions][data-reader-has-guide] { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1fr); }
+            [data-original-lesson-actions][data-reader-has-guide] > button { padding-inline: .25rem; gap: .25rem; }
+        }
+        @media (max-width: 21.5rem) {
+            [data-original-lesson-actions][data-reader-has-guide] > button > svg { display: none; }
+        }
+        [data-original-lesson] [data-original-source] { color: var(--adapted-ink); font-weight: 400; line-height: 1.68; }
+        /* A focus-only sentence action must stay one pixel wide at rest, even
+           when the touch target rules increase ordinary buttons to 44px. */
+        [data-adapted-reader] button[data-sentence-read].sr-only:not(:focus) {
+            min-width: 0 !important; min-height: 0 !important; width: 1px !important; height: 1px !important;
+        }
+        [data-original-lesson-heading] [data-original-shortcut] {
+            min-height: 44px; max-width: 100%; padding: .5rem .75rem; border: 1px solid currentColor;
+            border-radius: .6875rem; font-size: .875rem; line-height: 1.3; font-weight: 650; overflow-wrap: anywhere;
+        }
+        [data-original-lesson-heading] [data-original-shortcut]:is([aria-pressed="true"], [aria-expanded="true"]) {
+            color: #fff; background: #3730a3; box-shadow: inset 0 -3px 0 currentColor;
+        }
+        [data-original-shortcut-picker] {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+            gap: .25rem .625rem; max-width: 100%; font-size: .875rem; font-weight: 600; line-height: 1.4;
+        }
+        [data-original-shortcut-picker] select {
+            min-width: 0; min-height: 44px; max-width: 100%; padding: .5rem; font: inherit;
+            color: inherit; background-color: var(--adapted-paper, transparent); border: 1px solid currentColor; border-radius: .625rem;
+        }
+        [data-original-shortcut-picker] select:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+        [data-original-lesson-actions]:has([data-original-shortcut]) {
+            grid-template-columns: repeat(2, minmax(0,1fr));
+        }
+        /* Word tools temporarily replace Read along. Keep the pinned tool
+           and the tools menu in their own row throughout the change. */
+        [data-original-lesson-actions]:has([data-original-shortcut]):not(:has([data-guide-toggle], [data-original-exit-focus])) > [data-reader-listen] { grid-column: 1 / -1; }
+        @media screen and (max-width: 540px) {
+            #allo-resource:has([data-original-lesson], [data-lesson-map="true"]) { padding: .5rem; }
+            #allo-resource:has([data-original-lesson]) [data-lesson-map-rail] { margin-block: 0 .5rem; }
+            [data-original-lesson] [data-reading-card] { padding: .625rem; }
+            [data-original-lesson-heading] h3 { margin-bottom: .5rem; }
+            [data-original-lesson-actions] { margin-block: .25rem .5rem; }
+        }
+        [data-original-lesson] [data-reader-toolbar-layout] [data-reading-mode-status] {
+            min-height: 2.75rem; padding-block: .375rem; margin-block: .125rem;
+        }
+        [data-original-lesson] [data-original-reading-controls] { width: 100%; min-width: 0; }
+        [data-original-lesson] [data-reading-version-switch]:empty { display: none; }
+        [data-original-lesson] [data-teacher-setup] { margin-top: 1rem; }
+        [data-adapted-reader][data-original-lesson] [data-reader-toolbar-layout] [data-reading-mode-status] { min-height: 0; }
+        [data-original-lesson] [data-teacher-setup-toggle] { padding: .5rem .75rem; }
+        @media (max-width: 540px) {
+            [data-original-lesson-actions] { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .375rem; }
+            [data-original-lesson-actions] > button { min-width: 0; padding-inline: .25rem; text-wrap: balance; }
+            [data-original-lesson] [data-original-reading-controls] button { max-width: 100%; overflow-wrap: anywhere; }
+        }
+        [data-reader-lesson-preview] [data-reading-card] { padding-block: .75rem; }
+        /* Emphasize the actions and the reading edge. Separate adjacent panels with a single rule. */
+        .theme-contrast #workspace-preview-pane:has([data-lesson-map-rail],[data-lesson-map="true"]) { border-color: #94a3b8 !important; border-width: 1px !important; }
+        .theme-contrast #workspace-preview-pane:has([data-lesson-map-rail],[data-lesson-map="true"]) > #allo-resource,
+        .theme-contrast #allo-resource > [data-lesson-map-rail] { border: 0 !important; }
+        .theme-contrast #workspace-preview-pane > [data-lesson-resource-bar] { border: 0 !important; border-bottom: 1px solid #94a3b8 !important; }
+        .theme-contrast #workspace-preview-pane:has([data-lesson-resource-bar]) [data-resource-clarity-footer] { border: 0 !important; border-top: 1px solid #94a3b8 !important; }
+        .theme-contrast #workspace-preview-pane:has([data-lesson-resource-bar]) [data-original-lesson] [data-reading-card] { border: 1px solid #94a3b8 !important; border-inline-start: 3px solid #ff0 !important; }
+        .theme-contrast #allo-resource [data-lesson-map="true"] :is([data-lesson-map-step],.lm-map-header) { border-color: #94a3b8 !important; border-width: 1px !important; }
+        .theme-contrast #allo-resource [data-lesson-map="true"] [data-lesson-map-box]:has([data-lesson-map-next-cue]) { border-inline-start: 4px solid #ff0 !important; }
+        .theme-contrast #allo-resource [data-lesson-map-next-cue],.theme-contrast #allo-resource [data-lesson-map-next-cue] * { color:#000 !important; background:#ff0 !important; }
+        /* Keep opening a menu from stretching the rail or moving the passage. */
+        @media screen and (max-width: 639px) and (orientation:portrait) {
+            #allo-resource:has([data-original-lesson]) [data-lesson-map-rail] [role="menu"] {
+                position:absolute!important; inset-inline:0!important; inset-block-start:100%!important;
+                width:100%!important; max-height:min(23rem,46dvh); overscroll-behavior:contain;
+            }
+        }
+        /* Short, wide lesson windows have room beside the text instead of above it. */
+        @media screen and (min-width: 540px) and (max-height: 540px) and (orientation:landscape) {
+            #main-content:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-original-lesson]) {
+                padding-block: .125rem;
+                padding-inline: .5rem;
+            }
+            #workspace-preview-pane:has([data-original-lesson]) > [data-lesson-resource-bar]:not([data-lesson-full-page]) { padding-block: .25rem; padding-inline: .625rem; }
+            #workspace-preview-pane:has([data-original-lesson]) > [data-resource-clarity-footer] { padding-block: .0625rem; }
+            #allo-resource:has(> [data-lesson-map-rail]):has([data-original-lesson]) {
+                display: grid;
+                grid-template-columns: clamp(8.5rem,21vw,11rem) minmax(0,1fr);
+                align-items: start;
+                align-content: start;
+                padding: .375rem;
+                gap: .5rem;
+            }
+            #allo-resource:has([data-original-lesson]) > [data-lesson-map-rail] {
+                align-self: start; position:relative; align-items: stretch;
+                flex-wrap: wrap; gap: .25rem; padding: .25rem; margin-bottom: 0;
+            }
+            #allo-resource:has([data-original-lesson]) [data-lesson-map-rail] :is(.lm-rail-navigation,.lm-rail-actions) { display:contents; }
+            #allo-resource:has([data-original-lesson]) [data-lesson-map-rail] [data-rail-single] { display:none; }
+            #allo-resource:has([data-original-lesson]) [data-lesson-map-rail] :is([data-lesson-map-back],[data-lesson-map-rail-expand]) {
+                flex: 1 0 100%; max-width:100%; min-width: 0; overflow-wrap:anywhere; white-space:normal; padding-inline:.25rem; justify-content:center;
+            }
+            #allo-resource:has([data-original-lesson]) [data-lesson-map-rail] .lm-rail-picker-wrap { position:static; min-width:0; max-width:100%; flex:1 0 100%; }
+            #allo-resource:has([data-original-lesson]) [data-lesson-map-rail] .lm-rail-actions>div { position:static; min-width:0; max-width:100%; }
+            #allo-resource:has([data-original-lesson]) [data-lesson-map-rail] [data-lesson-map-rail-more] { white-space:normal; max-width:100%; padding-inline:.375rem; overflow-wrap:anywhere; }
+            /* A menu below this rail would scroll its trigger out of the reading pane. */
+            #allo-resource:has([data-original-lesson]) [data-lesson-map-rail] [role="menu"] {
+                position:absolute!important; inset-block-start:0!important; inset-inline-start:calc(100% + .5rem)!important; inset-inline-end:auto!important; margin-block:0;
+                width:16rem!important;
+                max-width:min(18rem,56vw); max-height:clamp(84px,calc(100dvh - 228px),18rem); overscroll-behavior:contain;
+            }
+            #allo-resource:has(> [data-lesson-map-rail]) > #screenshot-target:has([data-original-lesson]) {
+                margin:0; height:auto; min-width:0; width:100%; grid-column:2;
+            }
+            #allo-resource [data-original-lesson] > [data-reading-card] { padding: .375rem .625rem; margin-block-start: 0; }
+            #allo-resource [data-original-lesson-heading] { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.25rem .5rem; margin: 0 0 .375rem; }
+            #allo-resource [data-original-lesson-heading] h3 { margin:0; font-size:1.25rem; }
+            #allo-resource [data-original-lesson-actions] { display:flex; flex-wrap:wrap; min-width:0; gap:.375rem; margin:0; }
+            #allo-resource [data-original-lesson-actions] > button { padding-inline:.5rem; min-height:44px; }
+            @media (max-width: 799px) {
+                body:has([data-lesson-resource-bar]):has([data-original-lesson]) .allo-premium-appbar :is(.allo-premium-brand-name,.allo-compact-help-label) { position:absolute; width:1px; height:1px; clip:rect(0,0,0,0); overflow:hidden; }
+            }
+            @media (max-width: 639px) {
+                #allo-resource [data-original-lesson-heading] h3 { font-size:1.125rem; }
+                #allo-resource [data-original-lesson-actions] > button { padding-inline:.25rem; }
+                #allo-resource [data-original-lesson-actions] [data-reader-listen] > svg { display:none; }
+            }
+        }
+        /* When the header, lesson tools and footer would squeeze out the text,
+           let them scroll with the passage. Use the actual shell height in rem
+           so enlarged text and short landscape screens get the same treatment. */
+        @media screen {
+            [data-activity-notices-inline]:has(#workspace-preview-pane[role="tabpanel"] > [data-lesson-resource-bar]):has(#allo-resource [data-adapted-reader="student"]),
+            [data-activity-notices-inline]:has([data-lesson-resource-bar]:not([data-lesson-full-page])):has([data-lesson-map-rail]):has([data-adapted-reader="teacher"]) {
+                container: allo-lesson / size;
+            }
+        }
+        /* Top padding on the scrolling pane leaves a strip of moving text
+           above the sticky lesson menu. Keep that edge flush with the header. */
+        @container allo-lesson (min-width: 640px) {
+            #workspace-preview-pane > #allo-resource:where(:has([data-adapted-reader="teacher"])) { padding-block-start: 0; }
+        }
+        /* At 640px the full header replaces the phone header. With enlarged
+           text the resource rail can then fill the remaining reading pane. */
+        @container allo-lesson (max-height: 24rem)
+            or ((max-width: 17rem) and (max-height: 32rem))
+            or ((max-height: 31rem) and (orientation: landscape))
+            or ((min-width: 640px) and (max-width: 48rem) and (max-height: 44rem)) {
+            header.allo-premium-header[data-header-expanded="false"] { flex: none; padding-inline: 8px; }
+            header.allo-premium-header[data-header-expanded="false"] .allo-premium-appbar { padding-block: 4px; gap: 4px; }
+            header.allo-premium-header .allo-premium-appbar .allo-premium-compact-cluster { gap: 4px; }
+            header.allo-premium-header .allo-premium-appbar .allo-premium-compact-cluster button { padding: 4px 8px; min-height: 44px; }
+            header.allo-premium-header .allo-premium-appbar :is(.allo-premium-pii-row, .allo-premium-pii-row *, .allo-premium-compact-cluster button, .allo-premium-compact-cluster span) { line-height: 1.25 !important; }
+
+            [data-activity-notices-inline] > #main-content { flex: none; height: auto !important; overflow: visible; padding: 4px 8px; }
+            #main-content #workspace-preview-pane { flex: 1 0 auto; height: auto; min-height: 0; max-width: 100%; min-width: 0; overflow: visible; border-radius: 12px; }
+            #workspace-preview-pane > [data-lesson-resource-bar] { flex-wrap: wrap; padding: 6px 8px; gap: 4px; }
+            #workspace-preview-pane > [data-lesson-resource-bar] > :first-child:not([data-lesson-map-rail]) { flex: 1 1 8rem; flex-wrap: wrap; gap: 6px; }
+            #workspace-preview-pane > [data-lesson-resource-bar] :has(> [data-annotate-toggle]) { margin-inline-start: 0; padding: 2px; gap: 2px; max-width: 100%; }
+            #workspace-preview-pane > [data-lesson-resource-bar] :has(> [data-annotate-toggle]) > button { flex: none; white-space: nowrap; padding: 6px; min-height: 44px; line-height: 1.25 !important; }
+            #workspace-preview-pane > [data-lesson-resource-bar] > :last-child { margin-inline-start: auto; gap: 4px; }
+            #workspace-preview-pane > [data-lesson-resource-bar] #alloflow-resource-heading { white-space: normal; overflow-wrap: anywhere; line-height: 1.24 !important; }
+            #workspace-preview-pane > [data-lesson-resource-bar] :is([data-output-documents-toggle], [data-lesson-tools-slot] button) { min-height: 44px; padding: 5px; }
+            #workspace-preview-pane > [data-resource-clarity-footer] { padding: 3px 6px; }
+            #workspace-preview-pane > #allo-resource { flex: none; min-height: 0; overflow: visible; padding: 6px; }
+            #workspace-preview-pane > #allo-resource > [data-lesson-map-rail] { position: relative; top: auto; gap: 6px; padding: 6px; margin-block-end: 8px; }
+            #workspace-preview-pane #allo-resource [data-lesson-map-rail] :is(button, button span) { line-height: 1.25 !important; }
+            #workspace-preview-pane #allo-resource [data-lesson-map-rail] :is([data-lesson-map-rail-prev], [data-lesson-map-rail-next], [data-lesson-map-rail-collapse], [data-lesson-map-rail-more], [data-lesson-map-rail-picker], [data-lesson-map-back]) {
+                padding: 6px 8px; min-height: 44px; min-width: 44px; height: auto;
+            }
+            #workspace-preview-pane #allo-resource [data-reading-card] { margin-block-start: 0; }
+
+            /* The student preview has its own workspace tabs above the reader. */
+            #main-content > nav:has(#workspace-tab-preview) { padding: 4px; margin-block-end: 6px; }
+            #main-content > nav:has(#workspace-tab-preview) [role="tablist"] { width: 100%; display: flex; flex-wrap: wrap; }
+            #main-content > nav:has(#workspace-tab-preview) [role="tab"] { flex: 1 1 auto; min-height: 44px; padding: 4px 8px; line-height: 1.25 !important; overflow-wrap: anywhere; }
+            #workspace-preview-pane #allo-resource [data-adapted-reader="student"] > [data-reading-card] { padding: 8px; }
+            #workspace-preview-pane [data-adapted-reader="student"] [data-reader-metadata] h4 { font-size: clamp(1rem, 10.4cqi, 1.25rem); line-height: 1.25 !important; text-wrap: balance; overflow-wrap: anywhere; }
+
+            /* The measured avatar now travels with the header, including after rotation. */
+            [data-lesson-voice-slot] { --allo-voice-on-page: 1; }
+            [data-allobot-lesson-rest]:not([data-allobot-stem-rest]) { position: absolute; }
+
+            @container allo-lesson (max-width: 29rem) {
+                #workspace-preview-pane > #allo-resource:has([data-original-lesson]) { display: block; }
+                #workspace-preview-pane > #allo-resource [data-lesson-map-rail] :is([data-lesson-map-back], [data-lesson-map-rail-expand]) { flex: 1 1 auto; }
+                #workspace-preview-pane #allo-resource [data-lesson-map-rail] :is(.lm-rail-picker-wrap, .lm-rail-actions > div) { position: static; }
+                #workspace-preview-pane #allo-resource [data-lesson-map-rail] [role="menu"] {
+                    position: absolute !important; inset-inline: 0 !important; inset-block-start: 100% !important;
+                    width: 100% !important; max-width: 100%; max-height: 68dvh; overscroll-behavior: contain;
+                }
+                #workspace-preview-pane #allo-resource [data-lesson-map-rail] [role="menuitem"] .truncate { white-space: normal; overflow-wrap: anywhere; }
+            }
+        }
+        [data-reader-lesson-preview] [data-reader-metadata] { margin-block-end: .5rem; }
+        [data-reader-lesson-preview] [data-reader-metadata] > div { row-gap: .125rem; }
+        [data-reader-lesson-preview] [data-teacher-setup-toggle] { padding: .375rem .625rem; gap: .5rem; }
+        [data-reader-lesson-preview] [data-teacher-setup-attention] { margin-block-start: .125rem; line-height: 1.4; }
+        [data-reader-lesson-preview] [data-reader-passage-actions] { margin-block: .5rem; gap: .375rem; }
+        [data-reader-lesson-preview] [data-reader-passage-actions] > button { min-height: 44px; }
+        [data-adapted-reader] :is([data-section-prompts-area], [data-section-prompts]) { overflow-wrap: anywhere; }
+        [data-adapted-reader] :is([data-section-prompts-toggle], [data-section-prompts] button) {
+            max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
+        }
+        [data-adapted-reader] [data-section-prompts] select {
+            white-space: normal; overflow-wrap: anywhere; text-align: start; padding-block: .25rem;
+        }
+        /* Wrap choices as well as the selected sentence where the browser supports it.
+           Keep the native select and override the global form arrow only in that case. */
+        @supports (appearance: base-select) and selector(select::picker(select)) {
+            [data-adapted-reader] [data-section-prompts] select,
+            [data-adapted-reader] [data-section-prompts] select::picker(select) { appearance: base-select !important; }
+            [data-adapted-reader] [data-section-prompts] select {
+                background-image: none !important; padding-inline: .375rem !important; align-items: center; gap: .375rem;
+            }
+            [data-adapted-reader] [data-section-prompts] select::picker(select) {
+                inline-size: anchor-size(width); max-inline-size: calc(100vw - 16px); max-block-size: 60dvh; overflow-y: auto;
+                color: inherit; background: inherit; border: 1px solid currentColor; border-radius: .375rem;
+            }
+            [data-adapted-reader] [data-section-prompts] option {
+                white-space: normal; overflow-wrap: anywhere; padding: .375rem; min-block-size: 44px; font: inherit;
+            }
+            [data-adapted-reader] [data-section-prompts] option:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+        }
+        [data-reader-mode-toggle] { display: none; }
+        @media (max-width: 540px) {
+            [data-adapted-reader] [data-section-prompts] { padding-inline: min(.75rem, 10px); }
+            :is([data-reader-lesson-preview], [data-adapted-reader="student"]) [data-reader-passage-actions] {
+                margin-block: .5rem; gap: .25rem; align-items: stretch;
+            }
+            :is([data-reader-lesson-preview], [data-adapted-reader="student"]) [data-reader-passage-actions] > button {
+                flex: 1 1 max(27%, 4.5rem); min-width: 44px; min-height: 44px; justify-content: center; padding: .25rem; gap: .25rem;
+                overflow-wrap: anywhere; text-wrap: balance;
+            }
+            :is([data-reader-lesson-preview], [data-adapted-reader="student"]) [data-reader-passage-actions] > [data-reader-listen] {
+                flex: 0 1 max-content; padding-inline: .375rem;
+            }
+            :is([data-reader-lesson-preview], [data-adapted-reader="student"]) [data-reader-passage-actions] > [data-reader-listen-along] { flex-grow: 2; }
+            :is([data-reader-lesson-preview], [data-adapted-reader="student"]) [data-reader-passage-actions] [data-reader-listen-along] svg { display: none; }
+            :is([data-reader-lesson-preview], [data-adapted-reader="student"]) [data-reader-passage-actions] [data-reader-listen] svg { flex-shrink: 0; }
+            [data-adapted-reader="student"] [data-simplified-reading-body] [data-student-role-note] { margin-block: .375rem; }
+        }
+        /* Touch instructions omit the extra line of keyboard shortcuts. Keep
+           a common reserve across modes and let longer translations grow. */
+        @media (max-width: 540px) and (pointer: coarse) {
+            [data-adapted-reader="student"]:has([data-reader-passage-actions]) [data-reader-toolbar-layout] [data-reading-mode-status]:not(.sr-only) {
+                min-height: 5rem; padding: .25rem .375rem; line-height: 1.45;
+            }
+        }
+        @media (max-width: 375px) {
+            [data-reader-lesson-preview] [data-reading-card] {
+                /* Reclaim only existing side gutters when the reader is inset. */
+                margin-inline: clamp(-.5rem, 50% - 50vw, 0px); margin-block-start: .5rem; padding: .5rem;
+            }
+            [data-reader-lesson-preview] [data-teacher-setup-toggle] > svg:first-child,
+            [data-reader-lesson-preview] [data-reader-listen] svg { display: none; }
+            [data-reader-lesson-preview] [data-reader-passage-actions] { margin-block: .25rem; }
+            [data-reader-lesson-preview] [data-reader-metadata] { margin-bottom: .25rem; }
+            [data-reader-lesson-preview] [data-reader-metadata] > div { row-gap: 0; }
+        }
         @container reader-toolbar (max-width: 48rem) {
             [data-reader-primary-tools] { flex-direction: column; }
             [data-reader-mode-buttons], [data-reader-view-buttons] { width: 100%; flex: none; }
@@ -2119,16 +3270,159 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         }
         @container reader-toolbar (max-width: 480px) {
             [data-adapted-reader] [data-reader-toolbar-layout] [data-reading-mode-status] { min-height: 7rem; }
-            /* One row on a phone, so the passage starts on the first screen: the modes
-               scroll sideways and the view buttons keep only their icons. */
-            [data-reader-primary-tools] { flex-direction: row; flex-wrap: nowrap; align-items: center; }
-            [data-reader-mode-buttons] { flex: 1 1 auto; width: auto; flex-wrap: nowrap; overflow-x: auto; padding: 0.25rem; }
-            [data-reader-mode-buttons] > * { flex-shrink: 0; white-space: nowrap; }
+            /* Use the width of the reader pane, including split and zoomed layouts.
+               Preserve button order and leave every reading action in sight. */
+            [data-adapted-reader]:not([data-reader-student-focus]) [data-reader-primary-tools] {
+                display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch;
+                padding: .25rem; gap: .25rem;
+            }
+            [data-adapted-reader]:not([data-reader-student-focus]) :is([data-reader-mode-buttons], [data-reader-view-buttons]) { display: contents; }
+            [data-adapted-reader]:not([data-reader-student-focus]) [data-reader-primary-tools] button {
+                min-height: 44px; padding: .25rem .125rem; gap: .125rem; line-height: 1.25;
+                white-space: normal; font-size: .8125rem; flex-wrap: wrap;
+            }
+            [data-adapted-reader]:not([data-reader-student-focus]) [data-reading-mode] > svg:first-child { display: none; }
+            [data-adapted-reader]:not([data-reader-student-focus]) [data-reader-practice] > svg { margin-inline: 0; }
             [data-reader-view-buttons] { flex: none; width: auto; flex-wrap: nowrap; border-top: 0; padding-top: 0; }
             [data-reader-view-buttons] [data-reader-tool-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
             [data-reader-primary-tools] button { justify-content: center; padding-inline: 0.5rem; }
             [data-reader-view-buttons] button { gap: 0.25rem; }
             [data-reader-view-buttons] button > [aria-hidden="true"] { flex-shrink: 0; white-space: nowrap; }
+            /* Focus is the student starting view. Do not strand word help or
+               the way back beyond a horizontal scroll area. */
+            [data-reader-student-focus] [data-reader-primary-tools] { flex-direction: column; gap: .25rem; }
+            [data-reader-student-focus] [data-reader-mode-buttons] {
+                display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%; flex: none; overflow: visible; padding: 0; align-items: stretch;
+            }
+            [data-reader-student-focus] [data-reader-mode-buttons] > * { white-space: normal; }
+            [data-reader-student-focus] [data-reader-view-buttons] {
+                width: 100%; flex-wrap: wrap; justify-content: space-between;
+            }
+            [data-reader-student-focus] [data-reader-view-buttons] button { min-inline-size: 44px; }
+            [data-reader-student-focus] [data-reader-focus-view] { flex: 1; }
+            [data-reader-student-focus] [data-reader-focus-view] [data-reader-tool-label] {
+                position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
+            }
+            [data-reader-student-focus] [data-reader-toolbar-layout] [data-reading-mode-status].sr-only { min-height: 0; }
+        }
+        @container reader-toolbar (max-width: 360px) {
+            [data-reader-student-focus] [data-reader-mode-buttons] button > svg:first-child { display: none; }
+        }
+        /* When enlarged labels no longer fit between both icons, keep the
+           two icon buttons together and give Exit a full column. */
+        @container reader-toolbar (max-width: 15rem) {
+            [data-reader-student-focus] [data-reader-mode-buttons] {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+            }
+            [data-reader-student-focus] [data-reader-mode-buttons] button {
+                min-height: 44px; padding: 6px 4px; line-height: 1.35; text-wrap: balance;
+            }
+            [data-reader-student-focus] [data-reader-view-buttons] {
+                display: grid; grid-template-columns: max(44px, 2rem) minmax(0, 1fr); gap: 4px;
+            }
+            [data-reader-student-focus] [data-reader-view-buttons] button {
+                padding: 6px 4px; min-height: 44px; align-self: stretch; line-height: 1.3; text-wrap: balance;
+            }
+            [data-reader-student-focus] [data-reader-focus-view] { grid-column: 2; grid-row: 1 / span 2; }
+            [data-reader-student-focus] :is([data-reader-focus-view], [data-reader-display]) > svg { display: none; }
+        }
+        @container reader-toolbar (max-width: 18rem) {
+            [data-adapted-reader]:not([data-reader-student-focus]) [data-reader-primary-tools] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @container reader-toolbar (max-width: 13.5rem) {
+            [data-adapted-reader]:not([data-reader-student-focus]) [data-reader-primary-tools] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        /* The single-version reader opens on the text. Word modes and
+           practice expand inline. Keep Listen, Exit and display controls
+           available, even when the on-screen keyboard shortens the pane. */
+        @container reader-toolbar (max-width: 54rem) {
+            [data-reader-quick-tools] [data-reader-mode-toggle] {
+                display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+                min-height: 44px;
+            }
+            [data-reader-quick-tools] [data-reader-mode-buttons] {
+                display: grid; gap: 4px; width: 100%; align-items: stretch;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.75rem), 1fr));
+            }
+            [data-reader-quick-tools] [data-reader-primary-tools] {
+                gap: 4px; padding: 4px; flex-direction: column;
+            }
+            [data-reader-quick-tools] [data-reader-primary-tools] button {
+                min-height: 44px; padding: 6px 4px; text-wrap: balance;
+            }
+            [data-reader-quick-tools] [data-reader-toolbar-layout] [data-reading-mode-status] {
+                min-height: 0; padding: 4px; margin-block: 0; line-height: 1.45;
+            }
+            [data-reader-quick-tools] [data-reader-modes-folded] :is([data-reader-mode-buttons], [data-reader-idle-hint]) { display: none; }
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-primary-tools] {
+                display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: stretch;
+            }
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-view-buttons] { display: contents; }
+            [data-reader-quick-tools] [data-reader-view-buttons] button { min-width: 44px; }
+        }
+        /* When text is enlarged, label width determines the icon layout
+           even on a phone held sideways. Keep accessible names intact. */
+        @container reader-toolbar (max-width: 44rem) {
+            [data-reader-quick-tools] [data-reader-view-buttons] :is([data-reader-display], [data-help-key="simplified_immersive_reader"]) [data-reader-tool-label] {
+                position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+            }
+            [data-reader-quick-tools] [data-reader-view-buttons] button { gap: 4px; }
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-primary-tools] {
+                grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+            }
+            [data-reader-quick-tools] [data-reader-display] > svg { display: none; }
+        }
+        @container reader-toolbar (max-width: 22rem) {
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-primary-tools] {
+                grid-template-columns: minmax(0, 1fr) max(44px, 1.5rem);
+            }
+            [data-reader-quick-tools] [data-reader-modes-folded] [data-reader-focus-view] { grid-area: auto; }
+        }
+        @media (max-width: 880px), (max-height: 480px) {
+            [data-reader-quick-tools] [data-reader-passage-actions] > button,
+            [data-reader-quick-tools] [data-reader-primary-tools] button,
+            [data-reader-quick-tools] [data-reader-primary-tools] button [data-reader-tool-label] { line-height: 1.3 !important; }
+            [data-reader-quick-tools] [data-reader-tools-row] { margin-block-end: 6px; }
+            [data-reader-quick-tools] [data-reader-passage-actions] {
+                margin-block: 6px; gap: 4px; align-items: stretch;
+            }
+            [data-reader-quick-tools][data-adapted-reader] [data-reader-passage-actions] > button {
+                flex: 1 1 max(6rem, 25% - 4px); min-width: 44px; min-height: 44px;
+                gap: 4px; padding: 6px 4px; justify-content: center;
+                text-wrap: balance; overflow-wrap: anywhere;
+            }
+            [data-reader-quick-tools] [data-reader-passage-actions] > button > svg { flex-shrink: 0; }
+            [data-reader-quick-tools] [data-student-role-note] { margin-block: 4px; }
+        }
+        @media (max-width: 540px) {
+            [data-reader-quick-tools][data-adapted-reader] [data-reader-passage-actions] > button { flex-basis: max(6rem, 50% - 4px); }
+        }
+        /* In a teacher's Lesson Map preview, leave the view controls directly
+           available. The mode list expands in place and keeps its tab order. */
+        @container reader-toolbar (max-width: 58rem) {
+            [data-reader-lesson-preview] [data-reader-mode-toggle] {
+                display: inline-flex; min-height: 44px; align-items: center; justify-content: center;
+                grid-column: 1 / -1; flex: 1 1 100%; gap: .25rem;
+            }
+            [data-reader-lesson-preview] [data-reader-view-buttons] button { min-width: 44px; }
+            [data-reader-lesson-preview] [data-reader-modes-folded] [data-reader-primary-tools] {
+                display: flex; flex-flow: row wrap; align-items: center; padding: .25rem; gap: .25rem;
+            }
+            [data-reader-lesson-preview] [data-reader-modes-folded] [data-reader-mode-toggle] { flex-basis: 4rem; }
+            [data-reader-lesson-preview] [data-reader-modes-folded] [data-reader-mode-buttons],
+            [data-reader-lesson-preview] [data-reader-modes-folded] [data-reader-idle-hint] { display: none; }
+            [data-reader-lesson-preview] [data-reader-modes-folded] [data-reader-view-buttons] { display: contents; }
+        }
+        /* At large text sizes give translated mode names the full row.
+           Keep the icon controls together below the mode picker. */
+        @container reader-toolbar (max-width: 12rem) {
+            [data-reader-lesson-preview] [data-reader-modes-folded] [data-reader-mode-toggle] { flex-basis: 100%; }
+            [data-reader-lesson-preview] [data-reader-mode-buttons] > button { grid-column: 1 / -1; }
+            [data-reader-lesson-preview]:not([data-reader-student-focus]) [data-reader-view-buttons] {
+                display: flex; grid-column: 1 / -1; width: 100%; flex-wrap: wrap; align-items: stretch;
+            }
+            [data-reader-lesson-preview] [data-reader-view-buttons] button { flex: 1 0 auto; }
         }
         /* Portaled glossary tooltips follow the active reading theme or app theme
            with crisp borders and WCAG AA/AAA contrast across every palette. */
@@ -2255,6 +3549,10 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
            Read / Word meaning / Word sounds never moves the passage. */
         [data-adapted-reader] [data-reading-mode-status] { min-height: 3.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 0.25rem; }
         @media (max-width: 639px) { [data-adapted-reader] [data-reading-mode-status] { min-height: 7rem; } }
+        [data-reader-student-focus] [data-reading-mode-status].sr-only { min-height: 0; }
+        [data-reader-lesson-preview] [data-reader-toolbar-layout] [data-reading-mode-status] {
+            min-height: calc(2lh + .5rem + 4px); margin-block: 0; padding: .25rem .375rem; line-height: 1.4;
+        }
         @media screen and (forced-colors: active) {
             .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]) [data-adapted-reader] [data-reading-outline] > ol > li > button[aria-current="location"] {
                 background-color: Highlight !important;

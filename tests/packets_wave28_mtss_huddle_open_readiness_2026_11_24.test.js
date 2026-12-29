@@ -79,9 +79,18 @@ describe('Wave 28 — In-Page MTSS Small-Group Screening Huddle & Copy on packet
     expect(rJs).not.toMatch(BRITISH);
     const beforePrint = rCss.split('@media print')[0];
     expect(beforePrint).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    const printBlock = rCss.split('@media print')[1] || '';
-    expect(printBlock).toContain(':not(.mtss-student-chip)');
-    expect(printBlock).toContain('.mtss-huddle-card');
+    // The ticket privacy rule and the MTSS layout live in separate print blocks.
+    const { window } = new JSDOM('<style>' + rCss + '</style>');
+    try {
+      const rules = Array.from(window.document.styleSheets[0].cssRules);
+      const print = rules.filter(rule => rule.media?.mediaText === 'print').flatMap(rule => Array.from(rule.cssRules));
+      const styleOf = selector => print.find(rule => rule.selectorText?.split(/\s*,\s*/).includes(selector))?.style;
+      expect(styleOf('.ticket-review').getPropertyValue('display')).toBe('none');
+      expect(styleOf('.btn:not(.name-link):not(.mtss-student-chip)').getPropertyValue('display')).toBe('none');
+      expect(styleOf('.mtss-student-chip').getPropertyValue('display')).toBe('inline');
+      expect(styleOf('.mtss-student-chip').getPropertyPriority('display')).toBe('important');
+      expect(styleOf('.mtss-huddle-card').getPropertyValue('break-inside')).toBe('avoid');
+    } finally { window.close(); }
   });
 
   it('renders MTSS screening bands in Group View, copies huddle notes (clipboard + fallback), jumps to student view, and clears on Start over', async () => {

@@ -1,0 +1,522 @@
+{
+  "sea-otter": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "monarch-butterfly": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "snowy-owl": {
+    "category": "animals",
+    "band": "1–2",
+    "tabGroup": "animal"
+  },
+  "green-sea-turtle": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "honeybee": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "red-fox": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "gray-wolf": {
+    "category": "animals",
+    "band": "1–2",
+    "tabGroup": "animal"
+  },
+  "emperor-penguin": {
+    "category": "animals",
+    "band": "1–2",
+    "tabGroup": "animal"
+  },
+  "american-lobster": {
+    "category": "maine",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "atlantic-puffin": {
+    "category": "maine",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "maine-moose": {
+    "category": "maine",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "portland-head-light": {
+    "category": "maine",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "casco-bay-tides": {
+    "category": "maine",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "acadia-granite-coast": {
+    "category": "maine",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "eastern-white-pine": {
+    "category": "maine",
+    "band": "K–1",
+    "tabGroup": "place"
+  },
+  "maine-maple-syrup": {
+    "category": "maine",
+    "band": "K–1",
+    "tabGroup": "place"
+  },
+  "water-cycle": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "clouds-and-rain": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "snowflakes": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "magnets": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "volcanoes": {
+    "category": "science",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "seasons-of-year": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "sun-and-moon": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "simple-machines": {
+    "category": "science",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "katherine-johnson": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "george-washington-carver": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "rachel-carson": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "mae-jemison": {
+    "category": "biographies",
+    "band": "K–1",
+    "tabGroup": "life"
+  },
+  "margaret-chase-smith": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "frederick-douglass": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "marie-curie": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "jane-goodall": {
+    "category": "biographies",
+    "band": "K–1",
+    "tabGroup": "life"
+  },
+  "firefighters": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "librarians": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "postal-workers": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "marine-biologists": {
+    "category": "communities",
+    "band": "1–2",
+    "tabGroup": "job"
+  },
+  "teachers": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "farmers": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "bus-drivers": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "doctors-and-nurses": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "giant-panda": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "bottlenose-dolphin": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "african-elephant": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "tree-frog": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "bald-eagle": {
+    "category": "animals",
+    "band": "1–2",
+    "tabGroup": "animal"
+  },
+  "ladybug": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "polar-bear": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "humpback-whale": {
+    "category": "animals",
+    "band": "1–2",
+    "tabGroup": "animal"
+  },
+  "north-american-beaver": {
+    "category": "animals",
+    "band": "1–2",
+    "tabGroup": "animal"
+  },
+  "ruby-throated-hummingbird": {
+    "category": "animals",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "wabanaki-birchbark-canoe": {
+    "category": "maine",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "mount-katahdin": {
+    "category": "maine",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "penobscot-river": {
+    "category": "maine",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "maine-wild-blueberries": {
+    "category": "maine",
+    "band": "K–1",
+    "tabGroup": "place"
+  },
+  "common-loon": {
+    "category": "maine",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "harbor-seal": {
+    "category": "maine",
+    "band": "K–1",
+    "tabGroup": "animal"
+  },
+  "black-bear": {
+    "category": "maine",
+    "band": "1–2",
+    "tabGroup": "animal"
+  },
+  "casco-bay-islands": {
+    "category": "maine",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "solar-system": {
+    "category": "earth-space",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "planet-earth": {
+    "category": "earth-space",
+    "band": "K–1",
+    "tabGroup": "place"
+  },
+  "planet-mars": {
+    "category": "earth-space",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "planet-jupiter": {
+    "category": "earth-space",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "stars-and-constellations": {
+    "category": "earth-space",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "astronauts-in-space": {
+    "category": "earth-space",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "coral-reefs": {
+    "category": "earth-space",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "desert-habitats": {
+    "category": "earth-space",
+    "band": "K–1",
+    "tabGroup": "place"
+  },
+  "tropical-rainforests": {
+    "category": "earth-space",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "mountains-and-valleys": {
+    "category": "earth-space",
+    "band": "K–1",
+    "tabGroup": "place"
+  },
+  "fossils-and-dinosaurs": {
+    "category": "earth-space",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "rivers-and-lakes": {
+    "category": "earth-space",
+    "band": "K–1",
+    "tabGroup": "place"
+  },
+  "rocks-and-minerals": {
+    "category": "earth-space",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "glaciers-and-ice": {
+    "category": "earth-space",
+    "band": "1–2",
+    "tabGroup": "place"
+  },
+  "rainbows": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "sound-waves": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "light-and-shadows": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "wind-and-storms": {
+    "category": "science",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "seeds-and-sprouts": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "states-of-matter": {
+    "category": "science",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "compost-and-recycling": {
+    "category": "science",
+    "band": "K–1",
+    "tabGroup": "science"
+  },
+  "electricity-and-circuits": {
+    "category": "science",
+    "band": "1–2",
+    "tabGroup": "science"
+  },
+  "harriet-tubman": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "wangari-maathai": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "helen-keller": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "roberto-clemente": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "ada-lovelace": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "louis-pasteur": {
+    "category": "biographies",
+    "band": "1–2",
+    "tabGroup": "life"
+  },
+  "paramedics": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "bakers-and-chefs": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "builders-and-engineers": {
+    "category": "communities",
+    "band": "1–2",
+    "tabGroup": "job"
+  },
+  "park-rangers": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "veterinarians": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "sanitation-workers": {
+    "category": "communities",
+    "band": "K–1",
+    "tabGroup": "job"
+  },
+  "amazing-heart": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "lungs-and-breathing": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "brain-and-senses": {
+    "category": "health",
+    "band": "1–2",
+    "tabGroup": "body"
+  },
+  "bones-and-skeleton": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "muscles-and-movement": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "healthy-teeth": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "sleep-and-rest": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "handwashing-and-germs": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "healthy-foods": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "calm-feelings": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "drinking-water": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  },
+  "exercise-and-play": {
+    "category": "health",
+    "band": "K–1",
+    "tabGroup": "body"
+  }
+}

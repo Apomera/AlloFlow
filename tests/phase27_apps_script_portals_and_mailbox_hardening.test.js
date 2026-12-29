@@ -129,7 +129,7 @@ describe('Phase 27: Apps Script Portals & Class Mailbox Security/Reliability Har
     const admin = 'A'.repeat(40);
     const mb = makeMailboxVm({ admin });
 
-    expect(mb.ctx.VERSION).toBe(35);
+    expect(mb.ctx.VERSION).toBe(36);
     expect(mb.ctx.LIVE_HOST_LEASE_TTL_MS).toBe(90000);
 
     // Non-object JSON rejected
@@ -374,7 +374,7 @@ describe('Phase 27: Apps Script Portals & Class Mailbox Security/Reliability Har
     const mbGs = fs.readFileSync(path.join(ROOT, 'apps_script/session_mailbox/Code.gs'));
     const mbSha = crypto.createHash('sha256').update(mbGs).digest('hex');
     for (const txt of hostTexts) {
-      expect(txt).toContain('const ALLO_MB_SCRIPT_VERSION = 35;');
+      expect(txt).toContain('const ALLO_MB_SCRIPT_VERSION = 36;');
       expect(txt).toContain(`const ALLO_MB_SCRIPT_SHA256 = '${mbSha}';`);
       expect(txt).toContain(`const ALLO_MB_SCRIPT_BYTES = ${mbGs.length};`);
     }

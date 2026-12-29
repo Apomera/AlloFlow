@@ -106,6 +106,52 @@
             "label": "I wrote a theme statement and found three moments that support it",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "th-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "th-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "th-outline",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "th-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "th-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "th-notes",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "th-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "th-quiz",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "th-memory",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "th-faq",
+            "instruction": 10
+          },
+          {
+            "resourceRef": "th-challenge",
+            "instruction": 11
+          }
         ]
       },
       "meta": "8th Grade • 4 goals • bring a text you can argue about"
@@ -140,7 +186,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Asset type: square AlloPack lesson illustration. An old brass house key on a worn wooden kitchen table next to a plain closed moving box; through a nearby window an ordinary small-town street is softly suggested. No people. Quiet editorial drypoint etching with muted indigo and ochre watercolor washes, contemplative, strong legible shapes. Text-free: no writing, letters, numbers, logos or watermark. Focus on the stated lesson objects; do not add students, decorative badges, explanatory arrows or captions. Keep the subject complete and easy to identify at small size.",
               "caption": "In the invented practice story, a returning character still carries an old key. Its meaning depends on its repeated use and the character’s choices; a key is not automatically a symbol of belonging.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-3fjv-c9ae6e16",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "the-brass-key",
+                  "label": "The brass key",
+                  "description": "In the first paragraph Leila connects the key to coming back. That is a starting clue about what the key means to her.",
+                  "x": 33,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "th-quiz",
+                    "itemKey": "question-d6aa124bf7"
+                  },
+                  "explain": {
+                    "resourceRef": "th-frames",
+                    "itemKey": "frame-daa8316f3a"
+                  },
+                  "reading": {
+                    "resourceRef": "th-reading",
+                    "cue": "so I could always come back",
+                    "glossaryRef": "th-glossary",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "How could you test whether Leila’s explanation tells the whole story?",
+                    "first": "Compare her words with later uses of the key",
+                    "second": "Treat her first statement as the whole theme",
+                    "correctIndex": 0,
+                    "hint": "Check whether her actions in later scenes add to her first explanation."
+                  }
+                },
+                {
+                  "id": "the-moving-box",
+                  "label": "The moving box",
+                  "description": "Leila returns to help her aunt pack. The box helps locate an event that both readers can verify.",
+                  "x": 73,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "th-quiz",
+                    "itemKey": "question-d49208e672"
+                  },
+                  "explain": {
+                    "resourceRef": "th-frames",
+                    "itemKey": "frame-50010b1cb0"
+                  },
+                  "reading": {
+                    "resourceRef": "th-reading",
+                    "cue": "old brass key beside",
+                    "glossaryRef": "th-glossary",
+                    "term": "Objective"
+                  },
+                  "practice": {
+                    "question": "Which line gives an objective account of this moment?",
+                    "first": "Leila puts her key beside a box.",
+                    "second": "Leila has decided to forget her family.",
+                    "correctIndex": 0,
+                    "hint": "Find an action another reader could point to without interpreting a motive."
+                  }
+                }
+              ]
             },
             {
               "id": "thx-lesson-2",
@@ -316,7 +424,69 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Asset type: square AlloPack lesson illustration. An open house doorway seen from inside, an old small suitcase resting on the threshold and a warmly lit path continuing outside. No people. Editorial drypoint etching with muted indigo and ochre watercolor washes. Ambiguous but inviting, simple legible composition. No text. Text-free: no writing, letters, numbers, logos or watermark. Focus on the stated lesson objects; do not add students, decorative badges, explanatory arrows or captions. Keep the subject complete and easy to identify at small size.",
               "caption": "A threshold can support discussion of leaving or returning. It does not prove a theme by itself; connect the story’s beginning, choices and ending.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-3siz-e5384790",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "leaving-with-a-connection",
+                  "label": "Leaving with a connection",
+                  "description": "The suitcase suggests departure. At the doorway Leila also takes back the key and promises to visit.",
+                  "x": 40,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "th-quiz",
+                    "itemKey": "question-06524170d7"
+                  },
+                  "explain": {
+                    "resourceRef": "th-frames",
+                    "itemKey": "frame-08c03979b6"
+                  },
+                  "reading": {
+                    "resourceRef": "th-reading",
+                    "cue": "Leila accepted it",
+                    "glossaryRef": "th-glossary",
+                    "term": "Counterevidence"
+                  },
+                  "practice": {
+                    "question": "Which detail complicates the idea that Leila is cutting all ties?",
+                    "first": "She accepts the key again.",
+                    "second": "She lifts her suitcase to leave.",
+                    "correctIndex": 0,
+                    "hint": "Look for an action pointing toward a future visit."
+                  }
+                },
+                {
+                  "id": "an-open-ending",
+                  "label": "An open ending",
+                  "description": "The open door invites a question about what remains unsettled. Compare the final wave with the earlier argument.",
+                  "x": 61,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "th-quiz",
+                    "itemKey": "question-06524170d7"
+                  },
+                  "explain": {
+                    "resourceRef": "th-frames",
+                    "itemKey": "frame-08c03979b6"
+                  },
+                  "reading": {
+                    "resourceRef": "th-reading",
+                    "cue": "both stayed at the doorway",
+                    "glossaryRef": "th-glossary",
+                    "term": "Resolution"
+                  },
+                  "practice": {
+                    "question": "What does the text leave uncertain?",
+                    "first": "Whether Leila agrees to visit again",
+                    "second": "How relatives will handle the next dispute",
+                    "correctIndex": 1,
+                    "hint": "Separate the promise she makes from the one she avoids."
+                  }
+                }
+              ]
             },
             {
               "id": "thx-lesson-4",
@@ -335,6 +505,68 @@
                   "position": "top-center",
                   "anchorX": 50,
                   "anchorY": 55
+                }
+              ],
+              "explore": {
+                "imageHash": "img-4mb-e646d970",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-recurring-detail",
+                  "label": "A recurring detail",
+                  "description": "The repeated keys suggest comparing several scenes. Reread the story to count every appearance.",
+                  "x": 21,
+                  "y": 56,
+                  "check": {
+                    "resourceRef": "th-quiz",
+                    "itemKey": "question-a184dddae6"
+                  },
+                  "explain": {
+                    "resourceRef": "th-frames",
+                    "itemKey": "frame-daa8316f3a"
+                  },
+                  "reading": {
+                    "resourceRef": "th-reading",
+                    "cue": "a recurring element",
+                    "glossaryRef": "th-glossary",
+                    "term": "Motif"
+                  },
+                  "practice": {
+                    "question": "What makes the key useful for tracing a motif?",
+                    "first": "Its position on the first page alone",
+                    "second": "Its changing role in several scenes",
+                    "correctIndex": 1,
+                    "hint": "Track what Leila does with the object each time it appears."
+                  }
+                },
+                {
+                  "id": "an-old-expectation",
+                  "label": "An old expectation",
+                  "description": "In the dinner scene Leila grips the key when relatives expect her to settle their argument. That action adds tension to the idea of coming home.",
+                  "x": 48,
+                  "y": 24,
+                  "check": {
+                    "resourceRef": "th-quiz",
+                    "itemKey": "question-06524170d7"
+                  },
+                  "explain": {
+                    "resourceRef": "th-frames",
+                    "itemKey": "frame-50010b1cb0"
+                  },
+                  "reading": {
+                    "resourceRef": "th-reading",
+                    "cue": "Her hand closed",
+                    "glossaryRef": "th-glossary",
+                    "term": "Development"
+                  },
+                  "practice": {
+                    "question": "What new pressure appears in this scene?",
+                    "first": "Leila needs a new key to open the front door.",
+                    "second": "Relatives expect Leila to play her old role.",
+                    "correctIndex": 1,
+                    "hint": "Compare the relatives’ request with Leila’s wish to be seen differently."
+                  }
                 }
               ]
             }
@@ -929,22 +1161,26 @@
             "text": "The topic of this text is ____, but the claim it makes about that topic is that ____."
           },
           {
-            "text": "At the start, ____ believes ____. By the end, ____."
+            "text": "At the start, ____ believes ____. By the end, ____.",
+            "studyKey": "frame-50010b1cb0"
           },
           {
             "text": "The clearest evidence is the moment when ____, because it shows ____ rather than simply stating it."
           },
           {
-            "text": "____ repeats ____ times, and each time it carries more weight because ____."
+            "text": "____ repeats ____ times, and each time it carries more weight because ____.",
+            "studyKey": "frame-daa8316f3a"
           },
           {
-            "text": "The ending resolves or leaves open ____, which supports or complicates ____ because ____."
+            "text": "The ending resolves or leaves open ____, which supports or complicates ____ because ____.",
+            "studyKey": "frame-08c03979b6"
           },
           {
             "text": "The moment that fits my statement worst is ____. I can account for it because ____."
           },
           {
-            "text": "A reader could reasonably argue instead that ____; my claim is stronger because ____."
+            "text": "A reader could reasonably argue instead that ____; my claim is stronger because ____.",
+            "studyKey": "frame-0a8af3b035"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Developing | 5 — Analytical |\n|---|---|---|---|\n| Statement | Names a topic only | States a possible idea | States a precise idea supported by this work |\n| Development | Gives an isolated detail | Cites several relevant moments | Explains how moments build or complicate the idea |\n| Counterevidence | Ignores a conflicting detail | Notices a complication | Addresses it honestly and revises when needed |"
@@ -967,7 +1203,8 @@
               "Always obey your family, whatever the situation"
             ],
             "correctAnswer": "Loyalty to family can conflict with doing what is right",
-            "conceptLabel": "topic vs theme"
+            "conceptLabel": "topic vs theme",
+            "studyKey": "question-6ab27fdb44"
           },
           {
             "type": "mcq",
@@ -979,7 +1216,8 @@
               "A reader who disagrees"
             ],
             "correctAnswer": "Evidence showing how the work develops that idea",
-            "conceptLabel": "support a theme"
+            "conceptLabel": "support a theme",
+            "studyKey": "question-a184dddae6"
           },
           {
             "type": "mcq",
@@ -991,7 +1229,8 @@
               "Ignore it because themes are never stated"
             ],
             "correctAnswer": "Check it against events and other details in the work",
-            "conceptLabel": "explicit and implied theme"
+            "conceptLabel": "explicit and implied theme",
+            "studyKey": "question-d6aa124bf7"
           },
           {
             "type": "mcq",
@@ -1003,7 +1242,8 @@
               "The open door is part of the setting of the visit"
             ],
             "correctAnswer": "Leila keeps the key but sets limits on her role",
-            "conceptLabel": "where theme accumulates"
+            "conceptLabel": "where theme accumulates",
+            "studyKey": "question-06524170d7"
           },
           {
             "type": "mcq",
@@ -1027,7 +1267,8 @@
               "A brief account of Leila’s visit, changed response and ongoing bond"
             ],
             "correctAnswer": "A brief account of Leila’s visit, changed response and ongoing bond",
-            "conceptLabel": "summary is a different job"
+            "conceptLabel": "summary is a different job",
+            "studyKey": "question-d49208e672"
           },
           {
             "type": "mcq",
@@ -1039,7 +1280,8 @@
               "The teacher has to pick the more popular one"
             ],
             "correctAnswer": "A long text can support several themes, and both arguments can be strong",
-            "conceptLabel": "more than one theme can be right"
+            "conceptLabel": "more than one theme can be right",
+            "studyKey": "question-64adc91c5b"
           },
           {
             "type": "shortAnswer",
@@ -1135,6 +1377,68 @@
                   "position": "bottom-right",
                   "anchorX": 72,
                   "anchorY": 65
+                }
+              ],
+              "explore": {
+                "imageHash": "img-5a7-974288cb",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-claim-to-test",
+                  "label": "A claim to test",
+                  "description": "One reader might propose that belonging requires giving up independence. Another reader can point to a conflicting detail.",
+                  "x": 28,
+                  "y": 37,
+                  "check": {
+                    "resourceRef": "th-quiz",
+                    "itemKey": "question-6ab27fdb44"
+                  },
+                  "explain": {
+                    "resourceRef": "th-frames",
+                    "itemKey": "frame-0a8af3b035"
+                  },
+                  "reading": {
+                    "resourceRef": "th-reading",
+                    "cue": "against counterevidence",
+                    "glossaryRef": "th-glossary",
+                    "term": "Counterevidence"
+                  },
+                  "practice": {
+                    "question": "Which moment most challenges that proposed theme?",
+                    "first": "Leila keeps the key while setting a limit.",
+                    "second": "Leila returns to help her aunt with packing.",
+                    "correctIndex": 0,
+                    "hint": "Look for one moment where connection and a personal choice coexist."
+                  }
+                },
+                {
+                  "id": "compare-interpretations",
+                  "label": "Compare interpretations",
+                  "description": "The arrows invite readers to test competing ideas against the same story. Different readings can account for different parts of it.",
+                  "x": 71,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "th-quiz",
+                    "itemKey": "question-64adc91c5b"
+                  },
+                  "explain": {
+                    "resourceRef": "th-frames",
+                    "itemKey": "frame-0a8af3b035"
+                  },
+                  "reading": {
+                    "resourceRef": "th-reading",
+                    "cue": "multiple themes",
+                    "glossaryRef": "th-glossary",
+                    "term": "Theme"
+                  },
+                  "practice": {
+                    "question": "What would make a second interpretation persuasive?",
+                    "first": "It uses another word for the same topic.",
+                    "second": "It explains even the hard-to-fit details.",
+                    "correctIndex": 1,
+                    "hint": "Ask what the second claim explains about the beginning and the end."
+                  }
                 }
               ]
             },

@@ -106,6 +106,38 @@
             "label": "I took apart one real argument and named its parts",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ag-reading"
+          },
+          {
+            "resourceRef": "ag-glossary"
+          },
+          {
+            "resourceRef": "ag-anchor"
+          },
+          {
+            "resourceRef": "ag-outline"
+          },
+          {
+            "resourceRef": "ag-sort"
+          },
+          {
+            "resourceRef": "ag-frames"
+          },
+          {
+            "resourceRef": "ag-quiz"
+          },
+          {
+            "resourceRef": "ag-memory"
+          },
+          {
+            "resourceRef": "ag-faq"
+          },
+          {
+            "resourceRef": "ag-challenge"
+          }
         ]
       },
       "meta": "6th Grade • 4 goals • take apart a real argument"
@@ -140,7 +172,57 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Asset type: square AlloPack lesson illustration. A quiet small school library interior, book shelves, a round reading table and several chairs, with afternoon light through windows. No people. Screenprinted paper collage with layered geometric shapes and warm teal and ochre ink. All book spines completely blank, no signage. Text-free: no writing, letters, numbers, logos or watermark. Focus on the stated lesson objects; do not add students, decorative badges, explanatory arrows or captions. Keep the subject complete and easy to identify at small size.",
               "caption": "The fictional library proposal asks for later opening hours. A picture establishes the setting; attendance records, costs and a clear explanation are needed to evaluate the proposal.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1v87-3db42809",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "library-table",
+                  "x": 50,
+                  "y": 58,
+                  "label": "Setting, not evidence",
+                  "description": "This library room introduces the fictional proposal, but a pleasant picture cannot tell you attendance, staffing costs, or whether later hours are needed.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "relevance"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "claim-vs-fact"
+                  },
+                  "practice": {
+                    "question": "What can this picture of a pleasant room establish by itself?",
+                    "first": "How many students need later hours",
+                    "second": "What the room looks like",
+                    "correctIndex": 1,
+                    "hint": "Separate what you can see from what the proposal needs to show."
+                  }
+                },
+                {
+                  "id": "library-shelves",
+                  "x": 18,
+                  "y": 38,
+                  "label": "Ask for records",
+                  "description": "To evaluate \"keep the library open until five,\" check real usage logs, staffing limits, and who would use the extra hour.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "relevance"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "source-evidence"
+                  },
+                  "practice": {
+                    "question": "Which record best tests demand for later hours?",
+                    "first": "The number of books on the shelves",
+                    "second": "Requests for study space after closing",
+                    "correctIndex": 1,
+                    "hint": "Consider the time of day in the proposal."
+                  }
+                }
+              ]
             },
             {
               "id": "agx-lesson-2",
@@ -165,6 +247,68 @@
                   "position": "center",
                   "anchorX": 50,
                   "anchorY": 72
+                }
+              ],
+              "explore": {
+                "imageHash": "img-9cf-93304839",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "top-claim",
+                  "x": 50,
+                  "y": 31,
+                  "label": "Claim at the top",
+                  "description": "The top box represents the position or action the writer wants the audience to accept.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "claim-vs-fact"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "claim-vs-fact"
+                  },
+                  "practice": {
+                    "question": "Which sentence belongs in the claim box for a proposal?",
+                    "first": "The library should stay open until five.",
+                    "second": "The library has three study tables.",
+                    "correctIndex": 0,
+                    "hint": "Look for an action the writer wants someone to take."
+                  },
+                  "reading": {
+                    "resourceRef": "ag-reading",
+                    "cue": "the writer wants",
+                    "glossaryRef": "ag-glossary",
+                    "term": "Claim"
+                  }
+                },
+                {
+                  "id": "support-boxes",
+                  "x": 50,
+                  "y": 73,
+                  "label": "Supporting evidence",
+                  "description": "The lower boxes represent reasons and evidence holding up the claim — real arguments may need more or fewer supports depending on the claim.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "evaluate-support"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "source-evidence"
+                  },
+                  "practice": {
+                    "question": "What belongs in the boxes beneath a proposal?",
+                    "first": "Reasons and evidence for it",
+                    "second": "The proposal repeated in new words",
+                    "correctIndex": 0,
+                    "hint": "Ask what gives a reader grounds to agree."
+                  },
+                  "reading": {
+                    "resourceRef": "ag-reading",
+                    "cue": "Evidence is information used as support",
+                    "glossaryRef": "ag-glossary",
+                    "term": "Evidence"
+                  }
                 }
               ]
             }
@@ -309,6 +453,78 @@
                   "anchorX": 50,
                   "anchorY": 52
                 }
+              ],
+              "explore": {
+                "imageHash": "img-3xr-34996204",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "left-evidence",
+                  "x": 26,
+                  "y": 68,
+                  "label": "Evidence pillar",
+                  "description": "Facts, records, or quotations sit on one side — true details alone do not explain why the claim follows.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "missing-reasoning"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "source-evidence"
+                  },
+                  "practice": {
+                    "question": "Which item belongs on the evidence side of the bridge?",
+                    "first": "The writer’s proposed hours",
+                    "second": "A dated record of student visits",
+                    "correctIndex": 1,
+                    "hint": "Look for something a second reader can check."
+                  }
+                },
+                {
+                  "id": "bridge-plank",
+                  "x": 50,
+                  "y": 52,
+                  "label": "Reasoning bridge",
+                  "description": "Reasoning is the bridge explaining how the evidence supports the claim — and noting where limits or gaps remain.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "missing-reasoning"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "missing-reasoning"
+                  },
+                  "practice": {
+                    "question": "Which sentence supplies reasoning for a longer day?",
+                    "first": "The library should stay open later.",
+                    "second": "Students turned away at closing could study in the extra hour.",
+                    "correctIndex": 1,
+                    "hint": "Find the sentence that explains why the evidence matters."
+                  }
+                },
+                {
+                  "id": "right-claim",
+                  "x": 74,
+                  "y": 68,
+                  "label": "Claim pillar",
+                  "description": "The conclusion stands only if both the evidence and the reasoning bridge linking to it hold up.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "missing-reasoning"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "evaluate-support"
+                  },
+                  "practice": {
+                    "question": "What should a reader check before accepting the conclusion?",
+                    "first": "Whether the conclusion appears in bold",
+                    "second": "Whether the reasoning connects the facts to it",
+                    "correctIndex": 1,
+                    "hint": "Follow the bridge all the way from the evidence."
+                  }
+                }
               ]
             },
             {
@@ -328,6 +544,56 @@
                   "position": "top-center",
                   "anchorX": 33,
                   "anchorY": 38
+                }
+              ],
+              "explore": {
+                "imageHash": "img-at3-3960498d",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "source-book",
+                  "x": 32,
+                  "y": 40,
+                  "label": "Original source",
+                  "description": "Trace information back to where it came from so another reader can find and verify it.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "evaluate-support"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "source-evidence"
+                  },
+                  "practice": {
+                    "question": "How could a reader check a surprising quotation?",
+                    "first": "Find the original passage and read around it.",
+                    "second": "Count the number of sites that repeat it.",
+                    "correctIndex": 0,
+                    "hint": "Several copies can all trace back to the same mistake."
+                  }
+                },
+                {
+                  "id": "extracted-note",
+                  "x": 85,
+                  "y": 74,
+                  "label": "Cited detail",
+                  "description": "Keep enough source detail with each extracted fact so its context and limits are never lost.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "evaluate-support"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "source-evidence"
+                  },
+                  "practice": {
+                    "question": "Which note is easier to verify later?",
+                    "first": "A figure with its date, source and page",
+                    "second": "A figure with an exclamation mark",
+                    "correctIndex": 0,
+                    "hint": "Imagine trying to find the same number tomorrow."
+                  }
                 }
               ]
             }
@@ -441,6 +707,56 @@
                   "anchorX": 50,
                   "anchorY": 60
                 }
+              ],
+              "explore": {
+                "imageHash": "img-3mf-da69a89f",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "evidence-side",
+                  "x": 26,
+                  "y": 68,
+                  "label": "True fact offered",
+                  "description": "Even an accurate fact leaves an argument incomplete when the bridge to the conclusion is missing.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "missing-reasoning"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "missing-reasoning"
+                  },
+                  "practice": {
+                    "question": "A survey result is accurate. What does the writer still need to explain?",
+                    "first": "Why it supports the proposed change",
+                    "second": "Why it contains a number",
+                    "correctIndex": 0,
+                    "hint": "Look for a link between what was measured and what should happen."
+                  }
+                },
+                {
+                  "id": "unbridged-claim",
+                  "x": 74,
+                  "y": 68,
+                  "label": "Unconnected claim",
+                  "description": "Spot the empty space between evidence and claim: ask what explanation is missing and what else the fact could fit.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "missing-reasoning"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "missing-reasoning"
+                  },
+                  "practice": {
+                    "question": "What question belongs in the gap on this bridge?",
+                    "first": "How can I repeat my claim?",
+                    "second": "How does that fact lead to this claim?",
+                    "correctIndex": 1,
+                    "hint": "The missing part connects two ideas already on the page."
+                  }
+                }
               ]
             },
             {
@@ -466,6 +782,62 @@
                   "position": "center-right",
                   "anchorX": 72,
                   "anchorY": 65
+                }
+              ],
+              "explore": {
+                "imageHash": "img-dnb-badc0a4a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "main-position",
+                  "x": 28,
+                  "y": 37,
+                  "label": "Main claim",
+                  "description": "State your own claim clearly, then listen closely to the strongest objection rather than a weak caricature.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "counterclaim"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "counterclaim"
+                  },
+                  "practice": {
+                    "question": "Which response shows you understood a fair objection?",
+                    "first": "Choose the weakest version of the concern.",
+                    "second": "Explain the concern in words its author would accept.",
+                    "correctIndex": 1,
+                    "hint": "Try stating the strongest reason someone might disagree."
+                  }
+                },
+                {
+                  "id": "opposing-view",
+                  "x": 72,
+                  "y": 65,
+                  "label": "Fair counterclaim",
+                  "description": "A well-supported response explains how your proposal handles a serious objection without pretending every opposing view vanishes.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "counterclaim"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "counterclaim"
+                  },
+                  "practice": {
+                    "question": "How could a writer answer a concern about staffing costs?",
+                    "first": "Show a costed schedule for the extra hour.",
+                    "second": "Repeat that students enjoy reading.",
+                    "correctIndex": 0,
+                    "hint": "Address the particular problem the other person raised."
+                  },
+                  "reading": {
+                    "resourceRef": "ag-reading",
+                    "cue": "A counterclaim is an opposing claim",
+                    "glossaryRef": "ag-glossary",
+                    "term": "Counterclaim"
+                  }
                 }
               ]
             }
@@ -792,22 +1164,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "The writer claims that ____."
+            "text": "The writer claims that ____.",
+            "studyKey": "claim-vs-fact"
           },
           {
-            "text": "The evidence offered is ____, which came from ____."
+            "text": "The evidence offered is ____, which came from ____.",
+            "studyKey": "source-evidence"
           },
           {
-            "text": "This evidence supports the claim because ____."
+            "text": "This evidence supports the claim because ____.",
+            "studyKey": "missing-reasoning"
           },
           {
-            "text": "This evidence does NOT settle it, because it would fit ____ just as well."
+            "text": "This evidence does NOT settle it, because it would fit ____ just as well.",
+            "studyKey": "relevance"
           },
           {
-            "text": "Someone who disagreed would say ____."
+            "text": "Someone who disagreed would say ____.",
+            "studyKey": "counterclaim"
           },
           {
-            "text": "The strongest part of this argument is ____, and the weakest is ____."
+            "text": "The strongest part of this argument is ____, and the weakest is ____.",
+            "studyKey": "evaluate-support"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Getting There | 5 — Evaluator |\n|---|---|---|---|\n| Finding the parts | Names the topic | Names claim and evidence | Names claim, evidence and reasoning, and quotes each |\n| Testing the link | Accepts the evidence | Says whether it is relevant | Shows a different conclusion the same evidence would fit |\n| The other side | Not mentioned | States an objection | States the strongest objection fairly, then answers it |"
@@ -830,7 +1208,15 @@
               "Nothing; current use settles the best closing time"
             ],
             "correctAnswer": "A link from current use to later hours, with limits",
-            "conceptLabel": "reasoning is the missing part"
+            "conceptLabel": "reasoning is the missing part",
+            "studyKey": "missing-reasoning",
+            "optionFeedback": [
+              "The argument gives a claim and a usage number, yet never explains why 3–4 PM use shows students need the library open until 5 PM or what limits apply.",
+              "The policy claim is already there (\"Keep the library open until five\"); what is missing is the reasoning connecting the data to that policy.",
+              "The writer already offered a usage record (\"Forty students used it after three\"); the missing piece is the link to later closing hours.",
+              "Knowing students use the library after three does not automatically prove five o’clock is the right closing time without reasoning and limits."
+            ],
+            "transferPrompt": "Fictional argument: \"Our school should build a second bike rack. Thirty students rode bikes to school today.\" Identify the claim, the evidence, and the missing reasoning link."
           },
           {
             "type": "mcq",
@@ -842,7 +1228,15 @@
               "The library should stay open later"
             ],
             "correctAnswer": "The library should stay open later",
-            "conceptLabel": "types of claims"
+            "conceptLabel": "types of claims",
+            "studyKey": "claim-vs-fact",
+            "optionFeedback": [
+              "A posted opening time of 8:15 is a verifiable fact about current schedules, not a proposal for action.",
+              "A bus timetable listing 7:52 states a current schedule fact rather than arguing what should happen.",
+              "Reporting 62 student visits is a factual record that could serve as evidence, not a proposed action.",
+              "\"The library should stay open later\" proposes a policy change — that is a claim to be supported by evidence and reasoning."
+            ],
+            "transferPrompt": "Write one factual observation about your school cafeteria and one policy claim proposing an action, and explain why the claim needs evidence and reasoning."
           },
           {
             "type": "mcq",
@@ -854,7 +1248,15 @@
               "It is a number rather than a story or a quotation"
             ],
             "correctAnswer": "It bears on this particular claim, not just the topic",
-            "conceptLabel": "relevance is about the claim"
+            "conceptLabel": "relevance is about the claim",
+            "studyKey": "relevance",
+            "optionFeedback": [
+              "A recent, famous source can still be off-point if its facts do not actually support the specific claim being argued.",
+              "An engaging fact might grab attention without proving anything about the writer’s claim.",
+              "Relevant evidence connects directly to the specific claim being tested, not merely the same general topic.",
+              "Stories, quotations, and records can all be relevant — relevance depends on whether the detail bears on the claim, not whether it is a number."
+            ],
+            "transferPrompt": "Claim: \"Adding a quiet reading corner will help students finish independent books.\" Give one detail about the library that is true and on-topic, yet NOT relevant to this specific claim."
           },
           {
             "type": "mcq",
@@ -866,7 +1268,15 @@
               "Prove that every opposing view is false"
             ],
             "correctAnswer": "Explain how it handles a serious objection",
-            "conceptLabel": "counterclaims strengthen"
+            "conceptLabel": "counterclaims strengthen",
+            "studyKey": "counterclaim",
+            "optionFeedback": [
+              "Even strong arguments rarely convince every reader; addressing a counterclaim clarifies how the proposal handles real concerns.",
+              "Responding to a counterclaim never replaces checking whether the main evidence is accurate and relevant.",
+              "Addressing a serious objection fairly shows the writer understands tradeoffs and explains how the proposal handles them.",
+              "Answering one objection does not prove every opposing perspective is false — real decisions often weigh competing priorities."
+            ],
+            "transferPrompt": "Suppose you argue that your school should add 10 minutes to recess. State the strongest fair counterclaim a principal might raise, and write one reasoned response."
           },
           {
             "type": "mcq",
@@ -878,7 +1288,15 @@
               "Trust the evidence that appears first in the argument"
             ],
             "correctAnswer": "Check sources, relevance, reasoning and other explanations",
-            "conceptLabel": "reasoning is the missing part"
+            "conceptLabel": "reasoning is the missing part",
+            "studyKey": "evaluate-support",
+            "optionFeedback": [
+              "Familiar sources can still omit limits or alternative explanations; thorough evaluation checks the evidence itself.",
+              "Strong evaluation checks where evidence came from, whether it is relevant, how the reasoning connects it, and what else could explain it.",
+              "A long list of poorly gathered or irrelevant examples does not make an argument sound.",
+              "Where evidence appears in a paragraph says nothing about whether its source, relevance, and reasoning hold up."
+            ],
+            "transferPrompt": "A flyer claims a new study app \"boosted grades\" and cites one enthusiastic student quote. List three questions you should ask to evaluate that support thoroughly."
           },
           {
             "type": "shortAnswer",
@@ -958,7 +1376,57 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Asset type: square AlloPack lesson illustration. A simple school cooking-club workbench: mixing bowl, wooden spoon, cutting board, whole tomato and cucumber, a small pot and folded apron. No knives, flames or people. Screenprinted paper collage, clear grouped objects, warm teal and ochre ink, cream background. No packaging or text. Text-free: no writing, letters, numbers, logos or watermark. Focus on the stated lesson objects; do not add students, decorative badges, explanatory arrows or captions. Keep the subject complete and easy to identify at small size.",
               "caption": "These objects introduce a fictional cooking-club proposal. An appealing activity picture is not evidence that a school should fund it; examine the proposal’s reasons and sources.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1zdj-b241838a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "cooking-bowl",
+                  "x": 28,
+                  "y": 34,
+                  "label": "Appealing topic",
+                  "description": "Bowls and fresh ingredients introduce the fictional cooking-club proposal, yet liking an activity is not proof a school should fund it.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "relevance"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "relevance"
+                  },
+                  "practice": {
+                    "question": "Does a bowl of ingredients show enough students will join a cooking club?",
+                    "first": "No, evidence of interest is missing.",
+                    "second": "Yes, ingredients prove students will attend.",
+                    "correctIndex": 0,
+                    "hint": "Which part of the proposal concerns people?"
+                  }
+                },
+                {
+                  "id": "cooking-apron",
+                  "x": 82,
+                  "y": 70,
+                  "label": "Check costs & sources",
+                  "description": "Evaluate any funding proposal by checking student demand, budget limits, safety rules, and where the numbers came from.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "evaluate-support"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "evaluate-support"
+                  },
+                  "practice": {
+                    "question": "Which pair would help decide whether to fund the club?",
+                    "first": "Apron colors and a list of recipes",
+                    "second": "Sign-up numbers and an itemized budget",
+                    "correctIndex": 1,
+                    "hint": "Test both demand and what the school could afford."
+                  }
+                }
+              ]
             },
             {
               "id": "agx-lesson-8",
@@ -977,6 +1445,66 @@
                   "position": "top-center",
                   "anchorX": 50,
                   "anchorY": 77
+                }
+              ],
+              "explore": {
+                "imageHash": "img-603-c1a6e5ab",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "relevant-card",
+                  "x": 29,
+                  "y": 32,
+                  "label": "Relevant support",
+                  "description": "Relevant evidence connects directly to the particular claim at the bottom, helping test whether the claim holds up.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "relevance"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "missing-reasoning"
+                  },
+                  "practice": {
+                    "question": "For a claim about after-school study space, which detail is relevant?",
+                    "first": "How many authors visited last year",
+                    "second": "How many students cannot find a seat after school",
+                    "correctIndex": 1,
+                    "hint": "Match the issue and the time in the claim."
+                  },
+                  "reading": {
+                    "resourceRef": "ag-reading",
+                    "cue": "Evidence is relevant when it bears",
+                    "glossaryRef": "ag-glossary",
+                    "term": "Relevant"
+                  }
+                },
+                {
+                  "id": "off-point-card",
+                  "x": 71,
+                  "y": 32,
+                  "label": "Off-point detail",
+                  "description": "A true fact about the general topic fails to connect if it does not actually bear on this specific claim.",
+                  "check": {
+                    "resourceRef": "ag-quiz",
+                    "itemKey": "relevance"
+                  },
+                  "explain": {
+                    "resourceRef": "ag-frames",
+                    "itemKey": "relevance"
+                  },
+                  "practice": {
+                    "question": "A true fact fits either side equally well. What is missing?",
+                    "first": "A reason it favors this claim",
+                    "second": "A more colorful way to present it",
+                    "correctIndex": 0,
+                    "hint": "Ask whether the same fact would work for the opposite proposal."
+                  },
+                  "reading": {
+                    "resourceRef": "ag-reading",
+                    "cue": "The wall color will not settle"
+                  }
                 }
               ]
             }

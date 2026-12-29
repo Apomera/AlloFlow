@@ -82,7 +82,7 @@ export function installShadowDomHelpers() {
 // Gate WCAG 2.2 target size before changing layout, then verify that content
 // and functionality survive the WCAG 1.4.12 normative spacing overrides in
 // the already-rendered 320px fleet fixture. Intentional inner scrollers remain
-// allowed; only document-level overflow fails the reflow gate.
+// allowed. Include the real modal when the host fixes it to the viewport.
 export async function auditTextSpacingReflow(page) {
   const targetSize = await auditTargetSize(page);
   if (targetSize.failures.length > 0) {
@@ -107,8 +107,9 @@ export async function auditTextSpacingReflow(page) {
   const measureReflow = () => page.evaluate(() => {
     const { composedParent, deepQueryAll } = window.__alloShadowDom;
     const clientWidth = document.documentElement.clientWidth;
-    const scrollWidth = document.documentElement.scrollWidth;
     const root = document.querySelector('#tool-root');
+    const shellOverflow = root?.hasAttribute('data-stem-tool-shell') ? root.scrollWidth - root.clientWidth : 0;
+    const scrollWidth = Math.max(document.documentElement.scrollWidth, clientWidth + shellOverflow);
     const offenders = scrollWidth > clientWidth
       ? (root ? [root, ...deepQueryAll(root, '*')] : [])
           .map((element) => {

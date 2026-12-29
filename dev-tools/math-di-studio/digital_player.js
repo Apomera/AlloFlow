@@ -444,8 +444,17 @@
    }
    return fragment.textContent.replace(/\s+/g,' ').trim();
   }).filter(Boolean).reduce((s,t)=>s+(s?/[.?!]$/.test(s)?' ':'. ':'')+t,'');
+  const slowVoiceOn=()=>{
+   try{
+    if(document.documentElement&&document.documentElement.dataset&&document.documentElement.dataset.udlSlow==='1')return true;
+    const raw=window.localStorage&&window.localStorage.getItem('alloflow-packets-udl/1');
+    if(!raw)return false;
+    const p=JSON.parse(raw,(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v);
+    return !!(p&&p.slow===true);
+   }catch{return false}
+  };
   const u=new SpeechSynthesisUtterance(message);
-  u.voice=voice;u.lang=voice.lang;u.rate=.9;
+  u.voice=voice;u.lang=voice.lang;u.rate=slowVoiceOn()?0.85:.9;
   speaking=u;reading=button;button.textContent='Stop';button.setAttribute('aria-label','Stop reading');
   const finish=()=>{
    if(reading!==button||speaking!==u)return;

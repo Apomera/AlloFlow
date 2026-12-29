@@ -1300,11 +1300,28 @@ function MaineSldPracticePanel(props) {
       if (event.defaultPrevented || !root.isConnected || stack[stack.length - 1] !== trap) return;
       if (event.nativeEvent && event.nativeEvent.isComposing || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") {
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
         if (confirmRef.current) {
           setConfirm(null);
-        } else if (toolsOpenRef.current) {
+          return;
+        }
+        if (root.querySelector('[data-msld-listen="true"][aria-pressed="true"]')) {
+          if (typeof stopMsldSpeechRef.current === "function") stopMsldSpeechRef.current();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+        if (openDetails && root.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
+        if (toolsOpenRef.current) {
           setToolsOpen(false);
           if (toolsToggleRef.current) toolsToggleRef.current.focus();
         } else {
@@ -1918,7 +1935,26 @@ function MaineSldPracticePanel(props) {
     const fn = props.onBack || props.onClose;
     if (typeof fn === "function") fn();
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "msld", lang: "en", "data-dark": dark, "data-help-key": "maine_sld_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, "data-testid": "maine-sld-panel", role: "dialog", "aria-modal": "true", "aria-labelledby": "msld-title", "aria-describedby": "msld-intro", ref: dialogRef, tabIndex: -1 }, /* @__PURE__ */ React.createElement("style", null, SLD_STYLE), /* @__PURE__ */ React.createElement("div", { className: "msld-shell", inert: confirm ? "" : void 0, "aria-hidden": confirm ? true : void 0 }, /* @__PURE__ */ React.createElement("header", { className: "msld-head", role: "presentation" }, /* @__PURE__ */ React.createElement("div", { className: "msld-head-row" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "msld-kicker" }, "Leadership Hub / Professional learning"), /* @__PURE__ */ React.createElement("h1", { id: "msld-title" }, "Maine SLD Case Lab"), /* @__PURE__ */ React.createElement("p", { className: "msld-subtitle", id: "msld-intro" }, bt("Examine a fictional record. Weigh the evidence. Explain a defensible decision path."))), /* @__PURE__ */ React.createElement("div", { className: "msld-head-actions" }, canOpenMsldReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-msld-reading-settings": "true", "data-help-key": "maine_sld_reading_settings", "aria-haspopup": "dialog", onClick: openMsldReadingSettings, "aria-label": t("reading_settings.title", "Reading settings"), title: t("reading_settings.title", "Reading settings") }, "Aa"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-msld-listen": "true", "data-help-key": "maine_sld_listen", "aria-pressed": isSpeaking, onClick: toggleMsldSpeech }, isSpeaking ? t("common.stop", "Stop") : t("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", ref: toolsToggleRef, "data-testid": "worksheet-tools-toggle", "data-help-key": "maine_sld_tools", "aria-expanded": toolsOpen, "aria-controls": "msld-worksheet-tools", onClick: () => setToolsOpen((open) => !open) }, "Worksheet tools ", toolsOpen ? "−" : "+"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleMsldBack }, "Leadership Hub"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleMsldClose, "aria-label": t("maineSldPractice.a11y_close_maine_sld_case_lab", "Close Maine SLD Case Lab") }, "Close ✕"))), /* @__PURE__ */ React.createElement("div", { className: "msld-worksheet-tools", id: "msld-worksheet-tools", "data-testid": "worksheet-tools-menu", role: "region", "aria-label": t("maineSldPractice.a11y_worksheet_tools", "Worksheet tools"), hidden: !toolsOpen }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: copyLink }, "Copy activity link"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-testid": "export-reflection", onClick: download }, "Download worksheet"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: print }, "Print"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+  return /* @__PURE__ */ React.createElement("div", { className: "msld", lang: "en", "data-dark": dark, "data-help-key": "maine_sld_panel", "data-reading-theme": readingTheme && readingTheme !== "default" ? readingTheme : void 0, "data-testid": "maine-sld-panel", role: "dialog", "aria-modal": "true", "aria-labelledby": "msld-title", "aria-describedby": "msld-intro", ref: dialogRef, tabIndex: -1 }, /* @__PURE__ */ React.createElement("style", null, SLD_STYLE), /* @__PURE__ */ React.createElement("div", { className: "msld-shell", inert: confirm ? "" : void 0, "aria-hidden": confirm ? true : void 0 }, /* @__PURE__ */ React.createElement("header", { className: "msld-head", role: "presentation" }, /* @__PURE__ */ React.createElement("div", { className: "msld-head-row" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "msld-kicker" }, "Leadership Hub / Professional learning"), /* @__PURE__ */ React.createElement("h1", { id: "msld-title" }, "Maine SLD Case Lab"), /* @__PURE__ */ React.createElement("p", { className: "msld-subtitle", id: "msld-intro" }, bt("Examine a fictional record. Weigh the evidence. Explain a defensible decision path."))), /* @__PURE__ */ React.createElement("div", { className: "msld-head-actions", "data-msld-header-actions": "true", onKeyDown: (e) => {
+    if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+    const btns = Array.from(e.currentTarget.querySelectorAll("button:not([disabled])")).filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true");
+    const cur = btns.indexOf(e.target);
+    if (cur < 0 || btns.length < 2) return;
+    let rtl = false;
+    try {
+      rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    } catch (_) {
+      rtl = false;
+    }
+    let next = cur;
+    if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = btns.length - 1;
+    else if (e.key === "ArrowRight" && !rtl || e.key === "ArrowLeft" && rtl) next = (cur + 1) % btns.length;
+    else next = (cur - 1 + btns.length) % btns.length;
+    e.preventDefault();
+    btns[next]?.focus();
+  } }, canOpenMsldReadingSettings && /* @__PURE__ */ React.createElement("button", { type: "button", "data-msld-reading-settings": "true", "data-help-key": "maine_sld_reading_settings", "aria-haspopup": "dialog", onClick: openMsldReadingSettings, "aria-label": t("reading_settings.title", "Reading settings"), title: t("reading_settings.title", "Reading settings") }, "Aa"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-msld-listen": "true", "data-help-key": "maine_sld_listen", "aria-pressed": isSpeaking, onClick: toggleMsldSpeech }, isSpeaking ? t("common.stop", "Stop") : t("common.listen", "Listen")), /* @__PURE__ */ React.createElement("button", { type: "button", ref: toolsToggleRef, "data-testid": "worksheet-tools-toggle", "data-help-key": "maine_sld_tools", "aria-expanded": toolsOpen, "aria-controls": "msld-worksheet-tools", onClick: () => setToolsOpen((open) => !open) }, "Worksheet tools ", toolsOpen ? "−" : "+"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleMsldBack }, "Leadership Hub"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: handleMsldClose, "aria-label": t("maineSldPractice.a11y_close_maine_sld_case_lab", "Close Maine SLD Case Lab") }, "Close ✕"))), /* @__PURE__ */ React.createElement("div", { className: "msld-worksheet-tools", id: "msld-worksheet-tools", "data-testid": "worksheet-tools-menu", role: "region", "aria-label": t("maineSldPractice.a11y_worksheet_tools", "Worksheet tools"), hidden: !toolsOpen }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: copyLink }, "Copy activity link"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-testid": "export-reflection", onClick: download }, "Download worksheet"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: print }, "Print"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
     if (fileRef.current) fileRef.current.click();
   } }, "Restore worksheet"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-testid": "reset-reflection", onClick: () => setConfirm({ kind: "reset", title: "Reset this case?", body: "This clears the selected findings, notes, and debrief state for " + (current.title || current.name) + ". Your other cases stay intact." + (work.priorRecordWork ? " Your archived earlier-record work is also preserved." : ""), action: () => {
     setParticipantReturn(null);

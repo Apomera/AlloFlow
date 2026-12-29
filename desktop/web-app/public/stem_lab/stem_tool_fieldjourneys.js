@@ -2353,6 +2353,65 @@
     const crisisBanner = crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === "function" ? window.SelHub.renderCrisisResources(React.createElement, ctx.gradeBand || "high") : null;
     const themeObj = ctx && typeof ctx.theme === "object" && ctx.theme !== null ? ctx.theme : null;
     const resolvedTheme = typeof ctx.theme === "string" ? ctx.theme : ctx.isContrast || themeObj?.isContrast ? "contrast" : ctx.isDark || themeObj?.isDark ? "dark" : "light";
+    const exportFieldJourneysSheetHtml = () => {
+      const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      const td = ctx && ctx.toolData && typeof ctx.toolData === "object" && !Array.isArray(ctx.toolData) ? ctx.toolData : {};
+      const fj = td.fieldJourneys && typeof td.fieldJourneys === "object" && !Array.isArray(td.fieldJourneys) ? td.fieldJourneys : {};
+      const campaignVal = typeof fj.campaign === "string" && fj.campaign.trim()
+        ? fj.campaign.trim()
+        : typeof ctx.journeyEntry === "string" && ctx.journeyEntry.trim()
+          ? ctx.journeyEntry.trim()
+          : ctx.journeyEntry && typeof ctx.journeyEntry.campaign === "string" && ctx.journeyEntry.campaign.trim()
+            ? ctx.journeyEntry.campaign.trim()
+            : "Watershed / Grove Explorer";
+      const focusVal = typeof fj.focus === "string" && fj.focus.trim() ? fj.focus.trim() : "Headwater Streams & Watershed Health";
+      const decisionCount = Array.isArray(fj.decisions) ? fj.decisions.length : (td.practiceJourneys && Array.isArray(td.practiceJourneys.records) ? td.practiceJourneys.records.length : 0);
+      const hubLabel = kind === "sel" ? "Practice Journeys (SEL)" : "Field Journeys (Ecology & Environment)";
+      const metaRows = [
+        ["Journey Hub", hubLabel],
+        ["Active Campaign", campaignVal],
+        ["Field Investigation Focus", focusVal],
+        ["Recorded Field Decisions", String(decisionCount)],
+        ["Active Display Theme", String(resolvedTheme)]
+      ].map((r) => '<tr><th scope="row">' + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>").join("");
+      const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+        '<meta name="referrer" content="no-referrer"><title>Field Journeys Lab Sheet</title>' +
+        "<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#065f46;margin:0 0 6px;}h2{color:#047857;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfdf5;}.box{border:1.5px solid #059669;border-radius:8px;padding:12px;background:#ecfdf5;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>" +
+        "<h1>AlloFlow Field Journeys Lab Sheet</h1>" +
+        "<p>Zero-PII printable offline ecology field journal \u00B7 Watershed systems, habitat trade-offs, and evidence-based field decisions.</p>" +
+        '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+        "<table><tbody>" + metaRows + "</tbody></table>" +
+        "<h2>Watershed &amp; Ecosystem Field Guide</h2><table><thead><tr><th>System Factor</th><th>Field Observation Question</th></tr></thead><tbody>" +
+        "<tr><td><strong>Headwater Shade &amp; Temp</strong></td><td>Cold-water species such as brook trout experience stress near 21\u00B0C (70\u00B0F); how does canopy shade protect stream temperature?</td></tr>" +
+        "<tr><td><strong>Runoff &amp; Riparian Buffers</strong></td><td>How do vegetated banks filter sediment and nutrients before water reaches downstream reaches?</td></tr>" +
+        "<tr><td><strong>Stewardship Trade-Offs</strong></td><td>Which stakeholders benefit or face costs under each landscape decision, and what evidence supports your choice?</td></tr>" +
+        "</tbody></table>" +
+        '<div class="box"><strong>Student Field Journal Reflection</strong>' +
+        "<p>1. Record one upstream choice you made in this campaign and trace its downstream ecological effect:<br>________________________________________________________________________</p>" +
+        "<p>2. What additional field measurement would strengthen your watershed recommendation?<br>________________________________________________________________________</p></div>" +
+        "</main></body></html>";
+      try {
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "alloflow-fieldjourneys-lab-sheet.html";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+        const tFn = (k, fb) => {
+          try { const v = typeof ctx.t === "function" ? ctx.t(k, fb) : null; return v == null ? fb : v; } catch (_) { return fb; }
+        };
+        if (typeof ctx.announceToSR === "function") ctx.announceToSR(tFn("stem.fieldjourneys.sr_sheet_exported", "Exported printable zero-PII Field Journeys Lab Sheet (.html)."));
+        if (typeof ctx.addToast === "function") ctx.addToast(tFn("stem.fieldjourneys.toast_sheet_exported", "Field Journeys Lab Sheet (.html) downloaded"), "success");
+      } catch (_) {}
+    };
+    const tLabel = (k, fb) => {
+      try { const v = typeof ctx.t === "function" ? ctx.t(k, fb) : null; return v == null ? fb : v; } catch (_) { return fb; }
+    };
     return React.createElement(
       React.Fragment,
       null,
@@ -2363,7 +2422,47 @@
         "data-journey-hub": kind,
         "data-theme": resolvedTheme,
         style: { width: "100%", minWidth: 0 }
+      }),
+      React.createElement(FieldJourneysSheetExportBar, {
+        React,
+        isDark: resolvedTheme === "dark",
+        isContrast: resolvedTheme === "contrast",
+        onExport: exportFieldJourneysSheetHtml,
+        ariaLabel: tLabel("stem.fieldjourneys.export_lab_sheet_aria", "Export printable zero-PII Field Journeys Lab Sheet HTML"),
+        label: "\uD83D\uDDA8\uFE0F " + tLabel("stem.fieldjourneys.export_lab_sheet", "Lab Sheet (.html)")
       })
+    );
+  }
+
+  function FieldJourneysSheetExportBar(p) {
+    const R = p.React;
+    const [mounted, setMounted] = R.useState(false);
+    R.useEffect(() => { setMounted(true); }, []);
+    if (!mounted) return null;
+    const btnStyle = p.isContrast
+      ? { background: "#000000", color: "#ffff00", border: "2px solid #ffff00", borderRadius: 10, minHeight: 44, padding: "8px 14px", fontWeight: 800, fontSize: 13, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }
+      : p.isDark
+        ? { background: "#064e3b", color: "#d1fae5", border: "1px solid #34d399", borderRadius: 10, minHeight: 44, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }
+        : { background: "#ecfdf5", color: "#065f46", border: "1px solid #059669", borderRadius: 10, minHeight: 44, padding: "8px 14px", fontWeight: 700, fontSize: 13, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 };
+    return R.createElement(
+      "div",
+      {
+        "data-fieldjourneys-sheet-bar": "1",
+        style: { display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, padding: "8px 12px", marginTop: 8, flexWrap: "wrap" }
+      },
+      R.createElement(
+        "button",
+        {
+          type: "button",
+          "data-print-sheet": "1",
+          "data-fieldjourneys-export": "sheet",
+          onClick: p.onExport,
+          "aria-label": p.ariaLabel,
+          title: p.ariaLabel,
+          style: btnStyle
+        },
+        p.label
+      )
     );
   }
 

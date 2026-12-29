@@ -31,7 +31,7 @@ const makeT = strings => (key, params) => {
 };
 const t = makeT(STRINGS);
 const helperSlice = sliceBetween(host, 'function _alloNormalizeDirectionsData(', 'let globalAudioCtx');
-const { normalize, evaluate } = new Function(helperSlice + ';return { normalize: _alloNormalizeDirectionsData, evaluate: _alloEvaluateObjectives };')();
+const { normalize, evaluate, boardEvidence } = new Function(helperSlice + ';return { normalize: _alloNormalizeDirectionsData, evaluate: _alloEvaluateObjectives, boardEvidence: _alloBoardEvidence };')();
 const adapterSlice = sliceBetween(host, 'function _alloBuildDirectionsResultAdapter(', 'let globalMuteEnabled');
 const adapter = new Function('_alloStudentSafeResources', 'sanitizeHtml', helperSlice + adapterSlice + ';return _alloBuildDirectionsResultAdapter;')(items => items.filter(item => item && item.type !== 'lesson-plan'), text => text);
 const identity = new Function('window', sliceBetween(host, '// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY') + ';return window.AlloArtifactIdentity;')({});
@@ -95,14 +95,31 @@ describe('lesson plans and directions have distinct labels', () => {
 });
 
 describe('directions i18n: the view has its own keys', () => {
-  it('shows "Your goals" and the device note, never the command palette strings', () => {
+  it('shows "Your goals" and the checkbox instructions, never the command palette strings', () => {
     const text = textOf(React.createElement(View, { t, title: 'Homework', bodyHtml: '',
       goalViews: [{ id: 'g1', label: 'Read', kind: 'manual', done: true }, { id: 'g2', label: 'Write', kind: 'manual', done: false }] }));
     expect(text).toContain('Your goals · 1/2');
     expect(text).not.toContain('Check assignment progress');
     expect(text).not.toContain('Hear how many assignment goals');
-    expect(text).toContain(String(STRINGS.directions.goals_device_note));
+    expect(text).toContain(String(STRINGS.directions.goals_manual_note));
+    expect(text).not.toContain('earn XP');
     expect(t('directions.your_goals')).toBe('Check assignment progress');
+  });
+  it('explains how the available goals are checked and ignores missing activities', () => {
+    const manual = { id: 'read', label: 'Read aloud', kind: 'manual' };
+    const activity = { id: 'visit', label: 'Open the quiz', kind: 'visited' };
+    const missing = { ...activity, id: 'gone', missing: true };
+    const render = goalViews => textOf(React.createElement(View, { t, title: 'Homework', bodyHtml: '', goalViews }));
+    const { goals_manual_note, goals_automatic_note, goals_device_note } = STRINGS.directions;
+    for (const [goals, note] of [
+      [[manual, missing], goals_manual_note], [[activity], goals_automatic_note],
+      [[manual, activity], goals_device_note], [[missing], null],
+    ]) {
+      const text = render(goals);
+      for (const label of [goals_manual_note, goals_automatic_note, goals_device_note]) {
+        expect(text.includes(label), label).toBe(note === label);
+      }
+    }
   });
   it('registers every key the result view asks for, and every quest-map station type, in both string files', () => {
     const viewSource = read('view_directions_result_source.jsx');
@@ -199,7 +216,7 @@ describe("the student's choice is kept and reported", () => {
     const gate = sliceBetween(read('misc_handlers_source.jsx'), '    // Phase 2 SOFT gate', '    if (!isWide) {');
     const remind = new Function('deps', 'history', 'directionsProgress', 'addToast', '_alloEvaluateObjectives', `
       const { t, _alloNormalizeDirectionsData } = deps;
-      const isTeacherMode = false, item = { id: 'quiz', type: 'quiz' };
+      const isTeacherMode = false, options = {}, item = { id: 'quiz', type: 'quiz' };
       const _softGateNudgedRef = { current: new Set() }, _alloObjectiveSignals = {}, _miscIsBlockedKey = () => false;
       ${gate}`);
     const toast = vi.fn();
@@ -247,9 +264,9 @@ describe("the student's choice is kept and reported", () => {
   async function report(item, prog) {
     const id = identity.getArtifactResponseId(item);
     const sent = []; let pending; let progress = { [id]: prog };
-    new Function('getArtifactResponseId', 'useEffect', 'mbStudent', 'isTeacherMode', 'history', 'homeworkShelf', 'directionsProgress', '_alloNormalizeDirectionsData', '_alloEvaluateObjectives',
+    new Function('_alloBoardEvidence', 'getArtifactResponseId', 'useEffect', 'mbStudent', 'isTeacherMode', 'history', 'homeworkShelf', 'directionsProgress', '_alloNormalizeDirectionsData', '_alloEvaluateObjectives',
       '_alloObjectiveSignals', 'mbNicknameRef', 'globalPoints', 'mbRtcRef', '_alloMailboxCallWithRetry', 'setDirectionsProgress', 'warnLog', 'setTimeout', 'clearTimeout', 'gameCompletions', reportSource)(
-      identity.getArtifactResponseId, fn => fn(), { code: 'C1', uid: 'u1' }, false, [item], null, progress, normalize, evaluate, {}, { current: 'Ada' }, 0,
+      boardEvidence, identity.getArtifactResponseId, fn => fn(), { code: 'C1', uid: 'u1' }, false, [item], null, progress, normalize, evaluate, {}, { current: 'Ada' }, 0,
       { current: { dc: { readyState: 'open', send: text => sent.push(JSON.parse(text)) } } }, async () => {}, update => { progress = update(progress); }, () => {}, fn => { pending = fn(); return 1; }, () => {}, {});
     await pending;
     return { sent, progress: progress[id] };
@@ -270,6 +287,20 @@ describe("the student's choice is kept and reported", () => {
     expect(first.sent[0]).toMatchObject({ kind: 'hw-evidence', directionsId: 'dir-1', total: 0, choice: { resourceId: 'res-b', label: 'Quiz' } });
     expect((await report(item, first.progress)).sent).toHaveLength(0);
     expect((await report(item, { ...first.progress, choice: 'res-a' })).sent[0].choice).toEqual({ resourceId: 'res-a', label: 'Glossary' });
+  });
+  it('reports grouped access and explicit explanations, including changes with the same count', async () => {
+    const item = directions({ body: 'Pick one.', choiceBoard: { ...board, rule: 'one' } });
+    const start = { startedAt: '2026-09-27T10:00:00Z', paperChoices: ['res-b'], boardResponse: { mode: 'written', answer: 'Unsent', shared: false } };
+    const first = await report(item, start);
+    expect(first.sent[0]).toMatchObject({ total: 2, doneCount: 1, boardEvidence: { observed: [], paper: ['Quiz'] } });
+    expect(JSON.stringify(first.sent)).not.toContain('Unsent');
+    const second = await report(item, { ...first.progress, boardResponse: { mode: 'written', answer: 'I made equal parts.', shared: true } });
+    expect(second.sent[0].boardEvidence.response).toEqual({ mode: 'written', answer: 'I made equal parts.' });
+    expect(second.sent[0].doneCount).toBe(2);
+    expect(second.sent[0].objectives.every(o => !o.confirmed)).toBe(true);
+    const changed = await report(item, { ...second.progress, boardResponse: { mode: 'visual', answer: 'Private', shared: true } });
+    expect(changed.sent[0].boardEvidence.response).toEqual({ mode: 'visual', answer: '' });
+    expect((await report(item, changed.progress)).sent).toHaveLength(0);
   });
   it('the teacher side keeps the reported choice', () => {
     const live = read('mailbox_live_module.js');

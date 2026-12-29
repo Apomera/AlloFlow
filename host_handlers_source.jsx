@@ -1,5 +1,45 @@
 var _alloW2PropT = null;
 const _HH_SAFE_JSON_REVIVER = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+function _ensureHostHandlersA11yCss() {
+  if (typeof document === 'undefined' || !document || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-host-handlers-a11y-css')) return;
+  const st = document.createElement('style');
+  st.id = 'allo-host-handlers-a11y-css';
+  st.textContent =
+    '.allo-guided-pointer-ring:focus-visible,[data-allo-host-focus]:focus-visible{outline:3px solid #4f46e5 !important;outline-offset:2px !important;}' +
+    '@media (prefers-reduced-motion: reduce){.allo-guided-pointer-ring,.allo-guided-pointer-label{animation:none !important;transition:none !important;}}' +
+    '@media (forced-colors: active){.allo-guided-pointer-ring{outline:3px solid Highlight !important;outline-offset:3px !important;}.allo-guided-pointer-label{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}.allo-guided-pointer-ring:focus-visible,[data-allo-host-focus]:focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}';
+  document.head.appendChild(st);
+}
+_ensureHostHandlersA11yCss();
+function _announceHostHandlerStatus(message) {
+  const clean = String(message == null ? '' : message).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 240);
+  if (!clean) return '';
+  try {
+    if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') {
+      window.announceToSR(clean);
+    }
+  } catch (_) {}
+  try {
+    if (typeof document !== 'undefined' && document && document.body && typeof document.createElement === 'function') {
+      let region = document.getElementById('allo-host-handlers-status');
+      if (!region) {
+        region = document.createElement('div');
+        region.id = 'allo-host-handlers-status';
+        region.setAttribute('role', 'status');
+        region.setAttribute('aria-live', 'polite');
+        region.setAttribute('aria-atomic', 'true');
+        region.setAttribute('data-allo-host-handlers-status', 'true');
+        region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+        document.body.appendChild(region);
+      }
+      region.textContent = '';
+      region.textContent = clean;
+    }
+  } catch (_) {}
+  return clean;
+}
+if (typeof window !== 'undefined') window.__alloAnnounceHostStatus = _announceHostHandlerStatus;
 function _alloW2T(key, fallback, params) {
   var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
   var val = null;
@@ -1199,6 +1239,15 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
     const matchesRequestedProblem = problem => useViewKeys || viewProblemKey == null
       || (problem?.id == null && problem?.problemId == null) || String(problem.id ?? problem.problemId) === String(viewProblemKey);
     if (!matchesRequestedProblem(existingProblem)) return;
+    // Hints are optional coaching, separate from both the key and the
+    // worked solution. Updating a prompt for help must leave the learner's
+    // draft, history, credits and teacher verification intact.
+    const hintOnly = field === 'step_hint';
+    const editableSteps = problem => Array.isArray(problem?.steps) ? problem.steps
+      : typeof problem?.steps === 'string' && problem.steps.trim() ? [problem.steps] : [];
+    if (hintOnly && (!__d.isTeacherMode || typeof value !== 'string' || value.length > 1000
+        || !Number.isInteger(stepIdx) || stepIdx < 0 || stepIdx >= 50
+        || !editableSteps(existingProblem)[stepIdx])) return;
     const reviewAcknowledgement = field === 'teacher_reviewed';
     const canAcknowledgeReview = problem => !!(__d.isTeacherMode && value === true
       && problem && typeof problem.question === 'string' && problem.question.trim()
@@ -1207,7 +1256,7 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
       && ['unsupported_verification', 'answer_needs_review'].includes(problem._verification?.reason));
     if (reviewAcknowledgement && !canAcknowledgeReview(existingProblem)) return;
     const problemKey = viewProblemKey ?? (existingProblem && (existingProblem.id ?? existingProblem.problemId));
-    if (resourceId && problemKey != null) {
+    if (!hintOnly && resourceId && problemKey != null) {
       const stableKey = String(problemKey);
       window.AlloModules?.MathHelpers?.invalidateMathProblemRequests?.(resourceId, stableKey);
       const removeNestedProblem = previous => {
@@ -1217,6 +1266,13 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
         const next = { ...previous };
         const nextResource = { ...resourceState };
         delete nextResource[stableKey];
+        for (const field of ['_mathLineWork', '_mathPractice']) {
+          const rows = nextResource[field];
+          if (!rows || typeof rows !== 'object' || !Object.prototype.hasOwnProperty.call(rows, stableKey)) continue;
+          nextResource[field] = { ...rows };
+          delete nextResource[field][stableKey];
+          if (!Object.keys(nextResource[field]).length) delete nextResource[field];
+        }
         if (Object.keys(nextResource).length) next[resourceId] = nextResource;
         else delete next[resourceId];
         return next;
@@ -1281,7 +1337,17 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
         ...(currentProblem.id == null && currentProblem.problemId == null && viewProblemKey != null ? { id: String(viewProblemKey) } : {})
       };
       if (reviewAcknowledgement && !canAcknowledgeReview(currentProblem)) return artifact;
-      if (reviewAcknowledgement) {
+      if (hintOnly) {
+        if (currentProblem.question !== existingProblem.question || currentProblem.answer !== existingProblem.answer) return artifact;
+        const updatedSteps = [...editableSteps(problem)];
+        const original = updatedSteps[stepIdx];
+        if (!original || (typeof original !== 'string' && (typeof original !== 'object' || Array.isArray(original)))) return artifact;
+        const nextStep = typeof original === 'string' ? { explanation: original } : { ...original };
+        if (value) nextStep.hint = value;
+        else delete nextStep.hint;
+        updatedSteps[stepIdx] = nextStep;
+        problem.steps = updatedSteps;
+      } else if (reviewAcknowledgement) {
         problem._verification = { ...problem._verification, verified: false, reviewRequired: false, teacherReviewed: true, status: 'teacher_reviewed' };
       } else if (stepIdx !== null && field === 'step_explanation') {
         const updatedSteps = Array.isArray(problem.steps) ? [...problem.steps] : [];
@@ -1293,8 +1359,12 @@ const handleMathProblemEdit = (pIdx, field, value, stepIdx = null, viewProblemKe
         problem.steps = updatedSteps;
       } else {
         problem[field] = value;
+        if (field === 'answer' && problem.manipulativeResponse) {
+          const updateLine = window.AlloModules?.MathView?.helpers?.mathEditedLine;
+          if (typeof updateLine === 'function') problem.manipulativeResponse = updateLine(problem.manipulativeResponse, value);
+        }
       }
-      if (!reviewAcknowledgement && problem._verification && typeof problem._verification === 'object' && !Array.isArray(problem._verification)) {
+      if (!hintOnly && !reviewAcknowledgement && problem._verification && typeof problem._verification === 'object' && !Array.isArray(problem._verification)) {
         // Review applies only to the exact content the teacher accepted.
         problem._verification = { ...problem._verification };
         delete problem._verification.teacherReviewed;
@@ -2948,8 +3018,9 @@ const handlePrintGame = (withAnswerKey) => {
       const grid = teacher => '<table class="puzzle-grid" dir="' + direction + '" aria-label="' + esc(__d.t('glossary.word_search_title')) + '"><tbody>' + __d.gameData.grid.map((row, r) => '<tr>' + row.map((char, c) => '<td' + (teacher && solutions.has(r + '-' + c) ? ' class="solution"' : '') + '><span>' + esc(char) + '</span></td>').join('') + '</tr>').join('') + '</tbody></table>';
       const words = '<ul class="word-list">' + (__d.gameData.words || []).map(word => '<li dir="auto">' + esc(word) + '</li>').join('') + '</ul>';
       const html = '<!doctype html><html lang="' + esc(document.documentElement.lang || 'en') + '" dir="' + direction + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + esc(__d.t('glossary.print_puzzle_title')) + '</title><style>' +
-          ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:12mm}*{box-sizing:border-box}body{font:12pt/1.4 Arial,sans-serif;margin:0;color:#000;background:#fff}h1,h2,h3{text-align:center}h1,h2{font-size:20pt;margin:0 0 12pt}h3{font-size:12pt;font-weight:normal}.student-version,.teacher-version{max-width:180mm;margin:0 auto}.teacher-version{break-before:page}.puzzle-grid{border-collapse:collapse;table-layout:fixed;width:100%;max-width:160mm;margin:12pt auto;break-inside:avoid}.puzzle-grid td{border:1px solid #777;text-align:center;padding:0;width:' + (100 / columns) + '%}.puzzle-grid td span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font:700 ' + Math.min(16, 360 / columns) + 'pt monospace}.solution span{outline:2px solid #000;outline-offset:-3px;border-radius:50%}.word-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8pt 18pt;padding:0;list-style:none}.word-list li{overflow-wrap:anywhere;max-width:100%}.name-line{display:flex;justify-content:space-between;font-size:11pt;margin-bottom:14pt}' +
+          ':root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:12mm}*{box-sizing:border-box}body{font:12pt/1.4 Arial,sans-serif;margin:0;color:#000;background:#fff}h1,h2,h3{text-align:center}h1,h2{font-size:20pt;margin:0 0 12pt}h3{font-size:12pt;font-weight:normal}.student-version,.teacher-version{max-width:180mm;margin:0 auto}.teacher-version{break-before:page}.puzzle-grid{border-collapse:collapse;table-layout:fixed;width:100%;max-width:160mm;margin:12pt auto;break-inside:avoid}.puzzle-grid td{border:1px solid #777;text-align:center;padding:0;width:' + (100 / columns) + '%}.puzzle-grid td span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font:700 ' + Math.min(16, 360 / columns) + 'pt monospace}.solution span{outline:2px solid #000;outline-offset:-3px;border-radius:50%}.word-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8pt 18pt;padding:0;list-style:none}.word-list li{overflow-wrap:anywhere;max-width:100%}.name-line{display:flex;justify-content:space-between;font-size:11pt;margin-bottom:14pt}:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}@media (forced-colors: active){body,.puzzle-grid td{background:Canvas;color:CanvasText;border-color:CanvasText}:focus-visible{outline:3px solid Highlight !important}}' +
           '</style></head><body><main><section class="student-version"><h1>' + esc(__d.t('glossary.word_search_title')) + '</h1><div class="name-line"><span>' + esc(__d.t('matching.print_name')) + ': ____________________</span><span>' + esc(__d.t('matching.print_date')) + ': ______________</span></div>' + grid(false) + '<h3>' + esc(__d.t('glossary.word_search_find')) + '</h3>' + words + '</section>' + (includeKey ? '<section class="teacher-version"><h2>' + esc(__d.t('glossary.print_answer_key')) + '</h2><h3>' + esc(__d.t('glossary.print_teacher_copy')) + '</h3>' + grid(true) + words + '</section>' : '') + '</main></body></html>';
+      _announceHostHandlerStatus(includeKey ? 'Prepared printable word search with answer key.' : 'Prepared printable word search.');
       const downloadFallback = () => {
           try {
               const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -5219,11 +5290,11 @@ const handleExport = async (mode = 'html', options = {}) => {
         auditOutputAccessibility: __d.auditOutputAccessibility, runAxeAudit: __d.runAxeAudit,
         alloBotRef: __d.alloBotRef, warnLog: __d.warnLog,
         safeDownloadBlob: __d.safeDownloadBlob,
-        rosterKey: __d.rosterKey, recentQrShares: __d.recentQrShares,
+        get rosterKey() { return __d.quickRosterRef ? __d.quickRosterRef.current : __d.rosterKey; },
         stickers: __d.stickers, stickersMapRef: __d.stickersMapRef,
         generatedContent: __d.generatedContent,
         alloStableAssignmentId: __d.alloStableAssignmentId,
-        _alloResolveHostedShareMailbox: __d._alloResolveHostedShareMailbox,
+        _alloResolveExportMailboxTarget: __d._alloResolveExportMailboxTarget,
         ...(lessonExport ? {
           sourceTopic: lessonExport.topic,
           history: [lessonExport.resource],
@@ -5278,7 +5349,7 @@ const calculateStudentStats = () => {
           pasteEventResponseCount,
       };
   };
-const handleSubmitAssignment = async (confirmedName, summaryStats) => {
+const getSubmissionResources = () => {
       // Whitelist of student-authored or student-engaged resource types that
       // should ride the submission. Teacher-only analysis/configuration stays
       // out. Full mailboxes upload this same portable JSON directly to the
@@ -5336,6 +5407,10 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
           if (!brainstormView || typeof brainstormView.projectStudentActivityResource !== 'function') return null;
           try { return brainstormView.projectStudentActivityResource(item) || null; } catch (_) { return null; }
       };
+      return filteredContent.map(item => item.type === 'brainstorm' ? projectActivity(item) : item).filter(Boolean);
+};
+const handleSubmitAssignment = async (confirmedName, summaryStats) => {
+      const filteredContent = getSubmissionResources();
       const studioApi = window.AlloModules && window.AlloModules.StudioResponse;
       const needsStudioResponse = filteredContent.some(item => ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type));
       if (needsStudioResponse && (!studioApi || ['supports', 'toSubmission', 'toResponseEntries'].some(name => typeof studioApi[name] !== 'function'))) {
@@ -5343,8 +5418,7 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
           return { ok: false, retryable: true, reason: 'studio-tools-not-ready' };
       }
       const cleanContent = __d.sanitizeSubmissionData(filteredContent.filter(item => !['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type) || studioApi).map(item =>
-          item.type === 'brainstorm' ? projectActivity(item)
-          : studioApi && studioApi.supports(item.type) ? studioApi.toSubmission(item, __d.studentResponses[item.id]?.studio) : item
+          studioApi && studioApi.supports(item.type) ? studioApi.toSubmission(item, __d.studentResponses[item.id]?.studio) : item
       ).filter(Boolean));
       // Both response aliases use the same bounded adapter; raw images and private
       // practice must not bypass the content boundary through the autosave lane.
@@ -5354,9 +5428,63 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
       const serializeAnnos = list => (annoApi && typeof annoApi.serializeForStudentPersistence === 'function')
           ? annoApi.serializeForStudentPersistence(list)
           : (Array.isArray(list) ? list.filter(a => a && a.author === 'student').slice(0, 60) : []);
+      // A request for draft feedback is metadata. Keep it out of the answer
+      // text, item totals, and Inbox grade rows. Never include a local receipt.
+      const writingReviews = [];
+      const writingIds = new Set(cleanContent.filter(item => item?.type === 'sentence-frames').map(item => String(item.id)));
+      const mathById = new Map(cleanContent.filter(item => item?.type === 'math').map(item => [String(item.id), item]));
+      const practiceChecks = Object.create(null);
       const submissionResponses = Object.fromEntries(Object.entries(work || {}).filter(([id]) => submittedIds.has(id)).map(([id, answers]) => {
           if (!answers || typeof answers !== 'object') return [id, answers];
           const { studio, annotations, ...rest } = answers;
+          if (writingIds.has(id) && Object.prototype.hasOwnProperty.call(rest, '_writingReview')) {
+              const version = rest._writingReview?.version;
+              if (typeof version === 'string' && /^af1:[0-9a-f]{16}$/.test(version)) {
+                  writingReviews.push({ resourceId:id, version });
+              }
+              delete rest._writingReview;
+          }
+          // A marker is one answer. Give teacher review the learner's two
+          // positions separately, without promoting client results to grades.
+          // A plain string at this key can be an older teacher-authored id.
+          if (mathById.has(id) && rest._mathLineWork && typeof rest._mathLineWork === 'object') {
+              const markers = rest._mathLineWork;
+              delete rest._mathLineWork;
+              if (!Array.isArray(markers)) for (const key of Object.keys(markers).slice(0, 200)) {
+                  if (!Object.prototype.hasOwnProperty.call(rest, key)
+                      || Object.prototype.hasOwnProperty.call(Object.prototype, key) || key === 'prototype') continue;
+                  const record = markers[key];
+                  if (!record || typeof record !== 'object' || Array.isArray(record)) continue;
+                  const { parts, position, first, checked } = record;
+                  const inRange = n => Number.isInteger(n) && n >= 0 && n <= parts;
+                  if (!Number.isInteger(parts) || parts < 2 || parts > 24 || !inRange(position) || !inRange(first)
+                      || typeof checked !== 'boolean' || rest[key] !== position + '/' + parts) continue;
+                  const label = checked ? 'math.line_history' : 'math.line_draft';
+                  const fallback = checked ? 'First marker {first}. Latest marker {current}.' : 'First marker {first}. Unchecked draft {current}.';
+                  const values = { first: first + '/' + parts, current: position + '/' + parts };
+                  const localized = __d.t?.(label, values);
+                  const feedback = (typeof localized === 'string' && localized && localized !== label ? localized : fallback)
+                      .replace(/\{first\}/g, values.first).replace(/\{current\}/g, values.current);
+                  if (!practiceChecks[id]) practiceChecks[id] = Object.create(null);
+                  practiceChecks[id][key] = { marker: { parts, position, first, checked }, feedback };
+              }
+          }
+          if (mathById.has(id) && Object.prototype.hasOwnProperty.call(rest, '_mathPractice')) {
+              // The project keeps an XP guard. A teacher receives only counts
+              // and support flags, never local credit, states or free text.
+              const api = window.AlloArtifactIdentity;
+              const keys = api?.mathProblemKeys?.(mathById.get(id), id) || [];
+              if (!keys.includes('_mathPractice') || typeof rest._mathPractice === 'object') delete rest._mathPractice;
+              for (const key of keys) {
+                  if (key === '_mathPractice' || practiceChecks[id]?.[key] || !Object.prototype.hasOwnProperty.call(rest, key)
+                      || !['string', 'number'].includes(typeof rest[key]) || !String(rest[key]).trim()) continue;
+                  const row = api?.mathPracticeFor?.(answers, key);
+                  if (!row || (!row.checks && !row.hintsUsed)) continue;
+                  if (!practiceChecks[id]) practiceChecks[id] = Object.create(null);
+                  const { checks, checked, revised, hintsUsed, solutionViewed } = row;
+                  practiceChecks[id][key] = { practice: { checks, checked, revised }, hintsUsed, solutionViewed };
+              }
+          }
           const notes = serializeAnnos(annotations);
           if (notes.length) rest.annotations = notes;
           return [id, rest];
@@ -5397,6 +5525,8 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
           content: cleanContent,
           answers: submissionResponses,
           responses: submissionResponses,
+          ...(writingReviews.length ? { writingReviews } : {}),
+          ...(Object.keys(practiceChecks).length ? { mathCheckResults: practiceChecks } : {}),
           gameCompletions: __d.gameCompletions,
       };
       // Work Story rides whenever the TEACHER enabled it for this assignment
@@ -6515,12 +6645,15 @@ const handleQuizChange = (qIndex, field, value, optIndex = null, isEn = false) =
              updatedQuestion.options_en = newOptsEn;
         } else {
              const oldOptionValue = updatedQuestion.options[optIndex];
-             const isCorrectAnswer = oldOptionValue === updatedQuestion.correctAnswer;
+             // An empty choice and an unset key are both '' in a new assessment.
+             const isCorrectAnswer = oldOptionValue === updatedQuestion.correctAnswer && String(oldOptionValue ?? '').trim() !== '';
              const newOpts = [...updatedQuestion.options];
              newOpts[optIndex] = value;
              updatedQuestion.options = newOpts;
-             if (isCorrectAnswer) {
-                 updatedQuestion.correctAnswer = value;
+             const cleared = !String(value ?? '').trim();
+             if (isCorrectAnswer) updatedQuestion.correctAnswer = cleared ? '' : value;
+             if (cleared && Number.isInteger(updatedQuestion.correctIndex) && (isCorrectAnswer || updatedQuestion.correctIndex === optIndex)) {
+                 updatedQuestion.correctIndex = null;
              }
         }
     } else if (field === 'correctAnswer') {
@@ -6651,7 +6784,11 @@ const handleQuizQuestionAction = async (qIndex, action, payload = null, guard = 
     } else if (action === 'patch' && newQuestions[index]) {
         const previousQuestion = newQuestions[index];
         const patch = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
-        const updatedQuestion = { ...previousQuestion, ...patch, factCheck: null, keyCheck: null };
+        // A follow-up task does not change the question or verified answer.
+        // Keep any dispute in force while the teacher writes practice guidance.
+        const fields = Object.keys(patch);
+        const practiceOnly = fields.length > 0 && fields.every(field => field === 'transferPrompt' || field === 'transferCriteria');
+        const updatedQuestion = { ...previousQuestion, ...patch, ...(practiceOnly ? {} : { factCheck: null, keyCheck: null }) };
         const feedbackContentChanged = ['question', 'options', 'correctAnswer', 'correctAnswers', 'correctIndex', 'type', 'itemType'].some(field =>
             Object.prototype.hasOwnProperty.call(patch, field) && JSON.stringify(previousQuestion[field]) !== JSON.stringify(updatedQuestion[field]));
         // A teacher can supply reviewed replacement feedback in this same edit.
@@ -8510,6 +8647,20 @@ const saveStemArtworkAsVisualSupport = () => {
     if (__d.addToastRef.current) __d.addToastRef.current('Visual support saved: ' + label, 'success');
   };
 const handleGameCompletion = (gameType, data) => {
+    // A vocabulary check can cover part of the set or revisit earlier
+    // answers. Only the first response to every item finishes Directions.
+    // Vocabulary retries never belong to a live diagram's progress receipt.
+    const round = (gameType === 'matching' || gameType === 'wordScramble') && data?.roundProgress;
+    if (round) {
+        if (!round.id || !Number.isInteger(round.total) || round.total < 1 || round.attempted !== round.total) return;
+        const counts = gameType === 'matching'
+            ? { correctMatches: round.correct, totalPairs: round.total }
+            : { correctCount: round.correct, totalItems: round.total };
+        __d.recordGameCompletion(__d.generatedContent?.id, gameType, {
+            ...counts, score: round.points, isPerfect: round.firstIndependent === round.total, roundProgress: round
+        });
+        return;
+    }
     __d.recordGameCompletion(__d.generatedContent?.id, gameType, data);
     const remoteOrganizer = __d.sessionData?.interactiveOrganizer;
     if (!__d.isTeacherMode && __d.activeSessionCode && __d.user?.uid && remoteOrganizer?.activityId
@@ -9718,97 +9869,130 @@ const openHomeworkShelf = () => {
       if (first) __d.setPendingQrAssignmentResource(first);
       __d.addToast(__d.t('takehome.loaded', { title: shelf.title || 'saved pack' }) || ('Homework loaded: ' + (shelf.title || 'saved pack')), 'success');
   };
-const connectMailbox = async () => {
-      const execUrl = __d._alloCleanMailboxUrl(__d.mbUrlInput || __d.mbConfig?.url || '');
+const connectMailbox = async (candidate) => {
+      const restoring = !!(candidate && typeof candidate.url === 'string');
+      const execUrl = __d._alloCleanMailboxUrl(restoring ? candidate.url : (__d.mbUrlInput || __d.mbConfig?.url || ''));
       if (!execUrl) {
-          __d.setMbStatus((__d.t?.('mailbox.invalid_web_app') || 'That does not look like an Apps Script web app URL (it should end in /exec on script.google.com).'));
+          __d.setMbStatus(__d.t?.('mailbox.invalid_web_app') || 'Enter the Apps Script web app address ending in /exec.');
           return;
       }
       __d.setMbBusy(true);
-      __d.setMbStatus((__d.t?.('mailbox.testing_connection') || 'Testing mailbox…'));
-      let connectedConfig = null;
+      __d.setMbStatus(__d.t?.('mailbox.testing_connection') || 'Testing mailbox…');
       try {
           const t0 = Date.now();
-          const mbHello = await __d._alloMailboxCall(execUrl, { a: 'hello' });
-          const isLiteDeployment = mbHello?.lite === true;
-          const pasted = String(__d.mbAdminInput || '').trim()
-              || ((__d.mbConfig && __d._alloCleanMailboxUrl(__d.mbConfig.url || '') === execUrl && String(__d.mbConfig.admin || '').trim()) || '');
-          let stored = '';
-          let storedUrl = '';
-          try { stored = localStorage.getItem(__d.ALLO_MB_ADMIN_KEY) || ''; } catch (_) {}
-          try { storedUrl = __d._alloCleanMailboxUrl(localStorage.getItem(__d.ALLO_MB_URL_KEY) || ''); } catch (_) {}
-          let admin = '';
-          let freshlyClaimed = false;
-          if (pasted) {
-              const pastedIsLite = pasted.startsWith('lite1_');
-              if (isLiteDeployment && !pastedIsLite) {
-                  __d.setMbStatus((__d.t?.('mailbox.lite_token_mismatch') || 'That URL is a Mailbox Lite deployment, which requires a private lite1_ admin token. Copy the Mailbox Lite script or paste your lite1_ token above.'));
-                  __d.setMbBusy(false);
-                  return;
-              }
-              if (!isLiteDeployment && pastedIsLite) {
-                  __d.setMbStatus((__d.t?.('mailbox.full_token_mismatch') || 'That lite1_ token belongs to Mailbox Lite, but this URL is a Full Class Mailbox. Switch to Full mailbox or paste your Mailbox Lite /exec URL.'));
-                  __d.setMbBusy(false);
-                  return;
-              }
-              const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin: pasted });
-              if (!check.admin) {
-                  __d.setMbStatus(isLiteDeployment
-                      ? (__d.t?.('mailbox.lite_invalid_token') || 'That lite1_ admin token was not accepted by this Mailbox Lite deployment. Paste the token from your Lite Code.gs, or delete "admin" in Project Settings → Script properties and redeploy with a fresh Lite script.')
-                      : (__d.t?.('mailbox.invalid_token') || 'That admin token was not accepted by this mailbox. Double-check it, or reset it in the Apps Script editor (Project Settings → Script properties → delete "admin").'));
-                  __d.setMbBusy(false);
-                  return;
-              }
-              admin = pasted;
-          } else if (stored && storedUrl && storedUrl === execUrl && stored.startsWith('lite1_') === isLiteDeployment) {
-              const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin: stored });
-              if (check.admin) admin = stored;
+          const hello = await __d._alloMailboxCall(execUrl, { a: 'hello' });
+          const lite = hello?.lite === true;
+          const v = Number(hello?.v) || 0;
+          if (!Number.isSafeInteger(v) || v < 8) {
+              __d.setMbStatus('The address did not report a supported Class Mailbox version. Update the script and redeploy.');
+              return;
           }
-          if (!admin) {
-              if (isLiteDeployment) {
-                  __d.setMbStatus((__d.t?.('mailbox.lite_token_required') || 'Mailbox Lite cannot be claimed over the web. Paste your private lite1_ admin token above (or copy the Lite script again, redeploy it, and delete any old "admin" entry in Project Settings → Script properties).'));
-                  __d.setMbBusy(false);
-                  return;
-              }
+          const remember = __d.mbRemember === true;
+          let admin = String(restoring ? candidate.admin || '' : __d.mbAdminInput || '').trim();
+          // A file must authenticate on its own. Never combine an imported URL
+          // with another mailbox's private token.
+          if (!restoring && !admin && __d.mbConfig?.url === execUrl) admin = __d.mbConfig.admin || '';
+          if (!restoring && !admin && remember) {
               try {
-                  const claimed = await __d._alloMailboxCall(execUrl, { a: 'claim' });
-                  admin = String(claimed.admin || '');
-                  freshlyClaimed = true;
-              } catch (claimErr) {
-                  if (String(claimErr?.code || '').includes('claimed')) {
-                      __d.setMbStatus((__d.t?.('mailbox.already_claimed') || 'This mailbox is already claimed. Paste its admin token above (shown when it was first connected), or reset it in the Apps Script editor: Project Settings → Script properties → delete "admin".'));
-                      __d.setMbBusy(false);
-                      return;
-                  }
-                  throw claimErr;
-              }
+                  const savedUrl = __d._alloCleanMailboxUrl(localStorage.getItem(__d.ALLO_MB_URL_KEY) || '');
+                  if (savedUrl === execUrl) admin = localStorage.getItem(__d.ALLO_MB_ADMIN_KEY) || '';
+              } catch (_) {}
           }
-          try {
-              __d.alloPersistMailboxConfig({ url: execUrl, admin, v: Number(mbHello && mbHello.v) || 0 });
-              localStorage.setItem(__d.ALLO_MB_URL_KEY, execUrl);
-              if (admin) localStorage.setItem(__d.ALLO_MB_ADMIN_KEY, admin);
-              localStorage.setItem(__d.ALLO_MB_VERSION_KEY, String(Number(mbHello && mbHello.v) || 0));
-          } catch (_) {}
+          if (admin && lite !== admin.startsWith('lite1_')) {
+              __d.setMbStatus(lite
+                  ? (__d.t?.('mailbox.lite_token_mismatch') || 'That URL is a Mailbox Lite deployment. Use its private lite1_ admin token.')
+                  : (__d.t?.('mailbox.full_token_mismatch') || 'That lite1_ token belongs to Mailbox Lite. This URL is a Full Class Mailbox.'));
+              return;
+          }
+          if (lite && __d.mbPendingHostRequestRef?.current) {
+              __d.setMbStatus('This assignment needs a Full Class Mailbox with Drive storage. Your pending assignment is still here.');
+              return;
+          }
+          if (!admin && (restoring || lite || v >= 28)) {
+              __d.setMbStatus(lite
+                  ? 'Mailbox Lite cannot be claimed over the web. Use the current lite1_ token from Script properties or the original Lite Code.gs if this is a new project.'
+                  : 'Enter your private teacher token. For a new unconfigured project, run setupMailboxOwner in the Apps Script editor, then copy admin from Script properties.');
+              return;
+          }
+          if (lite && hello.liteCrypto !== 1) {
+              __d.setMbStatus('Update this Mailbox Lite deployment before connecting. Encrypted live sessions require the current Lite script.');
+              return;
+          }
+          if (lite && (!window.crypto?.subtle || typeof window.crypto.getRandomValues !== 'function')) {
+              __d.setMbStatus('Mailbox Lite needs Web Crypto. Open the secure HTTPS app in a supported browser.');
+              return;
+          }
+          if (admin) {
+              const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin });
+              if (check.admin !== true) {
+                  __d.setMbStatus(lite
+                      ? 'That token was rejected. Copy the current admin from Script properties. Use Lite Code.gs only if you have never rotated it.'
+                      : 'That token was rejected. Check admin in Script properties. Run setupMailboxOwner if the project has no token.');
+                  return;
+              }
+          } else {
+              // Only pre-owner-setup deployments support this legacy action.
+              const claimed = await __d._alloMailboxCall(execUrl, { a: 'claim' });
+              admin = String(claimed.admin || '');
+              if (!admin) return null;
+          }
+          let driveVerified = false, forms = false;
+          if (!lite && hello.driveCheck === 1) {
+              __d.setMbStatus('Teacher token accepted. Testing a temporary file in the private Drive folder…');
+              const result = await __d._alloMailboxCall(execUrl, { a: 'checkdrive', admin });
+              driveVerified = result?.drive === true;
+              forms = result?.forms === true;
+              if (!driveVerified) {
+                  __d.setMbStatus('Teacher token accepted. Drive access could not be verified. Run testMailboxDrive from Apps Script.');
+                  return;
+              }
+          } else if (!lite && (v >= 36 || __d.mbPendingHostRequestRef?.current)) {
+              __d.setMbStatus('Update the Full script and manifest in the same project to test Drive before hosting work.');
+              return;
+          }
+          const config = { url: execUrl, admin, v };
+          let saved = false;
+          if (remember) {
+              try { saved = await __d.alloPersistMailboxConfig(config); } catch (_) {}
+          }
+          const verifiedConfig = { ...config, latencyMs: Date.now() - t0, driveVerified, forms, remembered: remember, saved: !!saved };
           __d.setMbAdminInput('');
-          const verifiedConfig = { url: execUrl, admin, v: Number(mbHello && mbHello.v) || 0, latencyMs: Date.now() - t0 };
+          __d.setMbShowAdmin?.(false);
+          __d.setMbUrlInput?.(execUrl);
           __d.setMbConfig(verifiedConfig);
-          __d.setMbStatus(mbHello?.lite ? (__d.t?.('mailbox.lite_connected') || 'Mailbox Lite connected for live sessions.') : __d.t?.(freshlyClaimed ? 'mailbox.claimed_success' : 'mailbox.connected_success', { ms: Date.now() - t0 }) || 'Connected — round-trip ' + (Date.now() - t0) + 'ms.' + (freshlyClaimed ? ' SAVE YOUR ADMIN TOKEN (shown below): you will paste it to reconnect from a new device or a fresh Canvas.' : ' Ready for live sessions and hosted homework QR.'));
-          // Server-side resume: ask the mailbox for any still-open sessions
-          // this admin owns. Works in Canvas where local storage does not.
-          if (admin && !__d.mbLive) {
+          const status = lite ? 'Mailbox Lite connected. Teacher token and encrypted live sessions verified.'
+              : driveVerified ? 'Full mailbox connected. Teacher token and Drive storage verified.' + (forms ? ' Forms authorized.' : ' Optional Forms access is off.')
+              : 'Teacher token accepted. Update the Full script to verify Drive storage.';
+          __d.setMbStatus(status + (!remember ? ' This connection lasts for this tab only.' : !saved
+              ? ' Device storage could not be confirmed. Save a private connection file before leaving.' : ' Saved on this device.'));
+          if (!__d.mbLive) {
+              __d.setMbResumable([]);
               try {
                   const mine = await __d._alloMailboxCall(execUrl, { a: 'mysessions', admin });
                   const open = Array.isArray(mine.sessions) ? mine.sessions.filter(s => s && s.c && s.k) : [];
                   if (open.length) __d.setMbResumable(open);
               } catch (resumeErr) { __d.warnLog('mysessions query failed', resumeErr?.message); }
           }
-          connectedConfig = verifiedConfig;
+          return verifiedConfig;
       } catch (e) {
-          __d.warnLog('Mailbox connect failed', e);
-          __d.setMbStatus(__d.t?.('mailbox.reach_failed', { error: e?.message || e }) || 'Could not reach the mailbox (' + (e?.message || e) + '). Check the /exec URL and that the deployment access is set to "Anyone".');
+          __d.warnLog('Mailbox connect failed', e?.code || 'connection-failed');
+          const code = String(e?.code || '').replace(/^allo\/mailbox-/, '');
+          const driveHelp = {
+              'drive-migration': 'Add mailbox_folder_id in Script properties using the existing private folder ID. If this is an empty mailbox, run startNewMailboxFolder.',
+              'drive-folder': 'Check that the saved folder is private, owned by the deploying teacher and available to this script.',
+              'drive-disabled': 'Ask school IT to check Drive API access for the Apps Script project.',
+              'drive-cleanup': 'A temporary alloflow-check file may remain. Check the folder permissions before trying again.',
+              'drive-full': 'Free up Drive storage before accepting work.',
+              'drive-busy': 'Drive is busy. Try the test again shortly.'
+          };
+          __d.setMbStatus(code.startsWith('drive-')
+              ? 'Teacher token accepted. Drive check failed. ' + (driveHelp[code] || 'Check the Full manifest and Drive permissions, then run testMailboxDrive in the editor.')
+              : code.includes('claimed') ? 'Use the current admin token in Script properties.'
+              : 'Connection check failed. Verify the /exec address, network and school-approved web app access. Try again.');
+          return null;
+      } finally {
+          __d.setMbBusy(false);
       }
-      __d.setMbBusy(false);
-      return connectedConfig?.admin ? connectedConfig : null;
   };
 const rotateMailboxAdmin = async () => {
       if (!__d.mbConfig?.url || !__d.mbConfig?.admin) return;
@@ -9817,10 +10001,16 @@ const rotateMailboxAdmin = async () => {
           const rotated = await __d._alloMailboxCall(__d.mbConfig.url, { a: 'rotateadmin', admin: __d.mbConfig.admin });
           const admin = String(rotated.admin || '');
           if (!admin) throw new Error((__d.t?.('mailbox.rotation_empty') || 'rotation returned no token'));
-          try { localStorage.setItem(__d.ALLO_MB_ADMIN_KEY, admin); } catch (_) {}
-          __d.setMbConfig(prev => prev ? { ...prev, admin } : prev);
+          const current = __d.mbConfig;
+          const remember = current.remembered === true;
+          let saved = false;
+          if (remember) {
+              try { saved = await __d.alloPersistMailboxConfig({ url: current.url, admin, v: current.v }, current); } catch (_) {}
+          }
+          __d.setMbConfig(prev => prev && prev.url === current.url ? { ...prev, admin, saved: !!saved } : prev);
           __d.setMbShowAdmin(true);
-          __d.setMbStatus((__d.t?.('mailbox.rotation_done') || 'Admin token rotated. Save the new token; the old one no longer works.'));
+          __d.setMbStatus('Teacher token rotated. Replace your private backup. The old token no longer works.' +
+              (remember && !saved ? ' Device storage could not be confirmed. Save the new connection file now.' : ''));
       } catch (e) {
           const active = String(e?.code || '').includes('sessions-active');
           __d.setMbStatus(active
@@ -9835,7 +10025,8 @@ const closeAllMailboxSessions = async () => {
       // silently return false from confirm(), leaving a dead button.
       const confirmed = await new Promise(resolve => __d.setConfirmDialog({
           title: (__d.t?.('mailbox.close_title') || 'Close all mailbox sessions?'),
-          message: (__d.t?.('mailbox.close_prompt') || 'Close every live session remembered by this mailbox? Students will be disconnected.'),
+          message: (__d.t?.('mailbox.close_prompt') || 'Close every live session remembered by this mailbox? Students will be disconnected.')
+              + ' ' + (__d.t?.('mailbox.close_all_packets') || 'Save outstanding Packets returns first. Closing all sessions also ends temporary Packets rooms.'),
           confirmText: (__d.t?.('mailbox.close_confirm') || 'Close all sessions'),
           tone: 'danger',
           onConfirm: () => resolve(true),
@@ -9915,7 +10106,7 @@ const startMailboxLiveSession = async () => {
           __d.setMbMode('sync');
           __d.setMbRoster({});
           const liveRecord = { code, secret, joinUrl, aiPolicy: __d.studentAiPolicyForShare, savedAt: new Date().toISOString() };
-          try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
+          if (__d.mbConfig.remembered !== false) try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
           __d.setMbLive(liveRecord);
           __d.setMbStatus('');
       } catch (e) {
@@ -9961,7 +10152,7 @@ const resumeMailboxLiveSession = async (session) => {
           __d.warnLog('Mailbox resume: session doc reattach failed (legacy pack flow still runs):', reattachErr?.message);
       }
       const liveRecord = { code, secret, joinUrl, aiPolicy: __d.studentAiPolicyForShare, savedAt: new Date().toISOString() };
-      try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
+      if (__d.mbConfig.remembered !== false) try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
       __d.setMbLive(liveRecord);
       __d.setMbStatus(__d.t?.('mailbox.resumed_code', { code }) || 'Resumed session ' + code + '. Students are still connected.');
   };
@@ -10045,8 +10236,12 @@ const shareFullPackToMailbox = async (resourceIds = null) => {
       __d.addToast((_alloW2T("host_handlers.ui.shared", "Shared") + " ") + shared + (" " + _alloW2T("host_handlers.ui.of", "of") + " ") + candidates.length + (" " + _alloW2T("host_handlers.ui.resources_with_the_class", "resources with the class.")), shared ? 'success' : 'error');
       __d.setMbBusy(false);
   };
-const addDirectionsToPack = () => {
+const addDirectionsToPack = (intent) => {
       const d = __d.mbDirectionsDraft || {};
+      if (d.incomingFollowUp) {
+          __d.addToast('Choose how to use the practice question before adding these directions.', 'info');
+          return;
+      }
       const title = String(d.title || '').trim().slice(0, 140) || (__d.t('directions.title') || 'Lesson Directions');
       const body = String(d.body || '').trim();
       if (!body) { __d.addToast(__d.t('takehome.directions_empty') || 'Write the directions first — students see them as the front page of the assignment.', 'info'); return; }
@@ -10065,20 +10260,77 @@ const addDirectionsToPack = () => {
       }
       // Objectives Phase 1: structured data only when goals exist — a plain string
       // otherwise, so v2 items and every legacy reader stay byte-compatible.
-      const _normalizedDir = __d._alloNormalizeDirectionsData({ body: md, objectives: d.objectives, softGate: d.softGate, choiceBoard: d.choiceBoard });
+      const resourceOrder = !d.choiceBoard?.enabled && Array.isArray(d.resourceOrder) ? d.resourceOrder : [];
+      const _normalizedDir = __d._alloNormalizeDirectionsData({ body: md, objectives: d.objectives, softGate: d.softGate, choiceBoard: d.choiceBoard, resourceOrder });
+      if (resourceOrder.length) {
+          const ids = __d._alloDirectionsGoalResources.filter(row => row && row.type !== 'directions').map(row => String(row.id));
+          const available = __d.activeUnitId && __d.activeUnitId !== 'all' && typeof __d.getFilteredHistory === 'function'
+              ? new Set(__d.getFilteredHistory().map(row => String(row.id))) : null;
+          const active = new Set(), duplicate = new Set();
+          for (const id of ids) {
+              if (active.has(id)) duplicate.add(id);
+              active.add(id);
+          }
+          if (_normalizedDir.resourceOrder?.length !== resourceOrder.length ||
+              _normalizedDir.resourceOrder.some(({resourceRef}) => duplicate.has(resourceRef) || !active.has(resourceRef) ||
+                  (available && !available.has(resourceRef)))) {
+              __d.addToast(__d.t('directions.order_missing') || 'Remove unavailable or repeated steps, or use collection order before saving.', 'info');
+              return;
+          }
+      }
+      if (d.choiceBoard?.enabled && (!_normalizedDir.choiceBoard || _normalizedDir.choiceBoard.choices.length !== _choiceDrafts.length
+          || (_normalizedDir.choiceBoard.requiredCount || 0) > _normalizedDir.choiceBoard.choices.length
+          || (d.choiceBoard.rule && !_normalizedDir.choiceBoard.rule))) {
+          __d.addToast('Choose distinct, available cards and a number that students can complete.', 'info');
+          return;
+      }
       const _objectives = _normalizedDir.objectives;
-      const _dirData = (_objectives.length || _normalizedDir.choiceBoard)
-          ? { body: md, ...(_objectives.length ? { objectives: _objectives } : {}), ...(d.softGate ? { softGate: true } : {}), ...(_normalizedDir.choiceBoard ? { choiceBoard: _normalizedDir.choiceBoard } : {}) }
+      const _dirData = (_objectives.length || _normalizedDir.choiceBoard || _normalizedDir.resourceOrder)
+          ? { body: md, ...(_objectives.length ? { objectives: _objectives } : {}), ...(d.softGate ? { softGate: true } : {}),
+              ...(_normalizedDir.choiceBoard ? { choiceBoard: _normalizedDir.choiceBoard } : {}),
+              ...(_normalizedDir.resourceOrder ? { resourceOrder: _normalizedDir.resourceOrder } : {}) }
           : md;
-      const item = { id: __d.generateUUID(), type: 'directions', title, timestamp: new Date().toISOString(), data: _dirData, ...(d.derivedFrom ? { meta: { derivedFrom: d.derivedFrom } } : {}) };
-      __d.setHistory(prev => [...(Array.isArray(prev) ? prev : []), item]);
+      const edit = intent === 'update-guide' ? d.editingGuide : null;
+      if (intent === 'update-guide') {
+          // Reuse the same version-aware resource updater as the teacher editor.
+          // Existing goals, translations and unit metadata stay on that resource.
+          const matches = row => row?.type === 'directions' && row.id === edit.id &&
+              (!edit.instanceId || __d.getArtifactInstanceId?.(row) === edit.instanceId);
+          const revise = row => {
+              if (!matches(row) || JSON.stringify([row.title,row.data]) !== edit.before) return row;
+              let original = row.data;
+              if (typeof original === 'string' && original.startsWith('{')) {
+                  try { original = JSON.parse(original); } catch (_) { original = null; }
+              }
+              let data = _dirData;
+              if (original && typeof original === 'object' && !Array.isArray(original)) {
+                  const { body, objectives, softGate, choiceBoard, resourceOrder, ...rest } = original;
+                  if (Object.prototype.hasOwnProperty.call(rest, 'title')) rest.title = title;
+                  data = { ...rest, ...(typeof _dirData === 'string' ? { body:_dirData } : _dirData) };
+              }
+              return { ...row, title, data };
+          };
+          if (!edit || !__d.isTeacherMode || !Array.isArray(__d.history) || __d.history.filter(matches).length !== 1 ||
+              !__d.onUpdateResource?.(edit.id, revise, { instanceId:edit.instanceId })) {
+              __d.addToast(__d.t('directions.order_conflict') || 'This guide has changed or is no longer available. Save your draft as a new guide.', 'info');
+              return;
+          }
+      } else {
+          const unitId = __d.activeUnitId;
+          const item = { id: __d.generateUUID(), type: 'directions', title, timestamp: new Date().toISOString(), data: _dirData,
+              ...(resourceOrder.length && unitId && unitId !== 'all' && unitId !== 'uncategorized' ? { unitId } : {}),
+              ...(d.derivedFrom ? { meta: { derivedFrom: d.derivedFrom } } : {}) };
+          __d.setHistory(prev => [...(Array.isArray(prev) ? prev : []), item]);
+      }
       if (__d.guidedMode) {
           __d.markGuidedDeliveryEvidence('directionsSaved');
           if (__d.guidedActiveSteps[__d.guidedStep]?.id === 'directions') __d.markGuidedStepDone('directions');
       }
-      __d.setMbDirectionsDraft(null);
+      // A hidden board stays only in the editor, even across this save.
+      __d.setMbDirectionsDraft(d.parkedDraft || (d.choiceBoard?.enabled === false ? { choiceBoard: d.choiceBoard } : null));
       __d.setShowDirectionsComposer(false);
-      __d.addToast(__d.t('takehome.directions_added') || 'Directions added to the class pack — they sync to students automatically.', 'success');
+      __d.addToast(edit ? (__d.t('directions.order_updated') || 'Guide updated.') :
+          (__d.t('takehome.directions_added') || 'Directions added to the class pack — they sync to students automatically.'), 'success');
    };
 const deriveDirectionsDraft = async (ids = null) => {
       if (__d.directionsDeriving) return;
@@ -10086,7 +10338,18 @@ const deriveDirectionsDraft = async (ids = null) => {
       try {
           const plan = _scopePackCandidates(__d.history, ids).slice().reverse().find(h => h && h.type === 'lesson-plan');
           const planText = plan ? String(typeof plan.data === 'string' ? plan.data : JSON.stringify(plan.data || '')).slice(0, 8000) : '';
-          const packItems = _scopePackCandidates(__d._alloStudentSafeResources(__d.history).filter(h => h.type !== 'directions'), ids);
+          const candidates = _scopePackCandidates(__d._alloStudentSafeResources(__d.history).filter(h => h.type !== 'directions'), ids);
+          const order = __d.mbDirectionsDraft?.resourceOrder;
+          const customOrder = !__d.mbDirectionsDraft?.choiceBoard?.enabled && Array.isArray(order) && order.length > 0;
+          const packItems = customOrder ? order.map(entry => {
+              const matches = candidates.filter(row => String(row.id) === entry?.resourceRef);
+              return matches.length === 1 ? matches[0] : null;
+          }).filter(Boolean) : candidates;
+          if (customOrder && (packItems.length !== order.length || order.length > 250 ||
+              new Set(order.map(entry => entry?.resourceRef)).size !== order.length)) {
+              __d.addToast(__d.t('directions.order_missing') || 'Remove unavailable or repeated steps, or use collection order before saving.', 'info');
+              return;
+          }
           // Context widening (Aaron 2026-07-19): each STUDENT-SAFE resource contributes a short
           // plain-text excerpt (tags stripped, ~250 chars, ~6k total budget) so drafts can say
           // what the activities actually contain — teacher-only items still contribute NOTHING.
@@ -10099,19 +10362,19 @@ const deriveDirectionsDraft = async (ids = null) => {
           };
           let _excerptBudget = 6000;
           const manifest = packItems.map(it => {
-              const _ex = _excerptBudget > 0 ? _excerptOf(it) : '';
+              const _ex = _excerptBudget > 0 ? _excerptOf(it).slice(0, _excerptBudget) : '';
               _excerptBudget -= _ex.length;
               return '- ' + String(it.title || it.type).slice(0, 120) + ' (' + it.type + ')' + (_ex ? ' — ' + _ex : '');
           }).join('\n');
           if (!planText && !manifest) {
               __d.addToast(__d.t('takehome.derive_nothing') || 'Nothing to draft from yet — generate a lesson plan or add resources first.', 'info');
-              __d.setDirectionsDeriving(false);
               return;
           }
           const prompt = 'You write short, warm, student-facing assignment directions for a K-12 class.\n' +
               'Write directions for students working through the resources below' + (planText ? ", guided by the teacher's lesson plan" : '') + '.\n' +
               'RULES: Speak directly to the student ("you"). Short imperative steps in the order the resources should be used. Reference ONLY the student resources listed. 120 words max. Plain markdown: one intro paragraph, a numbered list with each step on its own line, and one encouraging closer. Put a blank line between the intro, the list, and the closer. Never run the numbered steps together in one paragraph. No headings.\n' +
               'PRIVACY: Never mention accommodations, IEPs, disabilities, reading levels, groupings, or why any student might get different work.\n' +
+              (customOrder ? 'Follow the exact order of the listed student resources. Do not add extra steps.\n' : '') +
               (manifest ? '\nSTUDENT RESOURCES:\n' + manifest + '\n' : '') +
               (planText ? '\nTEACHER LESSON PLAN (context only — never quote it or surface teacher-only details):\n"""\n' + planText + '\n"""\n' : '') +
               '\nReturn ONLY the directions markdown.';
@@ -10128,8 +10391,9 @@ const deriveDirectionsDraft = async (ids = null) => {
       } catch (e) {
           __d.warnLog('Directions draft failed', e);
           __d.addToast((__d.t('takehome.derive_failed') || 'Drafting failed — write the directions manually, or try again: ') + (e?.message || e), 'error');
+      } finally {
+          __d.setDirectionsDeriving(false);
       }
-      __d.setDirectionsDeriving(false);
   };
 const sendPackHome = async (resourceIds = null) => {
       if (!__d.mbLive || !__d.mbConfig?.url) return;
@@ -10234,7 +10498,8 @@ const printQrSheet = (svg, heading, detail, modeLabel, fallbackCode = '') => {
       const rawLang = String(document.documentElement.lang || 'en').replace(/[^\w-]/g, '') || 'en';
       const isRtl = document.documentElement.dir === 'rtl';
       const cleanCode = String(fallbackCode || '').replace(/[^A-Z0-9-]/gi, '');
-      const html = `<!doctype html><html lang="${escapeHtml(rawLang)}"${isRtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(heading)}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#172033;text-align:center;padding:40px}h1{font-size:28px;margin:0 0 8px}.detail{font-size:18px;font-weight:700;margin-bottom:8px}.mode{font-weight:700;color:#6d28d9;margin-bottom:24px}.qr{width:360px;height:360px;margin:0 auto 24px}.qr svg{width:100%;height:100%}.code{font:900 52px/1.1 monospace;letter-spacing:.18em;margin:12px 0}.note{font-size:15px;color:#475569;margin-top:18px}@media print{body{padding:20px}}</style></head><body><main><h1>${escapeHtml(heading)}</h1><div class="detail">${escapeHtml(detail)}</div><div class="mode">${escapeHtml(modeLabel)}</div><div class="qr">${sanitizeSvgGraph(safeSvg)}</div>${cleanCode ? '<div>Fallback class code</div><div class="code">' + escapeHtml(cleanCode) + '</div>' : ''}<div class="note">Scan with a phone or tablet camera. If scanning is unavailable, ask the teacher for the link${cleanCode ? ' or class code' : ''}.</div></main></body></html>`;
+      const html = `<!doctype html><html lang="${escapeHtml(rawLang)}"${isRtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(heading)}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#172033;text-align:center;padding:40px}h1{font-size:28px;margin:0 0 8px}.detail{font-size:18px;font-weight:700;margin-bottom:8px}.mode{font-weight:700;color:#6d28d9;margin-bottom:24px}.qr{width:360px;height:360px;margin:0 auto 24px}.qr svg{width:100%;height:100%}.code{font:900 52px/1.1 monospace;letter-spacing:.18em;margin:12px 0}.note{font-size:15px;color:#475569;margin-top:18px}:focus-visible{outline:3px solid #4f46e5;outline-offset:2px}@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important}}@media (forced-colors: active){body{background:Canvas;color:CanvasText}:focus-visible{outline:3px solid Highlight !important}}@media print{body{padding:20px}}</style></head><body><main><h1>${escapeHtml(heading)}</h1><div class="detail">${escapeHtml(detail)}</div><div class="mode">${escapeHtml(modeLabel)}</div><div class="qr">${sanitizeSvgGraph(safeSvg)}</div>${cleanCode ? '<div>Fallback class code</div><div class="code">' + escapeHtml(cleanCode) + '</div>' : ''}<div class="note">Scan with a phone or tablet camera. If scanning is unavailable, ask the teacher for the link${cleanCode ? ' or class code' : ''}.</div></main></body></html>`;
+      _announceHostHandlerStatus('Prepared printable QR sheet for ' + heading + '.');
       const downloadQrFallback = () => {
           try {
               const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -10257,7 +10522,7 @@ const printQrSheet = (svg, heading, detail, modeLabel, fallbackCode = '') => {
       try { popup.opener = null; } catch (_) {}
       try {
           if (typeof popup.document.open === 'function') popup.document.open();
-          popup.document.write(`<!doctype html><html lang="${escapeHtml(rawLang)}"${isRtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(heading)}</title><style>:root{color-scheme:light;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#172033;text-align:center;padding:40px}h1{font-size:28px;margin:0 0 8px}.detail{font-size:18px;font-weight:700;margin-bottom:8px}.mode{font-weight:700;color:#6d28d9;margin-bottom:24px}.qr{width:360px;height:360px;margin:0 auto 24px}.qr svg{width:100%;height:100%}.code{font:900 52px/1.1 monospace;letter-spacing:.18em;margin:12px 0}.note{font-size:15px;color:#475569;margin-top:18px}@media print{body{padding:20px}}</style></head><body><main><h1>${escapeHtml(heading)}</h1><div class="detail">${escapeHtml(detail)}</div><div class="mode">${escapeHtml(modeLabel)}</div><div class="qr">${sanitizeSvgGraph(safeSvg)}</div>${cleanCode ? '<div>Fallback class code</div><div class="code">' + escapeHtml(cleanCode) + '</div>' : ''}<div class="note">Scan with a phone or tablet camera. If scanning is unavailable, ask the teacher for the link${cleanCode ? ' or class code' : ''}.</div></main></body></html>`);
+          popup.document.write(html);
           popup.document.close();
           setTimeout(() => { try { popup.focus(); popup.print(); } catch (_) {} }, 250);
       } catch (_) {
@@ -11552,22 +11817,24 @@ const exportCanvasRecoverySnapshot = async (candidate) => {
           __d.addToast && __d.addToast('Could not export this recovery copy. Try again.', 'error');
       }
   };
-const executeExportFromPreview = async () => {
+const executeExportFromPreview = async (options = {}) => {
     if (__d.exportPreviewSource === 'history' && !__d.selectBuilderResources(__d.history, __d.builderResourceIds).ready) return __d.reportBuilderResourceProblem();
     __d._removeBuilderCropUi(); // the module serializes the live iframe — crop chrome must not ride along
     const _m = window.AlloModules && window.AlloModules.ExportHandlers;
     if (_m && typeof _m.executeExportFromPreview === 'function') {
       return _m.executeExportFromPreview({
+        builderViewFilter: options?.builderViewFilter,
+        builderSnapshot: options?.builderSnapshot,
         _docPipeline: __d._docPipeline, addToast: __d.addToast, t: __d.t,
         exportPreviewMode: __d.exportPreviewMode, exportPreviewRef: __d.exportPreviewRef,
         generateFullPackHTML: __d.generateFullPackHTML, getExportableHistory: __d.getBuilderExportableHistory, getSkippedResources: __d.getBuilderSkippedResources,
         sourceTopic: __d.sourceTopic, studentResponses: __d.studentResponses, exportConfig: __d.exportConfig, history: __d.getBuilderHistory(),
         callTTS: __d.callTTS, selectedVoice: __d.selectedVoice,
-        rosterKey: __d.rosterKey, recentQrShares: __d.recentQrShares,
+        get rosterKey() { return __d.quickRosterRef ? __d.quickRosterRef.current : __d.rosterKey; },
         stickers: __d.stickers, stickersMapRef: __d.stickersMapRef,
         generatedContent: __d.generatedContent,
         alloStableAssignmentId: __d.alloStableAssignmentId,
-        _alloResolveHostedShareMailbox: __d._alloResolveHostedShareMailbox,
+        _alloResolveExportMailboxTarget: __d._alloResolveExportMailboxTarget,
         setShowExportPreview: __d.setShowExportPreviewWrapped, handleExportSlides: (options = {}) => __d.handleExportSlides({ ...options, history: __d.getBuilderHistory() })
       });
     }
@@ -11790,11 +12057,12 @@ const handleQuizBulkOptionChange = (updates) => {
         if (!q || !Array.isArray(q.options)) return;
         const updatedQuestion = { ...q };
         const oldVal = updatedQuestion.options[u.optIdx];
-        const wasCorrect = oldVal === updatedQuestion.correctAnswer;
+        const wasCorrect = oldVal === updatedQuestion.correctAnswer && String(oldVal ?? '').trim() !== '';
         const newOpts = [...updatedQuestion.options];
         newOpts[u.optIdx] = u.newText;
         updatedQuestion.options = newOpts;
         if (wasCorrect) updatedQuestion.correctAnswer = u.newText;
+        if (oldVal !== u.newText) updatedQuestion.optionFeedback = [];
         updatedQuestion.factCheck = null;
         updatedQuestion.keyCheck = null;
         newQuestions[u.qIdx] = updatedQuestion;
@@ -12716,16 +12984,21 @@ const handleNavigateResource = (direction) => {
 let _guidedPointerCleanup = null;
 const _showGuidedPointer = (target, label, reduceMotion) => {
   if (!target || typeof document === 'undefined') return;
+  _ensureHostHandlersA11yCss();
   if (_guidedPointerCleanup) _guidedPointerCleanup();
   if (!document.getElementById('allo-guided-pointer-style')) {
     const style = document.createElement('style');
     style.id = 'allo-guided-pointer-style';
     style.textContent = '.allo-guided-pointer-ring{outline:3px solid #f59e0b!important;outline-offset:3px!important;border-radius:10px}'
+      + '.allo-guided-pointer-ring:focus-visible{outline:3px solid #4f46e5!important;outline-offset:3px!important}'
       + '@media (prefers-reduced-motion:no-preference){.allo-guided-pointer-ring{animation:alloGuidedPulse 1s ease-in-out 3}}'
+      + '@media (prefers-reduced-motion: reduce){.allo-guided-pointer-ring,.allo-guided-pointer-label{animation:none!important;transition:none!important}}'
+      + '@media (forced-colors: active){.allo-guided-pointer-ring{outline:3px solid Highlight!important}.allo-guided-pointer-label{background:Canvas!important;color:CanvasText!important;border:2px solid CanvasText!important}}'
       + '@keyframes alloGuidedPulse{50%{outline-color:#fde68a;outline-offset:6px}}'
       + '.allo-guided-pointer-label{position:fixed;z-index:2147483000;pointer-events:none;background:#1e1b4b;color:#fff;font:700 13px/1.2 system-ui,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);border:2px solid #f59e0b}';
     document.head.appendChild(style);
   }
+  _announceHostHandlerStatus('Guided highlight: ' + label);
   const tag = document.createElement('div');
   tag.className = 'allo-guided-pointer-label';
   tag.setAttribute('aria-hidden', 'true');
@@ -13267,10 +13540,20 @@ const recordGameCompletion = (resourceId, gameType, data) => {
           completedAt: new Date().toISOString(),
           ...data
       };
-      __d.setGameCompletions(prev => ({
-          ...prev,
-          [gameType]: [...(prev[gameType] || []), entry]
-      }));
+      const round = (gameType === 'matching' || gameType === 'wordScramble') && data?.roundProgress;
+      __d.setGameCompletions(prev => {
+          const entries = Array.isArray(prev[gameType]) ? prev[gameType] : [];
+          // A second check updates the original result. Moving completedAt
+          // would let yesterday's activity satisfy a new assignment.
+          const index = round?.id ? entries.findIndex(old =>
+              old?.resourceId === entry.resourceId && old?.roundProgress?.id === round.id) : -1;
+          if (index < 0) return { ...prev, [gameType]: [...entries, entry] };
+          if (entries[index].roundProgress.checks >= round.checks) return prev;
+          const revised = entries.slice();
+          revised[index] = { ...entry, completedAt: entries[index].completedAt };
+          return { ...prev, [gameType]: revised };
+      });
+      if ((round && !round.finishedNow) || /Attempt$/.test(gameType)) return;
       try {
           const winOnlyGames = new Set(['bingo', 'crossword', 'memory']);
           const isPerfect = (data && data.isPerfect === true) || winOnlyGames.has(gameType);
@@ -14623,14 +14906,15 @@ const refineSourceSuggestion = async (instruction, text) => {
       __d.setGenerationStep('');
     }
   };
-const connectMailboxForSetup = () => {
+const connectMailboxForSetup = (candidate) => {
       if (__d.mbSetupConnectPromiseRef.current) return __d.mbSetupConnectPromiseRef.current;
       const request = __d.mbPendingHostRequestRef.current;
       const generation = __d.mbHostRequestGenerationRef.current;
       const attempt = (async () => {
           try {
-              const connected = await __d.connectMailbox();
-              if (connected?.url && connected?.admin && request
+              const connected = candidate?.url && typeof candidate.admin === 'string'
+                  ? await __d.connectMailbox(candidate) : await __d.connectMailbox();
+              if (connected?.url && connected?.admin && request && !connected.admin.startsWith('lite1_') && connected.driveVerified === true
                   && generation === __d.mbHostRequestGenerationRef.current
                   && __d.mbPendingHostRequestRef.current === request && __d.hostPackOnMailboxRef.current) {
                   await __d.hostPackOnMailboxRef.current(request.resourceIds, {
@@ -15206,9 +15490,15 @@ const handleCopyBlueprintActionDiagnostics = async diagnosticId => {
   };
 const handleGenerate = (...args) => {
     const sourceScope = __d.generationSourceChoiceContextRef.current;
+    // Opening an empty editor does not run a generator. Name the tool being loaded.
+    let loadingLabel = 'the generator';
+    if (args[4]?.seed?.kind === 'blank') {
+      loadingLabel = args[0] === 'quiz' ? _alloW2T('quiz.ui.assessment', 'Assessment')
+        : __d.getDefaultTitle?.(args[0]) || _alloW2T('common.resource', 'Resource');
+    }
     return __d._alloAwaitModules([['GenDispatcherModule', 'GenDispatcher']].concat(
       ['TextPipelineHelpers', 'TextUtilityHelpers', 'PhaseKHelpers', 'PromptsLibrary', 'GenerationHelpers', 'CmapHandlers', 'MiscHandlers', 'PureHelpers'].map(k => [k + 'Module', k, true])
-    ), 'the generator').then(() => {
+    ), loadingLabel).then(() => {
       const interactive = !args[2] && (args[5] !== false || (args[0] === 'memory-aid' && args[4]?.memoryAidPreviewOnly));
       const now = __d.generationSourceChoiceContextRef.current;
       const ids = list => (Array.isArray(list) ? list : []).map(item => item && item.id).join('\n');
@@ -15303,7 +15593,8 @@ const handleMoveGlossaryItem = (index, delta) => {
     if (!entry || !Number.isInteger(delta) || index + delta < 0 || index + delta >= origin.data.length) return false;
     const id = entry.entryId || entry.glossaryEntryId || entry.id;
     const move = resource => {
-      const at = resource && resource.id === origin.id && Array.isArray(resource.data)
+      const at = resource?.type === 'glossary' && resource.id === origin.id
+        && (resource._artifactInstanceId || '') === (origin._artifactInstanceId || '') && Array.isArray(resource.data)
         ? resource.data.findIndex(item => item === entry || (id != null && item && (item.entryId || item.glossaryEntryId || item.id) === id)) : -1;
       if (at < 0 || at + delta < 0 || at + delta >= resource.data.length) return resource;
       const data = resource.data.slice();
@@ -15311,7 +15602,7 @@ const handleMoveGlossaryItem = (index, delta) => {
       return { ...resource, data };
     };
     __d.setGeneratedContent(move);
-    __d.setHistory(prev => prev.map(move));
+    _writeHistoryCopy(origin, move);
     return true;
   };
 const handleMoveAllToUnit = (itemInstanceIds, targetUnitId) => {
@@ -15362,11 +15653,33 @@ const openReadingArtifact = (item, compare = false) => {
     // A support save may still be queued in this React batch. Preserve that
     // latest artifact when changing its reader layout instead of restoring a captured copy.
     __d.setGeneratedContent(previous => previous?.id === item.id && previous?._artifactInstanceId === item._artifactInstanceId && previous?.type === item.type ? previous : item); __d.setActiveView('simplified');
+    if (typeof __d.followLessonReadingVersion === 'function') __d.followLessonReadingVersion(item);
   };
 const handleReadOriginal = (selected = null, options = null) => {
     if (__d.supportDraftSessionRef.current?.blocked()) return __d.requestReadingSupportTransition(() => handleReadOriginal(selected, options));
     const api = window.AlloModules?.InstructionalContext;
+    if (!api && __d.pendingOriginalReadRef && typeof __d._alloAwaitModules === 'function') {
+      const pending = __d.pendingOriginalReadRef;
+      if (pending.current?.selected === selected && pending.current?.language === options?.language) return pending.current.promise;
+      const request = { selected, language: options?.language };
+      pending.current = request;
+      request.promise = __d._alloAwaitModules([['InstructionalContext', 'InstructionalContext']], _alloW2T('host_handlers.ui.reading_tools', 'reading tools')).then(() => {
+        if (pending.current !== request) return false;
+        pending.current = null;
+        if (!window.AlloModules?.InstructionalContext) return false;
+        return handleReadOriginal(selected, options);
+      }, () => {
+        if (pending.current === request) pending.current = null;
+        return false;
+      });
+      return request.promise;
+    }
     if (!api?.createSourceSnapshot || !api?.createSupportedReading || !api?.resolveReadingSource) { __d.addToast((tr => tr('host.toast.reading_tools_are_still_loading_try_again_in', 'Reading tools are still loading. Try again in a moment.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'info'); return; }
+    const showReading = item => {
+      openReadingArtifact(item);
+      options?.onOpened?.();
+      return true;
+    };
     let sourceItem = selected, resolved = null;
     if (!sourceItem) {
       resolved = api.resolveReadingSource({ items: __d.history, sourceArtifactId: __d._alloReadingSourceChoice(), inputText: __d.inputText, unitId: __d.activeUnitId, language: __d.leveledTextLanguage });
@@ -15395,17 +15708,17 @@ const handleReadOriginal = (selected = null, options = null) => {
     const versionText = versionLanguage ? sourceItem.data?.sourceTranslations?.[versionLanguage] : null;
     if (typeof versionText === 'string' && versionText.trim()) {
       const known = __d.history.find(item => item?.type === 'simplified' && item.translationSourceId === sourceItem.id && item.config?.language === versionLanguage && item.data === versionText && api.getSourceSnapshot(item)?.text === snapshot.text);
-      if (known) return openReadingArtifact(known);
+      if (known) return showReading(known);
       const base = api.createSupportedReading(snapshot, { id: 'version-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), title: (sourceItem.title || __d.sourceTopic || 'Source text') + ' — ' + versionLanguage + ' with supports', config: { grade: sourceItem.config?.grade || __d.gradeLevel }, sourceInstructionalText: sourceProfile, sourceFamilyId: familyId, unitId });
       const versionProfile = { ...base.instructionalText, form: 'adapted', role: 'supplemental', designationSource: 'workflow-default', complexity: { ...base.instructionalText.complexity, language: versionLanguage, measuredGrade: null, method: '', status: 'stale' } };
       const link = { translationOf: sourceItem.id, translationSourceId: sourceItem.id, translationSourceLanguage: snapshot.language };
       const version = { ...base, ...link, data: versionText, instructionalText: versionProfile, config: { ...base.config, ...link, language: versionLanguage, instructionalText: versionProfile }, timestamp: new Date() };
       __d.setHistory(previous => [...previous, version]);
-      return openReadingArtifact(version);
+      return showReading(version);
     }
     const item = existing || api.createSupportedReading(snapshot, { id: 'original-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8), title: (sourceItem?.title || __d.sourceTopic || 'Source text') + ' — Original with supports', config: { grade: sourceItem?.config?.grade || __d.gradeLevel, language: snapshot.language }, sourceInstructionalText: sourceProfile, sourceFamilyId: familyId, unitId });
     if (!existing) { item.timestamp = new Date(); __d.setHistory(previous => [...previous, item]); }
-    openReadingArtifact(item);
+    return showReading(item);
   };
 const handleUpdateReadingSupports = (item, action) => {
     const contract = window.AlloModules?.InstructionalContext;
@@ -15985,6 +16298,9 @@ const handleImportCatalogLesson = async (lesson) => {
       __d.setHasSelectedMode(true);
       __d.setHasSelectedRole(true);
     }
+    if (result && result.success === true) {
+      _announceHostHandlerStatus('Lesson imported successfully.');
+    }
     return result;
   };
 const getWalkthroughVoiceState = () => {
@@ -16012,18 +16328,27 @@ const handleVoiceBuildProgress = (info) => {
       totalCount: Number(info.totalCount) || 0,
       currentTitle: String(info.nextBoxTitle || info.boxTitle || ''),
     });
-    if (!window.__alloVoiceLoop || typeof window.__alloVoiceLoop.announceProgress !== 'function') return;
+    if (!window.__alloVoiceLoop || typeof window.__alloVoiceLoop.announceProgress !== 'function') {
+      if (info.boxTitle) _announceHostHandlerStatus(info.boxTitle + ' is ready.');
+      return;
+    }
     if (__d.walkthroughActive && info.completedCount > 1) {
-      window.__alloVoiceLoop.announceProgress(`${info.boxTitle} is ready and added to your preview.`);
+      const msg = `${info.boxTitle} is ready and added to your preview.`;
+      _announceHostHandlerStatus(msg);
+      window.__alloVoiceLoop.announceProgress(msg);
     } else if (info.completedCount === 1 && info.totalCount > 1) {
-      window.__alloVoiceLoop.announceProgress(`${info.boxTitle} is ready — building ${info.nextBoxTitle || 'the next resource'} now. Say preview now to hear it while I finish.`);
+      const msg = `${info.boxTitle} is ready — building ${info.nextBoxTitle || 'the next resource'} now. Say preview now to hear it while I finish.`;
+      _announceHostHandlerStatus(msg);
+      window.__alloVoiceLoop.announceProgress(msg);
     }
   };
 const handleVoiceBuildComplete = (summary) => {
     __d.setLessonMapPackProgress(null);
     if (!summary || !Array.isArray(summary.done) || !summary.done.length) return;
+    const msg = `Your ${summary.done.length}-resource lesson is ready: ${summary.titles.join(', ')}. Say walk me through it, read this, or back to lesson map.`;
+    _announceHostHandlerStatus(msg);
     if (!window.__alloVoiceLoop || typeof window.__alloVoiceLoop.announceProgress !== 'function') return;
-    window.__alloVoiceLoop.announceProgress(`Your ${summary.done.length}-resource lesson is ready: ${summary.titles.join(', ')}. Say walk me through it, read this, or back to lesson map.`);
+    window.__alloVoiceLoop.announceProgress(msg);
   };
 const handleVoiceQuickCommand = (phrase) => {
     const text = String(phrase || '').trim();
@@ -16038,5 +16363,5 @@ const handleVoiceQuickCommand = (phrase) => {
       Promise.resolve(ac.routeUtterance(c, text, { channel: 'ui' })).catch(() => {});
     }
   };
-  return { analysisForSourceText, getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview, getTranslationBatchItems, onUpdateResource, focusGuidedTarget, handleGenerateGuide, handleGenerateBrainstormRubric, _alloGenerateCheckpoints, _alloRecordCheckpoint, returnToReadingPassage, rehydrateHistoryWithImages, handleLaunchORF, openPersonaTeacherEditor, savePersonaTeacherEditor, _alloAlignmentGraphExportForContext, _alloPersistCurrentAlignmentGraph, handleConfirmAlignmentAttribution, handleExportAlignmentGraph, handleImportAlignmentGraph, handleMathProblemEdit, submitMathSelfGrade, parseFlowChartData, sanitizeConceptMapEdges, lockConceptMapEvaluation, evaluateMapWithAI, handleCheckChallengeRouter, handleCreateChallenge, requestEndLiveSession, sendEndSessionEvidenceCohort, completeLiveSessionEnd, resolveSavedFollowUpLiveDeliverySnapshot, sendSavedFollowUpPlanToLiveSession, startNewPdfAudit, restoreCachedPdfRemediation, commitOrRevertPdfFix, _playReadThisPageText, _runReadThisPage, readAllMediaDescriptions, handlePreviewBlueprintStep, handleLoadProfile, handleSyncRosterToSession, calculateReadability, handleTranslateAction, detectWorkflowIntent, getWorkflowContext, applyWorkflowModification, _ensureVisualGenerationApi, handlePrintGame, handleAiUrlSearch, handleFileUpload, cleanSourceMetaCommentary, handleRegeneratePanelFrame, handleDeletePanelFrame, handleReorderPanelFrame, createTeachingScriptAudio, handleSavePrivatePersonaSession, handleRecognizeStudent, handleRecognizeStudents, handleSubmitLiveAnswer, handleSetGroupResource, handleSetStudentResource, handleSetStudentsResource, handleReleaseStudentResources, handleStartLiveSession, getGroupDifferentiationContext, _invalidateBuilderRemediationVerification, _restoreBuilderDraftFromProject, resetCanvasWorkspaceSettings, restoreCanvasWorkspaceSnapshot, refreshStorageManagerInventory, commitCanvasRecoveryVaultEnable, confirmCanvasRecoveryCode, recoverCanvasRecoveryVault, lockCanvasRecoveryVault, disableCanvasRecoveryVault, importCanvasRecoveryVaultBackup, eraseAllCanvasRecoveryVault, setStorageRetentionPolicy, setCanvasRecoverySnapshotPinned, removeCanvasRecoverySnapshotMedia, approveAndRetryCanvasRecoveryStorage, retryCanvasRecoveryStorage, eraseCanvasRecoverySnapshot, handleCanvasRecoveryImport, handleExport, calculateStudentStats, handleSubmitAssignment, _alloFollowResourceLive, handleOpenLearningWebResource, handleDuplicateResource, handleDeleteHistoryItem, handleGenerateExtensionGuide, handleGenerateProgression, handleActivateNextLesson, handleGenerateLessonIdeas, handleAutoFillToggle, handleBroadcastOptions, handleUseItem, handleRestoreImage, handleGenerateFrayerImage, handleRefineGlossaryImage, handleGenerateWorksheet, handleGenerateWorksheetCover, handleQuizChange, handleQuizQuestionAction, handleFactCheck, restoreIntentSnapshot, performHighlight, enableGlobalVoiceAccess, handleGenerateReflectionPrompt, processPersonaTtsQueue, saveUDLAdvice, applyDetailedAutoConfig, handleRemoveFromMapList, handleOutlineChange, handleGenerateTermImage, _getFreshTextComplexityEvidence, handleContentClick, handleVoiceRecordingStop, handleAnnotationImportFile, onCorrectAnalysisText, getAnalysisSourceUndo, onUndoAnalysisSourceEdit, handleAiRefineSource, handleSaveGeneratedArtifact, handleGenerateRubric, reconcileAutoGradeScores, handleAutoGrade, mergeCloudAndLocal, applyGuidedPlanToRemaining, handleCompleteGuidedMode, _alloRunActivityGeneration, _alloNoteStudentText, _alloCheckpointArtifact, applyAppUpdate, handleStemArtworkUse, saveStemArtworkAsVisualSupport, handleGameCompletion, handleAnnotationUndo, playAacSpeech, handleLaunchMathProbe, deleteStudentRecords, mergeStudentRecords, requestWordSoundsAudioConfirmation, setPersonaAutoReadSafely, launchPreparedLiveInteraction, highlightElement, handleRegisterLearningWebGraph, handleRegisterUnitPathGraph, handleUnregisterUnitPathGraph, openAdventureActionVote, handleImportResearchJSON, handleOpenPrincipalEvaluationFromSettings, handleOpenSchoolRewardsPortal, handleSaveSchoolRewardsPortalUrl, handleToggleShowExportMenu, clearMathResourceState, broadcastInteractiveOrganizer, retryInteractiveOrganizerStudents, handleNodeClick, handleCheckChallenge, handleExitChallenge, downloadKokoroModel, saveFluencyReview, handleWordSoundsPreparedAudioRetry, exportMailboxConfig, suggestPollTimes, extendAssignmentCenterShare, duplicateAssignmentCenterShare, openHomeworkShelf, connectMailbox, rotateMailboxAdmin, closeAllMailboxSessions, startMailboxLiveSession, resumeMailboxLiveSession, describeSavedFollowUpLiveFailure, pushResourceToMailbox, shareFullPackToMailbox, addDirectionsToPack, deriveDirectionsDraft, sendPackHome, savePortableAacResourceToHistory, printQrSheet, revokeHomeworkAssignment, patchAssignmentCenterActivity, patchAssignmentCenterSurveyItem, _ensurePdfLib, openCachedPdfRemediation, resumeReadThisPage, handleApplyLessonTemplate, archiveLivePlan, handleRestoreArchivedPlan, handleApplyRosterGroup, handleImportProfiles, verifyMathProblems, getTeachingScriptController, fetchReplacementSuggestion, generateDynamicBridge, generatePixelArtItem, toggleLetterSelection, handleUrlFetch, applyGlobalCitations, handleAnimatePanel, handleDuplicatePanelFrame, handleUpdateVisualLabel, ensureSymbolBank, handlePreGenerateWordPictures, handleFetchWordImage, _legacyResolveReadAloudAudio, deriveVerificationState, handlePrintResourceSheet, handleUpdateHavenRecognitionConfig, _bumpClassGoalMet, handleAwardClassGoal, openExportPreview, _decodeBuilderDraftPayload, syncCanvasRecoveryVaultState, enableCanvasRecoveryVault, unlockCanvasRecoveryVault, changeCanvasRecoveryVaultPassword, rotateCanvasRecoveryKey, removeCanvasRecoveryKey, saveEducatorAccessCode, removeEducatorAccessCode, exportCanvasRecoverySnapshot, executeExportFromPreview, sanitizeSubmissionData, formatLessonDNA, saveAdventureFluencyResult, handleShopPurchase, toggleDemocracyMode, moveItem, handleQuizBulkOptionChange, handleQuizImageRefine, handleUpdateQuestionRoutingRules, captureIntentSnapshot, _editMainVoiceEditableField, handleReturnToStart, saveFullChat, buildSanitizedBlueprintDiagnostic, _copySanitizedDiagnostic, handleTranscriptSourceAction, handleDownloadFullPackDiagnostics, handleAddToMapList, handleTimelineChange, handleTimelineDragOver, handleTimelineMove, handleAddTimelineStep, handleLessonPlanChange, handleQuizOptionClick, handleGenerateConceptItem, csRegenerateItem, csAddItem, csRegenerateItemImage, csRefineItemImage, csUploadItemImage, handleExplainConceptSortItem, handleNavigateResource, handleAnalysisTextChange, _applyTextDomain, _shiftTextStack, handleBrainstormChange, handleOpenActivityInStudio, handleAnalyzePOS, launchGradingSession, submitGradingSession, handlePresentationOptionClick, _alloUpdateBrainstormActivity, _alloStampBrainstormDerivative, _alloActivityRetryable, _alloCheckpointSupports, handleResetScaffolds, openReadingStudy, ensureReadingLibraryIndex, recordGameCompletion, closeOrganizerPreview, openLiveActivityDashboard, retryLiveSessionResources, handleToggleAllTools, _alloAlignmentExportFromRegistryEntry, toggleOverlay, submitExploreScore, handleAddManualNode, handleResetLayout, handleRetryChallenge, handleWordSoundsPreparedAudioStatus, exportAssignmentCenterCsv, downloadHomeworkShelfJson, getEndSessionSummaryApi, readSavedFollowUpLiveSessionIdentity, sharePortableAacResource, addAssignmentCenterSurveyItem, setRangeRejected, saveExportPreset, deleteExportPreset, applyExportPreset, _beginReadThisPageVoiceSpeech, handleSaveProfile, handleAddStandard, handleOpenWordSounds, evaluateMathExpression, handleGenerateBingo, handleSelectMainSearchOption, ensureTitleHeading, _updatePanelInPlan, handleSetPanelFps, _getContentEngine, handleCreateGroup, handleDeleteGroup, handleToggleInteractive, _readBuilderDraftStreamBounded, publishCanvasRecoveryVaultLockedState, downloadCanvasRecoveryCode, exportCanvasRecoveryVaultBackup, getEducatorAccessCodeApi, refreshEducatorAccessState, requestCanvasRecoveryErase, downloadSubmissionBackup, loadProjectFromText, loadProjectFromJson, handleBotFinishedSpeaking, handleStartSequel, handleRetryAdventureTurn, handleAdventureCrashRecovery, handleRemoveFrayerImage, handleReflectionChange, handleCopyBlueprintDiagnostics, handleDownloadBlueprintDiagnostics, handleRemoveFullPackPlanResource, handleCopyFullPackDiagnostics, handleLockTimelineMode, handleDeleteTimelineStep, handleConceptSpacePersist, launchInteractiveFlashcards, handleGlossaryChange, handleGlossarySelectionChange, handleGlossarySelectAll, handleDeleteGlossaryItem, handleDeleteTermImage, _applySimplifiedTextMutation, handleContentMouseUp, handleCheckAlignment, handleRegenerateWithRigor, _readTextDomain, handleScaffoldChange, handleScaffoldTextChange, setWordSoundsTtsSpeed, clearAllStudentRecords, chooseLaunchRole, refineSourceSuggestion, connectMailboxForSetup, openStudentQrPreview, handleQuickAddRosterGroup, handleCheckSeedFacts, runGlossaryHealthCheck, handleUpdateVisualPanel, prepareReadAloudArtifactAudio, startFreshCanvasWorkspace, executeSaveFile, handleLoadProject, handleStartAdventure, createGuidedHomeworkShare, onGenerateUnitLesson, handleCopyBlueprintActionDiagnostics, handleGenerate, handleSubmitOrganizerReflection, handleRetryGlossaryTranslation, handleMoveGlossaryItem, handleMoveAllToUnit, handleSimplifiedTextChange, handleReadingRoleChange, openReadingArtifact, handleReadOriginal, handleUpdateReadingSupports, handleGenerateReadingSupports, handleSubmitP2pAdventureProposal, handleLaunchP2pAdventureBallot, scheduleWalkthroughAutoAdvance, _formatWalkthroughNarration, moveWalkthroughStep, invokeWalkthroughVoiceAction, clearClassroomAccommodationsPreset, handleUpdateVennItem, mintWhiteboardToken, handleSubmitP2pAdventureBallotVote, handleApplyP2pAdventureAction, _getPersonaArtifactRuntime, handleSetGroupLanguage, _defaultTeacherSaveFileName, _selectTeacherSaveOption, handleImportCatalogLesson, getWalkthroughVoiceState, handleVoiceBuildProgress, handleVoiceBuildComplete, handleVoiceQuickCommand };
+  return { getSubmissionResources, analysisForSourceText, getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview, getTranslationBatchItems, onUpdateResource, focusGuidedTarget, handleGenerateGuide, handleGenerateBrainstormRubric, _alloGenerateCheckpoints, _alloRecordCheckpoint, returnToReadingPassage, rehydrateHistoryWithImages, handleLaunchORF, openPersonaTeacherEditor, savePersonaTeacherEditor, _alloAlignmentGraphExportForContext, _alloPersistCurrentAlignmentGraph, handleConfirmAlignmentAttribution, handleExportAlignmentGraph, handleImportAlignmentGraph, handleMathProblemEdit, submitMathSelfGrade, parseFlowChartData, sanitizeConceptMapEdges, lockConceptMapEvaluation, evaluateMapWithAI, handleCheckChallengeRouter, handleCreateChallenge, requestEndLiveSession, sendEndSessionEvidenceCohort, completeLiveSessionEnd, resolveSavedFollowUpLiveDeliverySnapshot, sendSavedFollowUpPlanToLiveSession, startNewPdfAudit, restoreCachedPdfRemediation, commitOrRevertPdfFix, _playReadThisPageText, _runReadThisPage, readAllMediaDescriptions, handlePreviewBlueprintStep, handleLoadProfile, handleSyncRosterToSession, calculateReadability, handleTranslateAction, detectWorkflowIntent, getWorkflowContext, applyWorkflowModification, _ensureVisualGenerationApi, handlePrintGame, handleAiUrlSearch, handleFileUpload, cleanSourceMetaCommentary, handleRegeneratePanelFrame, handleDeletePanelFrame, handleReorderPanelFrame, createTeachingScriptAudio, handleSavePrivatePersonaSession, handleRecognizeStudent, handleRecognizeStudents, handleSubmitLiveAnswer, handleSetGroupResource, handleSetStudentResource, handleSetStudentsResource, handleReleaseStudentResources, handleStartLiveSession, getGroupDifferentiationContext, _invalidateBuilderRemediationVerification, _restoreBuilderDraftFromProject, resetCanvasWorkspaceSettings, restoreCanvasWorkspaceSnapshot, refreshStorageManagerInventory, commitCanvasRecoveryVaultEnable, confirmCanvasRecoveryCode, recoverCanvasRecoveryVault, lockCanvasRecoveryVault, disableCanvasRecoveryVault, importCanvasRecoveryVaultBackup, eraseAllCanvasRecoveryVault, setStorageRetentionPolicy, setCanvasRecoverySnapshotPinned, removeCanvasRecoverySnapshotMedia, approveAndRetryCanvasRecoveryStorage, retryCanvasRecoveryStorage, eraseCanvasRecoverySnapshot, handleCanvasRecoveryImport, handleExport, calculateStudentStats, handleSubmitAssignment, _alloFollowResourceLive, handleOpenLearningWebResource, handleDuplicateResource, handleDeleteHistoryItem, handleGenerateExtensionGuide, handleGenerateProgression, handleActivateNextLesson, handleGenerateLessonIdeas, handleAutoFillToggle, handleBroadcastOptions, handleUseItem, handleRestoreImage, handleGenerateFrayerImage, handleRefineGlossaryImage, handleGenerateWorksheet, handleGenerateWorksheetCover, handleQuizChange, handleQuizQuestionAction, handleFactCheck, restoreIntentSnapshot, performHighlight, enableGlobalVoiceAccess, handleGenerateReflectionPrompt, processPersonaTtsQueue, saveUDLAdvice, applyDetailedAutoConfig, handleRemoveFromMapList, handleOutlineChange, handleGenerateTermImage, _getFreshTextComplexityEvidence, handleContentClick, handleVoiceRecordingStop, handleAnnotationImportFile, onCorrectAnalysisText, getAnalysisSourceUndo, onUndoAnalysisSourceEdit, handleAiRefineSource, handleSaveGeneratedArtifact, handleGenerateRubric, reconcileAutoGradeScores, handleAutoGrade, mergeCloudAndLocal, applyGuidedPlanToRemaining, handleCompleteGuidedMode, _alloRunActivityGeneration, _alloNoteStudentText, _alloCheckpointArtifact, applyAppUpdate, handleStemArtworkUse, saveStemArtworkAsVisualSupport, handleGameCompletion, handleAnnotationUndo, playAacSpeech, handleLaunchMathProbe, deleteStudentRecords, mergeStudentRecords, requestWordSoundsAudioConfirmation, setPersonaAutoReadSafely, launchPreparedLiveInteraction, highlightElement, handleRegisterLearningWebGraph, handleRegisterUnitPathGraph, handleUnregisterUnitPathGraph, openAdventureActionVote, handleImportResearchJSON, handleOpenPrincipalEvaluationFromSettings, handleOpenSchoolRewardsPortal, handleSaveSchoolRewardsPortalUrl, handleToggleShowExportMenu, clearMathResourceState, broadcastInteractiveOrganizer, retryInteractiveOrganizerStudents, handleNodeClick, handleCheckChallenge, handleExitChallenge, downloadKokoroModel, saveFluencyReview, handleWordSoundsPreparedAudioRetry, exportMailboxConfig, suggestPollTimes, extendAssignmentCenterShare, duplicateAssignmentCenterShare, openHomeworkShelf, connectMailbox, rotateMailboxAdmin, closeAllMailboxSessions, startMailboxLiveSession, resumeMailboxLiveSession, describeSavedFollowUpLiveFailure, pushResourceToMailbox, shareFullPackToMailbox, addDirectionsToPack, deriveDirectionsDraft, sendPackHome, savePortableAacResourceToHistory, printQrSheet, revokeHomeworkAssignment, patchAssignmentCenterActivity, patchAssignmentCenterSurveyItem, _ensurePdfLib, openCachedPdfRemediation, resumeReadThisPage, handleApplyLessonTemplate, archiveLivePlan, handleRestoreArchivedPlan, handleApplyRosterGroup, handleImportProfiles, verifyMathProblems, getTeachingScriptController, fetchReplacementSuggestion, generateDynamicBridge, generatePixelArtItem, toggleLetterSelection, handleUrlFetch, applyGlobalCitations, handleAnimatePanel, handleDuplicatePanelFrame, handleUpdateVisualLabel, ensureSymbolBank, handlePreGenerateWordPictures, handleFetchWordImage, _legacyResolveReadAloudAudio, deriveVerificationState, handlePrintResourceSheet, handleUpdateHavenRecognitionConfig, _bumpClassGoalMet, handleAwardClassGoal, openExportPreview, _decodeBuilderDraftPayload, syncCanvasRecoveryVaultState, enableCanvasRecoveryVault, unlockCanvasRecoveryVault, changeCanvasRecoveryVaultPassword, rotateCanvasRecoveryKey, removeCanvasRecoveryKey, saveEducatorAccessCode, removeEducatorAccessCode, exportCanvasRecoverySnapshot, executeExportFromPreview, sanitizeSubmissionData, formatLessonDNA, saveAdventureFluencyResult, handleShopPurchase, toggleDemocracyMode, moveItem, handleQuizBulkOptionChange, handleQuizImageRefine, handleUpdateQuestionRoutingRules, captureIntentSnapshot, _editMainVoiceEditableField, handleReturnToStart, saveFullChat, buildSanitizedBlueprintDiagnostic, _copySanitizedDiagnostic, handleTranscriptSourceAction, handleDownloadFullPackDiagnostics, handleAddToMapList, handleTimelineChange, handleTimelineDragOver, handleTimelineMove, handleAddTimelineStep, handleLessonPlanChange, handleQuizOptionClick, handleGenerateConceptItem, csRegenerateItem, csAddItem, csRegenerateItemImage, csRefineItemImage, csUploadItemImage, handleExplainConceptSortItem, handleNavigateResource, handleAnalysisTextChange, _applyTextDomain, _shiftTextStack, handleBrainstormChange, handleOpenActivityInStudio, handleAnalyzePOS, launchGradingSession, submitGradingSession, handlePresentationOptionClick, _alloUpdateBrainstormActivity, _alloStampBrainstormDerivative, _alloActivityRetryable, _alloCheckpointSupports, handleResetScaffolds, openReadingStudy, ensureReadingLibraryIndex, recordGameCompletion, closeOrganizerPreview, openLiveActivityDashboard, retryLiveSessionResources, handleToggleAllTools, _alloAlignmentExportFromRegistryEntry, toggleOverlay, submitExploreScore, handleAddManualNode, handleResetLayout, handleRetryChallenge, handleWordSoundsPreparedAudioStatus, exportAssignmentCenterCsv, downloadHomeworkShelfJson, getEndSessionSummaryApi, readSavedFollowUpLiveSessionIdentity, sharePortableAacResource, addAssignmentCenterSurveyItem, setRangeRejected, saveExportPreset, deleteExportPreset, applyExportPreset, _beginReadThisPageVoiceSpeech, handleSaveProfile, handleAddStandard, handleOpenWordSounds, evaluateMathExpression, handleGenerateBingo, handleSelectMainSearchOption, ensureTitleHeading, _updatePanelInPlan, handleSetPanelFps, _getContentEngine, handleCreateGroup, handleDeleteGroup, handleToggleInteractive, _readBuilderDraftStreamBounded, publishCanvasRecoveryVaultLockedState, downloadCanvasRecoveryCode, exportCanvasRecoveryVaultBackup, getEducatorAccessCodeApi, refreshEducatorAccessState, requestCanvasRecoveryErase, downloadSubmissionBackup, loadProjectFromText, loadProjectFromJson, handleBotFinishedSpeaking, handleStartSequel, handleRetryAdventureTurn, handleAdventureCrashRecovery, handleRemoveFrayerImage, handleReflectionChange, handleCopyBlueprintDiagnostics, handleDownloadBlueprintDiagnostics, handleRemoveFullPackPlanResource, handleCopyFullPackDiagnostics, handleLockTimelineMode, handleDeleteTimelineStep, handleConceptSpacePersist, launchInteractiveFlashcards, handleGlossaryChange, handleGlossarySelectionChange, handleGlossarySelectAll, handleDeleteGlossaryItem, handleDeleteTermImage, _applySimplifiedTextMutation, handleContentMouseUp, handleCheckAlignment, handleRegenerateWithRigor, _readTextDomain, handleScaffoldChange, handleScaffoldTextChange, setWordSoundsTtsSpeed, clearAllStudentRecords, chooseLaunchRole, refineSourceSuggestion, connectMailboxForSetup, openStudentQrPreview, handleQuickAddRosterGroup, handleCheckSeedFacts, runGlossaryHealthCheck, handleUpdateVisualPanel, prepareReadAloudArtifactAudio, startFreshCanvasWorkspace, executeSaveFile, handleLoadProject, handleStartAdventure, createGuidedHomeworkShare, onGenerateUnitLesson, handleCopyBlueprintActionDiagnostics, handleGenerate, handleSubmitOrganizerReflection, handleRetryGlossaryTranslation, handleMoveGlossaryItem, handleMoveAllToUnit, handleSimplifiedTextChange, handleReadingRoleChange, openReadingArtifact, handleReadOriginal, handleUpdateReadingSupports, handleGenerateReadingSupports, handleSubmitP2pAdventureProposal, handleLaunchP2pAdventureBallot, scheduleWalkthroughAutoAdvance, _formatWalkthroughNarration, moveWalkthroughStep, invokeWalkthroughVoiceAction, clearClassroomAccommodationsPreset, handleUpdateVennItem, mintWhiteboardToken, handleSubmitP2pAdventureBallotVote, handleApplyP2pAdventureAction, _getPersonaArtifactRuntime, handleSetGroupLanguage, _defaultTeacherSaveFileName, _selectTeacherSaveOption, handleImportCatalogLesson, getWalkthroughVoiceState, handleVoiceBuildProgress, handleVoiceBuildComplete, handleVoiceQuickCommand };
 }

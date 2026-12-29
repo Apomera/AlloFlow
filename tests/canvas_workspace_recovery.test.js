@@ -423,6 +423,20 @@ describe('Storage and Recovery Manager v1 policies', () => {
     expect(draftResult.savedSnapshot.workspace.history[0].data.imageUrl).toBeNull();
     expect(draftResult.savedSnapshot.workspace.builderDraft).toBeNull();
     expect(attempts).toBe(3);
+    expect(recovery.missingFromCopy(mediaResult.savedSnapshot)).toMatch(/Partly saved.*images/);
+    expect(recovery.missingFromCopy(mediaResult.savedSnapshot)).not.toContain('Builder draft');
+    const partial = draftResult.savedSnapshot;
+    expect(recovery.missingFromCopy(partial)).toMatch(/Partly saved.*images.*Builder draft/);
+    const reopened = recovery.reconcileOmissions(partial);
+    expect(recovery.missingFromCopy(reopened)).toContain('Builder draft');
+    const justDraft = recovery.reconcileOmissions({ ...partial, workspace: { ...partial.workspace, builderDraft: full.workspace.builderDraft } });
+    expect(recovery.missingFromCopy(justDraft)).toContain('images');
+    expect(recovery.missingFromCopy(justDraft)).not.toContain('Builder draft');
+    const recovered = recovery.reconcileOmissions({ ...partial, workspace: full.workspace });
+    expect(recovered).toMatchObject({ assetPolicy: 'full', omittedAssets: 0, omittedAssetManifest: [] });
+    expect(recovery.missingFromCopy(recovered)).toBe('');
+    expect(anti).toContain('data-workspace-save-gap');
+    expect(historyPanel).toContain("canvasRecoverySaveStatus === 'partial'");
 
     const networkError = new Error('network unavailable');
     attempts = 0;

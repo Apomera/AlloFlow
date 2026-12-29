@@ -272,6 +272,50 @@
     return { ok: true, reason: '', count: activeSourceCount(savedProject), sources: sourceSummaries(savedProject) };
   }
 
+  function _ensureOwnSourcesA11yCss() {
+    try {
+      var doc = root && root.document;
+      if (!doc || typeof doc.createElement !== 'function' || doc.getElementById('allo-own-sources-a11y-css')) return;
+      var host = doc.head || doc.body || doc.documentElement;
+      if (!host || typeof host.appendChild !== 'function') return;
+      var st = doc.createElement('style');
+      st.id = 'allo-own-sources-a11y-css';
+      st.textContent = [
+        '[data-allo-own-sources] :is(button, a, input, select, textarea, [tabindex]):focus-visible, [data-allo-research-evidence] :is(button, blockquote, a, [tabindex]):focus-visible { outline: 3px solid #7c3aed; outline-offset: 2px; }',
+        '@media (prefers-reduced-motion: reduce) { [data-allo-own-sources], [data-allo-own-sources] *, [data-allo-research-evidence], [data-allo-research-evidence] * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }',
+        '@media (forced-colors: active) { [data-allo-own-sources], [data-allo-research-evidence] section { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; box-shadow: none !important; forced-color-adjust: auto !important; } [data-allo-own-sources] :is(button, a, input, select, textarea, [tabindex]):focus-visible, [data-allo-research-evidence] :is(button, blockquote, a, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-allo-own-sources] button, [data-allo-research-evidence] button { border: 1px solid ButtonText !important; color: ButtonText !important; } [data-allo-own-sources] button[aria-pressed="true"] { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; forced-color-adjust: none !important; } }'
+      ].join('\n');
+      host.appendChild(st);
+    } catch (_) {}
+  }
+
+  function _announceOwnSourcesStatus(message) {
+    try {
+      var text = _osStr(message).trim();
+      if (!text) return;
+      var doc = root && root.document;
+      if (doc && doc.body && typeof doc.createElement === 'function') {
+        var live = doc.getElementById('allo-own-sources-status');
+        if (!live) {
+          live = doc.createElement('div');
+          live.id = 'allo-own-sources-status';
+          live.setAttribute('role', 'status');
+          live.setAttribute('aria-live', 'polite');
+          live.setAttribute('aria-atomic', 'true');
+          live.setAttribute('data-allo-own-sources-live', '1');
+          live.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+          doc.body.appendChild(live);
+        }
+        live.textContent = text;
+      }
+      if (root && typeof root.announceToSR === 'function') {
+        root.announceToSR(text);
+      }
+    } catch (_) {}
+  }
+
+  _ensureOwnSourcesA11yCss();
+
   async function removeSource(sourceId, ctx) {
     if (!sourceId) return { ok: false, reason: 'failed', count: 0, sources: [] };
     var result = await withMutation(ctx, function () {
@@ -283,6 +327,9 @@
           root.AlloResearchEvidence.purgeBySourceId(sourceId);
         }
       } catch (_) {}
+      _announceOwnSourcesStatus('Document removed from your sources. ' + result.count + ' active source(s) remaining.');
+    } else {
+      _announceOwnSourcesStatus('Could not remove document from your sources.');
     }
     return result;
   }
@@ -291,9 +338,15 @@
   // gentler option when a teacher wants this unit's sources only.
   async function setSourceActive(sourceId, active, ctx) {
     if (!sourceId) return { ok: false, reason: 'failed', count: 0, sources: [] };
-    return withMutation(ctx, function () {
+    var result = await withMutation(ctx, function () {
       return commit(ctx, function (E, project) { return E.setSourceActive(project, sourceId, active !== false, Date.now()); });
     });
+    if (result && result.ok) {
+      _announceOwnSourcesStatus((active !== false ? 'Source included in retrieval. ' : 'Source excluded from retrieval. ') + result.count + ' active source(s).');
+    } else {
+      _announceOwnSourcesStatus('Could not update source status.');
+    }
+    return result;
   }
 
   async function countSources(ctx) {
@@ -502,16 +555,23 @@
     });
 
     var skippedOnly = imported === 0 && failed === 0 && results.every(function (row) { return row.ok; });
-    return {
+    var finalCount = await countSources(ctx);
+    var summary = {
       ok: !storageFailed && !storageReadFailed && (imported > 0 || skippedOnly),
       reason: storageReadFailed || (storageFailed ? 'storage' : (imported ? '' : (skippedOnly ? 'skipped' : ((results.find(function (row) { return !row.ok; }) || {}).reason || 'failed')))),
       imported: imported,
       skipped: skipped,
       failed: failed,
       results: results,
-      count: await countSources(ctx),
+      count: finalCount,
       medium: medium,
     };
+    _announceOwnSourcesStatus(
+      imported > 0
+        ? ('Imported ' + imported + ' document(s)' + (skipped ? ', skipped ' + skipped : '') + (failed ? ', failed ' + failed : '') + '. ' + finalCount + ' active source(s).')
+        : (failed > 0 ? ('Document import failed for ' + failed + ' file(s).') : ('Skipped ' + skipped + ' document(s).'))
+    );
+    return summary;
   }
 
   // A function, not a constant: this module can load before LumenDocuments
@@ -937,7 +997,9 @@
     if (!doc.getElementById('allo-ev-a11y-style')) {
       var st = doc.createElement('style');
       st.id = 'allo-ev-a11y-style';
-      st.textContent = '[data-allo-research-evidence] :is(button,blockquote):focus-visible{outline:2px solid #7c3aed;outline-offset:2px;}';
+      st.textContent = '[data-allo-research-evidence] :is(button,blockquote):focus-visible{outline:3px solid #7c3aed;outline-offset:2px;}'
+        + '@media (prefers-reduced-motion: reduce){[data-allo-research-evidence],[data-allo-research-evidence] *{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}'
+        + '@media (forced-colors: active){[data-allo-research-evidence] section{background:Canvas!important;color:CanvasText!important;border:2px solid CanvasText!important;box-shadow:none!important;forced-color-adjust:auto!important;}[data-allo-research-evidence] :is(button,blockquote):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important;}[data-allo-research-evidence] button{border:1px solid ButtonText!important;color:ButtonText!important;}}';
       (doc.head || doc.body || doc.documentElement).appendChild(st);
     }
     var overlay = doc.createElement('div');
@@ -1018,8 +1080,16 @@
       backdropDown = false;
       if (event.target === overlay && fromBackdrop) close();
     });
+    var liveStatus = doc.createElement('div');
+    liveStatus.setAttribute('role', 'status');
+    liveStatus.setAttribute('aria-live', 'polite');
+    liveStatus.setAttribute('aria-atomic', 'true');
+    liveStatus.setAttribute('data-allo-research-evidence-live', '1');
+    liveStatus.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+    liveStatus.textContent = item ? ('Opened saved document passage: ' + title.textContent) : 'Document passage unavailable on this device.';
     panel.appendChild(header); panel.appendChild(location);
     if (item) { panel.appendChild(note); panel.appendChild(quote); }
+    panel.appendChild(liveStatus);
     overlay.appendChild(panel); doc.body.appendChild(overlay);
     trapStack.push(trapEntry);
     doc.addEventListener('keydown', keydown, true); doc.addEventListener('focusin', containFocus, true); try { button.focus(); } catch (_) {}

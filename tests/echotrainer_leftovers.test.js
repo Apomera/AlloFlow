@@ -71,7 +71,9 @@ describe('Find goals in 5 different environments counts places', () => {
     expect(M.addGoalEnv({}, 'not_a_place')).toEqual([]);
     expect(SRC).toContain('var updateObj = { goalFoundThisRun: true, goalsFound: newGoals, blindWins: newBlinds, goalEnvs: EchoModel.addGoalEnv(d, envType) };');
     expect(SRC).toContain('goalEnvs: EchoModel.addGoalEnv(d, envType) };');
-    expect(SRC.split('EchoModel.addGoalEnv(d, envType)').length - 1).toBe(2);
+    // Both views end a run in one shared function, finishRun, called from the one shared room step.
+    expect(SRC.split('EchoModel.addGoalEnv(d, envType)').length - 1).toBe(1);
+    expect(SRC.split('stepRoom(now').length - 1).toBe(3); // the function, the 3D loop, the 2D loop
     expect(SRC).toMatch(/var ECHO_PERSIST_FIELDS = \[[^\]]*'goalEnvs'\]/);
   });
 });
@@ -113,7 +115,9 @@ describe('one bump per contact with a wall', () => {
   it('both the 3D and the 2D movement use it', () => {
     expect(SRC).toContain('var wallHit = EchoModel.contactBump(wallContact, true, false); wallContact = wallHit.inContact;');
     expect(SRC).toContain('if (wallHit.bump) updMulti({ bumps: (d.bumps || 0) + 1 });');
-    expect(SRC.split('var wallHit2 = EchoModel.contactBump(player._wallContact, true, false);').length - 1).toBe(2);
+    // One shared step moves the student in both views, so there is one copy of this rule and two callers.
+    expect(SRC.split('EchoModel.contactBump(').length - 1).toBe(1);
+    expect(SRC).toContain('var step3d = stepRoom(now, dt, realMs, isLocked);'); expect(SRC).toContain('stepRoom(now2d, Math.min(0.05, realMs2d / 1000), realMs2d, false);');
     expect(SRC).not.toContain("player._bumpCooldown = 20; updMulti({ bumps: (d.bumps || 0) + 1 });");
     expect(SRC).not.toContain("bumpFlash = 0.3; updMulti({ bumps: (d.bumps || 0) + 1 });");
   });
@@ -136,6 +140,6 @@ describe('levels, return visits and the HUD', () => {
   it('the 2D HUD names the place', () => {
     expect(M.envName('simple_room')).toBe('Simple Room');
     expect(M.envName('nowhere')).toBe('nowhere');
-    expect(SRC).toContain("env: t('stem.echotrainer.env_' + envType + '_name', EchoModel.envName(envType))");
+    expect(SRC).toContain("env: __alloT('stem.echotrainer.env_' + envType + '_name', EchoModel.envName(envType))");
   });
 });

@@ -2,11 +2,11 @@
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for autoRepair 1`] = `
 {
-  "buttons": 61,
+  "buttons": 63,
   "inputs": 1,
-  "lengthBucket": 324,
-  "sha": "f3bf208994b76730",
-  "svgs": 3,
+  "lengthBucket": 323,
+  "sha": "4210ffa9c179cf09",
+  "svgs": 9,
 }
 `;
 
@@ -112,11 +112,11 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for migration 1`] = `
 {
-  "buttons": 36,
-  "inputs": 5,
-  "lengthBucket": 156,
-  "sha": "d83c1ea8090f8de5",
-  "svgs": 2,
+  "buttons": 25,
+  "inputs": 1,
+  "lengthBucket": 195,
+  "sha": "de6c1daf825c2c6b",
+  "svgs": 27,
 }
 `;
 

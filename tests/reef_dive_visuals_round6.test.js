@@ -8,7 +8,7 @@ vi.setConfig({ testTimeout: 60000 });
 afterEach(() => cleanup());
 
 // Private functions, captured from the module under test (no second implementation).
-const marker = 'function createSubstrateTexture(T) {';
+const marker = 'function createSubstrateTexture(T, fine) {';
 const scope = {};
 new Function('window', SOURCE.replace(marker, 'global.__round6 = { substrate: createSubstrateTexture, farMelt: farMelt };\n  ' + marker))(scope);
 const { substrate, farMelt } = scope.__round6;
@@ -105,6 +105,26 @@ describe('metre-scale ground detail', () => {
     }
   });
 
+  // Slopes are measured over 2 x 2 pixels, so a bump of about one pixel tilts every block at random.
+  it('lets fine bumps fade out before they are as small as a pixel, and keeps them up close', () => {
+    for (const quality of ['high', 'low']) {
+      const t = runtime({ quality }), f = compile(t, rockOf(t).material).fragmentShader;
+      const m = f.match(/float reefMicro=1\.0;\s*#ifdef REEF_DERIVATIVES\s*float reefPixel=([^;]+);\s*reefMicro=([^;]+);\s*#endif/);
+      expect(m, 'a plain 1.0 where slopes cannot be measured').toBeTruthy();
+      expect(m[1]).toBe('max(length(dFdx(vReefWorld)),length(dFdy(vReefWorld)))');
+      const smoothstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+      const fade = new Function('smoothstep', 'reefPixel', 'return ' + m[2] + ';').bind(null, smoothstep);
+      expect(fade(0.001), 'one pixel is 1 mm of rock').toBe(1);
+      expect(fade(0.006), 'the wall behind a fish you follow').toBeLessThan(0.3);
+      expect(fade(0.03), 'the edge of a wall, seen almost sideways').toBe(0);
+      for (let p = 0.001; p < 0.03; p += 0.001) expect(fade(p + 0.001)).toBeLessThanOrEqual(fade(p) + 1e-9);
+      const relief = f.match(/float reefH=([^;]+);/)[1], fine = relief.match(/^reefMicro\*\(((?:[^()]|\([^()]*\))*)\)/);
+      expect(fine, 'the fine bumps share one fade').toBeTruthy();
+      for (const part of ['reefCoarse', 'reefPits', 'reefGrain', 'reefCrusts.a', 'reefJoint']) expect(fine[1], part).toContain(part);
+      expect(relief.slice(fine[0].length), 'large shapes stay at every distance').toBe('+reefRockMacro.r*0.05');
+      expect(f.indexOf('float reefMicro')).toBeLessThan(f.indexOf('float reefH='));
+    }
+  });
   it('takes nothing from the clock, so reduced motion and a paused dive see still ground', () => {
     const t = runtime({ quality: 'high' });
     for (const material of [floorOf(t).material, rockOf(t).material]) {
@@ -172,9 +192,20 @@ describe('the grain map', () => {
   });
 
   it('keeps the two dives of a seed on one map, and its fields off the grid', () => {
-    const one = runtime({ quality: 'high', site: site({ seed: 11 }) }), two = runtime({ quality: 'low', site: site({ seed: 99 }) });
-    const map = (t) => compile(t, floorOf(t).material).uniforms.reefSubstrateMap.value.image.data;
-    expect(Buffer.compare(Buffer.from(map(one)), Buffer.from(map(two)))).toBe(0);
+    const image = (quality, seed) => { const t = runtime({ quality, site: site({ seed }) }); return compile(t, floorOf(t).material).uniforms.reefSubstrateMap.value.image; };
+    const one = image('high', 11), two = image('low', 99), three = image('high', 99);
+    expect(Buffer.compare(Buffer.from(one.data), Buffer.from(three.data))).toBe(0);
+    expect(Buffer.compare(Buffer.from(two.data), Buffer.from(substrate(THREE).image.data))).toBe(0);
+    // The high tier holds the same map with twice the texels, on smooth curves: from a distance both look alike,
+    // and close to the camera no texel is a square with a slope of its own.
+    expect([one.width, two.width]).toEqual([512, 256]);
+    let off = 0, step = 0, coarse = 0;
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+      const a = ((y * 2) * 512 + x * 2) * 4, b = a + 512 * 4, small = two.data[(y * 256 + x) * 4];
+      off += Math.abs((one.data[a] + one.data[a + 4] + one.data[b] + one.data[b + 4]) / 4 - small);
+      if (x) { step += Math.abs(one.data[a] - one.data[a - 4]); coarse += Math.abs(small - two.data[(y * 256 + x - 1) * 4]); }
+    }
+    expect(off / 65536, 'same values').toBeLessThan(6); expect(step, 'smaller steps').toBeLessThan(coarse * 0.7);
     // A square lattice shows as gradients along the axes; shell chips were 0.785 before the 45 degree lattice.
     const { data, width: n } = substrate(THREE).image;
     const at = (x, y) => data[(((y + n) % n) * n + ((x + n) % n)) * 4 + 3];

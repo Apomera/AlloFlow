@@ -564,7 +564,7 @@ describe('Wave 17 · Venn Dedup, Chrome & Symbolbar Stripping, and Control Prese
     expect(txt).toContain('x = 4');
     expect(txt).toContain('___');
     expect(txt).toContain('[x]');
-    expect(txt).toContain('[ ]');
+    expect(txt).toMatch(/\( \)\s+Skip/); // an unselected radio uses a round marker
     expect(txt).toContain('Calvin Cycle');
 
     const brf = altHelpers.brf(sampleInteractiveHtml);
@@ -607,7 +607,9 @@ describe('Wave 17 · Venn Dedup, Chrome & Symbolbar Stripping, and Control Prese
         'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
         'runBuilderPreflight', '_builderFinalizeDocumentForExport', '_builderStripEditorBreakMetadata',
         '_builderFetchExportImage', 'downloadBuilderBlob', 'addToast', 'Blob', 'window', 'document', 'XMLSerializer', 't',
-        builderTextScopeFrom(exportPreviewSrc) + 'return (' + cb.code + ');'
+        builderTextScopeFrom(exportPreviewSrc) +
+          exportPreviewSrc.slice(exportPreviewSrc.indexOf('function _builderSyncLiveFormState('), exportPreviewSrc.indexOf('function _builderRefreshFinalDocumentFields(')) +
+          'return (' + cb.code + ');'
       )(
         { current: { contentDocument: doc } },
         { includeTeacherKey: false },

@@ -158,9 +158,10 @@ describe('Lane F1 coral forms', () => {
     }
     const table = buildTable(THREE, 0.5, 0.5, 3, true), p = table.attributes.position;
     expect(rimSpread(table)).toBeGreaterThan(0.06);
-    // Upturned branchlet tips rise above the table's deck.
+    // Upturned branchlet tips rise above the table's deck: each branchlet is a thin spike with one point at its tip,
+    // and a deck without branchlets has no point this high.
     let above = 0;
     for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.5 * 0.56 + 0.07 && Math.hypot(p.getX(i), p.getZ(i)) > 0.35) above++;
-    expect(above).toBeGreaterThan(60);
+    expect(above).toBeGreaterThan(20);
   });
 });

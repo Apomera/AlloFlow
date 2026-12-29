@@ -1,10 +1,8 @@
 // Concept Sort unsorted deck — REAL-REACT mount.
 //
 // Two shipping defects are pinned here:
-//   1. The deck is position:fixed, so it is out of the document flow. The
-//      scrolling board above it reserved NO space, and the last row of sorted
-//      cards rendered underneath the bar — the "I can't see what I sorted"
-//      report. The board must carry a non-zero bottom reservation.
+//   1. An overlapping fixed tray hid sorted cards and keyboard destinations.
+//      Keep the two panes in separate rows so their scroll boundaries never overlap.
 //   2. With many (or large) images there was no way to get the bar out of the
 //      way. A collapse toggle hides the CARD ROW only: the heading, the
 //      remaining count and the drop target all survive, so a collapsed deck
@@ -64,7 +62,7 @@ beforeAll(() => {
   window.AlloModules = window.AlloModules || {};
   window.matchMedia = window.matchMedia || (() => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   // eslint-disable-next-line no-new-func
-  new Function(readFileSync(resolve(process.cwd(), 'games_module.js'), 'utf8'))();
+  new Function(readFileSync(resolve(process.cwd(), process.env.ALLO_GAMES_CANDIDATE || 'games_module.js'), 'utf8'))();
 });
 
 afterEach(() => {
@@ -83,10 +81,15 @@ describe('Concept Sort unsorted deck', () => {
     expect(['function', 'object']).toContain(typeof C);
   });
 
-  it('reserves bottom space so the fixed deck cannot cover sorted cards', () => {
+  it('keeps the deck separate from the scrolling board so it cannot cover sorted cards', () => {
     const host = mount();
     const board = host.querySelector('.flex-grow.overflow-y-auto');
     expect(board).toBeTruthy();
+    const deck = host.querySelector('[data-help-key="concept_sort_deck"]');
+    expect(board.nextElementSibling).toBe(deck);
+    expect(deck.classList.contains('fixed')).toBe(false);
+    expect(deck.classList.contains('shrink-0')).toBe(true);
+    expect(host.querySelector('[data-game-help-slot] + button')).toBeTruthy();
     const reserved = parseInt(board.style.paddingBottom, 10);
     expect(Number.isFinite(reserved)).toBe(true);
     expect(reserved).toBeGreaterThan(0);

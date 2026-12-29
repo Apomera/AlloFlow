@@ -343,6 +343,11 @@ const SpeechBubble = React.memo(({ text, isVisible, isTruncated, onReadMore, onT
       resizeObserver?.disconnect();
     };
   }, [isVisible, text, variant, avoidSide]);
+  useEffect(() => {
+    if (isVisible && announce && typeof text === "string" && text.trim()) {
+      announceAlloBotChatResponse(text);
+    }
+  }, [isVisible, announce, text]);
   const posClasses = {
     "top-right": `bottom-full right-0 ${variant === "thought" ? "mb-1 me-12" : "mb-4"} origin-bottom-right`,
     "top-left": `bottom-full left-0 ${variant === "thought" ? "mb-1 ms-12" : "mb-4"} origin-bottom-left`,
@@ -1961,6 +1966,10 @@ function getBotAccessoryInternal({
   }
 }
 const AlloBot = React.memo(React.forwardRef(({
+  lessonResourceBar = false,
+  lessonMapVoiceSlot = false,
+  studentActivityShell = false,
+  placeLessonControls,
   mood = "idle",
   accessory: suppliedAccessory = null,
   accessoryFromView = false,
@@ -2025,6 +2034,7 @@ const AlloBot = React.memo(React.forwardRef(({
   const coarsePointer = useAlloCoarsePointer();
   const [touchControlsOpen, setTouchControlsOpen] = useState(false);
   const touchControlsOpenRef = useRef(false);
+  const lessonActionsRef = useRef(null);
   touchControlsOpenRef.current = touchControlsOpen;
   const isTouchDragRef = useRef(false);
   const isDraggingRef = useRef(false);
@@ -2109,21 +2119,33 @@ const AlloBot = React.memo(React.forwardRef(({
   const phoneRestWanted = isDefaultRest && viewportWidth < ALLOBOT_PHONE_MAX_WIDTH;
   const desktopHeaderClearWanted = isDefaultRest && viewportWidth >= ALLOBOT_PHONE_MAX_WIDTH;
   const [phoneRestTop, setPhoneRestTop] = useState(0);
+  const [lessonRestRight, setLessonRestRight] = useState(null);
+  const lessonDrag = useRef(false);
+  const [movedInLesson, setMovedInLesson] = useState(false);
+  React.useLayoutEffect(() => {
+    setMovedInLesson(false);
+  }, [activeView, lessonResourceBar, lessonMapVoiceSlot, studentActivityShell, viewportWidth]);
+  const studentActivityRest = studentActivityShell && !showStemLab && !movedInLesson;
+  const lessonSlotWanted = !movedInLesson && (lessonResourceBar || lessonMapVoiceSlot && viewportWidth < ALLOBOT_PHONE_MAX_WIDTH);
+  const savedLessonPosition = lessonSlotWanted && !isDefaultRest ? position : null;
   const [desktopHeaderSlotTop, setDesktopHeaderSlotTop] = useState(0);
   const phoneRestAppliedRef = useRef(0);
-  useEffect(() => {
-    if (!phoneRestWanted && !desktopHeaderClearWanted || typeof window === "undefined" || typeof document === "undefined") {
+  React.useLayoutEffect(() => {
+    if (!isDefaultRest && !lessonSlotWanted && !showStemLab || typeof window === "undefined" || typeof document === "undefined") {
       setPhoneRestTop(0);
+      setLessonRestRight(null);
       setDesktopHeaderSlotTop(0);
       return void 0;
     }
     let frame = 0;
     let watched = [];
+    let waitingForStem = null;
     const useRaf = typeof window.requestAnimationFrame === "function";
     const measure = () => {
       frame = 0;
       let next = 0;
       let nextSlot = 0;
+      let nextRight = null;
       let targets = [];
       try {
         const area = document.getElementById("allo-resource");
@@ -2132,8 +2154,30 @@ const AlloBot = React.memo(React.forwardRef(({
         const tabRect = tabs?.getBoundingClientRect();
         const stemCloseBtn = showStemLab ? document.querySelector('button[aria-label="Close STEAM Lab"]') : null;
         const stemBar = stemCloseBtn ? stemCloseBtn.closest("header") || stemCloseBtn.parentElement?.parentElement || stemCloseBtn.parentElement : null;
-        targets = [area, header, tabs, stemBar, document.getElementById("workspace-sidebar-pane")].filter(Boolean);
-        if (showStemLab && stemBar) {
+        const lessonSlot = showStemLab ? document.querySelector("[data-stem-voice-slot]") : lessonResourceBar ? document.querySelector("[data-lesson-voice-slot]") : lessonMapVoiceSlot && lessonSlotWanted && document.querySelector("[data-lesson-map-voice-slot]");
+        const spot = lessonSlot && lessonSlot.getBoundingClientRect();
+        const pane = savedLessonPosition && area?.closest("#workspace-preview-pane");
+        const viewport = document.documentElement.clientWidth || window.innerWidth;
+        targets = [area, pane, header, tabs, stemBar, lessonSlot, document.getElementById("workspace-sidebar-pane")].filter(Boolean);
+        if (spot && spot.width && spot.height) {
+          if (waitingForStem) {
+            waitingForStem.disconnect();
+            waitingForStem = null;
+          }
+          const overlaps = (el) => {
+            const box = el?.getBoundingClientRect();
+            if (!savedLessonPosition || !box?.width || !box.height) return false;
+            const right = viewport - savedLessonPosition.x;
+            const top = savedLessonPosition.y;
+            const margin = coarsePointer ? 22 : 8;
+            return right + margin > box.left && right - ALLOBOT_AVATAR_WIDTH - margin < box.right && top + ALLOBOT_AVATAR_WIDTH + margin > box.top && top - margin < box.bottom;
+          };
+          if (showStemLab || !savedLessonPosition || overlaps(pane || area) || overlaps(header)) {
+            const onPage = !showStemLab && lessonResourceBar && window.getComputedStyle(lessonSlot).getPropertyValue("--allo-voice-on-page").trim() === "1";
+            next = Math.round(spot.top + (onPage ? window.scrollY : 0) + (spot.height - ALLOBOT_AVATAR_WIDTH) / 2);
+            nextRight = Math.round(viewport - spot.right + (spot.width - ALLOBOT_AVATAR_WIDTH) / 2);
+          }
+        } else if (showStemLab && stemBar) {
           const stemRect = stemBar.getBoundingClientRect();
           if (stemRect && stemRect.width > 0 && stemRect.height > 0 && stemRect.bottom > ALLOBOT_DEFAULT_REST.y) {
             const top = Math.ceil(stemRect.bottom) + ALLOBOT_VIEWPORT_GUTTER;
@@ -2162,6 +2206,7 @@ const AlloBot = React.memo(React.forwardRef(({
         targets.forEach((el) => observer.observe(el));
         watched = targets;
       }
+      setLessonRestRight(nextRight);
       setPhoneRestTop((prev) => prev === next ? prev : next);
       setDesktopHeaderSlotTop((prev) => prev === nextSlot ? prev : nextSlot);
     };
@@ -2170,6 +2215,12 @@ const AlloBot = React.memo(React.forwardRef(({
       frame = useRaf ? window.requestAnimationFrame(measure) : window.setTimeout(measure, 16);
     };
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
+    if (showStemLab && typeof MutationObserver === "function" && !document.querySelector("[data-stem-voice-slot]")) {
+      waitingForStem = new MutationObserver(() => {
+        if (document.querySelector("[data-stem-voice-slot]")) schedule();
+      });
+      waitingForStem.observe(document.body, { childList: true, subtree: true });
+    }
     measure();
     window.addEventListener("resize", schedule);
     return () => {
@@ -2178,9 +2229,10 @@ const AlloBot = React.memo(React.forwardRef(({
         else window.clearTimeout(frame);
       }
       if (observer) observer.disconnect();
+      if (waitingForStem) waitingForStem.disconnect();
       window.removeEventListener("resize", schedule);
     };
-  }, [phoneRestWanted, desktopHeaderClearWanted, activeView, generatedContent, isStudentMode, showStemLab]);
+  }, [isDefaultRest, phoneRestWanted, desktopHeaderClearWanted, activeView, generatedContent, isStudentMode, showStemLab, lessonResourceBar, lessonMapVoiceSlot, lessonSlotWanted, savedLessonPosition, coarsePointer]);
   const [keyboardMoveStatus, setKeyboardMoveStatus] = useState("");
   const [isHovered, setIsHovered] = useState(false);
   const [isControlFocused, setIsControlFocused] = useState(false);
@@ -3698,6 +3750,11 @@ const AlloBot = React.memo(React.forwardRef(({
     window.addEventListener("alloflow:bot-celebrate", onCelebrate);
     return () => window.removeEventListener("alloflow:bot-celebrate", onCelebrate);
   }, [motionDisabled, scheduleOwnedTimeout]);
+  useEffect(() => {
+    ensureAlloBotA11yCss();
+    ensureAlloBotChatLogRegion();
+    installAlloBotChatShortcuts();
+  }, []);
   const handleKeyDown = (e) => {
     if (e.target !== e.currentTarget) return;
     if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -3711,15 +3768,19 @@ const AlloBot = React.memo(React.forwardRef(({
     if (!movement || isSleeping) return;
     e.preventDefault();
     const step = e.shiftKey ? 40 : 10;
+    const slotRect = (lessonSlotApplied || studentActivityRest) && containerRef.current?.getBoundingClientRect();
+    const slotRight = studentActivityRest && slotRect?.width ? (document.documentElement.clientWidth || window.innerWidth) - slotRect.right : lessonSlotApplied ? lessonRestRight : null;
+    const slotTop = slotRect?.height ? slotRect.top : phoneRestTop;
     setPosition((current) => {
       return clampAlloBotPosition({
-        x: current.x + movement.x * step,
-        // On a phone AlloBot may be resting below its stored spot; move from where it is seen.
-        y: (phoneRestAppliedRef.current > 0 && current.x === ALLOBOT_DEFAULT_REST.x && current.y === ALLOBOT_DEFAULT_REST.y ? phoneRestAppliedRef.current : current.y) + movement.y * step
+        x: (slotRight ?? current.x) + movement.x * step,
+        // Start from the visible slot even when the stored position is custom.
+        y: (lessonSlotApplied || studentActivityRest ? slotTop : phoneRestAppliedRef.current || current.y) + movement.y * step
       }, window.innerWidth, window.innerHeight, current);
     });
     setKeyboardMoveStatus(`AlloBot moved ${movement.label}${e.shiftKey ? " by a larger step" : ""}.`);
     setHasUserMoved(true);
+    if (lessonSlotWanted || studentActivityRest) setMovedInLesson(true);
   };
   const pendingSpeechTimerRef = useRef(null);
   const recentTipHistoryRef = useRef([]);
@@ -3866,7 +3927,7 @@ const AlloBot = React.memo(React.forwardRef(({
         }
       };
     }
-  }, [history, speak, t, isTalking, isStudentMode, isIndependentMode, isParentMode, isEducatorMode, isSystemAudioActive, topic]);
+  }, [history, speak, t, isTalking, isStudentMode, isIndependentMode, isParentMode, isEducatorMode, isSystemAudioActive, topic, suppressProactiveTips]);
   const inactivityEnvRef = useRef(null);
   inactivityEnvRef.current = {
     speak,
@@ -4064,14 +4125,14 @@ const AlloBot = React.memo(React.forwardRef(({
     if (!point) return;
     isTouchDragRef.current = isTouchEvent;
     isDraggingRef.current = true;
-    e.preventDefault();
+    if (!isTouchEvent) e.preventDefault();
     let visualPosition = position;
     try {
       const rect = containerRef.current?.getBoundingClientRect?.();
       if (rect && rect.width > 0 && rect.height > 0 && Number.isFinite(rect.right) && Number.isFinite(rect.top)) {
         const activeHeadroomLift = phoneRestAppliedRef.current > 0 ? 0 : Number.isFinite(hudHeadroomLift) ? hudHeadroomLift : 0;
         visualPosition = clampAlloBotPosition({
-          x: window.innerWidth - rect.right,
+          x: (document.documentElement.clientWidth || window.innerWidth) - rect.right,
           y: rect.top - activeHeadroomLift
         }, window.innerWidth, window.innerHeight, position);
       }
@@ -4082,7 +4143,8 @@ const AlloBot = React.memo(React.forwardRef(({
     setLocalIsFlying(false);
     setIsLanding(false);
     setMoveDuration(0);
-    setPosition(visualPosition);
+    lessonDrag.current = lessonSlotApplied || studentActivityRest;
+    if (!lessonDrag.current) setPosition(visualPosition);
     setIsDragging(true);
     setIsSquashed(true);
     dragStartRef.current = point;
@@ -4090,30 +4152,42 @@ const AlloBot = React.memo(React.forwardRef(({
     prevDragPos.current = point;
   };
   useEffect(() => {
-    if (!coarsePointer || isSleeping || isPoofing) {
+    if (!coarsePointer || isSleeping || isPoofing || showStemLab) {
       if (touchControlsOpenRef.current) setTouchControlsOpen(false);
       return void 0;
     }
     if (!touchControlsOpen) return void 0;
     const dismissOutside = (e) => {
+      const row = lessonActionsRef.current;
+      if (row && (e.type !== "click" || e.target instanceof Node && row.contains(e.target))) return;
       const rootEl = containerRef.current;
       if (rootEl && e?.target instanceof Node && rootEl.contains(e.target)) return;
       setTouchControlsOpen(false);
     };
     const dismissOnEscape = (e) => {
-      if (e && !e.defaultPrevented && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "Escape") setTouchControlsOpen(false);
+      if (e && !e.defaultPrevented && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (lessonActionsRef.current?.contains(e.target) || containerRef.current?.contains(e.target)) {
+          containerRef.current?.querySelector('[data-allobot-avatar-action="open"]')?.focus({ preventScroll: true });
+        }
+        setTouchControlsOpen(false);
+      }
     };
     const opts = { capture: true, passive: true };
     window.addEventListener("pointerdown", dismissOutside, opts);
     window.addEventListener("touchstart", dismissOutside, opts);
-    window.addEventListener("keydown", dismissOnEscape);
+    window.addEventListener("click", dismissOutside, opts);
+    document.addEventListener("keydown", dismissOnEscape);
     return () => {
       window.removeEventListener("pointerdown", dismissOutside, opts);
       window.removeEventListener("touchstart", dismissOutside, opts);
-      window.removeEventListener("keydown", dismissOnEscape);
+      window.removeEventListener("click", dismissOutside, opts);
+      document.removeEventListener("keydown", dismissOnEscape);
     };
-  }, [coarsePointer, touchControlsOpen, isSleeping, isPoofing]);
+  }, [coarsePointer, touchControlsOpen, isSleeping, isPoofing, showStemLab]);
   useEffect(() => {
+    const tapThreshold = (isTouch) => isTouch || coarsePointer ? 10 : 5;
     const handleMouseMove = (e) => {
       if (!isDragging) return;
       const point = getAlloBotEventPoint(e);
@@ -4121,8 +4195,12 @@ const AlloBot = React.memo(React.forwardRef(({
       if (e.touches && e.cancelable) e.preventDefault();
       const deltaX = dragStartRef.current.x - point.x;
       const deltaY = point.y - dragStartRef.current.y;
-      if (Math.hypot(deltaX, deltaY) >= 6) {
+      const distance = Math.hypot(deltaX, deltaY);
+      if (lessonDrag.current && distance < tapThreshold(isTouchDragRef.current)) return;
+      if (lessonDrag.current || distance >= 6) {
+        lessonDrag.current = false;
         setHasUserMoved(true);
+        if (lessonSlotWanted || studentActivityRest) setMovedInLesson(true);
         if (touchControlsOpenRef.current) setTouchControlsOpen(false);
       }
       const velocityX = point.x - prevDragPos.current.x;
@@ -4137,13 +4215,13 @@ const AlloBot = React.memo(React.forwardRef(({
     const handleMouseUp = (e) => {
       if (!isDraggingRef.current) return;
       const isTouchEnd = isTouchDragRef.current || e?.changedTouches != null;
+      if (isTouchEnd && e?.cancelable) e.preventDefault();
       isTouchDragRef.current = false;
       const point = getAlloBotEventPoint(e, true);
       resetDragInteraction();
       if (!point) return;
       const dist = Math.hypot(point.x - dragStartRef.current.x, point.y - dragStartRef.current.y);
-      const tapThreshold = isTouchEnd || coarsePointer ? 10 : 5;
-      if (dist < tapThreshold) {
+      if (dist < tapThreshold(isTouchEnd)) {
         if (coarsePointer && !touchControlsOpenRef.current) {
           setTouchControlsOpen(true);
           return;
@@ -4161,7 +4239,7 @@ const AlloBot = React.memo(React.forwardRef(({
       window.addEventListener("mousemove", handleMouseMove);
       window.addEventListener("mouseup", handleMouseUp);
       window.addEventListener("touchmove", handleMouseMove, { passive: false });
-      window.addEventListener("touchend", handleMouseUp);
+      window.addEventListener("touchend", handleMouseUp, { passive: false });
       window.addEventListener("touchcancel", handleDragCancel);
       window.addEventListener("blur", handleDragCancel);
     }
@@ -4173,7 +4251,7 @@ const AlloBot = React.memo(React.forwardRef(({
       window.removeEventListener("touchcancel", handleDragCancel);
       window.removeEventListener("blur", handleDragCancel);
     };
-  }, [isDragging, onClick, resetDragInteraction, coarsePointer]);
+  }, [isDragging, onClick, resetDragInteraction, coarsePointer, lessonSlotWanted, studentActivityRest]);
   const moodConfig = {
     idle: { gradFrom: "#818CF8", gradTo: "#4338CA", eye: "#22D3EE", mouth: "#22D3EE", glow: "#6366F1", msg: t("bot.mood_idle") },
     happy: { gradFrom: "#34D399", gradTo: "#059669", eye: "#FFFFFF", mouth: "#FFFFFF", glow: "#10B981", msg: t("bot.mood_happy") },
@@ -4567,28 +4645,48 @@ const AlloBot = React.memo(React.forwardRef(({
         return /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("circle", { r: "12", stroke: "#67E8F9", strokeWidth: "0.9", fill: "rgba(34, 211, 238, 0.08)" }), completionCheck);
     }
   };
-  const touchControlsVisible = coarsePointer && touchControlsOpen && !isDragging && !isPoofing && !isSleeping;
+  const touchControlsVisible = coarsePointer && touchControlsOpen && !isDragging && !isPoofing && !isSleeping && !showStemLab;
   const controlVisibilityMode = coarsePointer ? touchControlsVisible ? "touch-open" : "touch-hidden" : "reveal";
   const baseTop = position.y + hudHeadroomLift;
-  const baseRight = position.x;
+  const lessonSlotApplied = lessonRestRight != null && (showStemLab || lessonSlotWanted);
+  const baseRight = lessonSlotApplied ? lessonRestRight : position.x;
+  const lessonActionsOpen = touchControlsVisible && (lessonSlotApplied || studentActivityShell) && !showStemLab && typeof placeLessonControls === "function";
+  const touchRingOpen = touchControlsVisible && !lessonActionsOpen;
+  const renderTouchActions = (actions) => lessonActionsOpen ? placeLessonControls(
+    /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        ref: lessonActionsRef,
+        "data-allobot-lesson-actions": "",
+        "data-allobot-control-theme": theme,
+        role: "group",
+        "aria-label": t("bot.aria_active") || "AlloBot",
+        onPointerDown: stopTouch,
+        onTouchStart: stopTouch,
+        onMouseDown: stopTouch
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "AlloBot"),
+      actions
+    )
+  ) : actions;
   const safeViewportH = typeof window !== "undefined" && Number.isFinite(window.innerHeight) && window.innerHeight > 120 ? window.innerHeight : 768;
   const safeViewportW = Number.isFinite(viewportWidth) && viewportWidth > 120 ? viewportWidth : 1024;
   const bottomSafeMaxTop = !isDragging && bottomChromeClearance > 0 ? Math.max(26, safeViewportH - bottomChromeClearance - ALLOBOT_POSITION_EXTENT) : Infinity;
-  const phoneRestApplied = !isDragging && phoneRestWanted && phoneRestTop > baseTop;
-  const desktopHeaderSlotApplied = !isDragging && desktopHeaderClearWanted && hudHeadroomLift === 0 && desktopHeaderSlotTop > 0;
+  const phoneRestApplied = lessonSlotApplied || !isDragging && phoneRestWanted && phoneRestTop > baseTop;
+  const desktopHeaderSlotApplied = !lessonSlotApplied && !isDragging && desktopHeaderClearWanted && hudHeadroomLift === 0 && desktopHeaderSlotTop > 0;
   const desktopHeaderClearApplied = !isDragging && desktopHeaderClearWanted && (desktopHeaderSlotApplied || phoneRestTop > baseTop);
   const effectiveRestTop = desktopHeaderSlotApplied ? desktopHeaderSlotTop : phoneRestTop;
   const restClearApplied = phoneRestApplied || desktopHeaderClearApplied;
   phoneRestAppliedRef.current = restClearApplied ? effectiveRestTop : 0;
-  const clearedBaseTop = Math.min(restClearApplied ? effectiveRestTop : baseTop, bottomSafeMaxTop);
-  const renderedTop = touchControlsVisible ? Math.min(Math.max(26, clearedBaseTop), Math.max(26, Math.min(safeViewportH - 94, bottomSafeMaxTop))) : clearedBaseTop;
-  const renderedRight = touchControlsVisible ? Math.min(Math.max(26, baseRight), Math.max(26, safeViewportW - 94)) : baseRight;
-  return /* @__PURE__ */ React.createElement("aside", { "aria-label": t("bot.assistant_landmark") || "AlloBot assistant" }, /* @__PURE__ */ React.createElement("p", { id: moveInstructionsId, className: "sr-only" }, t("bot.move_instructions") || "Use the arrow keys to move AlloBot. Hold Shift with an arrow key for a larger step."), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, keyboardMoveStatus), /* @__PURE__ */ React.createElement("style", null, `
+  const clearedBaseTop = lessonSlotApplied ? effectiveRestTop : Math.min(restClearApplied ? effectiveRestTop : baseTop, bottomSafeMaxTop);
+  const renderedTop = touchRingOpen ? Math.min(Math.max(26, clearedBaseTop), Math.max(26, Math.min(safeViewportH - 94, bottomSafeMaxTop))) : clearedBaseTop;
+  const renderedRight = touchRingOpen ? Math.min(Math.max(26, baseRight), Math.max(26, safeViewportW - 94)) : baseRight;
+  return /* @__PURE__ */ React.createElement("aside", { "aria-label": t("bot.assistant_landmark") || "AlloBot assistant" }, /* @__PURE__ */ React.createElement("p", { id: moveInstructionsId, className: "sr-only" }, t("bot.move_instructions") || "Use the arrow keys to move AlloBot. Hold Shift with an arrow key for a larger step."), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, keyboardMoveStatus), /* @__PURE__ */ React.createElement("div", { role: "log", "aria-live": "polite", "aria-atomic": "false", "aria-relevant": "additions text", "data-allobot-chat-log-region": "true", className: "sr-only" }, !isSleeping && !isDragging && !isPoofing && customMessage ? `Response ready: ${customMessage}` : ""), /* @__PURE__ */ React.createElement("style", null, `
         /* Orbit controls own their essential geometry and state colors so the
            external Allobot module remains polished in desktop/embedded hosts
            that do not provide the app's Tailwind bundle. Tailwind utilities
            remain on the elements as progressive enhancement. */
-        body:has([data-allobot-default-rest]) [role="tablist"]:has(> #workspace-tab-create) {
+        body:has([data-allobot-default-rest]):not(:has([data-lesson-voice-slot])) [role="tablist"]:has(> #workspace-tab-create) {
             display: flex;
             flex-wrap: wrap;
             padding-right: 92px;
@@ -4599,13 +4697,15 @@ const AlloBot = React.memo(React.forwardRef(({
                 padding-right: calc(1.5rem + 84px);
             }
         }
-        body:has([data-allobot-default-rest]) [role="tablist"]:has(> #workspace-tab-create) > [role="tab"] {
+        body:has([data-allobot-default-rest]):not(:has([data-lesson-voice-slot])) [role="tablist"]:has(> #workspace-tab-create) > [role="tab"] {
             flex: 1 0 min-content;
             padding-inline: .25rem;
             min-width: 44px;
             max-width: 100%;
             overflow-wrap: break-word;
         }
+        [data-allobot-lesson-rest] svg[data-allobot-detail] { transform: scale(.75); transform-origin: center; pointer-events: none; }
+        [data-allobot-lesson-actions],
         [data-allobot-control-surface="true"] {
             --allobot-control-orbit: rgba(79, 70, 229, 0.56);
             --allobot-control-live-glow: rgba(239, 68, 68, 0.14);
@@ -4629,6 +4729,7 @@ const AlloBot = React.memo(React.forwardRef(({
             --allobot-satellite-listening-border: #F87171;
             --allobot-satellite-listening-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35), 0 4px 10px rgba(15, 23, 42, 0.2);
         }
+        [data-allobot-lesson-actions][data-allobot-control-theme="dark"],
         [data-allobot-control-surface="true"][data-allobot-control-theme="dark"] {
             --allobot-control-orbit: rgba(165, 180, 252, 0.62);
             --allobot-control-live-glow: rgba(248, 113, 113, 0.18);
@@ -4649,6 +4750,7 @@ const AlloBot = React.memo(React.forwardRef(({
             --allobot-satellite-muted-border: #475569;
             --allobot-satellite-listening-bg: #991B1B;
         }
+        [data-allobot-lesson-actions][data-allobot-control-theme="contrast"],
         [data-allobot-control-surface="true"][data-allobot-control-theme="contrast"] {
             --allobot-control-orbit: #FACC15;
             --allobot-control-live-glow: rgba(255, 255, 255, 0.32);
@@ -4717,6 +4819,8 @@ const AlloBot = React.memo(React.forwardRef(({
             cursor: pointer;
             -webkit-tap-highlight-color: transparent;
         }
+        /* This button is the transparent hit area above the illustrated avatar. */
+        [data-allobot-control-surface] button.allobot-avatar-action { background-color: transparent !important; }
         [data-allobot-avatar-action="open"] { z-index: 10; }
         [data-allobot-avatar-action="wake"] { z-index: 50; }
         .allobot-control-orbit {
@@ -4837,6 +4941,19 @@ const AlloBot = React.memo(React.forwardRef(({
             opacity: 0.68;
             transform: scale(1);
         }
+        [data-lesson-voice-row]:empty { display: none; }
+        [data-allobot-lesson-actions] {
+            display: flex; justify-content: center; align-items: center; gap: .5rem; flex-wrap: wrap;
+            background: var(--allobot-satellite-hover-bg); color: var(--allobot-satellite-hover-fg);
+            border-block-end: 1px solid var(--allobot-satellite-border); padding: 6px 8px;
+        }
+        [data-allobot-lesson-actions] > span { font-size: .875rem; font-weight: 700; margin-inline-end: .375rem; color: inherit; }
+        [data-allobot-lesson-actions] .allobot-satellite-control[data-help-key] {
+            position: static; border-radius: 12px; box-shadow: none; margin: 0;
+        }
+        [data-allobot-lesson-actions] .allobot-satellite-control:focus-visible { outline: 3px solid currentColor; outline-offset: 1px; }
+        @media (max-width: 354px) { [data-allobot-lesson-actions] > span { display: none; } }
+        [data-allobot-lesson-actions] .allobot-satellite-control[data-help-key],
         [data-allobot-control-surface="true"][data-allobot-control-visibility="touch-open"] .allobot-satellite-control[data-help-key] {
             width: 44px !important;
             height: 44px !important;
@@ -5197,7 +5314,7 @@ const AlloBot = React.memo(React.forwardRef(({
       ref: containerRef,
       role: "group",
       "data-allobot-control-surface": "true",
-      "data-allobot-default-rest": isDefaultRest && !isDragging ? "true" : void 0,
+      "data-allobot-default-rest": studentActivityRest || isDefaultRest && !isDragging ? "true" : void 0,
       "data-allobot-control-theme": theme,
       "data-allobot-control-visibility": controlVisibilityMode,
       "data-allobot-touch-controls": coarsePointer ? touchControlsVisible ? "open" : "hidden" : "none",
@@ -5208,6 +5325,9 @@ const AlloBot = React.memo(React.forwardRef(({
       tabIndex: isSleeping ? void 0 : 0,
       "data-help-key": "bot_avatar",
       "data-allobot-hud-lift": hudHeadroomLift > 0 ? String(hudHeadroomLift) : void 0,
+      "data-allobot-lesson-rest": lessonSlotApplied || void 0,
+      "data-allobot-stem-rest": lessonSlotApplied && showStemLab || void 0,
+      inert: showStemLab ? "" : void 0,
       "data-allobot-phone-rest": phoneRestApplied ? "true" : void 0,
       "data-allobot-header-slot": desktopHeaderSlotApplied ? "true" : void 0,
       "data-allobot-header-clear": desktopHeaderClearApplied ? "true" : void 0,
@@ -5227,11 +5347,12 @@ const AlloBot = React.memo(React.forwardRef(({
         // While STEAM Lab is open, lift to 10500 above the lab's 10020 overlay.
         // While the Live Session Dashboard modal (zIndex 9999) is open, tuck behind it.
         zIndex: lowerBehindModal ? 9e3 : holdingPointer && !isSleeping ? 11055 : showStemLab ? 10500 : void 0,
+        display: showStemLab && !lessonSlotApplied ? "none" : void 0,
         top: `${renderedTop}px`,
         right: `${renderedRight}px`,
         transform: motionDisabled ? "translateY(0px) scale(1)" : `translateY(${isHovered && !isDragging && !isSleeping ? "-2px" : "0px"}) scale(${isSquashed ? "1.1, 0.9" : "1"})`,
         touchAction: "none",
-        transition: motionDisabled ? "none" : isDragging || isSquashed ? "transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1)" : `top ${moveDuration}ms, right ${moveDuration}ms, transform ${moveDuration}ms cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s, filter 0.3s`
+        transition: motionDisabled || lessonSlotApplied ? "none" : isDragging || isSquashed ? "transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1)" : `top ${moveDuration}ms, right ${moveDuration}ms, transform ${moveDuration}ms cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s, filter 0.3s`
       },
       onPointerEnter: (e) => {
         if (!coarsePointer && (e.pointerType || "mouse") !== "touch") setIsHovered(true);
@@ -5261,7 +5382,7 @@ const AlloBot = React.memo(React.forwardRef(({
         SpeechBubble,
         {
           text: isSleeping ? t("bot.sleeping") : customMessage || colors.msg,
-          isVisible: (isHovered || effectiveMood === "thinking" || !!customMessage || isSleeping) && !isDragging && !isPoofing,
+          isVisible: (isHovered && !lessonSlotApplied || effectiveMood === "thinking" || !!customMessage || isSleeping) && !isDragging && !isPoofing,
           isTruncated: !!customMessage && isTruncated,
           onReadMore,
           onTyping: handleTypingState,
@@ -5304,7 +5425,7 @@ const AlloBot = React.memo(React.forwardRef(({
         /* @__PURE__ */ React.createElement(JetpackParticles, { active: isFlightActive }),
         /* @__PURE__ */ React.createElement(LandingDust, { active: !motionDisabled && isLanding }),
         /* @__PURE__ */ React.createElement(AlloMicMeter, { active: !!isListening && !isPoofing, motionDisabled, theme }),
-        !isDragging && !isPoofing && !isSleeping && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+        !isDragging && !isPoofing && !isSleeping && /* @__PURE__ */ React.createElement(React.Fragment, null, !lessonActionsOpen && /* @__PURE__ */ React.createElement(
           "div",
           {
             className: "allobot-control-orbit",
@@ -5312,7 +5433,7 @@ const AlloBot = React.memo(React.forwardRef(({
             "data-allobot-control-orbit-state": isListening ? "listening" : "idle",
             "aria-hidden": "true"
           }
-        ), /* @__PURE__ */ React.createElement(
+        ), renderTouchActions(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
           "button",
           {
             "data-help-key": "bot_sleep_btn",
@@ -5394,14 +5515,14 @@ const AlloBot = React.memo(React.forwardRef(({
             "aria-label": isListening ? t("bot.mic_stop_aria") : t("bot.mic_start_aria")
           },
           isListening ? /* @__PURE__ */ React.createElement(Mic, { size: satelliteIconSize, strokeWidth: 3 }) : /* @__PURE__ */ React.createElement(MicOff, { size: satelliteIconSize, strokeWidth: 3 })
-        )),
+        )))),
         !isSleeping && onClick && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
             "data-allobot-avatar-action": "open",
             className: "allobot-avatar-action absolute inset-0 z-10 rounded-full bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
-            "aria-label": t("bot.chat_aria") || t("bot.aria_active"),
+            "aria-label": t("bot.aria_active") || "AlloBot",
             onClick: (e) => {
               e.stopPropagation();
               if (e.detail === 0) onClick();
@@ -5425,7 +5546,7 @@ const AlloBot = React.memo(React.forwardRef(({
             }
           }
         ),
-        /* @__PURE__ */ React.createElement("svg", { width: ALLOBOT_RENDER_PX, height: ALLOBOT_RENDER_PX, viewBox: "0 0 100 100", fill: "none", xmlns: "http://www.w3.org/2000/svg", "data-allobot-detail": ALLOBOT_SHOWS_FINE_DETAIL ? "full" : "compact", className: "select-none overflow-visible", "aria-hidden": "true" }, activeView === "image" && !isFlightActive && !isDragging && /* @__PURE__ */ React.createElement("g", { transform: "translate(110, 30) scale(0.85) rotate(8)", className: "animate-in motion-reduce:animate-none fade-in zoom-in-95 duration-500", opacity: "0.95" }, /* @__PURE__ */ React.createElement("rect", { x: "8", y: "5", width: "4", height: "55", rx: "2", fill: "#92400E", stroke: "#78350F", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("rect", { x: "38", y: "5", width: "4", height: "55", rx: "2", fill: "#92400E", stroke: "#78350F", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("rect", { x: "22", y: "8", width: "4", height: "52", rx: "2", fill: "#78350F", transform: "rotate(-4 24 35)" }), /* @__PURE__ */ React.createElement("rect", { x: "3", y: "12", width: "45", height: "32", rx: "3", fill: "#1F2937" }), /* @__PURE__ */ React.createElement("rect", { x: "6", y: "15", width: "39", height: "26", rx: "2", fill: "#FEFCE8", stroke: "#E5E7EB", strokeWidth: "1" }), /* @__PURE__ */ React.createElement("circle", { cx: "16", cy: "24", r: "4", fill: "#60A5FA", opacity: "0.7" }), /* @__PURE__ */ React.createElement("circle", { cx: "28", cy: "22", r: "3", fill: "#F472B6", opacity: "0.6" }), /* @__PURE__ */ React.createElement("circle", { cx: "36", cy: "32", r: "3", fill: "#34D399", opacity: "0.6" }), /* @__PURE__ */ React.createElement("ellipse", { cx: "22", cy: "33", rx: "5", ry: "3", fill: "#FCD34D", opacity: "0.5" }), /* @__PURE__ */ React.createElement("rect", { x: "0", y: "42", width: "50", height: "4", rx: "2", fill: "#92400E", stroke: "#78350F", strokeWidth: "0.5" })), !isFlightActive && !isDragging && /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("svg", { width: ALLOBOT_RENDER_PX, height: ALLOBOT_RENDER_PX, viewBox: "0 0 100 100", fill: "none", xmlns: "http://www.w3.org/2000/svg", "data-allobot-detail": ALLOBOT_SHOWS_FINE_DETAIL ? "full" : "compact", className: "select-none overflow-visible", "aria-hidden": "true" }, activeView === "image" && !isFlightActive && !isDragging && /* @__PURE__ */ React.createElement("g", { "data-allobot-easel": "", transform: lessonSlotApplied ? "translate(94, 36) scale(0.52) rotate(8)" : "translate(110, 30) scale(0.85) rotate(8)", className: "animate-in motion-reduce:animate-none fade-in zoom-in-95 duration-500", opacity: "0.95" }, /* @__PURE__ */ React.createElement("rect", { x: "8", y: "5", width: "4", height: "55", rx: "2", fill: "#92400E", stroke: "#78350F", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("rect", { x: "38", y: "5", width: "4", height: "55", rx: "2", fill: "#92400E", stroke: "#78350F", strokeWidth: "0.5" }), /* @__PURE__ */ React.createElement("rect", { x: "22", y: "8", width: "4", height: "52", rx: "2", fill: "#78350F", transform: "rotate(-4 24 35)" }), /* @__PURE__ */ React.createElement("rect", { x: "3", y: "12", width: "45", height: "32", rx: "3", fill: "#1F2937" }), /* @__PURE__ */ React.createElement("rect", { x: "6", y: "15", width: "39", height: "26", rx: "2", fill: "#FEFCE8", stroke: "#E5E7EB", strokeWidth: "1" }), /* @__PURE__ */ React.createElement("circle", { cx: "16", cy: "24", r: "4", fill: "#60A5FA", opacity: "0.7" }), /* @__PURE__ */ React.createElement("circle", { cx: "28", cy: "22", r: "3", fill: "#F472B6", opacity: "0.6" }), /* @__PURE__ */ React.createElement("circle", { cx: "36", cy: "32", r: "3", fill: "#34D399", opacity: "0.6" }), /* @__PURE__ */ React.createElement("ellipse", { cx: "22", cy: "33", rx: "5", ry: "3", fill: "#FCD34D", opacity: "0.5" }), /* @__PURE__ */ React.createElement("rect", { x: "0", y: "42", width: "50", height: "4", rx: "2", fill: "#92400E", stroke: "#78350F", strokeWidth: "0.5" })), !isFlightActive && !isDragging && /* @__PURE__ */ React.createElement(
           "g",
           {
             "data-allobot-ground-shadow": theme,
@@ -6423,6 +6544,152 @@ const AlloBot = React.memo(React.forwardRef(({
     )
   ));
 }));
+function ensureAlloBotA11yCss() {
+  if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return null;
+  const existing = document.getElementById("allo-bot-a11y-css");
+  if (existing) return existing;
+  const style = document.createElement("style");
+  style.id = "allo-bot-a11y-css";
+  const scopes = ['[data-allobot-control-surface="true"]', "[data-allobot-chat-root]", ".allobot-speech-bubble"];
+  const focusSel = scopes.map((s) => `${s}:focus-visible, ${s} :focus-visible`).join(", ");
+  const motionSel = scopes.map((s) => `${s}, ${s} *, ${s}::before, ${s}::after, ${s} *::before, ${s} *::after`).join(", ");
+  style.textContent = [
+    ".allo-bot-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;}",
+    `${focusSel}{outline:2px solid #4f46e5 !important;outline-offset:2px !important;box-shadow:0 0 0 4px rgba(79,70,229,0.25) !important;}`,
+    `@media (forced-colors: active){${focusSel}{outline:2px solid Highlight !important;outline-offset:2px !important;box-shadow:none !important;}}`,
+    `@media (prefers-reduced-motion: reduce){${motionSel}{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}`
+  ].join("\n");
+  document.head.appendChild(style);
+  return style;
+}
+function ensureAlloBotChatLogRegion() {
+  if (typeof document === "undefined" || !document.body || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return null;
+  const chatRoot = document.querySelector("[data-allobot-chat-root]") || document.getElementById("udl-guide-panel");
+  if (chatRoot && typeof chatRoot.querySelector === "function") {
+    const transcript = chatRoot.querySelector("[data-allobot-chat-transcript], [data-udl-chat-transcript]");
+    if (transcript) {
+      if (!transcript.getAttribute("role")) transcript.setAttribute("role", "log");
+      if (!transcript.getAttribute("aria-live")) transcript.setAttribute("aria-live", "polite");
+    }
+  }
+  let region = document.getElementById("allo-bot-chat-log");
+  if (!region) {
+    region = document.createElement("div");
+    region.id = "allo-bot-chat-log";
+    region.className = "allo-bot-sr-only";
+    region.setAttribute("role", "log");
+    region.setAttribute("aria-live", "polite");
+    region.setAttribute("aria-atomic", "false");
+    region.setAttribute("aria-relevant", "additions text");
+    region.setAttribute("data-allobot-chat-log", "true");
+  }
+  const targetParent = chatRoot || document.body;
+  if (region.parentNode !== targetParent) {
+    try {
+      targetParent.appendChild(region);
+    } catch (_) {
+    }
+  }
+  return region;
+}
+function announceAlloBotChatResponse(text) {
+  const clean = typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
+  if (!clean) return;
+  const message = /^response ready:/i.test(clean) ? clean : `Response ready: ${clean}`;
+  try {
+    const region = ensureAlloBotChatLogRegion();
+    if (region) {
+      region.textContent = "";
+      region.textContent = message;
+    }
+  } catch (_) {
+  }
+}
+function _isAlloBotTypingTarget(el) {
+  if (!el || el.nodeType !== 1) return false;
+  const tag = String(el.tagName || "").toUpperCase();
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return Boolean(el.isContentEditable || typeof el.getAttribute === "function" && el.getAttribute("contenteditable") === "true");
+}
+function _isAlloBotVisibleNode(el) {
+  if (!el || el.nodeType !== 1) return false;
+  if (el.hidden || el.disabled) return false;
+  if (typeof el.closest === "function" && el.closest('[hidden], [aria-hidden="true"], [inert]')) return false;
+  try {
+    if (typeof window !== "undefined" && typeof window.getComputedStyle === "function") {
+      const cs = window.getComputedStyle(el);
+      if (cs && (cs.display === "none" || cs.visibility === "hidden")) return false;
+    }
+  } catch (_) {
+  }
+  return true;
+}
+function _handleAlloBotChatShortcut(e) {
+  if (!e || e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+  if (typeof document === "undefined") return;
+  const target = e.target;
+  const inAlloBotArea = Boolean(
+    target && typeof target.closest === "function" && target.closest('[data-allobot-chat-root], [data-allobot-control-surface="true"], [data-allobot-prompt]')
+  );
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === "Enter") {
+    if (!inAlloBotArea) return;
+    const scope = target && typeof target.closest === "function" && target.closest('[data-allobot-chat-root], [data-allobot-control-surface="true"], #udl-guide-panel') || document;
+    const sendBtn = scope.querySelector('[data-allobot-send], [data-help-key="chat_send"], button[type="submit"]');
+    if (_isAlloBotVisibleNode(sendBtn)) {
+      e.preventDefault();
+      sendBtn.click();
+    }
+    return;
+  }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === "Escape") {
+    const scope = target && typeof target.closest === "function" && target.closest('[data-allobot-chat-root], [data-allobot-control-surface="true"]') || document.querySelector("[data-allobot-chat-root]");
+    if (!scope) return;
+    const stopBtn = scope.querySelector("[data-allobot-stop], [data-udl-chat-stop]");
+    if (_isAlloBotVisibleNode(stopBtn)) {
+      e.preventDefault();
+      stopBtn.click();
+      announceAlloBotChatResponse("AlloBot stopped.");
+      return;
+    }
+    if (inAlloBotArea) {
+      const closeBtn = scope.querySelector('[data-allobot-close], [data-help-key="chat_close"]');
+      if (_isAlloBotVisibleNode(closeBtn)) {
+        e.preventDefault();
+        closeBtn.click();
+      }
+    }
+    return;
+  }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === "/") {
+    if (_isAlloBotTypingTarget(target) || _isAlloBotTypingTarget(document.activeElement)) return;
+    const promptEl = document.querySelector(
+      '[data-allobot-prompt], [data-allobot-chat-root] textarea, [data-allobot-chat-root] input[type="text"], [data-allobot-chat-root] input:not([type])'
+    );
+    if (_isAlloBotVisibleNode(promptEl) && typeof promptEl.focus === "function") {
+      e.preventDefault();
+      promptEl.focus();
+    }
+  }
+}
+function installAlloBotChatShortcuts() {
+  if (typeof document === "undefined" || typeof window === "undefined") return null;
+  if (window.__alloBotChatShortcutsInstalled && window.__alloBotChatShortcutHandler) {
+    return window.__alloBotChatShortcutHandler;
+  }
+  document.addEventListener("keydown", _handleAlloBotChatShortcut);
+  window.__alloBotChatShortcutsInstalled = true;
+  window.__alloBotChatShortcutHandler = _handleAlloBotChatShortcut;
+  return _handleAlloBotChatShortcut;
+}
+AlloBot.ensureA11yCss = ensureAlloBotA11yCss;
+AlloBot.ensureChatLogRegion = ensureAlloBotChatLogRegion;
+AlloBot.announceChatResponse = announceAlloBotChatResponse;
+AlloBot.installChatShortcuts = installAlloBotChatShortcuts;
+if (typeof document !== "undefined") {
+  ensureAlloBotA11yCss();
+  ensureAlloBotChatLogRegion();
+  installAlloBotChatShortcuts();
+}
 
   // ═══════════════════════════════════════════════════════════════
   // REGISTRATION

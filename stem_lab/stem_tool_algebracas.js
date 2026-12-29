@@ -4203,6 +4203,54 @@ onSpeak: function(formats) {
                     h('div', { style: { fontSize: '9px', fontWeight: '700', textTransform: 'uppercase', color: isContrast ? '#ffff00' : '#c7d2fe' } }, m.label)
                   );
                 }),
+                h('button', {
+                  type: 'button',
+                  'data-algebracas-export': 'worked-steps',
+                  'aria-label': __alloT('stem.algebraCAS.export_worked_steps_aria', 'Export Algebra CAS Worked Steps as printable HTML'),
+                  onClick: function() {
+                    var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                    var activeEq = (typeof d.input === 'string' && d.input.trim()) ? d.input.trim() : '2x + 5 = 13';
+                    var work = (__alloCASPure && typeof __alloCASPure.linearSteps === 'function') ? __alloCASPure.linearSteps(activeEq) : null;
+                    var stepItems = (work && work.ok && Array.isArray(work.steps) && work.steps.length)
+                      ? work.steps.map(function(st, idx) {
+                          return '<li><code>Step ' + (idx + 1) + ': ' + esc(st.equation) + '</code> &mdash; ' + esc(ruleLabel(st)) + '</li>';
+                        }).join('') + '<li><strong>Answer: ' + esc(answerText(work)) + '</strong></li>'
+                      : '<li><code>' + esc(activeEq) + '</code> &mdash; Apply inverse operations symmetrically to both sides to isolate the variable.</li>';
+                    var metaRows = [
+                      ['Active Equation / Expression', activeEq],
+                      ['Equations Solved', String(totalSolved)],
+                      ['Balance Scale Solves', String(totalScale)],
+                      ['Practice Streak', String(safeStreak)]
+                    ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td><code>' + esc(r[1]) + '</code></td></tr>'; }).join('');
+                    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                      '<meta name="referrer" content="no-referrer"><title>Algebra CAS Worked Steps &amp; Study Sheet</title>' +
+                      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#4338ca;margin:0 0 6px;}h2{color:#312e81;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}code{font-family:ui-monospace,Consolas,monospace;}ol{padding-left:22px;}li{margin:6px 0;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                      '<h1>AlloFlow Algebra CAS Worked Steps &amp; Study Sheet</h1><p>Zero-PII printable offline algebra study sheet.</p>' +
+                      '<table><tbody>' + metaRows + '</tbody></table>' +
+                      '<h2>Step-by-Step Derivation</h2><ol>' + stepItems + '</ol>' +
+                      '<div class="box"><strong>Check Your Solution</strong><p>1. Substitute your solution back into the original equation and verify both sides are equal:<br>________________________________________________________________________</p>' +
+                      '<p>2. Which inverse operation kept the equation balanced at each step?<br>________________________________________________________________________</p></div></body></html>';
+                    try {
+                      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                        var u = URL.createObjectURL(blob);
+                        var a = document.createElement('a');
+                        a.href = u;
+                        a.download = 'algebracas-worked-steps.html';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                        if (typeof announceToSR === 'function') announceToSR(__alloT('stem.algebraCAS.worked_steps_exported_sr', 'Downloaded printable Algebra CAS Worked Steps (.html).'));
+                        if (typeof addToast === 'function') addToast(__alloT('stem.algebraCAS.worked_steps_exported_toast', 'Worked Steps (.html) downloaded'), 'success');
+                      }
+                    } catch (_) {}
+                  },
+                  style: isContrast
+                    ? { padding: '7px 12px', borderRadius: '10px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00', fontWeight: '700', fontSize: '11px', cursor: 'pointer', minHeight: '40px' }
+                    : { padding: '7px 12px', borderRadius: '10px', background: 'rgba(56,189,248,0.22)', border: '1px solid rgba(165,180,252,0.6)', color: '#ffffff', fontWeight: '700', fontSize: '11px', cursor: 'pointer', minHeight: '40px' }
+                }, '\u2B07 ' + __alloT('stem.algebraCAS.export_worked_steps', 'Export Worked Steps (.html)')),
 !(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', 'aria-label': __alloT('stem.algebraCAS.back', 'Back'), onClick: function() { setStemLabTool(null); },
                   style: isContrast
                     ? { padding: '7px 12px', borderRadius: '10px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00', fontWeight: '700', fontSize: '11px', cursor: 'pointer' }

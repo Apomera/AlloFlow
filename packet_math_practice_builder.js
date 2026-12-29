@@ -417,6 +417,7 @@
     // 2026-12-07: teach a missed fact. Written beside the cards, so the cards, the lesson id and the revision
     // are the same with the switch on or off. teachMissed: false leaves it out.
     if (o.teachMissed !== false) lesson.teachFacts = teachFactsFor(plan.cards, items, loader);
+    if (o.deviceVoice === true || o.readAloud === true) lesson.deviceVoice = true;
     return lesson;
   }
 
@@ -459,6 +460,64 @@
     soundAnswerMatches: function (given, answer) { var t = String(given == null ? '' : given).trim(); return /^[0-9]+$/.test(t) && Number(t) === Number(answer); },
   });
 
+  // Opt-in local device-voice read-aloud wrapper for math_ccc / math_rehearsal.
+  // Serialized via Function.prototype.toString into standalone packets ONLY when deviceVoice / readAloud is opted in.
+  function mathPracticeReadAloudWrapper(origRender) {
+    return function (item, ctx) {
+      var handle = origRender(item, ctx) || {};
+      if (!ctx || typeof ctx.readAloud !== 'function') return handle;
+      var root = ctx.root;
+      var speakMath = function (raw) {
+        return String(raw == null ? '' : raw)
+          .replace(/->/g, ' becomes ')
+          .replace(/\u00D7/g, ' times ')
+          .replace(/\u00F7/g, ' divided by ')
+          .replace(/\u2212/g, ' minus ')
+          .replace(/(\d)\s*-\s*(\d)/g, '$1 minus $2')
+          .replace(/\+/g, ' plus ')
+          .replace(/=/g, ' equals ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
+      return ctx.readAloud({
+        handle: handle,
+        rowClass: 'mp-read-row',
+        anchorSelectors: ['[data-say]', '[data-fact]'],
+        getParts: function () {
+          var parts = [];
+          var add = function (s) {
+            var t = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+            if (t && parts.indexOf(t) < 0) parts.push(t);
+          };
+          var slotEl = root && root.querySelector('[data-slot]');
+          var factRaw = String((item && item.word) || '').trim();
+          var slotVal = slotEl ? String(slotEl.textContent || '').trim() : '';
+          var answerShown = !!(slotEl && slotEl.style && slotEl.style.borderStyle === 'solid' && slotVal && slotVal !== '?');
+          if (factRaw) {
+            add(speakMath(factRaw) + (answerShown ? (' equals ' + slotVal) : ' equals what?'));
+          }
+          var sayEl = root && root.querySelector('[data-say]');
+          if (sayEl && !sayEl.hidden && sayEl.textContent) add(speakMath(sayEl.textContent));
+          var fixEl = root && root.querySelector('[data-math-correction]');
+          if (fixEl && !fixEl.hidden && fixEl.textContent) add(speakMath(fixEl.textContent));
+          return parts;
+        },
+        getText: function () {
+          return this.getParts().map(function (p) { return /[.!?]$/.test(p) ? p : p + '.'; }).join(' ');
+        },
+      });
+    };
+  }
+
+  function wrapMathPracticeRender(origRender) {
+    var wrapped = function (item, ctx) {
+      return mathPracticeReadAloudWrapper(origRender)(item, ctx);
+    };
+    var src = '(' + mathPracticeReadAloudWrapper.toString() + ')(' + origRender.toString() + ')';
+    wrapped.toString = function () { return src; };
+    return wrapped;
+  }
+
   // The file. buildMathPracticePacket({ lesson, loader, title, labels, learner }) -> { html, manifest, sha256 }
   // labels: the file's words in another language (the loader's keys); the start screen's line is the
   // activity's own (<activity>_intro).
@@ -497,7 +556,25 @@
         : (labels[activity + '_intro'] || adapterLabels[activity + '_intro']);
     }
     var PRINT_CSS = '@media print{button,[data-tools-open],.tools-bar,.actions{display:none!important}body{background:#fff!important;color:#000!important}}';
-    var buildOpts = { core: WHOLE_NUMBER_ANSWERS, labels: labels, extraCss: PRINT_CSS };
+    var wantVoice = o.deviceVoice === true || o.readAloud === true || lesson.deviceVoice === true || lesson.readAloud === true;
+    var extraCss = wantVoice
+      ? ('.mp-read-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 10px}\n' + PRINT_CSS)
+      : PRINT_CSS;
+    var buildOpts = { core: WHOLE_NUMBER_ANSWERS, labels: labels, extraCss: extraCss };
+    if (wantVoice) {
+      lesson.deviceVoice = true;
+      buildOpts.readAloud = true;
+      var baseAdapter = loader.CHECK_ADAPTERS[activity];
+      var wrappedAdapters = {};
+      wrappedAdapters[activity] = {
+        id: baseAdapter.id || activity,
+        title: baseAdapter.title,
+        labels: baseAdapter.labels,
+        prepare: baseAdapter.prepare,
+        render: wrapMathPracticeRender(baseAdapter.render),
+      };
+      buildOpts.extraAdapters = wrappedAdapters;
+    }
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
     if (lesson.mode !== 'probe' && o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;

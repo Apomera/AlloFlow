@@ -120,7 +120,7 @@ describe('Echo Navigator — screen-reader announcements are translatable', () =
 
   it('uses the host translator.s placeholder syntax', () => {
     const source = read();
-    expect(source).toContain('var tFmt = function (k, fb, vars)');
+    expect(source).toContain('var __alloFmtT = function (k, fb, vars)');
     // The host substitutes {name}; a different syntax would render braces literally.
     expect(source).toMatch(/replace\(\/\\\{\(\\w\+\)\\\}\/g/);
   });

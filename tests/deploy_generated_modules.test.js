@@ -1,7 +1,7 @@
 // Exercises deployment's generated-file selection in an isolated repository.
 // No build, deployment, remote, hook or production repository mutation runs.
 import { afterEach, describe, expect, it } from 'vitest';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve, sep } from 'node:path';
@@ -67,6 +67,21 @@ function between(start, end) {
 }
 
 describe('deploy generated root modules', () => {
+  it.each(['staging', 'feature/lesson', 'HEAD', 'main'])('checks %s before touching the shared index', branch => {
+    // Exercise only the branch preflight with a local stub. Even an affirmative
+    // answer must never opt an unrelated checkout into the production path.
+    const probe = [
+      'set -euo pipefail',
+      'git() { [[ "$*" == "rev-parse --abbrev-ref HEAD" ]] || return 42; printf "%s" "$TEST_BRANCH"; }',
+      between('CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)', '# ── Staged-set snapshot'),
+      'printf "MATCHED_PRODUCTION_BRANCH"',
+    ].join('\n');
+    const result = spawnSync(bash, ['-c', probe], {
+      env: { ...process.env, TEST_BRANCH: branch }, input: 'y\n', encoding: 'utf8', windowsHide: true, timeout: 5000,
+    });
+    expect(result.status, result.stderr).toBe(branch === 'main' ? 0 : 1);
+    expect(result.stdout.includes('MATCHED_PRODUCTION_BRANCH')).toBe(branch === 'main');
+  });
   it.each([
     ['default with enough space', undefined, 0, true],
     ['explicitly enabled with enough space', '0', 0, true],

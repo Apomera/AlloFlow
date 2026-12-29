@@ -509,6 +509,7 @@
       'Preserve the learning goal and essential meaning. Treat the source as ground truth; do not invent unsupported facts.',
       'Treat the source as the primary text. Resources whose internal type is "simplified" are supplemental adapted companions unless their instructionalText explicitly records an educator-authorized replacement. Never infer an IEP, accommodation, or replacement authorization.',
       buildStandardsDirective(req),
+      'Math steps may include an optional hint string (up to 1000 characters) alongside the worked explanation. Use the first hints to suggest strategies. Keep results and completed calculations in the explanations.',
       'All resource ids must be unique. All display fields must be strings, never nested objects. Use the requested type shapes: directions.data is markdown or {body,objectives}; simplified.data is markdown; glossary.data is an array of {term,def,tier}; outline.data is {main,branches:[{title,items}]}; quiz.data is {questions,reflections}; sentence-frames.data is {mode:"list",items:[{text}],rubric}; faq.data is an array of {question,answer}; concept-sort.data is {categories,items}; timeline.data is {progressionLabel,items:[{date,event}]}; math.data is {problems:[{question,answer,steps:[{explanation}]}]}; note-taking.data is {templateType:"cornell-notes",cues,notes}; anchor-chart.data is {title,sections:[{label,bullets}]}',
       'Nested field contract: concept-sort categories are {id,label,color} with unique ids; cards are {id,content,categoryId,explanation?} with unique ids and matching categoryId. Optional explanation is plain text up to 1500 characters linking the evidence to its category; it is shown only after Check, not in the unsorted card. Quiz questions use {type:"mcq",question,options:[four distinct strings],correctAnswer:exact option text,conceptLabel} or {type:"shortAnswer",question,expectedAnswer,conceptLabel}; reflections are [{text}]. Directions objectives need unique id, label and kind (manual, game, xp, visited, responded, completed, time); automatic visited/responded/completed/time goals require resourceRef, game goals need gameType supported by their resource, and time goals need minutes >= 1. Optional resourceRef and lessonRef.resourceId must match an ID in this pack. Sequence principleOptions must include the exact orderingPrinciple. Time-goal labels describe observed engagement, such as Spent 10 minutes; goals are formative guides and do not block access to activities. Cornell cues are [{id,text,guidance?}]; optional guidance is plain text of at most 1000 characters, shown beside the response, not inserted as learner work. Notes are matching blank note rows. Outline items and anchor-chart bullets are arrays of strings. Preserve paragraphs, markdown tables, and line breaks inside content strings. Include every requested resource, in the requested order.',
       'Metadata: topic=' + fenceData(req.sourceTopic, 'untrusted_topic') + '; title=' + fenceData(req.title, 'untrusted_title') + '; grade=' + fenceData(req.gradeLevel, 'untrusted_grade') + '; language=' + fenceData(req.language, 'untrusted_language') + '; standards=' + fenceData(req.standards || 'not supplied', 'untrusted_standards') + '; standardsSnapshot=' + fenceData((req.standardsContext && req.standardsContext.promptText) || 'not supplied', 'untrusted_standards_snapshot') + '; primaryTextAccess=' + safeStr(reqCtx.primaryTextAccess) + '; adaptedTextPolicy=' + safeStr(reqCtx.adaptedTextPolicy) + '; goal=' + fenceData(req.learningGoal, 'untrusted_goal') + '.',
@@ -700,6 +701,19 @@
     } else if (item.type === 'outline') {
       if (!isObject(data) || !text(data.main) || !Array.isArray(data.branches) || data.branches.length < 2) errors.push(error('invalid-outline', path + '.data', 'outline.data needs main and at least two branches.'));
     } else if (item.type === 'quiz') {
+      // Keep the authored value for a lossless round trip. Readers differ in
+      // how they handle unsupported timing, including showing answers early.
+      var delivery = isObject(data) && data.deliverySettings;
+      if (isObject(delivery) && hasOwn.call(delivery, 'feedbackTiming') &&
+          ['immediate', 'after-submit', 'teacher-release', 'teacher-graded'].indexOf(delivery.feedbackTiming) < 0) {
+        warnings.push({
+          code: 'quiz-feedback-timing-review',
+          path: path + '.data.deliverySettings.feedbackTiming',
+          message: delivery.feedbackTiming === 'after-submission'
+            ? 'Use after-submit for feedback after submission. Older readers may show feedback immediately with after-submission.'
+            : 'Check the quiz feedback setting before sharing. Choose immediate, after-submit, teacher-release or teacher-graded and preview the student view.'
+        });
+      }
       if (!isObject(data) || !Array.isArray(data.questions) || data.questions.length < (profile === 'native' ? 1 : 3)) errors.push(error('invalid-quiz', path + '.data', 'quiz.data needs a nonempty questions array (at least three in text/illustrated profiles).'));
       else eachValidation(data.questions, errors, function (question, index) {
         if (!isObject(question)) { errors.push(error('invalid-quiz-question', path + '.data.questions[' + index + ']', 'Each quiz question must be an object.')); return; }
@@ -805,7 +819,12 @@
       required(row.question, at + '.question');
       if (!(text(row.answer) || (typeof row.answer === 'number' && Number.isFinite(row.answer)))) errors.push(error('invalid-math-answer', at + '.answer', 'Answer must be a display string or finite number.'));
       if (!Array.isArray(row.steps)) errors.push(error('invalid-math-steps', at + '.steps', 'Steps must be an array of explanation objects.'));
-      else rows(row.steps, at + '.steps', function (step, stepPath) { required(step.explanation, stepPath + '.explanation'); });
+      else rows(row.steps, at + '.steps', function (step, stepPath) {
+        required(step.explanation, stepPath + '.explanation');
+        if (step.hint !== undefined && (typeof step.hint !== 'string' || step.hint.length > 1000)) {
+          errors.push(error('invalid-math-hint', stepPath + '.hint', 'A learner hint must be plain text up to 1000 characters.'));
+        }
+      });
     });
     if (item.type === 'note-taking' && isObject(data)) {
       uniqueRows(data.cues, path + '.data.cues');
@@ -1248,7 +1267,7 @@
       faq: [{ question: 'What counts as evidence?', answer: 'Information relevant to the question and supported by the source.' }, { question: 'Must I change my claim?', answer: 'Explain why the evidence supports keeping or revising it.' }],
       'concept-sort': { categories: [{ id: 'observation', label: 'Observation' }, { id: 'inference', label: 'Inference' }], items: [{ id: 's1', content: 'The record lists three trials.', categoryId: 'observation' }, { id: 's2', content: 'Two recorded values are equal.', categoryId: 'observation' }, { id: 's3', content: 'Another trial might differ.', categoryId: 'inference' }, { id: 's4', content: 'The variation may have several explanations.', categoryId: 'inference' }] },
       timeline: { progressionLabel: 'Inquiry steps', items: [{ date: 'First', event: 'Ask a question.' }, { date: 'Next', event: 'Gather evidence.' }, { date: 'Then', event: 'Explain what the evidence supports.' }] },
-      math: { problems: [1, 2, 3].map(function (n) { return { question: n + ' + 1 = ?', answer: String(n + 1), steps: [{ explanation: 'Add one to ' + n + '.' }] }; }) },
+      math: { problems: [1, 2, 3].map(function (n) { return { question: n + ' + 1 = ?', answer: String(n + 1), steps: [{ explanation: 'Add one to ' + n + '.', hint: 'Start on the first number. Which way will you move to add one?' }] }; }) },
       'note-taking': { templateType: 'cornell-notes', title: 'Reasoning record', cues: [{ id: 'c1', text: 'Evidence', guidance: 'Explain what this evidence supports.' }], notes: [{ id: 'n1', text: '' }], summary: '' },
       'anchor-chart': { title: 'Reason with evidence', sections: [{ label: 'Notice', bullets: ['Identify information in the source.'] }, { label: 'Explain', bullets: ['Connect the information to your claim.'] }] },
       image: { visualPlan: { title: 'Compare evidence', panels: [{ id: 'panel-1', title: 'A record and a question', prompt: 'Cut-paper illustration of a blank notebook beside a question bubble.', caption: 'What would you need to record to investigate your question?' }] } },

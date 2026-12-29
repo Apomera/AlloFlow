@@ -50,6 +50,7 @@ const REPO_ROOT = path.resolve(MCP_DIR, '..', '..');
 const OUT_DIR = path.join(REPO_ROOT, 'desktop', 'dist', 'mcpb');
 const STAGING = path.join(OUT_DIR, 'staging');
 const BUNDLE = path.join(OUT_DIR, 'alloflow-remediation.mcpb');
+const SBOM_PATH = path.join(OUT_DIR, 'SBOM.cdx.json');
 const LEAN = process.argv.includes('--lean');
 const ALLOW_UNVALIDATED = process.argv.includes('--allow-unvalidated');
 const REQUIRE_OPTIONAL_ASSETS = process.argv.includes('--require-optional-assets');
@@ -76,14 +77,14 @@ function assertVerapdfCliIntegrity(assetsRoot) {
 
 // zip_writer.cjs is required by the driver at load time — omitting it makes the packaged server
 // fail to start, not merely lose a feature.
-const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_comprehensive_qa.cjs', 'remediation_compliance_exports.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_gemini_tts.cjs', 'remediation_active_content_sanitizer.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'remediation_ace_playwright_runner.cjs', 'source_masthead_extractor.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
+const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_freshness.cjs', 'remediation_freshness.html', 'remediation_image_review.cjs', 'remediation_website_kit.cjs', 'remediation_website_kit.html', 'remediation_comprehensive_qa.cjs', 'remediation_compliance_exports.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_gemini_tts.cjs', 'remediation_active_content_sanitizer.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_udl_reader_bar.cjs', 'remediation_seek.cjs', 'remediation_seek.css', 'remediation_reading_source.cjs', 'remediation_spoken_codes.cjs', 'remediation_delivery_files.cjs', 'remediation_delivery_qa.cjs', 'remediation_review_evidence.cjs', 'xlsx_ooxml_extractor.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'remediation_ace_playwright_runner.cjs', 'source_masthead_extractor.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
 // The driver resolves this beside itself and verifies every byte against vendor/manifest.json.
 // Omitting it produces a bundle that starts but fails as soon as a browser-backed tool runs.
 const SERVER_DIRS = ['vendor'];
 // document_exporters_module.js is the React-free ~245 KB bundle carrying AccessibleOfficeExport
 // (DOCX/ODT), AltFormatExports (EPUB/DAISY/BRF), and DocumentNarrationExports. view_pdf_audit_module.js
 // remains included for legacy fallback/browser tooling parity.
-const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js', 'sre_loader.js', 'engine_runtime_integrity.json'];
+const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'remediation_review_helpers.js', 'ai_backend_module.js', 'document_exporters_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js', 'sre_loader.js', 'engine_runtime_integrity.json'];
 const ASSET_DIRS = ['verapdf'];
 // Vendored Stage 7 substitute TTF fonts (LiberationSans, Tinos, DejaVuSerif, DejaVuSansMono)
 // and offline SRE 4.1.5 + locale mathmaps (sre-assets/). Optional so narrow sparse checkouts
@@ -183,7 +184,7 @@ function buildManifest() {
     {name:'remediation_agent_respond_batch',description:'Answer several pending client-model requests and fetch the next work.'},
     {name:'check_document_facts',description:'Extract numbered blocks, privacy sensitivity and arithmetic/date flags from accessible HTML, or validate and save candidate fact flags for human review. No API key.'},
     {name:'apply_text_correction',description:'Apply one human-confirmed wording correction to accessible HTML and write a hash-bound edit log. Requires explicit person confirmation or elicitation. No API key.'},
-    {name:'pdf_remediate_build_batch_index',description:'Generate a self-contained WCAG 2.2 AA searchable Batch Review Hub (00_START_HERE.html + index.html + README.txt, plus optional BEFORE_AFTER_DEMO.html and REQUEST_ACCESSIBLE_COPY.html) from remediated documents on disk. Offline; no API key.'}
+    {name:'pdf_remediate_build_batch_index',description:'Build an offline Batch Review Hub (00_START_HERE.html), check for stale versions, request drafts and prepare a private website editor. Optional showcase extras include BEFORE_AFTER_DEMO.html and REQUEST_ACCESSIBLE_COPY.html. No publishing.'}
   );
   return {
     $schema: 'https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json',
@@ -392,11 +393,21 @@ async function main() {
   const mb = (fs.statSync(BUNDLE).size / 1024 / 1024).toFixed(1);
   log((packed ? 'VALIDATED' : 'UNVALIDATED DIAGNOSTIC') + ' → ' + BUNDLE + ' (' + mb + ' MB)');
   log('extracting and boot-checking the emitted artifact...');
-  const verifyArgs = [path.join(MCP_DIR, 'verify_mcpb_artifact.cjs'), BUNDLE];
-  if (!LEAN) verifyArgs.push('--require-playwright');
-  execFileSync(process.execPath, verifyArgs, { stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true });
+  // Inventory the same archive the verifier inspects, before it starts the
+  // connector. Publish only after the transport and runtime checks succeed.
+  let inventory;
+  const verified = await require('./verify_mcpb_artifact.cjs').verifyArtifact(BUNDLE, {
+    requirePlaywright: !LEAN,
+    onVerifiedFiles(extraction) {
+      inventory = generateCycloneDxSbom({ extraction });
+    },
+  });
+  log('MCPB ARTIFACT: PASS (v' + verified.version + ', ' + verified.tools + ' tools, ' + verified.vendorFiles + ' verified vendor files)');
   const sums = writeSha256Sums(BUNDLE);
+  inventory.metadata.component.hashes = [{ alg: 'SHA-256', content: sums.sha256 }];
+  const sbomOut = writeCycloneDxSbom(SBOM_PATH, { inventory });
   log('SHA256SUMS.txt → ' + sums.path + ' (' + sums.sha256 + ')');
+  log(path.basename(sbomOut.path) + ' → ' + sbomOut.path + ' (' + sbomOut.components + ' components)');
   log('Install: Claude Desktop → Settings → Extensions → drag the .mcpb in; the Gemini API key field is optional and can be left blank for no-account tools.');
   log('First run on a fresh machine: ask Claude to run `remediation_setup` (one-time ~200MB Chromium download).');
   log('Claude Desktop provides the Node runtime for type:node MCPB extensions; other hosts need Node 22.12+ on PATH; veraPDF and EPUBCheck need a local Java runtime.');
@@ -468,5 +479,32 @@ function getBundleSourceFiles({ includeRuntime = true } = {}) {
   }
   return files;
 }
-module.exports = { SERVER_FILES, VERAPDF_CLI_BYTES, VERAPDF_CLI_SHA256, assertServerFilesClosure, assertVerapdfCliIntegrity, buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles };
+
+function generateCycloneDxSbom(opts = {}) {
+  const profile = opts.profile || 'full-offline';
+  if (profile !== 'full-offline') throw new Error('Unknown MCPB profile: ' + profile);
+  return require('./mcpb_inventory.cjs').inventory({
+    profile, extraction: opts.extraction, timestamp: opts.timestamp,
+    version: opts.version || require('./connector_version.cjs'),
+    sourceFiles: opts.extraction ? null : getBundleSourceFiles({ includeRuntime: !opts.lean }),
+    vendorManifest: path.join(MCP_DIR, 'vendor', 'manifest.json'),
+    noticeFile: path.join(REPO_ROOT, 'verapdf', 'THIRD_PARTY_NOTICES.md'),
+  });
+}
+
+function writeCycloneDxSbom(outPath = SBOM_PATH, opts = {}) {
+  const sbom = opts.inventory || generateCycloneDxSbom(opts);
+  const content = JSON.stringify(sbom, null, 2) + '\n';
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  const scratch = outPath + '.tmp-' + crypto.randomUUID();
+  fs.writeFileSync(scratch, content, { flag: 'wx' });
+  try {
+    fs.renameSync(scratch, outPath);
+  } finally {
+    fs.rmSync(scratch, { force: true });
+  }
+  return { path: outPath, components: sbom.components.length, sbom };
+}
+
+module.exports = { SERVER_FILES, VERAPDF_CLI_BYTES, VERAPDF_CLI_SHA256, assertServerFilesClosure, assertVerapdfCliIntegrity, buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles, generateCycloneDxSbom, writeCycloneDxSbom };
 if (require.main === module) main().catch((error) => { console.error('[build-mcpb] ERROR: ' + (error && error.stack || error)); process.exitCode = 1; });

@@ -97,6 +97,45 @@
             "label": "I reviewed available evidence and context, chose a support or one prospective check, and labeled any missing records honestly",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "ch-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "ch-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "ch-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "ch-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "ch-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "ch-frames",
+            "instruction": 7,
+            "revisitBefore": "ch-directions"
+          },
+          {
+            "resourceRef": "ch-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "ch-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "ch-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -142,6 +181,68 @@
                   "position": "top-right",
                   "anchorX": 69,
                   "anchorY": 51
+                }
+              ],
+              "explore": {
+                "imageHash": "img-2b93-e0a0a0ca",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "two-plans-at-once",
+                  "label": "Two plans at once",
+                  "description": "The leash and the schoolbag stand for tasks Marcus had planned for the same time. His evening routine changed when a new job arrived.",
+                  "x": 20,
+                  "y": 73,
+                  "check": {
+                    "resourceRef": "ch-quiz",
+                    "itemKey": "question-414429cd5b"
+                  },
+                  "explain": {
+                    "resourceRef": "ch-frames",
+                    "itemKey": "frame-42ecf074ff"
+                  },
+                  "reading": {
+                    "resourceRef": "ch-reading",
+                    "cue": "collided with the puppy's walk",
+                    "glossaryRef": "ch-glossary",
+                    "term": "Collide"
+                  },
+                  "practice": {
+                    "question": "What is the most useful explanation for the missed check?",
+                    "first": "Two tasks competed for the same time.",
+                    "second": "Marcus forgot how to use a schoolbag.",
+                    "correctIndex": 0,
+                    "hint": "Look for what changed after the first two successful weeks."
+                  }
+                },
+                {
+                  "id": "look-for-a-pattern",
+                  "label": "Look for a pattern",
+                  "description": "Imagine the book on the counter is the one Marcus needs tomorrow. A record of missed books would give him something specific to review.",
+                  "x": 63,
+                  "y": 57,
+                  "check": {
+                    "resourceRef": "ch-quiz",
+                    "itemKey": "question-41d6e456c9"
+                  },
+                  "explain": {
+                    "resourceRef": "ch-frames",
+                    "itemKey": "frame-42ecf074ff"
+                  },
+                  "reading": {
+                    "resourceRef": "ch-reading",
+                    "cue": "missing a book about twice a week",
+                    "glossaryRef": "ch-glossary",
+                    "term": "Trend"
+                  },
+                  "practice": {
+                    "question": "Which observation would help Marcus spot when he needs a reminder?",
+                    "first": "He forgot his book twice after walks.",
+                    "second": "His bag has several large pockets.",
+                    "correctIndex": 0,
+                    "hint": "A useful observation connects the problem with a time or event."
+                  }
                 }
               ]
             }
@@ -385,6 +486,96 @@
                   "anchorX": 77,
                   "anchorY": 65
                 }
+              ],
+              "explore": {
+                "imageHash": "img-wr3-6e3cf9ef",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "the-original-goal",
+                  "label": "The original goal",
+                  "description": "The open book stands for what Marcus planned. Start by finding the promise he actually made.",
+                  "x": 23,
+                  "y": 64,
+                  "check": {
+                    "resourceRef": "ch-quiz",
+                    "itemKey": "question-6e958dee5f"
+                  },
+                  "explain": {
+                    "resourceRef": "ch-frames",
+                    "itemKey": "frame-9fcd2d9062"
+                  },
+                  "reading": {
+                    "resourceRef": "ch-reading",
+                    "cue": "What did I say I would do",
+                    "glossaryRef": "ch-glossary",
+                    "term": "Review"
+                  },
+                  "practice": {
+                    "question": "What would give Marcus a fair point of comparison?",
+                    "first": "A teammate’s goal from today",
+                    "second": "His own goal from the fourth week",
+                    "correctIndex": 1,
+                    "hint": "Whose routine is he reviewing, and when did he set it?"
+                  }
+                },
+                {
+                  "id": "read-the-marks",
+                  "label": "Read the marks",
+                  "description": "Suppose each mark stands for a prepared morning. Four marks mean different things across a short week and a whole month.",
+                  "x": 50,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "ch-quiz",
+                    "itemKey": "question-41d6e456c9"
+                  },
+                  "explain": {
+                    "resourceRef": "ch-frames",
+                    "itemKey": "frame-c619cb4f3f"
+                  },
+                  "reading": {
+                    "resourceRef": "ch-reading",
+                    "cue": "What actually happened, by the count",
+                    "glossaryRef": "ch-glossary",
+                    "term": "Count"
+                  },
+                  "practice": {
+                    "question": "What else would you ask before interpreting four marks?",
+                    "first": "How many mornings were tracked?",
+                    "second": "Which color was the pen?",
+                    "correctIndex": 0,
+                    "hint": "To say “four out of,” you still need the number after “of.”"
+                  }
+                },
+                {
+                  "id": "change-one-part",
+                  "label": "Change one part",
+                  "description": "Use the gear as a reminder that one part can be adjusted while the useful parts keep working.",
+                  "x": 77,
+                  "y": 65,
+                  "check": {
+                    "resourceRef": "ch-quiz",
+                    "itemKey": "question-dc74a9e75b"
+                  },
+                  "explain": {
+                    "resourceRef": "ch-frames",
+                    "itemKey": "frame-603b4141ac"
+                  },
+                  "reading": {
+                    "resourceRef": "ch-reading",
+                    "cue": "What is the one thing to change",
+                    "glossaryRef": "ch-glossary",
+                    "term": "Revise"
+                  },
+                  "practice": {
+                    "question": "If the capture spot still works, what would Marcus adjust first?",
+                    "first": "The time he checks the bag",
+                    "second": "The app he uses to list homework",
+                    "correctIndex": 0,
+                    "hint": "Find the part of the routine affected by the walk."
+                  }
+                }
               ]
             }
           ]
@@ -536,7 +727,8 @@
               "Showing your Crew leader that your system worked the whole time"
             ],
             "correctAnswer": "Keeping what worked and fixing the one part that did not",
-            "conceptLabel": "revise the part that broke"
+            "conceptLabel": "revise the part that broke",
+            "studyKey": "question-dc74a9e75b"
           },
           {
             "type": "mcq",
@@ -548,7 +740,8 @@
               "Students who stay after school to finish their work"
             ],
             "correctAnswer": "Students who check their system and fix it",
-            "conceptLabel": "the ones who check"
+            "conceptLabel": "the ones who check",
+            "studyKey": "question-49e4d769b7"
           },
           {
             "type": "mcq",
@@ -560,7 +753,8 @@
               "The 8 pm check collided with the puppy's walk"
             ],
             "correctAnswer": "The 8 pm check collided with the puppy's walk",
-            "conceptLabel": "it broke for a reason"
+            "conceptLabel": "it broke for a reason",
+            "studyKey": "question-414429cd5b"
           },
           {
             "type": "mcq",
@@ -572,7 +766,8 @@
               "Report it to the Crew so everyone can compare"
             ],
             "correctAnswer": "Use it alongside observations, context and support needs",
-            "conceptLabel": "count beats feeling"
+            "conceptLabel": "count beats feeling",
+            "studyKey": "question-41d6e456c9"
           },
           {
             "type": "mcq",
@@ -584,7 +779,8 @@
               "Wait until the end of the year to look at it again"
             ],
             "correctAnswer": "Check if the goal, support and timeline still fit",
-            "conceptLabel": "goal or wish"
+            "conceptLabel": "goal or wish",
+            "studyKey": "question-6e958dee5f"
           },
           {
             "type": "shortAnswer",
@@ -610,19 +806,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "In week 4 I said I would ____."
+            "text": "In week 4 I said I would ____.",
+            "studyKey": "frame-9fcd2d9062"
           },
           {
-            "text": "By the count, ____ mornings out of ____ I had everything."
+            "text": "By the count, ____ mornings out of ____ I had everything.",
+            "studyKey": "frame-c619cb4f3f"
           },
           {
-            "text": "The part that still works is ____. The part that stopped is ____, and it stopped because ____."
+            "text": "The part that still works is ____. The part that stopped is ____, and it stopped because ____.",
+            "studyKey": "frame-42ecf074ff"
           },
           {
-            "text": "My one change is ____. I will not change ____."
+            "text": "My one change is ____. I will not change ____.",
+            "studyKey": "frame-603b4141ac"
           },
           {
-            "text": "I will run it for five days and count ____."
+            "text": "I will run it for five days and count ____.",
+            "studyKey": "frame-a3051afea9"
           },
           {
             "text": "My goal from week 4 was ____. Looking at it now, I want to ____ (keep, adjust, or get support on it) because ____."
@@ -702,6 +903,68 @@
                   "position": "top-right",
                   "anchorX": 82,
                   "anchorY": 34
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1nc3-fbc67931",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "use-an-existing-cue",
+                  "label": "Use an existing cue",
+                  "description": "Packing after dinner gives Marcus a reminder that comes before the walk. He can still keep the same notes and weekly reset.",
+                  "x": 34,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "ch-quiz",
+                    "itemKey": "question-49e4d769b7"
+                  },
+                  "explain": {
+                    "resourceRef": "ch-frames",
+                    "itemKey": "frame-603b4141ac"
+                  },
+                  "reading": {
+                    "resourceRef": "ch-reading",
+                    "cue": "right after dinner, before the walk",
+                    "glossaryRef": "ch-glossary",
+                    "term": "System"
+                  },
+                  "practice": {
+                    "question": "Which part of the revised plan tells Marcus when to start?",
+                    "first": "Hoping to be ready",
+                    "second": "Finishing dinner",
+                    "correctIndex": 1,
+                    "hint": "Find an event that can remind him even on a busy day."
+                  }
+                },
+                {
+                  "id": "check-the-result",
+                  "label": "Check the result",
+                  "description": "He could use the laptop to record whether the book arrived at school each morning for a week.",
+                  "x": 73,
+                  "y": 66,
+                  "check": {
+                    "resourceRef": "ch-quiz",
+                    "itemKey": "question-41d6e456c9"
+                  },
+                  "explain": {
+                    "resourceRef": "ch-frames",
+                    "itemKey": "frame-a3051afea9"
+                  },
+                  "reading": {
+                    "resourceRef": "ch-reading",
+                    "cue": "you counted the mornings",
+                    "glossaryRef": "ch-glossary",
+                    "term": "Prepared"
+                  },
+                  "practice": {
+                    "question": "What would best test the new timing?",
+                    "first": "Count how often he opened the laptop.",
+                    "second": "Count mornings with everything needed.",
+                    "correctIndex": 1,
+                    "hint": "Measure the goal of the routine. Opening an app does not tell you what made it to school."
+                  }
                 }
               ]
             }

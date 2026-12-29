@@ -5,7 +5,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-echotrainer-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-echotrainer-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -16,6 +16,45 @@
   st.id = 'allo-stem-motion-reduce-css';
   st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
   if (document.head) document.head.appendChild(st);
+})();
+
+// ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+(function() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-echotrainer-forced-colors-css')) return;
+  var st = document.createElement('style');
+  st.id = 'allo-echotrainer-forced-colors-css';
+  var scopes = ['[data-stem-tool-shell="echoTrainer"]', '[data-echotrainer-root]'];
+  var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+  var focusSel = scopes.map(function(sc) {
+    return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+  }).join(', ');
+  var activeSel = scopes.map(function(sc) {
+    return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+  }).join(', ');
+  st.textContent = [
+    '@media (forced-colors: active) {',
+    '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+    '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+    '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+    '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+    '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+    '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+    '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+    '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+    '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+    '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+    '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+    '}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+
+(function() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-echotrainer-mob200-css')) return;
+  var _em = document.createElement('style');
+  _em.id = 'allo-echotrainer-mob200-css';
+  _em.textContent = '@media screen and (max-width:360px){[data-stem-tool-shell="echoTrainer"]{overflow-x:clip}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety]{position:fixed!important;inset:0!important;left:0!important;right:0!important;overflow-y:auto!important;overflow-x:clip!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:8px!important;display:block!important}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety]>[role="alert"],[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety] div{position:static!important;transform:none!important;left:auto!important;right:auto!important;margin:0!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety]>[role="alert"]{display:flex!important;flex-direction:column!important;gap:8px!important;padding:10px!important}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety-ok="true"]{position:static!important;align-self:stretch!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}}';
+  document.head.appendChild(_em);
 })();
 
 // ═══════════════════════════════════════════
@@ -90,7 +129,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
   }
 
   // ── Environments that support 3D rendering ──
-  var ENV_3D_READY = { urban: true, cave: true, simple_room: true, forest: true, corridor: true, school: true, grocery: true, park: true };
+  var ENV_3D_READY = { urban: true, cave: true, simple_room: true, forest: true, corridor: true, school: true, grocery: true, park: true, custom: true };
 
   // ── Environment presets ──
   var ENVIRONMENTS = [
@@ -107,7 +146,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
 
   // ── Progress persistence (localStorage) ──
   var ECHO_STORAGE_KEY = 'alloEchoTrainerProgress_v1';
-  var ECHO_PERSIST_FIELDS = ['goalsFound', 'blindWins', 'urbanNoCarHit', 'batMasterWin', 'schoolWin', 'waypointComplete', 'matQuizCorrect', 'difficulty', 'envType', 'goalEnvs'];
+  var ECHO_PERSIST_FIELDS = ['goalsFound', 'blindWins', 'urbanNoCarHit', 'batMasterWin', 'schoolWin', 'waypointComplete', 'matQuizCorrect', 'matQuizTotal', 'earResults', 'mysteryBest', 'roomDraft', 'noisy', 'sea', 'difficulty', 'envType', 'goalEnvs'];
   // One id per page load. A student's safety acknowledgement counts for this visit only; a teacher's is kept.
   var ECHO_SESSION_ID = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   function loadEchoProgress() {
@@ -124,7 +163,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       var out = {};
       for (var i = 0; i < ECHO_PERSIST_FIELDS.length; i++) {
         var k = ECHO_PERSIST_FIELDS[i];
-        if (toolData[k] !== undefined) out[k] = toolData[k];
+        if (toolData[k] === undefined || (k === 'envType' && toolData[k] === 'custom')) continue; // the next visit starts in a normal place
+        out[k] = toolData[k];
       }
       localStorage.setItem(ECHO_STORAGE_KEY, JSON.stringify(out));
     } catch (e) { /* quota or SecurityError — ignore */ }
@@ -160,7 +200,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
   function isEnvUnlocked(envId, toolData) {
     var need = envUnlockThreshold(envId);
     if (!need) return true;
-    return ((toolData && toolData.goalsFound) || 0) >= need;
+    var got = toolData && toolData.goalsFound; // a saved value: only a real number counts
+    return (typeof got === 'number' && isFinite(got) ? got : 0) >= need;
   }
 
   // ── Material glow colors for 3D sonar illumination ──
@@ -247,17 +288,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       points: [
         { x: 150, y: 300, label: 'Start: Aisle 1' },
         { x: 410, y: 450, label: 'Aisle 3 Intersection' },
-        { x: 620, y: 110, label: 'Freezer Section' },
+        { x: 620, y: 140, label: 'Freezer Section' }, // in front of the freezer: (620, 110) is inside the case
         { x: 350, y: 730, label: 'Checkout' }
       ]
     },
     park: {
       name: 'Park Tour',
       points: [
-        { x: 200, y: 400, label: 'West Path' },
+        { x: 200, y: 430, label: 'West Path' }, // beside the path edge: (200, 400) is between its two edges, where no one fits
         { x: 440, y: 440, label: 'Fountain' }, // beside the fountain: its center (400, 400) is inside the 40 px basin, so no one could reach it
         { x: 590, y: 590, label: 'Playground' },
-        { x: 400, y: 200, label: 'North Path' }
+        { x: 430, y: 200, label: 'North Path' } // beside the path edge, for the same reason
       ]
     }
   };
@@ -1090,6 +1131,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
   // That was true in the School, Grocery and Park layouts (and some Forest seeds), so the player
   // could not take a single step. Then use the free spot nearest (400, 700) that can walk to the goal.
   function spawnPoint(map) {
+    // A room a student built has its own start square.
+    if (map.start && canMoveTo(map.start.x, map.start.y, map)) return { x: map.start.x, y: map.start.y };
     var goal = null, i, x, y;
     for (i = 0; i < map.objects.length; i++) if (map.objects[i].isGoal) { goal = map.objects[i]; break; }
     if (!goal) return { x: 400, y: 700 };
@@ -1338,7 +1381,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       return isCornerMap ? 'sonar' : 'none';
     },
     // The beacon on the sonar map is a help for the first two levels. At Echolocator and Bat Master the ears find it.
-    envName: function (id) { for (var i = 0; i < ENVIRONMENTS.length; i++) { if (ENVIRONMENTS[i].id === id) return ENVIRONMENTS[i].name; } return String(id || ''); },
+    envName: function (id) { for (var i = 0; i < ENVIRONMENTS.length; i++) { if (ENVIRONMENTS[i].id === id) return ENVIRONMENTS[i].name; } return id === CUSTOM_ENV ? 'Built room' : String(id || ''); },
     sonarShowsBeacon: function (diffId) { return diffId !== 'hard' && diffId !== 'master'; },
     // While a material quiz waits for an answer, lit surfaces share one neutral color, so the glow cannot give it away.
     hideMaterialHue: function (mq) { return !!(mq && mq.active && !mq.result); },
@@ -1405,6 +1448,532 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       return { id: d.batMasterWin ? 'all_done' : 'bat_master' };
     }
   };
+  // ══════════════════════════════════════════════════════════
+  // ECHOGRAM: one click drawn as sound against time
+  // ══════════════════════════════════════════════════════════
+  // Built from the SAME ray hits emitClick turns into sound, so the picture cannot differ from the click.
+  EchoModel.SLOW_FACTOR = 20;      // the slow replay stretches every wait this many times
+  EchoModel.ECHO_LEVEL = 0.35;     // speaker level of an echo whose gain is 1 (see emitClick)
+  EchoModel.CLICK_LEVEL = 0.25;    // speaker level of the outgoing click
+  // How loud a sound panned to `pan` is in each ear: the equal-power law a StereoPannerNode uses for one channel.
+  EchoModel.earLevels = function (pan) {
+    var x = (Math.max(-1, Math.min(1, pan)) + 1) / 2;
+    return { l: Math.cos(x * Math.PI / 2), r: Math.sin(x * Math.PI / 2) };
+  };
+  // Which third of the fan a direction is in: the same cut-offs as fanSummary.
+  EchoModel.sideOf = function (rel) { return rel < -ECHO_FAN / 6 ? 'left' : (rel > ECHO_FAN / 6 ? 'right' : 'ahead'); };
+  EchoModel.echogram = function (hits, bounces) {
+    var byKey = {}, surfaces = [], taps = [], i;
+    var rows = Array.isArray(hits) ? hits : [];
+    for (i = 0; i < rows.length; i++) {
+      var hit = rows[i];
+      if (!hit || !(hit.px < ECHO_RANGE_PX)) continue;
+      var gain = EchoModel.gainFromPx(hit.px, hit.ref), pan = Math.sin(hit.rel), ear = EchoModel.earLevels(pan);
+      var tap = { px: hit.px, m: EchoModel.metersFromPx(hit.px), ms: EchoModel.delaySecFromPx(hit.px) * 1000, gain: gain, rel: hit.rel, deg: hit.rel * 180 / Math.PI, pan: pan, l: gain * ear.l, r: gain * ear.r, mat: hit.mat, key: hit.key || ('ray' + i) };
+      taps.push(tap);
+      var s = byKey[tap.key];
+      if (!s) { s = byKey[tap.key] = { key: tap.key, rays: 0, first: tap }; surfaces.push(s); }
+      s.rays++;
+      if (tap.px < s.first.px) s.first = tap;
+    }
+    surfaces.sort(function (a, b) { return a.first.px - b.first.px; });
+    for (i = 0; i < surfaces.length; i++) {
+      var f = surfaces[i].first;
+      surfaces[i].n = i + 1; surfaces[i].side = EchoModel.sideOf(f.rel); surfaces[i].strength = EchoModel.strengthBand(f.gain);
+      surfaces[i].ear = Math.abs(f.l - f.r) < 0.15 * Math.max(f.l, f.r) ? 'both' : (f.l > f.r ? 'left' : 'right');
+      for (var k = 0; k < taps.length; k++) if (taps[k].key === surfaces[i].key) taps[k].n = i + 1;
+    }
+    var extra = [];
+    (Array.isArray(bounces) ? bounces : []).forEach(function (b) {
+      if (!b || !isFinite(b.sec) || !isFinite(b.level)) return;
+      var e2 = EchoModel.earLevels(Math.sin(b.rel || 0)), g2 = b.level / EchoModel.ECHO_LEVEL;
+      extra.push({ ms: b.sec * 1000, gain: g2, l: g2 * e2.l, r: g2 * e2.r });
+    });
+    return { surfaces: surfaces, taps: taps, bounces: extra };
+  };
+  // How much to magnify the bars so faint echoes can be seen: 1, 2, 4 or 8 times, never past the top of the lane.
+  // One value for every picture shown together, so two clicks side by side can still be compared.
+  EchoModel.traceZoom = function (list) {
+    var top = 0, z = 1;
+    (list || []).forEach(function (eg) { eg.taps.concat(eg.bounces).forEach(function (b) { top = Math.max(top, b.l, b.r); }); });
+    while (z < 8 && top * z * 2 <= 1) z *= 2;
+    return z;
+  };
+  // Times and levels of the slow replay: the first echo from each surface, in order, with its wait stretched.
+  EchoModel.slowSchedule = function (eg, factor) {
+    var k = factor > 0 ? factor : EchoModel.SLOW_FACTOR;
+    return ((eg && eg.surfaces) || []).map(function (s) {
+      return { n: s.n, at: s.first.ms * k / 1000, level: s.first.gain * EchoModel.ECHO_LEVEL, pan: s.first.pan, mat: s.first.mat, ms: s.first.ms };
+    });
+  };
+  // Seconds between beacon beeps: 1.1 s at the edge of hearing (10 m), 0.15 s beside it, and always shorter when nearer.
+  EchoModel.beepEverySec = function (px) { return Math.max(0.15, Math.min(200, px) / 180); };
+
+  // ══════════════════════════════════════════════════════════
+  // EAR TRAINING: short exercises that settle at the student's own level
+  // ══════════════════════════════════════════════════════════
+  // Every trial is a small made-up place cast through castFan, so its echoes follow the same rules as the rooms.
+  // There is no "big or small object" exercise: in this model an object's size only changes how many of the 32 rays
+  // (about 4 degrees apart) reach it, and nothing depends on wavelength, so a size cue would not be real physics.
+  // "One thing or two" is there instead: it rests on the wait between two echoes, which the model does carry.
+  var EAR_LEVELS = {
+    side:   [50, 38, 28, 20, 14, 10, 6, 4],            // degrees off center
+    nearer: [100, 70, 50, 35, 25, 17, 12, 8],          // how much farther the far wall is, in percent
+    gap:    [6, 5, 4, 3.2, 2.5, 2, 1.5, 1.1],          // width of the opening, meters
+    count:  [7, 5, 3.6, 2.6, 1.9, 1.4, 1.1, 0.8]       // how much farther the second pole is, meters
+  };
+  var EAR_CHOICES = { side: ['left', 'right'], nearer: ['first', 'second'], gap: ['left', 'ahead', 'right'], count: ['one', 'two'] };
+  var EAR_KINDS = ['side', 'nearer', 'gap', 'count'];
+  var EAR_AT = { x: 400, y: 700, a: -Math.PI / 2 };
+  function earRound(v, p) { var k = Math.pow(10, p || 0); return Math.round(v * k) / k; }
+  EchoModel.ear = {
+    KINDS: EAR_KINDS, LEVELS: EAR_LEVELS, CHOICES: EAR_CHOICES, TRIALS: 12, GAP_WALL_M: 3,
+    // Equal numbers of each answer, shuffled, never more than three of the same in a row.
+    answers: function (kind, n, rng) {
+      var c = EAR_CHOICES[kind], list = [], i, j, tmp;
+      for (i = 0; i < n; i++) list.push(c[i % c.length]);
+      for (var tries = 0; tries < 60; tries++) {
+        for (i = list.length - 1; i > 0; i--) { j = Math.floor(rng() * (i + 1)); tmp = list[i]; list[i] = list[j]; list[j] = tmp; }
+        var run = 1, worst = 1;
+        for (i = 1; i < list.length; i++) { run = list[i] === list[i - 1] ? run + 1 : 1; if (run > worst) worst = run; }
+        if (worst <= 3) break;
+      }
+      return list;
+    },
+    // Up and down steps. Until the first miss every right answer makes it harder; after that it takes two right in a
+    // row to go harder and one miss to go easier. That rule settles where about 71 answers in 100 are right
+    // (Levitt 1971, the "2-down 1-up" staircase).
+    step: function (st, correct, top) {
+      var s = { level: st.level, streak: st.streak, missed: st.missed };
+      if (!correct) { s.missed = true; s.streak = 0; s.level = Math.max(0, s.level - 1); return s; }
+      s.streak++;
+      if (!s.missed || s.streak >= 2) { s.level = Math.min(top, s.level + 1); s.streak = 0; }
+      return s;
+    },
+    // One trial: what stands where, and the ray hits of each click. `facts` are the numbers shown after the answer.
+    trial: function (kind, level, answer, rng) {
+      var L = EAR_LEVELS[kind], lv = Math.max(0, Math.min(L.length - 1, Math.round(level))), v = L[lv];
+      var P = 1 / M_PER_PX, conc = { mat: 'concrete', ref: matRef('concrete') };
+      function place(walls, objects) { return { W: 800, H: 800, walls: walls, objects: objects }; }
+      function pole(deg, m) { var a = EAR_AT.a + deg * Math.PI / 180, r = 10; return { x: EAR_AT.x + Math.cos(a) * (m * P + r), y: EAR_AT.y + Math.sin(a) * (m * P + r), r: r, mat: conc.mat, ref: conc.ref }; }
+      function panel(m, fromM, toM) { return { x1: EAR_AT.x + fromM * P, y1: EAR_AT.y - m * P, x2: EAR_AT.x + toM * P, y2: EAR_AT.y - m * P, mat: conc.mat, ref: conc.ref }; }
+      var places = [], facts = {};
+      if (kind === 'side') {
+        var sm = earRound(3 + rng() * 3, 1);
+        places = [place([], [pole(answer === 'left' ? -v : v, sm)])];
+        facts = { deg: v, m: sm };
+      } else if (kind === 'nearer') {
+        var near = earRound(3 + rng() * 4, 1), far = earRound(near * (1 + v / 100), 2);
+        var order = answer === 'first' ? [near, far] : [far, near];
+        places = order.map(function (m) { return place([panel(m, -2, 2)], []); });
+        facts = { m1: order[0], m2: order[1], pct: v };
+      } else if (kind === 'gap') {
+        var g = EchoModel.ear.GAP_WALL_M, mid = answer === 'ahead' ? 0 : (answer === 'left' ? -1 : 1) * g * Math.tan(35 * Math.PI / 180);
+        places = [place([panel(g, -9, mid - v / 2), panel(g, mid + v / 2, 9), panel(12, -20, 20)], [])];
+        facts = { width: v, wall: g, back: 12 };
+      } else {
+        var c1 = earRound(3 + rng() * 3, 1), c2 = earRound(c1 + v, 1), flip = rng() < 0.5 ? 1 : -1;
+        var two = [pole(-9 * flip, c1), pole(9 * flip, c2)], which = rng() < 0.5 ? 0 : 1;
+        places = [place([], answer === 'two' ? two : [two[which]])];
+        facts = answer === 'two' ? { m1: c1, m2: c2, gapMs: (EchoModel.delaySec(c2) - EchoModel.delaySec(c1)) * 1000 } : { m1: which ? c2 : c1 };
+      }
+      return { kind: kind, level: lv, value: v, answer: answer, facts: facts, clicks: places.map(function (pl) { return EchoModel.castFan(pl, [], EAR_AT.x, EAR_AT.y, EAR_AT.a); }) };
+    },
+    start: function (kind, seed, trials) {
+      if (EAR_KINDS.indexOf(kind) === -1) return null;
+      var rng = seededRng(Math.max(1, Math.floor(Math.abs(Number(seed) || 1)) % 2147483646));
+      rng(); rng(); rng();
+      var n = Math.max(4, Math.min(200, Math.floor(trials) || EchoModel.ear.TRIALS));
+      return { kind: kind, rng: rng, n: n, i: 0, st: { level: 1, streak: 0, missed: false }, answers: EchoModel.ear.answers(kind, n, rng), log: [], now: null };
+    },
+    next: function (ses) {
+      if (!ses || ses.i >= ses.n) return null;
+      ses.now = EchoModel.ear.trial(ses.kind, ses.st.level, ses.answers[ses.i], ses.rng);
+      return ses.now;
+    },
+    answer: function (ses, choice) {
+      if (!ses || !ses.now || EAR_CHOICES[ses.kind].indexOf(choice) === -1) return null;
+      var tr = ses.now, ok = choice === tr.answer;
+      var row = { n: ses.i + 1, level: tr.level, value: tr.value, ok: ok, choice: choice, answer: tr.answer, facts: tr.facts };
+      ses.log.push(row); ses.now = null; ses.i++;
+      ses.st = EchoModel.ear.step(ses.st, ok, EAR_LEVELS[ses.kind].length - 1);
+      return row;
+    },
+    // Value of the ladder at a level that may fall between two steps.
+    valueAt: function (kind, level) {
+      var L = EAR_LEVELS[kind], x = Math.max(0, Math.min(L.length - 1, level)), i = Math.floor(x);
+      return i >= L.length - 1 ? L[L.length - 1] : L[i] + (L[i + 1] - L[i]) * (x - i);
+    },
+    // Where it settled: the average level over the second half of the tries, plus the level the last answer led to.
+    result: function (ses) {
+      if (!ses || !ses.log.length) return null;
+      var half = ses.log.slice(Math.floor(ses.log.length / 2)), sum = ses.st.level, right = 0, i;
+      for (i = 0; i < half.length; i++) sum += half[i].level;
+      for (i = 0; i < ses.log.length; i++) if (ses.log[i].ok) right++;
+      var level = sum / (half.length + 1), chance = 1 / EAR_CHOICES[ses.kind].length;
+      return { kind: ses.kind, level: earRound(level, 2), value: earRound(EchoModel.ear.valueAt(ses.kind, level), 1), right: right, n: ses.log.length, guessing: right / ses.log.length <= chance + 0.1 };
+    },
+    // Saved results are input: known exercises only, numbers in range.
+    cleanSaved: function (raw) {
+      var out = {};
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+      EAR_KINDS.forEach(function (k) {
+        ['ear', 'eye'].forEach(function (way) {
+          var r = raw[k + '_' + way];
+          if (!r || typeof r !== 'object') return;
+          var top = EAR_LEVELS[k].length - 1;
+          if (typeof r.last !== 'number' || typeof r.best !== 'number' || !(r.last >= 0 && r.last <= top) || !(r.best >= 0 && r.best <= top)) return;
+          out[k + '_' + way] = { last: r.last, best: r.best };
+        });
+      });
+      return out;
+    }
+  };
+
+  // ══════════════════════════════════════════════════════════
+  // RUN DEBRIEF: the route, compactly, and how it compares with the shortest way
+  // ══════════════════════════════════════════════════════════
+  var ROUTE_STEP = 20, ROUTE_MAX_PTS = 360, ROUTE_MAX_CLICKS = 120, ROUTE_MAX_BUMPS = 60;
+  EchoModel.route = {
+    MAX_PTS: ROUTE_MAX_PTS, MAX_CLICKS: ROUTE_MAX_CLICKS, MAX_BUMPS: ROUTE_MAX_BUMPS, BLIND_PX: 60,
+    start: function (x, y) {
+      return { pts: [[x, y]], step: ROUTE_STEP, x: x, y: y, w: 0, clicks: [], nClicks: 0, bumps: [], nBumps: 0, blindBumps: 0, still: 0, lastClickW: 0, lastClickA: null, gap: { px: 0, from: 0, to: 0 } };
+    },
+    // Called every frame. The walked length is exact; the drawn line keeps one point per step, and when the list is
+    // full every second point is dropped and the step doubles, so a long run never grows past the cap.
+    move: function (rec, x, y) {
+      if (!rec || !isFinite(x) || !isFinite(y)) return;
+      var dx = x - rec.x, dy = y - rec.y, len = Math.sqrt(dx * dx + dy * dy);
+      if (!len) return;
+      rec.w += len; rec.x = x; rec.y = y;
+      var last = rec.pts[rec.pts.length - 1];
+      if (Math.sqrt((x - last[0]) * (x - last[0]) + (y - last[1]) * (y - last[1])) < rec.step) return;
+      if (rec.pts.length >= ROUTE_MAX_PTS) {
+        var kept = [];
+        for (var i = 0; i < rec.pts.length; i += 2) kept.push(rec.pts[i]);
+        rec.pts = kept; rec.step *= 2;
+      }
+      rec.pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+    },
+    click: function (rec, angle) {
+      if (!rec) return;
+      var walked = rec.w - rec.lastClickW;
+      if (walked > rec.gap.px) rec.gap = { px: walked, from: rec.nClicks, to: rec.nClicks + 1 };
+      var a = typeof angle === 'number' ? angle : 0;
+      if (rec.lastClickA !== null && walked < 10 && Math.abs(Math.atan2(Math.sin(a - rec.lastClickA), Math.cos(a - rec.lastClickA))) < 0.18) rec.still++;
+      rec.nClicks++; rec.lastClickW = rec.w; rec.lastClickA = a;
+      if (rec.clicks.length < ROUTE_MAX_CLICKS) rec.clicks.push([Math.round(rec.x), Math.round(rec.y), Math.round(rec.w)]);
+    },
+    // byMover: something walked into the student, so it says nothing about how far they went without a click.
+    bump: function (rec, byMover) {
+      if (!rec) return;
+      rec.nBumps++;
+      if (!byMover && rec.w - rec.lastClickW > EchoModel.route.BLIND_PX) rec.blindBumps++;
+      if (rec.bumps.length < ROUTE_MAX_BUMPS) rec.bumps.push([Math.round(rec.x), Math.round(rec.y), Math.round(rec.w)]);
+    },
+    length: function (pts) { var s = 0; for (var i = 1; i < pts.length; i++) s += Math.sqrt((pts[i][0] - pts[i - 1][0]) * (pts[i][0] - pts[i - 1][0]) + (pts[i][1] - pts[i - 1][1]) * (pts[i][1] - pts[i - 1][1])); return s; },
+    // Can a person walk straight from a to b?
+    clear: function (map, a, b) {
+      var dx = b[0] - a[0], dy = b[1] - a[1], n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / 4));
+      for (var i = 0; i <= n; i++) if (!canMoveTo(a[0] + dx * i / n, a[1] + dy * i / n, map)) return false;
+      return true;
+    },
+    // Shortest walk from a point to within `reach` of a target: A* on a 10 px (0.5 m) grid laid from the start, then
+    // corners pulled tight. null when there is no way through.
+    shortest: function (map, from, target, reach) {
+      var S = 10, R = 80, W = 2 * R + 1, D = S * Math.SQRT2, heap = [], i;   // cells run from -80 to 80 each way, wider than the map
+      var free = new Int8Array(W * W), done = new Uint8Array(W * W), dist = new Float64Array(W * W), prev = new Int32Array(W * W);
+      for (i = 0; i < dist.length; i++) { dist[i] = Infinity; prev[i] = -1; }
+      function open(k) { if (!free[k]) free[k] = canMoveTo(from[0] + (k % W - R) * S, from[1] + (Math.floor(k / W) - R) * S, map) ? 1 : -1; return free[k] === 1; }
+      // Never more than the true remaining distance, so the first time the target is reached is the shortest.
+      function left(k) { var dx = from[0] + (k % W - R) * S - target.x, dy = from[1] + (Math.floor(k / W) - R) * S - target.y; return Math.max(0, Math.sqrt(dx * dx + dy * dy) - reach); }
+      function push(cost, k) { heap.push([cost, k]); var c = heap.length - 1; while (c > 0) { var p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; var tmp = heap[p]; heap[p] = heap[c]; heap[c] = tmp; c = p; } }
+      function pop() {
+        var top = heap[0], end = heap.pop();
+        if (heap.length) { heap[0] = end; var c = 0; for (;;) { var l = 2 * c + 1, m = c; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (l + 1 < heap.length && heap[l + 1][0] < heap[m][0]) m = l + 1; if (m === c) break; var tmp = heap[m]; heap[m] = heap[c]; heap[c] = tmp; c = m; } }
+        return top[1];
+      }
+      var startK = R * W + R, goalK = -1;
+      dist[startK] = 0; push(left(startK), startK);
+      while (heap.length) {
+        var cur = pop();
+        if (done[cur]) continue;
+        done[cur] = 1;
+        if (left(cur) <= 0) { goalK = cur; break; }
+        var cx = cur % W, cy = Math.floor(cur / W);
+        if (cx < 1 || cy < 1 || cx > W - 2 || cy > W - 2) continue;
+        for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) {
+          var nk = cur + b * W + a;
+          if (nk === cur || done[nk] || !open(nk)) continue;
+          if (a && b && (!open(cur + a) || !open(cur + b * W))) continue;
+          var nd = dist[cur] + (a && b ? D : S);
+          if (nd < dist[nk] - 1e-9) { dist[nk] = nd; prev[nk] = cur; push(nd + left(nk), nk); }
+        }
+      }
+      if (goalK < 0) return null;
+      var path = [];
+      for (var k2 = goalK; k2 >= 0; k2 = prev[k2]) path.push([from[0] + (k2 % W - R) * S, from[1] + (Math.floor(k2 / W) - R) * S]);
+      path.reverse();
+      function pull(list) {
+        var out = [list[0]], at = 0;
+        while (at < list.length - 1) { var far = at + 1; while (far + 1 < list.length && EchoModel.route.clear(map, list[at], list[far + 1])) far++; out.push(list[far]); at = far; }
+        return out;
+      }
+      var one = pull(path), two = pull(path.slice().reverse()).reverse();
+      var best = EchoModel.route.length(one) <= EchoModel.route.length(two) ? one : two;
+      for (i = 0; i < 2; i++) best = pull(best);
+      return { pts: best, px: EchoModel.route.length(best) };
+    },
+    // Everything the debrief shows. targets = [{x, y, reach}] in the order they had to be reached.
+    debrief: function (rec, map, targets) {
+      if (!rec || !map || !targets || !targets.length) return null;
+      var from = rec.pts[0], shortPx = 0, shortPts = [from];
+      for (var i = 0; i < targets.length; i++) {
+        var leg = EchoModel.route.shortest(map, from, targets[i], targets[i].reach);
+        if (!leg) { shortPx = null; shortPts = []; break; }
+        shortPx += leg.px; shortPts = shortPts.concat(leg.pts.slice(1)); from = leg.pts[leg.pts.length - 1];
+      }
+      var pts = rec.pts.slice(), last = pts[pts.length - 1];
+      if (last[0] !== rec.x || last[1] !== rec.y) pts.push([rec.x, rec.y]);
+      var gap = rec.gap, tail = rec.w - rec.lastClickW;
+      if (tail > gap.px) gap = { px: tail, from: rec.nClicks, to: null };
+      var eff = (shortPx !== null && rec.w > 0) ? Math.max(0, Math.min(1, shortPx / rec.w)) : null;
+      var out = {
+        pts: pts, clicks: rec.clicks.slice(), bumps: rec.bumps.slice(), shortest: shortPts,
+        walkedM: earRound(EchoModel.metersFromPx(rec.w), 1), shortestM: shortPx === null ? null : earRound(EchoModel.metersFromPx(shortPx), 1),
+        effPct: eff === null ? null : Math.max(1, Math.round(eff * 100)),
+        nClicks: rec.nClicks, nBumps: rec.nBumps, blindBumps: rec.blindBumps, still: rec.still,
+        gap: { m: earRound(EchoModel.metersFromPx(gap.px), 1), from: gap.from, to: gap.to }
+      };
+      out.tip = EchoModel.route.tip(out);
+      return out;
+    },
+    // One suggestion, taken from this run's own numbers.
+    tip: function (r) {
+      var g = r.gap;
+      if (!r.nClicks) return { id: 'no_clicks', vars: { m: r.walkedM } };
+      if (r.blindBumps >= 2) return { id: 'blind_bumps', vars: { n: r.blindBumps, total: r.nBumps, m: EchoModel.metersFromPx(EchoModel.route.BLIND_PX) } };
+      if (g.m >= 8 && (r.effPct === null || r.effPct < 90)) return g.to === null ? { id: 'gap_end', vars: { m: g.m, a: g.from } } : (g.from === 0 ? { id: 'gap_start', vars: { m: g.m } } : { id: 'gap', vars: { m: g.m, a: g.from, b: g.to } });
+      if (r.still >= 4 && r.still * 2 >= r.nClicks) return { id: 'still', vars: { n: r.still } };
+      if (r.effPct !== null && r.effPct < 60) return { id: 'detour', vars: { m: earRound(r.walkedM - r.shortestM, 1) } };
+      if (r.nBumps >= 3) return { id: 'bumps', vars: { n: r.nBumps } };
+      if (r.effPct !== null && r.effPct >= 85) return { id: 'great', vars: { pct: r.effPct } };
+      return { id: 'steady', vars: { m: g.m } };
+    }
+  };
+
+  // ══════════════════════════════════════════════════════════
+  // ROOM BUILDER: a 12 x 12 grid, and a short code to share it
+  // ══════════════════════════════════════════════════════════
+  // A square is 3 m wide. A cell holds 0 (empty), 1 to 5 (a wall block) or 6 to 10 (a round pillar); the number picks
+  // the material. The code is letters and digits only (no I, L, O or U, so it can be copied by hand) with a check at
+  // the end. A code from a partner is input: everything is range-checked and capped, and nothing in it is ever text.
+  var ROOM_N = 12, ROOM_CELL = 60, ROOM_AT = 40, ROOM_MAX = 60, ROOM_ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  var ROOM_MATS = ['concrete', 'wood', 'glass', 'metal', 'curtain'];
+  var CUSTOM_ENV = 'custom';
+  function roomCheck(s) { var c = 7; for (var i = 0; i < s.length; i++) c = (c * 31 + ROOM_ABC.indexOf(s.charAt(i)) + 1) % 1021; return ROOM_ABC.charAt(c >> 5) + ROOM_ABC.charAt(c & 31); }
+  EchoModel.room = {
+    ENV: CUSTOM_ENV, N: ROOM_N, CELL: ROOM_CELL, MAX_ITEMS: ROOM_MAX, MATS: ROOM_MATS, MIN_APART: 3,
+    empty: function () { var c = []; for (var i = 0; i < ROOM_N * ROOM_N; i++) c.push(0); return { start: 11 * ROOM_N + 5, goal: 6, cells: c }; },
+    example: function () {
+      var r = EchoModel.room.empty();
+      [[4, 2, 1], [4, 3, 1], [4, 4, 1], [4, 5, 1], [4, 6, 1], [4, 7, 1], [7, 6, 5], [7, 7, 5], [7, 8, 5], [7, 9, 5], [7, 10, 5], [7, 11, 5], [2, 9, 6], [9, 3, 9]].forEach(function (q) { r.cells[q[0] * ROOM_N + q[1]] = q[2]; });
+      return r;
+    },
+    center: function (idx) { return { x: ROOM_AT + (idx % ROOM_N + 0.5) * ROOM_CELL, y: ROOM_AT + (Math.floor(idx / ROOM_N) + 0.5) * ROOM_CELL }; },
+    count: function (room) { var n = 0; for (var i = 0; i < room.cells.length; i++) if (room.cells[i]) n++; return n; },
+    encode: function (room) {
+      var bits = [], out = '', i;
+      function put(v, n) { for (var b = n - 1; b >= 0; b--) bits.push((v >> b) & 1); }
+      put(room.start, 8); put(room.goal, 8); put(EchoModel.room.count(room), 6);
+      for (i = 0; i < room.cells.length; i++) if (room.cells[i]) put(i * 10 + room.cells[i] - 1, 11);
+      while (bits.length % 5) bits.push(0);
+      for (i = 0; i < bits.length; i += 5) out += ROOM_ABC.charAt(bits[i] * 16 + bits[i + 1] * 8 + bits[i + 2] * 4 + bits[i + 3] * 2 + bits[i + 4]);
+      out += roomCheck(out);
+      return 'ECHO1-' + out.replace(/(.{4})(?=.)/g, '$1-');
+    },
+    // { room } or { error }: empty, tooLong, notCode, version, letters, check, broken.
+    decode: function (text) {
+      if (typeof text !== 'string' || !/\S/.test(text)) return { error: 'empty' };
+      if (text.length > 400) return { error: 'tooLong' };
+      var s = text.toUpperCase().replace(/[\s\-\u2010-\u2015]+/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+      if (s.slice(0, 4) !== 'ECH0') return { error: 'notCode' };
+      if (s.charAt(4) !== '1') return { error: /\d/.test(s.charAt(4)) ? 'version' : 'notCode' };
+      s = s.slice(5);
+      if (/[^0-9A-HJKMNP-TV-Z]/.test(s)) return { error: 'letters' };
+      var body = s.slice(0, -2);
+      if (body.length < 5 || roomCheck(body) !== s.slice(-2)) return { error: 'check' };
+      var bits = [], at = 0, i, b;
+      for (i = 0; i < body.length; i++) { var v = ROOM_ABC.indexOf(body.charAt(i)); for (b = 4; b >= 0; b--) bits.push((v >> b) & 1); }
+      function take(n) { var x = 0; for (var k = 0; k < n; k++) x = x * 2 + (bits[at++] || 0); return x; }
+      var room = EchoModel.room.empty(), max = ROOM_N * ROOM_N;
+      room.start = take(8); room.goal = take(8);
+      var n = take(6), lastPos = -1;
+      if (room.start >= max || room.goal >= max || room.start === room.goal || n > ROOM_MAX || Math.ceil((22 + n * 11) / 5) !== body.length) return { error: 'broken' };
+      for (i = 0; i < n; i++) {
+        var item = take(11), pos = Math.floor(item / 10);
+        if (pos >= max || pos <= lastPos || pos === room.start || pos === room.goal) return { error: 'broken' };
+        lastPos = pos; room.cells[pos] = item % 10 + 1;
+      }
+      while (at < bits.length) if (bits[at++]) return { error: 'broken' };
+      return { room: room };
+    },
+    // One edit. Returns a new room; the start and the beacon can be moved but never removed or built over.
+    paint: function (room, idx, tool, mat) {
+      if (!(idx >= 0 && idx < ROOM_N * ROOM_N)) return { room: room, why: 'outside' };
+      var next = { start: room.start, goal: room.goal, cells: room.cells.slice() };
+      if (tool === 'start' || tool === 'beacon') {
+        if (idx === (tool === 'start' ? room.goal : room.start)) return { room: room, why: 'taken' };
+        next.cells[idx] = 0; next[tool === 'start' ? 'start' : 'goal'] = idx;
+        return { room: next, why: null };
+      }
+      if (idx === room.start || idx === room.goal) return { room: room, why: tool === 'erase' ? 'keep' : 'taken' };
+      if (tool === 'erase') { next.cells[idx] = 0; return { room: next, why: null }; }
+      var m = ROOM_MATS.indexOf(mat);
+      if (m === -1) return { room: room, why: 'outside' };
+      if (!room.cells[idx] && EchoModel.room.count(room) >= ROOM_MAX) return { room: room, why: 'full' };
+      next.cells[idx] = (tool === 'pillar' ? 6 : 1) + m;
+      return { room: next, why: null };
+    },
+    // The room as a map the sound, both views and the walking rules already understand.
+    toMap: function (room, seed) {
+      var walls = [], objects = [], N = ROOM_N, i, r, c;
+      function wall(x1, y1, x2, y2, mat) { walls.push({ x1: x1, y1: y1, x2: x2, y2: y2, mat: mat, ref: matRef(mat) }); }
+      wall(20, 20, 780, 20, 'concrete'); wall(780, 20, 780, 780, 'concrete'); wall(780, 780, 20, 780, 'concrete'); wall(20, 780, 20, 20, 'concrete');
+      function block(rr, cc) { if (rr < 0 || cc < 0 || rr >= N || cc >= N) return 0; var v = room.cells[rr * N + cc]; return v >= 1 && v <= 5 ? v : 0; }
+      // Outside faces only, joined into the longest straight pieces.
+      function faces(row, dr) {
+        for (var cc = 0; cc < N; cc++) {
+          var v = block(row, cc); if (!v || block(row + dr, cc)) continue;
+          var from = cc; while (cc + 1 < N && block(row, cc + 1) === v && !block(row + dr, cc + 1)) cc++;
+          var y = ROOM_AT + (row + (dr > 0 ? 1 : 0)) * ROOM_CELL;
+          wall(ROOM_AT + from * ROOM_CELL, y, ROOM_AT + (cc + 1) * ROOM_CELL, y, ROOM_MATS[v - 1]);
+        }
+      }
+      function sides(col, dc) {
+        for (var rr = 0; rr < N; rr++) {
+          var v = block(rr, col); if (!v || block(rr, col + dc)) continue;
+          var from = rr; while (rr + 1 < N && block(rr + 1, col) === v && !block(rr + 1, col + dc)) rr++;
+          var x = ROOM_AT + (col + (dc > 0 ? 1 : 0)) * ROOM_CELL;
+          wall(x, ROOM_AT + from * ROOM_CELL, x, ROOM_AT + (rr + 1) * ROOM_CELL, ROOM_MATS[v - 1]);
+        }
+      }
+      for (r = 0; r < N; r++) { faces(r, -1); faces(r, 1); }
+      for (c = 0; c < N; c++) { sides(c, -1); sides(c, 1); }
+      for (i = 0; i < room.cells.length; i++) if (room.cells[i] >= 6) { var p = EchoModel.room.center(i), pm = ROOM_MATS[room.cells[i] - 6]; objects.push({ x: p.x, y: p.y, r: 20, mat: pm, ref: matRef(pm) }); }
+      var g = EchoModel.room.center(room.goal);
+      objects.push({ x: g.x, y: g.y, r: 18, mat: 'goal', ref: matRef('goal'), isGoal: true });
+      return { walls: walls, objects: objects, W: 800, H: 800, seed: seed, type: CUSTOM_ENV, start: EchoModel.room.center(room.start) };
+    },
+    // { ok, problem, shortestM }. problem: tooClose or noWay.
+    validate: function (room) {
+      var dr = Math.floor(room.start / ROOM_N) - Math.floor(room.goal / ROOM_N), dc = room.start % ROOM_N - room.goal % ROOM_N;
+      if (Math.sqrt(dr * dr + dc * dc) < EchoModel.room.MIN_APART) return { ok: false, problem: 'tooClose' };
+      var map = EchoModel.room.toMap(room, 1), goal = map.objects[map.objects.length - 1];
+      if (!canMoveTo(map.start.x, map.start.y, map)) return { ok: false, problem: 'noWay' };
+      var way = EchoModel.route.shortest(map, [map.start.x, map.start.y], goal, goal.r + 12);
+      return way ? { ok: true, problem: null, shortestM: earRound(EchoModel.metersFromPx(way.px), 1) } : { ok: false, problem: 'noWay' };
+    }
+  };
+
+  // ══════════════════════════════════════════════════════════
+  // MYSTERY ROOM: explore a room nobody has seen, draw it from the echoes, then compare
+  // ══════════════════════════════════════════════════════════
+  EchoModel.mystery = {
+    LEVELS: 3, CHECKS: 3, PASS: 70, PLAN: [[1, 0], [2, 1], [3, 2]], // walls and pillars at each level
+    // Pieces never touch each other or the edge of the grid, so every one of them can be walked around.
+    make: function (level, seed) {
+      var plan = EchoModel.mystery.PLAN[Math.max(1, Math.min(3, Math.floor(level) || 1)) - 1], N = ROOM_N;
+      var rng = seededRng(Math.max(1, Math.floor(Math.abs(Number(seed) || 1)) % 2147483646)); rng(); rng();
+      function pick(n) { return Math.floor(rng() * n); }
+      for (var tries = 0; tries < 400; tries++) {
+        var room = EchoModel.room.empty(), taken = {}, ok = true, i, k;
+        room.start = 11 * N + 3 + pick(6);
+        var free = function (r, c) {
+          if (r < 1 || c < 1 || r > N - 2 || c > N - 2) return false;
+          if (Math.max(Math.abs(r - Math.floor(room.start / N)), Math.abs(c - room.start % N)) < 2) return false;
+          for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) if (taken[(r + dr) * N + c + dc]) return false;
+          return true;
+        };
+        for (i = 0; ok && i < plan[0] + plan[1]; i++) {
+          var isWall = i < plan[0], len = isWall ? 3 + pick(4) : 1, across = rng() < 0.55, r = 1 + pick(N - 2), c = 1 + pick(N - 2), cells = [];
+          for (k = 0; k < len; k++) { var rr = across ? r : r + k, cc = across ? c + k : c; if (!free(rr, cc)) { ok = false; break; } cells.push(rr * N + cc); }
+          if (ok) cells.forEach(function (idx) { taken[idx] = 1; room.cells[idx] = isWall ? 1 : 6; });
+        }
+        if (!ok) continue;
+        do { room.goal = pick(3) * N + pick(N); } while (room.cells[room.goal]);
+        if (EchoModel.room.validate(room).ok) return room;
+      }
+      return EchoModel.room.example();
+    },
+    solid: function (room) { var out = []; for (var i = 0; i < room.cells.length; i++) if (room.cells[i]) out.push(i); return out; },
+    // Drawn squares against the real ones. pct counts squares that match out of every square that is solid or drawn.
+    score: function (room, marks) {
+      var N = ROOM_N, real = {}, mine = {}, cells = {}, hit = 0, miss = 0, extra = 0, near = 0, i;
+      EchoModel.mystery.solid(room).forEach(function (k) { real[k] = 1; });
+      (marks || []).forEach(function (k) { mine[k] = 1; });
+      for (i = 0; i < N * N; i++) {
+        if (real[i] && mine[i]) { hit++; cells[i] = 'hit'; } else if (real[i]) { miss++; cells[i] = 'miss'; } else if (mine[i]) { extra++; cells[i] = 'extra'; }
+      }
+      var used = {};
+      Object.keys(cells).forEach(function (k) {
+        if (cells[k] !== 'extra') return;
+        k = Number(k); var r = Math.floor(k / N), c = k % N;
+        for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+          var q = (r + dr) * N + c + dc;
+          if (r + dr < 0 || c + dc < 0 || r + dr >= N || c + dc >= N || cells[q] !== 'miss' || used[q]) continue;
+          used[q] = 1; near++; return;
+        }
+      });
+      var all = hit + miss + extra;
+      return { hit: hit, miss: miss, extra: extra, near: near, pct: all ? Math.floor(100 * hit / all) : 0, cells: cells };
+    },
+    tip: function (s) { return s.pct === 100 ? 'perfect' : s.near >= 2 || (s.near && s.near >= s.extra) ? 'near' : s.extra ? 'extra' : s.hit ? 'missing' : 'none'; },
+    // A wait in milliseconds as whole squares of the grid (3 m each, there and back).
+    squares: function (ms) { return Math.max(0, Math.round(ms / 1000 * SPEED_OF_SOUND / 2 / (ROOM_CELL * M_PER_PX))); },
+    // The square a point in the room falls in.
+    cellAt: function (x, y) { var c = Math.max(0, Math.min(ROOM_N - 1, Math.floor((x - ROOM_AT) / ROOM_CELL))), r = Math.max(0, Math.min(ROOM_N - 1, Math.floor((y - ROOM_AT) / ROOM_CELL))); return r * ROOM_N + c; },
+    // A saved game is input: anything odd ends it.
+    clean: function (m) {
+      if (!m || typeof m !== 'object' || Array.isArray(m) || [1, 2, 3].indexOf(m.lv) === -1 || !EchoModel.room.decode(m.code).room) return null;
+      var seen = {}, marks = (Array.isArray(m.marks) ? m.marks : []).filter(function (k) { if (!(typeof k === 'number' && k >= 0 && k < ROOM_N * ROOM_N && Math.floor(k) === k) || seen[k]) return false; seen[k] = 1; return true; });
+      var tries = typeof m.tries === 'number' && m.tries >= 0 ? Math.min(EchoModel.mystery.CHECKS, Math.floor(m.tries)) : 0;
+      return { lv: m.lv, code: m.code, marks: marks, tries: tries, said: m.said === true && tries > 0, shown: m.shown === true };
+    },
+    cleanBest: function (raw) {
+      var out = {};
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) [1, 2, 3].forEach(function (k) { var v = raw[k]; if (typeof v === 'number' && v >= 0 && v <= 100) out[k] = Math.floor(v); });
+      return out;
+    }
+  };
+
+  // ══════════════════════════════════════════════════════════
+  // WAVELENGTH: why a bat's call can find small things and a mouth click cannot
+  // ══════════════════════════════════════════════════════════
+  // Bats 20 to 200 kHz: https://www.scientificamerican.com/article/how-do-bats-echolocate-an/
+  // Expert human mouth clicks, loudest at 2 to 4 kHz: Thaler et al. 2017, https://doi.org/10.1371/journal.pcbi.1005670
+  // Wild bottlenose dolphin clicks, centered on 33 to 109 kHz: Wahlberg et al. 2011, J. Acoust. Soc. Am. 130(4), 2263-2274
+  // 40 kHz distance sensors: https://www.murata.com/en-us/products/sensor/ultrasonic
+  // Speed of sound, about 1,500 m/s in seawater: https://dosits.org/tutorials/science/tutorial-speed
+  // "An object will be a significant scatterer if its size is comparable to or bigger than the wavelength":
+  // https://dosits.org/science/movement/how-does-sound-move/scattering/
+  EchoModel.wave = {
+    SPEED: { air: SPEED_OF_SOUND, water: 1500 }, MIN_HZ: 1000, MAX_HZ: 200000,
+    SOURCES: [
+      { id: 'human', hz: 3000, lo: 2000, hi: 4000, medium: 'air' },
+      { id: 'sensor', hz: 40000, lo: 40000, hi: 40000, medium: 'air' },
+      { id: 'bat', hz: 60000, lo: 20000, hi: 200000, medium: 'air' },
+      { id: 'dolphin', hz: 70000, lo: 33000, hi: 109000, medium: 'water' }
+    ],
+    THINGS: [{ id: 'insect', m: 0.005 }, { id: 'coin', m: 0.02 }, { id: 'mug', m: 0.1 }, { id: 'door', m: 0.9 }],
+    lengthM: function (hz, speed) { return speed / hz; },
+    // Teaching cut-offs: as wide as one wavelength or more, a third of it or more, or smaller.
+    answer: function (sizeM, lambdaM) { var k = sizeM / lambdaM; return k >= 1 ? 'clear' : (k >= 1 / 3 ? 'weak' : 'tiny'); },
+    // Slider position (0 to 1) to hertz and back, evenly spaced in doublings.
+    hzAt: function (p) { var W = EchoModel.wave; return W.MIN_HZ * Math.pow(W.MAX_HZ / W.MIN_HZ, Math.max(0, Math.min(1, p))); },
+    posOf: function (hz) { var W = EchoModel.wave; return Math.log(Math.max(W.MIN_HZ, Math.min(W.MAX_HZ, hz)) / W.MIN_HZ) / Math.log(W.MAX_HZ / W.MIN_HZ); }
+  };
+
   // The room builders, so a test can run the model on the real rooms.
   EchoModel.world = { generateEnvironment: generateEnvironment, generateAgents: generateAgents, canMoveTo: canMoveTo, spawnPoint: spawnPoint, envUnlockThreshold: envUnlockThreshold };
   window.__alloEchoNavModel = EchoModel;
@@ -1441,6 +2010,1768 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
     return (isDark ? ET_DARK_INK : ET_LIGHT_INK)[key] || hex;
   }
 
+  // ══════════════════════════════════════════════════════════
+  // SABINE ROOM ACOUSTICS, ECHO TIME-OF-FLIGHT & DOPPLER PURE ENGINE + HIDPI CANVAS
+  // Exact Sabine RT60 = 0.161 * V / (S * alpha), c(T) = 331.3 + 0.606 * T,
+  // two-way echo delay 2d / c, inverse-square two-way return attenuation -40 log10(d) dB,
+  // and two-way echo Doppler shift f_echo = f0 * (c + v) / (c - v).
+  // ══════════════════════════════════════════════════════════
+  var ECHO_ACOUSTIC_PRESETS = [
+    { id: 'draped_studio', label: 'Draped Studio', roomVolM3: 110, surfaceAreaM2: 145, avgAbsorption: 0.62, targetDistM: 4, tempC: 20, relativeSpeedMs: 0 },
+    { id: 'classroom', label: 'Classroom', roomVolM3: 210, surfaceAreaM2: 220, avgAbsorption: 0.22, targetDistM: 8, tempC: 20, relativeSpeedMs: 0 },
+    { id: 'gymnasium', label: 'Gymnasium', roomVolM3: 2400, surfaceAreaM2: 1180, avgAbsorption: 0.12, targetDistM: 18, tempC: 18, relativeSpeedMs: 5 },
+    { id: 'cathedral', label: 'Stone Hall', roomVolM3: 9000, surfaceAreaM2: 3100, avgAbsorption: 0.06, targetDistM: 28, tempC: 15, relativeSpeedMs: -4 }
+  ];
+
+  function _echoClamp(v, lo, hi, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) return fallback;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function computeRoomAcousticsAndEcho(opts) {
+    opts = opts && typeof opts === 'object' ? opts : {};
+    var roomVolM3 = _echoClamp(opts.roomVolM3, 5, 50000, 210);
+    var surfaceAreaM2 = _echoClamp(opts.surfaceAreaM2, 15, 15000, 220);
+    var avgAbsorption = _echoClamp(opts.avgAbsorption, 0.01, 0.99, 0.22);
+    var targetDistM = _echoClamp(opts.targetDistM, 0.25, 200, 8);
+    var tempC = _echoClamp(opts.tempC, -30, 50, 20);
+    var relativeSpeedMs = _echoClamp(opts.relativeSpeedMs, -50, 50, 0);
+    var sourceFreqHz = _echoClamp(opts.sourceFreqHz, 200, 100000, 3000);
+
+    // Exact temperature-dependent speed of sound in dry air (m/s)
+    var speedOfSoundMs = 331.3 + 0.606 * tempC;
+    // Exact Sabine reverberation time RT60 = 0.161 * V / (S * alpha)
+    var totalAbsorptionSabins = surfaceAreaM2 * avgAbsorption;
+    var rt60S = (0.161 * roomVolM3) / totalAbsorptionSabins;
+    var eyringRt60S = (0.161 * roomVolM3) / (-surfaceAreaM2 * Math.log(Math.max(1e-6, 1 - avgAbsorption)));
+    var decayRateDbPerS = 60 / rt60S;
+
+    // Two-way echo round-trip delay: t = 2d / c
+    var echoDelayS = (2 * targetDistM) / speedOfSoundMs;
+    var echoDelayMs = echoDelayS * 1000;
+    var isFused = echoDelayMs < 5;
+    var isDistinctEcho = echoDelayMs >= 15;
+
+    // Inverse-square two-way point-target echo attenuation relative to 1 m: -40 * log10(d) dB
+    var returnAttenDb = -40 * Math.log10(targetDistM);
+    var planeWallTwoWayAttenDb = -20 * Math.log10(Math.max(1e-6, 2 * targetDistM));
+    var surfaceReflectionDb = 10 * Math.log10(Math.max(1e-6, 1 - avgAbsorption));
+
+    // Exact two-way acoustic echo Doppler shift (positive relativeSpeedMs = approaching)
+    var dopplerRatio = (speedOfSoundMs + relativeSpeedMs) / Math.max(1, speedOfSoundMs - relativeSpeedMs);
+    var echoFreqHz = sourceFreqHz * dopplerRatio;
+    var dopplerShiftHz = echoFreqHz - sourceFreqHz;
+    var dopplerShiftPct = (dopplerRatio - 1) * 100;
+
+    // Impulse-response decay curve (0 dB -> -60 dB at RT60)
+    var tMaxS = Math.max(1.0, Math.min(6.0, rt60S * 1.25));
+    var decayCurve = [];
+    var nDecay = 32;
+    for (var i = 0; i <= nDecay; i++) {
+      var tt = (i / nDecay) * tMaxS;
+      var levelDb = Math.max(-75, -60 * (tt / rt60S));
+      decayCurve.push({ timeS: tt, levelDb: levelDb });
+    }
+
+    // Echo range vs time-of-flight & inverse-square return attenuation curve (1 m -> 40 m)
+    var rangeCurve = [];
+    var rangeDists = [1, 2, 3, 5, 8, 10, 14, 18, 24, 30, 35, 40];
+    for (var j = 0; j < rangeDists.length; j++) {
+      var dd = rangeDists[j];
+      rangeCurve.push({
+        distM: dd,
+        delayMs: ((2 * dd) / speedOfSoundMs) * 1000,
+        returnAttenDb: -40 * Math.log10(dd)
+      });
+    }
+
+    var reverbClass = rt60S < 0.4 ? 'dead-studio' : (rt60S < 1.0 ? 'speech-clear' : (rt60S < 2.2 ? 'live-hall' : 'cathedral-reverberant'));
+
+    return {
+      roomVolM3: roomVolM3,
+      surfaceAreaM2: surfaceAreaM2,
+      avgAbsorption: avgAbsorption,
+      targetDistM: targetDistM,
+      tempC: tempC,
+      relativeSpeedMs: relativeSpeedMs,
+      sourceFreqHz: sourceFreqHz,
+      speedOfSoundMs: speedOfSoundMs,
+      totalAbsorptionSabins: totalAbsorptionSabins,
+      rt60S: rt60S,
+      eyringRt60S: eyringRt60S,
+      decayRateDbPerS: decayRateDbPerS,
+      reverbClass: reverbClass,
+      echoDelayS: echoDelayS,
+      echoDelayMs: echoDelayMs,
+      isFused: isFused,
+      isDistinctEcho: isDistinctEcho,
+      returnAttenDb: returnAttenDb,
+      planeWallTwoWayAttenDb: planeWallTwoWayAttenDb,
+      surfaceReflectionDb: surfaceReflectionDb,
+      dopplerRatio: dopplerRatio,
+      echoFreqHz: echoFreqHz,
+      dopplerShiftHz: dopplerShiftHz,
+      dopplerShiftPct: dopplerShiftPct,
+      decayCurve: decayCurve,
+      rangeCurve: rangeCurve
+    };
+  }
+
+  function EchoAcousticsDecayCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'echoac';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) || (props && props.theme === 'dark')) ? 'dark' : 'light');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+    var __alloT = props && typeof props.t === 'function' ? props.t : function (k, fb) { return fb; };
+    var __alloFmtT = props && typeof props.tFmt === 'function' ? props.tFmt : function (k, fb, vars) { return String(fb).replace(/\{(\w+)\}/g, function (whole, name) { return vars && name in vars ? String(vars[name]) : whole; }); };
+    function signed(v, p) { return (v >= 0 ? '+' : '') + v.toFixed(p); }
+
+    var stPreset = useState('classroom'), activePreset = stPreset[0], setActivePreset = stPreset[1];
+    var stVol = useState(210), roomVolM3 = stVol[0], setRoomVolM3 = stVol[1];
+    var stArea = useState(220), surfaceAreaM2 = stArea[0], setSurfaceAreaM2 = stArea[1];
+    var stAlpha = useState(0.22), avgAbsorption = stAlpha[0], setAvgAbsorption = stAlpha[1];
+    var stDist = useState(8), targetDistM = stDist[0], setTargetDistM = stDist[1];
+    var stTemp = useState(20), tempC = stTemp[0], setTempC = stTemp[1];
+    var stVel = useState(0), relativeSpeedMs = stVel[0], setRelativeSpeedMs = stVel[1];
+    var stMode = useState('decay'), viewMode = stMode[0], setViewMode = stMode[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var cur = computeRoomAcousticsAndEcho({
+      roomVolM3: roomVolM3,
+      surfaceAreaM2: surfaceAreaM2,
+      avgAbsorption: avgAbsorption,
+      targetDistM: targetDistM,
+      tempC: tempC,
+      relativeSpeedMs: relativeSpeedMs
+    });
+
+    function applyPreset(pr) {
+      setActivePreset(pr.id);
+      setRoomVolM3(pr.roomVolM3);
+      setSurfaceAreaM2(pr.surfaceAreaM2);
+      setAvgAbsorption(pr.avgAbsorption);
+      setTargetDistM(pr.targetDistM);
+      setTempC(pr.tempC);
+      setRelativeSpeedMs(pr.relativeSpeedMs);
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function graphSamples() {
+      if (viewMode === 'range') {
+        return cur.rangeCurve.map(function (pt) {
+          return { x: pt.distM, y: Number(pt.returnAttenDb.toFixed(1)) };
+        });
+      }
+      return cur.decayCurve.map(function (pt) {
+        return { x: Number(pt.timeS.toFixed(3)), y: Number(pt.levelDb.toFixed(1)) };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = graphSamples();
+      var summary = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, {
+          name: viewMode === 'range'
+            ? __alloT('stem.echotrainer.ac_name_range', 'how an echo gets fainter with distance')
+            : __alloT('stem.echotrainer.ac_name_decay', 'how a sound fades in this room'),
+          xLabel: viewMode === 'range' ? __alloT('stem.echotrainer.ac_x_dist', 'distance (m)') : __alloT('stem.echotrainer.ac_x_time', 'time (s)'),
+          yLabel: __alloT('stem.echotrainer.ac_y_level', 'level (dB)')
+        });
+        summary = (out && out.text) ? String(out.text) : '';
+        if (summary && typeof ga.announceNow === 'function') ga.announceNow(summary, announce);
+      }
+      if (!summary) {
+        summary = __alloFmtT('stem.echotrainer.ac_summary', 'Ring time {rt} s. Sound travels {c} m each second at {temp} °C. The echo from {d} m away takes {ms} ms, at {loss} dB. Pitch change: {hz} Hz.', { rt: cur.rt60S.toFixed(2), c: cur.speedOfSoundMs.toFixed(1), temp: cur.tempC, d: cur.targetDistM.toFixed(1), ms: cur.echoDelayMs.toFixed(1), loss: cur.returnAttenDb.toFixed(1), hz: signed(cur.dopplerShiftHz, 1) });
+        if (announce) announce(summary);
+      }
+      setDescText(summary);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText(__alloT('stem.echotrainer.ac_no_sound', 'Hearing the chart is not possible here.'));
+        return;
+      }
+      var key = 'echo-acoustics-decay';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(920, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 250;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0b1220') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#111827' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+      var primaryCol = isContrast ? '#00ffff' : '#38bdf8';
+      var secondaryCol = isContrast ? '#00ff00' : '#a78bfa';
+      var warnCol = isContrast ? '#ffff00' : '#f59e0b';
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 54, padR = 22, padT = 26, padB = 36;
+      var plotW = Math.max(120, cssW - padL - padR);
+      var plotH = Math.max(110, cssH - padT - padB);
+      ctx2.fillStyle = plotBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      if (viewMode === 'decay') {
+        var tMax = cur.decayCurve[cur.decayCurve.length - 1].timeS || 2.0;
+        var sxT = function (tVal) { return padL + (Math.max(0, Math.min(tMax, tVal)) / tMax) * plotW; };
+        var syDb = function (db) { return padT + ((0 - Math.max(-72, Math.min(0, db))) / 72) * plotH; };
+
+        // -60 dB RT60 threshold dashed line
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
+        ctx2.strokeStyle = warnCol;
+        ctx2.lineWidth = 1.4;
+        ctx2.beginPath(); ctx2.moveTo(padL, syDb(-60)); ctx2.lineTo(padL + plotW, syDb(-60)); ctx2.stroke();
+        if (cur.rt60S <= tMax) {
+          ctx2.beginPath(); ctx2.moveTo(sxT(cur.rt60S), padT); ctx2.lineTo(sxT(cur.rt60S), padT + plotH); ctx2.stroke();
+        }
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        // Sabine linear dB decay envelope
+        ctx2.strokeStyle = primaryCol;
+        ctx2.lineWidth = 2.6;
+        ctx2.beginPath();
+        for (var di = 0; di < cur.decayCurve.length; di++) {
+          var px = sxT(cur.decayCurve[di].timeS);
+          var py = syDb(cur.decayCurve[di].levelDb);
+          if (di === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        }
+        ctx2.stroke();
+
+        // Direct pulse & first two discrete echo arrivals (2d/c and 4d/c)
+        ctx2.strokeStyle = secondaryCol;
+        ctx2.lineWidth = 2.4;
+        var spikes = [
+          { t: 0, db: 0 },
+          { t: cur.echoDelayS, db: Math.max(-70, -60 * (cur.echoDelayS / cur.rt60S)) },
+          { t: cur.echoDelayS * 2, db: Math.max(-70, -60 * ((cur.echoDelayS * 2) / cur.rt60S)) }
+        ];
+        for (var si = 0; si < spikes.length; si++) {
+          if (spikes[si].t <= tMax) {
+            var spx = sxT(spikes[si].t);
+            ctx2.beginPath();
+            ctx2.moveTo(spx, padT + plotH);
+            ctx2.lineTo(spx, syDb(spikes[si].db));
+            ctx2.stroke();
+          }
+        }
+
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 11px sans-serif';
+          ctx2.textAlign = 'left';
+          ctx2.fillText(__alloFmtT('stem.echotrainer.ac_plot_decay', 'Fading sound: ring time {rt} s, first echo after {ms} ms', { rt: cur.rt60S.toFixed(2), ms: cur.echoDelayMs.toFixed(1) }), padL, 16);
+          ctx2.fillStyle = muted;
+          ctx2.font = '10px sans-serif';
+          ctx2.fillText('0 s', padL, padT + plotH + 15);
+          ctx2.textAlign = 'center';
+          ctx2.fillText(__alloT('stem.echotrainer.ac_plot_time', 'Time in seconds'), padL + plotW / 2, padT + plotH + 27);
+          ctx2.textAlign = 'right';
+          ctx2.fillText(tMax.toFixed(1) + ' s', padL + plotW, padT + plotH + 15);
+          ctx2.fillText('0 dB', padL - 6, padT + 8);
+          ctx2.fillText('-60 dB', padL - 6, syDb(-60) + 3);
+        }
+      } else {
+        var dMax = 40;
+        var sxD = function (dVal) { return padL + (Math.max(0, Math.min(dMax, dVal)) / dMax) * plotW; };
+        var syAt = function (db) { return padT + ((0 - Math.max(-70, Math.min(0, db))) / 70) * plotH; };
+        var syMs = function (ms) { return padT + plotH - (Math.max(0, Math.min(260, ms)) / 260) * plotH; };
+
+        // Time-of-flight line 2d/c
+        ctx2.strokeStyle = secondaryCol;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        for (var ri = 0; ri < cur.rangeCurve.length; ri++) {
+          var rx = sxD(cur.rangeCurve[ri].distM);
+          var ry = syMs(cur.rangeCurve[ri].delayMs);
+          if (ri === 0) ctx2.moveTo(rx, ry); else ctx2.lineTo(rx, ry);
+        }
+        ctx2.stroke();
+
+        // Inverse-square return attenuation curve -40 log10(d)
+        ctx2.strokeStyle = primaryCol;
+        ctx2.lineWidth = 2.6;
+        ctx2.beginPath();
+        for (var ai = 0; ai < cur.rangeCurve.length; ai++) {
+          var ax = sxD(cur.rangeCurve[ai].distM);
+          var ay = syAt(cur.rangeCurve[ai].returnAttenDb);
+          if (ai === 0) ctx2.moveTo(ax, ay); else ctx2.lineTo(ax, ay);
+        }
+        ctx2.stroke();
+
+        // Selected target distance marker
+        var mdx = sxD(cur.targetDistM);
+        ctx2.fillStyle = warnCol;
+        ctx2.beginPath(); ctx2.arc(mdx, syAt(cur.returnAttenDb), 6, 0, Math.PI * 2); ctx2.fill();
+        ctx2.fillStyle = secondaryCol;
+        ctx2.beginPath(); ctx2.arc(mdx, syMs(cur.echoDelayMs), 5.5, 0, Math.PI * 2); ctx2.fill();
+
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 11px sans-serif';
+          ctx2.textAlign = 'left';
+          ctx2.fillText(__alloT('stem.echotrainer.ac_plot_range', 'Echo wait (rising) and loudness (falling)'), padL, 16);
+          ctx2.fillStyle = muted;
+          ctx2.font = '10px sans-serif';
+          ctx2.fillText('0 m', padL, padT + plotH + 15);
+          ctx2.textAlign = 'center';
+          ctx2.fillText(__alloFmtT('stem.echotrainer.ac_plot_dist', 'Distance in meters, yours: {d} m', { d: cur.targetDistM.toFixed(1) }), padL + plotW / 2, padT + plotH + 27);
+          ctx2.textAlign = 'right';
+          ctx2.fillText('40 m', padL + plotW, padT + plotH + 15);
+          ctx2.fillText('0 dB', padL - 6, padT + 8);
+          ctx2.fillText('-70 dB', padL - 6, padT + plotH);
+        }
+      }
+    }, [cssWidth, roomVolM3, surfaceAreaM2, avgAbsorption, targetDistM, tempC, relativeSpeedMs, viewMode, themeName]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#111827' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+    var mutedText = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#38bdf8') : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : '#0369a1') : (isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: active ? (isContrast ? '#000000' : '#ffffff') : inkText
+      };
+    };
+
+    return h('section', {
+      ref: wrapRef,
+      'data-echo-acoustics-lab': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { padding: 14, borderRadius: 12, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, color: inkText, marginTop: 8 }
+    },
+      h('h3', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: inkText } },
+        __alloT('stem.echotrainer.ac_title', 'Room sound in numbers')),
+      h('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } },
+        __alloT('stem.echotrainer.ac_intro', 'Move one slider at a time and see which numbers change. Ring time, also called RT60, is how long a sound takes to get 60 decibels quieter: 0.161 × room volume ÷ (surface area × share of sound soaked up). Sound travels 331.3 + 0.606 × (temperature in °C) meters each second, and an echo has to go there and back.')),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+        ECHO_ACOUSTIC_PRESETS.map(function (pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-echo-acoustics-preset': pr.id,
+            'aria-pressed': activePreset === pr.id ? 'true' : 'false',
+            onClick: function () { applyPreset(pr); },
+            style: btnStyle(activePreset === pr.id)
+          }, __alloT('stem.echotrainer.ac_room_' + pr.id, pr.label));
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        h('button', {
+          type: 'button',
+          'data-echo-acoustics-mode': 'decay',
+          'aria-pressed': viewMode === 'decay' ? 'true' : 'false',
+          onClick: function () { setViewMode('decay'); },
+          style: btnStyle(viewMode === 'decay')
+        }, __alloT('stem.echotrainer.ac_tab_decay', 'How the sound fades')),
+        h('button', {
+          type: 'button',
+          'data-echo-acoustics-mode': 'range',
+          'aria-pressed': viewMode === 'range' ? 'true' : 'false',
+          onClick: function () { setViewMode('range'); },
+          style: btnStyle(viewMode === 'range')
+        }, __alloT('stem.echotrainer.ac_tab_range', 'Echo and distance')),
+        h('button', {
+          type: 'button',
+          'data-echo-acoustics-describe': 'true',
+          onClick: handleDescribe,
+          style: btnStyle(false)
+        }, __alloT('stem.echotrainer.ac_describe', 'Describe the chart')),
+        h('button', {
+          type: 'button',
+          'data-echo-acoustics-sonify': 'true',
+          onClick: handleSonify,
+          style: btnStyle(sonifying)
+        }, sonifying ? __alloT('stem.echotrainer.ac_stop', 'Stop') : __alloT('stem.echotrainer.ac_play', 'Hear the chart'))
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 8, marginBottom: 10 } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-vol', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            __alloFmtT('stem.echotrainer.ac_vol', 'Room volume: {v} m³', { v: Math.round(cur.roomVolM3) })),
+          h('input', {
+            id: uid + '-vol', type: 'range', min: 20, max: 10000, step: 10, value: roomVolM3,
+            onChange: function (e) { setActivePreset('custom'); setRoomVolM3(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-alpha', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            __alloFmtT('stem.echotrainer.ac_alpha', 'Share of sound soaked up: {v}', { v: cur.avgAbsorption.toFixed(2) })),
+          h('input', {
+            id: uid + '-alpha', type: 'range', min: 0.03, max: 0.90, step: 0.01, value: avgAbsorption,
+            onChange: function (e) { setActivePreset('custom'); setAvgAbsorption(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-dist', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            __alloFmtT('stem.echotrainer.ac_dist', 'Distance to the object: {v} m', { v: cur.targetDistM.toFixed(1) })),
+          h('input', {
+            id: uid + '-dist', type: 'range', min: 0.5, max: 40, step: 0.5, value: targetDistM,
+            onChange: function (e) { setActivePreset('custom'); setTargetDistM(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-temp', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            __alloFmtT('stem.echotrainer.ac_temp', 'Air temperature: {v} °C', { v: cur.tempC.toFixed(0) })),
+          h('input', {
+            id: uid + '-temp', type: 'range', min: -10, max: 40, step: 1, value: tempC,
+            onChange: function (e) { setActivePreset('custom'); setTempC(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-vel', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            __alloFmtT('stem.echotrainer.ac_speed', 'Speed of the object, toward you is +: {v} m/s', { v: signed(cur.relativeSpeedMs, 0) })),
+          h('input', {
+            id: uid + '-vel', type: 'range', min: -25, max: 25, step: 1, value: relativeSpeedMs,
+            onChange: function (e) { setActivePreset('custom'); setRelativeSpeedMs(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-echo-acoustics-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, __alloT('stem.echotrainer.ac_r_rt', 'Ring time (RT60):')), ' ' + cur.rt60S.toFixed(2) + ' s'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, __alloT('stem.echotrainer.ac_r_c', 'Speed of sound:')), ' ' + cur.speedOfSoundMs.toFixed(1) + ' m/s'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, __alloT('stem.echotrainer.ac_r_ms', 'The echo takes:')), ' ' + cur.echoDelayMs.toFixed(1) + ' ms'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, __alloT('stem.echotrainer.ac_r_loss', 'Echo loudness, compared with 1 m away:')), ' ' + cur.returnAttenDb.toFixed(1) + ' dB'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, __alloT('stem.echotrainer.ac_r_dop', 'Pitch change of a 3000 Hz tone (Doppler):')), ' ' + (cur.dopplerShiftHz >= 0 ? '+' : '') + cur.dopplerShiftHz.toFixed(1) + ' Hz')
+      ),
+      descText ? h('p', {
+        role: 'status',
+        'data-echo-acoustics-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloEchoTrainerPure = Object.assign(window.__alloEchoTrainerPure || {}, {
+      ECHO_ACOUSTIC_PRESETS: ECHO_ACOUSTIC_PRESETS,
+      computeRoomAcousticsAndEcho: computeRoomAcousticsAndEcho,
+      EchoAcousticsDecayCanvas: EchoAcousticsDecayCanvas
+    });
+  } catch (_) {}
+
+  // ══════════════════════════════════════════════════════════
+  // SHARED LOOK for the panels below: one set of inks per theme, all 4.5:1 or better on their own ground
+  // ══════════════════════════════════════════════════════════
+  function etTheme(isDark, isContrast) {
+    var u = isContrast
+      ? { ink: '#ffffff', soft: '#ffffff', panel: '#000000', well: '#000000', line: '#ffff00', faint: '#8a8a00', accent: '#00ff00', left: '#ffff00', right: '#00ff00', good: '#00ff00', warn: '#ffff00', path: '#00ff00', best: '#ffff00', bw: '2px solid ' }
+      : isDark
+        ? { ink: '#e2e8f0', soft: '#cbd5e1', panel: '#111827', well: '#0b1220', line: '#334155', faint: '#1e293b', accent: '#a5b4fc', left: '#38bdf8', right: '#fbbf24', good: '#86efac', warn: '#fde68a', path: '#38bdf8', best: '#fbbf24', bw: '1px solid ' }
+        : { ink: '#1e293b', soft: '#475569', panel: '#ffffff', well: '#f8fafc', line: '#cbd5e1', faint: '#e2e8f0', accent: '#4338ca', left: '#0369a1', right: '#b45309', good: '#166534', warn: '#92400e', path: '#0369a1', best: '#b45309', bw: '1px solid ' };
+    u.contrast = !!isContrast; u.dark = !!isDark;
+    u.btn = function (kind, on) {
+      var b = { minHeight: '44px', padding: '8px 14px', borderRadius: '10px', fontSize: '14px', fontWeight: 700, cursor: 'pointer', maxWidth: '100%' };
+      if (isContrast) return Object.assign(b, { backgroundColor: on ? '#ffff00' : '#000000', color: on ? '#000000' : '#ffffff', border: '2px solid #ffff00' });
+      if (kind === 'primary') return Object.assign(b, { backgroundColor: '#6d28d9', color: '#ffffff', border: '1px solid #c4b5fd', fontWeight: 800 });
+      if (on) return Object.assign(b, { backgroundColor: isDark ? '#312e81' : '#e0e7ff', color: isDark ? '#e0e7ff' : '#312e81', border: '1px solid #818cf8' });
+      return Object.assign(b, { backgroundColor: isDark ? '#1e293b' : '#ffffff', color: isDark ? '#e2e8f0' : '#334155', border: '1px solid ' + (isDark ? '#475569' : '#cbd5e1') });
+    };
+    u.card = { padding: '12px 14px', borderRadius: '12px', backgroundColor: u.panel, border: u.bw + u.line, color: u.ink, minWidth: 0 };
+    u.p = { margin: '4px 0 0 0', fontSize: '14px', lineHeight: 1.5, color: u.ink };
+    u.small = { margin: '4px 0 0 0', fontSize: '13px', lineHeight: 1.45, color: u.soft };
+    return u;
+  }
+  // The app's shell lets words break anywhere on phones, which cut table headings in two. Tables keep whole words and scroll if they must.
+  // The app turns a table into a scroll box on phones, one the keyboard cannot reach. So the table stays a table (inline
+  // style wins) and this wrapper scrolls, with a name and a tab stop.
+  function etTable(h, table, label) { return h('div', { role: 'group', tabIndex: 0, 'aria-label': label, style: { overflowX: 'auto' } }, table); }
+  function etRow(h, kids, style) { return h.apply(null, ['div', { style: Object.assign({ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }, style || {}) }].concat(kids)); }
+
+  // ══════════════════════════════════════════════════════════
+  // ECHO PICTURE: the last click against time, one lane per ear, with a slow replay and a table
+  // ══════════════════════════════════════════════════════════
+  // props.bare hides numbers, the table and the replay: used while an ear-training answer is still open.
+  function EchoTrace(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, __alloFmtT = props.tFmt, u = props.ui, eg = props.eg, bare = !!props.bare;
+    var boxRef = React.useRef(null), lineRef = React.useRef(null), playRef = React.useRef(null);
+    var _w = React.useState(600), width = _w[0], setWidth = _w[1];
+    var _on = React.useState(-1), on = _on[0], setOn = _on[1];          // -1 idle, 0 the click, n = echo n is sounding
+    function halt() {
+      var p = playRef.current; playRef.current = null;
+      if (p) { cancelAnimationFrame(p.raf); if (p.sound && p.sound.stop) p.sound.stop(); }
+      if (lineRef.current) lineRef.current.style.display = 'none';
+    }
+    React.useEffect(function () {
+      var el = boxRef.current; if (!el) return;
+      function fit() { var w = Math.round(el.clientWidth); if (w > 0) setWidth(Math.max(250, Math.min(760, w))); }
+      fit();
+      if (typeof ResizeObserver !== 'function') return;
+      var ro = new ResizeObserver(fit); ro.observe(el);
+      return function () { ro.disconnect(); };
+    }, []);
+    // A new click, or leaving the panel, ends a replay.
+    React.useEffect(function () { setOn(-1); return halt; }, [props.id]);
+
+    var zoom = props.zoom || EchoModel.traceZoom([eg]);
+    var X0 = 16, X1 = width - 20, YL = 92, YR = 118, H = 72, MAX_MS = 150;
+    function x(ms) { return X0 + Math.min(MAX_MS, ms) / MAX_MS * (X1 - X0); }
+    function pct(g) { return Math.max(1, Math.round(g * 100)); }
+    function where(s) {
+      var deg = Math.round(Math.abs(s.first.deg)), side = Math.abs(s.first.deg) < 4 ? 'ahead' : (s.first.deg < 0 ? 'left' : 'right');
+      return side === 'ahead' ? __alloT('stem.echotrainer.trace_ahead', 'Straight ahead') : side === 'left' ? __alloFmtT('stem.echotrainer.trace_deg_left', '{deg}° left', { deg: deg }) : __alloFmtT('stem.echotrainer.trace_deg_right', '{deg}° right', { deg: deg });
+    }
+    var strength = { strong: __alloT('stem.echotrainer.strength_strong', 'strong'), medium: __alloT('stem.echotrainer.strength_medium', 'medium'), faint: __alloT('stem.echotrainer.strength_faint', 'faint') };
+    var shown = eg.surfaces.slice(0, 8), more = eg.surfaces.length - shown.length;
+
+    function play() {
+      if (playRef.current) { halt(); setOn(-1); return; }
+      var k = EchoModel.SLOW_FACTOR, sched = EchoModel.slowSchedule(eg), sound = props.onSlow ? props.onSlow(eg) : null;
+      var lead = sound ? sound.leadSec : 0, end = sched.length ? sched[sched.length - 1].at : 0;
+      var run = playRef.current = { raf: 0, sound: sound }, t0 = performance.now() + lead * 1000, was = -1;
+      function frame() {
+        if (playRef.current !== run) return;
+        var sec = (performance.now() - t0) / 1000, now = 0;
+        for (var i = 0; i < sched.length; i++) if (sched[i].at <= sec) now = sched[i].n;
+        if (sec > end + 0.7) { halt(); setOn(-1); return; }
+        if (now !== was) { was = now; setOn(now); }
+        // Reduced motion: no sliding line. The echo that is sounding is still marked, one at a time.
+        if (lineRef.current && !props.reduced) { var cx = x(Math.max(0, sec) * 1000 / k); lineRef.current.style.display = ''; lineRef.current.setAttribute('x1', cx); lineRef.current.setAttribute('x2', cx); }
+        run.raf = requestAnimationFrame(frame);
+      }
+      frame();
+      if (!sound && props.announce) props.announce(__alloT('stem.echotrainer.trace_no_sound', 'Sound is not available, so the replay shows the picture only.'));
+    }
+
+    // Number tags sit between the two lanes. Tags that would touch are moved along, with a short line back to the bar.
+    var tags = [], at = -99, i;
+    for (i = 0; i < shown.length; i++) { at = Math.max(x(shown[i].first.ms), at + 21); tags.push(at); }
+    at = X1 + 10;
+    for (i = tags.length - 1; i >= 0; i--) { tags[i] = Math.min(tags[i], at); at = tags[i] - 21; }
+    var label = bare ? __alloT('stem.echotrainer.trace_bare_label', 'Echo picture for this try. Left ear on top, right ear below, time from left to right.')
+      : (shown.length
+        ? __alloFmtT('stem.echotrainer.trace_label', 'Your last click against time, left ear on top and right ear below. Surfaces that answered: {n}. The first echo came back after {ms} ms, from {m} m away. The table below has every number.', { n: eg.surfaces.length, ms: shown[0].first.ms.toFixed(1), m: shown[0].first.m.toFixed(1) })
+        : __alloT('stem.echotrainer.trace_label_none', 'Your last click against time. No echo came back.'));
+    function bars(list, wide, key) {
+      return list.map(function (b, bi) {
+        var bx = x(b.ms), hl = Math.max(2, Math.min(1, b.l * zoom) * H), hr = Math.max(2, Math.min(1, b.r * zoom) * H), hot = !bare && on > 0 && b.n === on;
+        return h('g', { key: key + bi, opacity: wide || hot ? 1 : 0.5 },
+          h('line', { x1: bx, y1: YL, x2: bx, y2: YL - hl, stroke: u.left, strokeWidth: wide ? (hot ? 7 : 4) : 1.5, strokeDasharray: key === 'b' ? '2 2' : undefined }),
+          h('line', { x1: bx, y1: YR, x2: bx, y2: YR + hr, stroke: u.right, strokeWidth: wide ? (hot ? 7 : 4) : 1.5, strokeDasharray: key === 'b' ? '2 2' : undefined }),
+          wide ? h('circle', { cx: bx, cy: YL - hl, r: 3.5, fill: u.left }) : null,
+          wide ? h('circle', { cx: bx, cy: YR + hr, r: 3.5, fill: u.right }) : null);
+      });
+    }
+    var meters = width < 420 ? [10, 20] : [5, 10, 15, 20, 25];
+    return h('div', { 'data-echotrainer-trace': bare ? 'bare' : 'full', style: { minWidth: 0 } },
+      h('div', { ref: boxRef, style: { width: '100%', minWidth: 0 } },
+        h('svg', { width: width, height: 262, viewBox: '0 0 ' + width + ' 262', role: 'img', 'aria-label': label, style: { display: 'block', maxWidth: '100%', borderRadius: '8px', backgroundColor: u.well } },
+          meters.map(function (m) { var mx = x(EchoModel.delaySec(m) * 1000); return h('line', { key: 'g' + m, x1: mx, y1: 18, x2: mx, y2: 214, stroke: u.faint, strokeWidth: 1 }); }),
+          h('text', { x: X0 + 6, y: 14, fontSize: 13, fontWeight: 700, fill: u.left }, __alloT('stem.echotrainer.trace_left_ear', 'Left ear')),
+          h('text', { x: X0 + 6, y: 207, fontSize: 13, fontWeight: 700, fill: u.right }, __alloT('stem.echotrainer.trace_right_ear', 'Right ear')),
+          h('line', { x1: X0, y1: YL, x2: X1, y2: YL, stroke: u.line, strokeWidth: 1 }),
+          h('line', { x1: X0, y1: YR, x2: X1, y2: YR, stroke: u.line, strokeWidth: 1 }),
+          // The click itself: a full-height mark at 0 ms.
+          h('line', { x1: X0, y1: 20, x2: X0, y2: 190, stroke: on === 0 ? u.accent : (u.contrast ? '#ffffff' : '#8b5cf6'), strokeWidth: on === 0 ? 7 : 4 }),
+          bars(eg.bounces, false, 'b'), bars(eg.taps, false, 't'), bars(shown.map(function (s) { return s.first; }), true, 's'),
+          bare ? null : shown.map(function (s, si) {
+            var hot = on === s.n, bx2 = x(s.first.ms);
+            return h('g', { key: 'n' + s.n },
+              Math.abs(tags[si] - bx2) > 2 ? h('path', { d: 'M' + bx2 + ' ' + YL + ' L' + tags[si] + ' 97 M' + bx2 + ' ' + YR + ' L' + tags[si] + ' 113', stroke: u.soft, strokeWidth: 1, fill: 'none' }) : null,
+              h('circle', { cx: tags[si], cy: 105, r: 9.5, fill: hot ? u.accent : u.panel, stroke: hot ? u.accent : u.soft, strokeWidth: 1.5 }),
+              h('text', { x: tags[si], y: 109.5, textAnchor: 'middle', fontSize: 12, fontWeight: 800, fill: hot ? (u.contrast || u.dark ? '#000000' : '#ffffff') : u.ink }, s.n));
+          }),
+          h('line', { ref: lineRef, x1: X0, y1: 16, x2: X0, y2: 214, stroke: u.accent, strokeWidth: 2, style: { display: 'none' } }),
+          h('line', { x1: X0, y1: 214, x2: X1, y2: 214, stroke: u.soft, strokeWidth: 1 }),
+          [0, 50, 100, 150].map(function (ms) { return h('g', { key: 'a' + ms }, h('line', { x1: x(ms), y1: 214, x2: x(ms), y2: 219, stroke: u.soft }), h('text', { x: x(ms), y: 232, fontSize: 12, fill: u.soft, textAnchor: ms === 0 ? 'start' : (ms === 150 ? 'end' : 'middle') }, ms === 0 ? __alloT('stem.echotrainer.trace_axis_click', '0 ms click') : ms + ' ms')); }),
+          meters.map(function (m) { return h('text', { key: 'm' + m, x: m === 25 ? X1 : x(EchoModel.delaySec(m) * 1000), y: 252, fontSize: 12, fill: u.soft, textAnchor: m === 25 ? 'end' : 'middle' }, m + ' m'); }))),
+      bare ? null : h('p', { 'data-echotrainer-trace-now': on, style: u.small },
+        on < 0 ? (zoom > 1 ? __alloFmtT('stem.echotrainer.trace_zoom', 'Taller means louder. Echoes are faint, so the bars are drawn {z} times taller.', { z: zoom }) : __alloT('stem.echotrainer.trace_zoom_none', 'Taller means louder.')) + ' ' + __alloT('stem.echotrainer.trace_note', 'Each numbered bar is the first echo from one surface. Thin lines are the other echoes of the same click. The click at 0 ms is much louder than any echo and is not drawn to scale. The room plays its echoes through a more detailed head model than these two lanes.')
+          : on === 0 ? __alloFmtT('stem.echotrainer.trace_now_click', 'Slowed down {k} times. Now: your click.', { k: EchoModel.SLOW_FACTOR })
+            : __alloFmtT('stem.echotrainer.trace_now', 'Slowed down {k} times. Now: echo {n} of {total}. Its real wait is {ms} ms.', { k: EchoModel.SLOW_FACTOR, n: on, total: eg.surfaces.length, ms: eg.surfaces[on - 1] ? eg.surfaces[on - 1].first.ms.toFixed(1) : '' })),
+      (bare || !shown.length) ? null : etRow(h, [
+        h('button', { type: 'button', key: 'p', 'data-echotrainer-slow': 'true', onClick: play, style: u.btn('primary') }, on >= 0 ? __alloT('stem.echotrainer.trace_stop', 'Stop the replay') : __alloFmtT('stem.echotrainer.trace_play', 'Replay it {k} times slower', { k: EchoModel.SLOW_FACTOR }))
+      ], { marginTop: '8px' }),
+      (bare || !shown.length) ? null : etTable(h, h('table', { 'data-echotrainer-trace-table': 'true', style: { display: 'table', overflowWrap: 'normal', wordBreak: 'normal', width: '100%', borderCollapse: 'collapse', marginTop: '10px', fontSize: '13px', color: u.ink } },
+        h('caption', { style: { textAlign: 'left', fontSize: '13px', fontWeight: 700, color: u.ink, paddingBottom: '4px' } }, __alloT('stem.echotrainer.trace_caption', 'The same click in numbers')),
+        h('thead', null, h('tr', null, [__alloT('stem.echotrainer.trace_col_n', 'Echo'), __alloT('stem.echotrainer.trace_col_where', 'From'), __alloT('stem.echotrainer.trace_col_wait', 'Wait'), __alloT('stem.echotrainer.trace_col_dist', 'Distance'), __alloT('stem.echotrainer.trace_col_loud', 'Loudness')].map(function (c, ci) { return h('th', { key: ci, scope: 'col', style: { textAlign: 'left', padding: '4px 6px 4px 0', borderBottom: u.bw + u.line } }, c); }))),
+        h('tbody', null, shown.map(function (s) {
+          var hot = on === s.n;
+          return h('tr', { key: s.n, style: hot ? { outline: '2px solid ' + u.accent } : undefined },
+            [s.n, where(s), s.first.ms.toFixed(1) + ' ms', s.first.m.toFixed(1) + ' m', __alloFmtT('stem.echotrainer.trace_loud', '{word} ({pct}%)', { word: strength[s.strength], pct: pct(s.first.gain) })].map(function (c, ci) {
+              return h(ci === 0 ? 'th' : 'td', { key: ci, scope: ci === 0 ? 'row' : undefined, style: { textAlign: 'left', padding: '4px 6px 4px 0', borderBottom: '1px solid ' + u.faint, fontWeight: ci === 0 ? 800 : 400 } }, c);
+            }));
+        }))), __alloT('stem.echotrainer.trace_caption', 'The same click in numbers')),
+      (!bare && more > 0) ? h('p', { style: u.small }, __alloFmtT('stem.echotrainer.trace_more', 'Later echoes not listed: {n}.', { n: more })) : null);
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // EAR TRAINING panel
+  // ══════════════════════════════════════════════════════════
+  // The open question lives in a ref, never in state, the page or a saved file, so the answer cannot be read anywhere
+  // before it is given. The buttons say only what the choices are.
+  function earNames(__alloT) {
+    return {
+      side: { name: __alloT('stem.echotrainer.ear_side_name', 'Left or right?'), desc: __alloT('stem.echotrainer.ear_side_desc', 'One pole in an open field. Which side is it on?'), ask: __alloT('stem.echotrainer.ear_side_ask', 'Which side is the pole on?') },
+      nearer: { name: __alloT('stem.echotrainer.ear_nearer_name', 'Which is nearer?'), desc: __alloT('stem.echotrainer.ear_nearer_desc', 'Two clicks at two walls. Which wall is nearer?'), ask: __alloT('stem.echotrainer.ear_nearer_ask', 'You hear two clicks. Which one faced the nearer wall?') },
+      gap: { name: __alloT('stem.echotrainer.ear_gap_name_v2', 'Where is the opening?'), desc: __alloT('stem.echotrainer.ear_gap_desc', 'A wall with one opening in it. Which way is the opening?'), ask: __alloT('stem.echotrainer.ear_gap_ask', 'Which way is the opening in the wall?') },
+      count: { name: __alloT('stem.echotrainer.ear_count_name', 'One thing or two?'), desc: __alloT('stem.echotrainer.ear_count_desc', 'One pole, or two at different distances. How many echoes come back?'), ask: __alloT('stem.echotrainer.ear_count_ask', 'Is one pole there, or two?') }
+    };
+  }
+  // A level as the number a student knows: degrees, percent farther, or meters.
+  function earUnit(__alloFmtT, kind, level) {
+    var v = earRound(EchoModel.ear.valueAt(kind, level), 1);
+    return kind === 'side' ? __alloFmtT('stem.echotrainer.ear_u_deg', '{v} degrees', { v: v }) : kind === 'nearer' ? __alloFmtT('stem.echotrainer.ear_u_pct', '{v}% farther', { v: v }) : __alloFmtT('stem.echotrainer.ear_u_m', '{v} m', { v: v });
+  }
+  function EchoEarTrainer(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, __alloFmtT = props.tFmt, u = props.ui;
+    var sesRef = React.useRef(null), headRef = React.useRef(null), againRef = React.useRef(null), nextRef = React.useRef(null), timerRef = React.useRef(0), backRef = React.useRef(null);
+    var _s = React.useState({ phase: 'menu', kind: null, eye: false, n: 0 }), s = _s[0], setS = _s[1];
+    var _eye = React.useState(false), eye = _eye[0], setEye = _eye[1];
+    var TX = earNames(__alloT);
+    var CH = {
+      left: __alloT('stem.echotrainer.ear_left', 'Left'), right: __alloT('stem.echotrainer.ear_right', 'Right'), ahead: __alloT('stem.echotrainer.ear_ahead', 'Straight ahead'),
+      first: __alloT('stem.echotrainer.ear_first', 'First click'), second: __alloT('stem.echotrainer.ear_second', 'Second click'), one: __alloT('stem.echotrainer.ear_one', 'One'), two: __alloT('stem.echotrainer.ear_two', 'Two')
+    };
+    function ms(m) { return (EchoModel.delaySec(m) * 1000).toFixed(1); }
+    function r1(v) { return String(earRound(v, 1)); }
+    function clearWait() { if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = 0; } }
+    function hear() { clearWait(); var ses = sesRef.current; if (!s.eye && ses && ses.now && props.onPlay) props.onPlay(ses.now.clicks); }
+    React.useEffect(function () { return function () { clearWait(); if (props.onBusy) props.onBusy(false); if (props.onStop) props.onStop(); }; }, []);
+    // Focus follows the exercise: the question, then "Next", then the result, then back to the exercise it came from.
+    React.useEffect(function () {
+      var el = s.phase === 'ask' ? (s.eye || !againRef.current ? headRef.current : againRef.current) : s.phase === 'told' ? nextRef.current : s.phase === 'done' ? headRef.current : (s.kind ? backRef.current : null);
+      if (el && typeof el.focus === 'function') el.focus({ preventScroll: false });
+      if (s.phase !== 'ask' || s.eye) return;
+      // A short pause first, so a screen reader naming the focused button does not cover the click.
+      clearWait(); timerRef.current = setTimeout(function () { timerRef.current = 0; var ses = sesRef.current; if (ses && ses.now && props.onPlay) props.onPlay(ses.now.clicks); }, 500);
+      return clearWait;
+    }, [s.phase, s.n]);
+    function begin(kind) {
+      sesRef.current = EchoModel.ear.start(kind, props.seed ? props.seed() : Math.floor(Math.random() * 2e9) + 1);
+      EchoModel.ear.next(sesRef.current);
+      if (props.onBusy) props.onBusy(true);
+      setS({ phase: 'ask', kind: kind, eye: eye, n: 1 });
+    }
+    function answer(choice) {
+      var ses = sesRef.current; if (!ses || !ses.now) return;
+      clearWait(); if (props.onStop) props.onStop();
+      var clicks = ses.now.clicks, row = EchoModel.ear.answer(ses, choice);
+      if (!row) return;
+      var text = explain(row, clicks);
+      if (props.announce) props.announce(text);
+      setS(Object.assign({}, s, { phase: 'told', row: row, text: text, egs: clicks.map(function (c) { return EchoModel.echogram(c); }) }));
+    }
+    function next() {
+      var ses = sesRef.current;
+      if (EchoModel.ear.next(ses)) { setS({ phase: 'ask', kind: s.kind, eye: s.eye, n: s.n + 1 }); return; }
+      var res = EchoModel.ear.result(ses);
+      if (props.onBusy) props.onBusy(false);
+      if (props.onDone) props.onDone(res, s.eye);
+      setS({ phase: 'done', kind: s.kind, eye: s.eye, n: s.n, res: res, log: ses.log.slice() });
+    }
+    function quit() { clearWait(); sesRef.current = null; if (props.onStop) props.onStop(); if (props.onBusy) props.onBusy(false); setS({ phase: 'menu', kind: s.kind, eye: s.eye, n: 0 }); }
+    // What was really there, with the model's numbers. A miss gets the reason, not just "wrong".
+    function explain(row, clicks) {
+      // Read from the echoes themselves: the nearest point of a round pole is a little to one side of its middle.
+      var got = clicks.map(function (c) { return EchoModel.echogram(c).surfaces.map(function (x) { return x.first; }); });
+      var f = row.facts, head = row.ok ? __alloT('stem.echotrainer.ear_right_head', 'Correct.') : __alloT('stem.echotrainer.ear_wrong_head', 'Not this time.'), body;
+      var a = got[0][0], b = s.kind === 'nearer' ? got[1][0] : got[0][1];
+      var side1 = s.kind === 'side' ? { deg: Math.round(Math.abs(a.deg)), m: a.m.toFixed(1), ms: a.ms.toFixed(1) } : null;
+      if (s.kind === 'side') body = row.answer === 'left' ? __alloFmtT('stem.echotrainer.ear_side_was_left', 'The pole was about {deg} degrees to the left, {m} m away. Its echo came back after {ms} ms and was louder in the left ear.', side1)
+        : __alloFmtT('stem.echotrainer.ear_side_was_right', 'The pole was about {deg} degrees to the right, {m} m away. Its echo came back after {ms} ms and was louder in the right ear.', side1);
+      else if (s.kind === 'nearer') body = __alloFmtT('stem.echotrainer.ear_nearer_was', 'First wall: {m1} m, echo after {ms1} ms. Second wall: {m2} m, echo after {ms2} ms. The nearer wall answers sooner and louder.', { m1: a.m.toFixed(1), ms1: a.ms.toFixed(1), m2: b.m.toFixed(1), ms2: b.ms.toFixed(1) });
+      else if (s.kind === 'gap') {
+        var gv = { w: f.width, g: f.wall, ms1: ms(f.wall), ms2: Math.round(EchoModel.delaySec(f.back) * 1000) };
+        body = (row.answer === 'left' ? __alloFmtT('stem.echotrainer.ear_gap_was_left', 'The opening was on the left, {w} m wide, in a wall {g} m away.', gv) : row.answer === 'right' ? __alloFmtT('stem.echotrainer.ear_gap_was_right', 'The opening was on the right, {w} m wide, in a wall {g} m away.', gv) : __alloFmtT('stem.echotrainer.ear_gap_was_ahead', 'The opening was straight ahead, {w} m wide, in a wall {g} m away.', gv))
+          + ' ' + __alloFmtT('stem.echotrainer.ear_gap_why', 'The wall answers after {ms1} ms or a little more. From the opening nothing comes back until about {ms2} ms, when the far wall answers.', gv);
+      }
+      else body = row.answer === 'two' ? __alloFmtT('stem.echotrainer.ear_count_was_two', 'Two poles: {m1} m and {m2} m away. Their echoes were {gap} ms apart.', { m1: a.m.toFixed(1), m2: b.m.toFixed(1), gap: (b.ms - a.ms).toFixed(1) }) + (b.ms - a.ms < EchoModel.FUSE_MS ? ' ' + __alloT('stem.echotrainer.ear_count_fused', 'Echoes closer than about 5 ms tend to blend into one sound, so this one is very hard for anyone.') : '')
+        : __alloFmtT('stem.echotrainer.ear_count_was_one', 'One pole, {m1} m away, so one echo after {ms1} ms.', { m1: a.m.toFixed(1), ms1: a.ms.toFixed(1) });
+      return head + ' ' + body;
+    }
+    function meaning(res) {
+      var v = res.value;
+      if (res.guessing) return __alloT('stem.echotrainer.ear_mean_guess', 'About as many right as guessing would give. That is normal at first. Replay each try, listen for one thing at a time, and use the picture after each answer.');
+      if (res.kind === 'side') return __alloFmtT('stem.echotrainer.ear_mean_side', 'You settled near {v} degrees. At 3 m away that is a pole about {m} m to one side of straight ahead.', { v: v, m: r1(3 * Math.sin(v * Math.PI / 180)) });
+      if (res.kind === 'nearer') return __alloFmtT('stem.echotrainer.ear_mean_nearer', 'You settled near {v}% farther. Next to a wall 4 m away, you could tell that a wall {m} m away is the far one.', { v: v, m: r1(4 * (1 + v / 100)) });
+      if (res.kind === 'gap') return __alloFmtT('stem.echotrainer.ear_mean_gap', 'You settled near an opening {v} m wide, in a wall 3 m away. A normal doorway is a bit under 1 m wide, so doorways need you to be closer.', { v: v });
+      return __alloFmtT('stem.echotrainer.ear_mean_count', 'You settled near {v} m between the two poles, which is {ms} ms between their echoes. Under about 5 ms, echoes blend.', { v: v, ms: r1(EchoModel.delaySec(v) * 1000) });
+    }
+    var title = function (text) { return h('h3', { ref: headRef, tabIndex: -1, style: { margin: 0, fontSize: '16px', fontWeight: 800, color: u.ink, outline: 'none' } }, text); };
+
+    if (s.phase === 'menu') {
+      var saved = EchoModel.ear.cleanSaved(props.saved);
+      return h('div', { 'data-echotrainer-ear': 'menu', style: u.card },
+        h('p', { style: Object.assign({}, u.p, { margin: 0 }) }, __alloFmtT('stem.echotrainer.ear_intro', 'Short listening exercises, {n} tries each. It gets harder when you are right and easier when you miss, so it settles at your own level. Headphones needed.', { n: EchoModel.ear.TRIALS })),
+        etRow(h, [
+          h('div', { key: 'g', role: 'group', 'aria-label': __alloT('stem.echotrainer.ear_way', 'How you will answer'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+            h('button', { type: 'button', 'aria-pressed': eye ? 'false' : 'true', onClick: function () { setEye(false); }, style: u.btn('plain', !eye) }, __alloT('stem.echotrainer.ear_by_ear', 'By ear')),
+            h('button', { type: 'button', 'aria-pressed': eye ? 'true' : 'false', onClick: function () { setEye(true); }, style: u.btn('plain', eye) }, __alloT('stem.echotrainer.ear_by_eye', 'By the echo picture'))),
+          h('button', { key: 'c', type: 'button', disabled: !props.ready, onClick: function () { if (props.onSides) props.onSides(); }, style: Object.assign(u.btn('plain'), props.ready ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, __alloT('stem.echotrainer.ear_check', 'Check headphones: left, then right'))
+        ], { margin: '10px 0' }),
+        h('p', { style: u.small }, eye ? __alloT('stem.echotrainer.ear_eye_note', 'No sound needed: read the two ear lanes and answer from the picture.') : __alloT('stem.echotrainer.ear_ear_note', 'You hear the echoes first. The picture comes after you answer.')),
+        props.ready ? null : h('p', { style: Object.assign({}, u.small, { fontWeight: 700, color: u.warn }) }, __alloT('stem.echotrainer.ear_ack_first', 'Read and accept the safety notice at the top first.')),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: '8px', marginTop: '8px' } },
+          EchoModel.ear.KINDS.map(function (k) {
+            var rec = saved[k + (eye ? '_eye' : '_ear')];
+            return h('button', { key: k, type: 'button', ref: s.kind === k ? backRef : undefined, 'data-echotrainer-ear-start': k, disabled: !props.ready, onClick: function () { begin(k); }, style: Object.assign(u.btn('plain'), { textAlign: 'left', display: 'block' }, props.ready ? {} : { opacity: 0.55, cursor: 'not-allowed' }) },
+              h('span', { style: { display: 'block', fontSize: '15px', fontWeight: 800 } }, TX[k].name),
+              h('span', { style: { display: 'block', fontSize: '13px', fontWeight: 400, marginTop: '2px' } }, TX[k].desc),
+              h('span', { style: { display: 'block', fontSize: '13px', marginTop: '4px' } }, rec ? __alloFmtT('stem.echotrainer.ear_last_best', 'Last: {last}. Best: {best}.', { last: earUnit(__alloFmtT, k, rec.last), best: earUnit(__alloFmtT, k, rec.best) }) : __alloT('stem.echotrainer.ear_not_yet', 'Not tried yet.')));
+          })),
+        h('p', { style: u.small }, __alloT('stem.echotrainer.ear_limits', 'Each try is a made-up place that follows the same echo rules as the rooms. It leaves out noise, moving your head and the shape of your own ears, all of which matter in real life.')));
+    }
+    if (s.phase === 'done') {
+      var res = s.res, L = EchoModel.ear.LEVELS[s.kind], top = L.length - 1, W = 330, Hh = 120;
+      var px = function (i) { return 34 + (i / Math.max(1, s.log.length - 1)) * (W - 50); }, py = function (lv) { return 14 + (lv / top) * (Hh - 38); };
+      return h('div', { 'data-echotrainer-ear': 'done', style: u.card },
+        title(__alloFmtT('stem.echotrainer.ear_done', '{name} Result: {right} of {n} right.', { name: TX[s.kind].name, right: res.right, n: res.n })),
+        h('p', { style: Object.assign({}, u.p, { fontWeight: 700 }) }, meaning(res)),
+        h('svg', { viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', style: { display: 'block', width: '100%', maxWidth: '460px', height: 'auto', marginTop: '8px', backgroundColor: u.well, borderRadius: '8px' },
+          'aria-label': __alloFmtT('stem.echotrainer.ear_trend', 'Your tries in order. {list}', { list: s.log.map(function (r) { return r.ok ? __alloFmtT('stem.echotrainer.ear_try_ok', '{n}: {v}, right.', { n: r.n, v: earUnit(__alloFmtT, s.kind, r.level) }) : __alloFmtT('stem.echotrainer.ear_try_no', '{n}: {v}, missed.', { n: r.n, v: earUnit(__alloFmtT, s.kind, r.level) }); }).join(' ') }) },
+          [0, top].map(function (lv) { return h('g', { key: lv }, h('line', { x1: 30, y1: py(lv), x2: W - 8, y2: py(lv), stroke: u.line, strokeDasharray: '3 3' }), h('text', { x: 2, y: py(lv) + 4, fontSize: 10.5, fill: u.soft }, s.kind === 'side' ? L[lv] + '°' : s.kind === 'nearer' ? L[lv] + '%' : L[lv] + 'm')); }),
+          h('polyline', { points: s.log.map(function (r, i) { return px(i) + ',' + py(r.level); }).join(' '), fill: 'none', stroke: u.path, strokeWidth: 2 }),
+          s.log.map(function (r, i) { return r.ok ? h('circle', { key: i, cx: px(i), cy: py(r.level), r: 5, fill: u.path }) : h('g', { key: i }, h('circle', { cx: px(i), cy: py(r.level), r: 5.5, fill: u.panel, stroke: u.best, strokeWidth: 2 }), h('path', { d: 'M' + (px(i) - 2.6) + ' ' + (py(r.level) - 2.6) + ' l5.2 5.2 m0 -5.2 l-5.2 5.2', stroke: u.best, strokeWidth: 1.8 })); }),
+          h('text', { x: 34, y: Hh - 6, fontSize: 10.5, fill: u.soft }, __alloT('stem.echotrainer.ear_axis', 'Tries in order. Lower on the picture is harder.'))),
+        h('p', { style: u.small }, __alloT('stem.echotrainer.ear_key', 'Filled dot: right. Ring with a cross: missed.') + ' ' + __alloFmtT('stem.echotrainer.ear_small', 'It is only {n} tries, so expect the number to move a little each time.', { n: res.n })),
+        etRow(h, [
+          h('button', { key: 'a', type: 'button', onClick: function () { begin(s.kind); }, style: u.btn('primary') }, __alloT('stem.echotrainer.ear_again', 'Do it again')),
+          h('button', { key: 'b', type: 'button', onClick: quit, style: u.btn('plain') }, __alloT('stem.echotrainer.ear_other', 'Other exercises'))
+        ], { marginTop: '10px' }));
+    }
+    var told = s.phase === 'told', live = sesRef.current && sesRef.current.now;
+    var liveZoom = live && s.eye ? EchoModel.traceZoom(live.clicks.map(function (c) { return EchoModel.echogram(c); })) : 1;
+    return h('div', { 'data-echotrainer-ear': s.phase, style: u.card },
+      h('div', { style: { fontSize: '13px', fontWeight: 700, color: u.soft } }, TX[s.kind].name + ' ' + __alloFmtT('stem.echotrainer.ear_count', 'Try {n} of {total}', { n: s.n, total: EchoModel.ear.TRIALS })),
+      title(TX[s.kind].ask),
+      (!told && s.eye && live) ? live.clicks.map(function (c, ci) {
+        return h('div', { key: ci, style: { marginTop: '8px' } }, live.clicks.length > 1 ? h('div', { style: { fontSize: '13px', fontWeight: 700, color: u.ink } }, ci === 0 ? CH.first : CH.second) : null,
+          h(EchoTrace, { React: React, t: __alloT, tFmt: __alloFmtT, ui: u, eg: EchoModel.echogram(c), zoom: liveZoom, id: s.n + ':' + ci, bare: true, reduced: props.reduced }));
+      }) : null,
+      etRow(h, [
+        (s.eye || told) ? null : h('button', { key: 'again', type: 'button', ref: againRef, 'data-echotrainer-ear-play': 'true', onClick: hear, style: u.btn('primary') }, __alloT('stem.echotrainer.ear_play', 'Play the sound again'))
+      ].concat(told ? [] : [h('div', { key: 'ans', role: 'group', 'aria-label': TX[s.kind].ask, style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, EchoModel.ear.CHOICES[s.kind].map(function (c) {
+        return h('button', { key: c, type: 'button', 'data-echotrainer-ear-choice': c, onClick: function () { answer(c); }, style: Object.assign(u.btn('plain'), { minWidth: '88px', fontSize: '15px' }) }, CH[c]);
+      }))]), { marginTop: '10px' }),
+      told ? h('div', { 'data-echotrainer-ear-told': s.row.ok ? 'right' : 'wrong' },
+        h('p', { style: Object.assign({}, u.p, { fontWeight: 700, borderLeft: '4px solid ' + (s.row.ok ? u.good : u.warn), paddingLeft: '10px' }) }, s.text),
+        etRow(h, [
+          h('button', { key: 'n', type: 'button', ref: nextRef, 'data-echotrainer-ear-next': 'true', onClick: next, style: u.btn('primary') }, s.n >= EchoModel.ear.TRIALS ? __alloT('stem.echotrainer.ear_see', 'See your result') : __alloT('stem.echotrainer.ear_next', 'Next try'))
+        ], { margin: '10px 0' }),
+        s.egs.map(function (eg, ei) {
+          return h('div', { key: ei, style: { marginTop: '6px' } }, s.egs.length > 1 ? h('div', { style: { fontSize: '13px', fontWeight: 700, color: u.ink } }, ei === 0 ? CH.first : CH.second) : null,
+            h(EchoTrace, { React: React, t: __alloT, tFmt: __alloFmtT, ui: u, eg: eg, zoom: EchoModel.traceZoom(s.egs), id: 'told' + s.n + ':' + ei, reduced: props.reduced, onSlow: props.onSlow, announce: props.announce }));
+        })) : null,
+      h('button', { type: 'button', onClick: quit, style: Object.assign(u.btn('plain'), { marginTop: '10px' }) }, __alloT('stem.echotrainer.ear_stop', 'Stop this exercise')));
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // RUN DEBRIEF: the room from above, the route walked, and the shortest way
+  // ══════════════════════════════════════════════════════════
+  // Mounted only after a run has ended (see elDebrief), so it can never show the room early.
+  function EchoDebrief(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, __alloFmtT = props.tFmt, u = props.ui, r = props.data, map = props.map;
+    var _at = React.useState(100), at = _at[0], setAt = _at[1];
+    var _go = React.useState(false), going = _go[0], setGoing = _go[1];
+    var total = EchoModel.route.length(r.pts);
+    React.useEffect(function () {
+      if (!going) return;
+      var raf = 0, t0 = 0, last = 0;
+      function frame(now) {
+        if (!t0) t0 = now;
+        var p = Math.min(100, (now - t0) / 60);           // six seconds for the whole route
+        if (now - last > 45 || p >= 100) { last = now; setAt(p); }
+        if (p >= 100) { setGoing(false); return; }
+        raf = requestAnimationFrame(frame);
+      }
+      raf = requestAnimationFrame(frame);
+      return function () { cancelAnimationFrame(raf); };
+    }, [going]);
+    // Where the route is after `at` percent of its length.
+    var want = total * at / 100, done = [r.pts[0]], left = want, here = r.pts[0], i;
+    for (i = 1; i < r.pts.length; i++) {
+      var a = r.pts[i - 1], b = r.pts[i], len = Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]));
+      if (len >= left) { var k = len ? left / len : 0; here = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; done.push(here); break; }
+      left -= len; here = b; done.push(b);
+    }
+    var walkedPx = r.walkedM / EchoModel.M_PER_PX * at / 100, soFar = 0;
+    for (i = 0; i < r.clicks.length; i++) if (r.clicks[i][2] <= walkedPx + 1) soFar++;
+    function line(pts) { return pts.map(function (q) { return Math.round(q[0]) + ',' + Math.round(q[1]); }).join(' '); }
+    var goal = null; map.objects.forEach(function (o) { if (o.isGoal) goal = o; });
+    var start = r.pts[0], tip = r.tip, v = tip.vars;
+    var tipText = tip.id === 'no_clicks' ? __alloFmtT('stem.echotrainer.tip_no_clicks', 'You walked {m} m without a single click and followed the beeps. Next run, click first: echoes reach much farther than the beeps do.', v)
+      : tip.id === 'blind_bumps' ? __alloFmtT('stem.echotrainer.tip_blind_bumps', 'You hit something {n} times after walking more than {m} m without a click. Next run, stop and click before you walk on.', v)
+      : tip.id === 'gap' ? __alloFmtT('stem.echotrainer.tip_gap', 'You walked {m} m between click {a} and click {b}. Next run, try a click every few meters.', v)
+      : tip.id === 'gap_start' ? __alloFmtT('stem.echotrainer.tip_gap_start', 'You walked {m} m before your first click. Next run, click before you take a step.', v)
+      : tip.id === 'gap_end' ? __alloFmtT('stem.echotrainer.tip_gap_end', 'After click {a} you walked {m} m to the end without another click. Next run, click again on the way in.', v)
+      : tip.id === 'still' ? __alloFmtT('stem.echotrainer.tip_still', '{n} of your clicks were from the same spot, facing the same way. The echo cannot change until you do. Turn or take a few steps between clicks.', v)
+      : tip.id === 'detour' ? __alloFmtT('stem.echotrainer.tip_detour', 'You walked {m} m more than you needed to. Turn on the spot and click in three directions before you choose a way.', v)
+      : tip.id === 'bumps' ? __alloFmtT('stem.echotrainer.tip_bumps', 'You bumped {n} times. An echo under about 12 ms means a surface less than 2 m away: slow down when you hear that.', v)
+      : tip.id === 'great' ? __alloFmtT('stem.echotrainer.tip_great', 'A very direct route, {pct}% of the best possible. Next run, try Audio Only or a harder level.', v)
+      : __alloFmtT('stem.echotrainer.tip_steady', 'Your longest walk without a click was {m} m. Next run, try to make it shorter and see if your route gets straighter.', v);
+    var summary = r.effPct === null
+      ? __alloFmtT('stem.echotrainer.debrief_walked', 'You walked {walked} m.', { walked: r.walkedM })
+      : __alloFmtT('stem.echotrainer.debrief_sum', 'You walked {walked} m. The shortest way was about {short} m, so your route was {pct}% efficient.', { walked: r.walkedM, short: r.shortestM, pct: r.effPct });
+    var W = { concrete: '#94a3b8', rock: '#94a3b8', wood: '#b45309', glass: '#0891b2', metal: '#64748b', curtain: '#9333ea', flesh: '#db2777' };
+    function matCol(m) { return u.contrast ? '#ffffff' : (W[m] || '#94a3b8'); }
+    function key(sw, text, id) { return h('li', { key: id, style: { display: 'flex', alignItems: 'center', gap: '8px' } }, h('svg', { width: 26, height: 16, viewBox: '0 0 26 16', 'aria-hidden': 'true', focusable: 'false', style: { flexShrink: 0 } }, sw), h('span', null, text)); }
+    return h('section', { 'data-echotrainer-debrief': 'true', 'aria-label': __alloT('stem.echotrainer.debrief_title', 'Your route from above'), style: u.card },
+      h('h2', { style: { margin: 0, fontSize: '16px', fontWeight: 900, color: u.ink } }, __alloT('stem.echotrainer.debrief_title', 'Your route from above')),
+      h('p', { style: u.p }, summary),
+      h('p', { 'data-echotrainer-tip': tip.id, style: Object.assign({}, u.p, { fontWeight: 700 }) }, tipText),
+      h('div', { style: { display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start', marginTop: '10px' } },
+        h('svg', { viewBox: '0 0 800 800', role: 'img', 'aria-label': __alloT('stem.echotrainer.debrief_map', 'Map of the room with the route you walked, your clicks and bumps, and the shortest way. The text next to it says the same.'), style: { flex: '1 1 260px', width: '100%', maxWidth: '400px', height: 'auto', display: 'block', backgroundColor: u.well, borderRadius: '8px', border: u.bw + u.line } },
+          map.walls.map(function (w, wi) { return h('line', { key: 'w' + wi, x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, stroke: matCol(w.mat), strokeWidth: 8, strokeLinecap: 'round' }); }),
+          map.objects.map(function (o, oi) { return o.isGoal ? null : h('circle', { key: 'o' + oi, cx: o.x, cy: o.y, r: o.r, fill: matCol(o.mat) }); }),
+          r.shortest.length > 1 ? h('polyline', { points: line(r.shortest), fill: 'none', stroke: u.best, strokeWidth: 8, strokeDasharray: '4 18', strokeLinecap: 'round' }) : null,
+          h('polyline', { points: line(r.pts), fill: 'none', stroke: u.path, strokeWidth: 5, opacity: 0.35, strokeLinejoin: 'round' }),
+          h('polyline', { points: line(done), fill: 'none', stroke: u.path, strokeWidth: 9, strokeLinejoin: 'round', strokeLinecap: 'round' }),
+          r.clicks.map(function (c, ci) { return h('circle', { key: 'c' + ci, cx: c[0], cy: c[1], r: 12, fill: u.well, stroke: u.path, strokeWidth: 6, opacity: c[2] <= walkedPx + 1 ? 1 : 0.35 }); }),
+          r.bumps.map(function (c, ci) { return h('path', { key: 'b' + ci, d: 'M' + (c[0] - 13) + ' ' + (c[1] - 13) + ' l26 26 m0 -26 l-26 26', stroke: u.contrast ? '#ffffff' : (u.dark ? '#fca5a5' : '#b91c1c'), strokeWidth: 8, strokeLinecap: 'round' }); }),
+          h('rect', { x: start[0] - 13, y: start[1] - 13, width: 26, height: 26, fill: u.ink }),
+          goal ? h('path', { d: 'M' + goal.x + ' ' + (goal.y - 26) + ' l8 17 19 2 -14 13 4 19 -17 -10 -17 10 4 -19 -14 -13 19 -2 z', fill: u.contrast ? '#ffff00' : '#eab308', stroke: u.ink, strokeWidth: 3 }) : null,
+          h('circle', { cx: here[0], cy: here[1], r: 15, fill: u.path, stroke: u.ink, strokeWidth: 5 })),
+        h('div', { style: { flex: '1 1 220px', minWidth: 0, color: u.ink, fontSize: '13px' } },
+          h('ul', { style: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '4px' } },
+            key(h('rect', { x: 8, y: 3, width: 10, height: 10, fill: u.ink }), __alloT('stem.echotrainer.debrief_k_start', 'Start'), 's'),
+            key(h('path', { d: 'M13 1 l2 5 5 .5 -4 3.5 1.2 5 -4.2 -2.7 -4.2 2.7 1.2 -5 -4 -3.5 5 -.5 z', fill: u.contrast ? '#ffff00' : '#eab308', stroke: u.ink, strokeWidth: 1 }), __alloT('stem.echotrainer.debrief_k_beacon', 'Beacon'), 'g'),
+            key(h('line', { x1: 1, y1: 8, x2: 25, y2: 8, stroke: u.path, strokeWidth: 4 }), __alloT('stem.echotrainer.debrief_k_route', 'Your route'), 'r'),
+            key(h('line', { x1: 3, y1: 8, x2: 25, y2: 8, stroke: u.best, strokeWidth: 4, strokeDasharray: '1 7', strokeLinecap: 'round' }), __alloT('stem.echotrainer.debrief_k_short', 'Shortest way'), 'b'),
+            key(h('circle', { cx: 13, cy: 8, r: 5, fill: u.well, stroke: u.path, strokeWidth: 3 }), __alloFmtT('stem.echotrainer.debrief_k_click', 'Click ({n})', { n: r.nClicks }), 'c'),
+            key(h('path', { d: 'M8 3 l10 10 m0 -10 l-10 10', stroke: u.contrast ? '#ffffff' : (u.dark ? '#fca5a5' : '#b91c1c'), strokeWidth: 3 }), __alloFmtT('stem.echotrainer.debrief_k_bump', 'Bump ({n})', { n: r.nBumps }), 'x')),
+          h('label', { style: { display: 'block', marginTop: '10px', fontWeight: 700 } }, __alloT('stem.echotrainer.debrief_slider', 'Walk through your route'),
+            h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round(at), onChange: function (e) { setGoing(false); setAt(Number(e.target.value)); },
+              'aria-valuetext': __alloFmtT('stem.echotrainer.debrief_at', '{m} m walked, clicks so far: {n}', { m: earRound(r.walkedM * at / 100, 1), n: soFar }), style: { display: 'block', width: '100%', minHeight: '44px', accentColor: u.path } })),
+          h('p', { style: Object.assign({}, u.small, { margin: 0 }) }, __alloFmtT('stem.echotrainer.debrief_at', '{m} m walked, clicks so far: {n}', { m: earRound(r.walkedM * at / 100, 1), n: soFar })),
+          props.reduced ? null : h('button', { type: 'button', 'data-echotrainer-route-play': 'true', onClick: function () { if (!going) setAt(0); setGoing(!going); }, style: Object.assign(u.btn('plain'), { marginTop: '6px' }) }, going ? __alloT('stem.echotrainer.debrief_stop', 'Stop') : __alloT('stem.echotrainer.debrief_play', 'Replay my route')),
+          h('p', { style: u.small }, __alloT('stem.echotrainer.debrief_limits', 'The shortest way is worked out on a half-meter grid, so it is a close estimate. Moving people and cars are not drawn.')))));
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // MYSTERY ROOM panel: the map a student draws, and the comparison afterwards
+  // ══════════════════════════════════════════════════════════
+  // On a phone a square of the 12 x 12 grid is about 26 px. This makes it 44 px, and the grid then scrolls sideways.
+  function etGridBox(h, big, grid) { return h('div', { 'data-echotrainer-gridbox': big ? 'big' : 'fit', style: big ? { overflowX: 'auto', paddingBottom: '6px' } : {} }, h('div', { style: big ? { width: '536px' } : {} }, grid)); }
+  function etBigBtn(h, __alloT, u, big, setBig) { return h('button', { key: 'big', type: 'button', 'data-echotrainer-big': 'true', 'aria-pressed': big ? 'true' : 'false', onClick: function () { setBig(!big); }, style: u.btn('plain', big) }, __alloT('stem.echotrainer.grid_big', 'Bigger squares')); }
+  function EchoMystery(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, __alloFmtT = props.tFmt, u = props.ui, X = EchoModel.mystery, N = EchoModel.room.N, m = props.m;
+    var room = React.useMemo(function () { return EchoModel.room.decode(m.code).room; }, [m.code]);
+    var _c = React.useState(room.start), cur = _c[0], setCur = _c[1];
+    var _b = React.useState(false), big = _b[0], setBig = _b[1];
+    var gridRef = React.useRef(null), focusRef = React.useRef(false), endRef = React.useRef(null);
+    React.useEffect(function () { if (!focusRef.current) return; focusRef.current = false; var el = gridRef.current && gridRef.current.querySelector('[data-cell="' + cur + '"]'); if (el) el.focus(); }, [cur]);
+    React.useEffect(function () { if (m.shown && endRef.current) endRef.current.focus(); }, [m.shown]);
+    var drawn = {}; m.marks.forEach(function (k) { drawn[k] = 1; });
+    var res = (m.said || m.shown) ? X.score(room, m.marks) : null, left = X.CHECKS - m.tries;
+    var at = EchoModel.mystery.cellAt(props.at.x, props.at.y);
+    function toggle(idx) {
+      if (m.shown) return;
+      // A check is about the map as it was, so its words go when the map changes.
+      props.onChange({ marks: drawn[idx] ? m.marks.filter(function (k) { return k !== idx; }) : m.marks.concat([idx]), said: false });
+    }
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = e.key, step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], Home: [-N, 0], End: [N, 0] }[k];
+      if (step) { e.preventDefault(); e.stopPropagation(); var c = Math.max(0, Math.min(N - 1, cur % N + step[0])), r = Math.max(0, Math.min(N - 1, Math.floor(cur / N) + step[1])), to = r * N + c; focusRef.current = to !== cur; setCur(to); return; }
+      if (k === 'Enter' || k === ' ') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) toggle(cur); }
+    }
+    function check(final) {
+      var s = X.score(room, m.marks), end = final || s.pct === 100 || left <= 1;
+      if (!final) props.onScore(m.lv, s.pct);
+      props.onChange(final ? { shown: true } : { tries: m.tries + 1, said: true, shown: end });
+      if (props.announce) props.announce(words(s, end));
+    }
+    function words(s, end) {
+      var id = X.tip(s), v = { n: s.near, x: s.extra, ms: Math.round(EchoModel.delaySec(3) * 1000) };
+      return __alloFmtT('stem.echotrainer.mys_result', 'Match: {pct}%. Squares right: {hit}. Squares wrong: {extra}. Solid squares you missed: {miss}.', s) + ' ' + (
+        id === 'perfect' ? __alloT('stem.echotrainer.mys_tip_perfect', 'Your map is exactly right. You mapped a room without seeing it.')
+        : id === 'near' ? __alloFmtT('stem.echotrainer.mys_tip_near', '{n} of your wrong squares are only one square off. One square is about {ms} ms, there and back.', v)
+        : id === 'extra' ? (end ? __alloT('stem.echotrainer.mys_tip_extra_end', 'Some of your squares are empty in the real room. An echo tells you how far away a surface is, so click from two places before you mark a square.') : __alloT('stem.echotrainer.mys_tip_extra', 'Some of your squares are empty in the real room. Click toward them from a second place and compare.'))
+        : id === 'missing' ? (end ? __alloT('stem.echotrainer.mys_tip_missing_end', 'Everything you marked is right, and you missed some. Only surfaces that face you answer, so walk around to find the rest.') : __alloT('stem.echotrainer.mys_tip_missing', 'Everything you marked is right. Something solid is still missing: go where you have not been yet, and click there.'))
+        : __alloT('stem.echotrainer.mys_tip_none', 'Nothing matches yet. Start with one surface: face it, click, and count the squares to it.'));
+    }
+    function say(idx) {
+      var c = m.shown && res ? res.cells[idx] : null;
+      return c === 'hit' ? __alloT('stem.echotrainer.mys_hit', 'solid, and you marked it') : c === 'miss' ? __alloT('stem.echotrainer.mys_miss', 'solid, and you missed it') : c === 'extra' ? __alloT('stem.echotrainer.mys_extra', 'empty, but you marked it') : drawn[idx] ? __alloT('stem.echotrainer.mys_marked', 'marked solid') : __alloT('stem.echotrainer.build_empty', 'Empty');
+    }
+    var LOOK = u.contrast ? { hit: ['#000000', '#ffffff', '3px solid #00ff00'], miss: ['#000000', '#ffffff', '3px dashed #ffff00'], extra: ['#000000', '#ffffff', '3px dotted #ffffff'], mark: ['#ffffff', '#000000', 'none'] }
+      : { hit: ['#166534', '#ffffff', 'none'], miss: [u.well, u.ink, '3px dashed ' + u.warn], extra: ['#9f1239', '#ffffff', 'none'], mark: ['#6d28d9', '#ffffff', 'none'] };
+    var FACE = { hit: '\u2713', miss: '?', extra: '\u2715', mark: '' };
+    function chip(kind, px) { return h('span', { 'aria-hidden': 'true', style: { width: px || '100%', height: px || '100%', flexShrink: 0, boxSizing: 'border-box', backgroundColor: LOOK[kind][0], color: LOOK[kind][1], border: LOOK[kind][2], display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 900 } }, FACE[kind]); }
+    var rows = [];
+    for (var rr = 0; rr < N; rr++) (function (r) {
+      var cells = [];
+      for (var cc = 0; cc < N; cc++) (function (c) {
+        var idx = r * N + c, isCur = idx === cur, kind = m.shown && res ? res.cells[idx] : (drawn[idx] ? 'mark' : null);
+        cells.push(h('div', { key: c, role: 'gridcell', 'data-cell': idx, tabIndex: isCur ? 0 : -1, 'aria-label': __alloFmtT('stem.echotrainer.build_cell', 'Row {r}, column {c}: {what}', { r: r + 1, c: c + 1, what: say(idx) }) + (idx === at ? '. ' + __alloT('stem.echotrainer.mys_here', 'You are here') : ''), onClick: function () { setCur(idx); toggle(idx); }, onFocus: function () { if (idx !== cur) setCur(idx); },
+          style: { position: 'relative', aspectRatio: '1 / 1', display: 'flex', userSelect: 'none', cursor: m.shown ? 'default' : 'pointer', boxSizing: 'border-box', border: '1px solid ' + (u.contrast ? '#6b6b00' : u.line), outline: isCur ? '3px solid ' + u.accent : 'none', outlineOffset: '-3px', zIndex: isCur ? 1 : 0, backgroundColor: u.well } }, kind ? chip(kind) : null));
+      })(cc);
+      rows.push(h('div', { key: r, role: 'row', style: { display: 'grid', gridTemplateColumns: 'repeat(' + N + ', minmax(0, 1fr))' } }, cells));
+    })(rr);
+    // Where the student stands: robots that map rooms know this from counting how far their wheels turned.
+    var px = Math.max(12, Math.min(708, props.at.x - 40)), py = Math.max(12, Math.min(708, props.at.y - 40));
+    var me = h('svg', { key: 'me', viewBox: '0 0 720 720', 'aria-hidden': 'true', focusable: 'false', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 2 } },
+      h('g', { transform: 'translate(' + Math.round(px) + ' ' + Math.round(py) + ') rotate(' + Math.round(props.at.angle * 180 / Math.PI + 90) + ')' }, h('path', { d: 'M0 -26 L18 20 L0 10 L-18 20 Z', fill: u.path, stroke: u.contrast ? '#000000' : u.ink, strokeWidth: 4, strokeLinejoin: 'round' })));
+    var one = Math.round(EchoModel.delaySec(3) * 1000), last = props.last, count = m.lv === 1 && last && !props.audio && !m.shown;
+    var side = { ahead: __alloT('stem.echotrainer.side_front', 'In front'), left: __alloT('stem.echotrainer.side_left', 'Left'), right: __alloT('stem.echotrainer.side_right', 'Right') };
+    return h('section', { 'data-echotrainer-mystery': m.shown ? 'shown' : 'draw', 'aria-label': __alloT('stem.echotrainer.mys_map', 'Your map of the mystery room'), style: u.card },
+      h('h2', { ref: endRef, tabIndex: -1, style: { margin: 0, fontSize: '16px', fontWeight: 900, color: u.ink, outline: 'none' } }, m.shown ? __alloT('stem.echotrainer.mys_done', 'Your map and the real room') : __alloFmtT('stem.echotrainer.mys_head', 'Draw the mystery room (level {n})', { n: m.lv })),
+      h('p', { style: u.p }, m.shown ? words(res, true) : __alloFmtT('stem.echotrainer.mys_how', 'Click and listen, then mark the squares where you think something solid stands. One square is 3 m, so an echo needs about {ms} ms more for each square. The outer walls are just past the edge of this map.', { ms: one })),
+      h('div', { style: { display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start', marginTop: '10px' } },
+        h('div', { style: { flex: '1 1 280px', maxWidth: big ? '100%' : '440px', minWidth: 0 } },
+          etGridBox(h, big, h('div', { style: { position: 'relative' } },
+            h('div', { ref: gridRef, role: 'grid', 'aria-label': __alloFmtT('stem.echotrainer.mys_grid', 'Your map, {n} by {n}. Arrow keys move, Enter marks a square as solid or empty.', { n: N }), 'aria-rowcount': N, 'aria-colcount': N, onKeyDown: onKey, style: { outline: '2px solid ' + (u.contrast ? '#ffff00' : u.soft) } }, rows), me))),
+        h('div', { style: { flex: '1 1 240px', minWidth: 0 } },
+          h('p', { style: Object.assign({}, u.p, { margin: 0, fontWeight: 700 }) }, __alloFmtT('stem.echotrainer.mys_at', 'The arrow is you: row {r}, column {c}, facing {dir}. It moves when you click.', { r: Math.floor(at / N) + 1, c: at % N + 1, dir: props.dir })),
+          count ? h('div', { 'data-echotrainer-count': 'true', style: { marginTop: '8px' } },
+            h('p', { style: u.small }, __alloT('stem.echotrainer.mys_count', 'Counted for you on level 1. The nearest surface in your last click:')),
+            h('ul', { style: { margin: '4px 0 0 0', paddingLeft: '18px', fontSize: '14px', color: u.ink } }, ['ahead', 'left', 'right'].map(function (k) { var e = last[k]; return h('li', { key: k }, e ? __alloFmtT('stem.echotrainer.mys_count_row', '{side}: {ms} ms, about {n} squares', { side: side[k], ms: e.ms, n: X.squares(e.ms) }) : __alloFmtT('stem.echotrainer.echo_side_none', '{side}: no echo', { side: side[k] })); }))) : null,
+          m.said && !m.shown ? h('p', { 'data-echotrainer-mys-said': 'true', style: Object.assign({}, u.p, { marginTop: '10px', fontWeight: 700 }) }, words(res, false)) : null,
+          m.shown ? h('ul', { style: { listStyle: 'none', margin: '10px 0 0 0', padding: 0, display: 'grid', gap: '6px', fontSize: '14px', color: u.ink } }, [['hit', __alloT('stem.echotrainer.mys_k_hit', 'Solid, and you marked it')], ['miss', __alloT('stem.echotrainer.mys_k_miss', 'Solid, and you missed it')], ['extra', __alloT('stem.echotrainer.mys_k_extra', 'Empty, but you marked it')]].map(function (k) { return h('li', { key: k[0], style: { display: 'flex', gap: '8px', alignItems: 'center' } }, chip(k[0], '22px'), k[1]); })) : null,
+          etRow(h, m.shown ? [
+            h('button', { key: 'n', type: 'button', 'data-echotrainer-mys-new': 'true', onClick: function () { props.onNew(m.lv); }, style: u.btn('primary') }, __alloT('stem.echotrainer.mys_again', 'Another mystery room')),
+            m.lv < X.LEVELS ? h('button', { key: 'u', type: 'button', onClick: function () { props.onNew(m.lv + 1); }, style: u.btn('plain') }, __alloFmtT('stem.echotrainer.mys_level', 'Level {n}', { n: m.lv + 1 })) : null,
+            h('button', { key: 'l', type: 'button', onClick: props.onLeave, style: u.btn('plain') }, __alloT('stem.echotrainer.mys_leave', 'Back to the Simple Room'))
+          ] : [
+            h('button', { key: 'c', type: 'button', 'data-echotrainer-mys-check': 'true', disabled: !m.marks.length || m.said, onClick: function () { check(false); }, style: Object.assign(u.btn('primary'), m.marks.length && !m.said ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, __alloFmtT('stem.echotrainer.mys_check', 'Check my map (checks left: {n})', { n: left })),
+            h('button', { key: 'k', type: 'button', 'data-echotrainer-mys-click': 'true', onClick: props.onClick, style: u.btn('plain') }, __alloT('stem.echotrainer.click_space', '🔊 Click (Space)')),
+            etBigBtn(h, __alloT, u, big, setBig),
+            h('button', { key: 'e', type: 'button', disabled: !m.marks.length, onClick: function () { props.onChange({ marks: [], said: false }); }, style: Object.assign(u.btn('plain'), m.marks.length ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, __alloT('stem.echotrainer.mys_wipe', 'Clear my map')),
+            h('button', { key: 's', type: 'button', 'data-echotrainer-mys-show': 'true', onClick: function () { check(true); }, style: u.btn('plain') }, __alloT('stem.echotrainer.mys_show', 'Show the real room')),
+            h('button', { key: 'l', type: 'button', onClick: props.onLeave, style: u.btn('plain') }, __alloT('stem.echotrainer.mys_leave', 'Back to the Simple Room'))
+          ], { marginTop: '12px' }),
+          h('p', { style: Object.assign({}, u.small, { marginTop: '10px' }) }, __alloT('stem.echotrainer.mys_real', 'Survey ships map the sea floor in the same way: they send a sound down, time the echo, and mark how deep it is at that place.')))));
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // ROOM BUILDER panel
+  // ══════════════════════════════════════════════════════════
+  function EchoRoomBuilder(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, __alloFmtT = props.tFmt, u = props.ui, R = EchoModel.room, N = R.N;
+    var room = React.useMemo(function () { return R.decode(props.draft).room || R.example(); }, [props.draft]);
+    var roomRef = React.useRef(room); roomRef.current = room;
+    var undoRef = React.useRef([]), gridRef = React.useRef(null), dragRef = React.useRef(-1), focusRef = React.useRef(false);
+    var _c = React.useState(room.start), cur = _c[0], setCur = _c[1];
+    var _tool = React.useState('wall'), tool = _tool[0], setTool = _tool[1];
+    var _mat = React.useState('concrete'), mat = _mat[0], setMat = _mat[1];
+    var _say = React.useState(''), say = _say[0], setSay = _say[1];
+    var _in = React.useState(''), typed = _in[0], setTyped = _in[1];
+    var _err = React.useState(''), err = _err[0], setErr = _err[1];
+    var _big = React.useState(false), big = _big[0], setBig = _big[1];
+    var check = React.useMemo(function () { return R.validate(room); }, [room]);
+    var code = R.encode(room), placed = R.count(room);
+    var MAT = { concrete: __alloT('stem.echotrainer.build_concrete', 'Concrete'), wood: __alloT('stem.echotrainer.build_wood', 'Wood'), glass: __alloT('stem.echotrainer.build_glass', 'Glass'), metal: __alloT('stem.echotrainer.build_metal', 'Metal'), curtain: __alloT('stem.echotrainer.build_curtain', 'Curtain') };
+    var INK = { concrete: ['#94a3b8', '#0f172a'], wood: ['#92400e', '#ffffff'], glass: ['#a5f3fc', '#0f172a'], metal: ['#475569', '#ffffff'], curtain: ['#7e22ce', '#ffffff'] };
+    var TOOL = { wall: __alloT('stem.echotrainer.build_t_wall', 'Wall block'), pillar: __alloT('stem.echotrainer.build_t_pillar', 'Round pillar'), start: __alloT('stem.echotrainer.build_t_start', 'Start'), beacon: __alloT('stem.echotrainer.build_t_beacon', 'Beacon'), erase: __alloT('stem.echotrainer.build_t_erase', 'Erase') };
+    var WHY = {
+      taken: __alloT('stem.echotrainer.build_taken', 'The start and the beacon cannot share a square with anything.'),
+      keep: __alloT('stem.echotrainer.build_keep', 'Every room needs a start and a beacon. Move them instead of erasing them.'),
+      full: __alloFmtT('stem.echotrainer.build_full', 'That is the most a room can hold ({n} pieces). Erase one first.', { n: R.MAX_ITEMS }),
+      outside: ''
+    };
+    React.useEffect(function () {
+      if (!focusRef.current) return; focusRef.current = false;
+      var el = gridRef.current && gridRef.current.querySelector('[data-cell="' + cur + '"]'); if (el) el.focus();
+    }, [cur]);
+    function what(idx, rm) {
+      var v = rm.cells[idx];
+      if (idx === rm.start) return TOOL.start;
+      if (idx === rm.goal) return TOOL.beacon;
+      if (!v) return __alloT('stem.echotrainer.build_empty', 'Empty');
+      return v < 6 ? __alloFmtT('stem.echotrainer.build_is_wall', '{material} wall', { material: MAT[R.MATS[v - 1]] }) : __alloFmtT('stem.echotrainer.build_is_pillar', '{material} pillar', { material: MAT[R.MATS[v - 6]] });
+    }
+    function save(next) { roomRef.current = next; if (props.onDraft) props.onDraft(R.encode(next)); }
+    function paint(idx, withTool, quiet) {
+      var was = roomRef.current, res = R.paint(was, idx, withTool || tool, mat);
+      if (res.why) { if (WHY[res.why]) { setSay(WHY[res.why]); } return; }
+      if (R.encode(res.room) === R.encode(was)) return;
+      undoRef.current = undoRef.current.concat([R.encode(was)]).slice(-40);
+      setSay(quiet ? '' : __alloFmtT('stem.echotrainer.build_now', 'Row {r}, column {c}: {what}.', { r: Math.floor(idx / N) + 1, c: idx % N + 1, what: what(idx, res.room) }));
+      save(res.room);
+    }
+    function undo() { var last = undoRef.current.pop(); if (!last) return; var back = R.decode(last).room; if (back) { setSay(__alloT('stem.echotrainer.build_undone', 'Undone.')); save(back); } }
+    function replace(next, msg) { undoRef.current = undoRef.current.concat([R.encode(roomRef.current)]).slice(-40); setSay(msg); setCur(next.start); save(next); }
+    function move(dx, dy, keepFocus) {
+      var c = Math.max(0, Math.min(N - 1, cur % N + dx)), r = Math.max(0, Math.min(N - 1, Math.floor(cur / N) + dy)), to = r * N + c;
+      if (keepFocus) focusRef.current = to !== cur;
+      else setSay(__alloFmtT('stem.echotrainer.build_now', 'Row {r}, column {c}: {what}.', { r: r + 1, c: c + 1, what: what(to, room) }));
+      setCur(to);
+    }
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = e.key, step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], Home: [-N, 0], End: [N, 0] }[k];
+      if (step) { e.preventDefault(); move(step[0], step[1], true); return; }
+      if (k === 'Enter' || k === ' ') { e.preventDefault(); if (!e.repeat) paint(cur); return; }
+      if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); paint(cur, 'erase'); }
+    }
+    function cellAt(e) { var el = document.elementFromPoint ? document.elementFromPoint(e.clientX, e.clientY) : null; var c = el && el.closest ? el.closest('[data-cell]') : null; return c && gridRef.current && gridRef.current.contains(c) ? Number(c.getAttribute('data-cell')) : -1; }
+    // A mouse can draw by dragging. A finger places one square per tap, so the page can still be scrolled over the grid.
+    function onDown(e) { if (e.pointerType !== 'mouse' || e.button !== 0) return; var c = cellAt(e); if (c < 0) return; dragRef.current = c; setCur(c); paint(c); }
+    function onDrag(e) { if (dragRef.current < 0 || e.pointerType !== 'mouse') return; if (!(e.buttons & 1)) { dragRef.current = -1; return; } var c = cellAt(e); if (c >= 0 && c !== dragRef.current) { dragRef.current = c; setCur(c); paint(c, null, true); } }
+    function onTap(e, idx) { if (dragRef.current >= 0) { dragRef.current = -1; return; } setCur(idx); paint(idx); }
+    function load() {
+      var got = R.decode(typed);
+      var msg = got.error === 'empty' ? __alloT('stem.echotrainer.code_empty', 'Paste or type a room code first.')
+        : got.error === 'tooLong' || got.error === 'notCode' ? __alloT('stem.echotrainer.code_not', 'That is not a room code. A room code starts with ECHO1.')
+        : got.error === 'version' ? __alloT('stem.echotrainer.code_version', 'That code was made by a different version of this tool, so it cannot be opened here.')
+        : got.error === 'letters' ? __alloT('stem.echotrainer.code_letters', 'There is a sign in that code that room codes never use. Check it and try again.')
+        : got.error === 'check' ? __alloT('stem.echotrainer.code_check', 'A letter or number is wrong or missing. Check the code and try again.')
+        : got.error ? __alloT('stem.echotrainer.code_broken', 'That code does not describe a room that can be built.') : '';
+      if (!msg && !R.validate(got.room).ok) msg = __alloT('stem.echotrainer.code_noway', 'In that room the beacon cannot be reached, or it is right beside the start. Ask your partner to fix it.');
+      setErr(msg);
+      if (!msg && props.onExplore) props.onExplore(R.encode(got.room), true);
+    }
+    var status = check.ok ? __alloFmtT('stem.echotrainer.build_ok', 'Ready. The beacon can be reached, and the shortest way is about {m} m.', { m: check.shortestM })
+      : check.problem === 'tooClose' ? __alloT('stem.echotrainer.build_close', 'Not ready: the beacon is too close to the start. Leave at least two squares between them.')
+      : __alloT('stem.echotrainer.build_noway', 'Not ready: there is no way from the start to the beacon. Open a gap. Squares that touch only at a corner do not leave room to pass.');
+    function arrow(label, dx, dy, d) { return h('button', { key: label, type: 'button', 'aria-label': label, onClick: function () { move(dx, dy, false); }, style: Object.assign(u.btn('plain'), { width: '44px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }) }, h('svg', { viewBox: '0 0 24 24', width: 20, height: 20, 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: d, fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round' }))); }
+    var rows = [];
+    for (var rr = 0; rr < N; rr++) (function (r) {
+      var cells = [];
+      for (var cc = 0; cc < N; cc++) (function (c) {
+        var idx = r * N + c, v = room.cells[idx], m = v ? R.MATS[(v - 1) % 5] : null, isCur = idx === cur;
+        var face = idx === room.start ? '\u25B2' : idx === room.goal ? '\u2605' : (m ? String((v - 1) % 5 + 1) : ''); // the number on the material's own button: first letters clash (Concrete, Curtain)
+        cells.push(h('div', { key: c, role: 'gridcell', 'data-cell': idx, tabIndex: isCur ? 0 : -1, 'aria-label': __alloFmtT('stem.echotrainer.build_cell', 'Row {r}, column {c}: {what}', { r: r + 1, c: c + 1, what: what(idx, room) }), onClick: function (e) { onTap(e, idx); }, onFocus: function () { if (idx !== cur) setCur(idx); },
+          style: { position: 'relative', aspectRatio: '1 / 1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'clamp(11px, 3.2vw, 14px)', fontWeight: 800, lineHeight: 1, userSelect: 'none', cursor: 'pointer', boxSizing: 'border-box',
+            border: '1px solid ' + (u.contrast ? '#6b6b00' : u.line), outline: isCur ? '3px solid ' + u.accent : 'none', outlineOffset: '-3px', zIndex: isCur ? 1 : 0,
+            backgroundColor: u.well, color: idx === room.goal ? (u.contrast ? '#ffff00' : (u.dark ? '#fde047' : '#854d0e')) : u.ink } },
+          (v || idx === room.start) ? h('span', { 'aria-hidden': 'true', style: { width: v >= 6 ? '78%' : '100%', height: v >= 6 ? '78%' : '100%', borderRadius: v >= 6 ? '50%' : 0, boxSizing: 'border-box', // a span: the contrast theme paints every div black
+            border: v && u.contrast ? '3px solid #ffffff' : 'none', // that theme also forces yellow text, which vanishes on the light fills: outline and number instead
+            backgroundColor: v ? (u.contrast ? '#000000' : INK[m][0]) : u.ink, color: v ? INK[m][1] : u.panel, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, face) : h('span', { 'aria-hidden': 'true' }, face)));
+      })(cc);
+      rows.push(h('div', { key: r, role: 'row', style: { display: 'grid', gridTemplateColumns: 'repeat(' + N + ', minmax(0, 1fr))' } }, cells));
+    })(rr);
+    var field = { minHeight: '44px', padding: '8px 10px', borderRadius: '10px', fontSize: '14px', fontFamily: 'monospace', width: '100%', boxSizing: 'border-box', backgroundColor: u.well, color: u.ink, border: (u.contrast ? '2px' : '1px') + ' solid ' + (u.contrast ? '#ffff00' : (u.dark ? '#64748b' : '#64748b')) };
+    return h('div', { 'data-echotrainer-builder': 'true', style: u.card },
+      h('p', { style: Object.assign({}, u.p, { margin: 0 }) }, __alloT('stem.echotrainer.build_intro', 'Design a room, then explore it by ear, or give the code to a partner who has never seen it. Each square is 3 m wide. Built rooms are for practice: they earn no XP and do not open places.')),
+      h('div', { style: { display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start', marginTop: '10px' } },
+        h('div', { style: { flex: '1 1 280px', maxWidth: big ? '100%' : '440px', minWidth: 0 } },
+          etGridBox(h, big, h('div', { ref: gridRef, role: 'grid', 'aria-label': __alloFmtT('stem.echotrainer.build_grid', 'Room grid, {n} by {n}. Arrow keys move, Enter places the chosen piece, Delete erases.', { n: N }), 'aria-rowcount': N, 'aria-colcount': N, onKeyDown: onKey, onPointerDown: onDown, onPointerMove: onDrag, style: { border: '2px solid ' + (u.contrast ? '#ffff00' : u.soft), borderRadius: '4px', overflow: 'hidden' } }, rows)),
+          h('p', { role: 'status', style: Object.assign({}, u.small, { minHeight: '19px' }) }, say),
+          etRow(h, [
+            arrow(__alloT('stem.echotrainer.build_left', 'Move left'), -1, 0, 'M15 5 L8 12 L15 19'), arrow(__alloT('stem.echotrainer.build_up', 'Move up'), 0, -1, 'M5 15 L12 8 L19 15'), arrow(__alloT('stem.echotrainer.build_down', 'Move down'), 0, 1, 'M5 9 L12 16 L19 9'), arrow(__alloT('stem.echotrainer.build_right', 'Move right'), 1, 0, 'M9 5 L16 12 L9 19'),
+            h('button', { key: 'put', type: 'button', onClick: function () { paint(cur); }, style: u.btn('plain') }, tool === 'erase' ? __alloT('stem.echotrainer.build_erase_here', 'Erase here') : __alloT('stem.echotrainer.build_place', 'Place here')),
+            etBigBtn(h, __alloT, u, big, setBig)
+          ], { gap: '6px' })),
+        h('div', { style: { flex: '1 1 240px', minWidth: 0 } },
+          h('div', { role: 'group', 'aria-label': __alloT('stem.echotrainer.build_pieces', 'What to place'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, ['wall', 'pillar', 'start', 'beacon', 'erase'].map(function (k) {
+            return h('button', { key: k, type: 'button', 'data-echotrainer-tool': k, 'aria-pressed': tool === k ? 'true' : 'false', onClick: function () { setTool(k); }, style: u.btn('plain', tool === k) }, (k === 'start' ? '\u25B2 ' : k === 'beacon' ? '\u2605 ' : '') + TOOL[k]);
+          })),
+          h('div', { role: 'group', 'aria-label': __alloT('stem.echotrainer.build_mats', 'Material'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px' } }, R.MATS.map(function (m, mi) {
+            return h('button', { key: m, type: 'button', 'data-echotrainer-material': m, 'aria-pressed': mat === m ? 'true' : 'false', onClick: function () { setMat(m); if (tool !== 'wall' && tool !== 'pillar') setTool('wall'); }, style: u.btn('plain', mat === m) }, h('span', { 'aria-hidden': 'true', style: Object.assign({ display: 'inline-block', boxSizing: 'border-box', width: '20px', height: '20px', lineHeight: '20px', textAlign: 'center', fontSize: '13px', fontWeight: 800, borderRadius: '4px', marginRight: '7px' }, u.contrast ? { lineHeight: '16px', border: '2px solid currentColor', backgroundColor: 'transparent' } : { backgroundColor: INK[m][0], color: INK[m][1] }) }, mi + 1), MAT[m]);
+          })),
+          h('p', { style: u.small }, __alloT('stem.echotrainer.build_mat_note', 'Concrete, wood, glass and metal are hard and send back most of the sound. Curtain is soft and soaks up most of it.')),
+          etRow(h, [
+            h('button', { key: 'u', type: 'button', disabled: !undoRef.current.length, onClick: undo, style: Object.assign(u.btn('plain'), undoRef.current.length ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, __alloT('stem.echotrainer.build_undo', 'Undo')),
+            h('button', { key: 'c', type: 'button', onClick: function () { replace(R.empty(), __alloT('stem.echotrainer.build_cleared', 'The room is empty now. Undo brings it back.')); }, style: u.btn('plain') }, __alloT('stem.echotrainer.build_clear', 'Empty room')),
+            h('button', { key: 'e', type: 'button', onClick: function () { replace(R.example(), __alloT('stem.echotrainer.build_ex_done', 'Example room loaded. Undo brings yours back.')); }, style: u.btn('plain') }, __alloT('stem.echotrainer.build_ex', 'Example room'))
+          ], { marginTop: '8px' }),
+          h('p', { 'data-echotrainer-build-status': check.ok ? 'ok' : check.problem, role: 'status', style: Object.assign({}, u.p, { marginTop: '10px', fontWeight: 700, color: check.ok ? u.good : u.warn }) }, status),
+          h('p', { style: u.small }, __alloFmtT('stem.echotrainer.build_used', 'Pieces used: {n} of {max}.', { n: placed, max: R.MAX_ITEMS })),
+          h('button', { type: 'button', 'data-echotrainer-explore': 'true', disabled: !check.ok || !props.ready, onClick: function () { if (props.onExplore) props.onExplore(code, false); }, style: Object.assign(u.btn('primary'), { marginTop: '8px' }, (check.ok && props.ready) ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, __alloT('stem.echotrainer.build_go', 'Explore my room by ear')),
+          props.ready ? null : h('p', { style: Object.assign({}, u.small, { fontWeight: 700, color: u.warn }) }, __alloT('stem.echotrainer.ear_ack_first', 'Read and accept the safety notice at the top first.')))),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '14px', marginTop: '14px', paddingTop: '12px', borderTop: '1px solid ' + u.line } },
+        h('div', { style: { minWidth: 0 } },
+          h('label', { style: { display: 'block', fontSize: '14px', fontWeight: 700, color: u.ink } }, __alloT('stem.echotrainer.code_mine', 'Code for this room'),
+            h('input', { type: 'text', readOnly: true, value: code, 'data-echotrainer-code': 'true', onFocus: function (e) { e.target.select(); }, style: Object.assign({ marginTop: '4px' }, field) })),
+          h('button', { type: 'button', disabled: !check.ok, onClick: function () { if (props.onCopy) props.onCopy(code); }, style: Object.assign(u.btn('plain'), { marginTop: '8px' }, check.ok ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, __alloT('stem.echotrainer.code_copy', 'Copy the code')),
+          h('p', { style: u.small }, __alloT('stem.echotrainer.code_note', 'The code holds only the room: no name and nothing about you.'))),
+        h('div', { style: { minWidth: 0 } },
+          h('label', { style: { display: 'block', fontSize: '14px', fontWeight: 700, color: u.ink } }, __alloT('stem.echotrainer.code_theirs', 'Code from a partner'),
+            h('input', { type: 'text', value: typed, maxLength: 400, autoComplete: 'off', autoCapitalize: 'characters', spellCheck: false, 'data-echotrainer-code-in': 'true', 'aria-invalid': err ? 'true' : undefined, 'aria-describedby': 'echotrainer-code-msg', onChange: function (e) { setTyped(e.target.value); if (err) setErr(''); }, onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); if (props.ready) load(); } }, style: Object.assign({ marginTop: '4px' }, field) })),
+          h('button', { type: 'button', 'data-echotrainer-code-go': 'true', disabled: !props.ready, onClick: load, style: Object.assign(u.btn('plain'), { marginTop: '8px' }, props.ready ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, __alloT('stem.echotrainer.code_go', "Explore my partner's room")),
+          h('p', { id: 'echotrainer-code-msg', role: err ? 'alert' : undefined, style: Object.assign({}, u.small, err ? { fontWeight: 700, color: u.warn } : {}) }, err || __alloT('stem.echotrainer.code_hidden', 'You will not see the room first. Its map appears after you find the beacon.')))));
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // WAVELENGTH panel: how animals and machines do it
+  // ══════════════════════════════════════════════════════════
+  // ══════════════════════════════════════════════════════════
+  // FIX A NOISY ROOM: choose materials, test the ring time, hear the room before and after
+  // ══════════════════════════════════════════════════════════
+  // Absorption at 500, 1000 and 2000 Hz from the same table as ECHO_MATERIALS (Hall, Musical Acoustics 2nd ed.,
+  // Table 15.1, https://hyperphysics.gsu.edu/hbase/Acoustic/revmod.html). Walls are painted concrete block; the
+  // curtains are medium velour. Ring time is Sabine's formula in each band. The two classroom targets are from
+  // ANSI/ASA S12.60 (0.6 s up to 283 m3; 0.3 s for students with hearing loss). The other targets and all points are made up.
+  var EchoNoise = (function () {
+    var BANDS = [500, 1000, 2000], WALL = [0.06, 0.07, 0.1], CURTAIN = [0.5, 0.7, 0.7], CURTAIN_PTS = 2, MAX_TESTS = 12;
+    var FLOORS = [{ id: 'vinyl', a: [0.03, 0.03, 0.03], pts: 0 }, { id: 'wood', a: [0.2, 0.2, 0.15], pts: 3 }, { id: 'carpet', a: [0.15, 0.4, 0.6], pts: 4 }, { id: 'felt', a: [0.4, 0.5, 0.6], pts: 6 }];
+    var CEILS = [{ id: 'plaster', a: [0.1, 0.05, 0.04], pts: 0 }, { id: 'soft', a: [0.5, 0.6, 0.7], pts: 5 }, { id: 'glued', a: [0.7, 0.8, 0.6], pts: 6 }, { id: 'hung', a: [0.6, 0.7, 0.7], pts: 7 }];
+    var ROOMS = [
+      { id: 'classroom', l: 9, w: 7, h: 3, lo: 0, hi: 0.6, pts: 9 },
+      { id: 'cafeteria', l: 20, w: 12, h: 4, lo: 0, hi: 0.8, pts: 9, hardFloor: true },
+      { id: 'music', l: 11, w: 9, h: 5, lo: 0.9, hi: 1.3, pts: 8 },
+      { id: 'hearing', l: 9, w: 7, h: 3, lo: 0, hi: 0.3, pts: 18 }
+    ];
+    function roomOf(id) { for (var i = 0; i < ROOMS.length; i++) if (ROOMS[i].id === id) return ROOMS[i]; return null; }
+    // A plan is [floor, ceiling, quarters of the walls with curtains].
+    function planOk(room, p) { return Array.isArray(p) && p.length === 3 && p.every(function (v) { return typeof v === 'number' && v % 1 === 0 && v >= 0; }) && p[0] < 4 && p[1] < 4 && p[2] <= 4 && !(room.hardFloor && p[0] > 1); }
+    function calc(room, p) {
+      var flat = room.l * room.w, wall = 2 * (room.l + room.w) * room.h, volume = flat * room.h, q = p[2] / 4;
+      var parts = BANDS.map(function (_, i) { return [flat * FLOORS[p[0]].a[i], flat * CEILS[p[1]].a[i], wall * (1 - q) * WALL[i], wall * q * CURTAIN[i]]; });
+      var soak = parts.map(function (a) { return a[0] + a[1] + a[2] + a[3]; });
+      var rt = soak.map(function (a) { return 0.161 * volume / a; }), long = Math.max.apply(null, rt), short = Math.min.apply(null, rt);
+      var cost = FLOORS[p[0]].pts + CEILS[p[1]].pts + p[2] * CURTAIN_PTS;
+      return { volume: volume, flat: flat, wall: wall, parts: parts, soak: soak, rt: rt, long: long, short: short, longAt: rt.indexOf(long), shortAt: rt.indexOf(short), cost: cost,
+        meets: long <= room.hi && short >= room.lo, paid: cost <= room.pts, ok: long <= room.hi && short >= room.lo && cost <= room.pts };
+    }
+    function same(a, b) { return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; }
+    // Saved: { at, rooms: { id: { p: plan, t: [tested plans] } }, done: { id: 1 } }
+    function clean(raw) {
+      var src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, rs = src.rooms && typeof src.rooms === 'object' ? src.rooms : {}, dn = src.done && typeof src.done === 'object' ? src.done : {};
+      var out = { at: roomOf(src.at) ? src.at : 'classroom', rooms: {}, done: {} };
+      ROOMS.forEach(function (r) {
+        var o = rs[r.id] && typeof rs[r.id] === 'object' ? rs[r.id] : {};
+        out.rooms[r.id] = { p: planOk(r, o.p) ? o.p.slice() : [0, 0, 0], t: (Array.isArray(o.t) ? o.t : []).filter(function (p) { return planOk(r, p); }).slice(-MAX_TESTS).map(function (p) { return p.slice(); }) };
+        if (dn[r.id]) out.done[r.id] = 1;
+      });
+      return out;
+    }
+    // What a clap or a row of quick notes sounds like with nothing around it.
+    function dry(kind, fs) {
+      var i, n, out;
+      if (kind === 'clap') {
+        n = Math.floor(fs * 0.03); out = new Float32Array(n);
+        for (i = 0; i < n; i++) out[i] = (Math.random() * 2 - 1) * Math.exp(-i / (fs * 0.004));
+        return out;
+      }
+      var notes = [262, 330, 392, 330, 294, 349, 440, 392], step = 0.17;
+      n = Math.floor(fs * (notes.length * step)); out = new Float32Array(n);
+      notes.forEach(function (f, k) {
+        var from = Math.floor(k * step * fs), len = Math.floor(0.1 * fs);
+        for (var j = 0; j < len && from + j < n; j++) {
+          var t = j / fs, env = Math.min(1, t / 0.006) * Math.exp(-t / 0.035), v = 0;
+          for (var m = 1; m <= 7; m++) v += Math.sin(2 * Math.PI * f * m * t) / (1 + Math.abs(m * f - 1000) / 500);
+          out[from + j] += v * env * 0.4;
+        }
+      });
+      return out;
+    }
+    // The room's answer to one very short knock: noise in three bands, each fading 60 dB in its own ring time.
+    // The start loudness is the same for every plan in one room; a softer room is quieter because its sound ends sooner.
+    function impulse(fs, room, rt) {
+      var start = calc(room, [0, 0, 0]).rt, free = 4 * room.l * room.w * room.h / (2 * room.l * room.w + 2 * (room.l + room.w) * room.h), pre = Math.floor(free / 343 * fs);
+      var n = pre + Math.floor(fs * Math.min(4.5, Math.max.apply(null, rt) * 1.05)), out = new Float32Array(n);
+      var level = Math.sqrt(13.8 / (fs * (start[0] + start[1] + start[2])));
+      BANDS.forEach(function (hz, b) {
+        // A band-pass filter two octave-halves wide around hz.
+        var w0 = 2 * Math.PI * hz / fs, al = Math.sin(w0) / 2.83, a0 = 1 + al, b0 = al / a0, a1 = -2 * Math.cos(w0) / a0, a2 = (1 - al) / a0;
+        var x1 = 0, x2 = 0, y1 = 0, y2 = 0, len = n - pre, raw = new Float32Array(len), pow = 0, i;
+        for (i = -400; i < len; i++) {
+          var x = Math.random() * 2 - 1, y = b0 * (x - x2) - a1 * y1 - a2 * y2;
+          x2 = x1; x1 = x; y2 = y1; y1 = y;
+          if (i >= 0) { raw[i] = y; pow += y * y; }
+        }
+        var g = level / Math.sqrt(pow / len), fade = Math.exp(-6.908 / (rt[b] * fs)), e = 1;
+        for (i = 0; i < len; i++) { out[pre + i] += raw[i] * g * e; e *= fade; }
+      });
+      return out;
+    }
+    return { BANDS: BANDS, WALL: WALL, CURTAIN: CURTAIN, CURTAIN_PTS: CURTAIN_PTS, MAX_TESTS: MAX_TESTS, FLOORS: FLOORS, CEILS: CEILS, ROOMS: ROOMS, roomOf: roomOf, planOk: planOk, calc: calc, same: same, clean: clean, dry: dry, impulse: impulse };
+  })();
+
+  function EchoNoisyRoom(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, __alloFmtT = props.tFmt, u = props.ui, N = EchoNoise;
+    var _snd = React.useState('notes'), snd = _snd[0], setSnd = _snd[1];
+    var _msg = React.useState(''), msg = _msg[0], setMsg = _msg[1];
+    var _just = React.useState(false), just = _just[0], setJust = _just[1]; // tested since this room was opened
+    var saved = N.clean(props.saved), room = N.roomOf(saved.at), mine = saved.rooms[room.id], plan = mine.p, tests = mine.t;
+    React.useEffect(function () { return function () { if (props.onStop) props.onStop(); }; }, []);
+    var first = N.calc(room, [0, 0, 0]), last = tests.length ? tests[tests.length - 1] : null, now = last ? N.calc(room, last) : null;
+    var fresh = !!last && N.same(last, plan), cost = N.calc(room, plan).cost, done = !!saved.done[room.id];
+    var s2 = function (v) { return v.toFixed(2); };
+    var names = {
+      classroom: __alloT('stem.echotrainer.nr_classroom', 'Classroom'), cafeteria: __alloT('stem.echotrainer.nr_cafeteria', 'Cafeteria'), music: __alloT('stem.echotrainer.nr_music', 'Music room'), hearing: __alloT('stem.echotrainer.nr_hearing', 'Classroom for hard of hearing students'),
+      vinyl: __alloT('stem.echotrainer.nr_vinyl', 'Vinyl tiles'), wood: __alloT('stem.echotrainer.nr_wood', 'Wooden floor'), carpet: __alloT('stem.echotrainer.nr_carpet', 'Thick carpet'), felt: __alloT('stem.echotrainer.nr_felt', 'Thick carpet on felt'),
+      plaster: __alloT('stem.echotrainer.nr_plaster', 'Plain plaster'), soft: __alloT('stem.echotrainer.nr_soft', 'Acoustic plaster'), glued: __alloT('stem.echotrainer.nr_glued', 'Acoustic tiles, glued on'), hung: __alloT('stem.echotrainer.nr_hung', 'Acoustic tiles, hung lower')
+    };
+    var share = [__alloT('stem.echotrainer.nr_q0', 'None'), __alloT('stem.echotrainer.nr_q1', 'A quarter'), __alloT('stem.echotrainer.nr_q2', 'Half'), __alloT('stem.echotrainer.nr_q3', 'Three quarters'), __alloT('stem.echotrainer.nr_q4', 'All the walls')];
+    var pitch = [__alloT('stem.echotrainer.nr_b0', 'Low (500 Hz)'), __alloT('stem.echotrainer.nr_b1', 'Middle (1000 Hz)'), __alloT('stem.echotrainer.nr_b2', 'High (2000 Hz)')];
+    var story = {
+      classroom: __alloT('stem.echotrainer.nr_s_classroom', 'A new classroom with a hard floor, a hard ceiling and hard walls. Every word rings on and covers the next one.'),
+      cafeteria: __alloT('stem.echotrainer.nr_s_cafeteria', 'It is so loud here that people shout, and that makes it louder. Food gets spilled, so carpet is not allowed.'),
+      music: __alloT('stem.echotrainer.nr_s_music', 'Here some ring is good. Too much turns fast music into a blur, and too little makes it sound dull.'),
+      hearing: __alloT('stem.echotrainer.nr_s_hearing', 'The same classroom as the first one. Hearing aids make the ring louder too, so these students need a much shorter one. You get more points.')
+    };
+    var target = room.lo ? __alloFmtT('stem.echotrainer.nr_target_band', '{a} to {b} seconds at every pitch', { a: room.lo, b: room.hi }) : __alloFmtT('stem.echotrainer.nr_target', '{b} seconds or less at every pitch', { b: room.hi });
+    function save(patch, id) {
+      var rooms = Object.assign({}, saved.rooms); rooms[room.id] = Object.assign({}, mine, patch);
+      props.onSave({ at: id || saved.at, rooms: rooms, done: saved.done });
+    }
+    function choose(i, v) { var p = plan.slice(); p[i] = v; setMsg(''); save({ p: p }); }
+    function test() {
+      var r = N.calc(room, plan), t = tests.concat([plan.slice()]).slice(-N.MAX_TESTS), rooms = Object.assign({}, saved.rooms), dn = Object.assign({}, saved.done), isNew = r.ok && !dn[room.id];
+      rooms[room.id] = { p: plan.slice(), t: t };
+      if (r.ok) dn[room.id] = 1;
+      setMsg(''); setJust(true);
+      props.onSave({ at: saved.at, rooms: rooms, done: dn });
+      if (isNew && props.onDone) props.onDone(room.id);
+    }
+    function hear(p) {
+      var ok = props.onPlay && props.onPlay(snd, room, N.calc(room, p).rt);
+      setMsg(ok ? '' : __alloT('stem.echotrainer.nr_no_sound', 'Sound is not available right now. The chart shows the same thing.'));
+    }
+    // Words for the last test
+    var verdict = '';
+    if (now) {
+      if (now.ok) verdict = __alloFmtT('stem.echotrainer.nr_ok', 'It works! The longest ring is {s} seconds, and you spent {c} of {m} points.', { s: s2(now.long), c: now.cost, m: room.pts });
+      else if (now.long > room.hi) verdict = __alloFmtT('stem.echotrainer.nr_long', 'Still too much ring: {s} seconds at the pitch "{p}". Which material soaks up a lot at that pitch? The list below shows it.', { s: s2(now.long), p: pitch[now.longAt] });
+      else if (now.short < room.lo) verdict = __alloFmtT('stem.echotrainer.nr_short', 'Now it is too dull: only {s} seconds at the pitch "{p}". Take some soft material out.', { s: s2(now.short), p: pitch[now.shortAt] });
+      else verdict = __alloFmtT('stem.echotrainer.nr_poor', 'The sound is right, but it costs {c} points and you have {m}. Can you do it for less?', { c: now.cost, m: room.pts });
+    }
+    // How many decibels quieter the ring of one steady noise gets (rough, from the soaked-up area at 1000 Hz).
+    var quieter = now ? Math.round(10 * Math.log(now.soak[1] / first.soak[1]) / Math.LN10) : 0;
+    var head = function (t, id) { return h('h4', { id: id, style: { margin: '12px 0 4px 0', fontSize: '14px', fontWeight: 800, color: u.ink } }, t); };
+    var group = function (i, list, label) {
+      return h('div', { role: 'group', 'aria-label': label, 'data-echo-noise-part': i }, etRow(h, list.map(function (o, k) {
+        var barred = i === 0 && room.hardFloor && k > 1;
+        return h('button', { key: k, type: 'button', disabled: barred, 'aria-pressed': plan[i] === k ? 'true' : 'false', 'data-echo-noise-pick': i + '-' + k, onClick: function () { choose(i, k); }, style: Object.assign(u.btn('plain', plan[i] === k), barred ? { opacity: 0.55, cursor: 'not-allowed' } : {}) },
+          o.name + (barred ? ' (' + __alloT('stem.echotrainer.nr_barred', 'not allowed here') + ')' : ' · ' + (o.pts === 1 ? __alloT('stem.echotrainer.nr_pt', '1 point') : __alloFmtT('stem.echotrainer.nr_pts', '{n} points', { n: o.pts }))));
+      })));
+    };
+    // The room, seen from the door: ceiling, floor, three walls, and curtains on as many wall strips as you chose.
+    var dark = u.dark || u.contrast, line = u.contrast ? '#ffff00' : dark ? '#64748b' : '#64748b';
+    var FC = u.contrast ? ['#000000', '#3d2a00', '#4a004a', '#6b006b'] : ['#cbd5e1', '#c58a4b', '#7c6bb0', '#5b4a94'], CC = u.contrast ? ['#000000', '#1f1f1f', '#003d3d', '#005c5c'] : ['#f1f5f9', '#dbe7d3', '#c5dbe8', '#a9cbe0'];
+    var strips = ['0,0 35,17 35,113 0,140', '35,17 70,35 70,87 35,113', '70,35 105,35 105,87 70,87', '105,35 140,35 140,87 105,87', '140,35 175,35 175,87 140,87', '175,35 210,35 210,87 175,87', '210,35 245,17 245,113 210,87', '245,17 280,0 280,140 245,113'];
+    var order = [2, 5, 1, 6, 3, 4, 0, 7], lit = {}; order.slice(0, plan[2] * 2).forEach(function (k) { lit[k] = 1; });
+    var picture = h('svg', { viewBox: '0 0 280 140', role: 'img', style: { width: '100%', maxWidth: '340px', display: 'block', borderRadius: '8px', border: u.bw + u.line },
+      'aria-label': __alloFmtT('stem.echotrainer.nr_pic', 'Your plan. Floor: {f}. Ceiling: {c}. Curtains: {q}.', { f: names[N.FLOORS[plan[0]].id], c: names[N.CEILS[plan[1]].id], q: share[plan[2]] }) },
+      h('polygon', { points: '0,0 280,0 210,35 70,35', fill: CC[plan[1]], stroke: line }), h('polygon', { points: '0,140 280,140 210,87 70,87', fill: FC[plan[0]], stroke: line }),
+      strips.map(function (p, k) { return h('polygon', { key: k, points: p, fill: lit[k] ? (u.contrast ? '#7a0000' : '#a8324a') : (u.contrast ? '#000000' : k > 1 && k < 6 ? '#e8e2d4' : '#d6cfbf'), stroke: lit[k] ? (u.contrast ? '#ffffff' : '#7a2034') : line, strokeWidth: lit[k] ? 1.5 : 0.75 }); }));
+    // Ring time at each pitch: before, now, and the target.
+    var top = Math.max(1, Math.ceil(first.long)), X = function (v) { return 8 + Math.min(top, v) / top * 284; };
+    var halo = { fontSize: '11.5px', fontWeight: 700, paintOrder: 'stroke', stroke: u.well, strokeWidth: 4, strokeLinejoin: 'round' };
+    var chart = h('svg', { viewBox: '0 0 330 ' + (now ? 176 : 122), role: 'img', style: { width: '100%', maxWidth: '520px', display: 'block', backgroundColor: u.well, borderRadius: '8px' }, 'data-echo-noise-chart': 'true',
+      'aria-label': pitch.map(function (p, i) { return now ? __alloFmtT('stem.echotrainer.nr_chart_row', '{p}: {a} seconds before, {b} seconds in your last test.', { p: p, a: s2(first.rt[i]), b: s2(now.rt[i]) }) : __alloFmtT('stem.echotrainer.nr_chart_row0', '{p}: {a} seconds.', { p: p, a: s2(first.rt[i]) }); }).join(' ') + ' ' + __alloFmtT('stem.echotrainer.nr_chart_target', 'Target: {t}.', { t: target }) },
+      h('rect', { x: X(room.lo), y: 4, width: X(room.hi) - X(room.lo), height: now ? 168 : 114, fill: u.contrast ? '#003300' : dark ? '#14342a' : '#d9f5e3' }),
+      h('line', { x1: X(room.hi), x2: X(room.hi), y1: 4, y2: now ? 172 : 118, stroke: u.good, strokeWidth: 2, strokeDasharray: '4 3' }),
+      room.lo ? h('line', { x1: X(room.lo), x2: X(room.lo), y1: 4, y2: now ? 172 : 118, stroke: u.good, strokeWidth: 2, strokeDasharray: '4 3' }) : null,
+      pitch.map(function (p, i) {
+        var y = 8 + i * (now ? 55 : 37), row = function (v, yy, fill, k) { return h('g', { key: k }, h('rect', { x: 8, y: yy, width: X(v) - 8, height: 13, rx: 3, fill: fill }), h('text', { x: Math.min(300, X(v) + 4), y: yy + 11, style: halo, fill: u.ink }, s2(v))); };
+        return h('g', { key: i }, h('text', { x: 8, y: y + 11, style: halo, fill: u.ink }, p), row(first.rt[i], y + 16, u.contrast ? '#8a8a8a' : dark ? '#64748b' : '#94a3b8', 'a'), now ? row(now.rt[i], y + 32, u.path, 'b') : null);
+      }));
+    var cell = { textAlign: 'left', padding: '4px 6px 4px 0', borderBottom: '1px solid ' + u.faint }, pc = function (v) { return Math.round(v * 100) + '%'; };
+    var tbl = function (caption, cols, rows, mark) {
+      return etTable(h, h('table', { style: { display: 'table', overflowWrap: 'normal', wordBreak: 'normal', width: '100%', borderCollapse: 'collapse', marginTop: '8px', fontSize: '13px', color: u.ink } },
+        h('caption', { style: { textAlign: 'left', fontWeight: 700, paddingBottom: '4px' } }, caption),
+        h('thead', null, h('tr', null, cols.map(function (c, i) { return h('th', { key: i, scope: 'col', style: cell }, c); }))),
+        h('tbody', null, rows.map(function (r, ri) { return h('tr', { key: ri, 'data-echo-noise-row': mark }, r.map(function (c, i) { return h(i ? 'td' : 'th', { key: i, scope: i ? undefined : 'row', style: cell }, c); })); }))), caption);
+    };
+    var sum = { cursor: 'pointer', fontSize: '14px', fontWeight: 700, minHeight: '44px', boxSizing: 'border-box', padding: '11px 0', color: u.ink };
+    var openRoom = function (id) { setMsg(''); setJust(false); if (props.onStop) props.onStop(); save({}, id); };
+    var nextRoom = N.ROOMS.filter(function (r) { return !saved.done[r.id] && r.id !== room.id; })[0];
+    var b = now ? now.longAt : 0;
+    return h('div', { 'data-echo-noise': room.id, style: u.card },
+      h('p', { style: Object.assign({}, u.p, { margin: 0 }) }, __alloT('stem.echotrainer.nr_intro', 'In an empty room with hard walls, a sound bounces around and rings on. Soft materials soak it up. Pick materials, test your plan, and listen to the room before and after.')),
+      h('div', { role: 'group', 'aria-label': __alloT('stem.echotrainer.nr_rooms', 'Choose a job') }, etRow(h, N.ROOMS.map(function (r) {
+        return h('button', { key: r.id, type: 'button', 'data-echo-noise-room': r.id, 'aria-pressed': r.id === room.id ? 'true' : 'false', onClick: function () { openRoom(r.id); }, style: u.btn('plain', r.id === room.id) }, (saved.done[r.id] ? '✅ ' : '') + names[r.id]);
+      }), { marginTop: '10px' })),
+      h('p', { style: u.p }, story[room.id]),
+      h('p', { style: Object.assign({}, u.p, { fontWeight: 700 }) }, __alloFmtT('stem.echotrainer.nr_goal', 'Target: ring time of {t}. You have {n} points.', { t: target, n: room.pts })),
+      h('p', { style: u.small }, __alloT('stem.echotrainer.nr_ring', 'Ring time: how long a loud sound takes to fade away, exactly 60 decibels quieter.')),
+      head(__alloT('stem.echotrainer.nr_floor', 'Floor')), group(0, N.FLOORS.map(function (o) { return { name: names[o.id], pts: o.pts }; }), __alloT('stem.echotrainer.nr_floor', 'Floor')),
+      head(__alloT('stem.echotrainer.nr_ceil', 'Ceiling')), group(1, N.CEILS.map(function (o) { return { name: names[o.id], pts: o.pts }; }), __alloT('stem.echotrainer.nr_ceil', 'Ceiling')),
+      head(__alloT('stem.echotrainer.nr_walls', 'Heavy curtains on the painted block walls')), group(2, share.map(function (n, k) { return { name: n, pts: k * N.CURTAIN_PTS }; }), __alloT('stem.echotrainer.nr_walls', 'Heavy curtains on the painted block walls')),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '12px', alignItems: 'center' } },
+        h('div', { style: { flex: '1 1 220px', minWidth: 0 } }, picture),
+        h('div', { style: { flex: '1 1 200px', minWidth: 0 } },
+          h('p', { 'data-echo-noise-cost': cost, style: Object.assign({}, u.p, { margin: '0 0 8px 0', fontWeight: 700, color: cost > room.pts ? u.warn : u.ink }) }, __alloFmtT('stem.echotrainer.nr_cost', 'This plan costs {c} of your {m} points.', { c: cost, m: room.pts }) + (cost > room.pts ? ' ' + __alloT('stem.echotrainer.nr_over', 'That is too many, but you can still test it.') : '')),
+          h('button', { type: 'button', 'data-echo-noise-test': 'true', onClick: test, style: u.btn('primary') }, __alloT('stem.echotrainer.nr_test', 'Test this plan')))),
+      h('div', { role: 'status', 'data-echo-noise-verdict': now ? (now.ok ? 'ok' : 'no') : 'none' }, now && (just || done) ? [
+        h('p', { key: 'v', style: Object.assign({}, u.p, { marginTop: '12px', fontWeight: 700, color: now.ok ? u.good : u.warn }) }, (now.ok ? '✅ ' : '') + verdict),
+        quieter > 0 ? h('p', { key: 'q', style: u.small }, __alloFmtT('stem.echotrainer.nr_quieter', 'The ring of a steady noise, like a crowd, is also about {n} decibels quieter than before.', { n: quieter })) : null,
+        fresh ? null : h('p', { key: 'c', style: Object.assign({}, u.small, { fontWeight: 700 }) }, __alloT('stem.echotrainer.nr_changed', 'You changed the plan after this test. Test it again to see what your change does.'))
+      ] : null),
+      head(__alloT('stem.echotrainer.nr_chart', 'Ring time in seconds')), chart,
+      h('p', { style: u.small }, (now ? __alloT('stem.echotrainer.nr_key', 'Top bar: the room before. Bottom bar: your last test. The green zone is the target.') : __alloT('stem.echotrainer.nr_key0', 'The bars show the room as it is now. The green zone is the target.'))),
+      head(__alloT('stem.echotrainer.nr_listen', 'Listen')),
+      h('div', { role: 'group', 'aria-label': __alloT('stem.echotrainer.nr_which', 'What to play in the room') }, etRow(h, [['notes', __alloT('stem.echotrainer.nr_notes', 'Eight quick notes')], ['clap', __alloT('stem.echotrainer.nr_clap', 'One clap')]].map(function (o) {
+        return h('button', { key: o[0], type: 'button', 'data-echo-noise-sound': o[0], 'aria-pressed': snd === o[0] ? 'true' : 'false', onClick: function () { setSnd(o[0]); }, style: u.btn('plain', snd === o[0]) }, o[1]);
+      }))),
+      etRow(h, [
+        h('button', { key: 'a', type: 'button', disabled: !props.ready, 'data-echo-noise-play': 'before', onClick: function () { hear([0, 0, 0]); }, style: Object.assign(u.btn('plain'), props.ready ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, '▶ ' + __alloT('stem.echotrainer.nr_before', 'The room before')),
+        h('button', { key: 'b', type: 'button', disabled: !props.ready || !last, 'data-echo-noise-play': 'after', onClick: function () { hear(last); }, style: Object.assign(u.btn('primary'), props.ready && last ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, '▶ ' + __alloT('stem.echotrainer.nr_after', 'Your last test')),
+        h('button', { key: 'c', type: 'button', onClick: function () { if (props.onStop) props.onStop(); }, style: u.btn('plain') }, '■ ' + __alloT('stem.echotrainer.nr_stop', 'Stop'))
+      ], { marginTop: '8px' }),
+      props.ready ? null : h('p', { style: Object.assign({}, u.small, { fontWeight: 700, color: u.warn }) }, __alloT('stem.echotrainer.ear_ack_first', 'Read and accept the safety notice at the top first.')),
+      h('p', { role: 'status', style: u.small }, msg || __alloT('stem.echotrainer.nr_listen_note', 'Can you still tell the notes apart? Words blur in the same way.')),
+      done && nextRoom ? h('div', { style: { marginTop: '8px' } }, h('button', { type: 'button', 'data-echo-noise-next': nextRoom.id, onClick: function () { openRoom(nextRoom.id); }, style: u.btn('primary') }, __alloFmtT('stem.echotrainer.nr_next', 'Next job: {r}', { r: names[nextRoom.id] }))) : null,
+      tests.length > 1 ? tbl(__alloT('stem.echotrainer.nr_log', 'Your tests in this room'), [__alloT('stem.echotrainer.nr_c_n', 'Test'), __alloT('stem.echotrainer.nr_floor', 'Floor'), __alloT('stem.echotrainer.nr_ceil', 'Ceiling'), __alloT('stem.echotrainer.nr_c_cur', 'Curtains'), __alloT('stem.echotrainer.nr_c_long', 'Longest ring'), __alloT('stem.echotrainer.nr_c_cost', 'Points')], tests.map(function (p, i) { var r = N.calc(room, p); return [(r.ok ? '✅ ' : '') + (i + 1), names[N.FLOORS[p[0]].id], names[N.CEILS[p[1]].id], share[p[2]], s2(r.long) + ' s', r.cost]; }), 'test') : null,
+      h('details', { 'data-echo-noise-materials': 'true' }, h('summary', { style: sum }, __alloT('stem.echotrainer.nr_mat', 'How much sound does each material soak up?')),
+        tbl(__alloT('stem.echotrainer.nr_mat_cap', 'Share of the sound that does not come back'), [__alloT('stem.echotrainer.nr_c_mat', 'Material')].concat(pitch), N.FLOORS.concat(N.CEILS).map(function (o) { return [names[o.id]].concat(o.a.map(pc)); }).concat([[__alloT('stem.echotrainer.nr_curtains', 'Heavy curtains')].concat(N.CURTAIN.map(pc)), [__alloT('stem.echotrainer.nr_block', 'Painted block wall')].concat(N.WALL.map(pc))]), 'material')),
+      now ? h('details', { 'data-echo-noise-math': 'true' }, h('summary', { style: sum }, __alloT('stem.echotrainer.nr_math', 'Show the math of your last test')),
+        h('p', { style: u.p }, __alloFmtT('stem.echotrainer.nr_math_1', 'Multiply the size of each surface by the share it soaks up, at the pitch "{p}". The result is like an open window of that size: sound goes out and never comes back.', { p: pitch[b] })),
+        tbl(__alloT('stem.echotrainer.nr_math_cap', 'Soaked-up area in square meters'), [__alloT('stem.echotrainer.nr_c_surf', 'Surface'), __alloT('stem.echotrainer.nr_c_size', 'Size'), __alloT('stem.echotrainer.nr_c_share', 'Share'), __alloT('stem.echotrainer.nr_c_area', 'Soaked up')], [
+          [__alloT('stem.echotrainer.nr_floor', 'Floor'), now.flat, N.FLOORS[last[0]].a[b], now.parts[b][0].toFixed(1)], [__alloT('stem.echotrainer.nr_ceil', 'Ceiling'), now.flat, N.CEILS[last[1]].a[b], now.parts[b][1].toFixed(1)],
+          [__alloT('stem.echotrainer.nr_bare', 'Bare walls'), now.wall * (4 - last[2]) / 4, N.WALL[b], now.parts[b][2].toFixed(1)], [__alloT('stem.echotrainer.nr_c_cur', 'Curtains'), now.wall * last[2] / 4, N.CURTAIN[b], now.parts[b][3].toFixed(1)],
+          [__alloT('stem.echotrainer.nr_all', 'All together'), '', '', now.soak[b].toFixed(1)]], 'math'),
+        h('p', { style: Object.assign({}, u.p, { fontWeight: 700 }) }, __alloFmtT('stem.echotrainer.nr_math_2', 'ring time = 0.161 × room volume ÷ soaked-up area = 0.161 × {v} ÷ {a} = {s} seconds', { v: now.volume, a: now.soak[b].toFixed(1), s: s2(now.long) })),
+        h('p', { style: u.small }, __alloT('stem.echotrainer.nr_math_3', 'In the 1890s, Wallace Sabine found this rule. He timed how long an organ pipe rang in a lecture room, with more and fewer seat cushions in it.'))) : null,
+      h('p', { style: u.small }, __alloT('stem.echotrainer.nr_limits', 'The two classroom targets come from the US school standard ANSI/ASA S12.60. The other targets and the points are made up for this game. The rule is for empty rooms, and it guesses a bit too high when a room is very soft. People and furniture soak up sound too. The sounds are made by the computer from your ring times.')));
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // MAP THE SEA FLOOR: a few pings, an echo time for each, and a map drawn from them
+  // ══════════════════════════════════════════════════════════
+  // depth = speed of sound x echo time / 2. 1500 m/s is NOAA's rounded number for seawater. The three sea floors
+  // are made up from a seed. Depths are rounded so that the time on the stopwatch gives the exact depth back.
+  var EchoSea = (function () {
+    var SPEED = 1500, MIN_PINGS = 3;
+    // span: width in m. step: boat steps in m. max: depth at the bottom of the chart. near: how close the answer must be.
+    var JOBS = [
+      { id: 'mount', span: 12000, step: 100, max: 3600, pings: 10, near: 400, round: 15, digits: 2 },
+      { id: 'canyon', span: 12000, step: 100, max: 3600, pings: 10, near: 400, round: 15, digits: 2 },
+      { id: 'wreck', span: 1600, step: 10, max: 360, pings: 16, near: 90, round: 3, digits: 3 }
+    ];
+    function jobOf(id) { for (var i = 0; i < JOBS.length; i++) if (JOBS[i].id === id) return JOBS[i]; return null; }
+    function rng(seed) { var s = (Math.floor(seed) % 2147483646 + 2147483646) % 2147483646 + 1; return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
+    // The hidden sea floor: at(x) is the depth in m, target is the place the job asks for.
+    function make(id, seed) {
+      var job = jobOf(id), r = rng(seed * 31 + JOBS.indexOf(job) * 7 + 5), p1 = r() * 6.3, p2 = r() * 6.3, S = job.span, c, size, wide, c2, raw;
+      r(); r();
+      if (id === 'wreck') {
+        c = 150 + r() * 1300; size = 30 + r() * 15;
+        raw = function (x) { return 300 + 5 * Math.sin(x / 260 + p1) + 2 * Math.sin(x / 90 + p2) - (Math.abs(x - c) <= 70 ? size : 0); };
+      } else {
+        c = 1500 + r() * 9000; size = 1500 + r() * 450; wide = id === 'mount' ? 600 + r() * 150 : 1000 + r() * 300;
+        // A smaller hill or dip somewhere else, so the first bump is not always the right one.
+        c2 = c > S / 2 ? 900 + r() * (c - 5200) : S - 900 - r() * (S - c - 5200);
+        raw = function (x) {
+          var wave = 90 * Math.sin(x / 1900 + p1) + 35 * Math.sin(x / 700 + p2);
+          return id === 'mount' ? 3000 + wave - size * Math.exp(-Math.pow((x - c) / wide, 2) / 2) - 550 * Math.exp(-Math.pow((x - c2) / 450, 2) / 2)
+            : 1100 + wave + size * Math.max(0, 1 - Math.abs(x - c) / wide) + 450 * Math.max(0, 1 - Math.abs(x - c2) / 700);
+        };
+      }
+      var at = function (x) { return Math.round(raw(x) / job.round) * job.round; }, target = c;
+      if (id !== 'wreck') for (var x = 0, best = null; x <= S; x += 20) { var v = id === 'mount' ? -raw(x) : raw(x); if (best === null || v > best) { best = v; target = x; } }
+      return { job: job, at: at, target: target };
+    }
+    function echoSec(depth) { return 2 * depth / SPEED; }
+    // The student's map: straight lines between the pings, flat outside them.
+    function mapAt(floor, pings, x) {
+      var p = pings.slice().sort(function (a, b) { return a - b; });
+      if (!p.length) return null;
+      if (x <= p[0]) return floor.at(p[0]);
+      for (var i = 1; i < p.length; i++) if (x <= p[i]) { var a = floor.at(p[i - 1]), b = floor.at(p[i]); return a + (b - a) * (x - p[i - 1]) / (p[i] - p[i - 1]); }
+      return floor.at(p[p.length - 1]);
+    }
+    // On average, how far is the student's map from the real floor?
+    function off(floor, pings) { var sum = 0; for (var i = 0; i <= 160; i++) { var x = floor.job.span * i / 160; sum += Math.abs(mapAt(floor, pings, x) - floor.at(x)); } return Math.round(sum / 161); }
+    function widestGap(job, pings) { var p = [0].concat(pings.slice().sort(function (a, b) { return a - b; }), [job.span]), g = 0; for (var i = 1; i < p.length; i++) g = Math.max(g, p[i] - p[i - 1]); return g; }
+    function hit(floor, x) { return Math.abs(x - floor.target) <= floor.job.near; }
+    // Saved: { at, jobs: { id: { s: seed, p: [ping places], x: boat, end: the answer or null } }, done: { id: 1, calc: 1 } }
+    function clean(raw) {
+      var isObj = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); }, src = isObj(raw) ? raw : {}, js = isObj(src.jobs) ? src.jobs : {}, dn = isObj(src.done) ? src.done : {};
+      var out = { at: jobOf(src.at) ? src.at : 'mount', jobs: {}, done: {} };
+      JOBS.forEach(function (job, i) {
+        var o = isObj(js[job.id]) ? js[job.id] : {}, ok = function (v) { return typeof v === 'number' && v >= 0 && v <= job.span && v % job.step === 0; }, seen = {};
+        var p = (Array.isArray(o.p) ? o.p : []).filter(function (v) { if (!ok(v) || seen[v]) return false; seen[v] = 1; return true; }).slice(0, job.pings);
+        out.jobs[job.id] = { s: typeof o.s === 'number' && o.s >= 1 && o.s < 1e9 ? Math.floor(o.s) : 11 + i, p: p, x: ok(o.x) ? o.x : 0, end: ok(o.end) && p.length >= MIN_PINGS ? o.end : null };
+        if (dn[job.id]) out.done[job.id] = 1;
+      });
+      if (dn.calc) out.done.calc = 1;
+      return out;
+    }
+    // How many of the three hidden things has this student found?
+    function found(raw) { var dn = clean(raw).done; return JOBS.filter(function (j) { return dn[j.id]; }).length; }
+    return { SPEED: SPEED, MIN_PINGS: MIN_PINGS, JOBS: JOBS, found: found, jobOf: jobOf, make: make, echoSec: echoSec, mapAt: mapAt, off: off, widestGap: widestGap, hit: hit, clean: clean };
+  })();
+
+  // props: saved, ready (sound allowed), onPlay(seconds) -> truthy when it plays, onStop(), onSave(value), onDone('mount' | 'canyon' | 'wreck' | 'calc')
+  function EchoSeaMap(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, __alloFmtT = props.tFmt, u = props.ui, S = EchoSea;
+    var saved = S.clean(props.saved), job = S.jobOf(saved.at), mine = saved.jobs[job.id], pings = mine.p, ended = mine.end !== null;
+    var _x = React.useState(mine.x), x = _x[0], setX = _x[1];
+    // A ping whose depth the student still has to work out. It counts only while that ping is on the map.
+    var _ask = React.useState(null), setAsk = _ask[1], ask = !ended && pings.indexOf(_ask[0]) >= 0 ? _ask[0] : null;
+    var _val = React.useState(''), val = _val[0], setVal = _val[1];
+    var _msg = React.useState(null), msg = _msg[0], setMsg = _msg[1];     // { k: kind, x: place }
+    var askRef = React.useRef(null);
+    var floor = React.useMemo(function () { return S.make(job.id, mine.s); }, [job.id, mine.s]);
+    React.useEffect(function () { return function () { if (props.onStop) props.onStop(); }; }, []);
+    React.useEffect(function () { if (ask !== null && askRef.current) askRef.current.focus(); }, [ask]);
+    var sec = function (d) { return S.echoSec(d).toFixed(job.digits); };
+    var left = job.pings - pings.length, lastPing = pings.length ? pings[pings.length - 1] : null, used = pings.indexOf(x) >= 0;
+    var done = !!saved.done[job.id], good = ended && S.hit(floor, mine.end);
+    function save(patch, more, id) {
+      var jobs = Object.assign({}, saved.jobs); jobs[job.id] = Object.assign({}, mine, { x: x }, patch || {});
+      props.onSave({ at: id || saved.at, jobs: jobs, done: Object.assign({}, saved.done, more || {}) });
+    }
+    function hush() { if (props.onStop) props.onStop(); }
+    function move(v) { setX(Math.max(0, Math.min(job.span, Math.round(v / job.step) * job.step))); }
+    function openJob(id) { hush(); setAsk(null); setVal(''); setMsg(null); setX(saved.jobs[id].x); save({}, null, id); }
+    function ping() {
+      if (ended || left < 1 || used || ask !== null) return;
+      save({ p: pings.concat([x]) });
+      setVal('');
+      if (saved.done.calc) { setAsk(null); setMsg({ k: 'ping', x: x }); } else { setAsk(x); setMsg({ k: 'ask', x: x }); }
+    }
+    function answer() {
+      var v = parseFloat(String(val).replace(',', '.')), real = floor.at(ask);
+      if (!(v > 0)) { setMsg({ k: 'empty', x: ask }); return; }
+      if (Math.abs(v - real) <= Math.max(job.round, real * 0.01)) {
+        setMsg({ k: 'right', x: ask }); setAsk(null);
+        if (!saved.done.calc) { save({}, { calc: 1 }); if (props.onDone) props.onDone('calc'); }
+      } else setMsg({ k: Math.abs(v - 2 * real) <= real * 0.03 ? 'whole' : 'wrong', x: ask });
+    }
+    function mark() {
+      if (ended || pings.length < S.MIN_PINGS || ask !== null) return;
+      var ok = S.hit(floor, x), more = {};
+      if (ok) more[job.id] = 1;
+      setMsg(null); save({ end: x }, more);
+      if (ok && !done && props.onDone) props.onDone(job.id);
+    }
+    function again() { hush(); setAsk(null); setMsg(null); setX(0); save({ s: mine.s % 999999 + 1, p: [], end: null, x: 0 }); }
+
+    var names = { mount: __alloT('stem.echotrainer.sea_mount', 'The hidden mountain'), canyon: __alloT('stem.echotrainer.sea_canyon', 'The deep canyon'), wreck: __alloT('stem.echotrainer.sea_wreck', 'The lost ship') };
+    var story = {
+      mount: __alloT('stem.echotrainer.sea_s_mount', 'Somewhere under your boat, a mountain rises from the sea floor. There is a smaller hill too, so do not trust the first bump. Find the top of the mountain.'),
+      canyon: __alloT('stem.echotrainer.sea_s_canyon', 'A canyon cuts into the sea floor. There is a smaller dip too. Find the deepest spot of the canyon.'),
+      wreck: __alloT('stem.echotrainer.sea_s_wreck', 'A big ship sank here long ago. It is about 140 m long, and it stands 30 m or more above the flat floor. Find it.')
+    };
+    var here = { mount: __alloT('stem.echotrainer.sea_m_mount', 'The top is here'), canyon: __alloT('stem.echotrainer.sea_m_canyon', 'The deepest spot is here'), wreck: __alloT('stem.echotrainer.sea_m_wreck', 'The ship is here') };
+    var tip = {
+      mount: __alloT('stem.echotrainer.sea_t_mount', 'A good plan: first a few pings far apart. Then more pings close to the shallowest one.'),
+      canyon: __alloT('stem.echotrainer.sea_t_canyon', 'Between two pings your map is only a guess. A narrow canyon can hide in the gap.'),
+      wreck: __alloT('stem.echotrainer.sea_t_wreck', 'The ship is about 140 m long. If your pings are 100 m apart, it cannot hide between two of them.')
+    };
+    var math = function (px) { var d = floor.at(px); return __alloFmtT('stem.echotrainer.sea_math', 'depth = {v} × {t} ÷ 2 = {d} m', { v: S.SPEED, t: sec(d), d: d }); };
+    var wait = function (px) { return __alloFmtT('stem.echotrainer.sea_wait', 'At {x} m, the echo came back after {t} seconds.', { x: px, t: sec(floor.at(px)) }); };
+    var says = '';
+    if (msg && msg.x !== undefined && pings.indexOf(msg.x) >= 0) {
+      says = msg.k === 'ping' ? wait(msg.x) + ' ' + math(msg.x)
+        : msg.k === 'ask' ? wait(msg.x) + ' ' + __alloT('stem.echotrainer.sea_ask', 'How deep is it there?')
+        : msg.k === 'empty' ? __alloT('stem.echotrainer.sea_empty', 'Type a number first.')
+        : msg.k === 'whole' ? __alloT('stem.echotrainer.sea_whole', 'That is the whole trip, down and back up. How far is it one way?')
+        : msg.k === 'wrong' ? __alloT('stem.echotrainer.sea_wrong', 'Not yet. Multiply the speed by the time. That is the trip down and back up, so take half.')
+        : msg.k === 'shown' ? math(msg.x) + '. ' + __alloT('stem.echotrainer.sea_shown', 'Try the next one yourself.')
+        : __alloT('stem.echotrainer.sea_right', 'Right!') + ' ' + math(msg.x) + '. ' + __alloT('stem.echotrainer.sea_auto', 'From now on, the computer on the boat does this for you.');
+    }
+
+    // Side view: the surface, the boat, the pings and the map drawn from them. The real floor appears at the end.
+    var dark = u.dark || u.contrast, water = u.contrast ? '#000000' : dark ? '#0b2540' : '#e0f0ff', ground = u.contrast ? '#4d3800' : dark ? '#5b4630' : '#dcc39a', edge = u.contrast ? '#ffffff' : dark ? '#fbbf24' : '#7c4a03';
+    var X = function (v) { return 42 + v / job.span * 278; }, Y = function (v) { return 30 + v / job.max * 158; };
+    var halo = { fontSize: '11.5px', fontWeight: 700, paintOrder: 'stroke', stroke: water, strokeWidth: 4, strokeLinejoin: 'round' };
+    var shown = pings.filter(function (p) { return p !== ask; }).sort(function (a, b) { return a - b; });
+    var grid = [0, 1, 2, 3].map(function (i) { return job.max / 3.6 * i; }), along = [0, 1, 2, 3, 4].map(function (i) { return job.span / 4 * i; }), big = job.span > 5000;
+    var real = [];
+    if (ended) for (var i = 0; i <= 200; i++) { var rx = job.span * i / 200; real.push(X(rx).toFixed(1) + ',' + Y(floor.at(rx)).toFixed(1)); }
+    var chart = h('svg', { viewBox: '0 0 330 214', role: 'img', 'data-echo-sea-chart': shown.length, style: { width: '100%', maxWidth: '620px', display: 'block', backgroundColor: water, borderRadius: '8px', border: u.bw + u.line, cursor: ended ? 'default' : 'pointer', touchAction: 'manipulation' },
+      onClick: function (e) { if (ended) return; var r = e.currentTarget.getBoundingClientRect(); if (r.width > 0) move((((e.clientX - r.left) / r.width * 330) - 42) / 278 * job.span); },
+      'aria-label': __alloFmtT('stem.echotrainer.sea_pic', 'Side view of the sea. The boat is at {x} m. {n} pings are drawn. The table below lists them.', { x: x, n: shown.length }) + (ended ? ' ' + __alloT('stem.echotrainer.sea_pic_end', 'The real sea floor is drawn too.') : '') },
+      ended ? h('polygon', { points: '42,190 ' + real.join(' ') + ' 320,190', fill: ground }) : null,
+      grid.map(function (v, k) { return h('g', { key: 'g' + k }, h('line', { x1: 42, x2: 320, y1: Y(v), y2: Y(v), stroke: k ? u.soft : u.ink, strokeWidth: k ? 0.5 : 2, strokeDasharray: k ? '2 4' : undefined }), h('text', { x: 38, y: Y(v) + 4, textAnchor: 'end', style: halo, fill: u.ink }, Math.round(v))); }),
+      along.map(function (v, k) { return h('text', { key: 'a' + k, x: X(v), y: 205, textAnchor: k === 4 ? 'end' : 'middle', style: halo, fill: u.ink }, big ? __alloFmtT('stem.echotrainer.sea_km', '{n} km', { n: v / 1000 }) : __alloFmtT('stem.echotrainer.sea_m', '{n} m', { n: v })); }),
+      ended ? h('polyline', { points: real.join(' '), fill: 'none', stroke: edge, strokeWidth: 2.5 }) : null,
+      shown.length > 1 ? h('polyline', { points: shown.map(function (p) { return X(p) + ',' + Y(floor.at(p)); }).join(' '), fill: 'none', stroke: u.path, strokeWidth: 2, strokeDasharray: '6 3' }) : null,
+      shown.map(function (p) { return h('circle', { key: p, cx: X(p), cy: Y(floor.at(p)), r: 4.5, fill: u.path, stroke: water, strokeWidth: 1.5 }); }),
+      ask !== null ? h('text', { x: X(ask), y: Y(job.max / 2), textAnchor: 'middle', style: Object.assign({}, halo, { fontSize: '18px' }), fill: u.warn }, '?') : null,
+      h('line', { x1: X(ended ? mine.end : x), x2: X(ended ? mine.end : x), y1: 30, y2: 188, stroke: u.warn, strokeWidth: 1.5, strokeDasharray: '3 3' }),
+      h('path', { d: 'M' + (X(ended ? mine.end : x) - 12) + ',22 h24 l-5,8 h-14 z m9,-1 v-8 h7 v8 z', fill: u.warn, stroke: water, strokeWidth: 1 }),
+      ended ? h('path', { d: 'M' + X(floor.target) + ',' + (Y(floor.at(floor.target)) - 5) + ' l-6,-11 h12 z', fill: u.good, stroke: water, strokeWidth: 1.5 }) : null);
+
+    var off = function (b, on) { return on ? Object.assign(b, { opacity: 0.55, cursor: 'not-allowed' }) : b; };
+    var cell = { textAlign: 'left', padding: '4px 6px 4px 0', borderBottom: '1px solid ' + u.faint };
+    var sum = { cursor: 'pointer', fontSize: '14px', fontWeight: 700, minHeight: '44px', boxSizing: 'border-box', padding: '11px 0', color: u.ink };
+    var caption = __alloT('stem.echotrainer.sea_log', 'Your pings');
+    var next = S.JOBS.filter(function (j) { return !saved.done[j.id] && j.id !== job.id; })[0];
+    var noPing = ended || left < 1 || used || ask !== null, noMark = pings.length < S.MIN_PINGS || ask !== null;
+    return h('div', { 'data-echo-sea': job.id, style: u.card },
+      h('p', { style: Object.assign({}, u.p, { margin: 0 }) }, __alloT('stem.echotrainer.sea_intro', 'Light does not reach the deep sea, but sound does. A ship sends a ping down and waits for the echo. A long wait means deep water. Map a sea floor that nobody can see.')),
+      h('div', { role: 'group', 'aria-label': __alloT('stem.echotrainer.sea_jobs', 'Choose a job') }, etRow(h, S.JOBS.map(function (j) {
+        return h('button', { key: j.id, type: 'button', 'data-echo-sea-job': j.id, 'aria-pressed': j.id === job.id ? 'true' : 'false', onClick: function () { openJob(j.id); }, style: u.btn('plain', j.id === job.id) }, (saved.done[j.id] ? '✅ ' : '') + names[j.id]);
+      }), { marginTop: '10px' })),
+      h('p', { style: u.p }, story[job.id]),
+      h('p', { style: Object.assign({}, u.p, { fontWeight: 700 }) }, __alloFmtT('stem.echotrainer.sea_goal', 'You have {n} pings. Then mark the spot. {m} m away or closer counts.', { n: job.pings, m: job.near })),
+      h('p', { style: Object.assign({}, u.small, { marginBottom: '10px' }) }, __alloFmtT('stem.echotrainer.sea_rule', 'Sound travels about {v} m in one second in seawater. The echo has to go down and come back up.', { v: S.SPEED })),
+      chart,
+      h('p', { style: u.small }, __alloT('stem.echotrainer.sea_key', 'Left: depth in meters. Dots: your pings. Dashed line: your map.') + (ended ? ' ' + __alloT('stem.echotrainer.sea_key_end', 'Solid line: the real sea floor. Triangle: the spot you were looking for.') : '')),
+      ended ? null : h('div', { style: { marginTop: '8px' } },
+        h('label', { style: { display: 'block', fontSize: '14px', fontWeight: 700, color: u.ink } }, __alloFmtT('stem.echotrainer.sea_boat', 'Move the boat: {x} m from the start', { x: x }),
+          h('input', { type: 'range', 'data-echo-sea-boat': 'true', min: 0, max: job.span, step: job.step, value: x, 'aria-valuetext': __alloFmtT('stem.echotrainer.sea_m', '{n} m', { n: x }), onChange: function (e) { move(parseInt(e.target.value, 10) || 0); }, style: { display: 'block', width: '100%', maxWidth: '620px', minHeight: '44px', margin: 0 } })),
+        etRow(h, [
+          h('button', { key: 'l', type: 'button', 'data-echo-sea-step': 'left', onClick: function () { move(x - job.step); }, style: u.btn('plain') }, __alloFmtT('stem.echotrainer.sea_left', '◀ {n} m', { n: job.step })),
+          h('button', { key: 'r', type: 'button', 'data-echo-sea-step': 'right', onClick: function () { move(x + job.step); }, style: u.btn('plain') }, __alloFmtT('stem.echotrainer.sea_right_step', '{n} m ▶', { n: job.step })),
+          h('button', { key: 'p', type: 'button', 'data-echo-sea-ping': 'true', 'aria-disabled': noPing ? 'true' : undefined, onClick: ping, style: off(u.btn('primary'), noPing) }, __alloT('stem.echotrainer.sea_ping', 'Ping here')),
+          h('button', { key: 'm', type: 'button', 'data-echo-sea-mark': 'true', 'aria-disabled': noMark ? 'true' : undefined, onClick: mark, style: off(u.btn('plain'), noMark) }, '🚩 ' + here[job.id])]),
+        h('p', { 'data-echo-sea-left': left, style: Object.assign({}, u.small, { fontWeight: 700 }) }, (left ? __alloFmtT('stem.echotrainer.sea_left_n', 'Pings left: {n}.', { n: left }) : __alloT('stem.echotrainer.sea_none', 'No pings left. Move the boat to your best spot and mark it.'))
+          + (left && used && ask === null ? ' ' + __alloT('stem.echotrainer.sea_used', 'You already have a ping here. Move the boat.') : '')
+          + (pings.length < S.MIN_PINGS ? ' ' + __alloFmtT('stem.echotrainer.sea_min', 'You can mark the spot after {n} pings.', { n: S.MIN_PINGS }) : ''))),
+      h('div', { role: 'status', 'data-echo-sea-says': msg ? msg.k : 'none' }, says ? h('p', { style: Object.assign({}, u.p, { fontWeight: 700 }) }, says) : null),
+      ask !== null ? h('div', { style: { marginTop: '8px' } },
+        h('label', { htmlFor: 'echo-sea-answer', style: { display: 'block', fontSize: '14px', fontWeight: 700, color: u.ink } }, __alloFmtT('stem.echotrainer.sea_label', 'Depth in meters: {v} × {t} ÷ 2', { v: S.SPEED, t: sec(floor.at(ask)) })),
+        etRow(h, [
+          h('input', { key: 'i', id: 'echo-sea-answer', ref: askRef, type: 'text', inputMode: 'decimal', autoComplete: 'off', value: val, onChange: function (e) { setVal(String(e.target.value).slice(0, 8)); }, onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); answer(); } }, style: { minHeight: '44px', width: '110px', boxSizing: 'border-box', padding: '6px 10px', fontSize: '16px', borderRadius: '10px', border: (u.contrast ? '2px' : '1px') + ' solid ' + (u.contrast ? u.line : '#64748b'), backgroundColor: u.panel, color: u.ink } }),
+          h('button', { key: 'c', type: 'button', 'data-echo-sea-check': 'true', onClick: answer, style: u.btn('primary') }, __alloT('stem.echotrainer.sea_check', 'Check')),
+          h('button', { key: 's', type: 'button', 'data-echo-sea-show': 'true', onClick: function () { setMsg({ k: 'shown', x: ask }); setAsk(null); }, style: u.btn('plain') }, __alloT('stem.echotrainer.sea_show', 'Show me'))], { marginTop: '4px' })) : null,
+      h('div', { role: 'status', 'data-echo-sea-end': ended ? (good ? 'hit' : 'miss') : 'open' }, ended ? [
+        h('p', { key: 'v', style: Object.assign({}, u.p, { fontWeight: 700, color: good ? u.good : u.warn }) }, (good ? '✅ ' + __alloT('stem.echotrainer.sea_hit', 'You found it!') : __alloT('stem.echotrainer.sea_miss', 'Not close enough this time.')) + ' ' + __alloFmtT('stem.echotrainer.sea_dist', 'Your mark is {d} m from the real spot.', { d: Math.round(Math.abs(mine.end - floor.target)) })),
+        h('p', { key: 'o', style: u.p }, __alloFmtT('stem.echotrainer.sea_off', 'On average, your map is {n} m too high or too low. Your widest gap without a ping is {g} m.', { n: S.off(floor, pings), g: S.widestGap(job, pings) })),
+        h('p', { key: 't', style: u.p }, tip[job.id])] : null),
+      ended ? etRow(h, [
+        h('button', { key: 'a', type: 'button', 'data-echo-sea-again': 'true', onClick: again, style: u.btn(good ? 'plain' : 'primary') }, __alloT('stem.echotrainer.sea_again', 'Try a new sea floor')),
+        good && next ? h('button', { key: 'n', type: 'button', 'data-echo-sea-next': next.id, onClick: function () { openJob(next.id); }, style: u.btn('primary') }, __alloFmtT('stem.echotrainer.sea_next', 'Next job: {j}', { j: names[next.id] })) : null], { marginTop: '8px' }) : null,
+      lastPing !== null ? h('div', { style: { marginTop: '10px' } },
+        etRow(h, [
+          h('button', { key: 'p', type: 'button', disabled: !props.ready, 'data-echo-sea-play': 'true', onClick: function () { var ok = props.onPlay && props.onPlay(S.echoSec(floor.at(lastPing))); if (!ok) setMsg({ k: 'mute' }); else if (msg && msg.k === 'mute') setMsg(null); }, style: off(u.btn('plain'), !props.ready) }, '▶ ' + __alloFmtT('stem.echotrainer.sea_play', 'Hear your last ping: {t} seconds', { t: sec(floor.at(lastPing)) })),
+          h('button', { key: 's', type: 'button', onClick: hush, style: u.btn('plain') }, '■ ' + __alloT('stem.echotrainer.nr_stop', 'Stop'))]),
+        h('p', { role: 'status', style: u.small }, !props.ready ? __alloT('stem.echotrainer.ear_ack_first', 'Read and accept the safety notice at the top first.') : msg && msg.k === 'mute' ? __alloT('stem.echotrainer.sea_mute', 'Sound is not available right now.') : __alloT('stem.echotrainer.sea_play_note', 'You wait exactly as long as the ship does.')),
+        etTable(h, h('table', { style: { display: 'table', overflowWrap: 'normal', wordBreak: 'normal', width: '100%', maxWidth: '480px', borderCollapse: 'collapse', marginTop: '8px', fontSize: '13px', color: u.ink } },
+          h('caption', { style: { textAlign: 'left', fontWeight: 700, paddingBottom: '4px' } }, caption),
+          h('thead', null, h('tr', null, [__alloT('stem.echotrainer.sea_c_x', 'Boat at'), __alloT('stem.echotrainer.sea_c_t', 'Echo after'), __alloT('stem.echotrainer.sea_c_d', 'Depth')].map(function (c, k) { return h('th', { key: k, scope: 'col', style: cell }, c); }))),
+          h('tbody', null, pings.slice().sort(function (a, b) { return a - b; }).map(function (p) { return h('tr', { key: p, 'data-echo-sea-row': p }, h('th', { scope: 'row', style: cell }, p + ' m'), h('td', { style: cell }, sec(floor.at(p)) + ' s'), h('td', { style: cell }, p === ask ? '?' : floor.at(p) + ' m')); }))), caption)) : null,
+      h('details', { 'data-echo-sea-real': 'true' }, h('summary', { style: sum }, __alloT('stem.echotrainer.sea_real', 'How do real ships do it?')),
+        h('p', { style: u.p }, __alloT('stem.echotrainer.sea_r1', 'Real survey ships send many beams at once, like a fan. So they map a wide strip of the floor, not just one line.')),
+        h('p', { style: u.p }, __alloT('stem.echotrainer.sea_r2', 'A beam spreads out on its way down. In deep water it covers a wide spot, so small things get lost in it. In this game, every ping measures one exact point.')),
+        h('p', { style: u.p }, __alloT('stem.echotrainer.sea_r3', 'The speed of sound changes with warmth, salt and depth, so survey ships measure it. If sound is 2% slower than you think, every depth on your map is 2% too big.')),
+        h('p', { style: u.p }, __alloT('stem.echotrainer.sea_r4', 'In 2017, only 6% of the sea floor was mapped to modern standards. By April 2026 it was 28.7%, says the Seabed 2030 project. Most of it is still waiting.'))),
+      h('p', { style: u.small }, __alloT('stem.echotrainer.sea_limits', 'The three sea floors are made up. Everyone starts with the same ones, so you can compare maps with your class.')));
+  }
+
+  function EchoWaveLab(props) {
+    var React = props.React, h = React.createElement, __alloT = props.t, __alloFmtT = props.tFmt, u = props.ui, W = EchoModel.wave;
+    var _hz = React.useState(3000), hz = _hz[0], setHz = _hz[1];
+    var _md = React.useState('air'), medium = _md[0], setMedium = _md[1];
+    var speed = W.SPEED[medium], lam = W.lengthM(hz, speed);
+    var WHO = { human: __alloT('stem.echotrainer.wave_human', 'Person clicking the tongue'), sensor: __alloT('stem.echotrainer.wave_sensor', 'Distance sensor'), bat: __alloT('stem.echotrainer.wave_bat', 'Bat'), dolphin: __alloT('stem.echotrainer.wave_dolphin', 'Dolphin') };
+    var ABOUT = {
+      human: __alloT('stem.echotrainer.wave_human_about', 'Trained people click with the tongue. Their clicks are loudest at about 2 to 4 kHz.'),
+      sensor: __alloT('stem.echotrainer.wave_sensor_about', 'Small ultrasonic sensors, often at 40 kHz, time an echo to measure distance. Some cars use sensors like these for parking.'),
+      bat: __alloT('stem.echotrainer.wave_bat_about', 'Most bat calls are between about 20 and 200 kHz, too high for people to hear. This example uses 60 kHz.'),
+      dolphin: __alloT('stem.echotrainer.wave_dolphin_about', 'Clicks measured from wild bottlenose dolphins were centered between 33 and 109 kHz, in water. This example uses 70 kHz.')
+    };
+    var THING = { insect: __alloT('stem.echotrainer.wave_insect', 'small insect'), coin: __alloT('stem.echotrainer.wave_coin', 'coin'), mug: __alloT('stem.echotrainer.wave_mug', 'mug'), door: __alloT('stem.echotrainer.wave_door', 'door') };
+    var ANS = { clear: __alloT('stem.echotrainer.wave_clear', 'Sends back a clear echo'), weak: __alloT('stem.echotrainer.wave_weak', 'Sends back a weak echo'), tiny: __alloT('stem.echotrainer.wave_tiny', 'Hardly any echo: the sound bends around it') };
+    function size(m) { return m >= 1 ? __alloFmtT('stem.echotrainer.wave_m', '{v} m', { v: earRound(m, 2) }) : m >= 0.01 ? __alloFmtT('stem.echotrainer.wave_cm', '{v} cm', { v: earRound(m * 100, 1) }) : __alloFmtT('stem.echotrainer.wave_mm', '{v} mm', { v: earRound(m * 1000, 1) }); }
+    function khz(v) { return v >= 10000 ? String(Math.round(v / 1000)) : String(earRound(v / 1000, 1)); }
+    var now = null; W.SOURCES.forEach(function (s) { if (s.hz === hz && s.medium === medium) now = s.id; });
+    // Drawn to scale: the frame is 30 cm wide, so the gaps between the wave fronts are the real wavelength.
+    var FW = 340, frameM = 0.3, gapPx = lam / frameM * FW, fronts = [], fx;
+    if (gapPx >= 2.2) for (fx = gapPx / 2; fx < FW && fronts.length < 170; fx += gapPx) fronts.push(fx);
+    var things = W.THINGS.filter(function (o) { return o.m <= 0.1; });
+    var verdicts = W.THINGS.map(function (o) { return { id: o.id, m: o.m, k: o.m / lam, a: W.answer(o.m, lam) }; });
+    var smallest = null; verdicts.forEach(function (v) { if (v.a === 'clear' && smallest === null) smallest = v; });
+    var line = smallest ? __alloFmtT('stem.echotrainer.wave_line', 'At {khz} kHz each wave is {len} long. The smallest thing here that sends back a clear echo is the {thing}.', { khz: khz(hz), len: size(lam), thing: THING[smallest.id] }) : __alloFmtT('stem.echotrainer.wave_line_none', 'At {khz} kHz each wave is {len} long. Nothing in this list is big enough to send back a clear echo.', { khz: khz(hz), len: size(lam) });
+    return h('div', { 'data-echotrainer-wave': 'true', style: u.card },
+      h('p', { style: Object.assign({}, u.p, { margin: 0 }) }, __alloT('stem.echotrainer.wave_intro', 'Why can a bat find an insect by echo when a person cannot? It depends on the wavelength: how long one wave is. Wavelength = speed of sound / frequency. A thing sends back a good echo when it is about as big as one wave, or bigger.')),
+      h('div', { role: 'group', 'aria-label': __alloT('stem.echotrainer.wave_who', 'Who is listening'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '10px' } }, W.SOURCES.map(function (s) {
+        return h('button', { key: s.id, type: 'button', 'data-echotrainer-source': s.id, 'aria-pressed': now === s.id ? 'true' : 'false', onClick: function () { setHz(s.hz); setMedium(s.medium); }, style: u.btn('plain', now === s.id) }, WHO[s.id]);
+      })),
+      now ? h('p', { style: u.small }, ABOUT[now]) : null,
+      h('label', { style: { display: 'block', marginTop: '10px', fontSize: '14px', fontWeight: 700, color: u.ink } }, __alloFmtT('stem.echotrainer.wave_slider', 'Frequency: {khz} kHz', { khz: khz(hz) }),
+        h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round(W.posOf(hz) * 100), 'aria-valuetext': __alloFmtT('stem.echotrainer.wave_slider_val', '{khz} kHz, one wave is {len}', { khz: khz(hz), len: size(lam) }), onChange: function (e) { setHz(Math.round(W.hzAt(Number(e.target.value) / 100) / 100) * 100); }, style: { display: 'block', width: '100%', maxWidth: '520px', minHeight: '44px', accentColor: u.path } })),
+      h('div', { role: 'group', 'aria-label': __alloT('stem.echotrainer.wave_medium', 'What the sound travels through'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
+        h('button', { type: 'button', 'aria-pressed': medium === 'air' ? 'true' : 'false', onClick: function () { setMedium('air'); }, style: u.btn('plain', medium === 'air') }, __alloFmtT('stem.echotrainer.wave_air', 'Air ({v} m/s)', { v: W.SPEED.air })),
+        h('button', { type: 'button', 'aria-pressed': medium === 'water' ? 'true' : 'false', onClick: function () { setMedium('water'); }, style: u.btn('plain', medium === 'water') }, __alloFmtT('stem.echotrainer.wave_water', 'Seawater (about {v} m/s)', { v: '1,500' }))),
+      h('p', { 'data-echotrainer-wave-line': 'true', style: Object.assign({}, u.p, { marginTop: '10px', fontWeight: 700 }) }, line),
+      h('svg', { viewBox: '0 0 ' + FW + ' 162', role: 'img', 'aria-label': __alloFmtT('stem.echotrainer.wave_pic', 'Drawn to scale, 30 cm wide: wave fronts {len} apart, next to a small insect, a coin and a mug. The table below says what each sends back.', { len: size(lam) }), style: { display: 'block', width: '100%', maxWidth: '420px', height: 'auto', marginTop: '8px', borderRadius: '8px', backgroundColor: u.well } },
+        gapPx < 2.2 ? h('rect', { x: 0, y: 8, width: FW, height: 112, fill: u.left, opacity: 0.25 }) : null,
+        fronts.map(function (f, fi) { return h('line', { key: fi, x1: f, y1: 8, x2: f, y2: 120, stroke: u.left, strokeWidth: gapPx < 5 ? 1 : 2, opacity: 0.55 }); }),
+        things.map(function (o, oi) {
+          var w = o.m / frameM * FW, cx = [62, 165, 270][oi];
+          return h('g', { key: o.id }, h('rect', { x: cx - w / 2, y: 64 - w / 2, width: w, height: w, rx: Math.min(6, w / 4), fill: u.right }), h('text', { x: cx, y: 138, textAnchor: 'middle', fontSize: 17, fill: u.ink }, THING[o.id]), h('text', { x: cx, y: 156, textAnchor: 'middle', fontSize: 16, fill: u.soft }, size(o.m)));
+        })),
+      etTable(h, h('table', { style: { display: 'table', overflowWrap: 'normal', wordBreak: 'normal', width: '100%', maxWidth: '560px', borderCollapse: 'collapse', marginTop: '10px', fontSize: '13px', color: u.ink } },
+        h('thead', null, h('tr', null, [__alloT('stem.echotrainer.wave_c1', 'Thing'), __alloT('stem.echotrainer.wave_c2', 'Waves wide'), __alloT('stem.echotrainer.wave_c3', 'What comes back')].map(function (c, i) { return h('th', { key: i, scope: 'col', style: { textAlign: 'left', padding: '4px 8px 4px 0', borderBottom: u.bw + u.line, minWidth: '4.4em' } }, c); }))),
+        h('tbody', null, verdicts.map(function (v) {
+          return h('tr', { key: v.id, 'data-echotrainer-wave-row': v.id }, h('th', { scope: 'row', style: { textAlign: 'left', padding: '4px 8px 4px 0', fontWeight: 700, borderBottom: '1px solid ' + u.faint } }, __alloFmtT('stem.echotrainer.wave_thing', '{thing}, {size}', { thing: THING[v.id], size: size(v.m) })),
+            h('td', { style: { padding: '4px 8px 4px 0', borderBottom: '1px solid ' + u.faint } }, v.k >= 10 ? String(Math.round(v.k)) : v.k >= 0.1 ? String(earRound(v.k, 1)) : __alloT('stem.echotrainer.wave_less', 'less than 0.1')),
+            h('td', { style: { padding: '4px 0', borderBottom: '1px solid ' + u.faint } }, (v.a === 'clear' ? '\u25CF ' : v.a === 'weak' ? '\u25D0 ' : '\u25CB ') + ANS[v.a]));
+        }))), __alloT('stem.echotrainer.wave_tbl', 'What comes back from each thing')),
+      h('p', { style: u.small }, __alloFmtT('stem.echotrainer.wave_echo', 'Speed matters too. An echo from 10 m away takes {air} ms to come back in air, but only {water} ms in seawater.', { air: Math.round(EchoModel.delaySec(10, W.SPEED.air) * 1000), water: Math.round(EchoModel.delaySec(10, W.SPEED.water) * 1000) })),
+      h('p', { style: u.small }, __alloT('stem.echotrainer.wave_trade', 'There is a trade-off: high sounds show more detail, but low sounds travel farther.')),
+      h('p', { style: u.small }, __alloT('stem.echotrainer.wave_limits', 'Real echoes fade in gradually as things get bigger than a wave, so the three answers here are simplified. The rooms in this tool leave wavelength out: in them, even a thin pole answers.')),
+      h('p', { style: u.small }, __alloT('stem.echotrainer.wave_sources', 'Sources: Scientific American (bat calls); Thaler and others, 2017 (human clicks); Wahlberg and others, 2011 (wild dolphins); Murata (40 kHz sensors); Discovery of Sound in the Sea (speed of sound in seawater, and size against wavelength).')));
+  }
+
+  // Saved state is INPUT (a snapshot, an import, an older version). One pass at the door puts every field in the
+  // shape the rest of the tool expects, so no later line has to wonder. Returns the same object when nothing is wrong.
+  function etNum(v, lo, hi) { return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi; }
+  function etObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function etEnvKnown(id) { return ENVIRONMENTS.some(function (e) { return e.id === id; }); }
+  var ET_COUNTS = ['clicks', 'bumps', 'sightClicks', 'goalsFound', 'blindWins', 'matQuizCorrect', 'matQuizTotal', 'distQuizCorrect', 'distQuizTotal', 'tutStep', 'waypointIdx'];
+  function etCleanRun(r) {
+    if (!etObj(r) || !etNum(r.time, 0, 1e7)) return null;
+    var out = { env: typeof r.env === 'string' ? r.env : '', mode: typeof r.mode === 'string' ? r.mode : '', difficulty: typeof r.difficulty === 'string' ? r.difficulty : '', time: r.time, clicks: etNum(r.clicks, 0, 1e6) ? r.clicks : 0, bumps: etNum(r.bumps, 0, 1e6) ? r.bumps : 0, xp: etNum(r.xp, 0, 1e5) ? r.xp : 0 };
+    if (typeof r.win === 'string') out.win = r.win;
+    if (etNum(r.eff, 1, 100)) out.eff = r.eff;
+    return out;
+  }
+  function etSideOk(e) { return e === null || e === undefined || (etObj(e) && etNum(e.ms, 0, 1e5) && typeof e.strength === 'string'); }
+  function cleanEchoState(raw) {
+    var fix = {}, bad = false;
+    function set(k, v) { fix[k] = v; bad = true; }
+    ET_COUNTS.forEach(function (k) { if (raw[k] !== undefined && raw[k] !== null && !etNum(raw[k], 0, 1e7)) set(k, 0); });
+    if (raw.seed !== undefined && raw.seed !== null && !etNum(raw.seed, 0, 1e9)) set('seed', 42);
+    if (raw.viewMode && ['echo', 'audio', 'reveal'].indexOf(raw.viewMode) === -1) set('viewMode', 'echo');
+    if (raw.clickType && raw.clickType !== 'tongue' && raw.clickType !== 'cane') set('clickType', 'tongue');
+    if (raw.difficulty && !DIFFICULTY.some(function (x) { return x.id === raw.difficulty; })) set('difficulty', 'normal');
+    if (raw.envType && raw.envType !== CUSTOM_ENV && !etEnvKnown(raw.envType)) set('envType', 'simple_room');
+    if (raw.envType === CUSTOM_ENV && !EchoModel.room.decode(raw.roomCode).room) set('envType', 'simple_room');
+    if (raw.mystery !== undefined && raw.mystery !== null) { var my = EchoModel.mystery.clean(raw.mystery); if (JSON.stringify(my) !== JSON.stringify(raw.mystery)) set('mystery', my); }
+    if (raw.mysteryBest !== undefined && raw.mysteryBest !== null && !etObj(raw.mysteryBest)) set('mysteryBest', {});
+    if (raw.roomDraft && !EchoModel.room.decode(raw.roomDraft).room) set('roomDraft', '');
+    if (raw.noisy !== undefined && raw.noisy !== null && !etObj(raw.noisy)) set('noisy', null);
+    if (raw.sea !== undefined && raw.sea !== null && !etObj(raw.sea)) set('sea', null);
+    if (raw.beaconZone && ['none', 'far', 'near', 'veryNear'].indexOf(raw.beaconZone) === -1) set('beaconZone', 'none');
+    if (raw.runHistory !== undefined && raw.runHistory !== null) {
+      var rows = Array.isArray(raw.runHistory) ? raw.runHistory : [];
+      if (!Array.isArray(raw.runHistory) || rows.length > 40 || rows.some(function (r) { return !etObj(r) || !etNum(r.time, 0, 1e7) || !etNum(r.clicks, 0, 1e6) || !etNum(r.bumps, 0, 1e6) || !etNum(r.xp, 0, 1e5) || typeof r.env !== 'string' || typeof r.mode !== 'string'; })) set('runHistory', rows.slice(-20).map(etCleanRun).filter(Boolean));
+    }
+    if (raw.quizScored && (!Array.isArray(raw.quizScored) || raw.quizScored.some(function (k) { return typeof k !== 'string'; }))) set('quizScored', []);
+    if (raw.goalEnvs && !Array.isArray(raw.goalEnvs)) set('goalEnvs', []);
+    if (raw.earResults !== undefined && raw.earResults !== null && !etObj(raw.earResults)) set('earResults', {});
+    var le = raw.lastEcho;
+    if (le && !(etObj(le) && etSideOk(le.left) && etSideOk(le.ahead) && etSideOk(le.right))) set('lastEcho', null);
+    var dc = raw.distChallenge;
+    if (dc && !(etObj(dc) && etNum(dc.targetDist, 0, 1000) && (!dc.result || typeof dc.result === 'string') && (!dc.targetMat || typeof dc.targetMat === 'string') && (!dc.choices || (Array.isArray(dc.choices) && dc.choices.every(function (c) { return etNum(c, 0, 1e4); }))))) set('distChallenge', null);
+    var mq = raw.matQuiz;
+    if (mq && !(etObj(mq) && typeof mq.correctMat === 'string' && (!mq.result || typeof mq.result === 'string') && Array.isArray(mq.options) && mq.options.every(function (o) { return typeof o === 'string' && o; }))) set('matQuiz', null);
+    var iq = raw._echoHunt;
+    if (iq !== undefined && iq !== null) {
+      if (!etObj(iq)) set('_echoHunt', {});
+      else {
+        var logBad = iq.log !== undefined && (!Array.isArray(iq.log) || iq.log.some(function (r) { return !etObj(r); }));
+        var hypBad = iq.hypothesis !== undefined && typeof iq.hypothesis !== 'string', expBad = iq.explanation !== undefined && typeof iq.explanation !== 'string';
+        if (logBad || hypBad || expBad) set('_echoHunt', Object.assign({}, iq, logBad ? { log: Array.isArray(iq.log) ? iq.log.filter(etObj) : [] } : {}, hypBad ? { hypothesis: '' } : {}, expBad ? { explanation: '' } : {}));
+      }
+    }
+    return bad ? Object.assign({}, raw, fix) : raw;
+  }
+  // One saved field from this browser's storage, or undefined when it is not usable.
+  function cleanSavedField(k, v, saved) {
+    if (k === 'goalsFound' || k === 'blindWins' || k === 'matQuizCorrect' || k === 'matQuizTotal') return etNum(v, 0, 1e6) ? Math.floor(v) : undefined;
+    if (k === 'urbanNoCarHit' || k === 'batMasterWin' || k === 'schoolWin' || k === 'waypointComplete') return v === true ? true : undefined;
+    if (k === 'difficulty') return DIFFICULTY.some(function (x) { return x.id === v; }) ? v : undefined;
+    if (k === 'envType') return (etEnvKnown(v) && isEnvUnlocked(v, saved)) ? v : undefined;
+    if (k === 'goalEnvs') { var g = EchoModel.goalEnvList({ goalEnvs: v }); return g.length ? g : undefined; }
+    if (k === 'earResults') { var er = EchoModel.ear.cleanSaved(v); return Object.keys(er).length ? er : undefined; }
+    if (k === 'mysteryBest') { var mb = EchoModel.mystery.cleanBest(v); return Object.keys(mb).length ? mb : undefined; }
+    if (k === 'roomDraft') return EchoModel.room.decode(v).room ? v : undefined;
+    if (k === 'noisy') return etObj(v) ? EchoNoise.clean(v) : undefined;
+    if (k === 'sea') return etObj(v) ? EchoSea.clean(v) : undefined;
+    return undefined;
+  }
+  try {
+    window.__alloEchoTrainerPure = Object.assign(window.__alloEchoTrainerPure || {}, { EchoNoise: EchoNoise, EchoNoisyRoom: EchoNoisyRoom, EchoSea: EchoSea, EchoSeaMap: EchoSeaMap, cleanEchoState: cleanEchoState, cleanSavedField: cleanSavedField, ECHO_PERSIST_FIELDS: ECHO_PERSIST_FIELDS });
+  } catch (_) {}
+
+  function EchoTrainerSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#0f172a', color: '#bae6fd', border: '1px solid #38bdf8', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#f0f9ff', color: '#075985', border: '1px solid #0284c7', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-echotrainer-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '4px 0', flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-echotrainer-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   window.StemLab.registerTool('echoTrainer', {
     icon: '\uD83C\uDFA7',
     label: 'Echo Navigator',
@@ -1448,27 +3779,31 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
     color: 'indigo',
     category: 'applied',
     gradeRange: '3-8',
+    themeMode: 'native',
     questHooks: [
       { id: 'et_explain_echo', label: 'Explain how distance changes the echo, in your own words', icon: '💡',
         check: function (d) { var iq = (d && d._echoHunt) || {}; return !!iq.understood && typeof iq.explanation === 'string' && iq.explanation.trim().length >= 40; },
-        progress: function (d) { var iq = (d && d._echoHunt) || {}; return iq.understood ? (((iq.explanation || '').trim().length >= 40) ? 'Explained' : 'Say more') : 'Open Echo Timing Discovery'; } },
+        progress: function (d) { var iq = (d && d._echoHunt) || {}; return iq.understood ? ((String(iq.explanation || '').trim().length >= 40) ? 'Explained' : 'Say more') : 'Open Echo Timing Discovery'; } },
       { id: 'find_goal_1', label: 'Find the goal in any environment', icon: '\u2B50', check: function(d) { return d.goalsFound >= 1; }, progress: function(d) { return (d.goalsFound || 0) + '/1'; } },
       { id: 'find_goal_5', label: 'Find goals in 5 different environments', icon: '\uD83C\uDFC6', check: function(d) { return EchoModel.goalEnvList(d).length >= 5; }, progress: function(d) { return Math.min(5, EchoModel.goalEnvList(d).length) + '/5'; } },
       { id: 'blind_navigation', label: 'Find a goal in Audio Only mode', icon: '\uD83C\uDFA7', check: function(d) { return d.blindWins >= 1; }, progress: function(d) { return (d.blindWins || 0) >= 1 ? 'Done!' : 'Not yet'; } },
       { id: 'cross_urban', label: 'Survive Urban Street without a car hit', icon: '\uD83D\uDE97', check: function(d) { return !!d.urbanNoCarHit; }, progress: function(d) { return d.urbanNoCarHit ? 'Done!' : 'Not yet'; } },
       { id: 'bat_master_win', label: 'Find a goal on Bat Master difficulty', icon: '\uD83E\uDD87', check: function(d) { return !!d.batMasterWin; }, progress: function(d) { return d.batMasterWin ? 'Done!' : 'Not yet'; } },
       { id: 'school_nav', label: 'Navigate to the office in School Hallway', icon: '\uD83C\uDFEB', check: function(d) { return !!d.schoolWin; }, progress: function(d) { return d.schoolWin ? 'Done!' : 'Not yet'; } },
-      { id: 'waypoint_complete', label: 'Complete a waypoint route', icon: '\uD83D\uDEA9', check: function(d) { return !!d.waypointComplete; }, progress: function(d) { return d.waypointComplete ? 'Done!' : 'Not yet'; } }
+      { id: 'waypoint_complete', label: 'Complete a waypoint route', icon: '\uD83D\uDEA9', check: function(d) { return !!d.waypointComplete; }, progress: function(d) { return d.waypointComplete ? 'Done!' : 'Not yet'; } },
+      { id: 'ear_training', label: 'Finish an ear training exercise', icon: '\uD83D\uDC42', check: function(d) { return Object.keys(EchoModel.ear.cleanSaved(d && d.earResults)).length > 0; }, progress: function(d) { return Object.keys(EchoModel.ear.cleanSaved(d && d.earResults)).length > 0 ? 'Done!' : 'Not yet'; } },
+      { id: 'noisy_room', label: 'Fix a noisy room', icon: '\uD83C\uDFEB', check: function(d) { return Object.keys(EchoNoise.clean(d && d.noisy).done).length > 0; }, progress: function(d) { return Object.keys(EchoNoise.clean(d && d.noisy).done).length + '/' + EchoNoise.ROOMS.length; } },
+      { id: 'sea_map', label: 'Map a sea floor and find what is hidden there', icon: '\uD83C\uDF0A', check: function(d) { return EchoSea.found(d && d.sea) > 0; }, progress: function(d) { return EchoSea.found(d && d.sea) + '/' + EchoSea.JOBS.length; } }
     ],
     render: function(ctx) {
       var etint = function (c) { return etInk(c, !!ctx.isDark, !!ctx.isContrast); };
       // honor the 2nd-arg English fallback (ctx.t is single-arg & ignores it; see dev-tools/check_i18n_fallback.cjs)
-      var t = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+      var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // Message templates with named placeholders. ctx.t takes no interpolation
       // arguments, so anything carrying a value is substituted here rather than
       // glued together with + — fragments cannot be reordered by a translator.
-      var tFmt = function (k, fb, vars) {
-        var out = t(k, fb);
+      var __alloFmtT = function (k, fb, vars) {
+        var out = __alloT(k, fb);
         if (!vars) return out;
         return __alloOneWord(String(out).replace(/\{(\w+)\}/g, function (whole, name) {
           return Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : whole;
@@ -1476,7 +3811,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       };
       var React = ctx.React; var h = React.createElement; var useState = React.useState; var useEffect = React.useEffect; var useRef = React.useRef; var useCallback = React.useCallback;
       var rawTD = (ctx && ctx.toolData && typeof ctx.toolData === 'object') ? ctx.toolData : {};
-      var d = (rawTD['echoTrainer'] && typeof rawTD['echoTrainer'] === 'object' && !Array.isArray(rawTD['echoTrainer'])) ? rawTD['echoTrainer'] : {};
+      var d = (rawTD['echoTrainer'] && typeof rawTD['echoTrainer'] === 'object' && !Array.isArray(rawTD['echoTrainer'])) ? cleanEchoState(rawTD['echoTrainer']) : {};
       // Live ref to `d` for continuous loops. Two useEffects (3D render
       // loop at ~line 980 and 2D minimap loop at ~line 1407) read d.X
       // game-state values (viewMode, bumps, waypointIdx, runHistory,
@@ -1494,7 +3829,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       var updMulti = function(obj) { if (typeof ctx.updateMulti === 'function') ctx.updateMulti('echoTrainer', obj); };
       var addToast = ctx.addToast; var announceToSR = ctx.announceToSR; var awardXP = ctx.awardXP; var setStemLabTool = ctx.setStemLabTool; var ArrowLeft = ctx.icons && ctx.icons.ArrowLeft; var isContrast = !!ctx.isContrast; var isDark = !!ctx.isDark || isContrast; var theme = ctx.theme;
 
+      // A built room is a place of its own: no unlocks, goals or XP come from it.
+      var openRoom = d.envType === CUSTOM_ENV ? EchoModel.room.decode(d.roomCode).room : null;
       var envType = d.envType || 'simple_room';
+      var isBuiltRoom = !!openRoom;
+      // A mystery room is a built room without a beacon: the map is the goal. Its picture stays off until the map is checked.
+      var mystery = isBuiltRoom && d.mystery && d.mystery.code === d.roomCode ? d.mystery : null;
       var seed = d.seed || 42;
       var viewMode = d.viewMode || 'echo';
       // Saved state is INPUT: `||` is a NULL guard, not a TYPE guard.
@@ -1541,12 +3881,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       var carHitRef = useRef(false);
       var goalFoundRef = useRef(false);
       var ambientSoundsRef = useRef([]);
-      var runStartRef = useRef(Date.now());
+      var runMsRef = useRef(0); // time spent in this run, counted by the room's own frames
       var footstepRef = useRef({ lastStep: 0, stepInterval: 0.4 });
       var coverageRef = useRef(null);
       // Cells a click's echoes have come back from. The minimap draws only these.
       var seenRef = useRef(null);
       var hydratedRef = useRef(false);
+      var moveRef = useRef(null);        // wall contact, bump flash, beep timers: shared by both views
+      var routeRef = useRef(null);       // where this run has walked, clicked and bumped (EchoModel.route)
+      var debriefRef = useRef(null);     // the finished run, compared with the shortest way
+      var lastClickRef = useRef(null);   // the ray hits of the last click, exactly as they were played
+      var rootRef = useRef(null), focusStageRef = useRef(false);
+      var _l3 = useState(''), load3d = _l3[0], setLoad3d = _l3[1]; // '', 'loading' or 'failed'
+      var hushRef = useRef(false);       // ear training is on: the room goes quiet and its clock stops
+      var voicesRef = useRef([]);        // sounds made outside a room click, so they can be stopped
+      if (!moveRef.current) moveRef.current = { contact: false, flash: 0, said: -9999, beep: 0, wpBeep: 0, zoneWait: 0 };
 
       // ── Hydrate progress from localStorage on first mount ──
       useEffect(function() {
@@ -1558,14 +3907,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         var hasAny = false;
         for (var i = 0; i < ECHO_PERSIST_FIELDS.length; i++) {
           var k = ECHO_PERSIST_FIELDS[i];
-          if (saved[k] !== undefined && (d[k] === undefined || d[k] === null || d[k] === 0 || d[k] === '' || d[k] === false)) {
-            merged[k] = saved[k];
+          var savedVal = saved[k] === undefined ? undefined : cleanSavedField(k, saved[k], saved);
+          if (savedVal !== undefined && (d[k] === undefined || d[k] === null || d[k] === 0 || d[k] === '' || d[k] === false)) {
+            merged[k] = savedVal;
             hasAny = true;
           }
         }
         if (hasAny) {
           updMulti(merged);
-          if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_progress_restored', 'Progress restored. Goals found: {count}.', { count: merged.goalsFound || saved.goalsFound || 0 }));
+          if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_progress_restored', 'Progress restored. Goals found: {count}.', { count: merged.goalsFound || goalsFound }));
         }
       }, []);
 
@@ -1582,7 +3932,69 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       useEffect(function() {
         if (!hydratedRef.current) return;
         saveEchoProgress(d);
-      }, [d.goalsFound, d.blindWins, d.urbanNoCarHit, d.batMasterWin, d.schoolWin, d.waypointComplete, d.matQuizCorrect, d.difficulty, d.envType, (d.goalEnvs || []).length]);
+      }, [d.goalsFound, d.blindWins, d.urbanNoCarHit, d.batMasterWin, d.schoolWin, d.waypointComplete, d.matQuizCorrect, d.matQuizTotal, d.earResults, d.roomDraft, d.noisy, d.sea, d.difficulty, d.envType, (d.goalEnvs || []).length]);
+
+      // Exploring a built room closes "More", so the keyboard has to land on the room itself.
+      useEffect(function() {
+        if (!focusStageRef.current) return; focusStageRef.current = false;
+        var stage = rootRef.current && rootRef.current.querySelector('[role="application"]');
+        if (stage && typeof stage.focus === 'function') stage.focus();
+      }, [seed]);
+
+      function isEchoMuted() {
+        return (typeof window !== 'undefined' && !!(window.__alloGlobalMuted || window._alloGlobalMute)) || !!(dataRef.current && dataRef.current.soundMuted);
+      }
+      function echoAudioOut(au) {
+        return (au && au.masterGain) || (au && au.ctx && au.ctx.destination) || null;
+      }
+      function syncEchoMuteGain() {
+        var au = audioRef.current;
+        if (!au || !au.masterGain) return;
+        au.masterGain.gain.value = isEchoMuted() ? 0 : 1;
+      }
+      function stopRoomAudio() {
+        stopVoices();
+        var agents = agentOscRef.current || [];
+        agentOscRef.current = [];
+        for (var ai = 0; ai < agents.length; ai++) {
+          try { agents[ai].osc.stop(); } catch (e) {}
+          try { agents[ai].osc.disconnect(); agents[ai].gain.disconnect(); agents[ai].panner.disconnect(); } catch (e) {}
+        }
+        var amb = ambientSoundsRef.current || [];
+        ambientSoundsRef.current = [];
+        for (var bi = 0; bi < amb.length; bi++) {
+          try { amb[bi].osc.stop(); } catch (e) {}
+          try { amb[bi].osc.disconnect(); amb[bi].gain.disconnect(); if (amb[bi].filter) amb[bi].filter.disconnect(); if (amb[bi].panner) amb[bi].panner.disconnect(); } catch (e) {}
+        }
+        try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      function stopClickAudio(au) {
+        if (!au) return;
+        var timers = au.activeTimers || [];
+        for (var ti = 0; ti < timers.length; ti++) { try { clearTimeout(timers[ti]); } catch (e) {} }
+        timers.length = 0;
+        var nodes = au.activeNodes || [];
+        for (var ni = 0; ni < nodes.length; ni++) {
+          try { if (typeof nodes[ni].stop === 'function') nodes[ni].stop(); } catch (e) {}
+          try { nodes[ni].disconnect(); } catch (e) {}
+        }
+        nodes.length = 0;
+        try { if (au.masterGain) au.masterGain.disconnect(); } catch (e) {}
+      }
+      useEffect(function() {
+        syncEchoMuteGain();
+        var onMute = function() { syncEchoMuteGain(); if (isEchoMuted()) stopVoices(); };
+        if (typeof window !== 'undefined') {
+          window.addEventListener('alloflow-mute-change', onMute);
+          window.addEventListener('storage', onMute);
+        }
+        return function() {
+          if (typeof window !== 'undefined') {
+            window.removeEventListener('alloflow-mute-change', onMute);
+            window.removeEventListener('storage', onMute);
+          }
+        };
+      }, [d.soundMuted]);
 
       // ── Release the AudioContext when the tool unmounts ──
       // Browsers cap concurrent AudioContexts (~6). Without this, every visit left
@@ -1590,9 +4002,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       // returned null, and clicks went silent with nothing shown to the user.
       useEffect(function() {
         return function() {
+          stopRoomAudio();
           var au = audioRef.current;
           audioRef.current = null;
           if (!au || !au.ctx) return;
+          stopClickAudio(au);
           try {
             if (au.bins) { for (var bi = 0; bi < au.bins.length; bi++) { try { au.bins[bi].disconnect(); } catch (e) {} } }
           } catch (e) {}
@@ -1600,8 +4014,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         };
       }, []);
 
-      if (!mapRef.current || mapRef.current.seed !== seed || mapRef.current.type !== envType) {
-        mapRef.current = generateEnvironment(envType, seed);
+      if (!mapRef.current || mapRef.current.seed !== seed || mapRef.current.type !== envType || (isBuiltRoom && mapRef.current.code !== d.roomCode)) {
+        mapRef.current = isBuiltRoom ? EchoModel.room.toMap(openRoom, seed) : generateEnvironment(envType, seed);
+        if (isBuiltRoom) mapRef.current.code = d.roomCode;
+        if (mystery) mapRef.current.objects = mapRef.current.objects.filter(function(o) { return !o.isGoal; });
         agentsRef.current = generateAgents(envType, seed, mapRef.current);
         var spawnAt = spawnPoint(mapRef.current);
         playerRef.current = { x: spawnAt.x, y: spawnAt.y, angle: -Math.PI / 2 };
@@ -1609,7 +4025,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         pitchRef.current = 0;
         carHitRef.current = false;
         goalFoundRef.current = !!d.goalFoundThisRun;
-        runStartRef.current = Date.now();
+        runMsRef.current = 0;
+        routeRef.current = null; debriefRef.current = null; lastClickRef.current = null;
+        moveRef.current = { contact: false, flash: 0, said: -9999, beep: 0, wpBeep: 0, zoneWait: 0 };
       }
 
       // ── Initialize coverage grid ──
@@ -1644,7 +4062,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           // degrees of each other — far finer than human echolocation acuity — so
           // they can share one panner. Every echo tap still gets its own delay,
           // filter and gain, so the sound is as dense as before.
-          audioRef.current = { ctx: ctx2, clickBuf: buf, caneBuf: caneBuf, bins: null };
+          var masterGain = ctx2.createGain();
+          masterGain.gain.value = isEchoMuted() ? 0 : 1;
+          masterGain.connect(ctx2.destination);
+          audioRef.current = { ctx: ctx2, clickBuf: buf, caneBuf: caneBuf, bins: null, masterGain: masterGain, activeTimers: [], activeNodes: [] };
           return audioRef.current;
         } catch(e) { return null; }
       }
@@ -1660,10 +4081,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         var fanHits = EchoModel.castFan(map, agentsRef.current, player.x, player.y, player.angle);
         var fanSum = EchoModel.fanSummary(fanHits);
         if (seenRef.current) EchoModel.markSeen(seenRef.current.grid, fanHits, player.x, player.y, seenRef.current.keys);
+        hushRef.current = false; // a room click ends the quiet of ear training
+        var clickT = Date.now();
+        // The echo picture is drawn from this same list, after the click has been played.
+        var played = lastClickRef.current = { t: clickT, seed: map.seed, hits: fanHits, bounces: [] };
+        if (!goalFoundRef.current) EchoModel.route.click(theRoute(), player.angle);
         updMulti({
           clicks: (curData.clicks || 0) + 1,
           sightClicks: (curData.sightClicks || 0) + (((curData.viewMode || 'echo') === 'audio') ? 0 : 1),
-          lastEcho: { left: fanSum.left, ahead: fanSum.ahead, right: fanSum.right, a: Math.round(player.angle * 100) / 100, t: Date.now() }
+          lastEcho: { left: fanSum.left, ahead: fanSum.ahead, right: fanSum.right, a: Math.round(player.angle * 100) / 100, t: clickT }
         });
         if (window._alloHaptic) window._alloHaptic('echo');
         // The picture of the pulse and the map do not depend on the speakers working.
@@ -1682,8 +4108,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             }
           }
         }
+        if (isEchoMuted()) return;
         var audio = initAudio();
         if (!audio) return;
+        syncEchoMuteGain();
         var ac = audio.ctx;
         if (ac.state === 'suspended') ac.resume();
         var multiBounceNow = !!curData.multiBounce;
@@ -1712,7 +4140,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             pn.positionX.value = Math.sin(binRel) * 4;
             pn.positionY.value = 0;
             pn.positionZ.value = -Math.cos(binRel) * 4;
-            pn.connect(ac.destination);
+            pn.connect(echoAudioOut(audioRef.current));
             binPanners[idx] = pn;
             clickNodes.push(pn);
             return pn;
@@ -1728,20 +4156,36 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         var clickTimer = null;
         function retireClickNodes(tailSec) {
             if (tailSec > clickTail) clickTail = tailSec;
-            if (clickTimer) clearTimeout(clickTimer);
+            if (clickTimer) {
+              clearTimeout(clickTimer);
+              var idx0 = audio.activeTimers ? audio.activeTimers.indexOf(clickTimer) : -1;
+              if (idx0 >= 0) audio.activeTimers.splice(idx0, 1);
+            }
+            if (audio.activeNodes) {
+              for (var ci2 = 0; ci2 < clickNodes.length; ci2++) {
+                if (audio.activeNodes.indexOf(clickNodes[ci2]) < 0) audio.activeNodes.push(clickNodes[ci2]);
+              }
+            }
             clickTimer = setTimeout(function() {
-              for (var ni = 0; ni < clickNodes.length; ni++) { try { clickNodes[ni].disconnect(); } catch (e) {} }
+              if (audio.activeTimers) { var i2 = audio.activeTimers.indexOf(clickTimer); if (i2 >= 0) audio.activeTimers.splice(i2, 1); }
+              for (var ni = 0; ni < clickNodes.length; ni++) {
+                try { clickNodes[ni].disconnect(); } catch (e) {}
+                if (audio.activeNodes) { var i3 = audio.activeNodes.indexOf(clickNodes[ni]); if (i3 >= 0) audio.activeNodes.splice(i3, 1); }
+              }
               clickNodes.length = 0;
               binPanners.length = 0;
             }, (clickTail + 0.3) * 1000);
+            if (audio.activeTimers) audio.activeTimers.push(clickTimer);
         }
         var directSrc = ac.createBufferSource();
         directSrc.buffer = activeBuf;
         var directGain = ac.createGain();
         directGain.gain.value = 0.25;
         directSrc.connect(directGain);
-        directGain.connect(ac.destination);
+        directGain.connect(mouthOut(ac, clickNodes));
         directSrc.start();
+        clickNodes.push(directSrc, directGain);
+        retireClickNodes(activeBuf.duration);
         for (var ri = 0; ri < fanHits.length; ri++) {
           var ra = fanHits[ri].angle;
           var rdx = Math.cos(ra), rdy = Math.sin(ra);
@@ -1804,11 +4248,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                   clickNodes.push(bSrc, bDel, bF, bG);
                   bSrc.start();
                   retireClickNodes(bDelay + activeBuf.duration);
+                  played.bounces.push({ sec: bDelay, level: bAtten * 0.2, rel: fanHits[ri].rel });
                 }
               }
             }
           }
         }
+      }
+
+      // A surface as one plain word, for "the {material} surface".
+      function matWord(m) {
+        return m === 'flesh' ? __alloT('stem.echotrainer.material_crowd', 'crowd') : (m && m !== 'wall') ? __alloT('stem.echotrainer.matword_' + m, m) : __alloT('stem.echotrainer.material_wall', 'wall');
       }
 
       // ── Distance estimation challenge ──
@@ -1823,14 +4273,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         var hit = EchoModel.castRay(map, null, player.x, player.y, player.angle, true);
         var minDist = hit.px, hitMat = hit.mat || 'wall';
         if (!(minDist < EchoModel.RANGE_PX)) {
-          if (addToast) addToast(t('stem.echotrainer.dist_none_ahead', 'Nothing is close enough straight ahead. Turn to face a wall, then try again.'), 'info');
-          if (announceToSR) announceToSR(t('stem.echotrainer.dist_none_ahead', 'Nothing is close enough straight ahead. Turn to face a wall, then try again.'));
+          if (addToast) addToast(__alloT('stem.echotrainer.dist_none_ahead', 'Nothing is close enough straight ahead. Turn to face a wall, then try again.'), 'info');
+          if (announceToSR) announceToSR(__alloT('stem.echotrainer.dist_none_ahead', 'Nothing is close enough straight ahead. Turn to face a wall, then try again.'));
           return;
         }
         var realDistMeters = Math.round(EchoModel.metersFromPx(minDist) * 10) / 10; // round to 1 decimal
         if (EchoModel.delaySec(realDistMeters) * 1000 < EchoModel.FUSE_MS) {
-          if (addToast) addToast(t('stem.echotrainer.dist_too_close', 'You are too close: the echo blends into the click. Step back, then try again.'), 'info');
-          if (announceToSR) announceToSR(t('stem.echotrainer.dist_too_close', 'You are too close: the echo blends into the click. Step back, then try again.'));
+          if (addToast) addToast(__alloT('stem.echotrainer.dist_too_close', 'You are too close: the echo blends into the click. Step back, then try again.'), 'info');
+          if (announceToSR) announceToSR(__alloT('stem.echotrainer.dist_too_close', 'You are too close: the echo blends into the click. Step back, then try again.'));
           return;
         }
         upd('distChallenge', {
@@ -1840,7 +4290,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           key: EchoModel.targetKey(player.x, player.y, player.angle)
         });
         emitClick(); // fire a sonar pulse so they can hear it
-        if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_distance_challenge_v2', 'Distance challenge. You just clicked. How far is the {material} surface straight ahead? Four choices follow. You can play the echo again.', { material: hitMat }));
+        if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_distance_challenge_v2', 'Distance challenge. You just clicked. How far is the {material} surface straight ahead? Four choices follow. You can play the echo again.', { material: matWord(hitMat) }));
       }
 
       // Plays one click and one echo for a given distance, straight ahead. Used by the
@@ -1848,8 +4298,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       // of the numbers they show.
       // mat (optional) gives the echo that material's timbre, as in the room. startAt (seconds, optional) delays the pair.
       function playSingleEcho(meters, speed, gainAmt, mat, startAt) {
+        if (isEchoMuted()) return false;
         var audio = initAudio();
         if (!audio) return false;
+        syncEchoMuteGain();
         var ac = audio.ctx;
         if (ac.state === 'suspended') ac.resume();
         var buf = ((dataRef.current || {}).clickType || 'tongue') === 'cane' ? audio.caneBuf : audio.clickBuf;
@@ -1858,7 +4310,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         var nodes = [];
         var src0 = ac.createBufferSource(); src0.buffer = buf;
         var g0 = ac.createGain(); g0.gain.value = 0.25;
-        src0.connect(g0); g0.connect(ac.destination); src0.start(t0);
+        src0.connect(g0); g0.connect(echoAudioOut(audioRef.current)); src0.start(t0);
         nodes.push(src0, g0);
         if (gainAmt > 0.0005) {
           var src1 = ac.createBufferSource(); src1.buffer = buf;
@@ -1871,11 +4323,356 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             var hi1 = ac.createBiquadFilter(); hi1.type = 'highshelf'; hi1.frequency.value = 2000; hi1.gain.value = tilt1.highDb;
             del1.connect(lo1); lo1.connect(hi1); last1 = hi1; nodes.push(lo1, hi1);
           }
-          src1.connect(del1); last1.connect(g1); g1.connect(ac.destination); src1.start(t0);
+          src1.connect(del1); last1.connect(g1); g1.connect(echoAudioOut(audioRef.current)); src1.start(t0);
           nodes.push(src1, del1, g1);
         }
-        setTimeout(function() { for (var ni = 0; ni < nodes.length; ni++) { try { nodes[ni].disconnect(); } catch (e) {} } }, ((startAt > 0 ? startAt : 0) + delaySec + buf.duration + 0.3) * 1000);
+        holdVoice(nodes, (startAt > 0 ? startAt : 0) + delaySec + buf.duration + 0.3);
         return true;
+      }
+
+      // ── Sounds outside a room click: the slow replay and ear training ──
+      function holdVoice(nodes, sec) {
+        var v = { timer: 0, stop: null };
+        v.stop = function() {
+          clearTimeout(v.timer);
+          for (var i = 0; i < nodes.length; i++) { try { if (nodes[i].stop) nodes[i].stop(); } catch (e) {} try { nodes[i].disconnect(); } catch (e) {} }
+          nodes = [];
+          var at = voicesRef.current.indexOf(v); if (at !== -1) voicesRef.current.splice(at, 1);
+        };
+        v.timer = setTimeout(v.stop, sec * 1000);
+        voicesRef.current.push(v);
+        return v;
+      }
+      function stopVoices() { voicesRef.current.slice().forEach(function(v) { v.stop(); }); }
+      function readyAudio() {
+        if (!(dataRef.current || {}).disclaimerDismissed) return null;
+        if (isEchoMuted()) return null;
+        var audio = initAudio();
+        if (!audio) return null;
+        syncEchoMuteGain();
+        if (audio.ctx.state === 'suspended') audio.ctx.resume();
+        return { ac: audio.ctx, out: echoAudioOut(audio), buf: ((dataRef.current || {}).clickType || 'tongue') === 'cane' ? audio.caneBuf : audio.clickBuf };
+      }
+      // One click sound at a set time: no material = the outgoing click, a material = its echo with that timbre.
+      function addClickSound(au, nodes, at, level, mat, out) {
+        var src = au.ac.createBufferSource(); src.buffer = au.buf;
+        var g = au.ac.createGain(); g.gain.value = level;
+        var tail = src;
+        if (mat) {
+          var tilt = EchoModel.echoTilt(mat);
+          var lo = au.ac.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 500; lo.gain.value = tilt.lowDb;
+          var hi = au.ac.createBiquadFilter(); hi.type = 'highshelf'; hi.frequency.value = 2000; hi.gain.value = tilt.highDb;
+          src.connect(lo); lo.connect(hi); tail = hi; nodes.push(lo, hi);
+        }
+        tail.connect(g); g.connect(out || (au.out || echoAudioOut(audioRef.current))); src.start(at);
+        nodes.push(src, g);
+      }
+      // The 3D filter adds about 6 ms (1 m of echo) to whatever passes through it. The echoes do, so the click
+      // starts from the mouth, straight ahead, through the same filter.
+      function mouthOut(ac, nodes) {
+        var pn = ac.createPanner();
+        pn.panningModel = 'HRTF'; pn.distanceModel = 'inverse'; pn.refDistance = 1; pn.maxDistance = 80; pn.rolloffFactor = 1;
+        pn.positionX.value = 0; pn.positionY.value = 0; pn.positionZ.value = -1;
+        pn.connect(echoAudioOut(audioRef.current)); nodes.push(pn);
+        return pn;
+      }
+      // The student's own last click with every wait stretched 20 times. Returns { leadSec, stop } or null.
+      function playSlow(eg) {
+        var au = readyAudio(); if (!au) return null;
+        stopVoices();
+        var lead = 0.12, t0 = au.ac.currentTime + lead, nodes = [], end = 0;
+        addClickSound(au, nodes, t0, EchoModel.CLICK_LEVEL, null, null);
+        EchoModel.slowSchedule(eg).forEach(function(s) {
+          var out = null;
+          if (typeof au.ac.createStereoPanner === 'function') { out = au.ac.createStereoPanner(); out.pan.value = s.pan; out.connect((au.out || echoAudioOut(audioRef.current))); nodes.push(out); }
+          addClickSound(au, nodes, t0 + s.at, s.level, s.mat, out);
+          end = Math.max(end, s.at);
+        });
+        var v = holdVoice(nodes, lead + end + 0.6);
+        return { leadSec: lead, stop: v.stop };
+      }
+      // Ear training: one or two clicks at real speed, each echo from its own direction, by the room's own rules.
+      function playTrial(clicks) {
+        var au = readyAudio(); if (!au) return null;
+        stopVoices();
+        var nodes = [], t0 = au.ac.currentTime + 0.08, apart = 1.1;
+        clicks.forEach(function(hits, ci) {
+          var at = t0 + ci * apart;
+          addClickSound(au, nodes, at, EchoModel.CLICK_LEVEL, null, mouthOut(au.ac, nodes));
+          hits.forEach(function(hit) {
+            if (!(hit.px < EchoModel.RANGE_PX)) return;
+            var pn = au.ac.createPanner();
+            pn.panningModel = 'HRTF'; pn.distanceModel = 'inverse'; pn.refDistance = 1; pn.maxDistance = 80; pn.rolloffFactor = 1;
+            pn.positionX.value = Math.sin(hit.rel) * 4; pn.positionY.value = 0; pn.positionZ.value = -Math.cos(hit.rel) * 4;
+            pn.connect((au.out || echoAudioOut(audioRef.current))); nodes.push(pn);
+            addClickSound(au, nodes, at + EchoModel.delaySecFromPx(hit.px), EchoModel.gainFromPx(hit.px, hit.ref) * EchoModel.ECHO_LEVEL, hit.mat, pn);
+          });
+        });
+        return holdVoice(nodes, 0.08 + clicks.length * apart + 0.5);
+      }
+      // Fix a noisy room: a clap or a row of notes, plus the ring of that room.
+      function playRoomRing(kind, room, rt) {
+        var au = readyAudio(); if (!au || typeof au.ac.createConvolver !== 'function') return null;
+        stopVoices(); hushRef.current = true;
+        var ac = au.ac, t0 = ac.currentTime + 0.1, wave = EchoNoise.dry(kind, ac.sampleRate), ring = EchoNoise.impulse(ac.sampleRate, room, rt);
+        var bufOf = function(a) { var bf = ac.createBuffer(1, a.length, ac.sampleRate); bf.getChannelData(0).set(a); return bf; };
+        var src = ac.createBufferSource(); src.buffer = bufOf(wave);
+        var conv = ac.createConvolver(); conv.normalize = false; conv.buffer = bufOf(ring);
+        var near = ac.createGain(); near.gain.value = 0.2;
+        var far = ac.createGain(); far.gain.value = kind === 'clap' ? 0.5 : 0.22;
+        src.connect(near); near.connect(echoAudioOut(audioRef.current)); src.connect(conv); conv.connect(far); far.connect(echoAudioOut(audioRef.current));
+        src.start(t0);
+        return holdVoice([src, conv, near, far], 0.1 + (wave.length + ring.length) / ac.sampleRate + 0.2);
+      }
+      // Map the sea floor: one ping, and its fainter echo after the real wait (up to about 5 seconds).
+      function playSeaPing(sec) {
+        var au = readyAudio(); if (!au) return null;
+        stopVoices(); hushRef.current = true;
+        var ac = au.ac, t0 = ac.currentTime + 0.1, nodes = [];
+        [[0, 0.16], [sec, 0.07]].forEach(function(p) {
+          var osc = ac.createOscillator(), g = ac.createGain(), at = t0 + p[0];
+          osc.type = 'sine'; osc.frequency.value = 1100;
+          g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(p[1], at + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, at + 0.35);
+          osc.connect(g); g.connect(echoAudioOut(audioRef.current)); osc.start(at); osc.stop(at + 0.4); nodes.push(osc, g);
+        });
+        return holdVoice(nodes, 0.1 + sec + 0.6);
+      }
+      // Headphone check: a tap in the left ear, then one in the right.
+      function playSides() {
+        var au = readyAudio(); if (!au || typeof au.ac.createStereoPanner !== 'function') return null;
+        stopVoices();
+        var nodes = [], t0 = au.ac.currentTime + 0.08;
+        [-1, 1].forEach(function(pan, i) {
+          var p = au.ac.createStereoPanner(); p.pan.value = pan; p.connect((au.out || echoAudioOut(audioRef.current))); nodes.push(p);
+          addClickSound(au, nodes, t0 + i * 0.9, EchoModel.CLICK_LEVEL, null, p);
+        });
+        return holdVoice(nodes, 1.6);
+      }
+
+      // ══════════════════════════════════════════════════════════
+      // SHARED BY BOTH VIEWS: walking, bumps, the beacon, waypoints and the end of a run
+      // ══════════════════════════════════════════════════════════
+      // The 3D and the 2D loop had a copy each and had drifted apart: in 2D there were no waypoints and no cars or
+      // people to bump into, the beeps had no direction, and speed followed the screen's refresh rate. Both loops now
+      // call stepRoom. It runs inside an animation frame, so it reads live state from dataRef and the refs, and it
+      // writes state only when something happens.
+      function theRoute() {
+        if (!routeRef.current) routeRef.current = EchoModel.route.start(playerRef.current.x, playerRef.current.y);
+        return routeRef.current;
+      }
+      // A short tone, disconnected as soon as it ends. pan (optional) is -1 left to +1 right.
+      function tone(type, freq, level, sec, pan) {
+        if (isEchoMuted()) return;
+        try {
+          var ac = audioRef.current && audioRef.current.ctx; if (!ac) return;
+          syncEchoMuteGain();
+          var o = ac.createOscillator(), g = ac.createGain(), p = null;
+          o.type = type; o.frequency.value = freq;
+          g.gain.setValueAtTime(level, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + sec);
+          o.connect(g);
+          if (typeof pan === 'number' && typeof ac.createStereoPanner === 'function') { p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(echoAudioOut(audioRef.current)); }
+          else g.connect(echoAudioOut(audioRef.current));
+          o.onended = function() { try { o.disconnect(); g.disconnect(); if (p) p.disconnect(); } catch (e) {} };
+          o.start(); o.stop(ac.currentTime + sec);
+        } catch (e) {}
+      }
+      function buzz(kind) { if (window._alloHaptic) window._alloHaptic(kind); }
+      // Something moving walked, drove or cycled into the player. Returns how long the red flash lasts, or 0.
+      function agentHit(d, player, agents) {
+        for (var i = 0; i < agents.length; i++) {
+          var ag = agents[i], adx = player.x - ag.x, ady = player.y - ag.y;
+          var hitRadius = ag.kind === 'car' ? 25 : ag.kind === 'cyclist' ? 12 : 15;
+          if (Math.sqrt(adx * adx + ady * ady) >= hitRadius) continue;
+          if (ag.kind === 'car') {
+            carHitRef.current = true; updMulti({ bumps: (d.bumps || 0) + 3 });
+            if (addToast) addToast(__alloT('stem.echotrainer.hit_by_a_car_3_bumps_penalty', '\uD83D\uDE97 Hit by a car! -3 bumps penalty'), 'error'); if (announceToSR) announceToSR(__alloT('stem.echotrainer.hit_by_a_car_3_bump_penalty', 'Hit by a car! 3 bump penalty.'));
+            tone('sawtooth', 180, 0.12, 0.3); buzz('bump'); return 0.5;
+          }
+          if (ag.kind === 'cyclist') {
+            updMulti({ bumps: (d.bumps || 0) + 2 });
+            if (addToast) addToast(__alloT('stem.echotrainer.hit_by_a_cyclist_2_bumps_penalty', '\uD83D\uDEB4 Hit by a cyclist! -2 bumps penalty'), 'warn'); if (announceToSR) announceToSR(__alloT('stem.echotrainer.hit_by_a_cyclist_2_bump_penalty', 'Hit by a cyclist! 2 bump penalty.'));
+            buzz('bump'); return 0.4;
+          }
+          if (ag.kind === 'pedestrian' || ag.kind === 'jogger') {
+            var who = ag.kind === 'jogger' ? __alloT('stem.echotrainer.kind_jogger', 'jogger') : __alloT('stem.echotrainer.kind_pedestrian', 'pedestrian');
+            updMulti({ bumps: (d.bumps || 0) + 1 });
+            if (addToast) addToast(__alloFmtT('stem.echotrainer.toast_bumped', '\uD83D\uDEB6 Bumped into a {kind}!', { kind: who }), 'warn'); if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_bumped', 'Bumped into a {kind}.', { kind: who }));
+            buzz('bump'); return 0.2;
+          }
+        }
+        return 0;
+      }
+      // One frame of the room. now and dt are the frame clock, realMs the real time since the last frame (dt is capped).
+      function stepRoom(now, dt, realMs, isLocked) {
+        var d = dataRef.current || {}, map = mapRef.current, player = playerRef.current, agents = agentsRef.current, mv = moveRef.current;
+        if (!map) return { moved: false, crouching: false };
+        var keys = d.disclaimerDismissed ? keysRef.current : {};
+        // Walking on ends the quiet of ear training.
+        if (hushRef.current && Object.keys(keys).some(function(k) { return keys[k]; })) hushRef.current = false;
+        var paused = !d.disclaimerDismissed || !!d.safetyOpen || hushRef.current;
+        // Reading the safety notice, ear training, or another browser tab is not part of the run, and the clock stops at the beacon.
+        if (!paused && !goalFoundRef.current) runMsRef.current += realMs;
+
+        var isSprinting = keys['ShiftLeft'] || keys['ShiftRight'];
+        var isCrouching = keys['KeyC'];
+        var ms = 180 * (isSprinting ? 1.6 : isCrouching ? 0.5 : 1.0);
+        var turnSpeed = 2.0;
+        // Left arrow turns left. (It added to the angle, which is a RIGHT turn on this
+        // map, so both arrow keys and the mouse turned the wrong way in 3D.)
+        if (!isLocked) yawRef.current += EchoModel.turnDelta(keys['ArrowLeft'], keys['ArrowRight'], turnSpeed, dt);
+        player.angle = yawRef.current;
+        var fdx = Math.cos(player.angle), fdy = Math.sin(player.angle);
+        var rdxS = Math.cos(player.angle + Math.PI / 2), rdyS = Math.sin(player.angle + Math.PI / 2);
+        var moved = false, moveX = 0, moveY = 0, route = goalFoundRef.current ? null : theRoute();
+        if (keys['KeyW'] || keys['ArrowUp']) { moveX += fdx; moveY += fdy; }
+        if (keys['KeyS'] || keys['ArrowDown']) { moveX -= fdx; moveY -= fdy; }
+        if (keys['KeyQ'] || keys['KeyA']) { moveX -= rdxS; moveY -= rdyS; }
+        if (keys['KeyE'] || keys['KeyD']) { moveX += rdxS; moveY += rdyS; }
+        if (mv.flash > 0) mv.flash -= dt;
+        if (Math.abs(moveX) > 0.01 || Math.abs(moveY) > 0.01) {
+          var mLen = Math.sqrt(moveX * moveX + moveY * moveY);
+          var nx = player.x + (moveX / mLen) * ms * dt, ny = player.y + (moveY / mLen) * ms * dt;
+          var wallContact = mv.contact;
+          if (canMoveTo(nx, ny, map)) { player.x = nx; player.y = ny; moved = true; wallContact = false; EchoModel.route.move(route, nx, ny); }
+          else {
+            // The thud repeats while the key is held, so the wall can still be heard; the count goes up once per contact.
+            var wallHit = EchoModel.contactBump(wallContact, true, false); wallContact = wallHit.inContact;
+            if (wallHit.bump) updMulti({ bumps: (d.bumps || 0) + 1 });
+            if (wallHit.bump) EchoModel.route.bump(route);
+            if (mv.flash <= 0) {
+              mv.flash = 0.3; buzz('bump');
+              if (wallHit.bump && announceToSR && now - mv.said > 2000) { mv.said = now; announceToSR(__alloT('stem.echotrainer.sr_bump_wall', 'Bump. Something solid is in the way. Stop and click.')); }
+              tone('sine', 120, 0.08, 0.1);
+            }
+          }
+          mv.contact = wallContact;
+        }
+
+        // Player footstep sounds — rhythmic tapping when moving
+        footstepRef.current.stepInterval = isSprinting ? 0.25 : isCrouching ? 0.7 : 0.4;
+        if (moved) {
+          footstepRef.current.lastStep += dt;
+          if (footstepRef.current.lastStep >= footstepRef.current.stepInterval) {
+            footstepRef.current.lastStep = 0;
+            tone('triangle', 100 + Math.random() * 30, isSprinting ? 0.05 : isCrouching ? 0.01 : 0.03, 0.06); // slight variation
+          }
+        } else {
+          footstepRef.current.lastStep = footstepRef.current.stepInterval * 0.8; // near-trigger so next movement is responsive
+        }
+
+        if (!paused) {
+          updateAgents(agents, dt * diff.agentSpeedMult, map);
+          if (mv.flash <= 0 && !goalFoundRef.current) { var flashFor = agentHit(d, player, agents); if (flashFor) { mv.flash = flashFor; EchoModel.route.bump(route, true); } }
+          stepBeacon(d, dt, map, player, mv);
+        }
+        return { moved: moved, crouching: !!isCrouching };
+      }
+      // The beacon's beeps, the waypoint ticks, and arriving at either.
+      function stepBeacon(d, dt, map, player, mv) {
+        if (goalFoundRef.current) return;
+        var o = null;
+        for (var i = 0; i < map.objects.length; i++) if (map.objects[i].isGoal) { o = map.objects[i]; break; }
+        if (!o) return;
+        var gdist = Math.sqrt((player.x - o.x) * (player.x - o.x) + (player.y - o.y) * (player.y - o.y));
+        // The beeps are also shown as words (for anyone who cannot hear them).
+        mv.zoneWait -= dt;
+        if (mv.zoneWait <= 0) { mv.zoneWait = 0.16; var zoneNow = EchoModel.beaconZone(gdist); if (zoneNow !== (d.beaconZone || 'none')) upd('beaconZone', zoneNow); }
+        if (gdist < 200) {
+          // Beeps come faster the nearer you are. (They were tested against a frame counter that only lined up now and
+          // then, so 5 m away could wait 5 seconds and 4.5 m half a second.)
+          mv.beep = Math.min(mv.beep, EchoModel.beepEverySec(gdist)) - dt;
+          if (mv.beep <= 0) {
+            mv.beep = EchoModel.beepEverySec(gdist);
+            // The ping leans toward the ear the beacon is on, so it gives a direction
+            // as well as a closeness. It is quieter when the beacon is behind you.
+            var pingPan = EchoModel.stereoPan(o.x - player.x, o.y - player.y, player.angle);
+            var pingBehind = EchoModel.headRelative(o.x - player.x, o.y - player.y, player.angle).forward < 0;
+            tone('sine', 800 + (1 - Math.min(1, gdist / 200)) * 600, pingBehind ? 0.022 : 0.04, 0.05, pingPan);
+            if (gdist < 80) buzz('echo');
+          }
+        } else mv.beep = 0;
+        // ── Waypoint navigation detection ──
+        if (d.waypointMode && WAYPOINT_ROUTES[envType] && !goalFoundRef.current) {
+          var route = WAYPOINT_ROUTES[envType], wpIdx = d.waypointIdx || 0;
+          if (wpIdx >= route.points.length) return;
+          var wp = route.points[wpIdx], wpDist = Math.sqrt((player.x - wp.x) * (player.x - wp.x) + (player.y - wp.y) * (player.y - wp.y));
+          if (wpDist < 150) {
+            var tick = Math.max(0.12, wpDist / 150);
+            mv.wpBeep = Math.min(mv.wpBeep, tick) - dt;
+            if (mv.wpBeep <= 0) { mv.wpBeep = tick; tone('square', 1200, 0.03, 0.04, EchoModel.stereoPan(wp.x - player.x, wp.y - player.y, player.angle)); }
+          }
+          if (wpDist < 25 && mv.wpDone !== wpIdx) {
+            mv.wpDone = wpIdx; // state arrives a frame or two later; do not count the same waypoint twice
+            if (wpIdx + 1 >= route.points.length) { finishRoute(d, route); return; }
+            var nextLabel = waypointLabel(envType, wpIdx + 1);
+            upd('waypointIdx', wpIdx + 1);
+            if (addToast) addToast(__alloFmtT('stem.echotrainer.toast_waypoint', '\u2705 Waypoint {n}/{total}: {label}', { n: wpIdx + 1, total: route.points.length, label: nextLabel }), 'info');
+            if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_waypoint', 'Waypoint reached! Next: {label}', { label: nextLabel }));
+            if (awardXP) awardXP('echoTrainer', 8, 'Waypoint: ' + wp.label);
+          }
+          return;
+        }
+        if (!d.waypointMode && gdist < o.r + 12) finishRun(d.viewMode || 'echo', o);
+      }
+      function waypointLabel(env, i) { var r = WAYPOINT_ROUTES[env]; return r && r.points[i] ? __alloT('stem.echotrainer.wp_' + env + '_' + i, r.points[i].label) : ''; }
+      function waypointRouteName(env) { return __alloT('stem.echotrainer.wp_' + env + '_name', WAYPOINT_ROUTES[env].name); }
+      function keepDebrief(targets) {
+        var data = null;
+        try { data = EchoModel.route.debrief(theRoute(), mapRef.current, targets); } catch (e) { data = null; }
+        debriefRef.current = data ? { seed: mapRef.current.seed, data: data } : null;
+        return data;
+      }
+      function finishRoute(d, route) {
+        goalFoundRef.current = true;
+        keepDebrief(route.points.map(function(p) { return { x: p.x, y: p.y, reach: 25 }; }));
+        var wpXP = 15 + route.points.length * 8, routeName = waypointRouteName(envType);
+        updMulti({ goalFoundThisRun: true, goalsFound: (d.goalsFound || 0) + 1, waypointIdx: route.points.length, waypointComplete: true });
+        if (addToast) addToast(__alloFmtT('stem.echotrainer.toast_route_complete', '\uD83C\uDFC1 Route complete! {route} \u2192 {xp} XP!', { route: routeName, xp: Math.round(wpXP * diff.xpMult) }), 'success');
+        if (awardXP) awardXP('echoTrainer', Math.round(wpXP * diff.xpMult), 'Waypoint route: ' + route.name);
+        if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_route_complete', 'Route complete! {route}. {xp} XP earned.', { route: routeName, xp: Math.round(wpXP * diff.xpMult) }));
+      }
+      // The beacon is found. The one place a run ends, whichever view it was walked in.
+      function finishRun(currentViewMode, beacon) {
+        var d = dataRef.current || {};
+        goalFoundRef.current = true;
+        var debrief = keepDebrief([{ x: beacon.x, y: beacon.y, reach: beacon.r + 12 }]);
+        var winMode = EchoModel.winMode(currentViewMode, d.sightClicks, d.hasRevealed);
+        var isAudioOnly = (winMode === 'audio');
+        var baseXP = isAudioOnly ? 30 : (winMode === 'echo' ? 20 : 10);
+        var bumpPenalty = Math.min(baseXP - 5, d.bumps || 0);
+        // A room someone built can be made as easy as you like, so it earns no XP and opens nothing.
+        var finalXP = isBuiltRoom ? 0 : Math.max(5, Math.round((baseXP - bumpPenalty) * diff.xpMult));
+        var modeLabel = winMode === 'audio' ? __alloT('stem.echotrainer.mode_audio_only', 'Audio-only') : winMode === 'echo' ? __alloT('stem.echotrainer.mode_echo_vision', 'Echo Vision') : __alloT('stem.echotrainer.mode_revealed', 'Revealed');
+        var runTime = Math.floor(runMsRef.current / 1000);
+        var runRow = { env: envType, mode: modeLabel, win: winMode, difficulty: diff.label, time: runTime, clicks: d.clicks || 0, bumps: d.bumps || 0, xp: finalXP };
+        if (debrief && debrief.effPct !== null) runRow.eff = debrief.effPct;
+        var runHistory = (Array.isArray(d.runHistory) ? d.runHistory : []).concat([runRow]).slice(-20);
+        if (isBuiltRoom) {
+          updMulti({ goalFoundThisRun: true, runHistory: runHistory });
+          var builtMsg = __alloT('stem.echotrainer.built_found', 'You found the beacon in this built room. Built rooms are for practice: no XP, and they do not open new places.');
+          if (addToast) addToast(builtMsg, 'success');
+          if (announceToSR) announceToSR(builtMsg);
+          buzz('achieve');
+          return;
+        }
+        var newGoals = (d.goalsFound || 0) + 1, newBlinds = (d.blindWins || 0) + (isAudioOnly ? 1 : 0);
+        var updateObj = { goalFoundThisRun: true, goalsFound: newGoals, blindWins: newBlinds, goalEnvs: EchoModel.addGoalEnv(d, envType) };
+        if (envType === 'urban' && !carHitRef.current) { updateObj.urbanNoCarHit = true; }
+        if (diffId === 'master') { updateObj.batMasterWin = true; }
+        if (envType === 'school') { updateObj.schoolWin = true; }
+        updateObj.runHistory = runHistory;
+        updMulti(updateObj);
+        var avgBumpsPerClick = (d.bumps || 0) / Math.max(1, d.clicks || 1);
+        var feedback = [(d.bumps || 0) === 0 ? __alloT('stem.echotrainer.feedback_perfect', 'Perfect navigation! Zero wall bumps.')
+          : avgBumpsPerClick > 0.5 ? __alloT('stem.echotrainer.feedback_many_bumps', 'Tip: You\'re bumping into walls frequently. Try clicking more often before moving to build your echo map.')
+          : avgBumpsPerClick > 0.2 ? __alloT('stem.echotrainer.feedback_some_bumps', 'Good awareness, but some bumps. Slow down near surfaces and use multiple clicks to triangulate.')
+          : __alloT('stem.echotrainer.feedback_strong', 'Strong performance! You\'re reading echoes well.')];
+        if (runTime > 120) feedback.push(__alloT('stem.echotrainer.feedback_slow', 'Try to find the goal faster next time. More clicks help you choose a direct route.'));
+        if ((d.clicks || 0) < 5) feedback.push(__alloT('stem.echotrainer.feedback_few_clicks', 'You barely used sonar! Click more to build a richer echo map.'));
+        if (addToast) addToast(__alloFmtT('stem.echotrainer.toast_goal_found', '\uD83C\uDFC6 {xp} XP! {feedback}', { xp: finalXP, feedback: feedback.join(' ') }), 'success');
+        buzz('achieve');
+        if (awardXP) awardXP('echoTrainer', finalXP, modeLabel + ': ' + (d.bumps || 0) + ' bumps');
+        if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_goal_found', 'Goal found! {xp} XP earned. {bumps} wall bumps. {mode} mode.', { xp: finalXP, bumps: d.bumps || 0, mode: modeLabel }));
       }
 
       // ── Material identification quiz ──
@@ -1895,9 +4692,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           var mqMeters = Math.round(EchoModel.metersFromPx(minDist) * 10) / 10;
           upd('matQuiz', { active: true, correctMat: hitMat, options: options, answer: null, result: null, key: mqKey, dist: mqMeters, gain: EchoModel.gainFromPx(minDist, mqHit.ref) });
           emitClick();
-          if (announceToSR) announceToSR(t('stem.echotrainer.material_quiz_listen_to_the_echo_ahead_v2', 'Material quiz. Listen to the echo from straight ahead. Is that surface hard or soft? Two choices follow. You can play the echo again.'));
+          if (announceToSR) announceToSR(__alloT('stem.echotrainer.material_quiz_listen_to_the_echo_ahead_v2', 'Material quiz. Listen to the echo from straight ahead. Is that surface hard or soft? Two choices follow. You can play the echo again.'));
         } else {
-          if (addToast) addToast(t('stem.echotrainer.no_surface_detected_ahead_try_facing_a', 'No surface detected ahead. Try facing a wall first.'), 'info');
+          if (addToast) addToast(__alloT('stem.echotrainer.no_surface_detected_ahead_try_facing_a', 'No surface detected ahead. Try facing a wall first.'), 'info');
         }
       }
 
@@ -1962,10 +4759,30 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             setTimeout(function () { upd('webglError', true); }, 0);
           });
         }
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        var _etClampedDpr = function() {
+          return Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        };
+        renderer.setPixelRatio(_etClampedDpr());
         var container = mountRef.current;
         var rw = container.clientWidth || 700; var rh = container.clientHeight || 450;
         renderer.setSize(rw, rh);
+        function resize3d(nw, nh) {
+          rw = nw; rh = nh;
+          if (!renderer) return;
+          if (typeof renderer.setPixelRatio === 'function') renderer.setPixelRatio(_etClampedDpr());
+          if (typeof renderer.setSize === 'function') renderer.setSize(nw, nh);
+          if (renderer._alloComposer && typeof renderer._alloComposer.setSize === 'function') renderer._alloComposer.setSize(nw, nh);
+          if (camera) { camera.aspect = nw / Math.max(1, nh); camera.updateProjectionMatrix(); }
+        }
+        var ro3d = null;
+        if (typeof ResizeObserver !== 'undefined') {
+          ro3d = new ResizeObserver(function() {
+            var nw = container.clientWidth || 700;
+            var nh = container.clientHeight || 450;
+            resize3d(nw, nh);
+          });
+          ro3d.observe(container);
+        }
         // ── Bloom post-processing (guarded, auto-fallback) — AlloFlow FX rollout ──
         renderer._alloComposer = null;
         (function(){
@@ -1978,7 +4795,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           _ens(function(){
             try {
               var T=window.THREE; if(!T||!T.EffectComposer||!T.RenderPass||!T.UnrealBloomPass) return;
-              var rm=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+              var rm=!!reduceRef.current||!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
               var lp=rm||(!!navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4); var rs=lp?0.5:1;
               var cc=new T.EffectComposer(renderer);
               cc.addPass(new T.RenderPass(sd.scene, camera));
@@ -2002,13 +4819,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         function onKeyDown(e) {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
           if (!isLocked && !(e.target && e.target.nodeType && container.contains(e.target))) return;
-          keysRef.current[e.code] = true; if (e.code === 'Space') { e.preventDefault(); emitClick(); }
+          if (e.code.indexOf('Arrow') === 0) e.preventDefault(); // walking must not scroll the page
+          keysRef.current[e.code] = true; if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) emitClick(); } // one press, one click
         }
         function onKeyUp(e) { keysRef.current[e.code] = false; }
         function onDescribeKey(e) {
           if (e.ctrlKey || e.metaKey || e.altKey || e.code !== 'KeyR') return;
           if (!isLocked && !(e.target && e.target.nodeType && container.contains(e.target))) return;
-          if (describeRef.current) describeRef.current();
+          if (!e.repeat && describeRef.current) describeRef.current();
         }
         document.addEventListener('keydown', onKeyDown); document.addEventListener('keyup', onKeyUp); document.addEventListener('keydown', onDescribeKey);
         var agentSounds = []; var ambientNodes = [];
@@ -2028,7 +4846,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
               else if (ag.kind === 'jogger') { osc.type = 'triangle'; osc.frequency.value = 180; gn.gain.value = 0.01; _baseFreq = 180; }
               else if (ag.kind === 'cyclist') { osc.type = 'sawtooth'; osc.frequency.value = 90; gn.gain.value = 0.015; _baseFreq = 90; }
               else { osc.type = 'triangle'; osc.frequency.value = 200; gn.gain.value = 0.008; _baseFreq = 200; }
-              osc.connect(gn); gn.connect(pan); pan.connect(ac.destination); osc.start();
+              osc.connect(gn); gn.connect(pan); pan.connect(echoAudioOut(audioRef.current)); osc.start();
               agentSounds.push({ osc: osc, gain: gn, panner: pan, agent: ag, _baseFreq: _baseFreq });
             }
             if (envType === 'cave') {
@@ -2037,52 +4855,52 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                 var dripOsc = ac.createOscillator(); dripOsc.type = 'sine'; dripOsc.frequency.value = 1800 + dpi * 400;
                 var dripGain = ac.createGain(); dripGain.gain.value = 0;
                 var dripPan = ac.createPanner(); dripPan.panningModel = 'HRTF'; dripPan.distanceModel = 'inverse'; dripPan.refDistance = 1; dripPan.maxDistance = 40; dripPan.rolloffFactor = 1.5;
-                dripOsc.connect(dripGain); dripGain.connect(dripPan); dripPan.connect(ac.destination); dripOsc.start();
+                dripOsc.connect(dripGain); dripGain.connect(dripPan); dripPan.connect(echoAudioOut(audioRef.current)); dripOsc.start();
                 ambientNodes.push({ type: 'drip', osc: dripOsc, gain: dripGain, panner: dripPan, pos: dripPositions[dpi], phase: dpi * 0.8, lastPulse: 0 });
               }
             } else if (envType === 'forest') {
               var windOsc = ac.createOscillator(); windOsc.type = 'sawtooth'; windOsc.frequency.value = 120;
               var windFilter = ac.createBiquadFilter(); windFilter.type = 'lowpass'; windFilter.frequency.value = 300;
               var windGain = ac.createGain(); windGain.gain.value = 0.008;
-              windOsc.connect(windFilter); windFilter.connect(windGain); windGain.connect(ac.destination); windOsc.start();
+              windOsc.connect(windFilter); windFilter.connect(windGain); windGain.connect(echoAudioOut(audioRef.current)); windOsc.start();
               ambientNodes.push({ type: 'wind', osc: windOsc, gain: windGain, filter: windFilter });
             } else if (envType === 'urban') {
               var traffOsc = ac.createOscillator(); traffOsc.type = 'sawtooth'; traffOsc.frequency.value = 40;
               var traffFilter = ac.createBiquadFilter(); traffFilter.type = 'lowpass'; traffFilter.frequency.value = 200;
               var traffGain = ac.createGain(); traffGain.gain.value = 0.006;
-              traffOsc.connect(traffFilter); traffFilter.connect(traffGain); traffGain.connect(ac.destination); traffOsc.start();
+              traffOsc.connect(traffFilter); traffFilter.connect(traffGain); traffGain.connect(echoAudioOut(audioRef.current)); traffOsc.start();
               ambientNodes.push({ type: 'traffic', osc: traffOsc, gain: traffGain, filter: traffFilter });
             } else if (envType === 'school') {
               var fluorescentOsc = ac.createOscillator(); fluorescentOsc.type = 'sine'; fluorescentOsc.frequency.value = 60;
               var fluorescentGain = ac.createGain(); fluorescentGain.gain.value = 0.004;
-              fluorescentOsc.connect(fluorescentGain); fluorescentGain.connect(ac.destination); fluorescentOsc.start();
+              fluorescentOsc.connect(fluorescentGain); fluorescentGain.connect(echoAudioOut(audioRef.current)); fluorescentOsc.start();
               ambientNodes.push({ type: 'fluorescent', osc: fluorescentOsc, gain: fluorescentGain });
               var paOsc = ac.createOscillator(); paOsc.type = 'sine'; paOsc.frequency.value = 440;
               var paFilter = ac.createBiquadFilter(); paFilter.type = 'lowpass'; paFilter.frequency.value = 500;
               var paGain = ac.createGain(); paGain.gain.value = 0.002;
-              paOsc.connect(paFilter); paFilter.connect(paGain); paGain.connect(ac.destination); paOsc.start();
+              paOsc.connect(paFilter); paFilter.connect(paGain); paGain.connect(echoAudioOut(audioRef.current)); paOsc.start();
               ambientNodes.push({ type: 'pa', osc: paOsc, gain: paGain, filter: paFilter });
             } else if (envType === 'grocery') {
               var fridgeOsc = ac.createOscillator(); fridgeOsc.type = 'sawtooth'; fridgeOsc.frequency.value = 50;
               var fridgeFilter = ac.createBiquadFilter(); fridgeFilter.type = 'lowpass'; fridgeFilter.frequency.value = 120;
               var fridgeGain = ac.createGain(); fridgeGain.gain.value = 0.006;
-              fridgeOsc.connect(fridgeFilter); fridgeFilter.connect(fridgeGain); fridgeGain.connect(ac.destination); fridgeOsc.start();
+              fridgeOsc.connect(fridgeFilter); fridgeFilter.connect(fridgeGain); fridgeGain.connect(echoAudioOut(audioRef.current)); fridgeOsc.start();
               ambientNodes.push({ type: 'fridge', osc: fridgeOsc, gain: fridgeGain, filter: fridgeFilter });
               var muzakOsc = ac.createOscillator(); muzakOsc.type = 'sine'; muzakOsc.frequency.value = 330;
               var muzakFilter = ac.createBiquadFilter(); muzakFilter.type = 'lowpass'; muzakFilter.frequency.value = 400;
               var muzakGain = ac.createGain(); muzakGain.gain.value = 0.002;
-              muzakOsc.connect(muzakFilter); muzakFilter.connect(muzakGain); muzakGain.connect(ac.destination); muzakOsc.start();
+              muzakOsc.connect(muzakFilter); muzakFilter.connect(muzakGain); muzakGain.connect(echoAudioOut(audioRef.current)); muzakOsc.start();
               ambientNodes.push({ type: 'muzak', osc: muzakOsc, gain: muzakGain, filter: muzakFilter });
             } else if (envType === 'park') {
               var chirpOsc = ac.createOscillator(); chirpOsc.type = 'sine'; chirpOsc.frequency.value = 2800;
               var chirpGain = ac.createGain(); chirpGain.gain.value = 0.005;
-              chirpOsc.connect(chirpGain); chirpGain.connect(ac.destination); chirpOsc.start();
+              chirpOsc.connect(chirpGain); chirpGain.connect(echoAudioOut(audioRef.current)); chirpOsc.start();
               ambientNodes.push({ type: 'chirp', osc: chirpOsc, gain: chirpGain });
               var fountainOsc = ac.createOscillator(); fountainOsc.type = 'sawtooth'; fountainOsc.frequency.value = 400;
               var fountainFilter = ac.createBiquadFilter(); fountainFilter.type = 'lowpass'; fountainFilter.frequency.value = 600;
               var fountainGain = ac.createGain(); fountainGain.gain.value = 0.008;
               var fountainPan = ac.createPanner(); fountainPan.panningModel = 'HRTF'; fountainPan.distanceModel = 'inverse'; fountainPan.refDistance = 1; fountainPan.maxDistance = 40; fountainPan.rolloffFactor = 1.5;
-              fountainOsc.connect(fountainFilter); fountainFilter.connect(fountainGain); fountainGain.connect(fountainPan); fountainPan.connect(ac.destination); fountainOsc.start();
+              fountainOsc.connect(fountainFilter); fountainFilter.connect(fountainGain); fountainGain.connect(fountainPan); fountainPan.connect(echoAudioOut(audioRef.current)); fountainOsc.start();
               ambientNodes.push({ type: 'fountain', osc: fountainOsc, gain: fountainGain, filter: fountainFilter, panner: fountainPan, pos: { x: 400, y: 400 } });
             }
             // ── Sound Landmarks ──
@@ -2107,7 +4925,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                 }
                 lmOsc.connect(lmGain);
                 lmGain.connect(lmPan);
-                lmPan.connect(ac.destination);
+                lmPan.connect(echoAudioOut(audioRef.current));
                 lmOsc.start();
                 var lmType = lm.type === 'hum' ? 'landmark_hum' : (lm.type === 'beep' ? 'landmark_beep' : 'landmark_tick');
                 ambientNodes.push({ type: lmType, osc: lmOsc, gain: lmGain, panner: lmPan, pos: { x: lm.x, y: lm.y }, interval: lm.interval || 1.0, baseGain: lm.gain, name: lm.name });
@@ -2116,98 +4934,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           }
         } catch(e) {}
         agentOscRef.current = agentSounds; ambientSoundsRef.current = ambientNodes;
-        var running = true; var lastTime = performance.now(); var goalCheckTimer = 0; var bumpFlash = 0; var wallContact = false; var ambientTime = 0; var lastBumpSaid = -9999; var lastZone = (dataRef.current && dataRef.current.beaconZone) || 'none';
+        var running = true; var lastTime = performance.now(); var ambientTime = 0; var hushed = false;
 
         function loop(now) {
           if (!running) return;
+          if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
           animRef.current = requestAnimationFrame(loop);
           // Shadow closure-captured `d` with the live ref so game-state
           // toggles (viewMode, bumps, waypoint progress, etc.) flow into
           // the loop on the next frame instead of being trapped at mount.
           var d = dataRef.current;
-          var dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now; ambientTime += dt;
-          var keys = d.disclaimerDismissed ? keysRef.current : {}; var currentViewMode = d.viewMode || 'echo';
+          var realMs = Math.max(0, now - lastTime), dt = Math.min(0.05, realMs / 1000); lastTime = now; ambientTime += dt;
+          var currentViewMode = d.viewMode || 'echo';
 
-          // Sprint and crouch detection
-          var isSprinting = keys['ShiftLeft'] || keys['ShiftRight'];
-          var isCrouching = keys['KeyC'] || keys['ControlLeft'];
-          var speedMult = isSprinting ? 1.6 : isCrouching ? 0.5 : 1.0;
-          var ms = 180 * speedMult;
-          var turnSpeed = 2.0;
-
-          // Left arrow turns left. (It added to the angle, which is a RIGHT turn on this
-          // map, so both arrow keys and the mouse turned the wrong way in 3D.)
-          if (!isLocked) yawRef.current += EchoModel.turnDelta(keys['ArrowLeft'], keys['ArrowRight'], turnSpeed, dt);
-          player.angle = yawRef.current;
-          var fdx = Math.cos(player.angle); var fdy = Math.sin(player.angle);
-          var rdxS = Math.cos(player.angle + Math.PI / 2); var rdyS = Math.sin(player.angle + Math.PI / 2);
-          var moved = false; var moveX = 0, moveY = 0;
-          if (keys['KeyW'] || keys['ArrowUp']) { moveX += fdx; moveY += fdy; }
-          if (keys['KeyS'] || keys['ArrowDown']) { moveX -= fdx; moveY -= fdy; }
-          if (keys['KeyQ']) { moveX -= rdxS; moveY -= rdyS; }
-          if (keys['KeyE'] || keys['KeyD']) { moveX += rdxS; moveY += rdyS; }
-          if (keys['KeyA']) { moveX -= rdxS; moveY -= rdyS; }
-          if (Math.abs(moveX) > 0.01 || Math.abs(moveY) > 0.01) {
-            var mLen = Math.sqrt(moveX * moveX + moveY * moveY);
-            moveX = (moveX / mLen) * ms * dt; moveY = (moveY / mLen) * ms * dt;
-            var nx = player.x + moveX, ny = player.y + moveY;
-            if (canMoveTo(nx, ny, map)) { player.x = nx; player.y = ny; moved = true; wallContact = false; }
-            else {
-              // The thud repeats while the key is held, so the wall can still be heard; the count goes up once per contact.
-              var wallHit = EchoModel.contactBump(wallContact, true, false); wallContact = wallHit.inContact;
-              if (wallHit.bump) updMulti({ bumps: (d.bumps || 0) + 1 });
-              if (bumpFlash <= 0) {
-                bumpFlash = 0.3; if (window._alloHaptic) window._alloHaptic('bump');
-                if (wallHit.bump && announceToSR && now - lastBumpSaid > 2000) { lastBumpSaid = now; announceToSR(t('stem.echotrainer.sr_bump_wall', 'Bump. Something solid is in the way. Stop and click.')); }
-                try { var bac = audioRef.current && audioRef.current.ctx; if (bac) { var bo = bac.createOscillator(); var bg = bac.createGain(); bo.type = 'sine'; bo.frequency.value = 120; bg.gain.setValueAtTime(0.08, bac.currentTime); bg.gain.exponentialRampToValueAtTime(0.001, bac.currentTime + 0.1); bo.connect(bg); bg.connect(bac.destination); bo.start(); bo.stop(bac.currentTime + 0.1); } } catch(e) {}
-              }
-            }
-          }
-
-          // Player footstep sounds — rhythmic tapping when moving
-          footstepRef.current.stepInterval = isSprinting ? 0.25 : isCrouching ? 0.7 : 0.4;
-          if (moved) {
-            footstepRef.current.lastStep += dt;
-            if (footstepRef.current.lastStep >= footstepRef.current.stepInterval) {
-              footstepRef.current.lastStep = 0;
-              try {
-                var fsAc = audioRef.current && audioRef.current.ctx;
-                if (fsAc) {
-                  var fsOsc = fsAc.createOscillator();
-                  var fsGain = fsAc.createGain();
-                  fsOsc.type = 'triangle';
-                  fsOsc.frequency.value = 100 + Math.random() * 30; // slight variation
-                  fsGain.gain.setValueAtTime(isSprinting ? 0.05 : isCrouching ? 0.01 : 0.03, fsAc.currentTime);
-                  fsGain.gain.exponentialRampToValueAtTime(0.001, fsAc.currentTime + 0.06);
-                  fsOsc.connect(fsGain);
-                  fsGain.connect(fsAc.destination);
-                  fsOsc.start();
-                  fsOsc.stop(fsAc.currentTime + 0.06);
-                }
-              } catch(e) {}
-            }
-          } else {
-            footstepRef.current.lastStep = footstepRef.current.stepInterval * 0.8; // near-trigger so next movement is responsive
-          }
-
-          updateAgents(agents, dt * diff.agentSpeedMult, map);
-          for (var aci = 0; aci < agents.length; aci++) {
-            var ag = agents[aci]; var adx = player.x - ag.x, ady = player.y - ag.y; var adist = Math.sqrt(adx * adx + ady * ady);
-            var hitRadius = ag.kind === 'car' ? 25 : ag.kind === 'bat' ? 8 : ag.kind === 'deer' ? 18 : ag.kind === 'bird' ? 6 : ag.kind === 'cyclist' ? 12 : 15;
-            if (adist < hitRadius) {
-              if (ag.kind === 'car' && bumpFlash <= 0) {
-                bumpFlash = 0.5; carHitRef.current = true; updMulti({ bumps: (d.bumps || 0) + 3 });
-                if (addToast) addToast(t('stem.echotrainer.hit_by_a_car_3_bumps_penalty', '\uD83D\uDE97 Hit by a car! -3 bumps penalty'), 'error'); if (announceToSR) announceToSR(t('stem.echotrainer.hit_by_a_car_3_bump_penalty', 'Hit by a car! 3 bump penalty.')); if (window._alloHaptic) window._alloHaptic('bump');
-                try { var cac = audioRef.current && audioRef.current.ctx; if (cac) { var co = cac.createOscillator(); var cg = cac.createGain(); co.type = 'sawtooth'; co.frequency.value = 180; cg.gain.setValueAtTime(0.12, cac.currentTime); cg.gain.exponentialRampToValueAtTime(0.001, cac.currentTime + 0.3); co.connect(cg); cg.connect(cac.destination); co.start(); co.stop(cac.currentTime + 0.3); } } catch(e) {}
-              } else if (ag.kind === 'cyclist' && bumpFlash <= 0) {
-                bumpFlash = 0.4; updMulti({ bumps: (d.bumps || 0) + 2 });
-                if (addToast) addToast(t('stem.echotrainer.hit_by_a_cyclist_2_bumps_penalty', '\uD83D\uDEB4 Hit by a cyclist! -2 bumps penalty'), 'warn'); if (announceToSR) announceToSR(t('stem.echotrainer.hit_by_a_cyclist_2_bump_penalty', 'Hit by a cyclist! 2 bump penalty.')); if (window._alloHaptic) window._alloHaptic('bump');
-              } else if ((ag.kind === 'pedestrian' || ag.kind === 'jogger') && bumpFlash <= 0) {
-                bumpFlash = 0.2; updMulti({ bumps: (d.bumps || 0) + 1 });
-                if (addToast) addToast(tFmt('stem.echotrainer.toast_bumped', '\uD83D\uDEB6 Bumped into a {kind}!', { kind: ag.kind }), 'warn'); if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_bumped', 'Bumped into a {kind}.', { kind: ag.kind })); if (window._alloHaptic) window._alloHaptic('bump');
-              }
-            }
-          }
+          var step3d = stepRoom(now, dt, realMs, isLocked);
+          var isCrouching = step3d.crouching, bumpFlash = moveRef.current.flash;
           for (var ami = 0; ami < sd.agentMeshes.length; ami++) { var am = sd.agentMeshes[ami]; var amAg = am.agent; am.mesh.position.x = amAg.x * SCALE; am.mesh.position.z = amAg.y * SCALE; am.mesh.userData.mapX = amAg.x; am.mesh.userData.mapY = amAg.y; }
           for (var sai = 0; sai < agentSounds.length; sai++) {
             var asnd = agentSounds[sai]; var sag = asnd.agent;
@@ -2252,8 +4993,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
               aNode.panner.positionZ.value = lhHead.z;
             }
           }
+          // Ear training needs a quiet room: hold every room sound at zero, then give each its level back.
+          if (hushRef.current || hushed) {
+            agentSounds.concat(ambientNodes).forEach(function(n) {
+              if (!n.gain) return;
+              if (hushRef.current) { if (!hushed) n._level = n.gain.gain.value; n.gain.gain.value = 0; }
+              else n.gain.gain.value = n._level || 0;
+            });
+            hushed = hushRef.current;
+          }
           var activePulses = []; var nowMs = Date.now();
-          var etReduced = !!reduceRef.current || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          var etReduced = !!reduceRef.current ||
+            (typeof document !== 'undefined' && ((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')))) ||
+            !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           var etSec = etReduced ? 2.1 : now * 0.001;
           if (sd.acousticTimeUniform) sd.acousticTimeUniform.value = etSec;
           var maxSonarFlash = 0;
@@ -2477,113 +5229,31 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           var lookY = camHeight + Math.sin(pitchRef.current);
           var lookZ = player.y * SCALE + Math.sin(yawRef.current) * Math.cos(pitchRef.current);
           camera.lookAt(lookX, lookY, lookZ);
-          if (bumpFlash > 0) { bumpFlash -= dt; var flashOpacity = Math.min(1, bumpFlash * 3); renderer.domElement.style.boxShadow = 'inset 0 0 60px rgba(239,68,68,' + (flashOpacity * 0.6) + ')'; } else { renderer.domElement.style.boxShadow = 'none'; }
-          goalCheckTimer++;
-          if (goalCheckTimer % 10 === 0) {
-            map.objects.forEach(function(o) {
-              if (!o.isGoal || goalFoundRef.current) return;
-              var gdist = Math.sqrt((player.x - o.x) * (player.x - o.x) + (player.y - o.y) * (player.y - o.y));
-              // The beeps are also shown as words (for anyone who cannot hear them).
-              var zoneNow = EchoModel.beaconZone(gdist);
-              if (zoneNow !== lastZone) { lastZone = zoneNow; upd('beaconZone', zoneNow); }
-              if (gdist < 200) {
-                var interval = Math.max(8, Math.floor(gdist / 3));
-                if (goalCheckTimer % interval === 0) {
-                  var pingFreq = 800 + (1 - Math.min(1, gdist / 200)) * 600;
-                  // The ping leans toward the ear the beacon is on, so it gives a direction
-                  // as well as a closeness. It is quieter when the beacon is behind you.
-                  var pingPan = EchoModel.stereoPan(o.x - player.x, o.y - player.y, player.angle);
-                  var pingBehind = EchoModel.headRelative(o.x - player.x, o.y - player.y, player.angle).forward < 0;
-                  try { var pac = audioRef.current && audioRef.current.ctx; if (pac) { var po = pac.createOscillator(); var pg = pac.createGain(); po.type = 'sine'; po.frequency.value = pingFreq; pg.gain.setValueAtTime(pingBehind ? 0.022 : 0.04, pac.currentTime); pg.gain.exponentialRampToValueAtTime(0.001, pac.currentTime + 0.05); po.connect(pg); var pOut = pg; if (typeof pac.createStereoPanner === 'function') { var pp = pac.createStereoPanner(); pp.pan.value = pingPan; pg.connect(pp); pOut = pp; } pOut.connect(pac.destination); po.start(); po.stop(pac.currentTime + 0.05); } } catch(e) {}
-                  if (window._alloHaptic && gdist < 80) window._alloHaptic('echo');
-                }
-              }
-            });
-          }
-          // ── Waypoint navigation detection (3D) ──
-          if (d.waypointMode && WAYPOINT_ROUTES[envType] && !goalFoundRef.current) {
-            var route = WAYPOINT_ROUTES[envType];
-            var wpIdx = d.waypointIdx || 0;
-            if (wpIdx < route.points.length) {
-              var wp = route.points[wpIdx];
-              var wpDist = Math.sqrt((player.x - wp.x) * (player.x - wp.x) + (player.y - wp.y) * (player.y - wp.y));
-              if (wpDist < 150 && goalCheckTimer % 12 === 0) {
-                var wpInterval = Math.max(6, Math.floor(wpDist / 2));
-                if (goalCheckTimer % wpInterval === 0) {
-                  try { var wpAc = audioRef.current && audioRef.current.ctx; if (wpAc) { var wpo = wpAc.createOscillator(); var wpg = wpAc.createGain(); wpo.type = 'square'; wpo.frequency.value = 1200; wpg.gain.setValueAtTime(0.03, wpAc.currentTime); wpg.gain.exponentialRampToValueAtTime(0.001, wpAc.currentTime + 0.04); wpo.connect(wpg); wpg.connect(wpAc.destination); wpo.start(); wpo.stop(wpAc.currentTime + 0.04); } } catch(e) {}
-                }
-              }
-              if (wpDist < 25) {
-                var nextIdx = wpIdx + 1;
-                if (nextIdx >= route.points.length) {
-                  goalFoundRef.current = true;
-                  var curGoalsWp = (typeof d.goalsFound === 'number' && isFinite(d.goalsFound) && d.goalsFound >= 0) ? Math.floor(d.goalsFound) : 0;
-                  var wpXP = 15 + route.points.length * 8;
-                  var wpUpdateObj = { goalFoundThisRun: true, goalsFound: curGoalsWp + 1, waypointIdx: nextIdx, waypointComplete: true };
-                  updMulti(wpUpdateObj);
-                  if (addToast) addToast(tFmt('stem.echotrainer.toast_route_complete', '\uD83C\uDFC1 Route complete! {route} \u2192 {xp} XP!', { route: route.name, xp: wpXP }), 'success');
-                  if (awardXP) awardXP('echoTrainer', Math.round(wpXP * diff.xpMult), 'Waypoint route: ' + route.name);
-                  if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_route_complete', 'Route complete! {route}. {xp} XP earned.', { route: route.name, xp: wpXP }));
-                } else {
-                  upd('waypointIdx', nextIdx);
-                  if (addToast) addToast(tFmt('stem.echotrainer.toast_waypoint', '\u2705 Waypoint {n}/{total}: {label}', { n: nextIdx, total: route.points.length, label: route.points[nextIdx].label }), 'info');
-                  if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_waypoint', 'Waypoint reached! Next: {label}', { label: route.points[nextIdx].label }));
-                  if (awardXP) awardXP('echoTrainer', 8, 'Waypoint: ' + route.points[wpIdx].label);
-                }
-              }
-            }
-          }
-          if (goalCheckTimer % 15 === 0 && !goalFoundRef.current && !d.waypointMode) {
-            map.objects.forEach(function(o) {
-              if (!o.isGoal) return;
-              var gd = Math.sqrt((player.x - o.x) * (player.x - o.x) + (player.y - o.y) * (player.y - o.y));
-              if (gd < o.r + 12) {
-                goalFoundRef.current = true;
-                var winMode = EchoModel.winMode(currentViewMode, d.sightClicks, d.hasRevealed);
-                var isAudioOnly = (winMode === 'audio');
-                var curGoals3d = (typeof d.goalsFound === 'number' && isFinite(d.goalsFound) && d.goalsFound >= 0) ? Math.floor(d.goalsFound) : 0;
-                var curBlinds3d = (typeof d.blindWins === 'number' && isFinite(d.blindWins) && d.blindWins >= 0) ? Math.floor(d.blindWins) : 0;
-                var newGoals = curGoals3d + 1; var newBlinds = isAudioOnly ? curBlinds3d + 1 : curBlinds3d;
-                var updateObj = { goalFoundThisRun: true, goalsFound: newGoals, blindWins: newBlinds, goalEnvs: EchoModel.addGoalEnv(d, envType) };
-                if (envType === 'urban' && !carHitRef.current) { updateObj.urbanNoCarHit = true; }
-                if (diffId === 'master') { updateObj.batMasterWin = true; }
-                if (envType === 'school') { updateObj.schoolWin = true; }
-                var baseXP = isAudioOnly ? 30 : (winMode === 'echo' ? 20 : 10);
-                var bumpPenalty = Math.min(baseXP - 5, d.bumps || 0);
-                var finalXP = Math.max(5, Math.round((baseXP - bumpPenalty) * diff.xpMult));
-                var modeLabel = winMode === 'audio' ? t('stem.echotrainer.mode_audio_only', 'Audio-only') : winMode === 'echo' ? t('stem.echotrainer.mode_echo_vision', 'Echo Vision') : t('stem.echotrainer.mode_revealed', 'Revealed');
-                var runTime = Math.floor((Date.now() - runStartRef.current) / 1000);
-                var runHistory = (Array.isArray(d.runHistory) ? d.runHistory : []).slice();
-                runHistory.push({ env: envType, mode: modeLabel, win: winMode, difficulty: diff.label, time: runTime, clicks: d.clicks || 0, bumps: d.bumps || 0, xp: finalXP });
-                if (runHistory.length > 20) runHistory.shift();
-                updateObj.runHistory = runHistory;
-                updMulti(updateObj);
-                var feedbackMsg = '';
-                var avgBumpsPerClick = (d.bumps || 0) / Math.max(1, d.clicks || 1);
-                if ((d.bumps || 0) === 0) feedbackMsg = t('stem.echotrainer.feedback_perfect', 'Perfect navigation! Zero wall bumps.');
-                else if (avgBumpsPerClick > 0.5) feedbackMsg = t('stem.echotrainer.feedback_many_bumps', 'Tip: You\'re bumping into walls frequently. Try clicking more often before moving to build your echo map.');
-                else if (avgBumpsPerClick > 0.2) feedbackMsg = t('stem.echotrainer.feedback_some_bumps', 'Good awareness, but some bumps. Slow down near surfaces and use multiple clicks to triangulate.');
-                else feedbackMsg = t('stem.echotrainer.feedback_strong', 'Strong performance! You\'re reading echoes well.');
-                if (runTime > 120) feedbackMsg += ' Try to find the goal faster next time \u2014 click efficiency helps.';
-                if ((d.clicks || 0) < 5) feedbackMsg += ' You barely used sonar! Click more to build a richer echo map.';
-                if (addToast) addToast(tFmt('stem.echotrainer.toast_goal_found', '\uD83C\uDFC6 {xp} XP! {feedback}', { xp: finalXP, feedback: feedbackMsg }), 'success');
-                if (window._alloHaptic) window._alloHaptic('achieve');
-                if (awardXP) awardXP('echoTrainer', finalXP, modeLabel + ': ' + (d.bumps || 0) + ' bumps');
-                if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_goal_found', 'Goal found! {xp} XP earned. {bumps} wall bumps. {mode} mode.', { xp: finalXP, bumps: d.bumps || 0, mode: modeLabel }));
-              }
-            });
-          }
+          if (bumpFlash > 0) { var flashOpacity = Math.min(1, bumpFlash * 3); renderer.domElement.style.boxShadow = 'inset 0 0 60px rgba(239,68,68,' + (flashOpacity * 0.6) + ')'; } else { renderer.domElement.style.boxShadow = 'none'; }
           var cw = container.clientWidth || 700; var ch = container.clientHeight || 450;
-          if (renderer.domElement.width !== cw || renderer.domElement.height !== ch) { renderer.setSize(cw, ch); camera.aspect = cw / ch; camera.updateProjectionMatrix(); }
+          // Compare CSS sizes. (The canvas width is in device pixels, so on any screen with scaling this resized every frame.)
+          if (rw !== cw || rh !== ch) resize3d(cw, ch);
           var _ac=renderer._alloComposer; if(_ac){ try{ _ac.render(); }catch(e){ renderer._alloComposer=null; renderer.render(sd.scene, camera); } } else { renderer.render(sd.scene, camera); }
         }
         function onBlur3d() { keysRef.current = {}; }
+        function onVis3d() {
+          if (typeof document !== 'undefined' && document.hidden) {
+            if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+            keysRef.current = {};
+          } else if (running && !animRef.current) {
+            lastTime = performance.now();
+            animRef.current = requestAnimationFrame(loop);
+          }
+        }
         window.addEventListener('blur', onBlur3d);
-        animRef.current = requestAnimationFrame(loop);
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis3d);
+        if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(loop);
         return function() {
           running = false; if (animRef.current) cancelAnimationFrame(animRef.current);
+          if (ro3d) { try { ro3d.disconnect(); } catch (e) {} ro3d = null; }
           keysRef.current = {};
           window.removeEventListener('blur', onBlur3d);
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis3d);
           for (var osi = 0; osi < agentSounds.length; osi++) {
             var asnd = agentSounds[osi];
             try { if (asnd.osc) { asnd.osc.stop(); asnd.osc.disconnect(); } } catch(e) {}
@@ -2635,9 +5305,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       // ══════════════════════════════════════════════════════════
       useEffect(function() {
         if (!canvasRef.current) return;
-        var canvas = canvasRef.current; var gfx = canvas.getContext('2d');
-        if (!gfx) return;
-        var running = true; var rafId2d = 0; var goalCheckTimer2d = 0;
+        var canvas = canvasRef.current; var gfx = null;
+        try { gfx = canvas.getContext('2d'); } catch (_) { gfx = null; }
+        if (!gfx || typeof gfx.fillRect !== 'function' || typeof gfx.beginPath !== 'function') return;
+        var running = true; var rafId2d = 0; var lastTime2d = performance.now();
+        var cssW2d = has3D ? 200 : (canvas.clientWidth || 800);
+        var cssH2d = has3D ? 200 : (canvas.clientHeight || 400);
+        var syncCanvasSize2d = function() {
+          cssW2d = has3D ? 200 : Math.max(240, canvas.clientWidth || 800);
+          cssH2d = has3D ? 200 : Math.max(200, canvas.clientHeight || 400);
+        };
+        var ro2d = null;
+        if (typeof ResizeObserver !== 'undefined') {
+          ro2d = new ResizeObserver(syncCanvasSize2d);
+          ro2d.observe(canvas);
+        }
         var onKeyDown2d = null; var onKeyUp2d = null; var onBlur2d = null;
         if (!has3D) {
           onKeyDown2d = function(e) {
@@ -2645,9 +5327,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             var tgt = e.target;
             var focused = (tgt && tgt.nodeType && canvas.contains(tgt)) || document.activeElement === canvas;
             if (!focused) return;
+            if (e.code.indexOf('Arrow') === 0) e.preventDefault(); // walking must not scroll the page
             keysRef.current[e.code] = true;
-            if (e.code === 'Space') { e.preventDefault(); emitClick(); }
-            if (e.code === 'KeyR' && describeRef.current) describeRef.current();
+            if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) emitClick(); } // one press, one click
+            if (e.code === 'KeyR' && !e.repeat && describeRef.current) describeRef.current();
           };
           onKeyUp2d = function(e) { keysRef.current[e.code] = false; };
           onBlur2d = function() { keysRef.current = {}; };
@@ -2656,36 +5339,42 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           window.addEventListener('blur', onBlur2d);
         }
         function loop2d() {
-          if (!running) return; rafId2d = requestAnimationFrame(loop2d);
+          if (!running) return;
+          if (typeof document !== 'undefined' && document.hidden) { rafId2d = 0; return; }
+          rafId2d = requestAnimationFrame(loop2d);
           // Live-read tool state so the minimap (and the 2D fallback when
           // WebGL isn't available) reflects current viewMode / bumps /
           // run-history rather than mount-time values.
           var d = dataRef.current;
-          var map = mapRef.current; var player = playerRef.current; var agents = agentsRef.current; var keys = d.disclaimerDismissed ? keysRef.current : {};
+          var map = mapRef.current; var player = playerRef.current; var agents = agentsRef.current;
+          var now2d = performance.now(), realMs2d = Math.max(0, now2d - lastTime2d); lastTime2d = now2d;
           if (!map) return;
           var isMinimap = has3D; var W, H, scale, ox, oy;
-          if (isMinimap) { W = canvas.width = 200; H = canvas.height = 200; scale = Math.min(W / map.W, H / map.H); ox = 0; oy = 0; }
-          else {
-            W = canvas.width = canvas.clientWidth || 800; H = canvas.height = canvas.clientHeight || 400;
-            scale = Math.min(W / map.W, H / map.H); ox = (W - map.W * scale) / 2; oy = (H - map.H * scale) / 2;
-            var ms2 = 2.5, ts2 = 0.045;
-            if (keys['ArrowLeft'] || keys['KeyA']) player.angle -= ts2;
-            if (keys['ArrowRight'] || keys['KeyD']) player.angle += ts2;
-            var fdx2 = Math.cos(player.angle) * ms2, fdy2 = Math.sin(player.angle) * ms2;
-            if (keys['KeyW'] || keys['ArrowUp']) {
-              var nx2 = player.x + fdx2, ny2 = player.y + fdy2;
-              if (canMoveTo(nx2, ny2, map)) { player.x = nx2; player.y = ny2; player._wallContact = false; }
-              else { var wallHit2 = EchoModel.contactBump(player._wallContact, true, false); player._wallContact = wallHit2.inContact; if (wallHit2.bump) updMulti({ bumps: (d.bumps || 0) + 1 }); if (!player._bumpCooldown) { player._bumpCooldown = 20; if (window._alloHaptic) window._alloHaptic('bump'); try { var bac = audioRef.current && audioRef.current.ctx; if (bac) { var bo = bac.createOscillator(); var bg = bac.createGain(); bo.type = 'sine'; bo.frequency.value = 120; bg.gain.setValueAtTime(0.08, bac.currentTime); bg.gain.exponentialRampToValueAtTime(0.001, bac.currentTime + 0.1); bo.connect(bg); bg.connect(bac.destination); bo.start(); bo.stop(bac.currentTime + 0.1); } } catch(e) {} } }
+          var dpr2d = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+          if (isMinimap) {
+            W = 200; H = 200;
+            if (canvas.width !== Math.round(W * dpr2d) || canvas.height !== Math.round(H * dpr2d)) {
+              canvas.width = Math.round(W * dpr2d); canvas.height = Math.round(H * dpr2d);
             }
-            if (keys['KeyS'] || keys['ArrowDown']) {
-              var nx3 = player.x - fdx2, ny3 = player.y - fdy2;
-              if (canMoveTo(nx3, ny3, map)) { player.x = nx3; player.y = ny3; player._wallContact = false; }
-              else { var wallHit2 = EchoModel.contactBump(player._wallContact, true, false); player._wallContact = wallHit2.inContact; if (wallHit2.bump) updMulti({ bumps: (d.bumps || 0) + 1 }); if (!player._bumpCooldown) { player._bumpCooldown = 20; if (window._alloHaptic) window._alloHaptic('bump'); try { var bac2 = audioRef.current && audioRef.current.ctx; if (bac2) { var bo2 = bac2.createOscillator(); var bg2 = bac2.createGain(); bo2.type = 'sine'; bo2.frequency.value = 120; bg2.gain.setValueAtTime(0.08, bac2.currentTime); bg2.gain.exponentialRampToValueAtTime(0.001, bac2.currentTime + 0.1); bo2.connect(bg2); bg2.connect(bac2.destination); bo2.start(); bo2.stop(bac2.currentTime + 0.1); } } catch(e) {} } }
-            }
-            if (player._bumpCooldown > 0) player._bumpCooldown--;
-            updateAgents(agents, (1 / 60) * diff.agentSpeedMult, map);
+            canvas.setAttribute('data-hidpi-dpr', String(dpr2d));
+            if (typeof gfx.setTransform === 'function') gfx.setTransform(dpr2d, 0, 0, dpr2d, 0, 0);
+            scale = Math.min(W / map.W, H / map.H); ox = 0; oy = 0;
           }
-          var etReduced2d = !!reduceRef.current || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          else {
+            W = cssW2d || canvas.clientWidth || 800; H = cssH2d || canvas.clientHeight || 400;
+            if (canvas.width !== Math.round(W * dpr2d) || canvas.height !== Math.round(H * dpr2d)) {
+              canvas.width = Math.round(W * dpr2d); canvas.height = Math.round(H * dpr2d);
+            }
+            canvas.setAttribute('data-hidpi-dpr', String(dpr2d));
+            if (typeof gfx.setTransform === 'function') gfx.setTransform(dpr2d, 0, 0, dpr2d, 0, 0);
+            scale = Math.min(W / map.W, H / map.H); ox = (W - map.W * scale) / 2; oy = (H - map.H * scale) / 2;
+            // Without 3D this canvas is the room, so it moves the player. As the corner map it only draws.
+            stepRoom(now2d, Math.min(0.05, realMs2d / 1000), realMs2d, false);
+            d = dataRef.current;
+          }
+          var etReduced2d = !!reduceRef.current ||
+            (typeof document !== 'undefined' && ((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')))) ||
+            !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           gfx.clearRect(0, 0, W, H);
           // Deep phosphor-CRT radar backdrop with subtle radial scope vignette
           var scopeBg = gfx.createRadialGradient(W * 0.5, H * 0.5, 8, W * 0.5, H * 0.5, Math.max(W, H) * 0.65);
@@ -2716,7 +5405,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           // every mode, Audio Only included, so the answer was always on screen. Now:
           // Reveal = the whole room; Echo Vision = only what a click has touched;
           // Audio Only = nothing.
+          var mys2d = d.envType === CUSTOM_ENV && d.mystery && d.mystery.code === d.roomCode && !d.mystery.shown;
           var mapMode = EchoModel.mapMode(currentViewMode2d, isMinimap);
+          if (mys2d) mapMode = 'none';
           var fullMap = mapMode === 'full';
           var showMap = mapMode !== 'none';
           var seen2d = (seenRef.current && seenRef.current.grid) || null;
@@ -2835,7 +5526,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             });
             gfx.restore();
           }
-          if (!isMinimap && player._bumpCooldown > 15) { gfx.fillStyle = 'rgba(239,68,68,' + ((player._bumpCooldown - 15) / 5 * 0.15) + ')'; gfx.fillRect(0, 0, map.W, map.H); }
+          if (!isMinimap && moveRef.current.flash > 0) { gfx.fillStyle = 'rgba(239,68,68,' + (Math.min(1, moveRef.current.flash * 3) * 0.15) + ')'; gfx.fillRect(0, 0, map.W, map.H); }
           // Forward acoustic listening cone gradient
           if (!isMinimap) {
             var coneGrad = gfx.createRadialGradient(player.x, player.y, 4, player.x, player.y, 96);
@@ -2854,78 +5545,44 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           gfx.fillStyle = '#38bdf8'; gfx.beginPath(); gfx.arc(player.x, player.y, isMinimap ? 5.5 : 8, 0, Math.PI * 2); gfx.fill();
           gfx.strokeStyle = '#e0f2fe'; gfx.lineWidth = isMinimap ? 1.5 : 2.2; gfx.beginPath(); gfx.moveTo(player.x, player.y);
           gfx.lineTo(player.x + Math.cos(player.angle) * (isMinimap ? 14 : 24), player.y + Math.sin(player.angle) * (isMinimap ? 14 : 24)); gfx.stroke();
-          if (!isMinimap) {
-            gfx.save(); gfx.translate(map.W - 30, 40); gfx.strokeStyle = 'rgba(148,163,184,0.3)'; gfx.lineWidth = 1;
-            gfx.beginPath(); gfx.moveTo(0, -16); gfx.lineTo(0, 16); gfx.stroke(); gfx.beginPath(); gfx.moveTo(-16, 0); gfx.lineTo(16, 0); gfx.stroke();
-            gfx.fillStyle = 'rgba(239,68,68,0.5)'; gfx.font = 'bold 12px sans-serif'; gfx.textAlign = 'center'; gfx.fillText(t('stem.echotrainer.compass_n', 'N'), 0, -19);
-            gfx.fillStyle = 'rgba(148,163,184,0.3)'; gfx.fillText(t('stem.echotrainer.compass_s', 'S'), 0, 24); gfx.fillText(t('stem.echotrainer.compass_e', 'E'), 20, 3); gfx.fillText(t('stem.echotrainer.compass_w', 'W'), -20, 3); gfx.restore();
-          }
           gfx.restore();
+          if (!isMinimap) { // in screen pixels, below the status line, so the two never overlap
+            gfx.save(); gfx.translate(W - 36, 62); gfx.strokeStyle = 'rgba(148,163,184,0.5)'; gfx.lineWidth = 1;
+            gfx.beginPath(); gfx.moveTo(0, -16); gfx.lineTo(0, 16); gfx.stroke(); gfx.beginPath(); gfx.moveTo(-16, 0); gfx.lineTo(16, 0); gfx.stroke();
+            gfx.fillStyle = '#f87171'; gfx.font = 'bold 12px sans-serif'; gfx.textAlign = 'center'; gfx.fillText(__alloT('stem.echotrainer.compass_n', 'N'), 0, -19);
+            gfx.fillStyle = '#94a3b8'; gfx.fillText(__alloT('stem.echotrainer.compass_s', 'S'), 0, 24); gfx.fillText(__alloT('stem.echotrainer.compass_e', 'E'), 20, 3); gfx.fillText(__alloT('stem.echotrainer.compass_w', 'W'), -20, 3); gfx.restore();
+          }
           if (!isMinimap) {
             gfx.fillStyle = 'rgba(0,0,0,0.6)'; gfx.fillRect(0, 0, W, 26);
             gfx.font = 'bold 12px monospace'; gfx.fillStyle = '#94a3b8'; gfx.textAlign = 'left';
-            var modeLabel = currentViewMode2d === 'echo' ? 'ECHO VISION' : currentViewMode2d === 'audio' ? 'AUDIO ONLY \uD83C\uDFA7' : 'MAP VISIBLE';
-            var elapsed2d = Math.floor((Date.now() - runStartRef.current) / 1000);
+            var modeLabel = currentViewMode2d === 'echo' ? __alloT('stem.echotrainer.echo_vision', 'Echo Vision') : currentViewMode2d === 'audio' ? __alloT('stem.echotrainer.audio_only', 'Audio Only') : __alloT('stem.echotrainer.reveal_mode', 'Reveal Mode');
+            var elapsed2d = Math.floor(runMsRef.current / 1000);
             var timeStr2d = Math.floor(elapsed2d / 60) + ':' + ('0' + (elapsed2d % 60)).slice(-2);
             var cpm2d = Math.round((d.clicks || 0) / Math.max(1, elapsed2d / 60));
-            gfx.fillText(tFmt('stem.echotrainer.hud_line',
+            var hudLine = __alloFmtT('stem.echotrainer.hud_line',
               'Echo Navigator  |  Clicks: {clicks}  |  Bumps: {bumps}  |  Goals: {goals}  |  {mode}  |  {env}  |  {difficulty}  |  Time: {time}  |  {cpm} clicks/min',
-              { clicks: d.clicks || 0, bumps: d.bumps || 0, goals: goalsFound, mode: modeLabel,
-                env: t('stem.echotrainer.env_' + envType + '_name', EchoModel.envName(envType)), difficulty: diff.label,
-                time: timeStr2d, cpm: cpm2d }), 8, 17);
-            goalCheckTimer2d++;
-            if (goalCheckTimer2d % 10 === 0) {
-              map.objects.forEach(function(o) {
-                if (!o.isGoal || d.goalFoundThisRun) return;
-                var gdist = Math.sqrt((player.x - o.x) * (player.x - o.x) + (player.y - o.y) * (player.y - o.y));
-                var zone2d = EchoModel.beaconZone(gdist);
-                if (zone2d !== (d.beaconZone || 'none')) upd('beaconZone', zone2d);
-                if (gdist < 200) { var interval = Math.max(8, Math.floor(gdist / 3)); if (goalCheckTimer2d % interval === 0) { var pingFreq = 800 + (1 - Math.min(1, gdist / 200)) * 600; try { var ac = audioRef.current && audioRef.current.ctx; if (ac) { var po = ac.createOscillator(); var pg = ac.createGain(); po.type = 'sine'; po.frequency.value = pingFreq; pg.gain.setValueAtTime(0.04, ac.currentTime); pg.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.05); po.connect(pg); pg.connect(ac.destination); po.start(); po.stop(ac.currentTime + 0.05); } } catch(e) {} if (window._alloHaptic && gdist < 80) window._alloHaptic('echo'); } }
-              });
-            }
-            if (goalCheckTimer2d % 30 === 0 && !d.goalFoundThisRun && !goalFoundRef.current) {
-              map.objects.forEach(function(o) {
-                if (!o.isGoal) return;
-                var gd = Math.sqrt((player.x - o.x) * (player.x - o.x) + (player.y - o.y) * (player.y - o.y));
-                if (gd < o.r + 12) {
-                  goalFoundRef.current = true;
-                  var winMode2d = EchoModel.winMode(currentViewMode2d, d.sightClicks, d.hasRevealed);
-                  var isAudioOnly2d = (winMode2d === 'audio');
-                  var curGoals2d = (typeof d.goalsFound === 'number' && isFinite(d.goalsFound) && d.goalsFound >= 0) ? Math.floor(d.goalsFound) : 0;
-                  var curBlinds2d = (typeof d.blindWins === 'number' && isFinite(d.blindWins) && d.blindWins >= 0) ? Math.floor(d.blindWins) : 0;
-                  var updateObj2d = { goalFoundThisRun: true, goalsFound: curGoals2d + 1, blindWins: isAudioOnly2d ? curBlinds2d + 1 : curBlinds2d, goalEnvs: EchoModel.addGoalEnv(d, envType) };
-                  if (diffId === 'master') { updateObj2d.batMasterWin = true; }
-                  if (envType === 'school') { updateObj2d.schoolWin = true; }
-                  var baseXP2 = isAudioOnly2d ? 30 : (winMode2d === 'echo' ? 20 : 10);
-                  var bumpPenalty2 = Math.min(baseXP2 - 5, d.bumps || 0);
-                  var finalXP2 = Math.max(5, Math.round((baseXP2 - bumpPenalty2) * diff.xpMult));
-                  var modeLabel2 = winMode2d === 'audio' ? t('stem.echotrainer.mode_audio_only', 'Audio-only') : winMode2d === 'echo' ? t('stem.echotrainer.mode_echo_vision', 'Echo Vision') : t('stem.echotrainer.mode_revealed', 'Revealed');
-                  var runTime2 = Math.floor((Date.now() - runStartRef.current) / 1000);
-                  var runHistory2 = (Array.isArray(d.runHistory) ? d.runHistory : []).slice();
-                  runHistory2.push({ env: envType, mode: modeLabel2, win: winMode2d, difficulty: diff.label, time: runTime2, clicks: d.clicks || 0, bumps: d.bumps || 0, xp: finalXP2 });
-                  if (runHistory2.length > 20) runHistory2.shift();
-                  updateObj2d.runHistory = runHistory2;
-                  updMulti(updateObj2d);
-                  var feedbackMsg2 = '';
-                  var avgBumpsPerClick2 = (d.bumps || 0) / Math.max(1, d.clicks || 1);
-                  if ((d.bumps || 0) === 0) feedbackMsg2 = t('stem.echotrainer.feedback_perfect', 'Perfect navigation! Zero wall bumps.');
-                  else if (avgBumpsPerClick2 > 0.5) feedbackMsg2 = t('stem.echotrainer.feedback_many_bumps', 'Tip: You\'re bumping into walls frequently. Try clicking more often before moving to build your echo map.');
-                  else if (avgBumpsPerClick2 > 0.2) feedbackMsg2 = t('stem.echotrainer.feedback_some_bumps', 'Good awareness, but some bumps. Slow down near surfaces and use multiple clicks to triangulate.');
-                  else feedbackMsg2 = t('stem.echotrainer.feedback_strong', 'Strong performance! You\'re reading echoes well.');
-                  if (runTime2 > 120) feedbackMsg2 += ' Try to find the goal faster next time \u2014 click efficiency helps.';
-                  if ((d.clicks || 0) < 5) feedbackMsg2 += ' You barely used sonar! Click more to build a richer echo map.';
-                  if (addToast) addToast(tFmt('stem.echotrainer.toast_goal_found', '\uD83C\uDFC6 {xp} XP! {feedback}', { xp: finalXP2, feedback: feedbackMsg2 }), 'success');
-                  if (window._alloHaptic) window._alloHaptic('achieve');
-                  if (awardXP) awardXP('echoTrainer', finalXP2, modeLabel2 + ': ' + (d.bumps || 0) + ' bumps');
-                  if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_goal_found', 'Goal found! {xp} XP earned. {bumps} wall bumps. {mode} mode.', { xp: finalXP2, bumps: d.bumps || 0, mode: modeLabel2 }));
-                }
-              });
-            }
+              { clicks: d.clicks || 0, bumps: d.bumps || 0, goals: d.goalsFound || 0, mode: modeLabel,
+                env: __alloT('stem.echotrainer.env_' + envType + '_name', EchoModel.envName(envType)), difficulty: diffName(diff),
+                time: timeStr2d, cpm: cpm2d });
+            // On a narrow screen the long line ran off the edge: use the short one the 3D view shows.
+            if (typeof gfx.measureText === 'function' && (gfx.measureText(hudLine) || {}).width > W - 16) hudLine = modeLabel + '  |  ' + __alloFmtT('stem.echotrainer.hud_short', 'Clicks {clicks}  |  Bumps {bumps}  |  {time}', { clicks: d.clicks || 0, bumps: d.bumps || 0, time: timeStr2d });
+            gfx.fillText(hudLine, 8, 17);
           }
         }
-        loop2d();
+        function onVis2d() {
+          if (typeof document !== 'undefined' && document.hidden) {
+            if (rafId2d) { try { cancelAnimationFrame(rafId2d); } catch (_) {} rafId2d = 0; }
+          } else if (running && !rafId2d) {
+            lastTime2d = performance.now();
+            rafId2d = requestAnimationFrame(loop2d);
+          }
+        }
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis2d);
+        if (!(typeof document !== 'undefined' && document.hidden)) loop2d();
         return function() {
           running = false;
+          if (ro2d) { try { ro2d.disconnect(); } catch (_) {} ro2d = null; }
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis2d);
           if (rafId2d) { try { cancelAnimationFrame(rafId2d); } catch (_) {} rafId2d = 0; }
           if (onKeyDown2d) document.removeEventListener('keydown', onKeyDown2d);
           if (onKeyUp2d) document.removeEventListener('keyup', onKeyUp2d);
@@ -2935,10 +5592,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
 
       function cycleViewMode() {
         var modes = ['echo', 'audio', 'reveal']; var idx = modes.indexOf(d.viewMode || 'echo'); var next = modes[(idx + 1) % modes.length];
-        if (next === 'reveal') { upd('hasRevealed', true); }
-        upd('viewMode', next);
-        var labels = { echo: 'Echo Vision \u2014 sonar pulses illuminate surfaces', audio: 'Audio Only \u2014 pure darkness, hardest mode', reveal: 'Reveal \u2014 full visibility (debug/teacher mode)' };
-        if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_view_mode', 'View mode: {mode}', { mode: labels[next] }));
+        setViewMode(next);
       }
 
       var agentCounts = []; var agts = agentsRef.current;
@@ -2947,20 +5601,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         if (agts[aci2].kind === 'pedestrian') pedCount++; else if (agts[aci2].kind === 'car') carCount++; else if (agts[aci2].kind === 'bat') batCount++;
         else if (agts[aci2].kind === 'deer') deerCount++; else if (agts[aci2].kind === 'bird') birdCount++; else if (agts[aci2].kind === 'jogger') joggerCount++; else if (agts[aci2].kind === 'cyclist') cyclistCount++;
       }
-      if (pedCount > 0) agentCounts.push(pedCount + ' pedestrian' + (pedCount > 1 ? 's' : ''));
-      if (carCount > 0) agentCounts.push(carCount + ' car' + (carCount > 1 ? 's' : ''));
-      if (batCount > 0) agentCounts.push(batCount + ' bat' + (batCount > 1 ? 's' : ''));
-      if (deerCount > 0) agentCounts.push(deerCount + ' deer');
-      if (birdCount > 0) agentCounts.push(birdCount + ' bird' + (birdCount > 1 ? 's' : ''));
-      if (joggerCount > 0) agentCounts.push(joggerCount + ' jogger' + (joggerCount > 1 ? 's' : ''));
-      if (cyclistCount > 0) agentCounts.push(cyclistCount + ' cyclist' + (cyclistCount > 1 ? 's' : ''));
+      if (pedCount > 0) agentCounts.push(__alloFmtT('stem.echotrainer.n_pedestrians', 'People walking: {n}', { n: pedCount }));
+      if (carCount > 0) agentCounts.push(__alloFmtT('stem.echotrainer.n_cars', 'Cars: {n}', { n: carCount }));
+      if (batCount > 0) agentCounts.push(__alloFmtT('stem.echotrainer.n_bats', 'Bats: {n}', { n: batCount }));
+      if (deerCount > 0) agentCounts.push(__alloFmtT('stem.echotrainer.n_deer', 'Deer: {n}', { n: deerCount }));
+      if (birdCount > 0) agentCounts.push(__alloFmtT('stem.echotrainer.n_birds', 'Birds: {n}', { n: birdCount }));
+      if (joggerCount > 0) agentCounts.push(__alloFmtT('stem.echotrainer.n_joggers', 'Joggers: {n}', { n: joggerCount }));
+      if (cyclistCount > 0) agentCounts.push(__alloFmtT('stem.echotrainer.n_cyclists', 'Cyclists: {n}', { n: cyclistCount }));
 
-      var elapsed = Math.floor((Date.now() - runStartRef.current) / 1000);
+      var elapsed = Math.floor(runMsRef.current / 1000);
       var timeStr = Math.floor(elapsed / 60) + ':' + ('0' + (elapsed % 60)).slice(-2);
-      var cpm = Math.round((d.clicks || 0) / Math.max(1, elapsed / 60));
-
-      var viewModeLabel = (d.viewMode || 'echo') === 'echo' ? '\uD83C\uDF0A Echo' : (d.viewMode || 'echo') === 'audio' ? '\uD83C\uDFA7 Audio' : '\uD83D\uDC41 Reveal';
-      var viewModeColor = (d.viewMode || 'echo') === 'echo' ? (isDark ? '#93c5fd' : '#1d4ed8') : (d.viewMode || 'echo') === 'audio' ? (isDark ? '#ddd6fe' : '#6d28d9') : (isDark ? '#fecaca' : '#b91c1c');
 
       // ── Coverage percentage calculation ──
       var coveredCells = 0, totalCells = 0;
@@ -2971,40 +5621,43 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       var coveragePct = totalCells > 0 ? Math.round(coveredCells / totalCells * 100) : 0;
 
       // ── Material quiz hint map ──
-      var matHints = { hard: t('stem.echotrainer.mat_hint_hard', 'Sends back most of the sound'), soft: t('stem.echotrainer.mat_hint_soft', 'Soaks up much of the sound') };
-      var matChoiceNames = { hard: t('stem.echotrainer.mat_choice_hard', 'Hard'), soft: t('stem.echotrainer.mat_choice_soft', 'Soft') };
-      var matNames = { concrete: t('stem.echotrainer.matname_concrete', 'concrete'), rock: t('stem.echotrainer.matname_rock', 'rock'), metal: t('stem.echotrainer.matname_metal', 'metal'), glass: t('stem.echotrainer.matname_glass', 'glass'), wood: t('stem.echotrainer.matname_wood', 'wood'), curtain: t('stem.echotrainer.matname_curtain', 'a curtain'), flesh: t('stem.echotrainer.matname_people', 'a group of people'), car: t('stem.echotrainer.matname_car', 'a car'), goal: t('stem.echotrainer.matname_goal', 'the beacon') };
+      var matHints = { hard: __alloT('stem.echotrainer.mat_hint_hard', 'Sends back most of the sound'), soft: __alloT('stem.echotrainer.mat_hint_soft', 'Soaks up much of the sound') };
+      var matChoiceNames = { hard: __alloT('stem.echotrainer.mat_choice_hard', 'Hard'), soft: __alloT('stem.echotrainer.mat_choice_soft', 'Soft') };
+      var matNames = { concrete: __alloT('stem.echotrainer.matname_concrete', 'concrete'), rock: __alloT('stem.echotrainer.matname_rock', 'rock'), metal: __alloT('stem.echotrainer.matname_metal', 'metal'), glass: __alloT('stem.echotrainer.matname_glass', 'glass'), wood: __alloT('stem.echotrainer.matname_wood', 'wood'), curtain: __alloT('stem.echotrainer.matname_curtain', 'a curtain'), flesh: __alloT('stem.echotrainer.matname_people', 'a group of people'), car: __alloT('stem.echotrainer.matname_car', 'a car'), goal: __alloT('stem.echotrainer.matname_goal', 'the beacon') };
       // Numbers only where the absorption table has a row for the material (rock and metal do not).
       var MAT_NUMBERED = { concrete: true, glass: true, wood: true, curtain: true };
       function matExplain(mat, guess, correct, dist) {
         var vars = { material: matNames[mat] || String(mat), m: typeof dist === 'number' ? dist : '?', abs: EchoModel.absorbPct(mat), ref: EchoModel.reflectPct(mat) };
         var hard = EchoModel.soundGroup(mat) === 'hard';
         if (correct) {
-          if (!hard) return tFmt('stem.echotrainer.mat_right_soft', 'Right: soft. It was {material}, {m} m away. It soaks up about {abs}% of the sound at 1,000 Hz, so only about {ref}% comes back. The echo is quieter and duller than a wall at the same distance.', vars);
-          return MAT_NUMBERED[mat] ? tFmt('stem.echotrainer.mat_right_hard_num', 'Right: hard. It was {material}, {m} m away. It soaks up only about {abs}% of the sound at 1,000 Hz, so about {ref}% comes back as a strong echo.', vars)
-            : tFmt('stem.echotrainer.mat_right_hard', 'Right: hard. It was {material}, {m} m away. Hard surfaces send back almost all of the sound, so the echo is strong.', vars);
+          if (!hard) return __alloFmtT('stem.echotrainer.mat_right_soft', 'Right: soft. It was {material}, {m} m away. It soaks up about {abs}% of the sound at 1,000 Hz, so only about {ref}% comes back. The echo is quieter and duller than a wall at the same distance.', vars);
+          return MAT_NUMBERED[mat] ? __alloFmtT('stem.echotrainer.mat_right_hard_num', 'Right: hard. It was {material}, {m} m away. It soaks up only about {abs}% of the sound at 1,000 Hz, so about {ref}% comes back as a strong echo.', vars)
+            : __alloFmtT('stem.echotrainer.mat_right_hard', 'Right: hard. It was {material}, {m} m away. Hard surfaces send back almost all of the sound, so the echo is strong.', vars);
         }
-        if (!hard) return tFmt('stem.echotrainer.mat_wrong_was_soft', 'Not quite: it was soft ({material}, {m} m away). It soaks up about {abs}% of the sound at 1,000 Hz, so its echo was quieter and duller than a hard wall this close.', vars);
-        return MAT_NUMBERED[mat] ? tFmt('stem.echotrainer.mat_wrong_was_hard_num', 'Not quite: it was hard ({material}, {m} m away). It sends back about {ref}% of the sound. A far wall can sound quiet, but that is the distance, not softness. Listen to the wait too.', vars)
-          : tFmt('stem.echotrainer.mat_wrong_was_hard', 'Not quite: it was hard ({material}, {m} m away). Hard surfaces send back almost all of the sound. A far wall can sound quiet, but that is the distance, not softness. Listen to the wait too.', vars);
+        if (!hard) return __alloFmtT('stem.echotrainer.mat_wrong_was_soft', 'Not quite: it was soft ({material}, {m} m away). It soaks up about {abs}% of the sound at 1,000 Hz, so its echo was quieter and duller than a hard wall this close.', vars);
+        return MAT_NUMBERED[mat] ? __alloFmtT('stem.echotrainer.mat_wrong_was_hard_num', 'Not quite: it was hard ({material}, {m} m away). It sends back about {ref}% of the sound. A far wall can sound quiet, but that is the distance, not softness. Listen to the wait too.', vars)
+          : __alloFmtT('stem.echotrainer.mat_wrong_was_hard', 'Not quite: it was hard ({material}, {m} m away). Hard surfaces send back almost all of the sound. A far wall can sound quiet, but that is the distance, not softness. Listen to the wait too.', vars);
       }
       var currentEnv = ENVIRONMENTS[0];
       for (var cei = 0; cei < ENVIRONMENTS.length; cei++) { if (ENVIRONMENTS[cei].id === envType) { currentEnv = ENVIRONMENTS[cei]; break; } }
+      if (isBuiltRoom) currentEnv = { id: CUSTOM_ENV, icon: mystery ? '\u2753' : '\uD83E\uDDF1', name: 'Built room' };
+      function placeName(id) { return __alloT('stem.echotrainer.env_' + id + '_name', EchoModel.envName(id)); }
+      var currentName = mystery ? __alloT('stem.echotrainer.pill_mys', 'Mystery room') : placeName(envType);
       var viewTone = (d.viewMode || 'echo') === 'echo'
-        ? { label: t('stem.echotrainer.echo_vision', 'Echo Vision'), color: isDark ? '#93c5fd' : '#1d4ed8', bg: isDark ? '#172554' : '#eff6ff', border: '#3b82f6' }
+        ? { label: __alloT('stem.echotrainer.echo_vision', 'Echo Vision'), color: isDark ? '#93c5fd' : '#1d4ed8', bg: isDark ? '#172554' : '#eff6ff', border: '#3b82f6' }
         : (d.viewMode || 'echo') === 'audio'
-          ? { label: t('stem.echotrainer.audio_only', 'Audio Only'), color: isDark ? '#ddd6fe' : '#6d28d9', bg: isDark ? '#2e1065' : '#f5f3ff', border: '#8b5cf6' }
-          : { label: t('stem.echotrainer.reveal_mode', 'Reveal Mode'), color: isDark ? '#fecaca' : '#b91c1c', bg: isDark ? '#450a0a' : '#fef2f2', border: '#ef4444' };
+          ? { label: __alloT('stem.echotrainer.audio_only', 'Audio Only'), color: isDark ? '#ddd6fe' : '#6d28d9', bg: isDark ? '#2e1065' : '#f5f3ff', border: '#8b5cf6' }
+          : { label: __alloT('stem.echotrainer.reveal_mode', 'Reveal Mode'), color: isDark ? '#fecaca' : '#b91c1c', bg: isDark ? '#450a0a' : '#fef2f2', border: '#ef4444' };
       // Read inline at three sites; one guarded local covers all of them.
       var runHistorySafe = Array.isArray(d.runHistory) ? d.runHistory.filter(function(r) { return r && typeof r === 'object' && typeof r.time === 'number' && isFinite(r.time); }) : [];
       var runCount = runHistorySafe.length;
       var bestRun = null;
-      runHistorySafe.forEach(function(run) { if (!bestRun || run.time < bestRun.time) bestRun = run; });
+      runHistorySafe.forEach(function(run) { if (run.env !== CUSTOM_ENV && (!bestRun || run.time < bestRun.time)) bestRun = run; });
       var briefingStats = [
-        { label: t('stem.echotrainer.goals_found', 'Goals Found'), value: goalsFound },
-        { label: t('stem.echotrainer.audio_wins', 'Audio Wins'), value: blindWins },
-        { label: t('stem.echotrainer.mapped', 'Mapped'), value: coveragePct + '%' },
-        { label: t('stem.echotrainer.best_run', 'Best Run'), value: bestRun ? bestRun.time + 's' : t('stem.echotrainer.none_yet', 'New') }
+        { label: __alloT('stem.echotrainer.goals_found', 'Goals Found'), value: goalsFound },
+        { label: __alloT('stem.echotrainer.audio_wins', 'Audio Wins'), value: blindWins },
+        { label: __alloT('stem.echotrainer.mapped', 'Mapped'), value: coveragePct + '%' },
+        { label: __alloT('stem.echotrainer.best_run', 'Best Run'), value: bestRun ? bestRun.time + 's' : __alloT('stem.echotrainer.none_yet', 'New') }
       ];
 
       var heroBgStyle = isContrast
@@ -3021,20 +5674,23 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       var safetyAck = !!d.disclaimerDismissed;
       var safetyOpen = !safetyAck || !!d.safetyOpen;
       var quizOpen = !!(d.distChallenge && d.distChallenge.active && !d.distChallenge.result);
+      var matOpen = !!(d.matQuiz && d.matQuiz.active && !d.matQuiz.result);
+      var reducedNow = !!reduceRef.current || !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      var uiTheme = etTheme(isDark && !isContrast, isContrast);
       var uiInk = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b');
       var uiSoft = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569');
       var uiPanel = isContrast ? '#000000' : (isDark ? '#111827' : '#ffffff');
       var uiLine = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
       var uiAccent = isContrast ? '#00ff00' : (isDark ? '#a5b4fc' : '#4338ca');
       var viewNames = {
-        echo: t('stem.echotrainer.echo_vision', 'Echo Vision'),
-        audio: t('stem.echotrainer.audio_only', 'Audio Only'),
-        reveal: t('stem.echotrainer.view_reveal_short', 'Reveal')
+        echo: __alloT('stem.echotrainer.echo_vision', 'Echo Vision'),
+        audio: __alloT('stem.echotrainer.audio_only', 'Audio Only'),
+        reveal: __alloT('stem.echotrainer.view_reveal_short', 'Reveal')
       };
       var viewHelp = {
-        echo: t('stem.echotrainer.view_echo_help', 'Echo Vision: each click lights up what it touched.'),
-        audio: t('stem.echotrainer.view_audio_help', 'Audio Only: no picture, no map and no numbers. Your ears do the work.'),
-        reveal: t('stem.echotrainer.view_reveal_help', 'Reveal: the whole room is shown. A run that used Reveal counts as a practice run.')
+        echo: __alloT('stem.echotrainer.view_echo_help', 'Echo Vision: each click lights up what it touched.'),
+        audio: __alloT('stem.echotrainer.view_audio_help', 'Audio Only: no picture, no map and no numbers. Your ears do the work.'),
+        reveal: __alloT('stem.echotrainer.view_reveal_help', 'Reveal: the whole room is shown. A run that used Reveal counts as a practice run.')
       };
 
       function setViewMode(next) {
@@ -3046,41 +5702,43 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       }
 
       // One place that starts a fresh run, so every way of starting one resets the same things.
-      function resetRun(envId) {
+      function diffName(lv) { return __alloT('stem.echotrainer.diff_' + lv.id, lv.label); }
+      function resetRun(envId, more) {
         var keepAudio = ((dataRef.current || {}).viewMode === 'audio');
         var patch = { seed: Math.floor(Math.random() * 999999), viewMode: keepAudio ? 'audio' : 'echo', hasRevealed: false, goalFoundThisRun: false, clicks: 0, bumps: 0, sightClicks: 0, waypointMode: false, waypointIdx: 0, matQuiz: null, distChallenge: null, lastEcho: null, beaconZone: 'none' };
         if (envId) patch.envType = envId;
-        updMulti(patch);
-        mapRef.current = null; agentsRef.current = []; playerRef.current = { x: 400, y: 700, angle: -Math.PI / 2 }; yawRef.current = -Math.PI / 2; pitchRef.current = 0; carHitRef.current = false; goalFoundRef.current = false; coverageRef.current = null; seenRef.current = null; pulsesRef.current = []; runStartRef.current = Date.now();
+        updMulti(more ? Object.assign(patch, more) : patch);
+        stopVoices(); routeRef.current = null; debriefRef.current = null; lastClickRef.current = null; hushRef.current = false;
+        mapRef.current = null; agentsRef.current = []; playerRef.current = { x: 400, y: 700, angle: -Math.PI / 2 }; yawRef.current = -Math.PI / 2; pitchRef.current = 0; carHitRef.current = false; goalFoundRef.current = false; coverageRef.current = null; seenRef.current = null; pulsesRef.current = []; runMsRef.current = 0;
       }
 
       // ── Echo read-out: a caption of the sound, built from the same ray hits ──
-      var sideNames = { left: t('stem.echotrainer.side_left', 'Left'), ahead: t('stem.echotrainer.side_ahead', 'Ahead'), right: t('stem.echotrainer.side_right', 'Right') };
-      var strengthNames = { strong: t('stem.echotrainer.strength_strong', 'strong'), medium: t('stem.echotrainer.strength_medium', 'medium'), faint: t('stem.echotrainer.strength_faint', 'faint') };
+      var sideNames = { left: __alloT('stem.echotrainer.side_left', 'Left'), ahead: __alloT('stem.echotrainer.side_front', 'In front'), right: __alloT('stem.echotrainer.side_right', 'Right') };
+      var strengthNames = { strong: __alloT('stem.echotrainer.strength_strong', 'strong'), medium: __alloT('stem.echotrainer.strength_medium', 'medium'), faint: __alloT('stem.echotrainer.strength_faint', 'faint') };
       var compassNames = [
-        t('stem.echotrainer.dir_n', 'north'), t('stem.echotrainer.dir_ne', 'north-east'), t('stem.echotrainer.dir_e', 'east'), t('stem.echotrainer.dir_se', 'south-east'),
-        t('stem.echotrainer.dir_s', 'south'), t('stem.echotrainer.dir_sw', 'south-west'), t('stem.echotrainer.dir_w', 'west'), t('stem.echotrainer.dir_nw', 'north-west')
+        __alloT('stem.echotrainer.dir_n', 'north'), __alloT('stem.echotrainer.dir_ne', 'north-east'), __alloT('stem.echotrainer.dir_e', 'east'), __alloT('stem.echotrainer.dir_se', 'south-east'),
+        __alloT('stem.echotrainer.dir_s', 'south'), __alloT('stem.echotrainer.dir_sw', 'south-west'), __alloT('stem.echotrainer.dir_w', 'west'), __alloT('stem.echotrainer.dir_nw', 'north-west')
       ];
       var beaconNames = {
-        none: t('stem.echotrainer.beacon_none', 'Beacon: not heard yet'),
-        far: t('stem.echotrainer.beacon_far', 'Beacon: beeping, still far'),
-        near: t('stem.echotrainer.beacon_near', 'Beacon: near'),
-        veryNear: t('stem.echotrainer.beacon_very_near', 'Beacon: very near'),
-        found: t('stem.echotrainer.beacon_found', 'Beacon: found')
+        none: __alloT('stem.echotrainer.beacon_none', 'Beacon: not heard yet'),
+        far: __alloT('stem.echotrainer.beacon_far', 'Beacon: beeping, still far'),
+        near: __alloT('stem.echotrainer.beacon_near', 'Beacon: near'),
+        veryNear: __alloT('stem.echotrainer.beacon_very_near', 'Beacon: very near'),
+        found: __alloT('stem.echotrainer.beacon_found', 'Beacon: found')
       };
       function sideText(side, e) {
-        if (!e) return tFmt('stem.echotrainer.echo_side_none', '{side}: no echo', { side: sideNames[side] });
-        return tFmt('stem.echotrainer.echo_side_hit', '{side}: echo after {ms} ms, {strength}', { side: sideNames[side], ms: e.ms, strength: strengthNames[e.strength] || e.strength });
+        if (!e) return __alloFmtT('stem.echotrainer.echo_side_none', '{side}: no echo', { side: sideNames[side] });
+        return __alloFmtT('stem.echotrainer.echo_side_hit', '{side}: echo after {ms} ms, {strength}', { side: sideNames[side], ms: e.ms, strength: strengthNames[e.strength] || e.strength });
       }
       function buildDescribe() {
         var cur = dataRef.current || {};
-        var parts = [tFmt('stem.echotrainer.describe_facing', 'Facing {dir}.', { dir: compassNames[EchoModel.compass8(playerRef.current.angle)] })];
-        var dcNow = cur.distChallenge;
-        if ((cur.viewMode || 'echo') === 'audio') parts.push(t('stem.echotrainer.describe_audio', 'Audio Only: echo numbers are off.'));
-        else if (dcNow && dcNow.active && !dcNow.result) parts.push(t('stem.echotrainer.describe_quiz', 'Echo numbers are hidden while you guess.'));
-        else if (!cur.lastEcho) parts.push(t('stem.echotrainer.describe_no_click', 'No click yet. Press Space to send one.'));
+        var parts = [__alloFmtT('stem.echotrainer.describe_facing', 'Facing {dir}.', { dir: compassNames[EchoModel.compass8(playerRef.current.angle)] })];
+        var dcNow = cur.distChallenge, mqNow = cur.matQuiz;
+        if ((cur.viewMode || 'echo') === 'audio') parts.push(__alloT('stem.echotrainer.describe_audio', 'Audio Only: echo numbers are off.'));
+        else if ((dcNow && dcNow.active && !dcNow.result) || (mqNow && mqNow.active && !mqNow.result)) parts.push(__alloT('stem.echotrainer.describe_quiz', 'Echo numbers are hidden while you guess.'));
+        else if (!cur.lastEcho) parts.push(__alloT('stem.echotrainer.describe_no_click', 'No click yet. Press Space to send one.'));
         else parts.push(sideText('ahead', cur.lastEcho.ahead) + '. ' + sideText('left', cur.lastEcho.left) + '. ' + sideText('right', cur.lastEcho.right) + '.');
-        parts.push((cur.goalFoundThisRun ? beaconNames.found : (beaconNames[cur.beaconZone] || beaconNames.none)) + '.');
+        if (!mystery) parts.push((cur.goalFoundThisRun ? beaconNames.found : (beaconNames[cur.beaconZone] || beaconNames.none)) + '.');
         return parts.join(' ');
       }
       function describeNow() { if (announceToSR) announceToSR(buildDescribe()); }
@@ -3134,20 +5792,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         if (!patch) return;
         updMulti(patch);
         if (typeof patch.tutStep === 'number' && patch.tutStep < 4 && announceToSR) {
-          announceToSR(tFmt('stem.echotrainer.sr_tut_step', 'Step {n} of 4. {title}. {text}', { n: patch.tutStep + 1, title: t('stem.echotrainer.tut_' + patch.tutStep + '_title_v2', TUTORIAL_STEPS[patch.tutStep].title), text: t('stem.echotrainer.tut_' + patch.tutStep + '_text_v2', TUTORIAL_STEPS[patch.tutStep].text) }));
+          announceToSR(__alloFmtT('stem.echotrainer.sr_tut_step', 'Step {n} of 4. {title}. {text}', { n: patch.tutStep + 1, title: __alloT('stem.echotrainer.tut_' + patch.tutStep + '_title_v2', TUTORIAL_STEPS[patch.tutStep].title), text: __alloT('stem.echotrainer.tut_' + patch.tutStep + '_text_v2', TUTORIAL_STEPS[patch.tutStep].text) }));
         }
       }, [d.lastEcho && d.lastEcho.t, d.goalFoundThisRun, tutStep, envType]);
 
       // What to try next, from saved results (EchoModel.nextStep).
       var stepInfo = EchoModel.nextStep(d);
-      var nextEnvName = stepInfo.env ? t('stem.echotrainer.env_' + stepInfo.env + '_name', (ENVIRONMENTS.filter(function(en) { return en.id === stepInfo.env; })[0] || {}).name || stepInfo.env) : '';
-      var coachText = stepInfo.id === 'first_goal' ? t('stem.echotrainer.coach_first_goal', 'Goal: find the gold beacon. Click, listen, then walk toward it.')
-        : stepInfo.id === 'try_audio' ? t('stem.echotrainer.coach_try_audio', 'Next: start a new layout, switch to Audio Only before your first click, and find the beacon by ear.')
+      var nextEnvName = stepInfo.env ? __alloT('stem.echotrainer.env_' + stepInfo.env + '_name', (ENVIRONMENTS.filter(function(en) { return en.id === stepInfo.env; })[0] || {}).name || stepInfo.env) : '';
+      var coachText = mystery ? (mystery.shown ? __alloT('stem.echotrainer.coach_mys_done', 'Compare your map with the real room below.') : __alloT('stem.echotrainer.coach_mys', 'Mystery room: walk, click and listen. Then mark what you found on the map below the view.')) : isBuiltRoom ? (d.goalFoundThisRun ? __alloT('stem.echotrainer.coach_built_done', 'Walk it again and try for a shorter route, or change the room and explore it again.') : __alloT('stem.echotrainer.coach_built', 'You are in a built room. Click, listen, and find the gold beacon by ear. Built rooms earn no XP and open no places.'))
+        : stepInfo.id === 'first_goal' ? __alloT('stem.echotrainer.coach_first_goal', 'Goal: find the gold beacon. Click, listen, then walk toward it.')
+        : stepInfo.id === 'try_audio' ? __alloT('stem.echotrainer.coach_try_audio', 'Next: start a new layout, switch to Audio Only before your first click, and find the beacon by ear.')
         : stepInfo.id === 'unlock' ? (stepInfo.more === 1
-            ? tFmt('stem.echotrainer.coach_unlock_one', 'Next: find 1 more beacon to open {place}.', { place: nextEnvName })
-            : tFmt('stem.echotrainer.coach_unlock_many', 'Next: find {n} more beacons to open {place}.', { n: stepInfo.more, place: nextEnvName }))
-        : stepInfo.id === 'bat_master' ? t('stem.echotrainer.coach_bat_master', 'Every place is open. Next: find a beacon on the Bat Master level.')
-        : t('stem.echotrainer.coach_all_done', 'Every place is open. Try Random Challenge in Audio Only.');
+            ? __alloFmtT('stem.echotrainer.coach_unlock_one', 'Next: find 1 more beacon to open {place}.', { place: nextEnvName })
+            : __alloFmtT('stem.echotrainer.coach_unlock_many', 'Next: find {n} more beacons to open {place}.', { n: stepInfo.more, place: nextEnvName }))
+        : stepInfo.id === 'bat_master' ? __alloT('stem.echotrainer.coach_bat_master', 'Every place is open. Next: find a beacon on the Bat Master level.')
+        : __alloT('stem.echotrainer.coach_all_done', 'Every place is open. Try Random Challenge in Audio Only.');
 
       var elHeader =
         // Bespoke Acoustic Observatory Hero Header
@@ -3164,19 +5823,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                 )),
               h('div', { style: { minWidth: 0 } },
                 h('div', { 'data-echotrainer-eyebrow': 'true', style: { fontSize: '12px', fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', color: isContrast ? '#00ff00' : '#c7d2fe', marginBottom: '2px' } },
-                  t('stem.echotrainer.badge_subject', 'Science · Tech · Acoustic Echolocation Lab')),
+                  __alloT('stem.echotrainer.badge_subject', 'Science · Tech · Acoustic Echolocation Lab')),
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
-                  h('div', { style: { fontSize: '19px', fontWeight: 900, color: isContrast ? '#ffff00' : '#ffffff', lineHeight: 1.2 } }, t('stem.echotrainer.echo_navigator', '\uD83C\uDFA7 Echo Navigator')),
+                  h('div', { style: { fontSize: '19px', fontWeight: 900, color: isContrast ? '#ffff00' : '#ffffff', lineHeight: 1.2 } }, __alloT('stem.echotrainer.echo_navigator', '\uD83C\uDFA7 Echo Navigator')),
                   has3D ? h('span', { style: { fontSize: '12px', fontWeight: 800, color: isContrast ? '#000000' : '#ffffff', backgroundColor: isContrast ? '#00ff00' : '#2563eb', padding: '2px 8px', borderRadius: '6px' } }, '3D') : null),
-                h('div', { style: { fontSize: '12px', color: isContrast ? '#ffffff' : '#e0e7ff', marginTop: '2px' } }, t('stem.echotrainer.navigate_by_sound_alone', 'Navigate by sound alone')))),
+                h('div', { style: { fontSize: '12px', color: isContrast ? '#ffffff' : '#e0e7ff', marginTop: '2px' } }, __alloT('stem.echotrainer.navigate_by_sound_alone', 'Navigate by sound alone')))),
             // Live Telemetry Pills
             h('div', { 'data-echotrainer-pills': 'true', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', flex: '2 1 280px', alignItems: 'center', justifyContent: 'flex-end', minWidth: 0 } },
-              h('span', { style: heroPillStyle }, currentEnv.icon + ' ' + currentEnv.name),
-              h('span', { style: heroPillStyle }, has3D ? t('stem.echotrainer.pill_3d', '3D HRTF Spatial Audio') : t('stem.echotrainer.pill_2d', '2D Sonar Map')),
+              h('span', { style: heroPillStyle }, currentEnv.icon + ' ' + currentName),
+              h('span', { style: heroPillStyle }, has3D ? __alloT('stem.echotrainer.pill_3d', '3D HRTF Spatial Audio') : __alloT('stem.echotrainer.pill_2d', '2D Sonar Map')),
               h('span', { style: heroPillStyle }, viewTone.label),
-              h('span', { style: heroPillStyle }, diff.icon + ' ' + diff.label),
-              h('span', { style: heroPillStyle }, t('stem.echotrainer.pill_clicks', 'Clicks: ') + (d.clicks || 0) + ' · ' + t('stem.echotrainer.pill_goals', 'Goals: ') + goalsFound)),
-!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { if (setStemLabTool) setStemLabTool(null); }, 'aria-label': t('stem.echotrainer.back_to_stem_lab', 'Back to STEAM Lab'), style: { backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.6)', border: isContrast ? '2px solid #ffff00' : '1px solid rgba(199,210,254,0.45)', borderRadius: '9px', minHeight: '44px', padding: '6px 14px', color: isContrast ? '#ffff00' : '#ffffff', fontSize: '13px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' } }, ArrowLeft ? h(ArrowLeft, { size: 14 }) : '\u2190', t('stem.echotrainer.stem_lab', ' STEAM Lab'))));
+              h('span', { style: heroPillStyle }, diff.icon + ' ' + diffName(diff)),
+              h('span', { style: heroPillStyle }, __alloT('stem.echotrainer.pill_clicks', 'Clicks: ') + (d.clicks || 0) + ' · ' + __alloT('stem.echotrainer.pill_goals', 'Goals: ') + goalsFound)),
+!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { if (setStemLabTool) setStemLabTool(null); }, 'aria-label': __alloT('stem.echotrainer.back_to_stem_lab', 'Back to STEAM Lab'), style: { backgroundColor: isContrast ? '#000000' : 'rgba(15,23,42,0.6)', border: isContrast ? '2px solid #ffff00' : '1px solid rgba(199,210,254,0.45)', borderRadius: '9px', minHeight: '44px', padding: '6px 14px', color: isContrast ? '#ffff00' : '#ffffff', fontSize: '13px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap' } }, ArrowLeft ? h(ArrowLeft, { size: 14 }) : '\u2190', __alloT('stem.echotrainer.stem_lab', ' STEAM Lab'))));
 
       var elBriefing =
         h('section', {
@@ -3187,9 +5846,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '14px', padding: '16px', borderRadius: '14px', border: '1px solid ' + (isDark ? 'rgba(129, 140, 248, 0.42)' : '#c7d2fe'), backgroundColor: isDark ? '#0f172a' : '#eef2ff', background: isDark ? 'linear-gradient(135deg, #0f172a 0%, #111827 48%, #1e1b4b 100%)' : 'linear-gradient(135deg, #eef2ff 0%, #f8fafc 56%, #ecfeff 100%)', boxShadow: isDark ? 'inset 0 0 38px rgba(99,102,241,0.12)' : '0 8px 24px rgba(79,70,229,0.08)' }
         },
           h('div', { style: { minWidth: 0, display: 'flex', flexDirection: 'column', gap: '12px' } },
-            h('div', { style: { color: isContrast ? '#00ff00' : (isDark ? '#a5b4fc' : '#4338ca'), fontSize: '12px', fontWeight: 900, letterSpacing: '1px', textTransform: 'uppercase' } }, t('stem.echotrainer.sonar_briefing', 'Sonar Briefing')),
-            h('h2', { id: 'echotrainer-briefing-title', style: { margin: 0, color: isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#111827'), fontSize: 'clamp(22px, 4vw, 32px)', lineHeight: 1.08, fontWeight: 900 } }, t('stem.echotrainer.sonar_briefing_title', 'Build a map from echoes')),
-            h('p', { style: { margin: 0, color: isContrast ? '#ffffff' : (isDark ? '#dbeafe' : '#334155'), fontSize: '13px', lineHeight: 1.55, maxWidth: '62ch' } }, t('stem.echotrainer.sonar_briefing_copy', 'Emit a click, listen for timing and direction, then move slowly toward the goal while the map appears one pulse at a time.')),
+            h('div', { style: { color: isContrast ? '#00ff00' : (isDark ? '#a5b4fc' : '#4338ca'), fontSize: '12px', fontWeight: 900, letterSpacing: '1px', textTransform: 'uppercase' } }, __alloT('stem.echotrainer.sonar_briefing', 'Sonar Briefing')),
+            h('h2', { id: 'echotrainer-briefing-title', style: { margin: 0, color: isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#111827'), fontSize: 'clamp(22px, 4vw, 32px)', lineHeight: 1.08, fontWeight: 900 } }, __alloT('stem.echotrainer.sonar_briefing_title', 'Build a map from echoes')),
+            h('p', { style: { margin: 0, color: isContrast ? '#ffffff' : (isDark ? '#dbeafe' : '#334155'), fontSize: '13px', lineHeight: 1.55, maxWidth: '62ch' } }, __alloT('stem.echotrainer.sonar_briefing_copy', 'Emit a click, listen for timing and direction, then move slowly toward the goal while the map appears one pulse at a time.')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px' } },
               briefingStats.map(function(stat) {
                 return h('div', { key: stat.label, style: { padding: '10px 12px', borderRadius: '10px', backgroundColor: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.72)' : 'rgba(255,255,255,0.85)'), border: isContrast ? '1px solid #ffff00' : ('1px solid ' + (isDark ? 'rgba(148,163,184,0.22)' : '#dbeafe')) } },
@@ -3199,9 +5858,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
               })
             ),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-              h('button', { type: 'button', onClick: emitClick, style: { minHeight: '44px', padding: '10px 16px', borderRadius: '10px', border: isContrast ? '2px solid #00ff00' : '1px solid #c4b5fd', backgroundColor: isContrast ? '#000000' : (isDark ? '#6d28d9' : '#5b21b6'), color: isContrast ? '#00ff00' : '#fff', fontSize: '13px', fontWeight: 900, cursor: 'pointer' } }, t('stem.echotrainer.emit_sonar', 'Emit Sonar')),
-              h('button', { type: 'button', onClick: cycleViewMode, 'aria-label': tFmt('stem.echotrainer.aria_cycle_view', 'Cycle view mode: currently {mode}', { mode: d.viewMode || 'echo' }), style: { minHeight: '44px', padding: '10px 14px', borderRadius: '10px', border: isContrast ? '2px solid #ffff00' : ('1px solid ' + viewTone.border), backgroundColor: isContrast ? '#000000' : viewTone.bg, color: isContrast ? '#ffff00' : viewTone.color, fontSize: '13px', fontWeight: 900, cursor: 'pointer' } }, viewTone.label),
-              h('span', { style: { alignSelf: 'center', padding: '6px 10px', borderRadius: '10px', border: isContrast ? '1px solid #ffff00' : ('1px solid ' + (isDark ? 'rgba(148,163,184,0.22)' : '#cbd5e1')), color: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#334155'), backgroundColor: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.56)' : 'rgba(255,255,255,0.8)'), fontSize: '12px', fontWeight: 800 } }, currentEnv.name + ' - ' + diff.label)
+              h('button', { type: 'button', onClick: emitClick, style: { minHeight: '44px', padding: '10px 16px', borderRadius: '10px', border: isContrast ? '2px solid #00ff00' : '1px solid #c4b5fd', backgroundColor: isContrast ? '#000000' : (isDark ? '#6d28d9' : '#5b21b6'), color: isContrast ? '#00ff00' : '#fff', fontSize: '13px', fontWeight: 900, cursor: 'pointer' } }, __alloT('stem.echotrainer.emit_sonar', 'Emit Sonar')),
+              h('button', { type: 'button', onClick: cycleViewMode, 'aria-label': __alloFmtT('stem.echotrainer.aria_cycle_view', 'Cycle view mode: currently {mode}', { mode: viewNames[viewNow] }), style: { minHeight: '44px', padding: '10px 14px', borderRadius: '10px', border: isContrast ? '2px solid #ffff00' : ('1px solid ' + viewTone.border), backgroundColor: isContrast ? '#000000' : viewTone.bg, color: isContrast ? '#ffff00' : viewTone.color, fontSize: '13px', fontWeight: 900, cursor: 'pointer' } }, viewTone.label),
+              h('span', { style: { alignSelf: 'center', padding: '6px 10px', borderRadius: '10px', border: isContrast ? '1px solid #ffff00' : ('1px solid ' + (isDark ? 'rgba(148,163,184,0.22)' : '#cbd5e1')), color: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#334155'), backgroundColor: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.56)' : 'rgba(255,255,255,0.8)'), fontSize: '12px', fontWeight: 800 } }, currentName + ' - ' + diffName(diff))
             )
           ),
           h('div', { style: { minHeight: '230px', borderRadius: '13px', border: isContrast ? '2px solid #ffff00' : ('1px solid ' + (isDark ? 'rgba(96,165,250,0.38)' : '#bfdbfe')), backgroundColor: isContrast ? '#000000' : (isDark ? '#020617' : '#eff6ff'), background: isContrast ? '#000000' : (isDark ? 'radial-gradient(circle at 42% 45%, rgba(59,130,246,0.24), rgba(2,6,23,0.9) 68%)' : 'radial-gradient(circle at 42% 45%, rgba(147,197,253,0.48), rgba(248,250,252,0.95) 70%)'), overflow: 'hidden', position: 'relative' } },
@@ -3223,9 +5882,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
               h('circle', { cx: 252, cy: 116, r: 13, fill: isContrast ? '#ffff00' : '#fbbf24', opacity: 0.95 }),
               h('path', { d: 'M144 114 C178 96 196 88 214 72', stroke: isContrast ? '#ffff00' : '#c4b5fd', strokeWidth: 2, strokeDasharray: '5 6', fill: 'none' }),
               h('path', { d: 'M214 158 C190 150 166 136 144 120', stroke: isContrast ? '#00ff00' : '#34d399', strokeWidth: 2, strokeDasharray: '5 6', fill: 'none' }),
-              h('text', { x: 18, y: 28, fill: isContrast ? '#ffff00' : (isDark ? '#dbeafe' : '#1e3a8a'), fontSize: 13.5, fontWeight: 900 }, currentEnv.icon + ' ' + currentEnv.name),
-              h('text', { x: 18, y: 47, fill: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569'), fontSize: 13.5, fontWeight: 700 }, has3D ? '3D spatial audio ready' : '2D audio map ready'),
-              h('text', { x: 214, y: 205, fill: isContrast ? '#ffff00' : (isDark ? '#fde68a' : '#92400e'), fontSize: 13.5, fontWeight: 900 }, t('stem.echotrainer.goal_echo', 'Goal echo'))
+              h('text', { x: 18, y: 28, fill: isContrast ? '#ffff00' : (isDark ? '#dbeafe' : '#1e3a8a'), fontSize: 13.5, fontWeight: 900 }, currentEnv.icon + ' ' + currentName),
+              h('text', { x: 18, y: 47, fill: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569'), fontSize: 13.5, fontWeight: 700 }, has3D ? __alloT('stem.echotrainer.ready_3d', '3D spatial audio ready') : __alloT('stem.echotrainer.ready_2d', '2D audio map ready')),
+              h('text', { x: 214, y: 205, fill: isContrast ? '#ffff00' : (isDark ? '#fde68a' : '#92400e'), fontSize: 13.5, fontWeight: 900 }, __alloT('stem.echotrainer.goal_echo', 'Goal echo'))
             )
           )
         );
@@ -3238,66 +5897,66 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
          h('div', { role: 'alert', style: { background: isDark ? '#1c1917' : '#fffbeb', border: '2px solid #f59e0b', borderRadius: '12px', padding: '12px 14px', maxWidth: '620px', maxHeight: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '8px', minHeight: 0 } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 } },
             h('span', { 'aria-hidden': 'true', style: { fontSize: '20px', lineHeight: 1 } }, '⚠️'),
-            h('div', { style: { fontSize: '15px', fontWeight: 800, color: etint('#92400e') } }, t('stem.echotrainer.important_safety_notice', 'Important Safety Notice'))),
-          h('div', { tabIndex: 0, role: 'group', 'aria-label': t('stem.echotrainer.important_safety_notice', 'Important Safety Notice'), style: { overflowY: 'auto', minHeight: 0, flex: '1 1 auto' } },
-              h('p', { style: { fontSize: '13px', color: isDark ? '#d6d3d1' : '#78350f', lineHeight: 1.5, margin: 0 } }, t('stem.echotrainer.this_simulation_is_an_educational_tool', 'This simulation is an educational tool for learning about echolocation and spatial audio. It does NOT replace training with a qualified Orientation & Mobility (O&M) specialist. ')),
-              h('p', { style: { fontSize: '13px', color: isDark ? '#d6d3d1' : '#78350f', lineHeight: 1.5, margin: '6px 0 0 0' } }, t('stem.echotrainer.do_not_attempt_to_navigate_real_world_', 'Do not attempt to navigate real-world environments using echolocation skills developed in this simulation. Virtual environments are simplified and do not include the complexity, hazards, or unpredictability of real spaces. Success here does not indicate readiness for real-world navigation.')),
-              h('p', { style: { fontSize: '12px', color: isDark ? '#d6d3d1' : '#78350f', lineHeight: 1.4, margin: '8px 0 0 0', fontStyle: 'italic' } }, /* 2011: https://pmc.ncbi.nlm.nih.gov/articles/PMC3102086/ 2021: https://pmc.ncbi.nlm.nih.gov/articles/PMC8171922/ */ t('stem.echotrainer.research_thaler_et_al_2011_2021_demons_v2', 'Research: Thaler et al. (2011) found that two expert blind echolocators processed echoes in brain areas that usually handle vision. In a 2021 study from Thaler\'s Durham University lab, blind and sighted adults both got better at echolocation over 10 weeks of training. This tool is inspired by the work of Daniel Kish and World Access for the Blind.'))
+            h('div', { style: { fontSize: '15px', fontWeight: 800, color: etint('#92400e') } }, __alloT('stem.echotrainer.important_safety_notice', 'Important Safety Notice'))),
+          h('div', { tabIndex: 0, role: 'group', 'aria-label': __alloT('stem.echotrainer.important_safety_notice', 'Important Safety Notice'), style: { overflowY: 'auto', minHeight: 0, flex: '1 1 auto' } },
+              h('p', { style: { fontSize: '13px', color: isDark ? '#d6d3d1' : '#78350f', lineHeight: 1.5, margin: 0 } }, __alloT('stem.echotrainer.this_simulation_is_an_educational_tool', 'This simulation is an educational tool for learning about echolocation and spatial audio. It does NOT replace training with a qualified Orientation & Mobility (O&M) specialist. ')),
+              h('p', { style: { fontSize: '13px', color: isDark ? '#d6d3d1' : '#78350f', lineHeight: 1.5, margin: '6px 0 0 0' } }, __alloT('stem.echotrainer.do_not_attempt_to_navigate_real_world_', 'Do not attempt to navigate real-world environments using echolocation skills developed in this simulation. Virtual environments are simplified and do not include the complexity, hazards, or unpredictability of real spaces. Success here does not indicate readiness for real-world navigation.')),
+              h('p', { style: { fontSize: '12px', color: isDark ? '#d6d3d1' : '#78350f', lineHeight: 1.4, margin: '8px 0 0 0', fontStyle: 'italic' } }, /* 2011: https://pmc.ncbi.nlm.nih.gov/articles/PMC3102086/ 2021: https://pmc.ncbi.nlm.nih.gov/articles/PMC8171922/ */ __alloT('stem.echotrainer.research_thaler_et_al_2011_2021_demons_v2', 'Research: Thaler et al. (2011) found that two expert blind echolocators processed echoes in brain areas that usually handle vision. In a 2021 study from Thaler\'s Durham University lab, blind and sighted adults both got better at echolocation over 10 weeks of training. This tool is inspired by the work of Daniel Kish and World Access for the Blind.'))
           ),
-          h('button', { type: 'button', 'data-echotrainer-safety-ok': 'true', onClick: function() { updMulti({ disclaimerDismissed: true, safetyOpen: false, disclaimerSession: ECHO_SESSION_ID }); if (announceToSR) announceToSR(t('stem.echotrainer.sr_safety_ack', 'Safety notice acknowledged. The room is ready. Press Space in the view, or the Click button, to send a click.')); }, 'aria-label': safetyAck ? t('stem.echotrainer.close_safety_notice', 'Close the safety notice') : t('stem.echotrainer.acknowledge_safety_disclaimer', 'Acknowledge safety disclaimer'), style: { flexShrink: 0, alignSelf: 'flex-end', minHeight: '44px', padding: '8px 18px', borderRadius: '8px', background: '#fbbf24', color: '#451a03', border: '1px solid #d97706', fontSize: '14px', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' } }, safetyAck ? t('stem.echotrainer.close', 'Close') : t('stem.echotrainer.i_understand', 'I Understand'))
+          h('button', { type: 'button', 'data-echotrainer-safety-ok': 'true', onClick: function() { updMulti({ disclaimerDismissed: true, safetyOpen: false, disclaimerSession: ECHO_SESSION_ID }); if (announceToSR) announceToSR(__alloT('stem.echotrainer.sr_safety_ack', 'Safety notice acknowledged. The room is ready. Press Space in the view, or the Click button, to send a click.')); }, 'aria-label': safetyAck ? __alloT('stem.echotrainer.close_safety_notice', 'Close the safety notice') : __alloT('stem.echotrainer.acknowledge_safety_disclaimer', 'Acknowledge safety disclaimer'), style: { flexShrink: 0, alignSelf: 'flex-end', minHeight: '44px', padding: '8px 18px', borderRadius: '8px', background: '#fbbf24', color: '#451a03', border: '1px solid #d97706', fontSize: '14px', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' } }, safetyAck ? __alloT('stem.echotrainer.close', 'Close') : __alloT('stem.echotrainer.i_understand', 'I Understand'))
          )
         );
 
       var elWhoFor =
         h('details', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b', marginBottom: '4px' } },
-          h('summary', { style: { cursor: 'pointer', fontWeight: 700, fontSize: '13px', padding: '12px 4px', minHeight: '44px', boxSizing: 'border-box' } }, t('stem.echotrainer.who_is_this_for_research_background', '\uD83E\uDDE0 Who Is This For? (Research Background)')),
+          h('summary', { style: { cursor: 'pointer', fontWeight: 700, fontSize: '13px', padding: '12px 4px', minHeight: '44px', boxSizing: 'border-box' } }, __alloT('stem.echotrainer.who_is_this_for_research_background', '\uD83E\uDDE0 Who Is This For? (Research Background)')),
           h('div', { style: { padding: '10px', lineHeight: 1.7, background: isDark ? '#0f172a' : '#f8fafc', borderRadius: '8px', marginTop: '4px' } },
-            h('p', { style: { margin: '0 0 6px 0' } }, h('strong', null, t('stem.echotrainer.students_with_visual_impairments', 'Students with visual impairments: ')), t('stem.echotrainer.practice_spatial_awareness_and_echo_in', 'Practice spatial awareness and echo interpretation in a safe, controlled environment before real-world training with an O&M instructor.')),
-            h('p', { style: { margin: '0 0 6px 0' } }, h('strong', null, t('stem.echotrainer.all_students', 'All students: ')), /* ages 21-79, not strongly limited by age: https://pmc.ncbi.nlm.nih.gov/articles/PMC8171922/ */ t('stem.echotrainer.research_shows_sighted_people_can_lear_v2', 'Research shows sighted people CAN learn echolocation (Thaler and colleagues, 2021 \u2014 Durham University). Blind and sighted adults aged 21 to 79 improved over 10 weeks, and age did not hold them back much.')),
-            h('p', { style: { margin: '0 0 6px 0' } }, h('strong', null, t('stem.echotrainer.accessibility_awareness', 'Accessibility awareness: ')), t('stem.echotrainer.experience_what_it_s_like_to_navigate_', 'Experience what it\u2019s like to navigate without sight. Builds empathy and understanding of sensory diversity.')),
-            h('p', { style: { margin: '0 0 6px 0' } }, h('strong', null, t('stem.echotrainer.stem_learning', 'STEM learning: ')), t('stem.echotrainer.teaches_acoustics_speed_of_sound_refle', 'Teaches acoustics (speed of sound, reflection coefficients, material absorption), spatial reasoning, and the physics of echolocation used by bats and dolphins.')),
-            h('p', { style: { margin: 0, fontStyle: 'italic' } }, /* bike: https://www.npr.org/2011/03/13/134425825/human-echolocation-using-sound-to-see 500 children: https://en.wikipedia.org/wiki/Daniel_Kish */ t('stem.echotrainer.daniel_kish_who_is_blind_navigates_by_v2', '\uD83D\uDC1D Daniel Kish, who is blind, rides a bicycle using tongue clicks. He and World Access for the Blind have taught echolocation to at least 500 blind children around the world.'))
+            h('p', { style: { margin: '0 0 6px 0' } }, h('strong', null, __alloT('stem.echotrainer.students_with_visual_impairments', 'Students with visual impairments: ')), __alloT('stem.echotrainer.practice_spatial_awareness_and_echo_in', 'Practice spatial awareness and echo interpretation in a safe, controlled environment before real-world training with an O&M instructor.')),
+            h('p', { style: { margin: '0 0 6px 0' } }, h('strong', null, __alloT('stem.echotrainer.all_students', 'All students: ')), /* ages 21-79, not strongly limited by age: https://pmc.ncbi.nlm.nih.gov/articles/PMC8171922/ */ __alloT('stem.echotrainer.research_shows_sighted_people_can_lear_v2', 'Research shows sighted people CAN learn echolocation (Thaler and colleagues, 2021 \u2014 Durham University). Blind and sighted adults aged 21 to 79 improved over 10 weeks, and age did not hold them back much.')),
+            h('p', { style: { margin: '0 0 6px 0' } }, h('strong', null, __alloT('stem.echotrainer.accessibility_awareness', 'Accessibility awareness: ')), __alloT('stem.echotrainer.experience_what_it_s_like_to_navigate_', 'Experience what it\u2019s like to navigate without sight. Builds empathy and understanding of sensory diversity.')),
+            h('p', { style: { margin: '0 0 6px 0' } }, h('strong', null, __alloT('stem.echotrainer.stem_learning', 'STEM learning: ')), __alloT('stem.echotrainer.teaches_acoustics_speed_of_sound_refle', 'Teaches acoustics (speed of sound, reflection coefficients, material absorption), spatial reasoning, and the physics of echolocation used by bats and dolphins.')),
+            h('p', { style: { margin: 0, fontStyle: 'italic' } }, /* bike: https://www.npr.org/2011/03/13/134425825/human-echolocation-using-sound-to-see 500 children: https://en.wikipedia.org/wiki/Daniel_Kish */ __alloT('stem.echotrainer.daniel_kish_who_is_blind_navigates_by_v2', '\uD83D\uDC1D Daniel Kish, who is blind, rides a bicycle using tongue clicks. He and World Access for the Blind have taught echolocation to at least 500 blind children around the world.'))
           )
         );
 
       var elHowWorks =
         h('details', { style: { marginBottom: '8px', borderRadius: '12px', border: '1px solid ' + (isDark ? '#334155' : '#e2e8f0'), overflow: 'hidden' } },
-          h('summary', { style: { padding: '12px 14px', minHeight: '44px', boxSizing: 'border-box', cursor: 'pointer', fontSize: '13px', fontWeight: 700, color: isDark ? '#94a3b8' : '#475569', background: isDark ? '#1e293b' : '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' } }, t('stem.echotrainer.how_echolocation_works', '\uD83D\uDCDA How Echolocation Works')),
-          h('div', { style: { padding: '12px 14px', background: isDark ? '#0f172a' : '#fff', overflowX: 'auto' } },
+          h('summary', { style: { padding: '12px 14px', minHeight: '44px', boxSizing: 'border-box', cursor: 'pointer', fontSize: '13px', fontWeight: 700, color: isDark ? '#94a3b8' : '#475569', background: isDark ? '#1e293b' : '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' } }, __alloT('stem.echotrainer.how_echolocation_works', '\uD83D\uDCDA How Echolocation Works')),
+          h('div', { tabIndex: 0, style: { padding: '12px 14px', background: isDark ? '#0f172a' : '#fff', overflowX: 'auto' } },
             (function() {
-              var etReducedSvg = !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-              return h('svg', { viewBox: '0 0 500 172', width: '100%', preserveAspectRatio: 'xMidYMid meet', style: { display: 'block', width: '100%', minWidth: '500px', maxWidth: '760px', margin: '0 auto', height: 'auto' }, 'aria-label': t('stem.echotrainer.diagram_showing_how_echolocation_works', 'Diagram showing how echolocation works: a click travels to a wall, bounces back, and the time delay tells you the distance') },
+              var etReducedSvg = reducedNow;
+              return h('svg', { viewBox: '0 0 500 172', width: '100%', preserveAspectRatio: 'xMidYMid meet', style: { display: 'block', width: '100%', minWidth: '500px', maxWidth: '760px', margin: '0 auto', height: 'auto' }, 'aria-label': __alloT('stem.echotrainer.diagram_showing_how_echolocation_works', 'Diagram showing how echolocation works: a click travels to a wall, bounces back, and the time delay tells you the distance') },
                 h('rect', { x: 0, y: 0, width: 500, height: 172, fill: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc'), rx: 8 }),
                 h('circle', { cx: 60, cy: 80, r: 18, fill: '#6366f1', opacity: 0.9 }),
                 h('text', { x: 60, y: 85, textAnchor: 'middle', fontSize: '16', fill: '#fff' }, '\uD83C\uDFA7'),
-                h('text', { x: 60, y: 115, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569'), fontWeight: 700 }, 'You'),
+                h('text', { x: 60, y: 115, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569'), fontWeight: 700 }, __alloT('stem.echotrainer.you', 'You')),
                 h('rect', { x: 410, y: 20, width: 12, height: 112, fill: isContrast ? '#ffff00' : '#475569', rx: 3 }),
-                h('text', { x: 416, y: 150, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569'), fontWeight: 700 }, t('stem.echotrainer.wall', 'Wall')),
+                h('text', { x: 416, y: 150, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569'), fontWeight: 700 }, __alloT('stem.echotrainer.wall', 'Wall')),
                 etReducedSvg ? h('circle', { cx: 80, cy: 70, r: 72, fill: 'none', stroke: '#7c3aed', strokeWidth: 2, opacity: 0.45 }) : h('circle', { cx: 80, cy: 70, r: 0, fill: 'none', stroke: '#7c3aed', strokeWidth: 2, opacity: 0.7 }, h('animate', { attributeName: 'r', from: '0', to: '160', dur: '2s', repeatCount: 'indefinite' }), h('animate', { attributeName: 'opacity', from: '0.7', to: '0', dur: '2s', repeatCount: 'indefinite' })),
                 etReducedSvg ? h('circle', { cx: 80, cy: 70, r: 120, fill: 'none', stroke: '#7c3aed', strokeWidth: 1.5, opacity: 0.3 }) : h('circle', { cx: 80, cy: 70, r: 0, fill: 'none', stroke: '#7c3aed', strokeWidth: 1.5, opacity: 0.5 }, h('animate', { attributeName: 'r', from: '0', to: '160', dur: '2s', begin: '0.5s', repeatCount: 'indefinite' }), h('animate', { attributeName: 'opacity', from: '0.5', to: '0', dur: '2s', begin: '0.5s', repeatCount: 'indefinite' })),
                 etReducedSvg ? h('circle', { cx: 410, cy: 70, r: 90, fill: 'none', stroke: '#22c55e', strokeWidth: 2, opacity: 0.4 }) : h('circle', { cx: 410, cy: 70, r: 0, fill: 'none', stroke: '#22c55e', strokeWidth: 2, opacity: 0 }, h('animate', { attributeName: 'r', from: '0', to: '180', dur: '2s', begin: '1s', repeatCount: 'indefinite' }), h('animate', { attributeName: 'opacity', values: '0;0.6;0', dur: '2s', begin: '1s', repeatCount: 'indefinite' })),
                 h('line', { x1: 90, y1: 68, x2: 200, y2: 68, stroke: isContrast ? '#ffff00' : '#a78bfa', strokeWidth: 1.5, strokeDasharray: '4,3', markerEnd: 'url(#arrowOut)' }),
-                h('text', { x: 145, y: 60, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#ffff00' : (isDark ? '#c4b5fd' : '#6d28d9'), fontWeight: 700 }, t('stem.echotrainer.click', 'Click \u2192')),
+                h('text', { x: 145, y: 60, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#ffff00' : (isDark ? '#c4b5fd' : '#6d28d9'), fontWeight: 700 }, __alloT('stem.echotrainer.click', 'Click \u2192')),
                 h('line', { x1: 390, y1: 92, x2: 280, y2: 92, stroke: isContrast ? '#00ff00' : '#4ade80', strokeWidth: 1.5, strokeDasharray: '4,3', markerEnd: 'url(#arrowBack)' }),
-                h('text', { x: 332, y: 109, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#00ff00' : (isDark ? '#4ade80' : '#15803d'), fontWeight: 700 }, t('stem.echotrainer.echo', '\u2190 Echo')),
+                h('text', { x: 332, y: 109, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#00ff00' : (isDark ? '#4ade80' : '#15803d'), fontWeight: 700 }, __alloT('stem.echotrainer.echo', '\u2190 Echo')),
                 h('rect', { x: 170, y: 128, width: 160, height: 26, rx: 6, fill: isContrast ? '#000000' : (isDark ? '#1e293b' : '#f0f9ff'), stroke: isContrast ? '#ffff00' : (isDark ? '#334155' : '#bae6fd') }),
-                h('text', { x: 250, y: 145, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#ffff00' : (isDark ? '#7dd3fc' : '#0369a1'), fontWeight: 700 }, t('stem.echotrainer.delay_distance_2_343_m_s', 'Delay = Distance \u00d7 2 \u00f7 343 m/s')),
+                h('text', { x: 250, y: 145, textAnchor: 'middle', fontSize: '12', fill: isContrast ? '#ffff00' : (isDark ? '#7dd3fc' : '#0369a1'), fontWeight: 700 }, __alloT('stem.echotrainer.delay_distance_2_343_m_s', 'Delay = Distance \u00d7 2 \u00f7 343 m/s')),
                 h('defs', null, h('marker', { id: 'arrowOut', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto' }, h('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#a78bfa' })), h('marker', { id: 'arrowBack', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto' }, h('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: '#4ade80' })))
               );
             })(),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '8px', marginTop: '10px', fontSize: '12px' } },
-              h('div', { style: { padding: '8px', borderRadius: '8px', background: isDark ? '#1e293b' : '#f5f3ff', border: '1px solid ' + (isDark ? '#334155' : '#e9d5ff'), textAlign: 'center' } }, h('div', { style: { fontSize: '16px', marginBottom: '2px' } }, '\uD83D\uDD0A'), h('div', { style: { fontWeight: 700, color: etint('#7c3aed') } }, t('stem.echotrainer.click_2', 'Click')), h('div', { style: { color: isDark ? '#94a3b8' : '#475569', lineHeight: 1.3 } }, t('stem.echotrainer.press_space_to_emit_a_tongue_click_sou', 'Press Space to emit a tongue click sound'))),
-              h('div', { style: { padding: '8px', borderRadius: '8px', background: isDark ? '#1e293b' : '#ecfdf5', border: '1px solid ' + (isDark ? '#334155' : '#bbf7d0'), textAlign: 'center' } }, h('div', { style: { fontSize: '16px', marginBottom: '2px' } }, '\uD83C\uDFA7'), h('div', { style: { fontWeight: 700, color: etint('#22c55e') } }, t('stem.echotrainer.listen', 'Listen')), h('div', { style: { color: isDark ? '#94a3b8' : '#475569', lineHeight: 1.3 } }, t('stem.echotrainer.echoes_return_from_different_direction', 'Echoes return from different directions via headphones'))),
-              h('div', { style: { padding: '8px', borderRadius: '8px', background: isDark ? '#1e293b' : '#eff6ff', border: '1px solid ' + (isDark ? '#334155' : '#bfdbfe'), textAlign: 'center' } }, h('div', { style: { fontSize: '16px', marginBottom: '2px' } }, '\uD83E\uDDE0'), h('div', { style: { fontWeight: 700, color: etint('#3b82f6') } }, t('stem.echotrainer.navigate', 'Navigate')), h('div', { style: { color: isDark ? '#94a3b8' : '#475569', lineHeight: 1.3 } }, t('stem.echotrainer.build_a_mental_map_from_echo_timing_di', 'Build a mental map from echo timing + direction')))
+              h('div', { style: { padding: '8px', borderRadius: '8px', background: isDark ? '#1e293b' : '#f5f3ff', border: '1px solid ' + (isDark ? '#334155' : '#e9d5ff'), textAlign: 'center' } }, h('div', { style: { fontSize: '16px', marginBottom: '2px' } }, '\uD83D\uDD0A'), h('div', { style: { fontWeight: 700, color: etint('#7c3aed') } }, __alloT('stem.echotrainer.click_2', 'Click')), h('div', { style: { color: isDark ? '#94a3b8' : '#475569', lineHeight: 1.3 } }, __alloT('stem.echotrainer.press_space_to_emit_a_tongue_click_sou', 'Press Space to emit a tongue click sound'))),
+              h('div', { style: { padding: '8px', borderRadius: '8px', background: isDark ? '#1e293b' : '#ecfdf5', border: '1px solid ' + (isDark ? '#334155' : '#bbf7d0'), textAlign: 'center' } }, h('div', { style: { fontSize: '16px', marginBottom: '2px' } }, '\uD83C\uDFA7'), h('div', { style: { fontWeight: 700, color: etint('#22c55e') } }, __alloT('stem.echotrainer.listen', 'Listen')), h('div', { style: { color: isDark ? '#94a3b8' : '#475569', lineHeight: 1.3 } }, __alloT('stem.echotrainer.echoes_return_from_different_direction', 'Echoes return from different directions via headphones'))),
+              h('div', { style: { padding: '8px', borderRadius: '8px', background: isDark ? '#1e293b' : '#eff6ff', border: '1px solid ' + (isDark ? '#334155' : '#bfdbfe'), textAlign: 'center' } }, h('div', { style: { fontSize: '16px', marginBottom: '2px' } }, '\uD83E\uDDE0'), h('div', { style: { fontWeight: 700, color: etint('#3b82f6') } }, __alloT('stem.echotrainer.navigate', 'Navigate')), h('div', { style: { color: isDark ? '#94a3b8' : '#475569', lineHeight: 1.3 } }, __alloT('stem.echotrainer.build_a_mental_map_from_echo_timing_di', 'Build a mental map from echo timing + direction')))
             ),
             h('div', { style: { marginTop: '10px', padding: '10px', borderRadius: '8px', background: isDark ? '#1e293b' : '#f0f9ff', border: '1px solid ' + (isDark ? '#334155' : '#bae6fd') } },
-              h('div', { style: { fontWeight: 800, fontSize: '12px', color: etint('#0369a1'), marginBottom: '4px' } }, t('stem.echotrainer.why_headphones_are_essential', '\uD83C\uDFA7 Why Headphones Are Essential')),
-              h('p', { style: { fontSize: '12px', lineHeight: 1.5, margin: '0 0 6px 0', color: isDark ? '#94a3b8' : '#475569' } }, /* https://en.wikipedia.org/wiki/Head-related_transfer_function */ t('stem.echotrainer.this_tool_uses_hrtf_head_related_trans_v2', 'This tool uses an HRTF (Head-Related Transfer Function): a model of how your head and outer ears change a sound on its way into each ear, depending on where the sound comes from. Your brain uses those changes, and the differences between your two ears, to locate sounds in 3D space.')),
-              h('p', { style: { fontSize: '12px', lineHeight: 1.5, margin: '0 0 6px 0', color: isDark ? '#94a3b8' : '#475569' } }, t('stem.echotrainer.a_wall_to_your_left_will_return_an_ech', 'A wall to your LEFT will return an echo that arrives at your left ear a fraction of a millisecond sooner and slightly louder. Your brain detects this automatically \u2014 if you\'re wearing headphones. Speakers cannot reproduce this effect.')),
-              h('p', { style: { fontSize: '12px', lineHeight: 1.5, margin: 0, color: isDark ? '#94a3b8' : '#475569' } }, t('stem.echotrainer.in_3d_mode_you_also_perceive_height_di', 'In 3D mode, you also perceive HEIGHT differences. A bat flying overhead sounds different from a car at ground level. The 3D scene positions every echo and every moving entity\'s sound in true 3D space around your head.'))
+              h('div', { style: { fontWeight: 800, fontSize: '12px', color: etint('#0369a1'), marginBottom: '4px' } }, __alloT('stem.echotrainer.why_headphones_are_essential', '\uD83C\uDFA7 Why Headphones Are Essential')),
+              h('p', { style: { fontSize: '12px', lineHeight: 1.5, margin: '0 0 6px 0', color: isDark ? '#94a3b8' : '#475569' } }, /* https://en.wikipedia.org/wiki/Head-related_transfer_function */ __alloT('stem.echotrainer.this_tool_uses_hrtf_head_related_trans_v2', 'This tool uses an HRTF (Head-Related Transfer Function): a model of how your head and outer ears change a sound on its way into each ear, depending on where the sound comes from. Your brain uses those changes, and the differences between your two ears, to locate sounds in 3D space.')),
+              h('p', { style: { fontSize: '12px', lineHeight: 1.5, margin: '0 0 6px 0', color: isDark ? '#94a3b8' : '#475569' } }, __alloT('stem.echotrainer.a_wall_to_your_left_will_return_an_ech', 'A wall to your LEFT will return an echo that arrives at your left ear a fraction of a millisecond sooner and slightly louder. Your brain detects this automatically \u2014 if you\'re wearing headphones. Speakers cannot reproduce this effect.')),
+              h('p', { style: { fontSize: '12px', lineHeight: 1.5, margin: 0, color: isDark ? '#94a3b8' : '#475569' } }, __alloT('stem.echotrainer.in_3d_mode_you_also_perceive_height_di', 'In 3D mode, you also perceive HEIGHT differences. A bat flying overhead sounds different from a car at ground level. The 3D scene positions every echo and every moving entity\'s sound in true 3D space around your head.'))
             ),
             h('div', { style: { marginTop: '10px', display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' } },
-              [{ name: t('stem.echotrainer.rock', 'Rock'), color: 'var(--allo-stem-text-soft, #94a3b8)', desc: t('stem.echotrainer.chip_hard', 'Hard') }, { name: t('stem.echotrainer.metal', 'Metal'), color: 'var(--allo-stem-text-soft, #94a3b8)', desc: t('stem.echotrainer.chip_hard', 'Hard') }, { name: t('stem.echotrainer.wood', 'Wood'), color: etint('#92400e'), desc: t('stem.echotrainer.chip_hard', 'Hard') }, { name: t('stem.echotrainer.glass', 'Glass'), color: '#7dd3fc', desc: t('stem.echotrainer.chip_hard', 'Hard') }, { name: t('stem.echotrainer.chip_curtain', 'Curtain'), color: etint('#c084fc'), desc: t('stem.echotrainer.chip_soft', 'Soft') }, { name: t('stem.echotrainer.chip_people', 'People'), color: etint('#ff9c9c'), desc: t('stem.echotrainer.chip_soft', 'Soft') }].map(function(mat) {
+              [{ name: __alloT('stem.echotrainer.rock', 'Rock'), color: 'var(--allo-stem-text-soft, #94a3b8)', desc: __alloT('stem.echotrainer.chip_hard', 'Hard') }, { name: __alloT('stem.echotrainer.metal', 'Metal'), color: 'var(--allo-stem-text-soft, #94a3b8)', desc: __alloT('stem.echotrainer.chip_hard', 'Hard') }, { name: __alloT('stem.echotrainer.wood', 'Wood'), color: etint('#92400e'), desc: __alloT('stem.echotrainer.chip_hard', 'Hard') }, { name: __alloT('stem.echotrainer.glass', 'Glass'), color: '#7dd3fc', desc: __alloT('stem.echotrainer.chip_hard', 'Hard') }, { name: __alloT('stem.echotrainer.chip_curtain', 'Curtain'), color: etint('#c084fc'), desc: __alloT('stem.echotrainer.chip_soft', 'Soft') }, { name: __alloT('stem.echotrainer.chip_people', 'People'), color: etint('#ff9c9c'), desc: __alloT('stem.echotrainer.chip_soft', 'Soft') }].map(function(mat) {
                 return h('div', { key: mat.name, style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '3px 8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (isDark ? '#334155' : '#e2e8f0'), fontSize: '12px' } }, h('div', { style: { width: '8px', height: '8px', borderRadius: '50%', background: mat.color } }), h('span', { style: { fontWeight: 700, color: isDark ? '#e2e8f0' : '#1e293b' } }, mat.name), h('span', { style: { color: isDark ? '#94a3b8' : '#64748b' } }, mat.desc));
               })
             )
@@ -3309,17 +5968,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           ENVIRONMENTS.map(function(env) {
             var active = envType === env.id; var is3D = !!ENV_3D_READY[env.id];
             var unlocked = isEnvUnlocked(env.id, d);
-            var envName = t('stem.echotrainer.env_' + env.id + '_name', env.name);
-            var envDesc = t('stem.echotrainer.env_' + env.id + '_desc', env.desc); if (env.descV2) envDesc = t('stem.echotrainer.env_' + env.id + '_desc_v2', env.descV2);
-            var envHint = t('stem.echotrainer.unlock_' + env.id, (ENV_UNLOCK[env.id] && ENV_UNLOCK[env.id].label) || '');
+            var envName = __alloT('stem.echotrainer.env_' + env.id + '_name', env.name);
+            var envDesc = __alloT('stem.echotrainer.env_' + env.id + '_desc', env.desc); if (env.descV2) envDesc = __alloT('stem.echotrainer.env_' + env.id + '_desc_v2', env.descV2);
+            var envHint = __alloT('stem.echotrainer.unlock_' + env.id, (ENV_UNLOCK[env.id] && ENV_UNLOCK[env.id].label) || '');
             return h('button', { type: 'button', key: env.id,
               disabled: !unlocked,
               'aria-label': unlocked
-                ? tFmt('stem.echotrainer.aria_env_open', '{name}: {desc}{threeD}', { name: envName, desc: envDesc, threeD: is3D ? ' ' + t('stem.echotrainer.three_d_available', '(3D available)') : '' })
-                : tFmt('stem.echotrainer.aria_env_locked', '{name} (Locked: {hint})', { name: envName, hint: envHint }),
+                ? __alloFmtT('stem.echotrainer.aria_env_open', '{name}: {desc}{threeD}', { name: envName, desc: envDesc, threeD: is3D ? ' ' + __alloT('stem.echotrainer.three_d_available', '(3D available)') : '' })
+                : __alloFmtT('stem.echotrainer.aria_env_locked', '{name} (Locked: {hint})', { name: envName, hint: envHint }),
               'aria-pressed': active ? 'true' : 'false',
-              title: unlocked ? envDesc : tFmt('stem.echotrainer.title_env_locked', 'Locked: {hint}', { hint: envHint }),
-              onClick: unlocked ? function() { var envId = env.id; return function() { resetRun(envId); if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_environment_selected', 'Environment: {name}. {desc} {mode} Press Space to click.', { name: envName, desc: envDesc, mode: is3D ? t('stem.echotrainer.sr_mode_3d', '3D mode.') : t('stem.echotrainer.sr_mode_2d', '2D mode.') })); }; }() : undefined,
+              title: unlocked ? envDesc : __alloFmtT('stem.echotrainer.title_env_locked', 'Locked: {hint}', { hint: envHint }),
+              onClick: unlocked ? function() { var envId = env.id; return function() { resetRun(envId); if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_environment_selected', 'Environment: {name}. {desc} {mode} Press Space to click.', { name: envName, desc: envDesc, mode: is3D ? (window.THREE && !d.webglError ? __alloT('stem.echotrainer.sr_mode_3d', '3D mode.') : __alloT('stem.echotrainer.sr_mode_2d', '2D mode.')) : __alloT('stem.echotrainer.sr_mode_2d', '2D mode.') })); }; }() : undefined,
               style: {
                 minHeight: '44px', padding: '8px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: 700,
                 cursor: unlocked ? 'pointer' : 'not-allowed',
@@ -3342,75 +6001,80 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       };
       var elControls =
         h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
-          h('button', { type: 'button', onClick: function() { upd('clickType', clickType === 'tongue' ? 'cane' : 'tongue'); if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_sound_changed', 'Sound: {sound}', { sound: clickType === 'tongue' ? t('stem.echotrainer.sound_cane_tap', 'Cane tap') : t('stem.echotrainer.sound_tongue_click', 'Tongue click') })); }, style: moreBtn(false) }, clickType === 'tongue' ? t('stem.echotrainer.btn_sound_tongue', 'Sound: tongue click') : t('stem.echotrainer.btn_sound_cane', 'Sound: cane tap')),
-          h('button', { type: 'button', onClick: function() { upd('multiBounce', !multiBounce); if (announceToSR) announceToSR(multiBounce ? t('stem.echotrainer.sr_multibounce_off', 'Multi-bounce echoes off') : t('stem.echotrainer.sr_multibounce_on', 'Multi-bounce echoes on — more realistic but harder')); }, 'aria-label': multiBounce ? t('stem.echotrainer.aria_multibounce_off', 'Turn off multi-bounce echoes') : t('stem.echotrainer.aria_multibounce_on', 'Turn on multi-bounce echoes (advanced)'), 'aria-pressed': multiBounce ? 'true' : 'false', style: moreBtn(multiBounce, '#f59e0b') }, multiBounce ? t('stem.echotrainer.btn_multibounce_on', 'Multi-bounce: on') : t('stem.echotrainer.btn_multibounce_off', 'Multi-bounce: off')),
+          h('button', { type: 'button', onClick: function() { upd('clickType', clickType === 'tongue' ? 'cane' : 'tongue'); if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_sound_changed', 'Sound: {sound}', { sound: clickType === 'tongue' ? __alloT('stem.echotrainer.sound_cane_tap', 'Cane tap') : __alloT('stem.echotrainer.sound_tongue_click', 'Tongue click') })); }, style: moreBtn(false) }, clickType === 'tongue' ? __alloT('stem.echotrainer.btn_sound_tongue', 'Sound: tongue click') : __alloT('stem.echotrainer.btn_sound_cane', 'Sound: cane tap')),
+          h('button', { type: 'button', onClick: function() { upd('multiBounce', !multiBounce); if (announceToSR) announceToSR(multiBounce ? __alloT('stem.echotrainer.sr_multibounce_off', 'Multi-bounce echoes off') : __alloT('stem.echotrainer.sr_multibounce_on', 'Multi-bounce echoes on — more realistic but harder')); }, 'aria-label': multiBounce ? __alloT('stem.echotrainer.aria_multibounce_off', 'Turn off multi-bounce echoes') : __alloT('stem.echotrainer.aria_multibounce_on', 'Turn on multi-bounce echoes (advanced)'), 'aria-pressed': multiBounce ? 'true' : 'false', style: moreBtn(multiBounce, '#f59e0b') }, multiBounce ? __alloT('stem.echotrainer.btn_multibounce_on', 'Multi-bounce: on') : __alloT('stem.echotrainer.btn_multibounce_off', 'Multi-bounce: off')),
           h('button', {
             type: 'button',
             onClick: startMaterialQuiz,
-            'aria-label': t('stem.echotrainer.start_a_material_identification_quiz_v2', 'Start a material quiz: is the surface straight ahead hard or soft?'),
+            'aria-label': __alloT('stem.echotrainer.start_a_material_identification_quiz_v2', 'Start a material quiz: is the surface straight ahead hard or soft?'),
             style: moreBtn(false)
-          }, t('stem.echotrainer.material_quiz', '🧊 Material Quiz')),
+          }, __alloT('stem.echotrainer.material_quiz', '🧊 Material Quiz')),
           WAYPOINT_ROUTES[envType] ? h('button', {
             type: 'button',
             onClick: function() {
               var newMode = !waypointMode;
-              updMulti({ waypointMode: newMode, waypointIdx: 0, goalFoundThisRun: false });
-              goalFoundRef.current = false;
-              if (announceToSR) announceToSR(newMode ? tFmt('stem.echotrainer.sr_waypoint_on', 'Waypoint challenge ON! Navigate to: {label}', { label: WAYPOINT_ROUTES[envType].points[0].label }) : t('stem.echotrainer.sr_waypoint_off', 'Waypoint challenge OFF. Find the single goal.'));
+              // A fresh run from the start square. (Switching this on and off used to clear "found" while the student still
+              // stood on the beacon, so each switch scored the same beacon again.)
+              resetRun(null, { waypointMode: newMode });
+              if (announceToSR) announceToSR(newMode ? __alloFmtT('stem.echotrainer.sr_waypoint_on', 'Waypoint challenge ON! Navigate to: {label}', { label: waypointLabel(envType, 0) }) : __alloT('stem.echotrainer.sr_waypoint_off', 'Waypoint challenge OFF. Find the single goal.'));
             },
-            'aria-label': waypointMode ? t('stem.echotrainer.aria_waypoint_off', 'Disable waypoint challenge') : t('stem.echotrainer.aria_waypoint_on', 'Enable waypoint navigation challenge'),
+            'aria-label': waypointMode ? __alloT('stem.echotrainer.aria_waypoint_off', 'Disable waypoint challenge') : __alloT('stem.echotrainer.aria_waypoint_on', 'Enable waypoint navigation challenge'),
             'aria-pressed': waypointMode ? 'true' : 'false',
             style: moreBtn(waypointMode, '#22c55e')
-          }, waypointMode ? tFmt('stem.echotrainer.btn_waypoint_on', 'Waypoints: on ({n} of {total})', { n: d.waypointIdx || 0, total: WAYPOINT_ROUTES[envType].points.length }) : t('stem.echotrainer.btn_waypoint_off', 'Waypoint challenge')) : null,
-          h('button', { type: 'button', onClick: function() { resetRun(null); if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_regenerated', 'New {env} environment generated.', { env: envType })); }, 'aria-label': t('stem.echotrainer.generate_new_random_layout', 'Generate new random layout'), style: moreBtn(false) }, t('stem.echotrainer.new_layout', '🎲 New Layout'))
+          }, waypointMode ? __alloFmtT('stem.echotrainer.btn_waypoint_on', 'Waypoints: on ({n} of {total})', { n: d.waypointIdx || 0, total: WAYPOINT_ROUTES[envType].points.length }) : __alloT('stem.echotrainer.btn_waypoint_off', 'Waypoint challenge')) : null,
+          h('button', { type: 'button', onClick: function() { resetRun(null); if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_regenerated', 'New {env} environment generated.', { env: currentName })); }, 'aria-label': __alloT('stem.echotrainer.generate_new_random_layout', 'Generate new random layout'), style: moreBtn(false) }, __alloT('stem.echotrainer.new_layout', '🎲 New Layout'))
         );
 
       var elWaypointHud =
         // ── Waypoint HUD info ──
         (waypointMode && WAYPOINT_ROUTES[envType]) ? h('div', {
-          'aria-live': 'polite',
+          'aria-live': 'polite', 'data-echotrainer-waypoint': String(d.waypointIdx || 0),
           style: { padding: '8px 14px', borderRadius: '8px', background: isDark ? '#052e16' : '#f0fdf4', border: '1px solid #22c55e', fontSize: '12px', color: isDark ? '#86efac' : '#166534', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }
         },
-          '\uD83D\uDEA9 ' + WAYPOINT_ROUTES[envType].name + ' \u2014 Waypoint ' + Math.min((d.waypointIdx || 0) + 1, WAYPOINT_ROUTES[envType].points.length) + '/' + WAYPOINT_ROUTES[envType].points.length + ': ' + ((d.waypointIdx || 0) < WAYPOINT_ROUTES[envType].points.length ? WAYPOINT_ROUTES[envType].points[d.waypointIdx || 0].label : 'Complete!')
+          (d.waypointIdx || 0) < WAYPOINT_ROUTES[envType].points.length
+            ? __alloFmtT('stem.echotrainer.wp_hud', '\uD83D\uDEA9 {route}. Waypoint {n} of {total}: {label}', { route: waypointRouteName(envType), n: (d.waypointIdx || 0) + 1, total: WAYPOINT_ROUTES[envType].points.length, label: waypointLabel(envType, d.waypointIdx || 0) })
+            : __alloFmtT('stem.echotrainer.wp_hud_done', '\uD83D\uDEA9 {route}. Complete!', { route: waypointRouteName(envType) })
         ) : null;
 
       var elDifficulty =
         h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-          h('span', { style: { fontSize: '12px', fontWeight: 700, color: isDark ? '#94a3b8' : '#475569' } }, 'Difficulty:'),
+          h('span', { style: { fontSize: '12px', fontWeight: 700, color: isDark ? '#94a3b8' : '#475569' } }, __alloT('stem.echotrainer.difficulty', 'Difficulty:')),
           DIFFICULTY.map(function(dLvl) {
-            var isActive = diffId === dLvl.id;
-            return h('button', { type: 'button', key: dLvl.id, 'aria-label': tFmt('stem.echotrainer.aria_difficulty', '{name}: {desc}', { name: dLvl.label, desc: dLvl.desc }), 'aria-pressed': isActive ? 'true' : 'false', onClick: function() { upd('difficulty', dLvl.id); if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_difficulty', 'Difficulty: {name}. {desc}', { name: dLvl.label, desc: dLvl.desc })); }, style: { minHeight: '44px', padding: '8px 14px', borderRadius: '10px', border: '1px solid ' + (isActive ? '#818cf8' : (isDark ? '#334155' : '#e2e8f0')), background: isActive ? '#4338ca' : (isDark ? '#1e293b' : '#fff'), color: isActive ? '#fff' : (isDark ? '#cbd5e1' : '#475569'), fontSize: '13px', fontWeight: 700, cursor: 'pointer' } }, dLvl.icon + ' ' + dLvl.label);
+            var isActive = diffId === dLvl.id, lvlName = diffName(dLvl), lvlDesc = __alloT('stem.echotrainer.diff_' + dLvl.id + '_desc', dLvl.desc);
+            return h('button', { type: 'button', key: dLvl.id, 'aria-label': __alloFmtT('stem.echotrainer.aria_difficulty', '{name}: {desc}', { name: lvlName, desc: lvlDesc }), 'aria-pressed': isActive ? 'true' : 'false', onClick: function() { upd('difficulty', dLvl.id); if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_difficulty', 'Difficulty: {name}. {desc}', { name: lvlName, desc: lvlDesc })); }, style: { minHeight: '44px', padding: '8px 14px', borderRadius: '10px', border: '1px solid ' + (isActive ? '#818cf8' : (isDark ? '#334155' : '#e2e8f0')), background: isActive ? '#4338ca' : (isDark ? '#1e293b' : '#fff'), color: isActive ? '#fff' : (isDark ? '#cbd5e1' : '#475569'), fontSize: '13px', fontWeight: 700, cursor: 'pointer' } }, dLvl.icon + ' ' + lvlName);
           })
         );
 
+      var bestEff = 0; runHistorySafe.forEach(function(r) { if (r.env !== CUSTOM_ENV && typeof r.eff === 'number' && r.eff > bestEff) bestEff = r.eff; });
       var elStats =
         h('details', { style: { fontSize: '12px', borderRadius: '8px', border: '1px solid ' + (isDark ? '#334155' : '#e2e8f0'), overflow: 'hidden' } },
-          h('summary', { style: { padding: '12px', minHeight: '44px', boxSizing: 'border-box', cursor: 'pointer', fontWeight: 700, color: isDark ? '#94a3b8' : '#475569', background: isDark ? '#1e293b' : '#f8fafc' } }, '\uD83D\uDCCA Performance Stats (' + (Array.isArray(d.runHistory) ? d.runHistory : []).length + ' runs) | ' + coveragePct + '% mapped | Mat Quiz: ' + (d.matQuizCorrect || 0) + '/' + (d.matQuizTotal || 0)),
+          h('summary', { style: { padding: '12px', minHeight: '44px', boxSizing: 'border-box', cursor: 'pointer', fontWeight: 700, color: isDark ? '#94a3b8' : '#475569', background: isDark ? '#1e293b' : '#f8fafc' } }, __alloFmtT('stem.echotrainer.stats_summary', '\uD83D\uDCCA Performance Stats | Runs: {n} | {pct}% mapped | Material quiz: {right} of {total}', { n: runCount, pct: coveragePct, right: d.matQuizCorrect || 0, total: Math.max(d.matQuizTotal || 0, d.matQuizCorrect || 0) })),
           h('div', { style: { padding: '10px', background: isDark ? '#0f172a' : '#fff' } },
-            (Array.isArray(d.runHistory) && d.runHistory.length > 0) ?
+            runCount > 0 ?
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px', marginBottom: '8px' } },
-                h('div', { style: { padding: '8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#f5f3ff', textAlign: 'center' } }, h('div', { style: { fontSize: '18px', fontWeight: 900, color: etint('#6366f1') } }, (Array.isArray(d.runHistory) ? d.runHistory : []).length), h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' } }, t('stem.echotrainer.total_runs', 'Total Runs'))),
-                h('div', { style: { padding: '8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#ecfdf5', textAlign: 'center' } }, h('div', { style: { fontSize: '18px', fontWeight: 900, color: '#22c55e' } }, (Array.isArray(d.runHistory) ? d.runHistory : []).reduce(function(sum, r) { return sum + r.xp; }, 0)), h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' } }, t('stem.echotrainer.total_xp', 'Total XP'))),
-                h('div', { style: { padding: '8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#eff6ff', textAlign: 'center' } }, h('div', { style: { fontSize: '18px', fontWeight: 900, color: etint('#3b82f6') } }, Math.min.apply(null, (Array.isArray(d.runHistory) && d.runHistory.length ? d.runHistory : [{ time: 0 }]).map(function(r) { return r.time; })) + 's'), h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' } }, t('stem.echotrainer.best_time', 'Best Time'))),
-                h('div', { style: { padding: '8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#fef3c7', textAlign: 'center' } }, h('div', { style: { fontSize: '18px', fontWeight: 900, color: etint('#f59e0b') } }, Math.min.apply(null, (Array.isArray(d.runHistory) && d.runHistory.length ? d.runHistory : [{ bumps: 0 }]).map(function(r) { return r.bumps; }))), h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' } }, t('stem.echotrainer.fewest_bumps', 'Fewest Bumps')))
-              ) : h('p', { style: { color: isDark ? '#94a3b8' : '#64748b', fontStyle: 'italic' } }, t('stem.echotrainer.complete_a_run_to_see_your_stats_here', 'Complete a run to see your stats here.')),
-            (Array.isArray(d.runHistory) && d.runHistory.length > 0) ?
+                h('div', { style: { padding: '8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#f5f3ff', textAlign: 'center' } }, h('div', { style: { fontSize: '18px', fontWeight: 900, color: etint('#6366f1') } }, runCount), h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#475569' } }, __alloT('stem.echotrainer.total_runs', 'Total Runs'))),
+                h('div', { style: { padding: '8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#ecfdf5', textAlign: 'center' } }, h('div', { style: { fontSize: '18px', fontWeight: 900, color: uiTheme.good } }, runHistorySafe.reduce(function(sum, r) { return sum + (typeof r.xp === 'number' ? r.xp : 0); }, 0)), h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#475569' } }, __alloT('stem.echotrainer.total_xp', 'Total XP'))),
+                h('div', { style: { padding: '8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#eff6ff', textAlign: 'center' } }, h('div', { style: { fontSize: '18px', fontWeight: 900, color: etint('#3b82f6') } }, bestRun ? bestRun.time + 's' : '\u2013'), h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#475569' } }, __alloT('stem.echotrainer.best_time', 'Best Time'))),
+                h('div', { style: { padding: '8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#fef3c7', textAlign: 'center' } }, h('div', { style: { fontSize: '18px', fontWeight: 900, color: etint('#f59e0b') } }, Math.min.apply(null, runHistorySafe.map(function(r) { return r.bumps || 0; }))), h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#475569' } }, __alloT('stem.echotrainer.fewest_bumps', 'Fewest Bumps'))),
+                bestEff ? h('div', { style: { padding: '8px', borderRadius: '6px', background: isDark ? '#1e293b' : '#f0fdfa', textAlign: 'center' } }, h('div', { style: { fontSize: '18px', fontWeight: 900, color: uiTheme.path } }, bestEff + '%'), h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' } }, __alloT('stem.echotrainer.best_route', 'Straightest route'))) : null
+              ) : h('p', { style: { color: isDark ? '#94a3b8' : '#64748b', fontStyle: 'italic' } }, __alloT('stem.echotrainer.complete_a_run_to_see_your_stats_here', 'Complete a run to see your stats here.')),
+            runCount > 0 ?
               h('table', { style: { width: '100%', fontSize: '12px', borderCollapse: 'collapse' } },
                 h('thead', null, h('tr', { style: { borderBottom: '1px solid ' + (isDark ? '#334155' : '#e2e8f0') } },
-                  h('th', { scope: 'col', style: { textAlign: 'left', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, 'Env'),
-                  h('th', { scope: 'col', style: { textAlign: 'left', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, t('stem.echotrainer.mode', 'Mode')),
-                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, t('stem.echotrainer.time', 'Time')),
-                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, t('stem.echotrainer.clicks', 'Clicks')),
-                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, t('stem.echotrainer.bumps', 'Bumps')),
-                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, 'XP')
+                  h('th', { scope: 'col', style: { textAlign: 'left', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, __alloT('stem.echotrainer.col_place', 'Place')),
+                  h('th', { scope: 'col', style: { textAlign: 'left', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, __alloT('stem.echotrainer.mode', 'Mode')),
+                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, __alloT('stem.echotrainer.time', 'Time')),
+                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, __alloT('stem.echotrainer.clicks', 'Clicks')),
+                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, __alloT('stem.echotrainer.bumps', 'Bumps')),
+                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px', color: isDark ? '#94a3b8' : '#64748b' } }, __alloT('stem.echotrainer.col_xp', 'XP'))
                 )),
-                h('tbody', null, (Array.isArray(d.runHistory) ? d.runHistory : []).slice().reverse().map(function(run, idx) {
+                h('tbody', null, runHistorySafe.slice().reverse().map(function(run, idx) {
                   return h('tr', { key: idx, style: { borderBottom: '1px solid ' + (isDark ? '#1e293b' : '#f1f5f9') } },
-                    h('td', { style: { padding: '3px 4px', color: isDark ? '#e2e8f0' : '#1e293b' } }, run.env),
+                    h('td', { style: { padding: '3px 4px', color: isDark ? '#e2e8f0' : '#1e293b' } }, placeName(run.env)),
                     h('td', { style: { padding: '3px 4px', color: isDark ? '#94a3b8' : '#475569' } }, run.mode),
                     h('td', { style: { padding: '3px 4px', textAlign: 'right', color: isDark ? '#e2e8f0' : '#1e293b' } }, run.time + 's'),
                     h('td', { style: { padding: '3px 4px', textAlign: 'right', color: isDark ? '#e2e8f0' : '#1e293b' } }, run.clicks),
-                    h('td', { style: { padding: '3px 4px', textAlign: 'right', color: run.bumps === 0 ? '#22c55e' : (isDark ? '#e2e8f0' : '#1e293b') } }, run.bumps),
+                    h('td', { style: { padding: '3px 4px', textAlign: 'right', color: run.bumps === 0 ? uiTheme.good : (isDark ? '#e2e8f0' : '#1e293b') } }, run.bumps),
                     h('td', { style: { padding: '3px 4px', textAlign: 'right', fontWeight: 700, color: etint('#6366f1') } }, run.xp)
                   );
                 }))
@@ -3419,37 +6083,37 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         );
 
       var elTutorial =
-        (envType === 'simple_room' && tutStep < 4) ? h('div', { role: 'region', 'aria-label': tFmt('stem.echotrainer.aria_tutorial_step', 'Tutorial step {n} of 4', { n: tutStep + 1 }), tabIndex: 0, 'data-echotrainer-step': String(tutStep), style: { backgroundColor: isContrast ? '#000000' : (isDark ? '#0f172a' : '#eff6ff'), border: isContrast ? '2px solid #ffff00' : '2px solid #3b82f6', borderRadius: '12px', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' } },
+        (envType === 'simple_room' && tutStep < 4) ? h('div', { role: 'region', 'aria-label': __alloFmtT('stem.echotrainer.aria_tutorial_step', 'Tutorial step {n} of 4', { n: tutStep + 1 }), tabIndex: 0, 'data-echotrainer-step': String(tutStep), style: { backgroundColor: isContrast ? '#000000' : (isDark ? '#0f172a' : '#eff6ff'), border: isContrast ? '2px solid #ffff00' : '2px solid #3b82f6', borderRadius: '12px', padding: '10px 14px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' } },
           h('div', { style: { flex: '1 1 180px', minWidth: 0 } },
             h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' } },
-              h('span', { style: { fontSize: '12px', fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: isContrast ? '#00ff00' : (isDark ? '#93c5fd' : '#1d4ed8') } }, tFmt('stem.echotrainer.tut_counter_v2', 'Step {n} of 4', { n: tutStep + 1 })),
-              h('span', { style: { fontSize: '15px', fontWeight: 800, color: uiInk } }, t('stem.echotrainer.tut_' + tutStep + '_title_v2', TUTORIAL_STEPS[tutStep].title))),
-            h('p', { style: { fontSize: '14px', color: uiSoft, lineHeight: 1.45, margin: '2px 0 0 0' } }, t('stem.echotrainer.tut_' + tutStep + '_text_v2', TUTORIAL_STEPS[tutStep].text)),
+              h('span', { style: { fontSize: '12px', fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase', color: isContrast ? '#00ff00' : (isDark ? '#93c5fd' : '#1d4ed8') } }, __alloFmtT('stem.echotrainer.tut_counter_v2', 'Step {n} of 4', { n: tutStep + 1 })),
+              h('span', { style: { fontSize: '15px', fontWeight: 800, color: uiInk } }, __alloT('stem.echotrainer.tut_' + tutStep + '_title_v2', TUTORIAL_STEPS[tutStep].title))),
+            h('p', { style: { fontSize: '14px', color: uiSoft, lineHeight: 1.45, margin: '2px 0 0 0' } }, __alloT('stem.echotrainer.tut_' + tutStep + '_text_v2', TUTORIAL_STEPS[tutStep].text)),
             // The student's own two echo times, once they have walked closer.
             (tutStep === 2 && typeof d.tutFirstMs === 'number' && typeof d.tutNowMs === 'number' && viewNow !== 'audio')
               ? h('p', { 'data-echotrainer-tut-proof': 'true', style: { fontSize: '14px', fontWeight: 700, color: isContrast ? '#00ff00' : (isDark ? '#6ee7b7' : '#047857'), margin: '4px 0 0 0' } },
-                  tFmt('stem.echotrainer.tut_proof', 'Your first wait was {first} ms. Closer up it was {now} ms. A shorter wait means closer.', { first: d.tutFirstMs, now: d.tutNowMs }))
+                  __alloFmtT('stem.echotrainer.tut_proof', 'Your first wait was {first} ms. Closer up it was {now} ms. A shorter wait means closer.', { first: d.tutFirstMs, now: d.tutNowMs }))
               : null),
-          h('button', { type: 'button', onClick: function() { var next = tutStep + 1; upd('tutStep', next); if (next >= 4 && announceToSR) announceToSR(t('stem.echotrainer.tutorial_complete_you_are_ready_to_exp', 'Tutorial complete! You are ready to explore on your own.')); }, 'aria-label': tutStep < 3 ? t('stem.echotrainer.tut_skip_step', 'Skip this step') : t('stem.echotrainer.tut_finish', 'Finish the steps'), style: { minHeight: '44px', padding: '8px 16px', borderRadius: '10px', border: isContrast ? '2px solid #ffff00' : '1px solid #1d4ed8', backgroundColor: isContrast ? '#000000' : '#1d4ed8', color: isContrast ? '#ffff00' : '#fff', fontSize: '14px', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' } }, tutStep < 3 ? t('stem.echotrainer.tut_skip', 'Skip') : t('stem.echotrainer.tut_got_it', 'Got it'))
+          h('button', { type: 'button', onClick: function() { var next = tutStep + 1; upd('tutStep', next); if (next >= 4 && announceToSR) announceToSR(__alloT('stem.echotrainer.tutorial_complete_you_are_ready_to_exp', 'Tutorial complete! You are ready to explore on your own.')); }, 'aria-label': tutStep < 3 ? __alloT('stem.echotrainer.tut_skip_step', 'Skip this step') : __alloT('stem.echotrainer.tut_finish', 'Finish the steps'), style: { minHeight: '44px', padding: '8px 16px', borderRadius: '10px', border: isContrast ? '2px solid #ffff00' : '1px solid #1d4ed8', backgroundColor: isContrast ? '#000000' : '#1d4ed8', color: isContrast ? '#ffff00' : '#fff', fontSize: '14px', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' } }, tutStep < 3 ? __alloT('stem.echotrainer.tut_skip', 'Skip') : __alloT('stem.echotrainer.tut_got_it', 'Got it'))
         ) : null;
 
       var quizBtn = { minHeight: '44px', minWidth: '72px', padding: '8px 16px', borderRadius: '10px', border: isContrast ? '2px solid #ffff00' : ('1px solid ' + (isDark ? '#475569' : '#cbd5e1')), backgroundColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#fff'), color: isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#1e293b'), fontSize: '15px', fontWeight: 700, cursor: 'pointer' };
       var elDistUi =
         // Distance challenge UI
         (d.distChallenge && d.distChallenge.active && !d.distChallenge.result) ? h('div', {
-          role: 'region', 'aria-label': t('stem.echotrainer.distance_estimation_challenge', 'Distance estimation challenge'),
+          role: 'region', 'aria-label': __alloT('stem.echotrainer.distance_estimation_challenge', 'Distance estimation challenge'),
           tabIndex: 0,
           style: { padding: '14px', borderRadius: '12px', border: isContrast ? '2px solid #ffff00' : '2px solid #7c3aed', backgroundColor: isContrast ? '#000000' : (isDark ? '#1e1033' : '#faf5ff') }
         },
-          h('div', { style: { fontWeight: 800, fontSize: '15px', color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#6d28d9'), marginBottom: '6px' } }, t('stem.echotrainer.distance_challenge', '📏 Distance Challenge')),
+          h('div', { style: { fontWeight: 800, fontSize: '15px', color: isContrast ? '#ffff00' : (isDark ? '#ddd6fe' : '#6d28d9'), marginBottom: '6px' } }, __alloT('stem.echotrainer.distance_challenge', '📏 Distance Challenge')),
           h('p', { style: { fontSize: '14px', color: uiInk, margin: '0 0 4px 0' } },
-            tFmt('stem.echotrainer.dist_prompt', 'You just sent a sonar pulse. How far is the {material} surface directly ahead of you?', { material: (d.distChallenge.targetMat === 'flesh' ? t('stem.echotrainer.material_crowd', 'crowd') : d.distChallenge.targetMat) || t('stem.echotrainer.material_wall', 'wall') })),
-          h('p', { style: { fontSize: '13px', color: uiSoft, margin: '0 0 10px 0' } }, t('stem.echotrainer.dist_hint', 'Listen to the wait between the click and the echo. A longer wait means farther away. Guess first; the working is shown after.')),
+            __alloFmtT('stem.echotrainer.dist_prompt', 'You just sent a sonar pulse. How far is the {material} surface directly ahead of you?', { material: matWord(d.distChallenge.targetMat) })),
+          h('p', { style: { fontSize: '13px', color: uiSoft, margin: '0 0 10px 0' } }, __alloT('stem.echotrainer.dist_hint', 'Listen to the wait between the click and the echo. A longer wait means farther away. Guess first; the working is shown after.')),
           h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
             h('button', { type: 'button', 'data-echotrainer-replay': 'true',
               onClick: function() { playSingleEcho(d.distChallenge.targetDist, undefined, typeof d.distChallenge.gain === 'number' ? d.distChallenge.gain : 0.3, d.distChallenge.targetMat); },
               style: Object.assign({}, quizBtn, { backgroundColor: isContrast ? '#000000' : '#6d28d9', color: isContrast ? '#00ff00' : '#fff', border: isContrast ? '2px solid #00ff00' : '1px solid #c4b5fd' })
-            }, t('stem.echotrainer.dist_replay', 'Play the echo again')),
+            }, __alloT('stem.echotrainer.dist_replay', 'Play the echo again')),
             (Array.isArray(d.distChallenge.choices) && d.distChallenge.choices.length === 4 ? d.distChallenge.choices : [0.5, 1, 2, 3, 5, 8, 12, 20]).map(function(est) {
               return h('button', {
                 type: 'button',
@@ -3464,22 +6128,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                   var modelChoices = Array.isArray(d.distChallenge.choices) && d.distChallenge.choices.length === 4;
                   var verdict = EchoModel.judgeDistance(actual, est);
                   var isRight = modelChoices ? verdict.correct : pct < 15;
-                  var grade = isRight ? t('stem.echotrainer.grade_excellent', 'Excellent!')
-                    : (modelChoices ? ((actual > 0 && (Math.abs(est / actual - 2) < 0.1 || Math.abs(est / actual - 0.5) < 0.05)) ? t('stem.echotrainer.grade_one_step', 'One step off.') : t('stem.echotrainer.grade_keep_practicing', 'Keep practicing'))
-                      : (pct < 30 ? t('stem.echotrainer.grade_good', 'Good!') : pct < 50 ? t('stem.echotrainer.grade_fair', 'Fair') : t('stem.echotrainer.grade_keep_practicing', 'Keep practicing')));
+                  var grade = isRight ? __alloT('stem.echotrainer.grade_excellent', 'Excellent!')
+                    : (modelChoices ? ((actual > 0 && (Math.abs(est / actual - 2) < 0.1 || Math.abs(est / actual - 0.5) < 0.05)) ? __alloT('stem.echotrainer.grade_one_step', 'One step off.') : __alloT('stem.echotrainer.grade_keep_practicing', 'Keep practicing'))
+                      : (pct < 30 ? __alloT('stem.echotrainer.grade_good', 'Good!') : pct < 50 ? __alloT('stem.echotrainer.grade_fair', 'Fair') : __alloT('stem.echotrainer.grade_keep_practicing', 'Keep practicing')));
                   if (!/[.!?]$/.test(grade)) grade += '.';
                   // Every number below is worked from the same model that made the sound.
                   var msShown = Math.round(EchoModel.delaySec(actual) * 10000) / 10;
-                  var parts = [grade, tFmt('stem.echotrainer.dist_result', 'Actual: {actual}m. Your guess: {guess}m ({pct}% off).', { actual: actual, guess: est, pct: pct })];
-                  if (!isRight && verdict.kind === 'roundTrip') parts.push(tFmt('stem.echotrainer.dist_wrong_roundtrip', '{guess} m is the whole trip: {actual} m out and {actual} m back. The surface is half of that.', { guess: est, actual: actual }));
-                  else if (!isRight && verdict.kind === 'tooFar') parts.push(tFmt('stem.echotrainer.dist_wrong_far', 'A surface {guess} m away would take about {guessMs} ms to answer. This echo took only {ms} ms, so it is closer.', { guess: est, guessMs: verdict.guessMs, ms: verdict.actualMs }));
-                  else if (!isRight && verdict.kind === 'tooNear') parts.push(tFmt('stem.echotrainer.dist_wrong_near', 'A surface {guess} m away would answer after about {guessMs} ms. This echo took {ms} ms, so it is farther.', { guess: est, guessMs: verdict.guessMs, ms: verdict.actualMs }));
-                  parts.push(tFmt('stem.echotrainer.dist_why', 'The working: the echo came back after {ms} ms. Sound goes {speed} meters each second, and the echo travels there and back, so distance = {speed} x {sec} / 2 = {actual} m.', { ms: msShown, speed: EchoModel.SPEED_OF_SOUND, sec: (msShown / 1000).toFixed(4), actual: actual }));
+                  var parts = [grade, __alloFmtT('stem.echotrainer.dist_result', 'Actual: {actual}m. Your guess: {guess}m ({pct}% off).', { actual: actual, guess: est, pct: pct })];
+                  if (!isRight && verdict.kind === 'roundTrip') parts.push(__alloFmtT('stem.echotrainer.dist_wrong_roundtrip', '{guess} m is the whole trip: {actual} m out and {actual} m back. The surface is half of that.', { guess: est, actual: actual }));
+                  else if (!isRight && verdict.kind === 'tooFar') parts.push(__alloFmtT('stem.echotrainer.dist_wrong_far', 'A surface {guess} m away would take about {guessMs} ms to answer. This echo took only {ms} ms, so it is closer.', { guess: est, guessMs: verdict.guessMs, ms: verdict.actualMs }));
+                  else if (!isRight && verdict.kind === 'tooNear') parts.push(__alloFmtT('stem.echotrainer.dist_wrong_near', 'A surface {guess} m away would answer after about {guessMs} ms. This echo took {ms} ms, so it is farther.', { guess: est, guessMs: verdict.guessMs, ms: verdict.actualMs }));
+                  parts.push(__alloFmtT('stem.echotrainer.dist_why', 'The working: the echo came back after {ms} ms. Sound goes {speed} meters each second, and the echo travels there and back, so distance = {speed} x {sec} / 2 = {actual} m.', { ms: msShown, speed: EchoModel.SPEED_OF_SOUND, sec: (msShown / 1000).toFixed(4), actual: actual }));
                   // XP is for a NEW target: the same spot and heading cannot be scored again.
                   var scored = Array.isArray(d.quizScored) ? d.quizScored : [];
                   var scoreKey = 'dist:' + (d.distChallenge.key || '');
-                  var isNew = !!d.distChallenge.key && scored.indexOf(scoreKey) === -1;
-                  if (isRight && !isNew) parts.push(t('stem.echotrainer.quiz_no_repeat', 'No XP this time: you already scored this spot. Move or turn to find a new one.'));
+                  var isNew = !isBuiltRoom && !!d.distChallenge.key && scored.indexOf(scoreKey) === -1;
+                  if (isRight && !isNew) parts.push(isBuiltRoom ? __alloT('stem.echotrainer.quiz_built', 'No XP in a built room.') : __alloT('stem.echotrainer.quiz_no_repeat', 'No XP this time: you already scored this spot. Move or turn to find a new one.'));
                   var resultStr = parts.join(' ');
                   updMulti({
                     distChallenge: { active: true, targetDist: actual, targetMat: d.distChallenge.targetMat, answer: est, result: resultStr, ok: isRight, gain: d.distChallenge.gain, key: d.distChallenge.key },
@@ -3502,29 +6166,29 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         },
           h('p', { style: { margin: '0 0 8px 0' } }, d.distChallenge.result),
           h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-            h('button', { type: 'button', onClick: function() { playSingleEcho(d.distChallenge.targetDist, undefined, typeof d.distChallenge.gain === 'number' ? d.distChallenge.gain : 0.3, d.distChallenge.targetMat); }, style: quizBtn }, t('stem.echotrainer.dist_replay_after', 'Hear it again')),
+            h('button', { type: 'button', onClick: function() { playSingleEcho(d.distChallenge.targetDist, undefined, typeof d.distChallenge.gain === 'number' ? d.distChallenge.gain : 0.3, d.distChallenge.targetMat); }, style: quizBtn }, __alloT('stem.echotrainer.dist_replay_after', 'Hear it again')),
             h('button', {
               type: 'button',
               onClick: function() { upd('distChallenge', null); },
               style: { minHeight: '44px', padding: '8px 16px', borderRadius: '10px', border: 'none', background: '#4f46e5', color: '#fff', fontSize: '14px', fontWeight: 700, cursor: 'pointer' }
-            }, t('stem.echotrainer.dismiss', 'Dismiss')))
+            }, __alloT('stem.echotrainer.dismiss', 'Dismiss')))
         ) : null;
 
       var elMatUi =
         // ── Material Quiz UI ──
         (matQuiz && matQuiz.active && !matQuiz.result) ? h('div', {
-          role: 'region', 'aria-label': t('stem.echotrainer.material_identification_quiz', 'Material identification quiz'),
+          role: 'region', 'aria-label': __alloT('stem.echotrainer.material_identification_quiz', 'Material identification quiz'),
           tabIndex: 0,
           style: { padding: '14px', borderRadius: '12px', border: '2px solid #f59e0b', background: isDark ? '#1c1917' : '#fffbeb', marginBottom: '8px' }
         },
-          h('div', { style: { fontWeight: 800, fontSize: '13px', color: etint('#f59e0b'), marginBottom: '6px' } }, t('stem.echotrainer.material_quiz_2', '\uD83E\uDDCA Material Quiz')),
+          h('div', { style: { fontWeight: 800, fontSize: '13px', color: etint('#f59e0b'), marginBottom: '6px' } }, __alloT('stem.echotrainer.material_quiz_2', '\uD83E\uDDCA Material Quiz')),
           h('p', { style: { fontSize: '13px', color: isDark ? '#e2e8f0' : '#1e293b', margin: '0 0 10px 0' } },
-            t('stem.echotrainer.listen_hard_or_soft', 'Listen to the echo from straight ahead. Is that surface hard or soft? Think about the wait too: a far wall is quieter only because it is far.')),
+            __alloT('stem.echotrainer.listen_hard_or_soft', 'Listen to the echo from straight ahead. Is that surface hard or soft? Think about the wait too: a far wall is quieter only because it is far.')),
           h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
             typeof matQuiz.dist === 'number' ? h('button', { type: 'button', 'data-echotrainer-mat-replay': 'true',
               onClick: function() { playSingleEcho(matQuiz.dist, undefined, typeof matQuiz.gain === 'number' ? matQuiz.gain : 0.3, matQuiz.correctMat); },
               style: { minHeight: '44px', padding: '8px 16px', borderRadius: '8px', backgroundColor: isContrast ? '#000000' : '#6d28d9', color: isContrast ? '#00ff00' : '#ffffff', border: isContrast ? '2px solid #00ff00' : '1px solid #c4b5fd', fontSize: '13px', fontWeight: 800, cursor: 'pointer' } },
-              t('stem.echotrainer.mat_replay', 'Play the echo again')) : null,
+              __alloT('stem.echotrainer.mat_replay', 'Play the echo again')) : null,
             (matQuiz.options || []).map(function(opt) {
               var hint = matHints[opt] || '';
               return h('button', {
@@ -3535,15 +6199,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                   // Old saves asked for a material name; new quizzes ask hard or soft.
                   var byGroup = (opt === 'hard' || opt === 'soft');
                   var correct = byGroup ? opt === EchoModel.soundGroup(matQuiz.correctMat) : opt === matQuiz.correctMat;
-                  var newTotal = (d.matQuizTotal || 0) + 1;
-                  var newCorrect = (d.matQuizCorrect || 0) + (correct ? 1 : 0);
+                  var newTotal = (d.matQuizTotal || 0) + (isBuiltRoom ? 0 : 1);
+                  var newCorrect = (d.matQuizCorrect || 0) + (correct && !isBuiltRoom ? 1 : 0);
                   var explanation = matExplain(matQuiz.correctMat, opt, correct, matQuiz.dist);
                   var resultObj = { active: true, correctMat: matQuiz.correctMat, options: matQuiz.options, answer: opt, result: explanation, ok: correct, dist: matQuiz.dist };
                   // XP is for a NEW target: the same spot and heading cannot be scored again.
                   var mqScored = Array.isArray(d.quizScored) ? d.quizScored : [];
                   var mqScoreKey = 'mat:' + (matQuiz.key || '');
-                  var mqNew = !!matQuiz.key && mqScored.indexOf(mqScoreKey) === -1;
-                  if (correct && !mqNew) { explanation += ' ' + t('stem.echotrainer.quiz_no_repeat', 'No XP this time: you already scored this spot. Move or turn to find a new one.'); resultObj.result = explanation; }
+                  var mqNew = !isBuiltRoom && !!matQuiz.key && mqScored.indexOf(mqScoreKey) === -1;
+                  if (correct && !mqNew) { explanation += ' ' + (isBuiltRoom ? __alloT('stem.echotrainer.quiz_built', 'No XP in a built room.') : __alloT('stem.echotrainer.quiz_no_repeat', 'No XP this time: you already scored this spot. Move or turn to find a new one.')); resultObj.result = explanation; }
                   updMulti({ matQuiz: resultObj, matQuizTotal: newTotal, matQuizCorrect: newCorrect, quizScored: (correct && mqNew) ? mqScored.concat([mqScoreKey]).slice(-60) : mqScored });
                   if (announceToSR) announceToSR(explanation);
                   if (correct && mqNew && awardXP) awardXP('echoTrainer', 5, 'Material quiz: heard a ' + EchoModel.soundGroup(matQuiz.correctMat) + ' surface');
@@ -3570,41 +6234,41 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
               var m = matQuiz.dist;
               var played = playSingleEcho(m, undefined, EchoModel.gainFromMeters(m, matRef('concrete')), 'concrete');
               playSingleEcho(m, undefined, EchoModel.gainFromMeters(m, matRef('curtain')), 'curtain', 1.0);
-              if (announceToSR) announceToSR(played ? tFmt('stem.echotrainer.mat_compare_sr', 'Playing a concrete wall {m} m away, then a curtain {m} m away.', { m: m }) : t('stem.echotrainer.iq_no_audio', 'Sound is not available on this device.'));
+              if (announceToSR) announceToSR(played ? __alloFmtT('stem.echotrainer.mat_compare_sr', 'Playing a concrete wall {m} m away, then a curtain {m} m away.', { m: m }) : __alloT('stem.echotrainer.iq_no_audio', 'Sound is not available on this device.'));
             },
             style: { marginLeft: '8px', minHeight: '44px', padding: '8px 16px', borderRadius: '10px', border: '1px solid #c4b5fd', background: isContrast ? '#000000' : '#6d28d9', color: isContrast ? '#00ff00' : '#ffffff', fontSize: '14px', fontWeight: 700, cursor: 'pointer' }
-          }, tFmt('stem.echotrainer.mat_compare', 'Compare at {m} m: hard, then soft', { m: matQuiz.dist })) : null,
+          }, __alloFmtT('stem.echotrainer.mat_compare', 'Compare at {m} m: hard, then soft', { m: matQuiz.dist })) : null,
           h('button', {
             type: 'button',
             onClick: function() { upd('matQuiz', null); },
             style: { marginLeft: '8px', minHeight: '44px', padding: '8px 16px', borderRadius: '10px', border: 'none', background: '#4f46e5', color: '#fff', fontSize: '14px', fontWeight: 700, cursor: 'pointer' }
-          }, t('stem.echotrainer.dismiss_2', 'Dismiss'))
+          }, __alloT('stem.echotrainer.dismiss_2', 'Dismiss'))
         ); })() : null;
 
       var elWebglError =
         d.webglError ? h('div', {
           style: { padding: '16px', borderRadius: '12px', border: '1px solid #ef4444', background: isDark ? '#450a0a' : '#fef2f2', color: isDark ? '#fca5a5' : '#991b1b', marginBottom: '16px', fontSize: '13px' }
         },
-          h('h4', { style: { fontWeight: 800, fontSize: '15px', marginBottom: '4px' } }, t('stem.echotrainer.echo_navigator_3d_mode_unresolved', '⚠️ Echo Navigator 3D Mode Unresolved')),
-          h('p', { style: { marginBottom: '12px', fontSize: '12px', color: isDark ? '#fca5a5' : '#7f1d1d' } }, t('stem.echotrainer.webgl_failed_to_initialize_your_device', 'WebGL failed to initialize. Your device or browser may not support 3D hardware acceleration. The tool has automatically fallen back to 2D Audio/Tactile mode, but you can retry 3D Mode below.')),
+          h('h2', { style: { fontWeight: 800, fontSize: '15px', marginBottom: '4px' } }, __alloT('stem.echotrainer.echo_navigator_3d_mode_unresolved', '⚠️ Echo Navigator 3D Mode Unresolved')),
+          h('p', { style: { marginBottom: '12px', fontSize: '12px', color: isDark ? '#fca5a5' : '#7f1d1d' } }, __alloT('stem.echotrainer.webgl_failed_to_initialize_your_device', 'WebGL failed to initialize. Your device or browser may not support 3D hardware acceleration. The tool has automatically fallen back to 2D Audio/Tactile mode, but you can retry 3D Mode below.')),
           h('button', {
             type: 'button',
             onClick: function() { upd('webglError', false); },
             style: { minHeight: '44px', padding: '8px 16px', borderRadius: '10px', border: 'none', background: '#dc2626', color: '#fff', fontSize: '14px', fontWeight: 700, cursor: 'pointer' }
-          }, t('stem.echotrainer.retry_3d_mode', 'Retry 3D Mode'))
+          }, __alloT('stem.echotrainer.retry_3d_mode', 'Retry 3D Mode'))
         ) : null;
 
       // Move pad: turn left, forward, turn right / click, back, read the echo aloud.
-      var elPad = h('div', { 'data-echotrainer-padgrid': 'true', role: 'group', 'aria-label': t('stem.echotrainer.pad_group', 'Move and click buttons'), style: { position: 'absolute', left: '10px', bottom: '10px', zIndex: 6, display: 'grid', gridTemplateColumns: 'repeat(3, 48px)', gap: '6px' } },
-        h('button', padProps('ArrowLeft', t('stem.echotrainer.pad_turn_left', 'Turn left (hold)')), padIcon('M9 14 L4 9 L9 4 M4 9 H14 a6 6 0 0 1 0 12 H11')),
-        h('button', padProps('KeyW', t('stem.echotrainer.pad_forward', 'Walk forward (hold)')), padIcon('M12 19 V5 M5 12 L12 5 L19 12')),
-        h('button', padProps('ArrowRight', t('stem.echotrainer.pad_turn_right', 'Turn right (hold)')), padIcon('M15 14 L20 9 L15 4 M20 9 H10 a6 6 0 0 0 0 12 H13')),
-        h('button', { type: 'button', onClick: emitClick, 'aria-label': t('stem.echotrainer.pad_click', 'Send a click'), title: t('stem.echotrainer.pad_click', 'Send a click'), 'data-echotrainer-pad': 'click', style: Object.assign({}, padProps('none', '').style, { backgroundColor: isContrast ? '#000000' : '#6d28d9', border: isContrast ? '2px solid #00ff00' : '1px solid #c4b5fd', color: isContrast ? '#00ff00' : '#ffffff', touchAction: 'manipulation' }) }, padIcon('M4 9 v6 h4 l5 4 V5 L8 9 Z M16.5 9 a4 4 0 0 1 0 6 M19 6.5 a8 8 0 0 1 0 11')),
-        h('button', padProps('KeyS', t('stem.echotrainer.pad_back', 'Walk backward (hold)')), padIcon('M12 5 V19 M5 12 L12 19 L19 12')),
-        h('button', { type: 'button', onClick: describeNow, 'aria-label': t('stem.echotrainer.pad_describe', 'Read the last echo aloud'), title: t('stem.echotrainer.pad_describe', 'Read the last echo aloud'), 'data-echotrainer-pad': 'describe', style: Object.assign({}, padProps('none', '').style, { touchAction: 'manipulation' }) }, padIcon('M4 5 h16 v11 H10 l-5 4 v-4 H4 Z M8 9 h8 M8 12.5 h5'))
+      var elPad = h('div', { 'data-echotrainer-padgrid': 'true', role: 'group', 'aria-label': __alloT('stem.echotrainer.pad_group', 'Move and click buttons'), style: { position: 'absolute', left: '10px', bottom: '10px', zIndex: 6, display: 'grid', gridTemplateColumns: 'repeat(3, 48px)', gap: '6px' } },
+        h('button', padProps('ArrowLeft', __alloT('stem.echotrainer.pad_turn_left', 'Turn left (hold)')), padIcon('M9 14 L4 9 L9 4 M4 9 H14 a6 6 0 0 1 0 12 H11')),
+        h('button', padProps('KeyW', __alloT('stem.echotrainer.pad_forward', 'Walk forward (hold)')), padIcon('M12 19 V5 M5 12 L12 5 L19 12')),
+        h('button', padProps('ArrowRight', __alloT('stem.echotrainer.pad_turn_right', 'Turn right (hold)')), padIcon('M15 14 L20 9 L15 4 M20 9 H10 a6 6 0 0 0 0 12 H13')),
+        h('button', { type: 'button', onClick: emitClick, 'aria-label': __alloT('stem.echotrainer.pad_click', 'Send a click'), title: __alloT('stem.echotrainer.pad_click', 'Send a click'), 'data-echotrainer-pad': 'click', style: Object.assign({}, padProps('none', '').style, { backgroundColor: isContrast ? '#000000' : '#6d28d9', border: isContrast ? '2px solid #00ff00' : '1px solid #c4b5fd', color: isContrast ? '#00ff00' : '#ffffff', touchAction: 'manipulation' }) }, padIcon('M4 9 v6 h4 l5 4 V5 L8 9 Z M16.5 9 a4 4 0 0 1 0 6 M19 6.5 a8 8 0 0 1 0 11')),
+        h('button', padProps('KeyS', __alloT('stem.echotrainer.pad_back', 'Walk backward (hold)')), padIcon('M12 5 V19 M5 12 L12 19 L19 12')),
+        h('button', { type: 'button', onClick: describeNow, 'aria-label': __alloT('stem.echotrainer.pad_describe', 'Read the last echo aloud'), title: __alloT('stem.echotrainer.pad_describe', 'Read the last echo aloud'), 'data-echotrainer-pad': 'describe', style: Object.assign({}, padProps('none', '').style, { touchAction: 'manipulation' }) }, padIcon('M4 5 h16 v11 H10 l-5 4 v-4 H4 Z M8 9 h8 M8 12.5 h5'))
       );
       var stageMinH = 'clamp(280px, 48vh, 520px)';
-      var hudText = viewNames[viewNow] + '  |  ' + tFmt('stem.echotrainer.hud_short', 'Clicks {clicks}  |  Bumps {bumps}  |  {time}', { clicks: d.clicks || 0, bumps: d.bumps || 0, time: timeStr }) + (waypointMode && WAYPOINT_ROUTES[envType] ? '  |  ' + tFmt('stem.echotrainer.hud_waypoint', 'Waypoint {n} of {total}', { n: Math.min((d.waypointIdx || 0) + 1, WAYPOINT_ROUTES[envType].points.length), total: WAYPOINT_ROUTES[envType].points.length }) : '');
+      var hudText = viewNames[viewNow] + '  |  ' + __alloFmtT('stem.echotrainer.hud_short', 'Clicks {clicks}  |  Bumps {bumps}  |  {time}', { clicks: d.clicks || 0, bumps: d.bumps || 0, time: timeStr }) + (waypointMode && WAYPOINT_ROUTES[envType] ? '  |  ' + __alloFmtT('stem.echotrainer.hud_waypoint', 'Waypoint {n} of {total}', { n: Math.min((d.waypointIdx || 0) + 1, WAYPOINT_ROUTES[envType].points.length), total: WAYPOINT_ROUTES[envType].points.length }) : '');
       var elStage3d =
         has3D ? h('div', { ref: echoFsRef, 'data-allo-fs-stage': 'true', inert: safetyOpen ? '' : undefined, style: { position: 'relative', width: '100%', flex: 1, minHeight: stageMinH, borderRadius: '12px', overflow: 'hidden', background: '#000' } },
           h('button', {
@@ -3612,15 +6276,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             onClick: function() { if (typeof window.__alloStemFS === 'function') window.__alloStemFS(echoFsRef.current); },
             'aria-pressed': echoFs ? 'true' : 'false',
             'aria-label': echoFs
-              ? t('stem.echotrainer.exit_fullscreen', 'Exit fullscreen echo navigation (Escape)')
-              : t('stem.echotrainer.enter_fullscreen', 'View echo navigation fullscreen'),
+              ? __alloT('stem.echotrainer.exit_fullscreen', 'Exit fullscreen echo navigation (Escape)')
+              : __alloT('stem.echotrainer.enter_fullscreen', 'View echo navigation fullscreen'),
             style: { position: 'absolute', top: 6, right: 6, zIndex: 20, width: 44, height: 44, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid rgba(99,102,241,0.55)', color: '#c7d2fe', fontSize: 18, fontWeight: 700, cursor: 'pointer' }
           }, h('span', { 'aria-hidden': 'true' }, echoFs ? '✕' : '⛶')),
-          h('div', { ref: mountRef, role: 'application', 'aria-label': t('stem.echotrainer.echo_navigation_3d_viewport_click_to_l_v2', 'Echo navigation view. Keys: W and S walk, left and right arrows turn, A and D step sideways, Space sends a click, R reads the last echo aloud. Shift runs, C crouches. Clicking the view locks the mouse for looking around; Escape frees it.'), tabIndex: 0, style: { width: '100%', height: '100%', minHeight: stageMinH, cursor: 'crosshair' } }),
+          h('div', { ref: mountRef, role: 'application', 'aria-label': __alloT('stem.echotrainer.echo_navigation_3d_viewport_click_to_l_v2', 'Echo navigation view. Keys: W and S walk, left and right arrows turn, A and D step sideways, Space sends a click, R reads the last echo aloud. Shift runs, C crouches. Clicking the view locks the mouse for looking around; Escape frees it.'), tabIndex: 0, style: { width: '100%', height: '100%', minHeight: stageMinH, cursor: 'crosshair' } }),
           // Corner map: what your clicks have touched so far. Off in Audio Only.
           h('div', { 'data-echotrainer-minimap': viewNow, style: { position: 'absolute', bottom: '10px', right: '10px', zIndex: 5, pointerEvents: 'none', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' } },
             h('div', { style: { fontSize: '12px', fontWeight: 700, color: '#c7d2fe', backgroundColor: 'rgba(0,0,0,0.72)', padding: '2px 8px', borderRadius: '6px' } },
-              viewNow === 'audio' ? t('stem.echotrainer.map_off_audio', 'Audio Only: map off') : (viewNow === 'reveal' ? t('stem.echotrainer.map_full', 'Whole room shown') : tFmt('stem.echotrainer.map_sonar', 'Sonar map: {pct}% explored', { pct: coveragePct }))),
+              mystery && !mystery.shown ? __alloT('stem.echotrainer.map_off_mys', 'Map off: you are drawing it') : viewNow === 'audio' ? __alloT('stem.echotrainer.map_off_audio', 'Audio Only: map off') : (viewNow === 'reveal' ? __alloT('stem.echotrainer.map_full', 'Whole room shown') : __alloFmtT('stem.echotrainer.map_sonar', 'Sonar map: {pct}% explored', { pct: coveragePct }))),
             h('canvas', { ref: canvasRef, 'aria-hidden': 'true', style: { display: viewNow === 'audio' ? 'none' : 'block', width: 'clamp(104px, 26vw, 200px)', height: 'clamp(104px, 26vw, 200px)', borderRadius: '8px', border: '1px solid rgba(99,102,241,0.4)', opacity: 0.92 } })
           ),
           h('div', { 'aria-hidden': 'true', style: { position: 'absolute', top: 0, left: 0, right: 56, padding: '6px 12px', background: 'rgba(0,0,0,0.5)', color: '#cbd5e1', fontSize: '12px', fontFamily: 'monospace', fontWeight: 700, zIndex: 5, pointerEvents: 'none', borderBottomRightRadius: '8px' } }, hudText),
@@ -3632,48 +6296,48 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         ) : null;
 
       var elCanvas2d =
-        !has3D ? h('canvas', { ref: canvasRef, className: 'echotrainer-focus-canvas', role: 'application', 'aria-label': tFmt('stem.echotrainer.aria_nav_area', 'Echo navigation area. WASD to move, arrows to turn, Space to click. {mode}', { mode: (d.viewMode || 'echo') === 'reveal' ? t('stem.echotrainer.aria_map_visible', 'Map visible.') : t('stem.echotrainer.aria_sonar_mode', 'Audio sonar mode \u2014 listen for echoes.') }), tabIndex: 0, style: { width: '100%', flex: 1, minHeight: '350px', borderRadius: '12px', background: '#080810', display: 'block', cursor: 'crosshair' }, onKeyDown: function(e) { if (e.code === 'Space') { e.preventDefault(); emitClick(); } keysRef.current[e.code] = true; }, onKeyUp: function(e) { keysRef.current[e.code] = false; } }) : null;
+        !has3D ? h('canvas', { ref: canvasRef, className: 'echotrainer-focus-canvas', role: 'application', 'aria-label': __alloFmtT('stem.echotrainer.aria_nav_area', 'Echo navigation area. WASD to move, arrows to turn, Space to click. {mode}', { mode: (d.viewMode || 'echo') === 'reveal' ? __alloT('stem.echotrainer.aria_map_visible', 'Map visible.') : __alloT('stem.echotrainer.aria_sonar_mode', 'Audio sonar mode \u2014 listen for echoes.') }), tabIndex: 0, style: { width: '100%', flex: 1, minHeight: '350px', borderRadius: '12px', background: '#080810', display: 'block', cursor: 'crosshair' } }) : null;
 
       var elHints =
         h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' } },
-          has3D ? h('span', null, t('stem.echotrainer.click_to_lock_mouse_click_again_to_son', '\uD83D\uDDB1 Click to lock mouse, click again to sonar')) : null,
-          h('span', null, '\uD83C\uDFAE WASD: Move' + (has3D ? ', Q/E: Strafe' : '/Arrows: Turn')),
-          h('span', null, t('stem.echotrainer.space_click', 'Space: Click')), h('span', null, t('stem.echotrainer.headphones_required', '\uD83C\uDFA7 Headphones required')), h('span', null, t('stem.echotrainer.find_the_goal_using_echoes', '\u2B50 Find the goal using echoes')),
-          h('span', null, t('stem.echotrainer.shift_sprint_c_crouch', 'Shift: Sprint | C: Crouch')),
+          has3D ? h('span', null, __alloT('stem.echotrainer.click_to_lock_mouse_click_again_to_son', '\uD83D\uDDB1 Click to lock mouse, click again to sonar')) : null,
+          h('span', null, __alloT('stem.echotrainer.hint_keys', '\uD83C\uDFAE W and S: walk | Left and right arrows: turn | A and D: step sideways')),
+          h('span', null, __alloT('stem.echotrainer.space_click', 'Space: Click')), h('span', null, __alloT('stem.echotrainer.headphones_required', '\uD83C\uDFA7 Headphones required')), h('span', null, __alloT('stem.echotrainer.find_the_goal_using_echoes', '\u2B50 Find the goal using echoes')),
+          h('span', null, __alloT('stem.echotrainer.shift_sprint_c_crouch', 'Shift: Sprint | C: Crouch')),
           agentCounts.length > 0 ? h('span', { style: { color: etint('#f59e0b') } }, '\uD83D\uDEB6 ' + agentCounts.join(', ')) : null,
-          h('span', { style: { color: etint('#6366f1') } }, 'HRTF spatial audio \u2022 ' + (d.clicks || 0) + ' clicks \u2022 Seed: ' + seed)
+          h('span', { style: { color: etint('#6366f1') } }, __alloFmtT('stem.echotrainer.hint_run', 'HRTF spatial audio \u2022 Clicks: {clicks} \u2022 Layout number: {seed}', { clicks: d.clicks || 0, seed: seed }))
         );
 
       var elMaterials =
         h('details', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' } },
-          h('summary', { style: { cursor: 'pointer', fontWeight: 700, fontSize: '13px', padding: '12px 4px', minHeight: '44px', boxSizing: 'border-box' } }, t('stem.echotrainer.how_materials_sound', '\uD83D\uDCD6 How Materials Sound')),
+          h('summary', { style: { cursor: 'pointer', fontWeight: 700, fontSize: '13px', padding: '12px 4px', minHeight: '44px', boxSizing: 'border-box' } }, __alloT('stem.echotrainer.how_materials_sound', '\uD83D\uDCD6 How Materials Sound')),
           h('div', { style: { padding: '8px', lineHeight: 1.8 } },
             h('div', { style: { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '2px 8px' } },
-              h('span', { style: { fontWeight: 700 } }, 'Concrete/Rock:'), h('span', null, t('stem.echotrainer.bright_echo_reflects_90_of_sound_energ_v3', 'Hard. Poured concrete soaks up about 2% of the sound at 1,000 Hz, so about 98% comes back. The table has no rock, so rock is treated like brick (4%).')),
-              h('span', { style: { fontWeight: 700 } }, 'Metal:'), h('span', null, t('stem.echotrainer.sharp_ringing_echo_reflects_95_highest_v3', 'Hard. The table has no metal, so this sim treats metal like concrete.')),
-              h('span', { style: { fontWeight: 700 } }, 'Wood:'), h('span', null, t('stem.echotrainer.muffled_echo_absorbs_high_frequencies_v3', 'Hard. A plywood wall soaks up about 10% at 1,000 Hz, so about 90% comes back. It soaks up more of the low sounds (30% at 250 Hz).')),
-              h('span', { style: { fontWeight: 700 } }, 'Glass:'), h('span', null, t('stem.echotrainer.faint_high_pitched_echo_mostly_transpa_v3', 'Hard. A window soaks up about 10% at 1,000 Hz, so about 90% comes back. It also soaks up more of the low sounds (20% at 250 Hz).')),
-              h('span', { style: { fontWeight: 700 } }, 'Curtain/Carpet:'), h('span', null, t('stem.echotrainer.nearly_silent_absorbs_most_sound_hard_v3', 'Soft. A heavy velour curtain soaks up about 70% at 1,000 Hz, so only about 30% comes back, with fewer high sounds: a quieter, duller echo. Heavy carpet on concrete soaks up about 40%.')),
-              h('span', { style: { fontWeight: 700 } }, t('stem.echotrainer.locker_shopping_cart_metal', 'Locker/Shopping Cart (Metal):')), h('span', null, t('stem.echotrainer.sharp_ring_highest_reflectivity_easy_t_v2', 'Hard, like other metal: a strong echo.')),
-              h('span', { style: { fontWeight: 700 } }, t('stem.echotrainer.trophy_case_freezer_glass', 'Trophy Case/Freezer (Glass):')), h('span', null, t('stem.echotrainer.faint_echo_deceptively_quiet_easy_to_w_v2', 'Hard: a strong echo, even though you can see through glass.')),
-              h('span', { style: { fontWeight: 700 } }, t('stem.echotrainer.people_label', 'People:')), h('span', null, t('stem.echotrainer.people_soft_note', 'Soft. The table has no row for one person, so this sim uses its row for people seated on wooden pews: about 70% soaked up.')),
-              h('span', { style: { fontWeight: 700, color: etint('#ff9c9c') } }, 'Pedestrian:'), h('span', null, t('stem.echotrainer.soft_echo_faint_glow_triangle_wave_ton', 'Soft echo, faint glow, triangle-wave tone at 200Hz')),
-              h('span', { style: { fontWeight: 700, color: etint('#ffc47c') } }, 'Car:'), h('span', null, t('stem.echotrainer.strong_echo_sawtooth_engine_rumble_at_', 'Strong echo, sawtooth engine rumble at 55Hz \u2014 AVOID!')),
-              h('span', { style: { fontWeight: 700, color: etint('#c4b5fd') } }, 'Bat:'), h('span', null, t('stem.echotrainer.faint_ultrasonic_chirp_at_3200hz_tiny_v2', 'Faint, high chirp at 3200 Hz \u2014 tiny targets (real bat calls are mostly too high for people to hear)')),
-              h('span', { style: { fontWeight: 700, color: etint('#a3e635') } }, 'Deer:'), h('span', null, t('stem.echotrainer.low_80hz_thud_large_slow_moving_body', 'Low 80Hz thud \u2014 large, slow-moving body')),
-              h('span', { style: { fontWeight: 700, color: etint('#67e8f9') } }, 'Bird:'), h('span', null, t('stem.echotrainer.high_2400_3200hz_chirp_tiny_fast_movin', 'High 2400-3200Hz chirp \u2014 tiny, fast-moving')),
-              h('span', { style: { fontWeight: 700, color: etint('#fb923c') } }, 'Jogger:'), h('span', null, t('stem.echotrainer.rhythmic_180hz_footsteps_fast_small_ta', 'Rhythmic 180Hz footsteps \u2014 fast, small target')),
-              h('span', { style: { fontWeight: 700, color: etint('#f472b6') } }, 'Cyclist:'), h('span', null, t('stem.echotrainer.low_90hz_wheel_hum_very_fast_watch_out', 'Low 90Hz wheel hum \u2014 very fast, watch out!')),
-              h('span', { style: { fontWeight: 700, color: etint('#fbbf24') } }, t('stem.echotrainer.goal_2', 'Goal \u2B50:')), h('span', null, t('stem.echotrainer.distinctive_bright_echo_with_a_unique__v2', 'Beeps faster as you get closer. Its echo is like metal.'))
+              h('span', { style: { fontWeight: 700 } }, __alloT('stem.echotrainer.lab_concrete_rock', 'Concrete/Rock:')), h('span', null, __alloT('stem.echotrainer.bright_echo_reflects_90_of_sound_energ_v3', 'Hard. Poured concrete soaks up about 2% of the sound at 1,000 Hz, so about 98% comes back. The table has no rock, so rock is treated like brick (4%).')),
+              h('span', { style: { fontWeight: 700 } }, __alloT('stem.echotrainer.lab_metal', 'Metal:')), h('span', null, __alloT('stem.echotrainer.sharp_ringing_echo_reflects_95_highest_v3', 'Hard. The table has no metal, so this sim treats metal like concrete.')),
+              h('span', { style: { fontWeight: 700 } }, __alloT('stem.echotrainer.lab_wood', 'Wood:')), h('span', null, __alloT('stem.echotrainer.muffled_echo_absorbs_high_frequencies_v3', 'Hard. A plywood wall soaks up about 10% at 1,000 Hz, so about 90% comes back. It soaks up more of the low sounds (30% at 250 Hz).')),
+              h('span', { style: { fontWeight: 700 } }, __alloT('stem.echotrainer.lab_glass', 'Glass:')), h('span', null, __alloT('stem.echotrainer.faint_high_pitched_echo_mostly_transpa_v3', 'Hard. A window soaks up about 10% at 1,000 Hz, so about 90% comes back. It also soaks up more of the low sounds (20% at 250 Hz).')),
+              h('span', { style: { fontWeight: 700 } }, __alloT('stem.echotrainer.lab_curtain', 'Curtain/Carpet:')), h('span', null, __alloT('stem.echotrainer.nearly_silent_absorbs_most_sound_hard_v3', 'Soft. A heavy velour curtain soaks up about 70% at 1,000 Hz, so only about 30% comes back, with fewer high sounds: a quieter, duller echo. Heavy carpet on concrete soaks up about 40%.')),
+              h('span', { style: { fontWeight: 700 } }, __alloT('stem.echotrainer.locker_shopping_cart_metal', 'Locker/Shopping Cart (Metal):')), h('span', null, __alloT('stem.echotrainer.sharp_ring_highest_reflectivity_easy_t_v2', 'Hard, like other metal: a strong echo.')),
+              h('span', { style: { fontWeight: 700 } }, __alloT('stem.echotrainer.trophy_case_freezer_glass', 'Trophy Case/Freezer (Glass):')), h('span', null, __alloT('stem.echotrainer.faint_echo_deceptively_quiet_easy_to_w_v2', 'Hard: a strong echo, even though you can see through glass.')),
+              h('span', { style: { fontWeight: 700 } }, __alloT('stem.echotrainer.people_label', 'People:')), h('span', null, __alloT('stem.echotrainer.people_soft_note', 'Soft. The table has no row for one person, so this sim uses its row for people seated on wooden pews: about 70% soaked up.')),
+              h('span', { style: { fontWeight: 700, color: etint('#ff9c9c') } }, __alloT('stem.echotrainer.lab_pedestrian', 'Pedestrian:')), h('span', null, __alloT('stem.echotrainer.soft_echo_faint_glow_triangle_wave_ton', 'Soft echo, faint glow, triangle-wave tone at 200Hz')),
+              h('span', { style: { fontWeight: 700, color: etint('#ffc47c') } }, __alloT('stem.echotrainer.lab_car', 'Car:')), h('span', null, __alloT('stem.echotrainer.strong_echo_sawtooth_engine_rumble_at_', 'Strong echo, sawtooth engine rumble at 55Hz \u2014 AVOID!')),
+              h('span', { style: { fontWeight: 700, color: etint('#c4b5fd') } }, __alloT('stem.echotrainer.lab_bat', 'Bat:')), h('span', null, __alloT('stem.echotrainer.faint_ultrasonic_chirp_at_3200hz_tiny_v2', 'Faint, high chirp at 3200 Hz \u2014 tiny targets (real bat calls are mostly too high for people to hear)')),
+              h('span', { style: { fontWeight: 700, color: etint('#a3e635') } }, __alloT('stem.echotrainer.lab_deer', 'Deer:')), h('span', null, __alloT('stem.echotrainer.low_80hz_thud_large_slow_moving_body', 'Low 80Hz thud \u2014 large, slow-moving body')),
+              h('span', { style: { fontWeight: 700, color: etint('#67e8f9') } }, __alloT('stem.echotrainer.lab_bird', 'Bird:')), h('span', null, __alloT('stem.echotrainer.high_2400_3200hz_chirp_tiny_fast_movin', 'High 2400-3200Hz chirp \u2014 tiny, fast-moving')),
+              h('span', { style: { fontWeight: 700, color: etint('#fb923c') } }, __alloT('stem.echotrainer.lab_jogger', 'Jogger:')), h('span', null, __alloT('stem.echotrainer.rhythmic_180hz_footsteps_fast_small_ta', 'Rhythmic 180Hz footsteps \u2014 fast, small target')),
+              h('span', { style: { fontWeight: 700, color: etint('#f472b6') } }, __alloT('stem.echotrainer.lab_cyclist', 'Cyclist:')), h('span', null, __alloT('stem.echotrainer.low_90hz_wheel_hum_very_fast_watch_out', 'Low 90Hz wheel hum \u2014 very fast, watch out!')),
+              h('span', { style: { fontWeight: 700, color: etint('#fbbf24') } }, __alloT('stem.echotrainer.goal_2', 'Goal \u2B50:')), h('span', null, __alloT('stem.echotrainer.distinctive_bright_echo_with_a_unique__v2', 'Beeps faster as you get closer. Its echo is like metal.'))
             ),
-            h('p', { style: { marginTop: '6px', fontSize: '12px' } }, /* Hall, Musical Acoustics, Table 15.1: https://hyperphysics.gsu.edu/hbase/Acoustic/revmod.html */ t('stem.echotrainer.materials_real_world_note_v2', 'Hard surfaces such as concrete, glass and wood all send back most of the sound, so their echoes sound almost alike. Soft things such as curtains, carpet and people soak up much more. The numbers come from a standard table of sound absorption (Hall, Musical Acoustics), and the room plays the same numbers.')),
-            h('p', { style: { marginTop: '6px', fontStyle: 'italic', fontSize: '12px' } }, /* bats: https://www.scientificamerican.com/article/how-do-bats-echolocate-an/ clicks: https://pmc.ncbi.nlm.nih.gov/articles/PMC5578488/ */ t('stem.echotrainer.real_bats_use_frequencies_of_20_200_kh_v2', '\uD83E\uDD87 Most bat calls are ultrasonic, about 20-200 kHz. The clicks of expert human echolocators are loudest at about 2-4 kHz. The key cue is the time delay between click and echo \u2014 at 343 m/s, a wall 1.7 m away returns an echo in 10 ms.')),
-            h('p', { style: { marginTop: '4px', fontStyle: 'italic', fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' } }, t('stem.echotrainer.ghost_outlines_after_sonar_pulses_hit_', '\uD83D\uDC7B Ghost outlines: After sonar pulses hit surfaces, a faint persistent glow remains to help you build a mental map. Higher difficulties reduce or eliminate ghost outlines.'))
+            h('p', { style: { marginTop: '6px', fontSize: '12px' } }, /* Hall, Musical Acoustics, Table 15.1: https://hyperphysics.gsu.edu/hbase/Acoustic/revmod.html */ __alloT('stem.echotrainer.materials_real_world_note_v2', 'Hard surfaces such as concrete, glass and wood all send back most of the sound, so their echoes sound almost alike. Soft things such as curtains, carpet and people soak up much more. The numbers come from a standard table of sound absorption (Hall, Musical Acoustics), and the room plays the same numbers.')),
+            h('p', { style: { marginTop: '6px', fontStyle: 'italic', fontSize: '12px' } }, /* bats: https://www.scientificamerican.com/article/how-do-bats-echolocate-an/ clicks: https://pmc.ncbi.nlm.nih.gov/articles/PMC5578488/ */ __alloT('stem.echotrainer.real_bats_use_frequencies_of_20_200_kh_v2', '\uD83E\uDD87 Most bat calls are ultrasonic, about 20-200 kHz. The clicks of expert human echolocators are loudest at about 2-4 kHz. The key cue is the time delay between click and echo \u2014 at 343 m/s, a wall 1.7 m away returns an echo in 10 ms.')),
+            h('p', { style: { marginTop: '4px', fontStyle: 'italic', fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b' } }, __alloT('stem.echotrainer.ghost_outlines_after_sonar_pulses_hit_', '\uD83D\uDC7B Ghost outlines: After sonar pulses hit surfaces, a faint persistent glow remains to help you build a mental map. Higher difficulties reduce or eliminate ghost outlines.'))
           )
         );
 
       var elFooter =
-        h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b', textAlign: 'center', padding: '6px 0', borderTop: '1px solid ' + (isDark ? '#1e293b' : '#e2e8f0') } }, t('stem.echotrainer.this_is_an_educational_simulation_do_n', '\u26A0\uFE0F This is an educational simulation. Do not rely on simulation experience for real-world navigation. Consult a qualified O&M specialist for echolocation training.'));
+        h('div', { style: { fontSize: '12px', color: isDark ? '#94a3b8' : '#64748b', textAlign: 'center', padding: '6px 0', borderTop: '1px solid ' + (isDark ? '#1e293b' : '#e2e8f0') } }, __alloT('stem.echotrainer.this_is_an_educational_simulation_do_n', '\u26A0\uFE0F This is an educational simulation. Do not rely on simulation experience for real-world navigation. Consult a qualified O&M specialist for echolocation training.'));
 
       var elInquiry =
         // === H7b'' inquiry widget: echo timing ===
@@ -3688,20 +6352,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           var echoMs = EchoModel.delaySec(iq.distance, iq.speed) * 1000;
           var state = EchoModel.timingState(echoMs);
           var sm = isContrast ? {
-            tooFast:  { label: t('stem.echotrainer.too_fast_no_echo_detect_v2', '\u26A1 Blends into the click'), color: '#ffff00', bg: '#000000', border: '#ffff00', desc: t('stem.echotrainer.surface_too_close_brain_merges_echo_wi_v3', 'Under about 5 ms the echo fuses with the click. You do not hear two sounds, but the click itself sounds a little different: its pitch and loudness change.') },
-            crisp:    { label: t('stem.echotrainer.crisp_echo_v2', '\uD83D\uDFE2 Close echo (2 m or nearer)'), color: '#00ff00', bg: '#000000', border: '#00ff00', desc: t('stem.echotrainer.optimal_range_brain_can_localize_surfa_v3', 'An echo from close by. In listening tests, people found a reflecting object best when it was 2 m away or closer.') },
-            distinct: { label: t('stem.echotrainer.distinct_delay_v2', '\uD83D\uDFE1 Separate echo'), color: '#ffff00', bg: '#000000', border: '#ffff00', desc: t('stem.echotrainer.surface_noticeable_but_distant_v2', 'You hear the echo as its own sound after the click. The farther the surface, the fainter the echo and the harder it is to notice.') },
-            reverb:   { label: t('stem.echotrainer.reverberant', '\uD83D\uDD0A Reverberant'), color: '#ffff00', bg: '#000000', border: '#ffff00', desc: t('stem.echotrainer.far_surface_multiple_bounces', 'Far surface, multiple bounces.') }
+            tooFast:  { label: __alloT('stem.echotrainer.too_fast_no_echo_detect_v2', '\u26A1 Blends into the click'), color: '#ffff00', bg: '#000000', border: '#ffff00', desc: __alloT('stem.echotrainer.surface_too_close_brain_merges_echo_wi_v3', 'Under about 5 ms the echo fuses with the click. You do not hear two sounds, but the click itself sounds a little different: its pitch and loudness change.') },
+            crisp:    { label: __alloT('stem.echotrainer.crisp_echo_v2', '\uD83D\uDFE2 Close echo (2 m or nearer)'), color: '#00ff00', bg: '#000000', border: '#00ff00', desc: __alloT('stem.echotrainer.optimal_range_brain_can_localize_surfa_v3', 'An echo from close by. In listening tests, people found a reflecting object best when it was 2 m away or closer.') },
+            distinct: { label: __alloT('stem.echotrainer.distinct_delay_v2', '\uD83D\uDFE1 Separate echo'), color: '#ffff00', bg: '#000000', border: '#ffff00', desc: __alloT('stem.echotrainer.surface_noticeable_but_distant_v2', 'You hear the echo as its own sound after the click. The farther the surface, the fainter the echo and the harder it is to notice.') },
+            reverb:   { label: __alloT('stem.echotrainer.reverberant', '\uD83D\uDD0A Reverberant'), color: '#ffff00', bg: '#000000', border: '#ffff00', desc: __alloT('stem.echotrainer.far_surface_multiple_bounces', 'Far surface, multiple bounces.') }
           }[state] : isDark ? {
-            tooFast:  { label: t('stem.echotrainer.too_fast_no_echo_detect_v2', '\u26A1 Blends into the click'), color: '#fca5a5', bg: '#450a0a', border: '#ef4444', desc: t('stem.echotrainer.surface_too_close_brain_merges_echo_wi_v3', 'Under about 5 ms the echo fuses with the click. You do not hear two sounds, but the click itself sounds a little different: its pitch and loudness change.') },
-            crisp:    { label: t('stem.echotrainer.crisp_echo_v2', '\uD83D\uDFE2 Close echo (2 m or nearer)'), color: '#6ee7b7', bg: '#064e3b', border: '#10b981', desc: t('stem.echotrainer.optimal_range_brain_can_localize_surfa_v3', 'An echo from close by. In listening tests, people found a reflecting object best when it was 2 m away or closer.') },
-            distinct: { label: t('stem.echotrainer.distinct_delay_v2', '\uD83D\uDFE1 Separate echo'), color: '#fde68a', bg: '#451a03', border: '#f59e0b', desc: t('stem.echotrainer.surface_noticeable_but_distant_v2', 'You hear the echo as its own sound after the click. The farther the surface, the fainter the echo and the harder it is to notice.') },
-            reverb:   { label: t('stem.echotrainer.reverberant', '\uD83D\uDD0A Reverberant'), color: '#ddd6fe', bg: '#2e1065', border: '#8b5cf6', desc: t('stem.echotrainer.far_surface_multiple_bounces', 'Far surface, multiple bounces.') }
+            tooFast:  { label: __alloT('stem.echotrainer.too_fast_no_echo_detect_v2', '\u26A1 Blends into the click'), color: '#fca5a5', bg: '#450a0a', border: '#ef4444', desc: __alloT('stem.echotrainer.surface_too_close_brain_merges_echo_wi_v3', 'Under about 5 ms the echo fuses with the click. You do not hear two sounds, but the click itself sounds a little different: its pitch and loudness change.') },
+            crisp:    { label: __alloT('stem.echotrainer.crisp_echo_v2', '\uD83D\uDFE2 Close echo (2 m or nearer)'), color: '#6ee7b7', bg: '#064e3b', border: '#10b981', desc: __alloT('stem.echotrainer.optimal_range_brain_can_localize_surfa_v3', 'An echo from close by. In listening tests, people found a reflecting object best when it was 2 m away or closer.') },
+            distinct: { label: __alloT('stem.echotrainer.distinct_delay_v2', '\uD83D\uDFE1 Separate echo'), color: '#fde68a', bg: '#451a03', border: '#f59e0b', desc: __alloT('stem.echotrainer.surface_noticeable_but_distant_v2', 'You hear the echo as its own sound after the click. The farther the surface, the fainter the echo and the harder it is to notice.') },
+            reverb:   { label: __alloT('stem.echotrainer.reverberant', '\uD83D\uDD0A Reverberant'), color: '#ddd6fe', bg: '#2e1065', border: '#8b5cf6', desc: __alloT('stem.echotrainer.far_surface_multiple_bounces', 'Far surface, multiple bounces.') }
           }[state] : {
-            tooFast:  { label: t('stem.echotrainer.too_fast_no_echo_detect_v2', '\u26A1 Blends into the click'), color: '#b91c1c', bg: '#fef2f2', border: '#fca5a5', desc: t('stem.echotrainer.surface_too_close_brain_merges_echo_wi_v3', 'Under about 5 ms the echo fuses with the click. You do not hear two sounds, but the click itself sounds a little different: its pitch and loudness change.') },
-            crisp:    { label: t('stem.echotrainer.crisp_echo_v2', '\uD83D\uDFE2 Close echo (2 m or nearer)'), color: '#065f46', bg: '#ecfdf5', border: '#86efac', desc: t('stem.echotrainer.optimal_range_brain_can_localize_surfa_v3', 'An echo from close by. In listening tests, people found a reflecting object best when it was 2 m away or closer.') },
-            distinct: { label: t('stem.echotrainer.distinct_delay_v2', '\uD83D\uDFE1 Separate echo'), color: '#92400e', bg: '#fffbeb', border: '#fcd34d', desc: t('stem.echotrainer.surface_noticeable_but_distant_v2', 'You hear the echo as its own sound after the click. The farther the surface, the fainter the echo and the harder it is to notice.') },
-            reverb:   { label: t('stem.echotrainer.reverberant', '\uD83D\uDD0A Reverberant'), color: '#5b21b6', bg: '#f5f3ff', border: '#c4b5fd', desc: t('stem.echotrainer.far_surface_multiple_bounces', 'Far surface, multiple bounces.') }
+            tooFast:  { label: __alloT('stem.echotrainer.too_fast_no_echo_detect_v2', '\u26A1 Blends into the click'), color: '#b91c1c', bg: '#fef2f2', border: '#fca5a5', desc: __alloT('stem.echotrainer.surface_too_close_brain_merges_echo_wi_v3', 'Under about 5 ms the echo fuses with the click. You do not hear two sounds, but the click itself sounds a little different: its pitch and loudness change.') },
+            crisp:    { label: __alloT('stem.echotrainer.crisp_echo_v2', '\uD83D\uDFE2 Close echo (2 m or nearer)'), color: '#065f46', bg: '#ecfdf5', border: '#86efac', desc: __alloT('stem.echotrainer.optimal_range_brain_can_localize_surfa_v3', 'An echo from close by. In listening tests, people found a reflecting object best when it was 2 m away or closer.') },
+            distinct: { label: __alloT('stem.echotrainer.distinct_delay_v2', '\uD83D\uDFE1 Separate echo'), color: '#92400e', bg: '#fffbeb', border: '#fcd34d', desc: __alloT('stem.echotrainer.surface_noticeable_but_distant_v2', 'You hear the echo as its own sound after the click. The farther the surface, the fainter the echo and the harder it is to notice.') },
+            reverb:   { label: __alloT('stem.echotrainer.reverberant', '\uD83D\uDD0A Reverberant'), color: '#5b21b6', bg: '#f5f3ff', border: '#c4b5fd', desc: __alloT('stem.echotrainer.far_surface_multiple_bounces', 'Far surface, multiple bounces.') }
           }[state];
 
           // Live Acoustic Pulse-Echo Oscilloscope coordinates
@@ -3717,16 +6381,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
 
           return h('div', { style: { margin: '4px 0', padding: '14px', backgroundColor: isContrast ? '#000000' : (isDark ? '#111827' : '#ffffff'), border: isContrast ? '2px solid #ffff00' : ('1px solid ' + (isDark ? '#334155' : '#cbd5e1')), borderRadius: 14, minWidth: 0 } },
             h('details', { 'data-echotrainer-lab-details': 'true' },
-              h('summary', { style: { cursor: 'pointer', fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#67e8f9' : '#155e75'), listStylePosition: 'inside' } }, t('stem.echotrainer.echo_timing_discovery', '\uD83C\uDFB5 Echo timing discovery')),
+              h('summary', { style: { cursor: 'pointer', minHeight: 44, lineHeight: '44px', fontSize: 14, fontWeight: 900, color: isContrast ? '#ffff00' : (isDark ? '#67e8f9' : '#155e75'), listStylePosition: 'inside' } }, __alloT('stem.echotrainer.echo_timing_discovery', '\uD83C\uDFB5 Echo timing discovery')),
               h('div', { style: { marginTop: 8 } },
                 // Quick acoustic scenario presets
                 h('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', marginBottom: 8 } },
                 [
-                  { id: 'touch', lbl: t('stem.echotrainer.preset_touch', 'Very close wall (0.5m)'), d: 0.5, s: 343, sr: 98 },
-                  { id: 'close', lbl: t('stem.echotrainer.preset_close', 'Close Wall (2m)'), d: 2, s: 343, sr: 98 },
-                  { id: 'crisp', lbl: t('stem.echotrainer.preset_crisp_v2', 'Long hallway (12m)'), d: 12, s: 343, sr: 98 },
-                  { id: 'canyon', lbl: t('stem.echotrainer.preset_canyon', 'Canyon (48m)'), d: 48, s: 343, sr: 96 },
-                  { id: 'curtain', lbl: t('stem.echotrainer.preset_curtain', 'Curtain (2m)'), d: 2, s: 343, sr: 30 }
+                  { id: 'touch', lbl: __alloT('stem.echotrainer.preset_touch', 'Very close wall (0.5m)'), d: 0.5, s: 343, sr: 98 },
+                  { id: 'close', lbl: __alloT('stem.echotrainer.preset_close', 'Close Wall (2m)'), d: 2, s: 343, sr: 98 },
+                  { id: 'crisp', lbl: __alloT('stem.echotrainer.preset_crisp_v2', 'Long hallway (12m)'), d: 12, s: 343, sr: 98 },
+                  { id: 'canyon', lbl: __alloT('stem.echotrainer.preset_canyon', 'Canyon (48m)'), d: 48, s: 343, sr: 96 },
+                  { id: 'curtain', lbl: __alloT('stem.echotrainer.preset_curtain', 'Curtain (2m)'), d: 2, s: 343, sr: 30 }
                 ].map(function(pr) {
                   return h('button', {
                     key: pr.id, type: 'button',
@@ -3734,10 +6398,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                     style: { minHeight: '44px', padding: '8px 14px', borderRadius: '999px', fontSize: 13, fontWeight: 700, cursor: 'pointer', border: isContrast ? '1px solid #ffff00' : ('1px solid ' + (isDark ? '#334155' : '#cbd5e1')), backgroundColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9'), color: isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#334155') }
                   }, pr.lbl);
                 })),
-            h('p', { style: { fontSize: 12, color: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569'), marginBottom: 10, marginTop: 0 } }, t('stem.echotrainer.sliders_for_distance_speed_surface_dis_v2', 'Move the sliders, then press Play this echo and listen. What makes the wait longer? What makes the echo quieter? This is the same sound model the room uses.')),
+            h('p', { style: { fontSize: 12, color: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569'), marginBottom: 10, marginTop: 0 } }, __alloT('stem.echotrainer.sliders_for_distance_speed_surface_dis_v2', 'Move the sliders, then press Play this echo and listen. What makes the wait longer? What makes the echo quieter? This is the same sound model the room uses.')),
             // Live Acoustic Pulse-Echo Oscilloscope & Path SVG
-            h('div', { style: { borderRadius: 10, overflowX: 'auto', overflowY: 'hidden', border: isContrast ? '2px solid #ffff00' : '1px solid #1e293b', marginBottom: 10, backgroundColor: oscBg } },
-              h('svg', { viewBox: '0 0 560 124', width: '100%', style: { display: 'block', minWidth: '560px', maxWidth: '760px', margin: '0 auto' }, role: 'img', 'aria-label': t('stem.echotrainer.oscilloscope_aria', 'Live acoustic pulse-echo oscilloscope showing click at 0 ms and returning echo at ') + echoMs.toFixed(1) + ' ms' },
+            h('div', { tabIndex: 0, style: { borderRadius: 10, overflowX: 'auto', overflowY: 'hidden', border: isContrast ? '2px solid #ffff00' : '1px solid #1e293b', marginBottom: 10, backgroundColor: oscBg } },
+              h('svg', { viewBox: '0 0 560 124', width: '100%', style: { display: 'block', minWidth: '560px', maxWidth: '760px', margin: '0 auto' }, role: 'img', 'aria-label': __alloFmtT('stem.echotrainer.oscilloscope_aria_v2', 'Live acoustic pulse-echo oscilloscope showing click at 0 ms and returning echo at {ms} ms', { ms: echoMs.toFixed(1) }) },
                 h('rect', { x: 0, y: 0, width: 560, height: 124, fill: oscBg }),
                 // Top track: Spatial distance path
                 h('line', { x1: 48, y1: 26, x2: wallX, y2: 26, stroke: isContrast ? '#ffff00' : '#818cf8', strokeWidth: 2, strokeDasharray: '4 3' }),
@@ -3775,22 +6439,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
               })
             ),
             h('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 } },
-              h('button', { type: 'button', 'data-echotrainer-iq-play': 'true', onClick: function() { var played = playSingleEcho(iq.distance, iq.speed, EchoModel.gainFromMeters(iq.distance, iq.surface / 100)); if (announceToSR) announceToSR(played ? tFmt('stem.echotrainer.iq_played', 'Played: a click, then its echo {ms} ms later.', { ms: echoMs.toFixed(1) }) : t('stem.echotrainer.iq_no_audio', 'Sound is not available on this device.')); }, style: { minHeight: '44px', padding: '8px 16px', backgroundColor: isContrast ? '#000000' : '#6d28d9', color: isContrast ? '#00ff00' : '#ffffff', border: isContrast ? '2px solid #00ff00' : '1px solid #c4b5fd', borderRadius: 10, fontSize: 14, fontWeight: 800, cursor: 'pointer' } }, t('stem.echotrainer.iq_play', 'Play this echo')),
-              h('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ d: iq.distance, s: iq.speed, sr: iq.surface, ms: echoMs.toFixed(1), st: state }]).slice(-8) }); }, style: { minHeight: '44px', padding: '8px 14px', background: isDark ? '#0f172a' : '#f1f5f9', color: isDark ? '#cbd5e1' : '#475569', border: '1px solid ' + (isDark ? '#334155' : '#cbd5e1'), borderRadius: 4, fontSize: 12, fontWeight: 'bold', cursor: 'pointer' } }, t('stem.echotrainer.log', '\uD83D\uDCCB Log')),
-              h('button', { type: 'button', onClick: function() { setIQ({ distance: 10, speed: SPEED_OF_SOUND, surface: 50, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { minHeight: '44px', padding: '8px 14px', background: 'transparent', color: isDark ? '#94a3b8' : '#64748b', border: '1px solid ' + (isDark ? '#334155' : '#cbd5e1'), borderRadius: 4, fontSize: 12, cursor: 'pointer' } }, t('stem.echotrainer.reset', '\u21BA Reset'))
+              h('button', { type: 'button', 'data-echotrainer-iq-play': 'true', onClick: function() { var played = playSingleEcho(iq.distance, iq.speed, EchoModel.gainFromMeters(iq.distance, iq.surface / 100)); if (announceToSR) announceToSR(played ? __alloFmtT('stem.echotrainer.iq_played', 'Played: a click, then its echo {ms} ms later.', { ms: echoMs.toFixed(1) }) : __alloT('stem.echotrainer.iq_no_audio', 'Sound is not available on this device.')); }, style: { minHeight: '44px', padding: '8px 16px', backgroundColor: isContrast ? '#000000' : '#6d28d9', color: isContrast ? '#00ff00' : '#ffffff', border: isContrast ? '2px solid #00ff00' : '1px solid #c4b5fd', borderRadius: 10, fontSize: 14, fontWeight: 800, cursor: 'pointer' } }, __alloT('stem.echotrainer.iq_play', 'Play this echo')),
+              h('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ d: iq.distance, s: iq.speed, sr: iq.surface, ms: echoMs.toFixed(1), st: state }]).slice(-8) }); }, style: { minHeight: '44px', padding: '8px 14px', background: isDark ? '#0f172a' : '#f1f5f9', color: isDark ? '#cbd5e1' : '#475569', border: '1px solid ' + (isDark ? '#334155' : '#cbd5e1'), borderRadius: 4, fontSize: 12, fontWeight: 'bold', cursor: 'pointer' } }, __alloT('stem.echotrainer.log', '\uD83D\uDCCB Log')),
+              h('button', { type: 'button', onClick: function() { setIQ({ distance: 10, speed: SPEED_OF_SOUND, surface: 50, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { minHeight: '44px', padding: '8px 14px', background: 'transparent', color: isDark ? '#94a3b8' : '#64748b', border: '1px solid ' + (isDark ? '#334155' : '#cbd5e1'), borderRadius: 4, fontSize: 12, cursor: 'pointer' } }, __alloT('stem.echotrainer.reset', '\u21BA Reset'))
             ),
             // The student's own logged tests (their evidence, not the model's answer).
-            (Array.isArray(iq.log) && iq.log.length) ? h('div', { style: { overflowX: 'auto', marginBottom: 8 } },
-              h('table', { 'data-echotrainer-iq-log': 'true', style: { width: '100%', borderCollapse: 'collapse', fontSize: 13, color: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b') } },
-                h('caption', { style: { textAlign: 'left', fontWeight: 800, padding: '2px 0 4px 0' } }, t('stem.echotrainer.iq_log_caption', 'Your logged tests')),
+            (Array.isArray(iq.log) && iq.log.length) ? h('div', { tabIndex: 0, style: { overflowX: 'auto', marginBottom: 8 } },
+              h('table', { 'data-echotrainer-iq-log': 'true', style: { overflowWrap: 'normal', wordBreak: 'normal', width: '100%', borderCollapse: 'collapse', fontSize: 13, color: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b') } },
+                h('caption', { style: { textAlign: 'left', fontWeight: 800, padding: '2px 0 4px 0' } }, __alloT('stem.echotrainer.iq_log_caption', 'Your logged tests')),
                 h('thead', null, h('tr', null,
-                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px 6px' } }, t('stem.echotrainer.iq_col_distance', 'Distance (m)')),
-                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px 6px' } }, t('stem.echotrainer.iq_col_speed', 'Speed (m/s)')),
-                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px 6px' } }, t('stem.echotrainer.iq_col_reflect', 'Reflect (%)')),
-                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px 6px' } }, t('stem.echotrainer.iq_col_wait', 'Wait (ms)')),
-                  h('th', { scope: 'col', style: { textAlign: 'left', padding: '4px 6px' } }, t('stem.echotrainer.iq_col_heard', 'What you would hear')))),
+                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px 6px' } }, __alloT('stem.echotrainer.iq_col_distance', 'Distance (m)')),
+                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px 6px' } }, __alloT('stem.echotrainer.iq_col_speed', 'Speed (m/s)')),
+                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px 6px' } }, __alloT('stem.echotrainer.iq_col_reflect', 'Reflect (%)')),
+                  h('th', { scope: 'col', style: { textAlign: 'right', padding: '4px 6px' } }, __alloT('stem.echotrainer.iq_col_wait', 'Wait (ms)')),
+                  h('th', { scope: 'col', style: { textAlign: 'left', padding: '4px 6px' } }, __alloT('stem.echotrainer.iq_col_heard', 'What you would hear')))),
                 h('tbody', null, iq.log.map(function(row, ri) {
-                  var rowState = { reverb: t('stem.echotrainer.reverberant', '\uD83D\uDD0A Reverberant'), tooFast: t('stem.echotrainer.too_fast_no_echo_detect_v2', '\u26A1 Blends into the click'), crisp: t('stem.echotrainer.crisp_echo_v2', '\uD83D\uDFE2 Close echo (2 m or nearer)'), distinct: t('stem.echotrainer.distinct_delay_v2', '\uD83D\uDFE1 Separate echo') }[row && row.st] || '';
+                  var rowState = { reverb: __alloT('stem.echotrainer.reverberant', '\uD83D\uDD0A Reverberant'), tooFast: __alloT('stem.echotrainer.too_fast_no_echo_detect_v2', '\u26A1 Blends into the click'), crisp: __alloT('stem.echotrainer.crisp_echo_v2', '\uD83D\uDFE2 Close echo (2 m or nearer)'), distinct: __alloT('stem.echotrainer.distinct_delay_v2', '\uD83D\uDFE1 Separate echo') }[row && row.st] || '';
                   return h('tr', { key: ri, style: { borderTop: '1px solid ' + (isDark ? '#334155' : '#e2e8f0') } },
                     h('td', { style: { textAlign: 'right', padding: '4px 6px' } }, row.d),
                     h('td', { style: { textAlign: 'right', padding: '4px 6px' } }, row.s),
@@ -3798,18 +6462,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                     h('td', { style: { textAlign: 'right', padding: '4px 6px' } }, row.ms),
                     h('td', { style: { textAlign: 'left', padding: '4px 6px' } }, rowState));
                 })))) : null,
-            h('textarea', { value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, 'aria-label': t('stem.echotrainer.hypothesis_input', 'Echo distance hypothesis'), placeholder: t('stem.echotrainer.hypothesis_at_what_distance_does_echo__v2', 'Hypothesis: how close can a wall be before its echo blends into the click?'),
+            h('textarea', { value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, 'aria-label': __alloT('stem.echotrainer.hypothesis_input', 'Echo distance hypothesis'), placeholder: __alloT('stem.echotrainer.hypothesis_at_what_distance_does_echo__v2', 'Hypothesis: how close can a wall be before its echo blends into the click?'),
               style: { width: '100%', minHeight: 50, padding: 6, background: isDark ? '#0f172a' : '#fff', color: isDark ? '#e2e8f0' : '#1e293b', border: '1px solid ' + (isDark ? '#334155' : '#cbd5e1'), borderRadius: 4, fontSize: 12, fontFamily: 'monospace', marginBottom: 8 }, rows: 2 }),
-            !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { minHeight: '44px', padding: '8px 14px', background: 'rgba(251,191,36,0.15)', color: etint('#fbbf24'), border: '1px solid rgba(251,191,36,0.5)', borderRadius: 4, fontSize: 12, fontWeight: 'bold', cursor: 'pointer', marginBottom: 8 } }, t('stem.echotrainer.stuck_show_open_prompts', '\uD83E\uDD14 Stuck \u2014 show open prompts')),
+            !iq.stuckRevealed && h('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { minHeight: '44px', padding: '8px 14px', background: 'rgba(251,191,36,0.15)', color: etint('#fbbf24'), border: '1px solid rgba(251,191,36,0.5)', borderRadius: 4, fontSize: 12, fontWeight: 'bold', cursor: 'pointer', marginBottom: 8 } }, __alloT('stem.echotrainer.stuck_show_open_prompts', '\uD83E\uDD14 Stuck \u2014 show open prompts')),
             iq.stuckRevealed && h('div', { style: { padding: 10, background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.3)', borderRadius: 4, fontSize: 12, color: isDark ? '#cbd5e1' : '#475569', marginBottom: 8 } },
               h('ul', { style: { margin: 0, paddingLeft: 18 } },
-                h('li', null, t('stem.echotrainer.sound_in_air_343_m_s_investigate_the_f', 'Sound in air = 343 m/s. Investigate the formula.')),
-                h('li', null, t('stem.echotrainer.why_do_bats_use_high_frequency_clicks', 'Why do bats use high-frequency clicks?')))),
+                h('li', null, __alloT('stem.echotrainer.sound_in_air_343_m_s_investigate_the_f', 'Sound in air = 343 m/s. Investigate the formula.')),
+                h('li', null, __alloT('stem.echotrainer.why_do_bats_use_high_frequency_clicks', 'Why do bats use high-frequency clicks?')))),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, fontSize: 13, fontWeight: 'bold', color: etint('#34d399'), cursor: 'pointer' } },
-              h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, style: { width: 24, height: 24, flexShrink: 0 } }), t('stem.echotrainer.i_understand_explain_in_own_words', 'I understand \u2014 explain in own words')),
-            iq.understood && h('textarea', { value: iq.explanation || '', onChange: function(e) { setIQ({ explanation: e.target.value }); }, 'aria-label': t('stem.echotrainer.explanation_input', 'Echo physics explanation'), placeholder: t('stem.echotrainer.explain_echo_physics', 'Explain echo physics.'),
+              h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, style: { width: 24, height: 24, flexShrink: 0 } }), __alloT('stem.echotrainer.i_understand_explain_in_own_words', 'I understand \u2014 explain in own words')),
+            iq.understood && h('textarea', { value: iq.explanation || '', onChange: function(e) { setIQ({ explanation: e.target.value }); }, 'aria-label': __alloT('stem.echotrainer.explanation_input', 'Echo physics explanation'), placeholder: __alloT('stem.echotrainer.explain_echo_physics', 'Explain echo physics.'),
               style: { width: '100%', minHeight: 60, padding: 6, background: isDark ? '#0f172a' : '#fff', color: isDark ? '#e2e8f0' : '#1e293b', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 4, fontSize: 12, fontFamily: 'monospace', marginTop: 6 }, rows: 3 }),
-            h('div', { style: { marginTop: 8, fontSize: 12, fontStyle: 'italic', color: etint('#64748b') } }, t('stem.echotrainer.design_note_discrete_4_state_echo_mark_v2', 'Design note: three echo states (fused under 5 ms, close up to 2 m, separate beyond); no detection score; no reveal \u2014 by design.'))
+            h('div', { style: { marginTop: 8, fontSize: 12, fontStyle: 'italic', color: etint('#64748b') } }, __alloT('stem.echotrainer.design_note_discrete_4_state_echo_mark_v2', 'Design note: three echo states (fused under 5 ms, close up to 2 m, separate beyond); no detection score; no reveal \u2014 by design.'))
               )
             )
           );
@@ -3838,7 +6502,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             if (announceToSR) announceToSR(txt);
           },
           style: { minHeight: '44px', padding: '8px 14px', borderRadius: '12px', fontSize: '13px', fontWeight: 800, cursor: 'pointer', backgroundColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff'), color: isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#334155'), border: isContrast ? '2px solid #ffff00' : ('1px solid ' + (isDark ? '#475569' : '#cbd5e1')), flexShrink: 0 }
-        }, '🔊 ' + t('stem.echotrainer.listen_goal', 'Listen'))
+        }, '🔊 ' + __alloT('stem.echotrainer.listen_goal', 'Listen'))
       );
 
       var elStage2d = !has3D ? h('div', { inert: safetyOpen ? '' : undefined, style: { position: 'relative' } }, elCanvas2d, elPad) : null;
@@ -3846,13 +6510,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
 
       // ── Echo read-out: when each echo came back, as a picture and as words ──
       var lastEcho = (d.lastEcho && typeof d.lastEcho === 'object') ? d.lastEcho : null;
-      var readoutNote = viewNow === 'audio' ? t('stem.echotrainer.readout_audio', 'Audio Only: no picture and no numbers. Listen for the wait between your click and its echo.')
-        : (quizOpen ? t('stem.echotrainer.readout_quiz', 'Echo numbers are hidden while you guess.')
-          : (!lastEcho ? t('stem.echotrainer.readout_empty', 'Send a click to see when its echoes come back.') : ''));
+      var readoutNote = viewNow === 'audio' ? __alloT('stem.echotrainer.readout_audio', 'Audio Only: no picture and no numbers. Listen for the wait between your click and its echo.')
+        : ((quizOpen || matOpen) ? __alloT('stem.echotrainer.readout_quiz', 'Echo numbers are hidden while you guess.')
+          : (!lastEcho ? __alloT('stem.echotrainer.readout_empty', 'Send a click to see when its echoes come back.') : ''));
+      // The echo picture reads the very list of hits the last click was played from. It is off whenever the numbers are.
+      var lastPlayed = lastClickRef.current && lastClickRef.current.seed === seed ? lastClickRef.current : null;
+      var canTrace = !readoutNote && !!lastPlayed;
       var laneInk = isContrast ? { left: '#ffff00', ahead: '#00ff00', right: '#ffff00' } : (isDark ? { left: '#38bdf8', ahead: '#34d399', right: '#fbbf24' } : { left: '#0369a1', ahead: '#047857', right: '#b45309' });
       // The longest echo the room returns is 2 x 25 m / 343 m/s = 146 ms, so the axis ends at 150 ms.
       var laneX = function(ms) { return 64 + (Math.min(150, Math.max(0, ms)) / 150) * 280; };
-      var elReadout = h('section', { 'data-echotrainer-readout': readoutNote ? 'hidden' : 'shown', 'aria-label': t('stem.echotrainer.readout_title', 'Echo read-out'), style: { display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', padding: '10px 12px', borderRadius: '12px', backgroundColor: uiPanel, border: (isContrast ? '2px solid ' : '1px solid ') + uiLine } },
+      var elReadout = h('section', { 'data-echotrainer-readout': readoutNote ? 'hidden' : 'shown', 'aria-label': __alloT('stem.echotrainer.readout_title', 'Echo read-out'), style: { display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', padding: '10px 12px', borderRadius: '12px', backgroundColor: uiPanel, border: (isContrast ? '2px solid ' : '1px solid ') + uiLine } },
         readoutNote
           ? h('p', { style: { flex: '1 1 260px', margin: 0, fontSize: '14px', fontWeight: 700, color: uiInk } }, readoutNote)
           : h('svg', { viewBox: '0 0 360 98', role: 'img', 'aria-label': sideText('ahead', lastEcho.ahead) + '. ' + sideText('left', lastEcho.left) + '. ' + sideText('right', lastEcho.right) + '.', style: { flex: '1 1 300px', maxWidth: '420px', minWidth: 0, height: 'auto', display: 'block' } },
@@ -3863,20 +6530,25 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                   h('text', { x: 2, y: y + 4, fontSize: 13, fontWeight: 700, fill: uiInk }, sideNames[side]),
                   h('line', { x1: 64, y1: y, x2: 344, y2: y, stroke: uiLine, strokeWidth: 1.5 }),
                   e ? h('circle', { cx: x, cy: y, r: e.strength === 'strong' ? 7 : (e.strength === 'medium' ? 5.5 : 4), fill: laneInk[side] }) : null,
-                  e ? h('text', { x: x > 250 ? x - 11 : x + 11, y: y - 4, textAnchor: x > 250 ? 'end' : 'start', fontSize: 13, fontWeight: 700, fill: uiInk }, e.ms + ' ms') : h('text', { x: 72, y: y - 4, fontSize: 13, fill: uiSoft }, t('stem.echotrainer.readout_no_echo', 'no echo')));
+                  e ? h('text', { x: x > 250 ? x - 11 : x + 11, y: y - 4, textAnchor: x > 250 ? 'end' : 'start', fontSize: 13, fontWeight: 700, fill: uiInk }, e.ms + ' ms') : h('text', { x: 72, y: y - 4, fontSize: 13, fill: uiSoft }, __alloT('stem.echotrainer.readout_no_echo', 'no echo')));
               }),
               h('line', { x1: 64, y1: 4, x2: 64, y2: 76, stroke: isContrast ? '#ffffff' : '#a78bfa', strokeWidth: 2.5 }),
               h('line', { x1: 64, y1: 76, x2: 344, y2: 76, stroke: uiSoft, strokeWidth: 1 }),
               [0, 50, 100, 150].map(function(ms) {
                 return h('g', { key: ms },
                   h('line', { x1: laneX(ms), y1: 76, x2: laneX(ms), y2: 81, stroke: uiSoft, strokeWidth: 1 }),
-                  h('text', { x: laneX(ms), y: 94, textAnchor: ms === 150 ? 'end' : (ms === 0 ? 'start' : 'middle'), fontSize: 13, fill: uiSoft }, ms === 0 ? t('stem.echotrainer.readout_axis_click', '0 ms (click)') : (ms + ' ms')));
+                  h('text', { x: laneX(ms), y: 94, textAnchor: ms === 150 ? 'end' : (ms === 0 ? 'start' : 'middle'), fontSize: 13, fill: uiSoft }, ms === 0 ? __alloT('stem.echotrainer.readout_axis_click', '0 ms (click)') : (ms + ' ms')));
               })),
         h('div', { style: { flex: '1 1 220px', minWidth: 0, fontSize: '13px', lineHeight: 1.45, color: uiSoft } },
-          readoutNote ? null : h('div', { style: { fontWeight: 800, color: uiInk, fontSize: '14px' } }, t('stem.echotrainer.readout_rule', 'A longer wait means the surface is farther away.')),
-          h('div', { 'data-echotrainer-beacon': d.beaconZone || 'none', style: { fontWeight: 700, color: (d.beaconZone && d.beaconZone !== 'none') ? (isContrast ? '#00ff00' : (isDark ? '#fde68a' : '#92400e')) : uiSoft } }, d.goalFoundThisRun ? beaconNames.found : (beaconNames[d.beaconZone] || beaconNames.none)),
-          (readoutNote || viewNow !== 'echo' || reduceRef.current || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) ? null : h('div', null, tFmt('stem.echotrainer.readout_slowmo', 'The glowing ring is slowed down {n} times so you can watch it reach each surface.', { n: EchoModel.RING_SLOWDOWN })),
-          h('div', { style: { marginTop: '4px' } }, viewHelp[viewNow] + ' ' + t('stem.echotrainer.keys_hint', 'Keys work after you click the view: W and S walk, left and right arrows turn, Space clicks, R reads the echo aloud. Headphones help you tell left from right.')))
+          readoutNote ? null : h('div', { style: { fontWeight: 800, color: uiInk, fontSize: '14px' } }, __alloT('stem.echotrainer.readout_rule', 'A longer wait means the surface is farther away.')),
+          mystery ? null : h('div', { 'data-echotrainer-beacon': d.beaconZone || 'none', style: { fontWeight: 700, color: (d.beaconZone && d.beaconZone !== 'none') ? (isContrast ? '#00ff00' : (isDark ? '#fde68a' : '#92400e')) : uiSoft } }, d.goalFoundThisRun ? beaconNames.found : (beaconNames[d.beaconZone] || beaconNames.none)),
+          (readoutNote || viewNow !== 'echo' || reducedNow) ? null : h('div', null, __alloFmtT('stem.echotrainer.readout_slowmo', 'The glowing ring is slowed down {n} times so you can watch it reach each surface.', { n: EchoModel.RING_SLOWDOWN })),
+          h('div', { style: { marginTop: '4px' } }, viewHelp[viewNow] + ' ' + __alloT('stem.echotrainer.keys_hint', 'Keys work after you click the view: W and S walk, left and right arrows turn, Space clicks, R reads the echo aloud. Headphones help you tell left from right.')),
+          canTrace ? h('button', { type: 'button', 'data-echotrainer-trace-toggle': 'true', 'aria-expanded': d.traceOpen ? 'true' : 'false', onClick: function() { upd('traceOpen', !d.traceOpen); }, style: Object.assign(uiTheme.btn('plain', !!d.traceOpen), { marginTop: '8px' }) }, d.traceOpen ? __alloT('stem.echotrainer.trace_hide', 'Hide the echo picture') : __alloT('stem.echotrainer.trace_show', 'See this click as a picture')) : null),
+        (canTrace && d.traceOpen) ? h('div', { style: { flex: '1 1 100%', minWidth: 0, borderTop: '1px solid ' + uiLine, paddingTop: '10px' } },
+          h('h2', { style: { margin: '0 0 6px 0', fontSize: '15px', fontWeight: 800, color: uiInk } }, __alloT('stem.echotrainer.trace_title', 'Your last click, as your ears got it')),
+          h('p', { style: Object.assign({}, uiTheme.small, { margin: '0 0 6px 0' }) }, __alloFmtT('stem.echotrainer.trace_strip', 'The strip above keeps only the first echo from each part. There, "In front" means up to {deg}° to either side. Here every surface has its own angle.', { deg: Math.round(ECHO_FAN / 6 * 180 / Math.PI) })),
+          h(EchoTrace, { React: React, t: __alloT, tFmt: __alloFmtT, ui: uiTheme, eg: EchoModel.echogram(lastPlayed.hits, lastPlayed.bounces), id: lastPlayed.t, reduced: reducedNow, onSlow: playSlow, announce: announceToSR })) : null
       );
 
       // ── Action row ──
@@ -3889,37 +6561,43 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       };
       var elActions = h('div', { 'data-echotrainer-actions': 'true', style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
         h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
-          h('button', { type: 'button', 'data-echotrainer-click': 'true', disabled: !safetyAck, onClick: emitClick, style: Object.assign(actBtn('primary'), safetyAck ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, t('stem.echotrainer.click_space', '🔊 Click (Space)')),
-          h('div', { role: 'group', 'aria-label': t('stem.echotrainer.view_group', 'View'), style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
-            ['echo', 'audio', 'reveal'].map(function(mode) {
+          h('button', { type: 'button', 'data-echotrainer-click': 'true', disabled: !safetyAck, onClick: emitClick, style: Object.assign(actBtn('primary'), safetyAck ? {} : { opacity: 0.55, cursor: 'not-allowed' }) }, __alloT('stem.echotrainer.click_space', '🔊 Click (Space)')),
+          h('div', { role: 'group', 'aria-label': __alloT('stem.echotrainer.view_group', 'View'), style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
+            ['echo', 'audio', 'reveal'].filter(function(mode) { return mode !== 'reveal' || !mystery || mystery.shown; }).map(function(mode) {
               return h('button', { type: 'button', key: mode, 'data-echotrainer-view': mode, 'aria-pressed': viewNow === mode ? 'true' : 'false', title: viewHelp[mode], onClick: function() { setViewMode(mode); }, style: actBtn('view', viewNow === mode) }, viewNames[mode]);
             })),
-          h('button', { type: 'button', 'data-echotrainer-distquiz': 'true', disabled: !safetyAck || quizOpen, onClick: startDistanceChallenge, 'aria-label': t('stem.echotrainer.start_a_distance_estimation_challenge', 'Start a distance estimation challenge'), style: Object.assign(actBtn('plain'), (!safetyAck || quizOpen) ? { opacity: 0.55, cursor: 'not-allowed' } : {}) }, t('stem.echotrainer.distance_quiz_v2', 'Listen and guess the distance')),
-          h('button', { type: 'button', 'data-echotrainer-describe': 'true', onClick: describeNow, style: actBtn('plain') }, t('stem.echotrainer.describe_btn', 'Read echo aloud (R)')),
-          safetyAck ? h('button', { type: 'button', 'data-echotrainer-safety-chip': 'true', onClick: function() { upd('safetyOpen', true); }, 'aria-label': t('stem.echotrainer.safety_chip_aria', 'Read the safety notice again'), style: { minHeight: '44px', padding: '8px 14px', borderRadius: '12px', fontSize: '13px', fontWeight: 700, cursor: 'pointer', backgroundColor: isContrast ? '#000000' : (isDark ? '#1c1917' : '#fffbeb'), color: isContrast ? '#ffff00' : (isDark ? '#fde68a' : '#78350f'), border: isContrast ? '2px solid #ffff00' : '1px solid #f59e0b' } }, t('stem.echotrainer.safety_chip', 'Safety notice')) : null)
+          h('button', { type: 'button', 'data-echotrainer-distquiz': 'true', disabled: !safetyAck || quizOpen, onClick: startDistanceChallenge, 'aria-label': __alloT('stem.echotrainer.start_a_distance_estimation_challenge', 'Start a distance estimation challenge'), style: Object.assign(actBtn('plain'), (!safetyAck || quizOpen) ? { opacity: 0.55, cursor: 'not-allowed' } : {}) }, __alloT('stem.echotrainer.distance_quiz_v2', 'Listen and guess the distance')),
+          h('button', { type: 'button', 'data-echotrainer-describe': 'true', onClick: describeNow, style: actBtn('plain') }, __alloT('stem.echotrainer.describe_btn', 'Read echo aloud (R)')),
+          safetyAck ? h('button', { type: 'button', 'data-echotrainer-safety-chip': 'true', onClick: function() { upd('safetyOpen', true); }, 'aria-label': __alloT('stem.echotrainer.safety_chip_aria', 'Read the safety notice again'), style: { minHeight: '44px', padding: '8px 14px', borderRadius: '12px', fontSize: '13px', fontWeight: 700, cursor: 'pointer', backgroundColor: isContrast ? '#000000' : (isDark ? '#1c1917' : '#fffbeb'), color: isContrast ? '#ffff00' : (isDark ? '#fde68a' : '#78350f'), border: isContrast ? '2px solid #ffff00' : '1px solid #f59e0b' } }, __alloT('stem.echotrainer.safety_chip', 'Safety notice')) : null)
       );
 
       // ── Success: what happened, what it counted as, and one clear next step ──
       var lastRun = runHistorySafe.length ? runHistorySafe[runHistorySafe.length - 1] : null;
       var nextPlace = null;
       for (var npi = 0; npi < ENVIRONMENTS.length; npi++) { if (ENVIRONMENTS[npi].id === envType) { for (var npj = npi + 1; npj < ENVIRONMENTS.length; npj++) { if (isEnvUnlocked(ENVIRONMENTS[npj].id, d)) { nextPlace = ENVIRONMENTS[npj]; break; } } break; } }
-      var justOpened = ENVIRONMENTS.filter(function(en) { return goalsFound > 0 && envUnlockThreshold(en.id) === goalsFound; }).map(function(en) { return t('stem.echotrainer.env_' + en.id + '_name', en.name); });
+      var justOpened = isBuiltRoom ? [] : ENVIRONMENTS.filter(function(en) { return goalsFound > 0 && envUnlockThreshold(en.id) === goalsFound; }).map(function(en) { return __alloT('stem.echotrainer.env_' + en.id + '_name', en.name); });
       var buildEchoSummary = function() {
+        var ears = EchoModel.ear.cleanSaved(d.earResults);
         var lines = [
-          'Echo Trainer — Navigation Progress Summary',
-          'Current place: ' + envType + ' | View: ' + viewNow + ' | Difficulty: ' + diff.id,
-          'Beacons found: ' + goalsFound + ' | Audio-only wins: ' + blindWins,
-          'Distance quiz: ' + (d.distQuizCorrect || 0) + '/' + (d.distQuizTotal || 0) + ' | Material quiz: ' + (d.matQuizCorrect || 0) + '/' + (d.matQuizTotal || 0)
+          __alloT('stem.echotrainer.sum_title', 'Echo Navigator: progress summary'),
+          __alloFmtT('stem.echotrainer.sum_place', 'Place: {place} | View: {view} | Level: {level}', { place: currentName, view: viewNames[viewNow], level: diffName(diff) }),
+          __alloFmtT('stem.echotrainer.sum_found', 'Beacons found: {goals} | Found in Audio Only: {audio}', { goals: goalsFound, audio: blindWins }),
+          __alloFmtT('stem.echotrainer.sum_quiz', 'Material quiz: {right} of {total}', { right: d.matQuizCorrect || 0, total: Math.max(d.matQuizTotal || 0, d.matQuizCorrect || 0) })
         ];
+        EchoModel.ear.KINDS.forEach(function(k) {
+          var rec = ears[k + '_ear'] || ears[k + '_eye']; if (!rec) return;
+          lines.push(__alloFmtT('stem.echotrainer.sum_ear', 'Ear training, {name} Last: {last}. Best: {best}. ({way})', { name: earNames(__alloT)[k].name, last: earUnit(__alloFmtT, k, rec.last), best: earUnit(__alloFmtT, k, rec.best), way: ears[k + '_ear'] ? __alloT('stem.echotrainer.ear_by_ear', 'By ear') : __alloT('stem.echotrainer.ear_by_eye', 'By the echo picture') }));
+        });
         if (lastRun) {
-          lines.push('Latest run: ' + lastRun.time + 's, ' + (lastRun.clicks || 0) + ' clicks, ' + (lastRun.bumps || 0) + ' bumps (' + lastRun.mode + ')');
+          lines.push(__alloFmtT('stem.echotrainer.sum_run', 'Latest run: {time} s, clicks: {clicks}, bumps: {bumps} ({mode})', { time: lastRun.time, clicks: lastRun.clicks || 0, bumps: lastRun.bumps || 0, mode: lastRun.mode }));
+          if (lastRun.eff) lines.push(__alloFmtT('stem.echotrainer.sum_eff', 'Route: {pct}% as direct as the shortest way', { pct: lastRun.eff }));
         }
         return lines.join('\n') + '\n';
       };
       var copyEchoSummary = function() {
         var text = buildEchoSummary();
         var done = function(ok) {
-          var msg = ok ? t('stem.echotrainer.summary_copied', 'Progress summary copied to clipboard.') : t('stem.echotrainer.summary_copy_failed', 'Copy unavailable; use Download .txt instead.');
+          var msg = ok ? __alloT('stem.echotrainer.summary_copied', 'Progress summary copied to clipboard.') : __alloT('stem.echotrainer.summary_copy_failed', 'Copy unavailable; use Download .txt instead.');
           if (typeof addToast === 'function') addToast(msg, ok ? 'success' : 'error');
           if (announceToSR) announceToSR(msg);
         };
@@ -3937,56 +6615,172 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             a.href = url;
             a.download = 'echo-trainer-summary.txt';
             a.rel = 'noopener noreferrer';
-            if (document.body) document.body.appendChild(a);
-            a.click();
-            if (a.parentNode) a.parentNode.removeChild(a);
-            setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
-            ok = true;
+            var okD = false;
+            try {
+              if (document.body) document.body.appendChild(a);
+              a.click();
+              okD = true;
+            } finally {
+              if (a.parentNode) a.parentNode.removeChild(a);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 1500 : 0);
+            }
+            ok = okD;
           }
         } catch (_) {}
-        var msg = ok ? t('stem.echotrainer.summary_downloaded', 'Progress summary downloaded.') : t('stem.echotrainer.summary_download_failed', 'Download unavailable in this browser.');
+        var msg = ok ? __alloT('stem.echotrainer.summary_downloaded', 'Progress summary downloaded.') : __alloT('stem.echotrainer.summary_download_failed', 'Download unavailable in this browser.');
         if (typeof addToast === 'function') addToast(msg, ok ? 'success' : 'error');
         if (announceToSR) announceToSR(msg);
       };
       var elSuccess = d.goalFoundThisRun ? h('div', { 'data-echotrainer-success': 'true', style: { padding: '14px', borderRadius: '12px', backgroundColor: isContrast ? '#000000' : (isDark ? '#052e16' : '#f0fdf4'), border: isContrast ? '2px solid #00ff00' : '2px solid #22c55e', color: uiInk } },
-        h('div', { style: { fontSize: '18px', fontWeight: 900, color: isContrast ? '#00ff00' : (isDark ? '#86efac' : '#166534') } }, waypointMode ? t('stem.echotrainer.success_route', 'Route complete!') : t('stem.echotrainer.success_title', 'Beacon found!')),
-        (!waypointMode && lastRun) ? h('p', { style: { margin: '4px 0 0 0', fontSize: '14px', lineHeight: 1.45 } }, tFmt('stem.echotrainer.success_stats', 'Time: {time} seconds. Clicks: {clicks}. Bumps: {bumps}. Counted as {mode}: {xp} XP.', { time: lastRun.time, clicks: lastRun.clicks || 0, bumps: lastRun.bumps || 0, mode: lastRun.mode, xp: lastRun.xp })) : null,
-        (!waypointMode && lastRun && lastRun.win && lastRun.win !== 'audio' && viewNow === 'audio') ? h('p', { style: { margin: '4px 0 0 0', fontSize: '14px', lineHeight: 1.45 } }, t('stem.echotrainer.success_audio_note', 'This run had clicks with the picture on (or used Reveal), so it is not an Audio win. For one, switch to Audio Only before your first click.')) : null,
-        justOpened.length ? h('p', { style: { margin: '4px 0 0 0', fontSize: '14px', fontWeight: 700 } }, tFmt('stem.echotrainer.success_unlocked', 'New place open: {places}.', { places: justOpened.join(', ') })) : null,
+        h('div', { style: { fontSize: '18px', fontWeight: 900, color: isContrast ? '#00ff00' : (isDark ? '#86efac' : '#166534') } }, waypointMode ? __alloT('stem.echotrainer.success_route', 'Route complete!') : __alloT('stem.echotrainer.success_title', 'Beacon found!')),
+        (isBuiltRoom && lastRun) ? h('p', { style: { margin: '4px 0 0 0', fontSize: '14px', lineHeight: 1.45 } }, __alloFmtT('stem.echotrainer.built_stats', 'Time: {time} seconds. Clicks: {clicks}. Bumps: {bumps}. Built rooms earn no XP.', { time: lastRun.time, clicks: lastRun.clicks || 0, bumps: lastRun.bumps || 0 })) : null,
+        (!waypointMode && !isBuiltRoom && lastRun) ? h('p', { style: { margin: '4px 0 0 0', fontSize: '14px', lineHeight: 1.45 } }, __alloFmtT('stem.echotrainer.success_stats', 'Time: {time} seconds. Clicks: {clicks}. Bumps: {bumps}. Counted as {mode}: {xp} XP.', { time: lastRun.time, clicks: lastRun.clicks || 0, bumps: lastRun.bumps || 0, mode: lastRun.mode, xp: lastRun.xp })) : null,
+        (!waypointMode && lastRun && lastRun.win && lastRun.win !== 'audio' && viewNow === 'audio') ? h('p', { style: { margin: '4px 0 0 0', fontSize: '14px', lineHeight: 1.45 } }, __alloT('stem.echotrainer.success_audio_note', 'This run had clicks with the picture on (or used Reveal), so it is not an Audio win. For one, switch to Audio Only before your first click.')) : null,
+        justOpened.length ? h('p', { style: { margin: '4px 0 0 0', fontSize: '14px', fontWeight: 700 } }, __alloFmtT('stem.echotrainer.success_unlocked', 'New place open: {places}.', { places: justOpened.join(', ') })) : null,
         h('p', { style: { margin: '4px 0 10px 0', fontSize: '14px', lineHeight: 1.45 } }, coachText),
         h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-          h('button', { type: 'button', 'data-echotrainer-again': 'true', onClick: function() { resetRun(null); if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_regenerated', 'New {env} environment generated.', { env: envType })); }, style: Object.assign(actBtn('primary'), { opacity: 1 }) }, t('stem.echotrainer.success_again', 'New layout, same place')),
-          nextPlace ? h('button', { type: 'button', 'data-echotrainer-next': nextPlace.id, onClick: function() { var np = nextPlace; resetRun(np.id); if (announceToSR) announceToSR(tFmt('stem.echotrainer.sr_next_place', 'Now in {name}. Press Space to click.', { name: t('stem.echotrainer.env_' + np.id + '_name', np.name) })); }, style: Object.assign(actBtn('plain'), { opacity: 1 }) }, tFmt('stem.echotrainer.success_next', 'Next place: {name}', { name: t('stem.echotrainer.env_' + nextPlace.id + '_name', nextPlace.name) })) : null,
-          h('button', { type: 'button', onClick: function() { upd('moreOpen', true); }, style: Object.assign(actBtn('plain'), { opacity: 1 }) }, t('stem.echotrainer.success_places', 'All places and levels')))
+          h('button', { type: 'button', 'data-echotrainer-again': 'true', onClick: function() { resetRun(null); if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_regenerated', 'New {env} environment generated.', { env: currentName })); }, style: Object.assign(actBtn('primary'), { opacity: 1 }) }, isBuiltRoom ? __alloT('stem.echotrainer.success_again_built', 'Walk this room again') : __alloT('stem.echotrainer.success_again', 'New layout, same place')),
+          nextPlace ? h('button', { type: 'button', 'data-echotrainer-next': nextPlace.id, onClick: function() { var np = nextPlace; resetRun(np.id); if (announceToSR) announceToSR(__alloFmtT('stem.echotrainer.sr_next_place', 'Now in {name}. Press Space to click.', { name: __alloT('stem.echotrainer.env_' + np.id + '_name', np.name) })); }, style: Object.assign(actBtn('plain'), { opacity: 1 }) }, __alloFmtT('stem.echotrainer.success_next', 'Next place: {name}', { name: __alloT('stem.echotrainer.env_' + nextPlace.id + '_name', nextPlace.name) })) : null,
+          h('button', { type: 'button', onClick: function() { upd('moreOpen', true); }, style: Object.assign(actBtn('plain'), { opacity: 1 }) }, __alloT('stem.echotrainer.success_places', 'All places and levels')))
       ) : null;
 
+      // ── The finished run, from above. Only ever after the run is over: this is the first time the whole room is drawn. ──
+      var debriefNow = d.goalFoundThisRun && debriefRef.current && debriefRef.current.seed === seed && mapRef.current && mapRef.current.seed === seed ? debriefRef.current.data : null;
+      var elDebrief = debriefNow ? h(EchoDebrief, { key: 'debrief' + seed, React: React, t: __alloT, tFmt: __alloFmtT, ui: uiTheme, data: debriefNow, map: mapRef.current, reduced: reducedNow }) : null;
+
+      // ── Practice tools inside "More" ──
+      function sayNow(text) { if (announceToSR) announceToSR(text); }
+      var elEar = h(EchoEarTrainer, {
+        key: 'ear', React: React, t: __alloT, tFmt: __alloFmtT, ui: uiTheme, ready: safetyAck && !safetyOpen, reduced: reducedNow, saved: d.earResults, announce: sayNow,
+        onBusy: function(on) { hushRef.current = !!on; },
+        onPlay: function(clicksToPlay) { hushRef.current = true; return playTrial(clicksToPlay); },
+        onStop: stopVoices, onSlow: playSlow, onSides: playSides,
+        onDone: function(res, byEye) {
+          var cur = dataRef.current || {}, before = EchoModel.ear.cleanSaved(cur.earResults), key = res.kind + (byEye ? '_eye' : '_ear'), old = before[key];
+          var first = !before[res.kind + '_ear'] && !before[res.kind + '_eye'];
+          var after = Object.assign({}, before); after[key] = { last: res.level, best: old ? Math.max(old.best, res.level) : res.level };
+          upd('earResults', after);
+          if (first && awardXP) awardXP('echoTrainer', 5, 'Ear training: ' + res.kind); // once per exercise, ever
+        }
+      });
+      function openMystery(lv) {
+        focusStageRef.current = true;
+        var code = EchoModel.room.encode(EchoModel.mystery.make(lv, Math.floor(Math.random() * 2000000000) + 1));
+        resetRun(CUSTOM_ENV, { roomCode: code, moreOpen: false, mystery: { lv: lv, code: code, marks: [], tries: 0, said: false, shown: false } });
+        sayNow(__alloFmtT('stem.echotrainer.sr_mys', 'You are in a mystery room, level {n}. Press Space to click. Your empty map is below the view.', { n: lv }));
+      }
+      var mysBest = EchoModel.mystery.cleanBest(d.mysteryBest);
+      var elMystery = mystery ? h(EchoMystery, {
+        key: 'mys' + mystery.code, React: React, t: __alloT, tFmt: __alloFmtT, ui: uiTheme, m: mystery, at: playerRef.current, dir: compassNames[EchoModel.compass8(playerRef.current.angle)], last: lastEcho, audio: viewNow === 'audio', announce: sayNow, onClick: emitClick,
+        onChange: function(patch) { var now = (dataRef.current || {}).mystery; if (now) upd('mystery', Object.assign({}, now, patch)); },
+        onScore: function(lv, pct) {
+          var best = EchoModel.mystery.cleanBest((dataRef.current || {}).mysteryBest), had = best[lv] || 0;
+          if (pct > had) { best[lv] = pct; upd('mysteryBest', best); }
+          if (pct >= EchoModel.mystery.PASS && had < EchoModel.mystery.PASS) { // once per level, ever
+            if (awardXP) awardXP('echoTrainer', 10, 'Mystery room level ' + lv);
+            if (addToast) addToast(__alloFmtT('stem.echotrainer.mys_xp', 'Level {n} mapped: 10 XP.', { n: lv }), 'success');
+          }
+        },
+        onNew: openMystery, onLeave: function() { focusStageRef.current = true; resetRun('simple_room', { mystery: null }); }
+      }) : null;
+      function exploreRoom(code, shared) {
+        focusStageRef.current = true;
+        resetRun(CUSTOM_ENV, { roomCode: code, moreOpen: false, mystery: null });
+        sayNow(shared ? __alloT('stem.echotrainer.sr_room_shared', "You are in your partner's room. Press Space to click.") : __alloT('stem.echotrainer.sr_room_own', 'You are in your own room. Press Space to click.'));
+      }
+      function copyRoom(code) {
+        var done = function(ok) { var msg = ok ? __alloT('stem.echotrainer.code_copied', 'Room code copied.') : __alloT('stem.echotrainer.code_copy_failed', 'Copying is not available here. Select the code and copy it by hand.'); if (addToast) addToast(msg, ok ? 'success' : 'info'); sayNow(msg); };
+        try { Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function(value) { return navigator.clipboard.writeText(value); })(code)).then(function(r) { done(r !== false); }, function() { done(false); }); } catch (e) { done(false); }
+      }
+      // A panel that folds away, like the other secondary panels here.
+      function fold(id, title, body) {
+        return h('details', { 'data-echotrainer-fold': id, open: !!d['fold_' + id], onToggle: function(e) { var isOpen = !!(e.currentTarget && e.currentTarget.open); if (isOpen !== !!(dataRef.current || {})['fold_' + id]) upd('fold_' + id, isOpen); }, style: { borderRadius: '12px', border: uiTheme.bw + uiLine, minWidth: 0 } },
+          h('summary', { style: { padding: '12px 14px', minHeight: '44px', boxSizing: 'border-box', cursor: 'pointer', fontSize: '14px', fontWeight: 700, color: uiInk } }, title),
+          d['fold_' + id] ? h('div', { style: { padding: '0 10px 10px 10px', minWidth: 0 } }, body()) : null);
+      }
+      var elBuilder = fold('build', __alloT('stem.echotrainer.build_title', 'Build a room and share it'), function() {
+        return h(EchoRoomBuilder, { React: React, t: __alloT, tFmt: __alloFmtT, ui: uiTheme, draft: d.roomDraft, ready: safetyAck && !safetyOpen, onDraft: function(code) { upd('roomDraft', code); }, onExplore: exploreRoom, onCopy: copyRoom });
+      });
+      var elMysMenu = fold('mystery', __alloT('stem.echotrainer.mys_title', 'Mystery room: draw what you hear'), function() {
+        var ready = safetyAck && !safetyOpen;
+        return h('div', { 'data-echotrainer-mys-menu': 'true', style: uiTheme.card },
+          h('p', { style: Object.assign({}, uiTheme.p, { margin: 0 }) }, __alloFmtT('stem.echotrainer.mys_intro', 'A new room that nobody has seen. There is no beacon. Your job is to find what stands in it and draw the map. You can check your map {n} times. A match of {p}% earns 10 XP, once for each level.', { n: EchoModel.mystery.CHECKS, p: EchoModel.mystery.PASS })),
+          etRow(h, [1, 2, 3].map(function(lv) {
+            return h('button', { key: lv, type: 'button', disabled: !ready, 'data-echotrainer-mys-start': lv, onClick: function() { openMystery(lv); }, style: Object.assign(uiTheme.btn('plain'), ready ? {} : { opacity: 0.55, cursor: 'not-allowed' }) },
+              (lv === 1 ? __alloT('stem.echotrainer.mys_l1', 'Level 1: one wall') : lv === 2 ? __alloT('stem.echotrainer.mys_l2', 'Level 2: two walls, one pillar') : __alloT('stem.echotrainer.mys_l3', 'Level 3: three walls, two pillars')) + (mysBest[lv] ? ' \u00B7 ' + __alloFmtT('stem.echotrainer.mys_best', 'best {p}%', { p: mysBest[lv] }) : ''));
+          }), { marginTop: '10px' }),
+          ready ? null : h('p', { style: Object.assign({}, uiTheme.small, { fontWeight: 700, color: uiTheme.warn }) }, __alloT('stem.echotrainer.ear_ack_first', 'Read and accept the safety notice at the top first.')));
+      });
+      var elNoisy = fold('noisy', __alloT('stem.echotrainer.nr_title', 'Fix a noisy room'), function() {
+        return h(EchoNoisyRoom, { React: React, t: __alloT, tFmt: __alloFmtT, ui: uiTheme, saved: d.noisy, ready: safetyAck && !safetyOpen, onPlay: playRoomRing, onStop: stopVoices,
+          onSave: function(v) { upd('noisy', v); },
+          onDone: function(id) {
+            if (awardXP) awardXP('echoTrainer', 10, 'Fix a noisy room: ' + id);
+            if (addToast) addToast(__alloT('stem.echotrainer.nr_xp', 'Room fixed: 10 XP.'), 'success');
+          } });
+      });
+      var elSea = fold('sea', __alloT('stem.echotrainer.sea_title', 'Map the sea floor'), function() {
+        return h(EchoSeaMap, { React: React, t: __alloT, tFmt: __alloFmtT, ui: uiTheme, saved: d.sea, ready: safetyAck && !safetyOpen, onPlay: playSeaPing, onStop: stopVoices,
+          onSave: function(v) { upd('sea', v); },
+          onDone: function(id) {
+            if (awardXP) awardXP('echoTrainer', id === 'calc' ? 5 : 10, 'Map the sea floor: ' + id);
+            if (addToast) addToast(id === 'calc' ? __alloT('stem.echotrainer.sea_xp_calc', 'Depth worked out: 5 XP.') : __alloT('stem.echotrainer.sea_xp', 'Found it: 10 XP.'), 'success');
+          } });
+      });
+      var elWave = fold('wave', __alloT('stem.echotrainer.wave_title', 'How animals and machines do it'), function() { return h(EchoWaveLab, { React: React, t: __alloT, tFmt: __alloFmtT, ui: uiTheme }); });
+      // The app loads the 3D engine only for some tools, so here it is opt-in; the flat map always works.
+      var canLoad3d = !window.THREE && !!(window.StemLab && typeof window.StemLab.ensureThree === 'function');
+      var elLoad3d = canLoad3d ? h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', fontSize: '13px', color: uiSoft } },
+        h('button', { type: 'button', 'data-echotrainer-load3d': 'true', disabled: load3d === 'loading', onClick: function() {
+          setLoad3d('loading');
+          window.StemLab.ensureThree({ orbit: false }).then(function() { setLoad3d(window.THREE ? '' : 'failed'); }, function() { setLoad3d('failed'); });
+        }, style: uiTheme.btn('plain') }, load3d === 'loading' ? __alloT('stem.echotrainer.load3d_wait', 'Loading the 3D view...') : __alloT('stem.echotrainer.load3d', 'Use the 3D first-person view')),
+        h('span', { role: 'status' }, load3d === 'failed' ? __alloT('stem.echotrainer.load3d_failed', 'The 3D view could not load. The flat view works the same way.') : __alloT('stem.echotrainer.load3d_note', 'You are using the flat view. The sounds and the rules are the same in both.'))) : null;
+
       // ── The one disclosure ──
-      var moreHead = function(text) { return h('h3', { style: { margin: '14px 0 6px 0', fontSize: '13px', fontWeight: 900, letterSpacing: '0.05em', textTransform: 'uppercase', color: uiAccent } }, text); };
+      var moreHead = function(text) { return h('h2', { style: { margin: '14px 0 6px 0', fontSize: '13px', fontWeight: 900, letterSpacing: '0.05em', textTransform: 'uppercase', color: uiAccent } }, text); };
       var elMore = h('details', { 'data-echotrainer-more': 'true', open: !!d.moreOpen, onToggle: function(e) { var isOpen = !!(e.currentTarget && e.currentTarget.open); if (isOpen !== !!(dataRef.current || {}).moreOpen) upd('moreOpen', isOpen); }, style: { borderRadius: '12px', border: (isContrast ? '2px solid ' : '1px solid ') + uiLine, backgroundColor: uiPanel, minWidth: 0 } },
-        h('summary', { style: { padding: '12px 14px', minHeight: '44px', boxSizing: 'border-box', cursor: 'pointer', fontSize: '15px', fontWeight: 800, color: uiInk } }, t('stem.echotrainer.more_summary', 'More: places, levels, practice tools, echo lab and help')),
+        h('summary', { style: { padding: '12px 14px', minHeight: '44px', boxSizing: 'border-box', cursor: 'pointer', fontSize: '15px', fontWeight: 800, color: uiInk } }, __alloT('stem.echotrainer.more_summary', 'More: places, levels, practice tools, echo lab and help')),
         h('div', { style: { padding: '0 14px 14px 14px', display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0 } },
-          moreHead(t('stem.echotrainer.more_places', 'Places')),
+          moreHead(__alloT('stem.echotrainer.more_places', 'Places')),
           elEnvPicker,
-          moreHead(t('stem.echotrainer.more_level', 'Level')),
+          elLoad3d,
+          elMysMenu,
+          elBuilder,
+          moreHead(__alloT('stem.echotrainer.more_level', 'Level')),
           elDifficulty,
-          moreHead(t('stem.echotrainer.more_practice', 'Sound and practice tools')),
+          moreHead(__alloT('stem.echotrainer.more_ear', 'Ear training')),
+          elEar,
+          moreHead(__alloT('stem.echotrainer.more_practice', 'Sound and practice tools')),
           elControls,
-          moreHead(t('stem.echotrainer.more_progress', 'Your progress')),
+          moreHead(__alloT('stem.echotrainer.more_progress', 'Your progress')),
           elBriefing,
           elStats,
           h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' } },
-            h('button', { type: 'button', onClick: copyEchoSummary, style: actBtn('plain') }, '📋 ' + t('stem.echotrainer.copy_summary', 'Copy progress')),
-            h('button', { type: 'button', onClick: downloadEchoSummary, style: actBtn('plain') }, '⬇ ' + t('stem.echotrainer.download_summary', 'Download .txt'))),
-          moreHead(t('stem.echotrainer.more_lab', 'Echo lab')),
+            h('button', { type: 'button', onClick: copyEchoSummary, style: actBtn('plain') }, '📋 ' + __alloT('stem.echotrainer.copy_summary', 'Copy progress')),
+            h('button', { type: 'button', onClick: downloadEchoSummary, style: actBtn('plain') }, '⬇ ' + __alloT('stem.echotrainer.download_summary', 'Download .txt'))),
+          moreHead(__alloT('stem.echotrainer.more_lab', 'Echo lab')),
           elInquiry,
-          moreHead(t('stem.echotrainer.more_help', 'Help and background')),
+          elNoisy,
+          elSea,
+          elWave,
+          fold('roommath', __alloT('stem.echotrainer.ac_fold', 'For older students: room sound in numbers'), function() { return h(EchoAcousticsDecayCanvas, {
+            React: React,
+            t: __alloT, tFmt: __alloFmtT,
+            isDark: isDark,
+            isContrast: isContrast,
+            theme: theme,
+            reduceMotion: !!(ctx && ctx.reduceMotion),
+            announceToSR: announceToSR
+          }); }),
+          moreHead(__alloT('stem.echotrainer.more_help', 'Help and background')),
           elHints,
           elWhoFor,
           elHowWorks,
           elMaterials)
       );
 
-      return h('div', { 'data-echotrainer-root': 'true', 'data-echotrainer-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), style: { display: 'flex', flexDirection: 'column', gap: '12px', height: '100%',
+      return h('div', { ref: rootRef, 'data-echotrainer-root': 'true', 'data-echotrainer-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), style: { display: 'flex', flexDirection: 'column', gap: '12px', height: '100%',
         // ★This tool already branches on isDark for its panels
         // (isDark ? '#1e293b' : '#f8fafc') but painted no ground of its own, so in dark
         // theme those dark panels floated on the host's white card and every element
@@ -3998,14 +6792,70 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         elPlayArea,
         elActions,
         elReadout,
+        elMystery,
         elSuccess,
+        elDebrief,
         elWaypointHud,
         elDistUi,
         elDistResult,
         elMatUi,
         elMatResult,
         elMore,
-        elFooter
+        elFooter,
+        h(EchoTrainerSheetExportBar, {
+          React: React,
+          isDark: isDark,
+          isContrast: isContrast,
+          onExport: function() {
+            var esc = function(s) {
+              return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            };
+            var metaRows = [
+              ['Active Environment', String(envType || 'simple_room')],
+              ['View Mode', String(viewMode || 'echo')],
+              ['Difficulty', String((diff && diff.name) || diffId || 'normal')],
+              ['Click Signal', clickType === 'cane' ? 'Cane Tap' : 'Tongue Click'],
+              ['Multi-Bounce Echoes', multiBounce ? 'Enabled' : 'Single First-Reflection'],
+              ['Run Telemetry', 'Goals: ' + String(goalsFound) + ' \u00B7 Blind Wins: ' + String(blindWins) + ' \u00B7 Clicks: ' + String(clicks) + ' \u00B7 Bumps: ' + String(bumps)]
+            ].map(function(r) {
+              return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+            }).join('');
+            var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+              '<meta name="referrer" content="no-referrer"><title>EchoTrainer Acoustic Navigation Lab Sheet</title>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#075985;margin:0 0 6px;}h2{color:#0369a1;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0f9ff;}.box{border:1.5px solid #0284c7;border-radius:8px;padding:12px;background:#f0f9ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+              '<h1>AlloFlow EchoTrainer Lab Sheet</h1>' +
+              '<p>Zero-PII printable offline spatial-acoustics lab sheet \u00B7 Echo delay timing, material absorption, and binaural cue mapping.</p>' +
+              '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+              '<table><tbody>' + metaRows + '</tbody></table>' +
+              '<h2>Surface Reflection Reference</h2><table><thead><tr><th>Material</th><th>Acoustic Signature</th></tr></thead><tbody>' +
+              '<tr><td><strong>Concrete / Glass</strong></td><td>Sharp, bright high-frequency reflection with strong return amplitude.</td></tr>' +
+              '<tr><td><strong>Fabric / Curtain</strong></td><td>Soft, damped echo with absorbed high frequencies and lower brightness.</td></tr>' +
+              '</tbody></table>' +
+              '<div class="box"><strong>Student Echo-Mapping Reflection</strong>' +
+              '<p>1. How did echo arrival delay and tone brightness help you tell a doorway apart from a solid wall?<br>________________________________________________________________________</p>' +
+              '<p>2. Compare navigating with single echoes versus multi-bounce reflections in ' + esc(String(envType || 'simple_room')) + ':<br>________________________________________________________________________</p></div>' +
+              '</main></body></html>';
+            try {
+              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'alloflow-echotrainer-lab-sheet.html';
+              a.rel = 'noopener noreferrer';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+              var srMsg = __alloT('stem.echotrainer.sr_sheet_exported', 'Exported printable zero-PII EchoTrainer Lab Sheet (.html).');
+              if (typeof announceToSR === 'function') announceToSR(srMsg);
+              if (typeof addToast === 'function') addToast(__alloT('stem.echotrainer.toast_sheet_exported', 'EchoTrainer Lab Sheet (.html) downloaded'), 'success');
+            } catch (_) {}
+          },
+          ariaLabel: __alloT('stem.echotrainer.export_lab_sheet_aria', 'Export printable zero-PII EchoTrainer Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.echotrainer.export_lab_sheet', 'Lab Sheet (.html)')
+        })
       );
     }
   });

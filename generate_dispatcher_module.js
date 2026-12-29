@@ -3635,6 +3635,61 @@ const normalizeScaffoldExtras = (content, sourceText) => {
 // and labels are matched ignoring case/spacing; duplicates are merged; cards
 // that still match nothing are kept for the teacher to assign and left out of
 // play. Too few categories or placed cards is an error, not a blank board.
+// These are one-request choices from the reviewed resource commands.
+// Build prompts from known options only. The teacher's own instructions,
+// language, standards, grade and image policy still use the normal path.
+function requestedSortPractice(options, count) {
+    const mode = options?.support;
+    const guided = mode === 'guided', supported = mode === 'supported';
+    const independent = mode === 'challenging' || mode === 'advanced';
+    const examples = options?.examples ? options.examples === 'show' : guided;
+    const hints = options?.hints ? options.hints === 'show' : (guided || supported);
+    const reasons = options?.reasons ? options.reasons === 'require' : mode === 'advanced';
+    const hide = options?.pictures ? options.pictures === 'hide' : independent;
+    const requested = options?.cards || (!count && (guided ? 6 : mode === 'challenging' ? 15 : 0));
+    const cards = Number.isInteger(requested) && requested >= 4 && requested <= 30 ? requested : 0;
+    return { cards, examples, hints, reasons, hide, supported, instruction: [
+        options ? 'Give every category at least one playable card. Do not include any answer, score, explanation or learner response in a card.' : '',
+        guided ? 'Use concrete, easy-to-distinguish examples with concise wording.' : '',
+        independent ? 'Use more subtle contrasts that can still be sorted unambiguously.' : '',
+        hints ? 'Add sortHint to EACH category object, one short recognition cue that does not mention a playable card.' : '',
+        examples ? 'Add sortExample to EACH category object, a different completed example for that group. It must NOT occur in items, which includes only playable cards.' : ''
+    ].filter(Boolean).join('\n') };
+}
+function applySortPractice(content, practice, wordList, message) {
+    const key = s => String(s || '').trim().normalize('NFC').toLowerCase().replace(/\s+/g, ' ');
+    const plain = s => typeof s === 'string' && s.trim() && s.length <= 300 && !/<\/?[a-z][^>]*>/i.test(s);
+    const used = new Set(content.items.map(item => key(item.content)));
+    const counts = new Set(content.items.map(item => item.categoryId));
+    const fail = () => { throw emptyGenerationError(message); };
+    if (!wordList && ((practice.cards && content.items.length !== practice.cards) ||
+      content.items.some(item => !content.categories.some(cat => cat.id === item.categoryId)))) fail();
+    for (const cat of content.categories) {
+        if (!wordList && !counts.has(cat.id)) fail();
+        if (practice.hints) {
+            if (!plain(cat.sortHint) || used.has(key(cat.sortHint))) fail();
+            cat.hintOnDemand = practice.supported;
+        } else { delete cat.sortHint; delete cat.hintOnDemand; }
+        if (practice.examples) {
+            if (!plain(cat.sortExample) || used.has(key(cat.sortExample))) fail();
+            used.add(key(cat.sortExample));
+        } else delete cat.sortExample;
+    }
+    if (practice.reasons) content.requireReasons = true;
+    if (practice.hide) content.hidePictures = true;
+}
+function chartDetailInstruction(options) {
+    if (!options) return '';
+    const points = ['key points', 'brief', 'original', 'expanded', 'in depth'].indexOf(options.detail) + 1;
+    return [
+        points ? 'Use ' + points + ' core bullet(s) per section.' : '',
+        points > 3 ? 'Explain how or why. Connect the idea to a concrete situation.' : '',
+        options.examples === 'show' ? 'Add a separate, concise worked example to each section as the worked field (a string).' : '',
+        options.examples === 'hide' ? 'Do not include worked examples.' : '',
+        options.starters === 'add' ? 'Add a short open sentence starter as the starter field on each section.' : '',
+        options.misconceptions === 'add' ? 'Add a misconception field on each section. In one line, correct a common mix-up.' : ''
+    ].filter(Boolean).join('\n');
+}
 const normalizeConceptSortContent = (raw) => {
     const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const key = v => String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -4923,7 +4978,12 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
         ) || '';
     // Curriculum Audit fixes add to the teacher's instructions instead of replacing them.
     const _auditFixes = configOverride && typeof configOverride.auditFixInstructions === 'string' ? configOverride.auditFixInstructions.slice(0, 4000) : '';
-    const effCustomInstructions = _auditFixes ? [_teacherInstructions, _auditFixes].filter(Boolean).join('\n\n') : _teacherInstructions;
+    const requestedOptions = !_isolatedContext && !_blankStart && configOverride?.resourcePreferences;
+    const preferences = requestedOptions && window.AlloModules?.ResourceContext?.adjustments;
+    if (requestedOptions && !preferences?.finishGeneration) throw new Error('Resource adjustments are unavailable. Reopen the resource and try again.');
+    const usualInstructions = _auditFixes ? [_teacherInstructions, _auditFixes].filter(Boolean).join('\n\n') : _teacherInstructions;
+    const adjustmentAdvice = preferences && preferences.generationAdvice(type, requestedOptions);
+    const effCustomInstructions = adjustmentAdvice ? [usualInstructions, adjustmentAdvice].filter(Boolean).join('\n\n') : usualInstructions;
     const _selectedSource = _seed ? { status: 'resolved', text: '', selection: 'seed', unitId: configOverride.unitId || activeUnitId || null }
         : resolveGenerationSource({ type, textOverride, inputText,
         history: generationHistory, config: configOverride, contextModule: _instructionalContextModule, selectedReadingSourceId, activeUnitId });
@@ -10008,13 +10068,15 @@ ${modeListForAuto}
       } else if (type === 'concept-sort') {
          setGenerationStep(t('status_steps.categorizing_concepts'));
          const isLowerGrade = ['Kindergarten', '1st Grade', '2nd Grade', '3rd Grade', '4th Grade', '5th Grade'].includes(effectiveGrade);
-         const isAutoCount = !conceptItemCount || conceptItemCount === '';
+         const practice = requestedSortPractice(configOverride.sortOptions, conceptItemCount);
+         const sortCount = practice.cards || conceptItemCount;
+         const isAutoCount = !sortCount;
          const _sortTerms = _seed && _seed.kind === 'word-list' ? _seed.terms : null;
          const itemCountInstruction = _sortTerms ? `2. Make exactly one card for EACH of these ${_sortTerms.length} terms, using the term exactly as written (same spelling, same language). Do not add, drop, merge, or reword cards: ${JSON.stringify(_sortTerms)}`
             : isAutoCount
             ? _seed ? `2. Generate 10-14 items (cards) about the topic for students to sort into these categories. Each item must be accurate, unambiguous, and sortable into exactly ONE of the categories.`
             : `2. Generate items (cards) for students to sort into these categories. *** ITEM COUNT RULE *** Generate ONLY as many items as the source text can clearly support — items must be unambiguous, distinctive, and sortable into exactly ONE of the categories. Minimum 6 items. Maximum 30 items. Preferred: 12-18 items if the text supports it (richer texts can support more). Do NOT pad with weak or ambiguous items just to reach a count.`
-            : `2. Generate exactly ${conceptItemCount} items (cards) that students must sort into these categories.`;
+            : `2. Generate exactly ${sortCount} items (cards) that students must sort into these categories.`;
          let categoryInstruction = _sortTerms ? "1. Identify 2 or 3 meaningful, contrasting categories that these terms can be sorted into (for example by meaning, by concept, or by how they are used), so that every term fits exactly one category." : _seed ? "1. Identify 2 or 3 contrasting categories, concepts, or themes central to the topic (e.g., \"Renewable vs Non-Renewable\", \"Input vs Output\")." : "1. Identify 2 or 3 contrasting categories, concepts, or themes central to the text (e.g., \"Renewable vs Non-Renewable\", \"Federalist vs Anti-Federalist\", \"Input vs Output\").";
          if (selectedConcepts.length > 0) {
              categoryInstruction = `1. Use these specific categories: ${selectedConcepts.join(', ')}. Ensure items fit clearly into exactly one of these categories.`;
@@ -10036,7 +10098,7 @@ ${modeListForAuto}
          })();
          let result = '';
          if (usesLocalTextBackend) {
-         const localItemCount = isAutoCount ? 10 : Math.max(6, Math.min(Number(conceptItemCount) || 10, 12));
+         const localItemCount = practice.cards || (isAutoCount ? 10 : Math.max(6, Math.min(Number(conceptItemCount) || 10, 12)));
          const prompt = `
             ${_sortTerms ? 'Create a compact Concept Sort activity that sorts the teacher\'s own word list into categories.' : _seed ? `Create a compact Concept Sort activity about the topic "${_seed.text}". No source excerpt is provided: use accurate, widely accepted facts.` : 'Create a compact Concept Sort activity from the source excerpt.'}
             Audience: ${effectiveGrade} students.
@@ -10046,8 +10108,9 @@ ${modeListForAuto}
             ${emojiDirective}
             ${dokDirective}
             ${categoryInstruction}
-            ${_sortTerms ? 'Generate 2 or 3 categories and one card for each listed term.' : `Generate 2 or 3 categories and up to ${localItemCount} unambiguous cards.`}
-            Each card must clearly belong to exactly one category.
+            ${_sortTerms ? 'Generate 2 or 3 categories and one card for each listed term.' : `Generate 2 or 3 categories and ${practice.cards ? 'exactly' : 'up to'} ${localItemCount} unambiguous cards.`}
+            ${practice.instruction}
+Each card must clearly belong to exactly one category.
             Keep category labels short.
             Keep card text short: ${isLowerGrade ? '1-5 words' : '1 short phrase'}.
             ${effCustomInstructions ? `Custom focus: ${effCustomInstructions}` : ''}
@@ -10083,6 +10146,7 @@ ${modeListForAuto}
             Task:
             ${categoryInstruction}
             ${itemCountInstruction}
+${practice.instruction}
             Differentiation Strategy for ${effectiveGrade}:
             ${isLowerGrade
                 ? '- LOWER LEVEL: Focus on concrete, tangible examples. The content of the cards should be short (1-5 words) to act as captions for visual support.'
@@ -10126,6 +10190,17 @@ ${modeListForAuto}
                      return { ...(match || {}), id: (match && match.id) || ('w' + (index + 1)), content: term, categoryId: match ? match.categoryId : '' };
                  });
              }
+             // A generated response cannot silently enable practice requirements.
+             delete content.requireReasons;
+             delete content.hidePictures;
+             if (configOverride.sortOptions) {
+                 const key = 'resource_nav.adjust.generate_sort_error';
+                 const message = t(key);
+                 applySortPractice(content, practice, _sortTerms, message && message !== key ? message :
+                   'The sort did not match the requested cards or category supports. Try again or change the settings.');
+             } else {
+                 for (const cat of content.categories) { delete cat.sortHint; delete cat.sortExample; delete cat.hintOnDemand; }
+             }
              const orphanCount = content.items.filter(it => !content.categories.some(c => c.id === it.categoryId)).length;
              if (orphanCount) {
                  addToast(t('concept_sort.orphans_generated', { count: orphanCount }), 'warning');
@@ -10141,9 +10216,9 @@ ${modeListForAuto}
                      return !route || route.create !== 'off';
                  } catch (_) { return false; }
              })();
-             const shouldGenerateImages =
+             const shouldGenerateImages = !practice.hide && (
                  conceptImageMode === 'always' ||
-                 (conceptImageMode === 'auto' && conceptImagesAvailable);
+                 (conceptImageMode === 'auto' && conceptImagesAvailable));
              if (window.AlloImageGeneration?.isEnabled() !== false && shouldGenerateImages && content.items.length > 0) {
                  setGenerationStep('Generating card visuals...');
                  addToast(t('toasts.generating_card_visuals'), "info");
@@ -11086,8 +11161,9 @@ Return ONLY JSON:
               };
           } else if (templateType === 'guided-notes') {
               // AI generates fill-in-the-blank statements with the key term as the answer.
+              const pointRange = requestedOptions?.blanks > 10 && requestedOptions.blanks <= 12 ? '12' : '6-10';
               const prompt = `
-                  ${_noteTopic ? `Create GUIDED NOTES (fill-in-the-blank) about the topic "${_noteTopic}" (no source passage was provided) for a ${effectiveGrade} student. Produce 6-10 accurate, widely accepted statements capturing the key concepts, blanking out ONE key term per statement into before/answer/after.` : `Create GUIDED NOTES (fill-in-the-blank) from the following source text for a ${effectiveGrade} student. Produce 6-10 statements that capture the most important facts/concepts. In each statement, blank out ONE key term (the single most important word or short phrase). Split each statement into the text BEFORE the blank, the ANSWER (the blanked term), and the text AFTER the blank. Keep statements concise and factually grounded in the source.`}
+                  ${_noteTopic ? `Create GUIDED NOTES (fill-in-the-blank) about the topic "${_noteTopic}" (no source passage was provided) for a ${effectiveGrade} student. Produce ${pointRange} accurate, widely accepted statements capturing the key concepts, blanking out ONE key term per statement into before/answer/after.` : `Create GUIDED NOTES (fill-in-the-blank) from the following source text for a ${effectiveGrade} student. Produce ${pointRange} statements that capture the most important facts/concepts. In each statement, blank out ONE key term (the single most important word or short phrase). Split each statement into the text BEFORE the blank, the ANSWER (the blanked term), and the text AFTER the blank. Keep statements concise and factually grounded in the source.`}
                   ${_noteTopic ? `Topic: "${_noteTopic}"` : `Source: "${noteSourceText}"`}
                   ${languageDirective}
                   ${standardsDirective}
@@ -11820,7 +11896,8 @@ Return ONLY JSON:
               ${emojiDirective}
               ${dokDirective}
               ${effCustomInstructions ? `TEACHER INSTRUCTIONS: ${effCustomInstructions}` : ''}
-              The "chartType" value and every "iconPrompt" must stay in English (machine id / image-generator input).
+              ${chartDetailInstruction(configOverride.chartOptions)}
+The "chartType" value and every "iconPrompt" must stay in English (machine id / image-generator input).
               Return ONLY a JSON object with this exact shape:
               {
                 "chartType": "reference",
@@ -11857,6 +11934,26 @@ Return ONLY JSON:
               iconPrompt: String((s && s.iconPrompt) || ''),
               iconUrl: '',
           }));
+          if (configOverride.chartOptions) {
+              const { detail, examples, starters, misconceptions } = configOverride.chartOptions;
+              const count = ['key points', 'brief', 'original', 'expanded', 'in depth'].indexOf(detail) + 1;
+              sections.forEach((section, index) => {
+                  if (count) section.bullets = section.bullets.slice(0, count);
+                  const extra = [];
+                  for (const kind of [examples === 'show' && 'worked', starters === 'add' && 'starter', misconceptions === 'add' && 'misconception'].filter(Boolean)) {
+                      const text = rawSections[index]?.[kind];
+                      if (typeof text !== 'string' || !text.trim() || text.length > 500 || /<\/?[a-z][^>]*>/i.test(text)) {
+                          const key = 'resource_nav.adjust.generate_chart_error';
+                          const message = t(key);
+                          throw emptyGenerationError(message && message !== key ? message :
+                            'The chart is missing a requested example or prompt. Try again or change the settings.');
+                      }
+                      extra.push({ kind, text: text.trim(), index: section.bullets.length });
+                      section.bullets.push(text.trim());
+                  }
+                  if (extra.length) section.addedPoints = extra;
+              });
+          }
           content = {
               title: scaffolded.title || sourceTopic || 'Anchor Chart',
               chartType: resolvedChartType,
@@ -11865,8 +11962,10 @@ Return ONLY JSON:
           };
           metaInfo = `${effectiveGrade} - ${resolvedChartType}${usesLocalTextBackend ? ' - Local' : ''}`;
       }
+      if (preferences) content = preferences.finishGeneration(type, content, requestedOptions, t);
       if (!_blankStart && !hasMinimumContent(type, content)) throw emptyGenerationError(emptyResultMessage(t, getDefaultTitle, type));
-      let itemTitle = getDefaultTitle(type);
+      // Use the same noun in the new resource, browser tab and blank confirmation.
+      let itemTitle = _blankStart && type === 'quiz' ? tr('quiz.ui.assessment', 'Assessment') : getDefaultTitle(type);
       if (type === 'simplified') {
           itemTitle = `Adapted Text (${effectiveGrade})`;
       }
@@ -11954,7 +12053,7 @@ Return ONLY JSON:
           // If the audit on screen is the one this run replaced, show the new one.
           setGeneratedContent(prev => prev && prev.type === type && isSameLessonAudit(prev, _auditResourceIds(newItem), generationHistory) ? newItem : prev);
       }
-      const toastTitle = type === 'simplified' ? "Adapted Text" : getDefaultTitle(type);
+      const toastTitle = type === 'simplified' ? "Adapted Text" : itemTitle;
       if (type === 'analysis' && content.analysisIncomplete) {
           addToast(t(content.analysisCoverage ? 'analysis.partial' : 'analysis.incomplete_reason'), content.analysisCoverage ? 'info' : 'warning');
       } else if (_blankStart) {

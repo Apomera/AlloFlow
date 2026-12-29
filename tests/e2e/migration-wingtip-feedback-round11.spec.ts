@@ -27,6 +27,8 @@ async function mount(page: Page, seed: Record<string, unknown> = {}) {
   await harness.mount(page, { migration: { tab: 'flight3d', flightCamera: 'study', flightPaused: true,
     flightSpecies: 'canada_goose', flightWind: 0, flightStudyYaw: 35, flightStudyPitch: 15, flightStudyZoom: 1, ...seed } },
     'document.querySelector(".migration-flight-stage")?.getAttribute("data-flight-ready")==="true"');
+  // The notebook and the challenges sit in one closed fold under the scene.
+  await page.locator('[data-flight-lab]').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
   expect(await harness.glScene(page)).toMatchObject({ hasScene: true });
   await page.evaluate(() => {
     const record = (window as any).__glCanvas()?.rec;
@@ -342,7 +344,7 @@ test('Migration historical pair feedback distinguishes controlled, confounded an
   await page.setViewportSize({ width: 1440, height: 1000 }); const seed = evidenceSeed(); await mount(page, seed);
   const before = await saved(page), reviews: any[] = [];
   for (const expected of [
-    { trial: 1, variable: 'wind', status: 'controlled', label: 'Controlled comparison', changed: 'wind', speed: 22, drafting: 0 },
+    { trial: 1, variable: 'wind', status: 'controlled', label: 'Fair test: one thing changed', changed: 'wind', speed: 22, drafting: 0 },
     { trial: 2, variable: 'formation', status: 'confounded', label: 'Other conditions changed', changed: 'wind,formation', speed: -33, drafting: 22 },
     { trial: 3, variable: 'formation', status: 'unchanged', label: 'Unchanged conditions', changed: '', speed: 0, drafting: 0 }
   ]) {
@@ -350,20 +352,20 @@ test('Migration historical pair feedback distinguishes controlled, confounded an
     const tray = page.locator('[data-experiment-pair-review]'), feedback = tray.locator('[data-pair-review-comparison]');
     await expect(tray).toBeVisible(); await expect(feedback).toHaveAttribute('data-pair-review-comparison', expected.status);
     await expect(feedback).toHaveAttribute('data-pair-review-variable', expected.variable);
-    await expect(feedback).toContainText('Variable tested: ' + (expected.variable === 'wind' ? 'Wind' : 'Formation'));
+    await expect(feedback).toContainText('Variable tested: ' + (expected.variable === 'wind' ? 'Wind' : 'Flight pattern'));
     await expect(feedback).toContainText(expected.label);
     await expect(feedback.locator('[data-pair-changed-conditions]')).toHaveAttribute('data-pair-changed-conditions', expected.changed);
     await expect(feedback.locator('[data-pair-speed-delta]')).toHaveAttribute('data-pair-speed-delta', String(expected.speed));
     await expect(feedback.locator('[data-pair-drafting-delta]')).toHaveAttribute('data-pair-drafting-delta', String(expected.drafting));
     await expect(feedback.locator('[data-pair-speed-delta]')).toHaveText('Ground speed change: ' + (expected.speed > 0 ? '+' : '') + expected.speed + ' mph');
-    await expect(feedback.locator('[data-pair-drafting-delta]')).toHaveText('Drafting credit change: ' + (expected.drafting > 0 ? '+' : '') + expected.drafting + ' percentage points');
-    if (expected.status === 'confounded') { await expect(feedback).toContainText('This pair cannot isolate the tested condition.'); await expect(feedback).toContainText('Wind, Pattern'); }
-    if (expected.status === 'unchanged') await expect(feedback).toContainText('No effective condition changed');
+    await expect(feedback.locator('[data-pair-drafting-delta]')).toHaveText('Change in help: ' + (expected.drafting > 0 ? '+' : '') + expected.drafting + ' percentage points');
+    if (expected.status === 'confounded') { await expect(feedback).toContainText('Something you were not testing changed between these two flights'); await expect(feedback).toContainText('Wind, Pattern'); }
+    if (expected.status === 'unchanged') await expect(feedback).toContainText('Nothing changed');
     const reviewBefore = await feedback.innerText();
     await keyboardClick(page, tray.getByRole('button', { name: 'Saved baseline', exact: true }));
     expect(await feedback.innerText()).toBe(reviewBefore);
     await keyboardClick(page, tray.getByRole('button', { name: 'Saved trial', exact: true }));
-    const wind = page.getByRole('slider', { name: /Along-route wind in meters per second/ }); await wind.fill('-9'); await frames(page);
+    const wind = page.getByRole('slider', { name: /Wind along the route/ }); await wind.fill('-9'); await frames(page);
     await expect(tray).toHaveAttribute('data-review-active', ''); expect(await feedback.innerText()).toBe(reviewBefore);
     expect(retainedLearning(await saved(page))).toEqual(retainedLearning(before));
     reviews.push({ expected, text: reviewBefore, data: await saved(page) });
@@ -397,7 +399,7 @@ for (const dark of [false, true]) test.describe('phone ' + (dark ? 'dark' : 'lig
     await page.getByRole('button', { name: 'Revisit trial 2', exact: true }).tap(); await frames(page);
     const tray = page.locator('[data-experiment-pair-review]'), feedback = tray.locator('[data-pair-review-comparison]');
     await expect(feedback).toHaveAttribute('data-pair-review-comparison', 'confounded');
-    await expect(feedback).toContainText('This pair cannot isolate the tested condition.');
+    await expect(feedback).toContainText('Something you were not testing changed between these two flights');
     await expect(feedback.locator('[data-pair-speed-delta]')).toHaveAttribute('data-pair-speed-delta', '-33');
     await expect(feedback.locator('[data-pair-drafting-delta]')).toHaveAttribute('data-pair-drafting-delta', '22');
     await tray.getByRole('button', { name: 'Saved baseline', exact: true }).tap(); await frames(page);

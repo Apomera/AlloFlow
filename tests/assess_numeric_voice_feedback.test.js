@@ -25,6 +25,46 @@ async function voice(p, action, request = {}) { let result; await act(async () =
 async function fill(text) { const input = host.querySelector('input'); await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, text); input.dispatchEvent(new Event('input', { bubbles: true })); }); }
 const error = () => host.querySelector('[data-assessment-numeric-error]');
 
+describe('Dictating a numeric response', () => {
+  it('keeps the current number, appends spoken units and discards late results after checking', async () => {
+    const oldVoice = window.AlloFlowVoice, previous = window.SpeechRecognition;
+    const captures = [], release = vi.fn();
+    window.AlloFlowVoice = { acquireVoiceSession: vi.fn(() => ({ release })) };
+    window.SpeechRecognition = class {
+      constructor() { captures.push(this); }
+      start() { this.onstart(); }
+      abort() { this.send('stale'); this.onend(); }
+      send(text, final = true) {
+        const result = [{ transcript: text }];
+        result.isFinal = final;
+        this.onresult({ results: [result], resultIndex: 0 });
+      }
+    };
+    try {
+      const p = props({ allowDictation: true });
+      await render(p);
+      const input = () => host.querySelector('input');
+      const start = () => act(async () => host.querySelector('[data-dictation-engine]').click());
+      await fill('1');
+      await start();
+      await fill('10');
+      await act(async () => captures[0].send('wrong', false));
+      expect(input().value).toBe('10');
+      await act(async () => captures[0].send('cm'));
+      expect(input().value).toBe('10 cm');
+      expect(await voice(p, 'check')).toMatchObject({ ok: true, correct: true });
+      expect(release).toHaveBeenCalledTimes(1);
+      await act(async () => captures[0].send('inches'));
+      expect(input().value).toBe('10 cm');
+      expect(api.read(p.draftNamespace).items['q-0'].response).toBe('10 cm');
+      expect(p.onSubmitLiveAnswer).toHaveBeenCalledTimes(1);
+    } finally {
+      window.AlloFlowVoice = oldVoice;
+      window.SpeechRecognition = previous;
+    }
+  });
+});
+
 describe('Numeric voice feedback identifies checking problems accurately', () => {
   it.each(['unavailable', 'invalid-key'])('shares the visible %s message and retains the response without scoring it', async reason => {
     const p = props({ q: { ...question, numericSettings: { allowEquivalentUnits: true }, ...(reason === 'invalid-key' ? { correctValue: '' } : {}) } });

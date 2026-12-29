@@ -21,6 +21,7 @@ describe('Help in the compact header bar', () => {
     expect(block).toMatch(/<span className="allo-compact-help-label [^"]+">\{helpMenuTitle\}<\/span>/);
     expect(block).toContain('{helpMenu}');
     expect(block).toContain('data-compact-help-tip');
+    expect(block).toMatch(/showHelpOnboarding && !isHelpMode && !lessonMapMode && \(\s*<button[^>]*data-compact-help-tip/);
     expect(block).toContain('onClick={dismissHelpOnboarding}');
     expect(block).toContain('{guidedResumeChip}');
   });

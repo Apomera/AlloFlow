@@ -280,7 +280,7 @@ describe('coaster lab — every load-time markup patch actually applies', () => 
     try { out = new Function(block + '\nreturn { html: CLAB_HTML };')(); }
     finally { String.prototype.replace = original; }
     expect(misses).toEqual([]);
-    expect(out.html.includes('camera: orbit → onboard → chase → scenic, and pick')).toBe(true);
+    expect(out.html.includes('camera: orbit → onboard → chase → scenic → trackside, and pick')).toBe(true);
     expect(out.html.includes('car?s')).toBe(false);
   });
 });

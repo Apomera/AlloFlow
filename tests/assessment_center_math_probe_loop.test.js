@@ -157,7 +157,8 @@ describe('inbound: a completed standardized probe reaches probe history', () => 
 describe('the Math DCPM trend is scoped to the student it is shown under', () => {
   it('reads that student probe history, not a device-global array', () => {
     // Own-property, array-only read of THIS student's history (prototype-safe).
-    expect(ac).toContain('const mathDcpmData = _saOwnArr(probeHistory, selectedStudent.name)');
+    expect(ac).toContain('const mathDcpmData = saMeasuredRows(saGoalRecords(selectedStudent, _saOwnArr(probeHistory, selectedStudent.name)), rtiGoals?.[selectedStudent.name])');
+    expect(ac).toContain(".filter(({ row }) => row.code === 'math_dcpm').map(({ row }) => row.value)");
     expect(ac).toContain("Object.prototype.hasOwnProperty.call(obj, key) && Array.isArray(obj[key])) ? obj[key] : [];");
     expect(ac).toContain('renderSparkline(mathDcpmData, "#f59e0b")');
     expect(ac).toContain('mathDcpmData.length >= 2 &&');

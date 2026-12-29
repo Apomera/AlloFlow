@@ -7,11 +7,12 @@
  * and aborts every external request via Playwright context.route().
  *
  * Usage:
- *   node dev-tools/audit_hub_axe.cjs [--kit <name>] [--json]
+ *   node dev-tools/audit_hub_axe.cjs [--kit <name>] [--json] [--mobile]
+ *   --mobile checks a 320px viewport and flags wrapped amounts in data cells.
  *
  * Exit codes:
  *   0 — zero concrete axe-core violations across all audited hub pages
- *   1 — one or more concrete axe-core violations detected
+ *   1 — axe-core violations or a requested mobile layout check failed
  *   2 — missing dependency, invalid kit, or runtime failure
  */
 
@@ -27,6 +28,15 @@ const HUB_TARGETS = [
   'index.html',
   'BEFORE_AFTER_DEMO.html',
   'REQUEST_ACCESSIBLE_COPY.html',
+  'caregiver.html',
+  'caregiver-pilot.html',
+  'caregiver-field-guide.html',
+  'facility-practice.html',
+  'chart-review.html',
+  'remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html',
+  'remediated_documents/cutler_disability_doc1/03_VALIDATION_SUMMARY.html',
+  'executive_analytics.html',
+  'all_documents_index.html',
 ];
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -152,12 +162,14 @@ async function runAudit(opts = {}) {
   let totalIncomplete = 0;
   let totalPasses = 0;
   let totalBlockedRequests = 0;
+  let mobileIssues = 0;
+  const viewport = { width: opts.mobile ? 320 : 1280, height: 800 };
 
   const browser = await chromium.launch({ headless: true });
   try {
     for (const entry of kitTargets) {
       const { server, origin } = await startStaticLoopbackServer(entry.kitDir);
-      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true });
+      const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
       let blockedInKit = 0;
       await context.route('**/*', (route) => {
         const url = route.request().url();
@@ -175,13 +187,35 @@ async function runAudit(opts = {}) {
           page.on('pageerror', (err) => consoleErrors.push(String(err.message || err)));
           try {
             const t0 = Date.now();
-            const url = `${origin}/${encodeURIComponent(file)}`;
+            const url = `${origin}/${file.split('/').map(encodeURIComponent).join('/')}`;
             await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
             const cspMeta = await page.evaluate(() => {
               const el = document.querySelector('meta[http-equiv="Content-Security-Policy" i]');
               return el ? el.getAttribute('content') : null;
             });
-            await page.addScriptTag({ content: axeSource });
+            // Let the page enforce its own policy, including any pinned script.
+            // Inject the local accessibility engine through Playwright's evaluation context.
+            await page.evaluate(axeSource);
+            const largeText = opts.mobile && file === 'caregiver.html';
+            if (largeText) {
+              const toggle = page.getByRole('button', { name: 'Large text' });
+              await toggle.click({ timeout: 5000 });
+              if (await toggle.getAttribute('aria-pressed') !== 'true') throw new Error('Large text did not activate');
+            }
+            const layout = opts.mobile ? await page.evaluate(() => {
+              const overflowPx = Math.max(0, document.documentElement.scrollWidth - innerWidth);
+              // A table can fit the viewport while the last digit wraps to another line.
+              const amounts = Array.from(document.querySelectorAll('td')).filter(cell =>
+                cell.getClientRects().length && /^\$[\d,]+(?:\.\d+)?$/.test(cell.textContent.trim()));
+              const wrappedAmounts = amounts.filter(cell => {
+                const range = document.createRange();
+                range.selectNodeContents(cell);
+                const boxes = Array.from(range.getClientRects()).filter(rect => rect.width > 0);
+                return boxes.some(rect => rect.top >= boxes[0].bottom);
+              }).length;
+              return { overflowPx, amountsChecked: amounts.length, wrappedAmounts };
+            }) : null;
+            if (layout && (layout.overflowPx || layout.wrappedAmounts)) mobileIssues++;
             const hasAxe = await page.evaluate(() => Boolean(window.axe && typeof window.axe.run === 'function'));
             if (!hasAxe) {
               throw new Error(`axe-core failed to initialize on ${entry.kit}/${file}`);
@@ -206,6 +240,7 @@ async function runAudit(opts = {}) {
               kit: entry.kit,
               file,
               cspMeta,
+              ...(layout ? { layout: { ...layout, largeText } } : {}),
               durationMs: Date.now() - t0,
               violationsCount: violations.length,
               passesCount,
@@ -238,6 +273,8 @@ async function runAudit(opts = {}) {
     totalPasses,
     totalIncomplete,
     totalBlockedRequests,
+    viewport,
+    mobileIssues,
     note: 'Automated axe-core pre-screen only (zero network egress). Human assistive-technology review remains required.',
     results,
   };
@@ -251,7 +288,7 @@ function main() {
     if (args[i] === '--json') asJson = true;
     else if (args[i] === '--kit' && args[i + 1]) kit = args[++i];
   }
-  runAudit({ kit })
+  runAudit({ kit, mobile: args.includes('--mobile') })
     .then((report) => {
       if (asJson) {
         process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
@@ -259,12 +296,13 @@ function main() {
         console.log(`Hub axe-core audit (${report.tags.join(', ')}): ${report.pagesAudited} page(s) across ${report.kitsAudited} kit(s) | violations=${report.totalViolations}, incomplete=${report.totalIncomplete}, passes=${report.totalPasses}, blockedExternal=${report.totalBlockedRequests}`);
         for (const r of report.results) {
           console.log(`  - ${r.kit}/${r.file}: violations=${r.violationsCount}, incomplete=${r.incompleteCount}, passes=${r.passesCount}`);
+          if (r.layout) console.log(`      320px overflow=${r.layout.overflowPx}px, wrapped amounts=${r.layout.wrappedAmounts}/${r.layout.amountsChecked}, large text=${r.layout.largeText}`);
           for (const v of r.violations) {
             console.log(`      [${v.impact || 'unknown'}] ${v.id} (${v.nodesCount} node(s)): ${v.help}`);
           }
         }
       }
-      if (report.totalViolations > 0) process.exitCode = 1;
+      if (report.totalViolations > 0 || report.mobileIssues > 0) process.exitCode = 1;
     })
     .catch((err) => {
       console.error(`audit_hub_axe error: ${err && err.message ? err.message : err}`);

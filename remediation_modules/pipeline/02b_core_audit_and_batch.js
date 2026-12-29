@@ -1569,8 +1569,9 @@
     // Like Office: no visual layer to send Vision, so the initial audit is
     // deterministic + axe-only and says so. Structure (headings, lists) gets
     // CREATED during Fix & Verify — a raw transcript legitimately starts low.
-    const _transcriptText = decodeTranscriptPayload(base64Data);
-    if (_transcriptText !== null) {
+    const _converted = _readConvertedSource(base64Data, (options && options.fileName) || _runFile?.name);
+    if (_converted) {
+      const _transcriptText = _converted.text;
       try {
         const _paras = _transcriptText.split(/\n\n+/).map((p) => p.trim()).filter(Boolean);
         // Dual-track digests carry '## ' section headings — honor them so the
@@ -1614,7 +1615,10 @@
         const result = {
           documentDigest: _runDocumentDigest,
           score: _tAxe && typeof _tAxe.score === 'number' ? _tAxe.score : -1,
-          summary: 'AI-transcribed recording (' + _words.toLocaleString() + ' words). This initial check is rule-based only — there is no visual layer to audit. Run Make Accessible / Fix & Verify to structure the transcript (headings, paragraphs, emphasis) and unlock every export, including the typeset tagged PDF. Review the transcript for transcription errors before distributing.',
+          sourceKind: _converted.kind, sourceMimeType: 'text/plain',
+          summary: ({ spreadsheet: 'Spreadsheet', text: 'Text document', markdown: 'Markdown document', delimited: 'Delimited text', transcript: 'Recording transcript' })[_converted.kind]
+            + ' (' + _words.toLocaleString() + ' words). This initial check covers the extracted text. Run Make Accessible to check its structure and export it.'
+            + (_converted.kind === 'transcript' ? ' Review the transcript against the recording before distributing.' : ''),
           critical: [], serious: [], moderate: [],
           minor: _tAxe ? (_tAxe.minor || []) : [],
           passes: _tAxe ? (_tAxe.passes || []).slice(0, 10) : [],
@@ -3848,13 +3852,17 @@ Extract all readable text from this educational document.
 Return ONLY the extracted text.`;
     try {
       let extractedText = '';
+      const convertedSource = _readConvertedSource(_base64, _file?.name);
+      const canReadPdf = !convertedSource && !/\.(?:docx|pptx)$/i.test(_file?.name || '');
 
       // ── Deterministic extraction first (zero AI, zero truncation) ──
       try {
         const _fn = _file?.name || '';
         const _isDocx = /\.docx$/i.test(_fn);
         const _isPptx = /\.pptx$/i.test(_fn);
-        if (_isDocx) {
+        if (convertedSource) {
+          extractedText = convertedSource.text;
+        } else if (_isDocx) {
           setGenerationStep('Extracting DOCX text deterministically...');
           const det = await extractDocxTextDeterministic(_base64);
           if (det && det.sourceCharCount > 50) { extractedText = det.fullText; warnLog(`[ProceedTransform Det] DOCX → ${det.sourceCharCount} chars`); }
@@ -3879,7 +3887,8 @@ Return ONLY the extracted text.`;
       }
 
       // ── Vision OCR fallback (only if deterministic didn't yield text) ──
-      if (!extractedText || extractedText.length < 50) {
+      if (!canReadPdf && !extractedText) throw new Error('No readable text was found. Export the original to PDF and try again.');
+      if (canReadPdf && (!extractedText || extractedText.length < 50)) {
       // Large PDF chunking (>5MB) or if audit found many pages
       if (_file && _file.size > 5 * 1024 * 1024) {
         const sizeMB = (_file.size / (1024 * 1024)).toFixed(1);
@@ -3906,7 +3915,7 @@ Return ONLY the extracted text.`;
       } // end Vision OCR fallback
 
       // ── Quality/Accuracy Verification ──
-      if (extractedText && extractedText.length > 100) {
+      if (canReadPdf && extractedText && extractedText.length > 100) {
         setGenerationStep('Verifying extraction accuracy...');
         try {
           const verifyResult = await callGeminiVision(
@@ -3938,7 +3947,7 @@ Return ONLY JSON: {"quality": N, "issues": "description or null", "missingConten
       }
 
       // ── Image Extraction ──
-      if (extractedText && _base64) {
+      if (canReadPdf && extractedText && _base64) {
         setGenerationStep('Checking for extractable images...');
         try {
           const imageResult = await callGeminiVision(

@@ -440,5 +440,5 @@ describe('Sprint 50: Sealed QR Offline Quiz, In-Tab ZIP Picker on Open, Drive Hu
     } finally {
       rmSync(work, { recursive: true, force: true });
     }
-  });
+  }, 90000); // Includes building both sites and checking them over local HTTP.
 });

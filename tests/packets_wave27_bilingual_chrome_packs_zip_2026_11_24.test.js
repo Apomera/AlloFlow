@@ -187,7 +187,7 @@ describe('Wave 27 — Offline Filtered Starter Pack Bundle (.zip) on packets-pac
     expect(js).not.toMatch(/\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|\bdocument\.write\b/);
     expect(js).not.toMatch(BRITISH);
     expect(html).toContain('<script src="packets_zip.js" defer></script>');
-    expect(html).toContain('<span id="file-count">twenty-two</span>');
+    expect(html).toContain('<span id="file-count">twelve</span>');
 
     const dom = new JSDOM(html, {
       url: 'https://packets.test/packets-packs.html',

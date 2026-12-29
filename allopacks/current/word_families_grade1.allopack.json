@@ -106,6 +106,40 @@
             "label": "I found two rhyming words in a book and said them out loud",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "wf-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "wf-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "wf-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "wf-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "wf-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "wf-memory",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "wf-faq",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "wf-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "1st Grade • 4 goals • find a rhyme in a book"
@@ -140,7 +174,85 @@
               "decorative": false,
               "imagenPrompt": "Square text-free educational illustration in tactile felt applique and stitched fabric style. A friendly orange cat sits on a teal woven mat beside a separate broad-brimmed purple hat. All three objects clear and fully visible, ivory background. No people, no letters, no numbers. Teach cat, hat, mat through recognizable objects. Simple fabric shapes, not photorealistic.",
               "caption": "Cat, hat and mat share the written ending at and rhyme in the pronunciation used here. Read the words in the app and blend their sounds; do not guess a word from the picture alone.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1g3b-425313b5",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "read-cat",
+                  "label": "Read cat",
+                  "description": "Look at the word cat. It starts with c and ends with the letters a and t.",
+                  "x": 34,
+                  "y": 34,
+                  "check": {
+                    "resourceRef": "wf-quiz",
+                    "itemKey": "question-b3815e99a2"
+                  },
+                  "reading": {
+                    "resourceRef": "wf-reading",
+                    "cue": "Read this word",
+                    "glossaryRef": "wf-glossary",
+                    "term": "Word"
+                  },
+                  "practice": {
+                    "question": "Which word ends like cat?",
+                    "first": "Cap",
+                    "second": "Bat",
+                    "correctIndex": 1,
+                    "hint": "Compare the last two letters of each word with cat."
+                  }
+                },
+                {
+                  "id": "from-cat-to-hat",
+                  "label": "From cat to hat",
+                  "description": "The purple hat gives a clue to meaning. Look at the words cat and hat to see the change.",
+                  "x": 77,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "wf-quiz",
+                    "itemKey": "question-22fc7f8de1"
+                  },
+                  "reading": {
+                    "resourceRef": "wf-reading",
+                    "cue": "Cat and hat rhyme",
+                    "glossaryRef": "wf-glossary",
+                    "term": "Start"
+                  },
+                  "practice": {
+                    "question": "Which letter changes when cat becomes hat?",
+                    "first": "The last letter",
+                    "second": "The first letter",
+                    "correctIndex": 1,
+                    "hint": "Keep a and t together. Find what is left."
+                  }
+                },
+                {
+                  "id": "mat-on-the-floor",
+                  "label": "Mat on the floor",
+                  "description": "The cat sits on a mat. Say mat and hat, or ask someone to model them.",
+                  "x": 37,
+                  "y": 79,
+                  "check": {
+                    "resourceRef": "wf-quiz",
+                    "itemKey": "question-b3815e99a2"
+                  },
+                  "reading": {
+                    "resourceRef": "wf-reading",
+                    "cue": "hat, bat, mat",
+                    "glossaryRef": "wf-glossary",
+                    "term": "Rhyme"
+                  },
+                  "practice": {
+                    "question": "What ending do mat and hat share?",
+                    "first": "it",
+                    "second": "at",
+                    "correctIndex": 1,
+                    "hint": "Read from the vowel to the end of each word."
+                  }
+                }
+              ]
             },
             {
               "id": "wfx-lesson-2",
@@ -439,7 +551,61 @@
               "decorative": false,
               "imagenPrompt": "Square text-free educational illustration in tactile felt applique and stitched fabric style. A pink pig uses its snout to dig a small patch of loose brown soil. A distinct forked twig rests beside the hole. Large simple clear objects on ivory backdrop. No people, lettering, numbers or watermark. Show pig, dig, twig without labels; no tools held by pig.",
               "caption": "Pig, dig and twig share the ending ig. The scene cues meanings; decoding the written words supplies their sounds.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-1873-9c466b3e",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "read-pig",
+                  "label": "Read pig",
+                  "description": "Say the sounds in pig. The ending is ig.",
+                  "x": 34,
+                  "y": 41,
+                  "check": {
+                    "resourceRef": "wf-quiz",
+                    "itemKey": "question-41767a0e23"
+                  },
+                  "reading": {
+                    "resourceRef": "wf-reading",
+                    "cue": "Check the whole word",
+                    "glossaryRef": "wf-glossary",
+                    "term": "Chunk"
+                  },
+                  "practice": {
+                    "question": "Which word has the same ending as pig?",
+                    "first": "Dig",
+                    "second": "Dip",
+                    "correctIndex": 0,
+                    "hint": "Check the final letter as well as the vowel."
+                  }
+                },
+                {
+                  "id": "a-twig",
+                  "label": "A twig",
+                  "description": "A twig is a little stick. The word twig starts with two letters before ig.",
+                  "x": 83,
+                  "y": 77,
+                  "check": {
+                    "resourceRef": "wf-quiz",
+                    "itemKey": "question-41767a0e23"
+                  },
+                  "reading": {
+                    "resourceRef": "wf-reading",
+                    "cue": "A vowel letter",
+                    "glossaryRef": "wf-glossary",
+                    "term": "Vowel"
+                  },
+                  "practice": {
+                    "question": "Which word belongs with twig?",
+                    "first": "Big",
+                    "second": "Bag",
+                    "correctIndex": 0,
+                    "hint": "Look at the vowel right before g."
+                  }
+                }
+              ]
             },
             {
               "id": "wfx-lesson-6",
@@ -577,7 +743,62 @@
               "altSource": "vision",
               "altHash": "img-1un-af77eab1",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-1un-af77eab1",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "change-the-start",
+                  "label": "Change the start",
+                  "description": "The short boxes stand for different starts. Imagine putting m in front of op.",
+                  "x": 25,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "wf-quiz",
+                    "itemKey": "question-22fc7f8de1"
+                  },
+                  "reading": {
+                    "resourceRef": "wf-reading",
+                    "cue": "Try hop, mop",
+                    "glossaryRef": "wf-glossary",
+                    "term": "Start"
+                  },
+                  "practice": {
+                    "question": "What word do m and op make?",
+                    "first": "Map",
+                    "second": "Mop",
+                    "correctIndex": 1,
+                    "hint": "Keep the o in op when you put the parts together."
+                  }
+                },
+                {
+                  "id": "keep-the-ending",
+                  "label": "Keep the ending",
+                  "description": "The long boxes stand for the part that stays the same. Think of hop, top and pop.",
+                  "x": 59,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "wf-quiz",
+                    "itemKey": "question-2bf3ba319e"
+                  },
+                  "reading": {
+                    "resourceRef": "wf-reading",
+                    "cue": "The ending is op",
+                    "glossaryRef": "wf-glossary",
+                    "term": "Pattern"
+                  },
+                  "practice": {
+                    "question": "What letters go in every long box for those words?",
+                    "first": "op",
+                    "second": "ot",
+                    "correctIndex": 0,
+                    "hint": "Cover the first letter in each word and read what is left."
+                  }
+                }
+              ]
             },
             {
               "id": "wf-memory-visual-reference-2",
@@ -729,7 +950,8 @@
               "can"
             ],
             "correctAnswer": "mat",
-            "conceptLabel": "same ending, same family"
+            "conceptLabel": "same ending, same family",
+            "studyKey": "question-b3815e99a2"
           },
           {
             "type": "mcq",
@@ -741,7 +963,8 @@
               "p"
             ],
             "correctAnswer": "op",
-            "conceptLabel": "the chunk is the ending"
+            "conceptLabel": "the chunk is the ending",
+            "studyKey": "question-2bf3ba319e"
           },
           {
             "type": "mcq",
@@ -753,7 +976,8 @@
               "twig"
             ],
             "correctAnswer": "bag",
-            "conceptLabel": "same ending, same family"
+            "conceptLabel": "same ending, same family",
+            "studyKey": "question-41767a0e23"
           },
           {
             "type": "mcq",
@@ -765,7 +989,8 @@
               "Add a letter to the end of the word"
             ],
             "correctAnswer": "Change the front and keep the ending",
-            "conceptLabel": "swap the front"
+            "conceptLabel": "swap the front",
+            "studyKey": "question-22fc7f8de1"
           },
           {
             "type": "mcq",
@@ -875,6 +1100,36 @@
                   "position": "center",
                   "anchorX": 45,
                   "anchorY": 68
+                }
+              ],
+              "explore": {
+                "imageHash": "img-6xv-5d81b046",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "two-sounds-at-the-start",
+                  "label": "Two sounds at the start",
+                  "description": "The two dots can stand for s and t. In stop you can hear both sounds before op.",
+                  "x": 35,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "wf-quiz",
+                    "itemKey": "question-22fc7f8de1"
+                  },
+                  "reading": {
+                    "resourceRef": "wf-reading",
+                    "cue": "make a blend",
+                    "glossaryRef": "wf-glossary",
+                    "term": "Blend"
+                  },
+                  "practice": {
+                    "question": "Which word starts with a blend of s and t?",
+                    "first": "Stop",
+                    "second": "Shop",
+                    "correctIndex": 0,
+                    "hint": "Say each beginning slowly. In sh, two letters make one sound."
+                  }
                 }
               ]
             },

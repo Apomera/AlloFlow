@@ -83,7 +83,8 @@ describe('MathView stable and privacy-safe contracts', () => {
 
   it('uses stable problem keys for rendered and student-owned state', () => {
     expect(viewSource).toContain('key={problem.__viewKey}');
-    expect(viewSource).toContain('var resourceStudentResponses = _mathSafeShallowCopy(studentResponses[mathResourceId]);');
+    // A fresh self-grade sheet must not inherit a practice answer or its support history.
+    expect(viewSource).toContain('var resourceStudentResponses = mathSelfGradeMode ? {} : _mathSafeShallowCopy(studentResponses[mathResourceId]);');
     expect(viewSource).toContain('var getMathCheckResult = problemKey => {');
     expect(viewSource).toContain("_mathRequestActivity('check', mathResourceId, problemKey) === false");
     expect(viewSource).toContain('resourceStudentResponses[problem.__viewKey]');

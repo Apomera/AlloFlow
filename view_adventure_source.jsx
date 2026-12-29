@@ -127,8 +127,114 @@ function adventureStorybookXpNeeded(state, minimumXP) {
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.AdventureStorybookGate = { xpEarned: adventureXpEarned, xpNeeded: adventureStorybookXpNeeded };
 
+// A private end-of-episode note. A vote, automated evaluation and a student's
+// own explanation are separate, even when the teacher is leading the story.
+function AdventureEpisodeNote({ journal, state, social, prompt, t }) {
+  const label = (key, fallback) => adventureSettingsText(t, 'recap_' + key, fallback);
+  const field = React.useId();
+  const prior = _offlineEntry((findOfflineReflection(journal.history, journal.book.id) || { data: {} }).data.reflections, 'ending');
+  const [draft, setDraft] = React.useState(() => journal.book.draft || journal.book.lastSaved || {
+    text: prior?.text || '', turn: '', paragraph: '', quote: ''
+  });
+  const [saved, setSaved] = React.useState(!!prior && !journal.book.draft);
+  const change = patch => {
+    const next = { ...draft, ...patch };
+    journal.book.draft = next;
+    setDraft(next);
+    setSaved(false);
+  };
+  const turns = React.useMemo(() => {
+    if (journal.shared || !Array.isArray(state.history)) return [];
+    const points = [];
+    let next = state.currentScene;
+    for (let i = state.history.length - 1; i >= 0 && points.length < 50; --i) {
+      const item = state.history[i];
+      if (item?.type === 'scene') next = item;
+      if (item?.type === 'choice' && typeof item.text === 'string' && item.text.trim()) {
+        points.unshift({ label: _offlineStr(item.text, 300), next: _offlineStr(next?.text, 500) });
+      }
+    }
+    return points;
+  }, [state.history, state.currentScene, journal.shared]);
+  const choice = draft.turn !== '' && turns[Number(draft.turn)];
+  const paragraphs = React.useMemo(() => {
+    const api = typeof window !== 'undefined' && window.AlloModules?.AdventureRubric;
+    const source = state.readingSource?.text;
+    if (!source || journal.hideSource || typeof api?.formatNumberedSource !== 'function') return [];
+    return api.formatNumberedSource(source, 28000).paragraphs || [];
+  }, [state.readingSource?.text, journal.hideSource]);
+  const paragraph = paragraphs.find(p => String(p.num) === draft.paragraph);
+  const lines = React.useMemo(() => paragraph ? offlineQuoteLines(paragraph.text) : [], [paragraph]);
+  const citation = paragraph && lines.includes(draft.quote) ? { paragraph: paragraph.num, quote: draft.quote } : null;
+  const save = () => {
+    if (saved || !draft.text.trim()) return;
+    const context = { shared: journal.shared, social: !!social };
+    if (choice) context.decision = choice;
+    if (citation) context.citation = citation;
+    const title = _offlineStr(state.readingSource?.title, 120) || label('episode_note', 'Adventure reflection');
+    if (saveAdventureReflection(journal.setHistory, journal.book.id, title,
+        { id: 'ending', text: journal.shared ? '' : state.currentScene?.text || '' }, draft.text, t, { episode: context })) {
+      journal.book.lastSaved = draft;
+      journal.book.draft = null;
+      setSaved(true);
+    }
+  };
+  return <details data-adventure-episode-note onKeyDown={e => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mt-3 min-w-0 border-t border-[var(--av-line)]" style={{ overflowWrap: 'anywhere' }}>
+    <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-[var(--av-accent)]">
+      {label('write_note', 'Write my own reflection')}
+    </summary>
+    <div className="grid min-w-0 gap-3 pt-1">
+      {journal.shared && <p className="m-0 text-sm">{label('own_opinion', 'The class made a choice together. You can disagree. Only your own explanation goes in this reflection.')}</p>}
+      {turns.length > 0 && <label className="grid min-w-0 gap-1 text-sm font-bold">
+        {label('decision_select', 'Look back at a decision')}
+        <select value={draft.turn} data-recap-decision className={OFFLINE_FIELD + ' min-w-0'} onChange={e => change({ turn: e.target.value })}>
+          <option value="">{label('whole_story', 'The whole story')}</option>
+          {turns.map((turn, i) => <option key={i} value={i}>{i + 1} · {turn.label}</option>)}
+        </select>
+      </label>}
+      {choice?.next && <blockquote className="m-0 text-sm" data-recap-consequence>
+        <strong>{label('what_followed', 'What happened next')}</strong>
+        <p dir="auto">{choice.next}</p>
+      </blockquote>}
+      {paragraphs.length > 0 && <>
+        <label className="grid min-w-0 gap-1 text-sm font-bold">
+          {label('find_source', 'Add evidence from the reading (optional)')}
+          <select value={draft.paragraph} data-recap-paragraph className={OFFLINE_FIELD + ' min-w-0'}
+            onChange={e => change({ paragraph: e.target.value, quote: '' })}>
+            <option value="">{label('no_detail', 'No passage selected')}</option>
+            {paragraphs.map(p => <option key={p.num} value={p.num}>{p.label} · {p.text.slice(0, 80)}</option>)}
+          </select>
+        </label>
+        {paragraph && <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0" data-recap-evidence>
+          <legend className="text-sm font-semibold">{label('pick_line', 'Choose the line that supports your thinking.')}</legend>
+          {lines.map((line, i) => <button key={i} type="button" aria-pressed={draft.quote === line}
+            onClick={() => change({ quote: draft.quote === line ? '' : line })}
+            className={OFFLINE_SECONDARY + ' text-left font-normal'} dir="auto">
+            {draft.quote === line && <span aria-hidden="true">✓</span>}{line}
+          </button>)}
+        </fieldset>}
+      </>}
+      {prior?.firstText && <div className="text-sm">
+        <strong>{label('first_note', 'My first thought')}</strong>
+        <p dir="auto" className="whitespace-pre-wrap">{_offlineStr(prior.firstText, 1000)}</p>
+      </div>}
+      <label htmlFor={field} className="text-sm font-semibold">{social
+        ? label('consider_view', 'How might someone else see it? What could you ask them, or try next?') : prompt}</label>
+      <textarea id={field} rows={4} maxLength={1000} dir="auto" aria-describedby={field + '-count'}
+        className={OFFLINE_FIELD} value={draft.text} onChange={e => change({ text: e.target.value })} />
+      <span id={field + '-count'} className="text-xs text-[var(--av-muted)] tabular-nums">{draft.text.length} / 1000</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" data-recap-save className={OFFLINE_SECONDARY} disabled={saved || !draft.text.trim()} onClick={save}>
+          {prior ? label('save_revision', 'Save revision') : label('save_note', 'Save to my work')}
+        </button>
+        <span role="status" className="text-xs text-[var(--av-muted)]">{saved ? label('saved_note', 'Saved to your work.') : label('unscored', 'For reflection only. No score.')}</span>
+      </div>
+    </div>
+  </details>;
+}
+
 function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, social,
-  minimumXP, isProcessing, onExport, onSequel, canContinue = true }) {
+  minimumXP, isProcessing, onExport, onSequel, canContinue = true, journal }) {
   if (!state.isGameOver) return null;
   const label = (key, fallback) => adventureSettingsText(t, 'recap_' + key, fallback);
   const _isDefeat = adventureEpisodeDepleted(state);
@@ -244,6 +350,8 @@ function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, socia
     <div className="rounded-xl border-l-[3px] border-[var(--av-accent)] bg-[var(--av-wash)] p-3">
       <p className="text-xs font-bold text-[var(--av-accent)] mb-2">{label('reflect', 'Take one idea with you')}</p>
       <p className="text-sm leading-relaxed">{label(prompt[0], prompt[1])}</p>
+      {journal && !!state.isImmersiveMode === immersive && <AdventureEpisodeNote key={journal.book.id} journal={journal}
+        state={state} social={social} prompt={label(prompt[0], prompt[1])} t={t} />}
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {portfolio && (portfolio.hasRubricData || portfolio.choiceEvaluatedCount > 0) && <button type="button" data-adventure-download-portfolio onClick={downloadWritingPortfolio} disabled={busy} className={buttonClass}>
@@ -493,6 +601,14 @@ function AdventureJourneyNotebook({ history, t, theme, immersive = false, render
   const decisions = entries.filter(entry => entry.type === 'choice').length;
   return <details ref={notebookRef} data-adventure-notebook style={adventureVisualTokens(theme, immersive)}
     onToggle={event => setExpanded(event.currentTarget.open)}
+    onKeyDown={event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.open = false;
+      setExpanded(false);
+      event.currentTarget.querySelector('summary')?.focus();
+    }}
     className="w-full max-w-4xl mx-auto rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)] min-w-0 shadow-[var(--av-shadow)]">
     <summary className="list-none cursor-pointer min-h-11 p-4 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] [&::-webkit-details-marker]:hidden">
       <span className="flex items-center gap-3">
@@ -563,6 +679,8 @@ function useAdventureDialogFocus(isOpen, dialogRef, onClose) {
       event.__alloAdvDialogHandled = true;
       if (!isTopTrap()) return;
       if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Escape' && document.querySelector('[data-allo-reading-settings]')) return;
+      try { if (event.key === 'Escape' && event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
       if (event.key === 'Escape') { event.preventDefault(); closeHandlerRef.current(); return; }
       if (event.key !== 'Tab') return;
       var focusable = getFocusable();
@@ -1066,6 +1184,8 @@ function AdventureView(props) {
       if (!isTopTrap()) return;
       if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        if (document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
         closeFullIllustration();
@@ -1337,6 +1457,16 @@ function AdventureView(props) {
   var immersiveInventoryRef = React.useRef(null);
   var immersiveInventoryButtonRef = React.useRef(null);
   var autoOpenedRecapRef = React.useRef(false);
+  // Keep the same personal note when switching between reading and immersive
+  // mode. Never use a class code, an access token or the child's name as its ID.
+  var episodeBook = React.useMemo(function () {
+    if (!adventureState.isGameOver || isTeacherMode || typeof props.setHistory !== 'function') return null;
+    return { id: 'episode-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) };
+  }, [adventureState.isGameOver, activeSessionCode, isTeacherMode, adventureState.turnCount, typeof props.setHistory]);
+  var episodeJournal = episodeBook && {
+    book: episodeBook, history: props.history, setHistory: props.setHistory, shared: !!activeSessionCode,
+    hideSource: (adventureState.rigorConfig || props.adventureRigorConfig || {}).showSourceDrawer === false
+  };
   useAdventureDialogFocus(showLedger, ledgerDialogRef, handleSetShowLedgerToFalse);
   useAdventureDialogFocus(!!selectedInventoryItem, inventoryDialogRef, handleSetSelectedInventoryItemToNull);
   React.useEffect(() => {
@@ -1366,6 +1496,8 @@ function AdventureView(props) {
       if (event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (typeof window !== 'undefined' && Array.isArray(window.__alloFocusTrapStack) && window.__alloFocusTrapStack.length > 0) return;
       if (event.key === 'Escape') {
+        if (document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
         setShowImmersiveInventory(false);
@@ -1644,7 +1776,7 @@ function AdventureView(props) {
           </section>
         )}
         {hasSourceDrawer && (
-          <details data-adventure-choice-source-drawer className="rounded-xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)]">
+          <details data-adventure-choice-source-drawer onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="rounded-xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)]">
             <summary className="min-h-11 px-3 py-2 cursor-pointer text-xs font-bold flex flex-wrap items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-xl">
               <span>📖 Source Reading ({numberedSrc.paragraphs.length} paragraph{numberedSrc.paragraphs.length === 1 ? '' : 's'} — check evidence before choosing)</span>
               <span className="flex items-center gap-2">
@@ -1868,7 +2000,7 @@ function AdventureView(props) {
     var insertIntoDraft = function (snippet) {
       if (typeof setAdventureTextInput !== 'function') return;
       var el = adventureInputRef && adventureInputRef.current;
-      var hasSel = el && typeof el.selectionStart === 'number' && typeof el.selectionEnd === 'number';
+      var hasSel = el && typeof el.selectionStart === 'number' && typeof el.selectionEnd === 'number' && ((typeof document !== 'undefined' && document.activeElement === el) || el.selectionStart > 0 || el.selectionEnd > 0);
       var start = hasSel ? el.selectionStart : null;
       var end = hasSel ? el.selectionEnd : null;
       var nextCursorPos = null;
@@ -1960,9 +2092,29 @@ function AdventureView(props) {
         </div>
       )}
       {(numberedSource || activeRubric || isRigorous) && (
-        <div className="flex flex-col gap-2">
+        <div
+          data-adventure-writing-tools="true"
+          onKeyDown={function (e) {
+            if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (e.target && e.target.tagName === 'SUMMARY' && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End')) {
+              var summaries = Array.from(e.currentTarget.querySelectorAll(':scope > details > summary'));
+              var idx = summaries.indexOf(e.target);
+              if (idx >= 0 && summaries.length >= 2) {
+                var nextIdx = idx;
+                if (e.key === 'ArrowDown') nextIdx = (idx + 1) % summaries.length;
+                else if (e.key === 'ArrowUp') nextIdx = (idx - 1 + summaries.length) % summaries.length;
+                else if (e.key === 'Home') nextIdx = 0;
+                else if (e.key === 'End') nextIdx = summaries.length - 1;
+                e.preventDefault();
+                e.stopPropagation();
+                try { summaries[nextIdx].focus(); } catch (_) {}
+              }
+            }
+          }}
+          className="flex flex-col gap-1.5"
+        >
           {numberedSource && numberedSource.paragraphs.length > 0 && (
-            <details data-adventure-source-drawer className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2">
+            <details data-adventure-source-drawer onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2">
               <summary className="cursor-pointer min-h-11 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg">
                 <span>📖 Source Reading ({numberedSource.paragraphs.length} paragraph{numberedSource.paragraphs.length === 1 ? '' : 's'}) — open to cite evidence</span>
                 {draftCitations.validRefs.length > 0 && (
@@ -2038,7 +2190,7 @@ function AdventureView(props) {
                           <span className="font-black text-[var(--av-accent)]">{block.label}</span>
                           {isCitedBlock && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-xs font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
                         </span>
-                        <button type="button" onClick={function () { insertIntoDraft('According to ' + block.label + ', '); }} className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {block.label}</button>
+                        <button type="button" onClick={function () { insertIntoDraft('According to ' + block.label + ', '); }} className="min-h-11 px-3 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {block.label}</button>
                       </div>
                       <p className="m-0 text-[var(--av-ink)]">{bt(block.text)}</p>
                     </div>;
@@ -2053,7 +2205,7 @@ function AdventureView(props) {
                           {para.heading && <span className="text-[11px] font-semibold text-[var(--av-muted)]">{bt(para.heading)}</span>}
                           {isCitedInDraft && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-xs font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
                         </span>
-                        <button type="button" onClick={function () { insertIntoDraft('According to ' + para.label + ', '); }} className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {para.label}</button>
+                        <button type="button" onClick={function () { insertIntoDraft('According to ' + para.label + ', '); }} className="min-h-11 px-3 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {para.label}</button>
                       </div>
                       <p className="m-0 text-[var(--av-ink)]">{bt(para.text)}</p>
                     </div>;
@@ -2063,7 +2215,7 @@ function AdventureView(props) {
             </details>
           )}
           {activeRubric && Array.isArray(activeRubric.criteria) && activeRubric.criteria.length > 0 && isRigorous && (
-            <details data-adventure-rubric-drawer className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2">
+            <details data-adventure-rubric-drawer onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2">
               <summary className="cursor-pointer min-h-11 flex items-center justify-between text-xs font-bold text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg">
                 <span>📋 Grading Rubric ({activeRubric.gradeLabel}{strictGrammarActive ? ' · Strict Grammar ' + grammarPct : ''})</span>
               </summary>
@@ -2087,11 +2239,44 @@ function AdventureView(props) {
             </details>
           )}
           {isRigorous && (
-            <details className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-2">
+            <details
+              data-adventure-starters-drawer
+              onKeyDown={function (e) {
+                if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return;
+                e.preventDefault();
+                e.stopPropagation();
+                e.currentTarget.open = false;
+                e.currentTarget.querySelector('summary')?.focus();
+              }}
+              className="rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 py-1.5"
+            >
               <summary className="cursor-pointer min-h-11 flex items-center justify-between text-xs font-bold text-[var(--av-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-lg">
                 <span>✍️ Optional academic sentence starters</span>
               </summary>
-              <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--av-line)] pt-2">
+              <div
+                data-adventure-starter-chips="true"
+                onKeyDown={function (e) {
+                  if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                  var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+                  if (btns.length < 2) return;
+                  var idx = btns.indexOf(e.target && e.target.closest ? e.target.closest('button') : null);
+                  if (idx < 0) return;
+                  var isRtl = false;
+                  try { isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(e.currentTarget).direction === 'rtl') || (typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl')); } catch (_) {}
+                  var nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+                  var prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+                  var nextIdx = idx;
+                  if (e.key === nextKey) nextIdx = (idx + 1) % btns.length;
+                  else if (e.key === prevKey) nextIdx = (idx - 1 + btns.length) % btns.length;
+                  else if (e.key === 'Home') nextIdx = 0;
+                  else if (e.key === 'End') nextIdx = btns.length - 1;
+                  else return;
+                  e.preventDefault();
+                  try { btns[nextIdx].focus(); } catch (_) {}
+                }}
+                className="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--av-line)] pt-2"
+              >
                 {academicStems.map(function (stem, sIdx) {
                   return <button key={sIdx} type="button" onClick={function () { insertIntoDraft(stem + ' '); }} className="min-h-11 px-2.5 py-1.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs text-start text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">↳ &ldquo;{stem}&rdquo;</button>;
                 })}
@@ -2173,7 +2358,7 @@ function AdventureView(props) {
                           if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                         }
                       }}
-                      className="shrink-0 min-h-8 px-2 py-0.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-accent)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                      className="shrink-0 min-h-11 px-3 py-1.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-xs font-bold text-[var(--av-accent)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
                     >{validRefJump ? ('Check ¶' + refNum) : 'Open reading'}</button>
                   )}
                 </li>;
@@ -2592,11 +2777,26 @@ function AdventureView(props) {
           <p className="m-0 opacity-75">Students can send written ideas privately to your device over P2P, or you can launch a Single / Top-3 Ranked Choice vote on the current scene choices.</p>
         )}
         <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200/70">
-          <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label="Voting method">
+          <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden" role="group" data-adventure-voting-method="true" aria-label="Voting method" onKeyDown={function (e) {
+            if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) { return !b.hidden && !b.closest('[hidden], [inert]'); });
+            var cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            var rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            var nextIdx = cur;
+            if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = btns.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+            else nextIdx = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            btns[nextIdx]?.focus();
+          }}>
             <button type="button" onClick={function () { setP2pBallotMode('single'); }} aria-pressed={p2pBallotMode === 'single'}
-              className={'px-2.5 py-1.5 font-bold ' + (p2pBallotMode === 'single' ? 'bg-teal-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')}>Single vote</button>
+              className={'min-h-11 px-3 py-1.5 font-bold ' + (p2pBallotMode === 'single' ? 'bg-teal-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')}>Single vote</button>
             <button type="button" onClick={function () { setP2pBallotMode('ranked3'); }} aria-pressed={p2pBallotMode === 'ranked3'}
-              className={'px-2.5 py-1.5 font-bold ' + (p2pBallotMode === 'ranked3' ? 'bg-teal-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')}>Top-3 Ranked (IRV)</button>
+              className={'min-h-11 px-3 py-1.5 font-bold ' + (p2pBallotMode === 'ranked3' ? 'bg-teal-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-50')}>Top-3 Ranked (IRV)</button>
           </div>
           <label className="inline-flex items-center gap-1 font-semibold">
             <span>⏱</span>
@@ -2686,18 +2886,33 @@ function AdventureView(props) {
             {sessionTimerLabel && <span data-adventure-vote-timer className="rounded-full bg-amber-100 px-2 py-0.5 font-black text-amber-900 tabular-nums">⏱ {sessionTimerLabel}</span>}
           </div>
           {isTeacherMode && typeof toggleDemocracyMode === 'function' && (
-            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Vote timer">
+            <div className="flex flex-wrap items-center gap-1" role="group" data-adventure-vote-timer-group="true" aria-label="Vote timer" onKeyDown={function (e) {
+              if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+              var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) { return !b.hidden && !b.closest('[hidden], [inert]'); });
+              var cur = btns.indexOf(e.target);
+              if (cur < 0 || btns.length < 2) return;
+              var rtl = false;
+              try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+              var nextIdx = cur;
+              if (e.key === 'Home') nextIdx = 0;
+              else if (e.key === 'End') nextIdx = btns.length - 1;
+              else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+              else nextIdx = (cur - 1 + btns.length) % btns.length;
+              e.preventDefault();
+              btns[nextIdx]?.focus();
+            }}>
               {[30, 60, 90].map(function (sec) {
                 return (
                   <button key={sec} type="button" data-adventure-timer-btn={sec}
                     onClick={function () { toggleDemocracyMode({ active: true, keepVotes: true, timerSeconds: sec }); }}
-                    className="min-h-8 rounded-md border border-teal-400/60 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+                    className="min-h-11 rounded-md border border-teal-400/60 bg-white/90 px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100"
                   >⏱ {sec}s</button>
                 );
               })}
               {sessionData?.democracy?.timerEndsAt ? (
                 <button type="button" onClick={function () { toggleDemocracyMode({ active: true, keepVotes: true, timerSeconds: 0 }); }}
-                  className="min-h-8 rounded-md border border-slate-300 bg-white/90 px-2 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100">Clear</button>
+                  className="min-h-11 rounded-md border border-slate-300 bg-white/90 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100">Clear</button>
               ) : null}
             </div>
           )}
@@ -2970,26 +3185,26 @@ function AdventureView(props) {
                         <div id="adventure-header-controls" className={headerCollapsed ? 'hidden' : 'flex flex-col gap-2'}>
                         <div data-adventure-toolbar className="grid grid-cols-2 sm:grid-cols-3 items-stretch gap-2 relative z-10 min-w-0 shrink-0 border-t border-[var(--av-line)] pt-2.5" role="group" aria-label={adventureSettingsText(t, 'header_tools', 'Story tools')}>
                             <button type="button"
-                                aria-label={t('adventure.ledger_tooltip')}
+                                aria-label={t('adventure.ledger_tooltip') || 'Story log'}
                                 onClick={handleSetShowLedgerToTrue}
                                 className="min-w-11 min-h-11 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors motion-reduce:transition-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] bg-[var(--av-surface)] text-[var(--av-ink)] border-[var(--av-control)] hover:bg-[var(--av-wash)]"
-                                title={t('adventure.ledger_tooltip')}
+                                title={t('adventure.ledger_tooltip') || 'Story log'}
                             >
                                 <BookOpen size={14} className="fill-current" aria-hidden="true"/>
-                                <span className="inline">{t('adventure.log_button')}</span>
+                                <span className="inline">{t('adventure.log_button') || 'Story log'}</span>
                             </button>
                             <button type="button"
-                                aria-label={adventureState.isImmersiveMode ? t('adventure.exit_immersive') : t('adventure.enter_immersive')}
+                                aria-label={adventureState.isImmersiveMode ? (t('adventure.exit_immersive') || 'Exit immersive view') : (t('adventure.enter_immersive') || 'Enter immersive view')}
                                 aria-pressed={adventureState.isImmersiveMode}
                                 onClick={handleToggleAdventureImmersive}
                                 className={`min-w-11 min-h-11 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors motion-reduce:transition-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] ${adventureState.isImmersiveMode ? 'bg-yellow-400 text-indigo-900 border-yellow-500 shadow-[0_0_10px_rgba(250,204,21,0.5)]' : 'bg-[var(--av-surface)] text-[var(--av-ink)] border-[var(--av-control)] hover:bg-[var(--av-wash)]'}`}
-                                title={adventureState.isImmersiveMode ? t('adventure.exit_immersive') : t('adventure.enter_immersive')}
+                                title={adventureState.isImmersiveMode ? (t('adventure.exit_immersive') || 'Exit immersive view') : (t('adventure.enter_immersive') || 'Enter immersive view')}
                             >
                                 <Monitor size={14} aria-hidden="true"/>
-                                <span className="inline">{adventureState.isImmersiveMode ? t('adventure.view_standard') : t('adventure.view_immersive')}</span>
+                                <span className="inline">{adventureState.isImmersiveMode ? (t('adventure.view_standard') || 'Standard') : (t('adventure.view_immersive') || 'Immersive')}</span>
                             </button>
                             <button type="button"
-                                aria-label={adventureAutoRead ? t('adventure.auto_read_disable') : t('adventure.auto_read_enable')}
+                                aria-label={adventureAutoRead ? (t('adventure.auto_read_disable') || 'Turn off auto-read') : (t('adventure.auto_read_enable') || 'Turn on auto-read')}
                                 aria-pressed={adventureAutoRead}
                                 data-help-key="adventure_immersive_autoread"
                                 onClick={() => {
@@ -2998,10 +3213,10 @@ function AdventureView(props) {
                                     if (!newState) stopPlayback();
                                 }}
                                 className={`min-w-11 min-h-11 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors motion-reduce:transition-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] ${adventureAutoRead ? 'bg-[var(--av-wash)] text-[var(--av-ink)] border-[var(--av-accent)] ring-1 ring-[var(--av-accent)]' : 'bg-[var(--av-surface)] text-[var(--av-ink)] border-[var(--av-control)] hover:bg-[var(--av-wash)]'}`}
-                                title={adventureAutoRead ? t('adventure.auto_read_disable') : t('adventure.auto_read_enable')}
+                                title={adventureAutoRead ? (t('adventure.auto_read_disable') || 'Turn off auto-read') : (t('adventure.auto_read_enable') || 'Turn on auto-read')}
                             >
                                 {adventureAutoRead ? <Volume2 size={14} className="fill-current animate-pulse motion-reduce:animate-none" aria-hidden="true"/> : <VolumeX size={14} aria-hidden="true"/>}
-                                <span className="inline">{t('adventure.auto_read_status_label')}: {adventureAutoRead ? t('common.on') : t('common.off')}</span>
+                                <span className="inline">{t('adventure.auto_read_status_label') || 'Auto-read'}: {adventureAutoRead ? (t('common.on') || 'On') : (t('common.off') || 'Off')}</span>
                             </button>
                             {adventureFluencyEnabled && adventureState.currentScene && (
                                 <button type="button"
@@ -3148,10 +3363,10 @@ function AdventureView(props) {
                                     data-help-key="adventure_edit_options" onClick={handleStartOptionEdit}
                                     disabled={isEditingOptions}
                                     className={`min-w-11 min-h-11 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors motion-reduce:transition-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] ${isEditingOptions ? 'bg-[var(--av-wash)] text-[var(--av-muted)] border-[var(--av-line)] opacity-50 cursor-not-allowed' : 'bg-[var(--av-surface)] text-[var(--av-ink)] border-[var(--av-control)] hover:bg-[var(--av-wash)]'}`}
-                                    title={t('adventure.edit_options_tooltip')}
-                                    aria-label={t('adventure.edit_options_tooltip')}
+                                    title={t('adventure.edit_options_tooltip') || 'Edit choices'}
+                                    aria-label={t('adventure.edit_options_tooltip') || 'Edit choices'}
                                 >
-                                    <Pencil size={14} aria-hidden="true" /> <span className="hidden xl:inline">{t('adventure.edit_options_btn')}</span>
+                                    <Pencil size={14} aria-hidden="true" /> <span className="hidden xl:inline">{t('adventure.edit_options_btn') || 'Edit choices'}</span>
                                 </button>
                             )}
                             {isTeacherMode && activeSessionCode && (
@@ -3181,13 +3396,13 @@ function AdventureView(props) {
                             )}
                             {!isZenMode && (
                             <button type="button"
-                                aria-label={t('adventure.maximize_tooltip')}
+                                aria-label={t('adventure.maximize_tooltip') || 'Focus view'}
                                 onClick={handleSetIsZenModeToTrue}
                                 className="min-w-11 min-h-11 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors motion-reduce:transition-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] bg-[var(--av-surface)] text-[var(--av-ink)] border-[var(--av-control)] hover:bg-[var(--av-wash)]"
-                                title={t('adventure.maximize_tooltip')}
+                                title={t('adventure.maximize_tooltip') || 'Focus view'}
                             >
                                 <Maximize size={14} aria-hidden="true"/>
-                                <span className="hidden sm:inline">{t('adventure.view_button')}</span>
+                                <span className="hidden sm:inline">{t('adventure.view_button') || 'Focus'}</span>
                             </button>
                             )}
                             {/* Not for a live student: the teacher's next broadcast overwrites a student's restart. */}
@@ -3204,7 +3419,7 @@ function AdventureView(props) {
                                 disabled={adventureState.isLoading || isProcessing}
                                 className={`min-w-11 min-h-11 flex items-center gap-2 border px-3 py-2 rounded-xl text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] ${confirmRestart ? 'bg-rose-50 text-rose-800 border-rose-500 hover:bg-rose-100' : 'bg-[var(--av-surface)] text-[var(--av-ink)] border-[var(--av-control)] hover:bg-[var(--av-wash)]'}`}
                             >
-                                <RefreshCw size={14} className={adventureState.isLoading ? "animate-spin motion-reduce:animate-none" : ""} aria-hidden="true" /> {confirmRestart ? (t('adventure.confirm_restart') || 'Confirm restart') : t('adventure.restart')}
+                                <RefreshCw size={14} className={adventureState.isLoading ? "animate-spin motion-reduce:animate-none" : ""} aria-hidden="true" /> {confirmRestart ? (t('adventure.confirm_restart') || 'Confirm restart') : (t('adventure.restart') || 'Restart')}
                             </button>}
 </div>
                         </details>
@@ -3233,7 +3448,7 @@ function AdventureView(props) {
                                 <div className="min-h-full flex flex-col items-center py-4 sm:py-10 animate-in fade-in zoom-in duration-300 motion-reduce:animate-none">
                                     {offlinePlay ? (
                                         <AdventureOfflinePlayer key={offlineAdventure.item.id} story={offlineAdventure.story} t={t} theme={theme}
-                                            onReflect={typeof props.setHistory === 'function' ? (scene, text) => saveOfflineReflection(props.setHistory, offlineAdventure.item, offlineAdventure.story, scene, text, t) : undefined}
+                                            onReflect={typeof props.setHistory === 'function' ? (scene, text, review) => saveOfflineReflection(props.setHistory, offlineAdventure.item, offlineAdventure.story, scene, text, t, review) : undefined}
                                             reflections={(findOfflineReflection(props.history, offlineAdventure.item.id) || { data: {} }).data.reflections} />
                                     ) : soloStudentAiOff ? (
                                         <p data-adventure-solo-ai-off role="status" className="max-w-md my-auto text-center text-sm font-medium text-[var(--av-ink)]">
@@ -3496,7 +3711,7 @@ function AdventureView(props) {
                                 const _isDefeat = adventureEpisodeDepleted(adventureState);
                                 return <>
                                     {!_isDefeat && adventureState.canStartSequel && <div aria-hidden="true"><ConfettiExplosion /></div>}
-                                    <AdventureEpisodeRecap state={adventureState} t={t} theme={theme} mode={adventureInputMode} social={props.isSocialStoryMode} minimumXP={studentProjectSettings.adventureMinXP} isProcessing={isProcessing} onExport={handleSetShowStorybookExportModalToTrue} onSequel={handleStartSequel} canContinue={(isTeacherMode || !activeSessionCode) && !soloStudentAiOff} />
+                                    <AdventureEpisodeRecap journal={episodeJournal} state={adventureState} t={t} theme={theme} mode={adventureInputMode} social={props.isSocialStoryMode} minimumXP={studentProjectSettings.adventureMinXP} isProcessing={isProcessing} onExport={handleSetShowStorybookExportModalToTrue} onSequel={handleStartSequel} canContinue={(isTeacherMode || !activeSessionCode) && !soloStudentAiOff} />
                                 </>;
                             })()}
                         </div>
@@ -3772,7 +3987,7 @@ function AdventureView(props) {
                                                 {!failedAdventureAction && <AdventureTurnStatus state={adventureState} t={t} theme={theme} immersive />}
                                                 {!adventureState.isGameOver && !failedAdventureAction && renderDebateSetupGuide()}
                                                 {adventureState.isGameOver ? (
-                                                    <AdventureEpisodeRecap state={adventureState} t={t} theme={theme} mode={adventureInputMode} social={props.isSocialStoryMode} minimumXP={studentProjectSettings.adventureMinXP} isProcessing={isProcessing} onExport={handleSetShowStorybookExportModalToTrue} onSequel={handleStartSequel} canContinue={(isTeacherMode || !activeSessionCode) && !soloStudentAiOff} immersive />
+                                                    <AdventureEpisodeRecap journal={episodeJournal} state={adventureState} t={t} theme={theme} mode={adventureInputMode} social={props.isSocialStoryMode} minimumXP={studentProjectSettings.adventureMinXP} isProcessing={isProcessing} onExport={handleSetShowStorybookExportModalToTrue} onSequel={handleStartSequel} canContinue={(isTeacherMode || !activeSessionCode) && !soloStudentAiOff} immersive />
                                                 ) : failedAdventureAction ? (
                                                     <AdventureTurnRecovery t={t} theme={theme} immersive loading={adventureState.isLoading} onRetry={handleRetryAdventureTurn} />
                                                 ) : (

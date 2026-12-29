@@ -9,6 +9,44 @@ var useRef = React ? React.useRef : undefined;
 var useMemo = React ? React.useMemo : undefined;
 var useCallback = React ? React.useCallback : undefined;
 var Fragment = React ? React.Fragment : undefined;
+function _ensurePhaseNA11yCss() {
+  if (typeof document === "undefined" || !document || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
+  if (document.getElementById("allo-phase-n-a11y-css")) return;
+  const st = document.createElement("style");
+  st.id = "allo-phase-n-a11y-css";
+  st.textContent = 'a[href^="#allo-doc-"]:focus-visible,.allo-phase-n-link:focus-visible{outline:3px solid #4f46e5 !important;outline-offset:2px !important;}@media (prefers-reduced-motion: reduce){a[href^="#allo-doc-"],.allo-phase-n-link{animation-duration:0.01ms !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}@media (forced-colors: active){a[href^="#allo-doc-"],.allo-phase-n-link{color:LinkText !important;text-decoration:underline !important;}a[href^="#allo-doc-"]:focus-visible,.allo-phase-n-link:focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}';
+  document.head.appendChild(st);
+}
+_ensurePhaseNA11yCss();
+function _announcePhaseNStatus(message) {
+  const clean = String(message == null ? "" : message).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 240);
+  if (!clean) return "";
+  try {
+    if (typeof window !== "undefined" && typeof window.announceToSR === "function") {
+      window.announceToSR(clean);
+    }
+  } catch (_) {
+  }
+  try {
+    if (typeof document !== "undefined" && document && document.body && typeof document.createElement === "function") {
+      let region = document.getElementById("allo-phase-n-status");
+      if (!region) {
+        region = document.createElement("div");
+        region.id = "allo-phase-n-status";
+        region.setAttribute("role", "status");
+        region.setAttribute("aria-live", "polite");
+        region.setAttribute("aria-atomic", "true");
+        region.setAttribute("data-allo-phase-n-status", "true");
+        region.style.cssText = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;";
+        document.body.appendChild(region);
+      }
+      region.textContent = "";
+      region.textContent = clean;
+    }
+  } catch (_) {
+  }
+  return clean;
+}
 const _phaseNBlockedKey = (key) => key === "__proto__" || key === "constructor" || key === "prototype";
 const _phaseNSafeJsonParse = (raw) => {
   const parsed = JSON.parse(raw, (key, value) => _phaseNBlockedKey(key) ? void 0 : value);
@@ -133,7 +171,12 @@ const addGlossaryTerm = async (rawWord, deps, quick = false) => {
   if (origin && !begin) throw new Error("Glossary helpers are not loaded. Reload and retry.");
   const task = origin ? begin(safeDeps, null, [], "add:" + word.toLocaleLowerCase(), origin) : null;
   const invocationId = generatedContent?.id;
-  const visible = () => typeof safeDeps.getGlossaryLive !== "function" || safeDeps.getGlossaryLive().resource?.id === invocationId;
+  const invocationInstanceId = generatedContent?._artifactInstanceId || "";
+  const visible = () => {
+    if (typeof safeDeps.getGlossaryLive !== "function") return true;
+    const resource = safeDeps.getGlossaryLive().resource;
+    return resource?.id === invocationId && (resource?._artifactInstanceId || "") === invocationInstanceId;
+  };
   const current = () => !task || task.isCurrent();
   if (typeof setIsAddingTerm === "function") setIsAddingTerm(true);
   try {
@@ -216,18 +259,22 @@ const addGlossaryTerm = async (rawWord, deps, quick = false) => {
     }
     if (visible()) {
       if (!quick && typeof setNewGlossaryTerm === "function") setNewGlossaryTerm((previous) => previous === rawWord ? "" : previous);
-      if (typeof addToast === "function") addToast(tr("glossary.actions.added_term", "Added term: " + newTermItem.term, { term: newTermItem.term }), "success");
+      const addedMsg = tr("glossary.actions.added_term", "Added term: " + newTermItem.term, { term: newTermItem.term });
+      if (typeof addToast === "function") addToast(addedMsg, "success");
+      _announcePhaseNStatus(addedMsg);
     }
     return true;
   } catch (error) {
     if (current() && visible()) {
       if (typeof warnLog === "function") warnLog("Glossary add failed:", error);
-      if (typeof addToast === "function") addToast(tr("glossary.actions.add_failed", "Unable to add term right now."), "error");
+      const failMsg = tr("glossary.actions.add_failed", "Unable to add term right now.");
+      if (typeof addToast === "function") addToast(failMsg, "error");
+      _announcePhaseNStatus(failMsg);
     }
     return false;
   } finally {
     task?.finish();
-    const pendingAdd = safeDeps.glossaryTaskRegistry && [...safeDeps.glossaryTaskRegistry.values()].some((token) => !token.finished && !token.controller.signal.aborted && token.invocationId === invocationId && token.channel.startsWith("add:"));
+    const pendingAdd = safeDeps.glossaryTaskRegistry && [...safeDeps.glossaryTaskRegistry.values()].some((token) => !token.finished && !token.controller.signal.aborted && token.invocationId === invocationId && (token.invocationInstanceId || "") === invocationInstanceId && token.channel.startsWith("add:"));
     if (visible() && (!task || task.isOwner()) && !pendingAdd && typeof setIsAddingTerm === "function") setIsAddingTerm(false);
   }
 };
@@ -419,6 +466,7 @@ const handleGeneratePOSData = async (deps) => {
   const targetId = generatedContent.id;
   const notify = (msg, kind) => {
     if (typeof addToast === "function") addToast(msg, kind);
+    _announcePhaseNStatus(msg);
   };
   const tr = (key, fallback) => {
     const v = typeof t === "function" ? t(key) : void 0;
@@ -1006,6 +1054,7 @@ const handleMasteryGrading = async (text, rubric, topic, draftCount = 1, deps) =
     throw new Error(typeof t === "function" ? t("process.grading_error") : "Grading failed.");
   }
   const locked = masteryLockScoreAndBreakdown(gradingData, { draftText: text, sourceText: lessonSourceText });
+  _announcePhaseNStatus("Mastery grading complete. Score: " + locked.score + "%.");
   return {
     status: locked.status,
     score: locked.score,
@@ -1347,7 +1396,9 @@ Use this only when considering qualitative knowledge and language demands; do no
       const attachReview = (current) => current?.id === generatedContent.id && current.type === "analysis" && current.data?.originalText === textToCheck ? { ...current, levelCheck: finalAnalysis } : current;
       if (typeof setGeneratedContent === "function") setGeneratedContent(attachReview);
       if (typeof setHistory === "function") setHistory((previous) => Array.isArray(previous) ? previous.map(attachReview) : previous);
-      if (typeof addToast === "function") addToast(tr("toasts.level_analysis_complete", "Reading level analysis complete."), "success");
+      const doneMsg = tr("toasts.level_analysis_complete", "Reading level analysis complete.");
+      if (typeof addToast === "function") addToast(doneMsg, "success");
+      _announcePhaseNStatus(doneMsg);
       return;
     }
     const updatedContent = {
@@ -1364,14 +1415,18 @@ Use this only when considering qualitative knowledge and language demands; do no
     if (typeof setHistory === "function") {
       setHistory((prev) => Array.isArray(prev) ? prev.map((item) => item && item.id === generatedContent.id ? updatedContent : item) : prev);
     }
-    if (typeof addToast === "function") addToast(tr("toasts.level_analysis_complete", "Reading level analysis complete."), "success");
+    const completeMsg = tr("toasts.level_analysis_complete", "Reading level analysis complete.");
+    if (typeof addToast === "function") addToast(completeMsg, "success");
+    _announcePhaseNStatus(completeMsg);
     if (alloBotRef && alloBotRef.current && typeof alloBotRef.current.speak === "function") {
       alloBotRef.current.speak("I've verified the text complexity using a dual-check process. Review the rubric to see exactly how it aligns!", "happy");
     }
   } catch (e) {
     if (typeof warnLog === "function") warnLog("Unhandled error:", e);
-    if (typeof setError === "function") setError(tr("errors.reading_level_check_failed", "Reading level check failed."));
+    const errMsg = tr("errors.reading_level_check_failed", "Reading level check failed.");
+    if (typeof setError === "function") setError(errMsg);
     if (typeof addToast === "function") addToast(tr("toasts.level_check_failed", "Reading level check failed."), "error");
+    _announcePhaseNStatus(errMsg);
   } finally {
     if (typeof setIsCheckingLevel === "function") setIsCheckingLevel(false);
   }
@@ -1379,6 +1434,7 @@ Use this only when considering qualitative knowledge and language demands; do no
 if (typeof window !== "undefined") {
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.PhaseNHelpers = {
+    announceStatus: _announcePhaseNStatus,
     handleQuickAddGlossary,
     handleAddGlossaryTerm,
     handleGeneratePOSData,

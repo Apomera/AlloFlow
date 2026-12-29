@@ -104,12 +104,12 @@ function manualEntry(form){
   '<input id="number'+i+'" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Answer '+(i+1)+'">'+
   '<select id="support'+i+'" aria-label="Support for item '+(i+1)+'" onchange="changeSupport('+i+')">'+
   '<option value="alone">Independent</option><option value="help">Math prompt</option><option value="skip">Unanswered</option></select></div>').join('');
- el('view').innerHTML='<section class="record-form"><small>Series '+p.formSet+' · '+formName(form)+'</small><h2 tabindex="-1">Enter paper, spoken or AAC answers</h2>'+
+ setSafeDom(el('view'),'<section class="record-form"><small>Series '+p.formSet+' · '+formName(form)+'</small><h2 tabindex="-1">Enter paper, spoken or AAC answers</h2>'+
   '<p>Record the first response. A partner who only writes or reads the question is an access support. Choose Math prompt if someone taught a step or gave a clue.</p>'+
   '<label for="taken">Day completed</label><input id="taken" type="date" value="'+ev.day()+'" max="'+ev.day()+'" min="2000-01-01">'+prompts+
   '<label><input id="same" type="checkbox"> These responses belong to the learner in this session.</label>'+
   '<p id="issue" class="error" role="alert"></p>'+row(button('Record answers',"scorePaper('"+form+"')",true),button('Cancel','selectLesson(current,3)'))+
-  (p[form]?'<p class="muted gap">The existing attempt will stay in the history. The new attempt will guide the next lesson.</p>':'')+'</section>';
+  (p[form]?'<p class="muted gap">The existing attempt will stay in the history. The new attempt will guide the next lesson.</p>':'')+'</section>');
  el('live').textContent='';focusTitle();
 }
 function changeSupport(i){

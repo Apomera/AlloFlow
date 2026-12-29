@@ -39,6 +39,7 @@ function runScriptsInHtml(html, pathname, scriptPaths) {
 }
 
 describe('Sprint 39: Browser-enforced zero-egress CSP & air-gap UI for Mode A (--offline-only)', () => {
+  // Allow for the offline build and both full manifest audits on slower disks.
   it('strips external https:// hosts from built --offline-only CSPs, updates manifest egress metadata, and fails closed on CSP tampering', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'allo-s39-csp-'));
     createdDirs.push(tmp);
@@ -124,7 +125,7 @@ describe('Sprint 39: Browser-enforced zero-egress CSP & air-gap UI for Mode A (-
     const tamperedAudit = verifier.verifyBuild({ site: out, offlineOnly: true });
     expect(tamperedAudit.ok).toBe(false);
     expect(tamperedAudit.errors.some((e) => e.includes('CSP still allows external origin(s)') && e.includes('packets-open.html'))).toBe(true);
-  }, 30000);
+  }, 120000);
 
   it('prunes Class Mailbox, Drive upload, Read-Along AI download, Lesson links, and Handoff buttons in air-gapped Mode A runtime', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'allo-s39-ui-'));

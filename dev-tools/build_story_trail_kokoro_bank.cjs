@@ -810,14 +810,28 @@ function makeBundles(payload, primary, support) {
   // require a download of the whole alphabet.
   const initial = { ...payload, version: 3, wordPacks: {}, words: {} };
   const extra = {
-    listening: { listening: payload.listening },
+    listening: { listening: payload.listening,
+      listeningQuestions: payload.listeningQuestions, listeningQuestionsAt: payload.listeningQuestionsAt },
     books: { books: payload.books, booksAt: payload.booksAt,
       questions: payload.questions, questionsAt: payload.questionsAt },
+    harbor: { harbor: payload.harbor, harborAt: payload.harborAt },
     readback: { readback: payload.readback, readbackAt: payload.readbackAt },
     sounds: { guides: payload.guides, syllables: payload.syllables },
     examples: { wordSentences: payload.wordSentences, vocabDefs: payload.vocabDefs,
-      vocabExamples: payload.vocabExamples, morphExplains: payload.morphExplains }
+      vocabExamples: payload.vocabExamples, morphExplains: payload.morphExplains,
+      moments: payload.moments, momentsAt: payload.momentsAt }
   };
+  const trail = require(ENGINE_FILE);
+  for (const {id} of trail.villageMenu()) {
+    const byLine = trail.villageVoiceMap(id);
+    for (const [line,audio] of Object.entries(payload[id])) {
+      const group = byLine[line];
+      if (!group) throw new Error('Missing Story Trail recording group for ' + line);
+      if (!extra[group]) extra[group] = { [group]:{}, [group + 'At']:{} };
+      extra[group][group][line] = audio;
+      extra[group][group + 'At'][line] = payload[id + 'At'][line];
+    }
+  }
   for (const obj of Object.values(extra)) for (const key of Object.keys(obj)) delete initial[key];
   const later = [];
   const packs = Array.from({ length: PACK_COUNT }, () => ({}));
@@ -886,7 +900,7 @@ function main() {
   const engine = renderEngine(src, spellings, sentences, divisions, scripts);
   const bundles = makeBundles(payload, primary, support);
   const bytes = Array.from(bundles.values(), js => Buffer.byteLength(js));
-  console.log(Object.keys(payload.books).length + ' book lines, ' + Object.keys(payload.readback).length + ' practice recordings, ' + Object.keys(payload.questions).length + ' spoken prompts');
+  console.log(Object.keys(payload.books).length + ' book lines, ' + Object.keys(payload.readback).length + ' practice recordings, ' + Object.keys(payload.questions).length + ' spoken prompts, ' + Object.keys(payload.listeningQuestions || {}).length + ' listening prompts, ' + Object.keys(payload.moments || {}).length + ' moment prompts');
   console.log(Object.keys(scripts).length + ' listening clips, ' + stats.letters + ' letters, ' + stats.guides + ' sound guides, ' + stats.syllables + ' syllable recordings, ' +
     Object.keys(divisions).length + ' new syllable maps');
   if (fs.readFileSync(ENGINE_FILE, 'utf8') !== src) throw new Error('Engine changed during generation');
@@ -898,6 +912,12 @@ function main() {
     else fs.writeFileSync(file, output, 'utf8');
   }
   if (outdated.length) throw new Error('Run node dev-tools/build_story_trail_kokoro_bank.cjs to refresh ' + outdated.join(', '));
+  // Keep packets_story_trail_words_delta.js in lockstep with words_1..10.js so GitHub Pages stays lossless.
+  require('node:child_process').execFileSync(
+    process.execPath,
+    [path.join(__dirname, 'build_story_trail_words_delta.cjs'), ...(checkOnly ? ['--check'] : [])],
+    { stdio: 'inherit' }
+  );
   console.log((checkOnly ? 'OK ' : 'Built ') + path.basename(OUT_FILE) + ': ' + stats.words + ' words (' + stats.fromBank + ' bank, ' +
     stats.fromShards + ' shards, 1 teaching clip), ' + stats.phonemes + ' phonemes, ' + stats.cues + ' cues, ' +
     stats.vocabDefs + ' definitions, ' + stats.vocabExamples + ' examples, ' + stats.wordSentences + ' sentences, ' +

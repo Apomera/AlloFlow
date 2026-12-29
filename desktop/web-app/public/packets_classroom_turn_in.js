@@ -25,6 +25,8 @@
   var DEFAULT_PLAYER_CACHE_PREFIX = 'alloflow-packets-player-';
   var DEFAULT_ALLOWED_FRAGMENT_PARAMS = ['result', 'sealed', 'r'];
   var RECOVERY_OPTIONS = Object.freeze(['download-file', 'show-qr']);
+  var MAILBOX_DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+  var APPS_SCRIPT_MAILBOX_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
 
   var FORBIDDEN_PLAINTEXT_RESULT_KEYS = Object.create(null);
   [
@@ -562,6 +564,68 @@
 
   // ---- Origin & Path Normalization (fail-closed) ----
 
+  function getAllowedMailboxDomain(overrideDomain) {
+    if (overrideDomain != null) {
+      var ov = String(overrideDomain).trim().toLowerCase();
+      return MAILBOX_DOMAIN_RE.test(ov) ? ov : '';
+    }
+    var doc = root && root.document;
+    if (!doc || typeof doc.querySelector !== 'function') return '';
+    var meta = doc.querySelector('meta[name="alloflow-mailbox-domain"]');
+    var val = meta ? String(meta.getAttribute('content') || '').trim().toLowerCase() : '';
+    return MAILBOX_DOMAIN_RE.test(val) ? val : '';
+  }
+
+  function validateMailboxEndpoint(url, opts) {
+    var u = String(url || '').trim();
+    if (!u || u.length > 1024 || /[\x00-\x1f\x7f\s\\]/.test(u)) {
+      return { ok: false, code: 'INVALID_MAILBOX_ENDPOINT', message: 'Enter a valid https://script.google.com/.../exec Class Mailbox address.' };
+    }
+    var m = APPS_SCRIPT_MAILBOX_RE.exec(u);
+    if (!m) {
+      return { ok: false, code: 'INVALID_MAILBOX_ENDPOINT', message: 'Only https://script.google.com/.../exec Class Mailbox addresses are allowed.' };
+    }
+    try {
+      if (new URL(u).href !== u) {
+        return { ok: false, code: 'INVALID_MAILBOX_ENDPOINT', message: 'Use a clean https://script.google.com/.../exec address without query parameters or fragments.' };
+      }
+    } catch (_) {
+      return { ok: false, code: 'INVALID_MAILBOX_ENDPOINT', message: 'Use a valid https://script.google.com/.../exec address.' };
+    }
+    var lock = getAllowedMailboxDomain(opts && opts.allowedMailboxDomain);
+    var domain = m[1] ? String(m[1]).toLowerCase() : '';
+    if (lock && domain !== lock) {
+      return {
+        ok: false,
+        code: 'MAILBOX_DOMAIN_MISMATCH',
+        expectedDomain: lock,
+        actualDomain: domain,
+        message: 'This site only allows Class Mailbox addresses under ' + lock + ' (/a/macros/' + lock + '/s/.../exec).',
+      };
+    }
+    return { ok: true, url: u, domain: domain };
+  }
+
+  function checkScriptGoogleDomainLock(parsedUrl, overrideDomain) {
+    if (!parsedUrl || String(parsedUrl.hostname || '').toLowerCase() !== 'script.google.com') {
+      return { ok: true };
+    }
+    var lock = getAllowedMailboxDomain(overrideDomain);
+    if (!lock) return { ok: true };
+    var pathMatch = /^\/a\/macros\/([A-Za-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/exec$/i.exec(String(parsedUrl.pathname || ''));
+    var actual = pathMatch && pathMatch[1] ? String(pathMatch[1]).toLowerCase() : '';
+    if (actual !== lock) {
+      return {
+        ok: false,
+        code: 'MAILBOX_DOMAIN_MISMATCH',
+        expectedDomain: lock,
+        actualDomain: actual,
+        message: 'Google Apps Script links on this site must use the school domain ' + lock + ' (/a/macros/' + lock + '/s/.../exec).',
+      };
+    }
+    return { ok: true, domain: actual };
+  }
+
   function normalizeDistrictOrigin(rawOrigin, opts) {
     if (typeof rawOrigin !== 'string' || !rawOrigin.trim() || rawOrigin !== rawOrigin.trim()) {
       return { ok: false, code: 'INVALID_DISTRICT_ORIGIN', message: 'District origin must be a canonical HTTPS origin.' };
@@ -880,6 +944,9 @@
         message: 'Result link path does not match the configured district result path.',
       };
     }
+
+    var mailboxLockCheck = checkScriptGoogleDomainLock(parsed, cfg.allowedMailboxDomain);
+    if (!mailboxLockCheck.ok) return mailboxLockCheck;
 
     if (hasForbiddenUrlParams(parsed.search) || hasForbiddenUrlParams(parsed.hash)) {
       return { ok: false, code: 'FORBIDDEN_TOKEN_FIELD', message: 'Result link parameters must not include token fields.' };
@@ -1395,6 +1462,7 @@
     var exactMatches = [];
     var foreignOriginMatches = [];
     var wrongPathMatches = [];
+    var domainMismatchMatches = [];
     var conflictingPacketMatches = [];
 
     for (var m = 0; m < materials.length; m++) {
@@ -1413,7 +1481,10 @@
       if (pidInfo.packetId !== p.packetId) continue;
 
       var rawPath = extractRawPathname(rawUrl, parsed);
-      if (parsed.origin !== originCheck.origin) {
+      var matDomainCheck = checkScriptGoogleDomainLock(parsed, p.allowedMailboxDomain);
+      if (!matDomainCheck.ok) {
+        domainMismatchMatches.push({ url: rawUrl, expectedDomain: matDomainCheck.expectedDomain, actualDomain: matDomainCheck.actualDomain });
+      } else if (parsed.origin !== originCheck.origin) {
         foreignOriginMatches.push({ url: rawUrl, origin: parsed.origin, pathname: rawPath || parsed.pathname });
       } else if (rawPath !== pathCheck.pathname || parsed.pathname !== pathCheck.pathname) {
         wrongPathMatches.push({ url: rawUrl, origin: parsed.origin, pathname: rawPath || parsed.pathname });
@@ -1427,6 +1498,19 @@
           practiceExpiresAt: pidInfo.practiceExpiresAt || null,
         });
       }
+    }
+
+    if (domainMismatchMatches.length > 0 && exactMatches.length === 0) {
+      return {
+        ok: false,
+        code: 'MAILBOX_DOMAIN_MISMATCH',
+        expectedDomain: domainMismatchMatches[0].expectedDomain,
+        actualDomain: domainMismatchMatches[0].actualDomain,
+        courseId: p.courseId,
+        courseWorkId: p.courseWorkId,
+        packetId: p.packetId,
+        message: 'Matching Google Apps Script material does not belong to the configured school mailbox domain.',
+      };
     }
 
     if (conflictingPacketMatches.length > 0) {
@@ -3081,6 +3165,8 @@
     forbidPlaintextResultFields: forbidPlaintextResultFields,
     stripTokenFields: stripTokenFields,
     parseTeacherPublicKey: parseTeacherPublicKey,
+    getAllowedMailboxDomain: getAllowedMailboxDomain,
+    validateMailboxEndpoint: validateMailboxEndpoint,
     normalizeDistrictOrigin: normalizeDistrictOrigin,
     validateSealedEnvelope: validateSealedEnvelope,
     validateSealedResultUrl: validateSealedResultUrl,

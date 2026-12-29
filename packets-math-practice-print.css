@@ -26,15 +26,15 @@
 
   .paper-ccc { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums lining-nums; }
   .paper-ccc thead { display: table-header-group; }
-  .paper-ccc th { text-align: left; font-size: 10pt; font-weight: 700; padding: 2mm 2.5mm; border-bottom: 0.5mm solid var(--ink); color: var(--ink); }
+  .paper-ccc th { text-align: start; font-size: 10pt; font-weight: 700; padding: 2mm 2.5mm; border-bottom: 0.5mm solid var(--ink); color: var(--ink); }
   .paper-ccc td { padding: 3mm 2.5mm; border-bottom: 0.25mm solid var(--line-strong); vertical-align: middle; font-size: 13pt; }
   .paper-ccc tr { break-inside: avoid; page-break-inside: avoid; }
   .paper-ccc .pc-n { width: 9mm; font-size: 10pt; font-weight: 700; color: var(--muted); }
-  .paper-ccc .pc-look { width: 28%; font-weight: 700; border-right: 0.4mm dashed var(--ink); white-space: nowrap; }
+  .paper-ccc .pc-look { width: 28%; font-weight: 700; border-inline-end: 0.4mm dashed var(--ink); white-space: nowrap; }
   .paper-ccc .pc-try { width: 37%; white-space: nowrap; }
   .paper-ccc .pc-fix { width: 29%; }
-  .paper-blank { display: inline-block; width: 15mm; height: 0.9em; margin-left: 1.5mm; border-bottom: 0.45mm solid var(--ink); vertical-align: baseline; }
-  .paper-blank-wide { width: 100%; max-width: 44mm; margin-left: 0; }
+  .paper-blank { display: inline-block; width: 15mm; height: 0.9em; margin-inline-start: 1.5mm; border-bottom: 0.45mm solid var(--ink); vertical-align: baseline; }
+  .paper-blank-wide { width: 100%; max-width: 44mm; margin-inline-start: 0; }
 
   .paper-key { margin: 0; padding: 0; list-style: none; column-gap: 8mm; columns: 2; font-variant-numeric: tabular-nums lining-nums; }
   .paper-key.key-cols-3 { columns: 3; }
@@ -53,13 +53,20 @@
 }
 
 /* Screen-preview reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) #paper:not([hidden]) {
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) #paper:not([hidden]) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+}
+:is(html[data-udl-warm="1"], html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) #paper:not([hidden]) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) #paper:not([hidden]) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) #paper:not([hidden]) {
   background: var(--surface);
   color: var(--ink);
   border: 2px solid var(--line-strong);
@@ -79,10 +86,19 @@
   }
 }
 
+#paper :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--accent, #3730a3);
+  outline-offset: 2px;
+}
+
 @media (forced-colors: active) {
   .paper-blank,
   .paper-key li {
     border-color: CanvasText;
     color: CanvasText;
+  }
+  #paper :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
   }
 }

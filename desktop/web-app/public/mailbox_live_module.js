@@ -6,6 +6,43 @@
   window.AlloModules = window.AlloModules || {};
   if (window.AlloModules.MailboxLive) return;
 
+  function _ensureMailboxLiveA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-mailbox-live-a11y-css')) return;
+    try {
+      const st = document.createElement('style');
+      st.id = 'allo-mailbox-live-a11y-css';
+      st.textContent =
+        '[data-mailbox-live-ui="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible, .allo-mailbox-live :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }\n' +
+        '@media (prefers-reduced-motion: reduce) { [data-mailbox-live-ui="true"], [data-mailbox-live-ui="true"] *, .allo-mailbox-live, .allo-mailbox-live * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }\n' +
+        '@media (forced-colors: active) { [data-mailbox-live-ui="true"], .allo-mailbox-live { background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; } [data-mailbox-live-ui="true"] :where(button, summary, input, select), .allo-mailbox-live :where(button, summary, input, select) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } [data-mailbox-live-ui="true"] :focus-visible, .allo-mailbox-live :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }';
+      document.head.appendChild(st);
+    } catch (_) {}
+  }
+
+  function _announceMailboxLiveStatus(message) {
+    const text = typeof message === 'string' ? message.trim() : '';
+    if (!text) return;
+    try {
+      if (typeof document !== 'undefined' && document.body) {
+        let region = document.getElementById('allo-mailbox-live-status');
+        if (!region) {
+          region = document.createElement('div');
+          region.id = 'allo-mailbox-live-status';
+          region.setAttribute('role', 'status');
+          region.setAttribute('aria-live', 'polite');
+          region.setAttribute('aria-atomic', 'true');
+          region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+          document.body.appendChild(region);
+        }
+        region.textContent = '';
+        region.textContent = text;
+      }
+      if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') window.announceToSR(text);
+    } catch (_) {}
+  }
+  _ensureMailboxLiveA11yCss();
+
   function tr(tFn, key, fallback, params) {
     const val = typeof tFn === 'function' ? (params ? tFn(key, params) : tFn(key)) : '';
     if (typeof val === 'string' && val && val !== key) return val;
@@ -192,6 +229,16 @@
     // the earlier snapshot instead of duplicating it.
     const applyHwEvidence = (v) => {
         if (cancelled || !v || v.kind !== 'hw-evidence' || !v.uid || !v.directionsId) return;
+        const raw = v.boardEvidence;
+        const labels = values => Array.isArray(values) ? values.slice(0, 6)
+            .filter(x => typeof x === 'string').map(x => x.trim().slice(0, 120)).filter(Boolean) : [];
+        const mode = raw?.response?.mode;
+        const answer = mode === 'written' && typeof raw.response.answer === 'string' ? raw.response.answer.trim().slice(0, 1000) : '';
+        const boardEvidence = raw && Number.isInteger(raw.required) && raw.required > 0 && raw.required <= 6 ? {
+            required: raw.required, observed: labels(raw.observed), paper: labels(raw.paper), reported: labels(raw.reported),
+            unavailable: raw.unavailable === true,
+            ...(answer || ['spoken', 'visual', 'paper'].includes(mode) ? { response: { mode, answer } } : {}),
+        } : null;
         setMbHwEvidence(prev => ({
             ...prev,
             [v.uid + '|' + v.directionsId]: {
@@ -205,7 +252,8 @@
                 // confirmed=false means the student ticked it themselves. Older
                 // students' devices send no flag at all; treat that as unconfirmed
                 // rather than silently promoting it to device-observed.
-                objectives: (Array.isArray(v.objectives) ? v.objectives : []).slice(0, 20).map(o => ({ label: String(o && o.label || '').slice(0, 80), kind: String(o && o.kind || '').slice(0, 10), done: !!(o && o.done), confirmed: !!(o && o.confirmed) })),
+                objectives: (Array.isArray(v.objectives) ? v.objectives : []).slice(0, 20).map(o => ({ label: String(o && o.label || '').slice(0, 80), kind: String(o && o.kind || '').slice(0, 10), done: !!(o && o.done), confirmed: !!(o && o.kind !== 'manual' && o.confirmed === true) })),
+                ...(boardEvidence ? { boardEvidence } : {}),
                 ...(v.choice && typeof v.choice === 'object' && v.choice.label ? { choice: { resourceId: String(v.choice.resourceId || '').slice(0, 120), label: String(v.choice.label).slice(0, 120) } } : {}),
                 at: Date.now(),
             },
@@ -446,7 +494,9 @@
         return;
     }
     if (v.kind === 'end') {
-        addToast(tr(t, 'toasts.teacher_ended_live_session', 'The teacher ended this live session.'), 'info');
+        const endMsg = tr(t, 'toasts.teacher_ended_live_session', 'The teacher ended this live session.');
+        addToast(endMsg, 'info');
+        _announceMailboxLiveStatus(endMsg);
         setMbStudent(null);
         return;
     }
@@ -454,7 +504,9 @@
         if (typeof deps.onRemovedFromSession === 'function') {
             deps.onRemovedFromSession();
         } else {
-            addToast(tr(t, 'toasts.removed_from_live_session', 'Your teacher removed you from this live session.'), 'warning');
+            const removedMsg = tr(t, 'toasts.removed_from_live_session', 'Your teacher removed you from this live session.');
+            addToast(removedMsg, 'warning');
+            _announceMailboxLiveStatus(removedMsg);
             setMbStudent(null);
         }
         return;
@@ -495,7 +547,9 @@
         return;
     }
     if (v.kind === 'packdone') {
-        addToast(tr(t, 'mailbox.pack_shared', 'Your teacher shared {count} resources — explore them in your pack.', { count: v.count || 'new' }), 'success');
+        const packMsg = tr(t, 'mailbox.pack_shared', 'Your teacher shared {count} resources — explore them in your pack.', { count: v.count || 'new' });
+        addToast(packMsg, 'success');
+        _announceMailboxLiveStatus(packMsg);
         return;
     }
     if (v.kind === 'res-remove' && Array.isArray(v.ids)) {
@@ -657,7 +711,9 @@
              if (Array.isArray(res.docs)) _alloMbRecvDocsDelivered(res.docs, requestedAt);
             if (!mbStudentConnectedRef.current) {
                 mbStudentConnectedRef.current = true;
-                addToast(tr(t, 'toasts.connected_to_class_waiting', 'Connected to class {code}. Waiting for your teacher to share.', { code: mbStudent.code }), 'success');
+                const connMsg = tr(t, 'toasts.connected_to_class_waiting', 'Connected to class {code}. Waiting for your teacher to share.', { code: mbStudent.code });
+                addToast(connMsg, 'success');
+                _announceMailboxLiveStatus(connMsg);
             }
             const box = res.b && res.b.down;
             // Self-heal after server counter eviction (see teacher loop).
@@ -686,7 +742,9 @@
             const code = String(e?.code || '');
             if (code.includes('no-session') || code.includes('denied')) {
                 cancelled = true;
-                addToast(mbStudentConnectedRef.current ? tr(t, 'toasts.live_session_ended', 'This live session has ended.') : tr(t, 'toasts.live_session_not_found', 'Could not find this live session — it may have ended. Ask your teacher for a new QR code.'), 'error');
+                const errMsg = mbStudentConnectedRef.current ? tr(t, 'toasts.live_session_ended', 'This live session has ended.') : tr(t, 'toasts.live_session_not_found', 'Could not find this live session — it may have ended. Ask your teacher for a new QR code.');
+                addToast(errMsg, 'error');
+                _announceMailboxLiveStatus(errMsg);
                 setMbStudent(null);
             setMbJoinError(true);
                 setMbJoinRetryable(false);

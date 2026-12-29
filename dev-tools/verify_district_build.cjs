@@ -92,7 +92,32 @@ function verifyBuild(options) {
     for (const req of ['X-Frame-Options: DENY', "Content-Security-Policy: frame-ancestors 'none'", 'X-Content-Type-Options: nosniff', 'Referrer-Policy: no-referrer']) {
       if (!hdr.includes(req)) errors.push('_headers missing required rule: ' + req);
     }
-    checks.push('Security _headers verified (DENY framing, nosniff, no-referrer)');
+    const allowMap = siteBuilder.ALLOW || {};
+    const verifiedMicRoutes = [];
+    for (const [page, perms] of Object.entries(allowMap)) {
+      if (!perms || !perms.microphone) continue;
+      if (!fs.existsSync(path.join(siteDir, page))) continue;
+      const base = page.replace(/\.html$/i, '');
+      const hasHtmlRoute = hdr.includes('/' + page + '\n') && new RegExp('/' + page.replace('.', '\\.') + '\\r?\\n[^\\n]*microphone=\\(self\\)').test(hdr);
+      const hasBaseRoute = hdr.includes('/' + base + '\n') && new RegExp('/' + base + '\\r?\\n[^\\n]*microphone=\\(self\\)').test(hdr);
+      if (!hasHtmlRoute || !hasBaseRoute) {
+        errors.push('_headers missing Permissions-Policy microphone=(self) override for: ' + page);
+      } else {
+        verifiedMicRoutes.push(page);
+      }
+    }
+    checks.push('Security _headers verified (DENY framing, nosniff, no-referrer' +
+      (verifiedMicRoutes.length ? ('; microphone=(self) on ' + verifiedMicRoutes.length + ' page(s)') : '') + ')');
+  }
+
+  // 2b. Embedded Math Intervention Studio presence check
+  if (fs.existsSync(path.join(siteDir, 'packets-math-studio.html'))) {
+    const studioEntry = path.join(siteDir, 'math-studio', 'Start.html');
+    if (!fs.existsSync(studioEntry)) {
+      errors.push('packets-math-studio.html is present but embedded math-studio/Start.html bundle is missing.');
+    } else {
+      checks.push('Embedded Math Intervention Studio bundle verified (math-studio/Start.html present)');
+    }
   }
 
   // 3. Secret-file and secret-content scan on text files
@@ -125,7 +150,7 @@ function verifyBuild(options) {
     let stampedPages = 0;
     let zeroExternalCspPages = 0;
     for (const f of diskFiles) {
-      if (!/^index\.html$|^packets(?:-[a-z0-9-]+)?\.html$/i.test(f.rel)) continue;
+      if (!/^(?:index|packets(?:-[a-z0-9-]+)?|allopedia-k3|pae-study)\.html$/i.test(f.rel)) continue;
       const html = fs.readFileSync(f.full, 'utf8');
       if (!html.includes('<meta name="alloflow-offline-only" content="1">')) {
         errors.push('--offline-only page is missing alloflow-offline-only meta tag: ' + f.rel);
@@ -136,7 +161,9 @@ function verifyBuild(options) {
       if (!cspMatch) {
         errors.push('--offline-only page is missing Content-Security-Policy meta tag: ' + f.rel);
       } else {
-        const extHosts = cspMatch[1].match(/https?:\/\/[^\s;'"]+/gi) || [];
+        const extHosts = (cspMatch[1].match(/https?:\/\/[^\s;'"]+/gi) || []).filter((tok) =>
+          !(opt.allowLoopbackHub && /^http:\/\/(?:localhost|127\.0\.0\.1)(?::(?:\d+|\*))?(?:\/.*)?$/i.test(tok))
+        );
         if (extHosts.length) {
           errors.push('--offline-only page CSP still allows external origin(s): ' + f.rel + ' (' + extHosts.join(', ') + ')');
         } else {
@@ -146,6 +173,22 @@ function verifyBuild(options) {
     }
     checks.push('Offline-only exclusion & air-gap meta verified (' + stampedPages + ' page(s), zero outbound helpers)');
     checks.push('Zero external CSP origins verified across ' + zeroExternalCspPages + ' built HTML page(s)');
+  }
+
+  // 4b. Slim-voices verification (when requested)
+  if (opt.slimVoices) {
+    const omitted = siteBuilder.SLIM_OMITTED_VOICES ? [...siteBuilder.SLIM_OMITTED_VOICES] : [];
+    for (const v of omitted) {
+      if (fs.existsSync(path.join(siteDir, v))) {
+        errors.push('--slim-voices build must omit optional ONNX voice model: ' + v);
+      }
+    }
+    const requiredDefault = 'runtime_assets/tts/heart_v2g_noint8.onnx';
+    if (!fs.existsSync(path.join(siteDir, requiredDefault))) {
+      errors.push('--slim-voices build is missing default ONNX voice model: ' + requiredDefault);
+    } else {
+      checks.push('Slim-voices verified: default heart_v2g_noint8.onnx present, ' + omitted.length + ' optional voice model(s) omitted');
+    }
   }
 
   // 5. District config alignment check (when provided)
@@ -160,7 +203,10 @@ function verifyBuild(options) {
       if (dc.allowedMailboxDomain) {
         const expectedMeta = '<meta name="alloflow-mailbox-domain" content="' + dc.allowedMailboxDomain + '">';
         let lockedCount = 0;
-        for (const page of ['packets-class.html', 'packets-lesson.html', 'packets-drive.html']) {
+        const domainPages = Array.isArray(siteBuilder.MAILBOX_DOMAIN_PAGES)
+          ? siteBuilder.MAILBOX_DOMAIN_PAGES
+          : ['packets-class.html', 'packets-lesson.html', 'packets-drive.html', 'packets-pathway.html', 'packets-math-pathway.html', 'packets-story-trail.html', 'packets-district-console.html'];
+        for (const page of domainPages) {
           const abs = path.join(siteDir, page);
           if (!fs.existsSync(abs)) continue;
           const html = fs.readFileSync(abs, 'utf8');
@@ -290,12 +336,14 @@ function verifyChecksumsFile(checksumsPath) {
 }
 
 function parseArgv(argv) {
-  const opts = { offlineOnly: false, help: false };
+  const opts = { offlineOnly: false, allowLoopbackHub: false, slimVoices: false, help: false };
   const list = Array.isArray(argv) ? argv : [];
   for (let i = 0; i < list.length; i++) {
     const a = String(list[i] || '');
     if (a === '--help' || a === '-h') { opts.help = true; continue; }
     if (a === '--offline-only') { opts.offlineOnly = true; continue; }
+    if (a === '--allow-loopback-hub') { opts.allowLoopbackHub = true; continue; }
+    if (a === '--slim-voices') { opts.slimVoices = true; continue; }
     const eq = a.indexOf('=');
     const key = eq >= 0 ? a.slice(0, eq) : a;
     const val = eq >= 0 ? a.slice(eq + 1) : (list[i + 1] && !String(list[i + 1]).startsWith('--') ? String(list[++i]) : '');
@@ -311,7 +359,7 @@ function runCli(argv, io) {
   const errLog = (io && io.error) || console.error;
   const opts = parseArgv(argv);
   if (opts.help || (!opts.site && !opts.checksums)) {
-    log('Usage: node dev-tools/verify_district_build.cjs (--site=<built-folder> [--district-config=<file.json>] [--offline-only] | --checksums=<SHA256SUMS.txt>)');
+    log('Usage: node dev-tools/verify_district_build.cjs (--site=<built-folder> [--district-config=<file.json>] [--offline-only] [--allow-loopback-hub] [--slim-voices] | --checksums=<SHA256SUMS.txt>)');
     return { ok: !!opts.help, help: true };
   }
   if (opts.checksums && !opts.site) {

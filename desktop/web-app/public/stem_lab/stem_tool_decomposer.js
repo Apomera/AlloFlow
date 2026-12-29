@@ -2184,6 +2184,30 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ];
       }
     };
+  function DecomposerSheetExportBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function() { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-decomposer-export': 'sheet',
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      className: 'px-2.5 py-1 text-[0.6875rem] font-bold rounded-full',
+      style: {
+        minHeight: 44,
+        padding: '6px 12px',
+        backgroundColor: p.isContrast ? '#000000' : 'rgba(15,23,42,0.52)',
+        color: p.isContrast ? '#ffff00' : '#ffffff',
+        border: p.isContrast ? '2px solid #ffff00' : '1px solid rgba(253,224,71,0.55)',
+        cursor: 'pointer'
+      }
+    }, p.label);
+  }
+
   window.StemLab.registerTool('decomposer', {
     icon: '\uD83C\uDF42',
     label: "Material Decomposer",
@@ -3904,7 +3928,57 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     color: isContrast ? '#ffff00' : '#e9d5ff',
                     border: isContrast ? '1px solid #ffff00' : '1px solid rgba(192,132,252,0.45)'
                   }
-                }, '\uD83C\uDFC5 ' + badges.length + '/' + BADGES.length)
+                }, '\uD83C\uDFC5 ' + badges.length + '/' + BADGES.length),
+                h(DecomposerSheetExportBtn, {
+                  React: React,
+                  isContrast: isContrast,
+                  ariaLabel: __alloT('stem.decomposer.export_lab_sheet_aria', 'Export printable zero-PII Material Decomposer Lab Sheet HTML'),
+                  label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.decomposer.export_lab_sheet', 'Lab Sheet (.html)'),
+                  onExport: function() {
+                    var esc = function(s) {
+                      return String(s == null ? '' : s)
+                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                    };
+                    var metaRows = [
+                      ['Selected Material', String((sel && sel.name) || 'Water')],
+                      ['Chemical Formula', String((sel && sel.formula) || 'H2O')],
+                      ['Molar Mass', String((sel && sel.molarMass) || '')],
+                      ['Total Atoms in Unit', String(totalAtoms || 0)],
+                      ['Research Points', String(researchPoints || 0)],
+                      ['Badges Earned', String(badges.length) + ' / ' + String(BADGES.length)]
+                    ].map(function(r) {
+                      return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                    }).join('');
+                    var elemRows = (sel && Array.isArray(sel.elements) ? sel.elements : []).map(function(el) {
+                      return '<tr><td><strong>' + esc(el.sym) + '</strong></td><td>' + esc(el.name) + '</td><td>' + esc(String(el.num || '')) + '</td><td>' + esc(String(el.count || 0)) + '</td></tr>';
+                    }).join('');
+                    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                      '<meta name="referrer" content="no-referrer"><title>Material Decomposer Lab Sheet</title>' +
+                      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#78350f;margin:0 0 6px;}h2{color:#9a3412;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fffbeb;}.box{border:1.5px solid #b45309;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                      '<h1>AlloFlow Material Decomposer Lab Sheet</h1><p>Zero-PII printable offline chemistry lab sheet \u00B7 Atomic breakdown, molecular composition, molar mass, and conservation of matter.</p>' +
+                      '<table><tbody>' + metaRows + '</tbody></table>' +
+                      '<h2>Elemental Breakdown</h2><table><thead><tr><th>Symbol</th><th>Element</th><th>Atomic #</th><th>Atom Count</th></tr></thead><tbody>' + elemRows + '</tbody></table>' +
+                      '<div class="box"><strong>Student Chemistry Reflection</strong>' +
+                      '<p>1. How does the chemical formula tell you the ratio of each element in one molecule or formula unit?<br>________________________________________________________________________</p>' +
+                      '<p>2. When a material decomposes or reacts, why does the total count of each type of atom stay conserved?<br>________________________________________________________________________</p></div>' +
+                      '</body></html>';
+                    try {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'alloflow-decomposer-lab-sheet.html';
+                      a.rel = 'noopener noreferrer';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                      if (typeof announceToSR === 'function') announceToSR(__alloT('stem.decomposer.sr_sheet_exported', 'Exported printable zero-PII Material Decomposer Lab Sheet (.html).'));
+                      if (typeof addToast === 'function') addToast(__alloT('stem.decomposer.toast_sheet_exported', 'Material Decomposer Lab Sheet (.html) downloaded'), 'success');
+                    } catch (_) {}
+                  }
+                })
               )
             )
           ),

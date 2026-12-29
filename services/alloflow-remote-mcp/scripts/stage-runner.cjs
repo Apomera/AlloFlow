@@ -42,6 +42,7 @@ const baseSourceFiles = [
   'desktop/mcp/remediation_node_exporters.cjs',
   'desktop/mcp/offline_export_shims.cjs',
   'desktop/mcp/remediation_comprehensive_qa.cjs',
+  'desktop/mcp/remediation_image_review.cjs',
   'desktop/mcp/remediation_epub_validation.cjs',
   'desktop/mcp/remediation_acroform_overlay.cjs',
   'desktop/mcp/multilingual_translation_kit.cjs',
@@ -52,6 +53,7 @@ const baseSourceFiles = [
   'doc_builder_renderer_module.js',
   'view_pdf_validator_module.js',
   'doc_pipeline_module.js',
+  'remediation_review_helpers.js',
 ];
 const validatorSourceFiles = [
   'verapdf/verapdf-cli.jar',

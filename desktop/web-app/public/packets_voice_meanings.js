@@ -127,15 +127,19 @@
       var add = function (label, name, fn) {
         var b = el('button', 'btn btn-small', label);
         b.type = 'button'; b.setAttribute('aria-label', name + ' ' + (i + 1)); b.disabled = state.making;
-        b.addEventListener('click', fn); row.appendChild(b);
+        b.addEventListener('click', function () { fn(b); }); row.appendChild(b);
       };
       if (clip) add('Play', 'Play the recording of meaning', function () { play(text); });
       if (clip && state.ready && state.storage) add('Make again', 'Make the recording again of meaning', function () { make([text]); });
-      if (clip && state.storage) add('Remove', 'Remove the recording of meaning', function () {
-        if (!myWords || !state.storage) return;
+      if (clip && state.storage) add('Remove', 'Remove the recording of meaning', function (rmBtn) {
+        if (!myWords || !state.storage || (rmBtn && rmBtn.disabled)) return;
+        if (rmBtn) rmBtn.disabled = true;
         myWords.putMeaningClip(text, null).then(refresh).then(draw).then(function () {
           setText('meanings-said', 'The recording of meaning ' + (i + 1) + ' is removed.');
+          var nextFocus = list.querySelector('button:not(:disabled)') || $('make-meanings');
+          if (nextFocus && !nextFocus.disabled && typeof nextFocus.focus === 'function') { try { nextFocus.focus(); } catch (_) {} }
         }).catch(function (error) {
+          if (rmBtn) rmBtn.disabled = false;
           setText('meanings-problem', (error && error.message) || 'The recording could not be removed.');
         });
       });
@@ -226,6 +230,12 @@
     setText('meanings-count', count(state.list.length, 'meaning') + ' from the vocabulary maker.');
     state.ready = anyReady();
     doc.addEventListener('packets-voice-ready', function () { state.ready = true; setText('meanings-said', ''); draw(); });
+    if ($('f-voice')) $('f-voice').addEventListener('change', function () {
+      if (engine && typeof engine.isReady === 'function') {
+        state.ready = anyReady();
+        draw();
+      }
+    });
     $('make-meanings').addEventListener('click', function () { make(needing()); });
     $('stop-meanings').addEventListener('click', function () { if (state.stop) state.stop.abort(); });
     doc.addEventListener('keydown', function (ev) {

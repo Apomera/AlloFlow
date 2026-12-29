@@ -1,0 +1,52 @@
+/* Shared teacher controls for Results, RTI and District Console. */
+.af-iep, .af-pilot { min-width: 0; padding: 1rem; margin-block: 1rem; color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius, .8rem); background: var(--surface); overflow-wrap: anywhere; }
+.af-iep h3, .af-iep h4, .af-pilot h3 { font-size: 1.12rem; margin: 0; }
+.af-iep .hint, .af-pilot .hint { color: var(--muted); margin-block: .4rem .7rem; font-size: .92rem; }
+.af-iep-actions, .af-pilot-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .7rem; margin-block: .7rem; }
+.af-iep-actions > *, .af-pilot-actions > * { max-width: 100%; min-width: 0; }
+.af-iep label, .af-pilot label { display: block; font-weight: 650; font-size: .95rem; }
+.af-iep :is(input:not([type=checkbox]), select, textarea), .af-pilot :is(input:not([type=checkbox]), select, textarea) { display: block; box-sizing: border-box; color: inherit; background: var(--surface); border: 1px solid var(--line-strong); font: 400 1rem/1.4 system-ui,sans-serif; border-radius: .5rem; padding: .6rem; width: 100%; max-width: 100%; min-height: 44px; }
+.af-iep textarea, .af-pilot textarea { margin-block: .4rem; resize: vertical; }
+.af-iep button, .af-pilot button { min-height: 44px; white-space: normal; }
+.af-iep summary, .af-pilot summary { font-weight: 650; cursor: pointer; padding-block: .65rem; }
+.af-iep fieldset, .af-pilot fieldset { border: 1px solid var(--line); padding: .8rem; min-width: 0; margin: .8rem 0 0; border-radius: .6rem; }
+.af-iep-counts, .af-pilot-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%),1fr)); gap: .65rem; align-items: end; margin-bottom: .75rem; }
+.af-iep :focus-visible, .af-pilot :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.af-pilot-scroll { overflow-x: auto; max-width: 100%; margin: .65rem 0; }
+.af-pilot-scroll table { border-collapse: collapse; width: 100%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.af-pilot-scroll caption { text-align: start; font-weight: 600; padding: .4rem 0; }
+.af-pilot-scroll :is(td, th) { text-align: end; padding: .48rem; border-bottom: 1px solid var(--line); }
+.af-pilot-scroll :is(td, th):first-child { text-align: start; }
+.af-iep-draft-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: .4rem .6rem; }
+.af-pilot-scroll thead th { background: var(--note); }
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) :is(.af-iep, .af-pilot) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+}
+:root[data-udl-warm="1"] :is(.af-iep, .af-pilot) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.af-iep, .af-pilot, .af-iep fieldset, .af-pilot fieldset, .af-pilot-scroll thead th) {
+  background: #000000;
+  color: #ffffff;
+  border-color: #fbbf24;
+}
+@media (forced-colors: active) {
+  .af-iep, .af-pilot, .af-iep fieldset, .af-pilot fieldset, .af-pilot-scroll :is(td, th) { border-color: CanvasText; }
+  .af-iep :focus-visible, .af-pilot :focus-visible { outline-color: Highlight; }
+}
+@media print { .af-iep, .af-pilot { display: none !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

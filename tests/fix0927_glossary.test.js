@@ -120,6 +120,13 @@ function mount(overrides = {}) {
   cleanups.push(() => { act(() => root.unmount()); container.remove(); });
   return container;
 }
+async function openTeacherTools(c) {
+  await act(async () => c.querySelector('[data-glossary-tools-toggle]').click());
+  const more = c.querySelector('[aria-controls="glossary-teacher-tools"]');
+  expect(more.textContent).toContain('More tools');
+  await act(async () => more.click());
+}
+
 const spanishGlossary = { id: 'g-es', type: 'glossary', language: 'English', data: [{ entryId: 'e1', term: 'Erosion', def: 'Wearing away of land.', tier: 'Academic', translations: { Spanish: 'Erosion: Desgaste de la tierra.' } }] };
 
 describe('G2: language tools follow the glossary translation columns', () => {
@@ -131,13 +138,13 @@ describe('G2: language tools follow the glossary translation columns', () => {
     await act(async () => launch.click());
     expect(launchInteractiveFlashcards).toHaveBeenCalledWith('language');
     expect(setFlashcardLang).toHaveBeenLastCalledWith('Spanish');
-    await act(async () => [...c.querySelectorAll('button')].find(b => b.textContent.includes('glossary.more_tools')).click());
-    expect(c.querySelector('[data-help-key="glossary_export_language"]')).toBeTruthy();
+    await act(async () => c.querySelector('[data-glossary-export-toggle]').click());
+    expect(c.querySelector('[data-help-key="glossary_export_language"]').closest('[hidden]')).toBeNull();
   });
   it('prepares Spanish translation audio even when the chips list is empty', async () => {
     window.__alloPrepareGlossaryAudio = vi.fn(async () => ({ ok: true, ready: 3, total: 3 }));
     const c = mount({ generatedContent: spanishGlossary, selectedLanguages: [], displayLanguages: ['Spanish'] });
-    await act(async () => [...c.querySelectorAll('button')].find(b => b.textContent.includes('glossary.more_tools')).click());
+    await openTeacherTools(c);
     // 900752ce7 (2026-10-16) names the scope select "Audio to prepare" (glossary.audio_scope).
     const scope = c.querySelector('select[aria-label="Audio to prepare"], select[aria-label="glossary.audio_scope"]');
     expect([...scope.options].map(o => o.value)).toContain('all');
@@ -152,7 +159,7 @@ describe('G1: health check in the view scores against the related analysis', () 
     window.__alloResolveAiCapability = () => ({ text: true });
     const runGlossaryHealthCheck = vi.fn();
     const c = mount({ generatedContent: { ...glossA, data: [{ ...glossA.data[0], entryId: 'e' }] }, history: HISTORY, runGlossaryHealthCheck });
-    await act(async () => [...c.querySelectorAll('button')].find(b => b.textContent.includes('glossary.more_tools')).click());
+    await openTeacherTools(c);
     // Named "Run health check" since 2026-10-19 (it read "Check Answer").
     await act(async () => [...c.querySelectorAll('button')].find(b => b.textContent.trim() === 'Run health check').click());
     expect(runGlossaryHealthCheck).toHaveBeenCalledTimes(1);

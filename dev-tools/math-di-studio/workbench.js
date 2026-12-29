@@ -84,7 +84,7 @@ function moveObject(delta){
  const {pos,states}=workspace;
  workspace.pos=Math.max(0,(pos+delta)%states.length);
  const state=states[workspace.pos];
- el('math-objects').innerHTML=state.figure;
+ setSafeDom(el('math-objects'),state.figure);
  el('objects-status').textContent=el('count').getAttribute('aria-expanded')==='true'?state.status:describeMove();
  el('move').textContent=workspace.pos===states.length-1?'Start over':state.move;
  if(!workspace.pos&&document.activeElement===el('undo'))el('move').focus();

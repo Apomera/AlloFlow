@@ -150,9 +150,10 @@ describe('"Compare with the original" command', () => {
     expect([item.id, compare]).toEqual(['adapted', false]);
   });
 
-  it('says so, and changes nothing, when the reading has no original to compare with', () => {
+  it('omits unavailable student versions and reports the missing source to the compare command', () => {
     mount(pair(true, false));
-    expect(find('[data-reading-version="both"]').disabled).toBe(true);
+    expect(find('[data-reading-versions]')).toBeNull();
+    expect(columnsSwitch()).not.toBeNull();
     expect(commandContext().compareWithOriginal()).toBe('unavailable');
     expect(props.onOpenReadingArtifact).not.toHaveBeenCalled();
     expect(props.setIsCompareMode).not.toHaveBeenCalled();

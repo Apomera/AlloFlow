@@ -6,11 +6,10 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
 import { loadTool, prepareStemBrowserRender, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
-import { numberLineBrowserHost, runtimeAppCssSheets } from './helpers/numberline_browser_theme.js';
+import { axeSource, numberLineBrowserHost, runtimeAppCssSheets } from './helpers/numberline_browser_theme.js';
 
 const FILE = process.env.NUMBERLINE_DEEP_SRC || 'stem_lab/stem_tool_numberline.js';
 const root = process.cwd();
-const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 const cssDirectory = path.join(root, 'app/static/css');
 const cssFile = fs.readdirSync(cssDirectory).find((file) => /^main\.[a-z0-9]+\.css$/i.test(file));
 const cssSource = fs.readFileSync(path.join(cssDirectory, cssFile), 'utf8');

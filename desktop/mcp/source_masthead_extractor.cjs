@@ -37,7 +37,7 @@ async function extractPage1MastheadFn({ b64, workers, maxWidthPx = 420, maxHeigh
   let pg = null;
   let canvas = null;
   try {
-    pdf = await pdfjsLib.getDocument({ data: bytes.slice(), disableFontFace: false, useSystemFonts: true }).promise;
+    pdf = await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false, disableFontFace: false, useSystemFonts: true }).promise;
     if (!pdf || pdf.numPages < 1) return { found: false, reason: 'empty-pdf' };
     pg = await pdf.getPage(1);
 
@@ -634,8 +634,22 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
   }
 }
 
+// Run the browser-only PDF work on the existing isolated page. Keep the
+// extracted image in this run's closure so the page only supplies the HTML.
+async function preparePageMasthead(page, input) {
+  try {
+    const image = await page.evaluate(extractPage1MastheadFn, input);
+    if (!image?.found) return { found: false, reason: image?.reason || 'no-masthead-detected' };
+    await page.exposeFunction('__mcpApplySourceMasthead', html => applySourceMastheadToHtml(html, image));
+    return { found: true, method: image.method, width: image.width, height: image.height };
+  } catch {
+    return { found: false, reason: 'masthead-preparation-failed' };
+  }
+}
+
 module.exports = {
   extractPage1MastheadFn,
   extractSourceMasthead,
   applySourceMastheadToHtml,
+  preparePageMasthead,
 };

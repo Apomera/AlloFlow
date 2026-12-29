@@ -177,7 +177,7 @@ describe('Migration direct wing-motion observation notes', () => {
     expect(ui.prompt()).toBeNull(); expect(ui.field().getAttribute('aria-describedby')).not.toContain('migration-study-motion-evidence-prompt');
     ui.click(); expect(ui.prompt().getAttribute('data-study-motion-evidence')).toBe('path');
     expect(ui.prompt().textContent).toContain('Predict'); expect(ui.prompt().textContent).toContain('Front with From above');
-    expect(ui.prompt().textContent).toContain('illustrative paths are not measurements');
+    expect(ui.prompt().textContent).toContain('The paths are drawings, not measurements');
     expect(ui.field().getAttribute('aria-describedby')).toContain('migration-study-motion-evidence-prompt');
     expect(ui.field().value).toBe('My own description.'); expect(ui.prompt().hasAttribute('aria-live')).toBe(false);
     ui.set({ flightStudyRegion: 'inner-wing' }); expect(ui.prompt()).not.toBeNull();
@@ -196,7 +196,7 @@ describe('Migration direct wing-motion observation notes', () => {
   it('describes a matching marked pose and both aids, then removes stale context on individual or formation changes', () => {
     const ui = fixture({ flightStudyRegion: 'primaries' }); ui.mark();
     expect(ui.prompt().getAttribute('data-study-motion-evidence')).toBe('pose');
-    expect(ui.prompt().textContent).toContain('dashed reference'); expect(ui.prompt().textContent).not.toContain('live dots');
+    expect(ui.prompt().textContent).toContain('dashed outline'); expect(ui.prompt().textContent).not.toContain('live dots');
     ui.set({ flightShowWingtipPath: true }); expect(ui.prompt().getAttribute('data-study-motion-evidence')).toBe('path-and-pose');
     expect(ui.prompt().textContent).toContain('live dots and marked outline');
     ui.set({ flightStudyBird: 1 }); expect(ui.prompt().getAttribute('data-study-motion-evidence')).toBe('path');

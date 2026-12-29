@@ -19,11 +19,11 @@ function ready(partner=false){
 function drawCard(){
  const c=data.cards[cardIndex],second=stage==='second',model=stage==='model';
  el('live').textContent='';
- el('top').innerHTML='<small>Exit cards · Practice</small><h1>'+data.title+'</h1>';
- el('actions').innerHTML=c?button('Clear card','chooseCard()'):'';
+ setSafeDom(el('top'),'<small>Exit cards · Practice</small><h1>'+data.title+'</h1>');
+ setSafeDom(el('actions'),c?button('Clear card','chooseCard()'):'');
  if(!c){
-  el('view').innerHTML='<section>'+heading('Choose your letter')+'<p>Use the letter your teacher gave you. Take your time.</p>'+
-   '<div class="g-letters">'+data.cards.map((_,i)=>button(letters[i],'chooseCard('+i+')')).join('')+'</div></section>';
+  setSafeDom(el('view'),'<section>'+heading('Choose your letter')+'<p>Use the letter your teacher gave you. Take your time.</p>'+
+   '<div class="g-letters">'+data.cards.map((_,i)=>button(letters[i],'chooseCard('+i+')')).join('')+'</div></section>');
  }else{
   const asking=['try','retry'].includes(stage);
   const q=c.q.replace('□','<span role="img" aria-label="missing number">□</span>');
@@ -37,9 +37,9 @@ function drawCard(){
     button('Change answer',"stage='"+(second?'retry':'try')+"';drawCard()")):
     '<p>'+(answer===null?'Compare what you showed with the example.':answer===c.n?'Your number matches. Tell what it means.':'Let’s work through it together.')+'</p>'+
     row(button('See the model',"stage='model';drawCard()",true),button('Finish and clear','chooseCard()')));
-  el('view').innerHTML='<div class="grid pair-grid"><article class="pair-problem"><small>Slip '+letters[cardIndex]+
+  setSafeDom(el('view'),'<div class="grid pair-grid"><article class="pair-problem"><small>Slip '+letters[cardIndex]+
    (['retry','second','review'].includes(stage)?' · After a model':'')+'</small><h2 class="pair-text" tabindex="-1">'+q+'</h2>'+
-   (model?pairProof(c):'')+'</article><aside>'+panel+'</aside></div>';
+   (model?pairProof(c):'')+'</article><aside>'+panel+'</aside></div>');
  }
  focusTitle();
 }

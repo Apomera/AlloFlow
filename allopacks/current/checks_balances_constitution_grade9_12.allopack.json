@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "cb-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cb-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cb-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cb-visual-branches",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cb-visual-federalism",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cb-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cb-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cb-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "cb-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "cb-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "cb-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "cb-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -221,6 +267,90 @@
                   "anchorX": 50,
                   "anchorY": 23
                 }
+              ],
+              "explore": {
+                "imageHash": "img-q7v-dc24f950",
+                "aspectRatio": 1.488
+              },
+              "explorePoints": [
+                {
+                  "id": "congress-capitol",
+                  "x": 27,
+                  "y": 34,
+                  "label": "Legislative (Congress)",
+                  "description": "Congress writes federal laws, controls budgets, confirms appointments in the Senate, and can override vetoes by two-thirds vote.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "veto-override"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "branch-check"
+                  },
+                  "practice": {
+                    "question": "How can Congress check a president who rejects a bill?",
+                    "first": "Issue a judicial opinion",
+                    "second": "Vote on an override",
+                    "correctIndex": 1,
+                    "hint": "Find the path back to the two legislative chambers."
+                  },
+                  "reading": {
+                    "resourceRef": "cb-reading",
+                    "cue": "Congress is a bicameral",
+                    "glossaryRef": "cb-glossary",
+                    "term": "Bicameral"
+                  }
+                },
+                {
+                  "id": "executive-house",
+                  "x": 76,
+                  "y": 36,
+                  "label": "Executive (President)",
+                  "description": "The President enforces laws, commands armed forces, vetoes bills, and nominates federal judges subject to Senate confirmation.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "judicial-appointment"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "branch-check"
+                  },
+                  "practice": {
+                    "question": "Which step in a Supreme Court appointment belongs to the President?",
+                    "first": "Casting the Senate’s confirmation vote",
+                    "second": "Nominating a candidate",
+                    "correctIndex": 1,
+                    "hint": "Separate the two decisions shown on the appointment path."
+                  }
+                },
+                {
+                  "id": "judicial-court",
+                  "x": 50,
+                  "y": 74,
+                  "label": "Judicial (Supreme Court)",
+                  "description": "Federal courts interpret the Constitution and can strike down unconstitutional statutes or executive actions in real legal cases.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "judicial-review"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "judicial-review"
+                  },
+                  "practice": {
+                    "question": "What question can a federal court examine in a case involving a law?",
+                    "first": "Whether the law conflicts with the Constitution",
+                    "second": "Whether to propose a replacement bill in Congress",
+                    "correctIndex": 0,
+                    "hint": "Focus on interpreting and applying the law."
+                  },
+                  "reading": {
+                    "resourceRef": "cb-reading",
+                    "cue": "Through judicial review",
+                    "glossaryRef": "cb-glossary",
+                    "term": "Judicial Review"
+                  }
+                }
               ]
             },
             {
@@ -258,6 +388,88 @@
                   "position": "top-right",
                   "anchorX": 82,
                   "anchorY": 34
+                }
+              ],
+              "explore": {
+                "imageHash": "img-ohb-b0fcc1be",
+                "aspectRatio": 1.488
+              },
+              "explorePoints": [
+                {
+                  "id": "bicameral-congress",
+                  "x": 16,
+                  "y": 48,
+                  "label": "Bicameral passage",
+                  "description": "Both the House and the Senate must pass identical bill text before sending it to the President.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "veto-override"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "bicameral-process"
+                  },
+                  "practice": {
+                    "question": "One chamber changes a bill after the other passes it. What must happen before it goes to the President?",
+                    "first": "The chamber that edited it can send it alone.",
+                    "second": "Both chambers must agree to the same text.",
+                    "correctIndex": 1,
+                    "hint": "Compare the versions arriving at the end of each path."
+                  }
+                },
+                {
+                  "id": "presidential-desk",
+                  "x": 50,
+                  "y": 52,
+                  "label": "Sign or veto",
+                  "description": "The President can sign the bill into law (green arrow) or veto and return it to Congress (red arrow).",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "veto-override"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "branch-check"
+                  },
+                  "practice": {
+                    "question": "Which action sends a bill back with the President’s objections?",
+                    "first": "A regular veto",
+                    "second": "A signature approving it",
+                    "correctIndex": 0,
+                    "hint": "Trace the arrow that returns to Congress."
+                  },
+                  "reading": {
+                    "resourceRef": "cb-reading",
+                    "cue": "The President checks Congress",
+                    "glossaryRef": "cb-glossary",
+                    "term": "Veto"
+                  }
+                },
+                {
+                  "id": "override-vote",
+                  "x": 86,
+                  "y": 48,
+                  "label": "Two-thirds override",
+                  "description": "If both chambers muster a two-thirds supermajority, Congress overrides the veto and enacts the law anyway.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "veto-override"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "branch-check"
+                  },
+                  "practice": {
+                    "question": "One chamber votes by two thirds to override and the other falls short. Does the override succeed?",
+                    "first": "No, both must meet the threshold.",
+                    "second": "Yes, one chamber is enough.",
+                    "correctIndex": 0,
+                    "hint": "Check whether both paths reach the override marker."
+                  },
+                  "reading": {
+                    "resourceRef": "cb-reading",
+                    "cue": "Congress can still override"
+                  }
                 }
               ]
             }
@@ -376,6 +588,84 @@
                   "anchorX": 82,
                   "anchorY": 32
                 }
+              ],
+              "explore": {
+                "imageHash": "img-16vv-4608e598",
+                "aspectRatio": 1.488
+              },
+              "explorePoints": [
+                {
+                  "id": "federal-delegated",
+                  "x": 18,
+                  "y": 48,
+                  "label": "Delegated federal powers",
+                  "description": "The Constitution assigns nationwide responsibilities — currency, defense, treaties, interstate commerce — to the federal government.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "federalism-powers"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "federalism-powers"
+                  },
+                  "practice": {
+                    "question": "Which is a delegated national power in this model?",
+                    "first": "Coining money",
+                    "second": "Setting the local school calendar",
+                    "correctIndex": 0,
+                    "hint": "Look for a responsibility assigned to Congress."
+                  },
+                  "reading": {
+                    "resourceRef": "cb-reading",
+                    "cue": "Delegated federal powers",
+                    "glossaryRef": "cb-glossary",
+                    "term": "Federalism"
+                  }
+                },
+                {
+                  "id": "concurrent-shared",
+                  "x": 50,
+                  "y": 48,
+                  "label": "Concurrent shared powers",
+                  "description": "Both federal and state governments share concurrent powers such as taxing citizens, building roads, and operating courts.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "federalism-powers"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "concurrent-powers"
+                  },
+                  "practice": {
+                    "question": "Why is taxation in the overlapping area?",
+                    "first": "Only state governments can tax.",
+                    "second": "Both levels can levy taxes.",
+                    "correctIndex": 1,
+                    "hint": "Read the overlap as a shared category."
+                  }
+                },
+                {
+                  "id": "state-reserved",
+                  "x": 82,
+                  "y": 48,
+                  "label": "Reserved state powers",
+                  "description": "Under the Tenth Amendment, states oversee local institutions including public schools, policing, and licensing.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "federalism-powers"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "federalism-powers"
+                  },
+                  "practice": {
+                    "question": "Which example fits the state side of this diagram?",
+                    "first": "Organizing local school systems",
+                    "second": "Issuing national currency",
+                    "correctIndex": 0,
+                    "hint": "Separate local institutions from national monetary powers."
+                  }
+                }
               ]
             },
             {
@@ -407,6 +697,62 @@
                   "position": "top-right",
                   "anchorX": 68,
                   "anchorY": 59
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1xy3-82e85d82",
+                "aspectRatio": 1.488
+              },
+              "explorePoints": [
+                {
+                  "id": "concrete-case",
+                  "x": 34,
+                  "y": 58,
+                  "label": "Real legal dispute",
+                  "description": "Judicial review begins only when real parties bring an actual case or controversy to court — judges cannot initiate policies on their own.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "judicial-review"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "judicial-review"
+                  },
+                  "practice": {
+                    "question": "What puts a constitutional question before a federal court?",
+                    "first": "An actual dispute brought for decision",
+                    "second": "A request for general advice about a future bill",
+                    "correctIndex": 0,
+                    "hint": "Look for parties with a concrete disagreement."
+                  }
+                },
+                {
+                  "id": "bench-review",
+                  "x": 74,
+                  "y": 54,
+                  "label": "Constitutional interpretation",
+                  "description": "Judges weigh constitutional text, historical meaning, and precedent — which is why reasonable jurists can still disagree on novel technologies.",
+                  "check": {
+                    "resourceRef": "cb-quiz",
+                    "itemKey": "constitutional-interpretation"
+                  },
+                  "explain": {
+                    "resourceRef": "cb-frames",
+                    "itemKey": "constitutional-interpretation"
+                  },
+                  "practice": {
+                    "question": "How might judges reach different conclusions about the same clause?",
+                    "first": "They each vote in a different legislative chamber.",
+                    "second": "They give different weight to history and precedent.",
+                    "correctIndex": 1,
+                    "hint": "Consider how each judge interprets the text."
+                  },
+                  "reading": {
+                    "resourceRef": "cb-reading",
+                    "cue": "judges look to precedent",
+                    "glossaryRef": "cb-glossary",
+                    "term": "Precedent"
+                  }
                 }
               ]
             }
@@ -660,7 +1006,15 @@
               "The Speaker of the House reissues the bill by executive directive the next week"
             ],
             "correctAnswer": "Both the House and the Senate vote to override the veto by a two-thirds supermajority",
-            "conceptLabel": "veto override threshold"
+            "conceptLabel": "veto override threshold",
+            "studyKey": "veto-override",
+            "optionFeedback": [
+              "A two-thirds supermajority vote in both the House and the Senate overrides a presidential veto and enacts the bill into law.",
+              "Courts interpret laws in legal cases — they cannot sign bills into law for Congress.",
+              "State governors have no constitutional power to override a federal presidential veto.",
+              "The Speaker of the House cannot bypass the Senate or the President by directive."
+            ],
+            "transferPrompt": "A bill passes the House 240–195 and the Senate 54–46, and the President vetoes it. Calculate whether current support is enough to override the veto and explain why the threshold is set so high."
           },
           {
             "type": "mcq",
@@ -672,7 +1026,15 @@
               "Existing justices choose their own replacements while the President sets their term length"
             ],
             "correctAnswer": "The President nominates the candidate, and the Senate must vote to confirm the appointment",
-            "conceptLabel": "advice and consent"
+            "conceptLabel": "advice and consent",
+            "studyKey": "judicial-appointment",
+            "optionFeedback": [
+              "Federal justices are appointed rather than elected, and Congress does not review individual verdicts.",
+              "Neither state legislatures nor the House alone appoints Supreme Court justices — the executive and Senate share the role.",
+              "The President nominates federal judges and the Senate must vote to confirm them, requiring agreement across two branches.",
+              "Justices cannot pick their own successors, and they serve during good behavior rather than executive-set terms."
+            ],
+            "transferPrompt": "Explain how requiring both presidential nomination and Senate confirmation prevents either branch from unilaterally stacking the federal courts."
           },
           {
             "type": "mcq",
@@ -684,7 +1046,15 @@
               "Courts can amend the text of the Constitution directly without involvement from the states"
             ],
             "correctAnswer": "Courts evaluate constitutional challenges only when real parties bring an actual legal case",
-            "conceptLabel": "limits and operation of judicial review"
+            "conceptLabel": "limits and operation of judicial review",
+            "studyKey": "judicial-review",
+            "optionFeedback": [
+              "Federal courts do not issue advisory pre-approvals on pending bills — they wait for an enacted law or action to be challenged in court.",
+              "Article III limits federal courts to actual \"cases and controversies\" brought by real parties with legal standing.",
+              "Congress holds the power of the purse to write federal budgets, not the judiciary.",
+              "Constitutional amendments require Article V supermajorities from Congress/conventions and the states, not court decrees."
+            ],
+            "transferPrompt": "A senator asks the Supreme Court to declare a bill unconstitutional before the Senate even votes on it. Explain why the Court will decline under Article III."
           },
           {
             "type": "mcq",
@@ -696,7 +1066,15 @@
               "Congress regulates interstate commerce and coins money, while states oversee public schools and driver’s licenses"
             ],
             "correctAnswer": "Congress regulates interstate commerce and coins money, while states oversee public schools and driver’s licenses",
-            "conceptLabel": "delegated vs reserved powers"
+            "conceptLabel": "delegated vs reserved powers",
+            "studyKey": "federalism-powers",
+            "optionFeedback": [
+              "Coining national currency is a delegated federal power, while issuing driver’s licenses is a reserved state power — those are reversed.",
+              "Negotiating foreign treaties belongs to the federal government, while local fire services fall under state and local authority.",
+              "Declaring war is a delegated federal power, while public school schedules are managed at the state and local levels.",
+              "Regulating interstate commerce and coining money are delegated to Congress, while states oversee public schools and driver’s licenses under the 10th Amendment."
+            ],
+            "transferPrompt": "Give one real reason why coining currency is a delegated federal power while setting local school calendars is reserved to states and local districts."
           },
           {
             "type": "mcq",
@@ -708,7 +1086,15 @@
               "Amendments take effect only if every single member of the Supreme Court signs unanimously"
             ],
             "correctAnswer": "Article V requires broad supermajorities—typically two-thirds of Congress and ratification by three-fourths of states",
-            "conceptLabel": "article v amendment threshold"
+            "conceptLabel": "article v amendment threshold",
+            "studyKey": "amendment-threshold",
+            "optionFeedback": [
+              "Article V has no cap on the number of amendments — 17 more have been ratified since the original Bill of Rights.",
+              "The President plays no formal veto role in the Article V constitutional amendment process.",
+              "Article V demands broad national consensus — usually two-thirds of both chambers of Congress plus ratification by three-fourths of the states.",
+              "The Supreme Court does not vote on or ratify constitutional amendments."
+            ],
+            "transferPrompt": "Explain one benefit and one drawback of requiring three-fourths of the states to ratify a constitutional amendment."
           },
           {
             "type": "mcq",
@@ -720,7 +1106,15 @@
               "Only state courts—and never federal courts—hold authority to read or apply the Bill of Rights"
             ],
             "correctAnswer": "One judge may stress the 1791 public meaning while another weighs broader privacy rules and precedent",
-            "conceptLabel": "constitutional interpretation methods"
+            "conceptLabel": "constitutional interpretation methods",
+            "studyKey": "constitutional-interpretation",
+            "optionFeedback": [
+              "Judges may apply different interpretive lenses — weighing 1791 original public meaning alongside precedent and broader constitutional principles.",
+              "Federal judges rely heavily on earlier Supreme Court precedents (stare decisis) when evaluating new constitutional questions.",
+              "Written in 1787–1791, the text contains broad principles like \"unreasonable searches\" rather than naming smartphones or cloud servers.",
+              "Federal courts routinely interpret and apply the Bill of Rights alongside state courts."
+            ],
+            "transferPrompt": "Compare how an originalist judge and a judge emphasizing evolving privacy precedent might analyze police access to a person’s smartphone location history under the Fourth Amendment."
           },
           {
             "type": "shortAnswer",
@@ -755,22 +1149,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "When the ____ branch takes action by ____, the ____ branch can check that power by ____."
+            "text": "When the ____ branch takes action by ____, the ____ branch can check that power by ____.",
+            "studyKey": "branch-check"
           },
           {
-            "text": "Because the U.S. legislature is bicameral, a proposed bill must pass ____ before ____."
+            "text": "Because the U.S. legislature is bicameral, a proposed bill must pass ____ before ____.",
+            "studyKey": "bicameral-process"
           },
           {
-            "text": "Under federalism, ____ is a delegated federal power, whereas ____ is reserved to states under the Tenth Amendment."
+            "text": "Under federalism, ____ is a delegated federal power, whereas ____ is reserved to states under the Tenth Amendment.",
+            "studyKey": "federalism-powers"
           },
           {
-            "text": "Taxing citizens and operating courts are examples of ____ powers because ____."
+            "text": "Taxing citizens and operating courts are examples of ____ powers because ____.",
+            "studyKey": "concurrent-powers"
           },
           {
-            "text": "Through judicial review, federal courts can ____, yet courts remain limited because they ____."
+            "text": "Through judicial review, federal courts can ____, yet courts remain limited because they ____.",
+            "studyKey": "judicial-review"
           },
           {
-            "text": "One constitutional lens interprets this clause by focusing on ____, whereas another lens emphasizes ____."
+            "text": "One constitutional lens interprets this clause by focusing on ____, whereas another lens emphasizes ____.",
+            "studyKey": "constitutional-interpretation"
           }
         ],
         "rubric": "| Criteria | 1 — Starting | 3 — Developing | 5 — Precise Civic Analyst |\n|---|---|---|---|\n| Branch Accuracy | Confuses branch powers or skips constitutional steps | Identifies branches and basic checks accurately | Connects exact constitutional mechanisms (veto/override, confirmation, judicial review) |\n| Federalism | Treats national and state authority as identical | Distinguishes national vs. state examples | Classifies delegated, concurrent, and reserved powers with clear reasoning |\n| Nuance & Evidence | States opinion without constitutional basis | References one article or principle | Weighs competing constitutional principles, precedent, and institutional limits |"

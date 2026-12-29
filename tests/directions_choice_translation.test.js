@@ -39,6 +39,17 @@ describe('directions translate choice-board prose while retaining navigation ide
     expect(saved.data.choiceBoard.choices.map(card => card.resourceRef)).toEqual(['res-a', 'res-b']);
     expect(saved.data.choiceBoard).not.toHaveProperty('items');
   });
+  it('keeps translated access and explanation labels attached to the remapped cards', async () => {
+    const item = { ...savedDirections(), data: normalize({ ...draft, choiceBoard: { ...draft.choiceBoard, rule: 'one', explanation: 'Show how you know.' } }) };
+    const [translated] = remapSource()([await translate(item)], { 'res-a': 'new-a', 'res-b': 'new-b' });
+    const normalized = normalize(translated.data);
+    expect(normalized.objectives).toMatchObject([
+      { kind: 'choice', required: 1, refs: ['new-a', 'new-b'], label: 'ES Choose one activity' },
+      { kind: 'manual', label: 'ES Show how you know.', responseModes: ['written', 'spoken', 'visual', 'paper'] },
+    ]);
+    expect(normalized.choiceBoard.rule).toBe('one');
+    expect(normalize(normalized)).toEqual(normalized);
+  });
   it('translates every visible card field and ignores model changes to ids', async () => {
     const original = savedDirections();
     const callGemini = vi.fn(async prompt => echoTranslation(prompt));

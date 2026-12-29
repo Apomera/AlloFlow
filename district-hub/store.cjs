@@ -55,6 +55,102 @@ function isoNow(now) {
   return d.toISOString();
 }
 
+// A writing sample and a teacher observation are never graded questions,
+// even in earlier files that copied a self-check flag into "correct".
+function readingCounts(items) {
+  let total = 0, correct = 0, first = 0;
+  for (const it of items) {
+    if (!it || it.activity === 'comp_reflect' || it.activity === 'pathway_oral_wcpm' || it.activity === 'pathway_cer_write' ||
+        it.scored === false || it.practice || it.done === false || it.attempted === false) continue;
+    total++;
+    if (it.correct === true || it.correct === 1 || String(it.correct).toLowerCase() === 'true') {
+      correct++;
+      const tries = Number(it.attempts || it.tries || it.steps_seen || 1);
+      if (tries === 1 && it.firstTry !== false && !Number(it.helpLevel || it.help_level || 0)) first++;
+    }
+  }
+  return { total, correct, first };
+}
+
+// Keep this store standalone for districts. Validate counts again because
+// an offline result can be posted without going through the browser reader.
+function oralRecord(it, session, until) {
+  const valid = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+  const stamp = Date.parse(it.recordedAt || '');
+  const words = it.words_read, errors = it.oral_errors;
+  const timed = it.oral_use === 'first' || it.oral_use === 'reread';
+  const rate = it.oral_use === 'reread' ? it.practice_wcpm : it.wcpm;
+  const counted = valid(words, 1, 2000) && valid(it.passage_words, words, 2000) && valid(errors, 0, words) &&
+    valid(it.self_corrections, 0, words - errors) && it.accuracy_pct === Math.round(100 * (words - errors) / words);
+  const confirmed = it.oral_rule === 'oral-reading/2' && it.oral_confirmed === true && Number.isFinite(stamp) &&
+    stamp <= until && counted;
+  const title = cleanText(it.word, 100);
+  const form = cleanText(it.oral_form, 60);
+  if (confirmed && timed && it.untimed === false && !(it.supports && it.supports.untimed) &&
+      ['watch', 'timer'].includes(it.oral_timing) && valid(it.oral_seconds, 1, 60) &&
+      valid(rate, 0, 600) && rate === Math.round(60 * (words - errors) / it.oral_seconds)) {
+    return { stamp, use: it.oral_use, form, title, rate, accuracy: it.accuracy_pct, seconds: it.oral_seconds };
+  }
+  if (confirmed && ['untimed', 'supported'].includes(it.oral_use) && it.untimed === true && it.wcpm == null && it.oral_seconds == null) {
+    return { stamp, use: it.oral_use, form, title, accuracy: it.accuracy_pct };
+  }
+  const previous = it.earlier_wcpm ?? it.earlierWcpm ?? it.wcpm;
+  if (valid(previous, 0, 600)) {
+    const fallback = Date.parse(session.finished_local || session.received_at || '');
+    return { stamp: Number.isFinite(stamp) && stamp <= until ? stamp : fallback, use: 'earlier', form, title, reported: previous };
+  }
+  return null;
+}
+
+function readingSummary(sessions, until) {
+  const observations = [];
+  let total = 0, first = 0;
+  for (const session of sessions) {
+    if (session.measure === 'typing_drill') continue;
+    const json = session.payload_json;
+    if (json && /"(?:comp_reflect|pathway_(?:oral_wcpm|cer_write|step|needs_teacher))"/.test(json)) {
+      try {
+        const parsed = safeParseJson(json);
+        if (parsed && Array.isArray(parsed.items)) {
+          const counts = readingCounts(parsed.items);
+          total += counts.total;
+          first += counts.first;
+          for (const item of parsed.items) {
+            if (!item || item.activity !== 'pathway_oral_wcpm') continue;
+            const row = oralRecord(item, session, until);
+            if (row && row.stamp <= until) observations.push(row);
+          }
+          continue;
+        }
+      } catch (_) { /* A damaged payload cannot supply a rate. */ }
+    }
+    total += Number(session.items_total || 0);
+    first += Number(session.items_first_try || 0);
+  }
+  const latest = {}, seen = new Set(), weekly = Array(6).fill(null);
+  observations.sort((a, b) => a.stamp - b.stamp);
+  for (const row of observations) {
+    // A repeat from another device is practice, even when both said first.
+    if (row.form && row.use === 'first' && seen.has(row.form)) {
+      if (seen.has(row.form + '/' + row.stamp)) continue;
+      row.use = 'reread';
+    }
+    if (row.form) { seen.add(row.form); seen.add(row.form + '/' + row.stamp); }
+    latest[row.use] = row;
+    const age = Math.floor((until - row.stamp) / (7 * 86400000));
+    if (row.use === 'first' && age >= 0 && age < 6) weekly[5 - age] = row.rate;
+  }
+  return { total, first, latest, weekly };
+}
+
+function districtJson(object) {
+  return JSON.stringify(object, (k, v) => {
+    if (k === 'oralClips' || k === 'writingDrafts' || k === 'cerDrafts') return undefined;
+    if (k === 'dataUrl' && typeof v === 'string' && /^data:audio\//i.test(v)) return undefined;
+    return v;
+  });
+}
+
 function parseStepFromSession(sessionObj) {
   let maxStep = 0;
   const items = Array.isArray(sessionObj && sessionObj.items) ? sessionObj.items : [];
@@ -319,6 +415,17 @@ class DistrictHubStore {
     const sessionId = cleanCode(sessionObj.sessionId || (learnerCode + '_' + (sessionObj.finishedLocal || Date.now())));
     const now = isoNow();
 
+    // A reading window is saved repeatedly. A delayed receipt cannot replace later work.
+    const existing = this.db.prepare('SELECT student_code, payload_json FROM sessions WHERE session_id = ?').get(sessionId);
+    if (existing) {
+      if (existing.student_code !== learnerCode) throw new Error('That session belongs to a different reader.');
+      const prior = safeParseJson(existing.payload_json || '{}');
+      if (Number.isSafeInteger(prior.returnSequence) &&
+          (!Number.isSafeInteger(sessionObj.returnSequence) || sessionObj.returnSequence < prior.returnSequence)) {
+        return { ok: true, sessionId, studentCode: learnerCode, deduplicated: true, superseded: true };
+      }
+    }
+
     // Ensure student record exists (auto-enrolls cleanly into specified/default class if new)
     let student = this.getStudent(learnerCode);
     const schoolId = cleanCode((student && student.school_id) || meta.schoolId || 'default_school');
@@ -333,15 +440,7 @@ class DistrictHubStore {
     }
 
     const items = Array.isArray(sessionObj.items) ? sessionObj.items : [];
-    const itemsTotal = items.length;
-    let itemsCorrect = 0;
-    let itemsFirstTry = 0;
-    for (const it of items) {
-      const ok = it.correct === true || it.correct === 1 || String(it.correct).toLowerCase() === 'true';
-      if (ok) itemsCorrect += 1;
-      const tries = Number(it.attempts || it.tries || it.steps_seen || 1);
-      if (ok && tries <= 1) itemsFirstTry += 1;
-    }
+    const { total: itemsTotal, correct: itemsCorrect, first: itemsFirstTry } = readingCounts(items);
     const highestStep = parseStepFromSession(sessionObj);
     const alerts = extractNeedsTeacher(sessionObj);
     const activeMs = Math.max(0, Math.round(Number(sessionObj.activeMs || sessionObj.durationMs) || 0));
@@ -349,7 +448,6 @@ class DistrictHubStore {
     const title = cleanText(sessionObj.lessonTitle || sessionObj.title || 'Reading session', 140);
 
     // Idempotent insert/update on session_id so offline sync retries never double-count!
-    const existing = this.db.prepare('SELECT session_id FROM sessions WHERE session_id = ?').get(sessionId);
     this.db.prepare(`
       INSERT INTO sessions (
         session_id, student_code, school_id, class_id, measure, title,
@@ -357,6 +455,7 @@ class DistrictHubStore {
         items_correct, highest_step, needs_teacher_json, payload_json, received_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(session_id) DO UPDATE SET
+        finished_local = excluded.finished_local,
         active_ms = excluded.active_ms,
         items_total = excluded.items_total,
         items_first_try = excluded.items_first_try,
@@ -370,7 +469,7 @@ class DistrictHubStore {
       cleanText(sessionObj.startedLocal || now, 40),
       cleanText(sessionObj.finishedLocal || now, 40),
       activeMs, itemsTotal, itemsFirstTry, itemsCorrect, highestStep,
-      JSON.stringify(alerts), JSON.stringify(sessionObj), now
+      JSON.stringify(alerts), districtJson(sessionObj), now
     );
 
     if (highestStep > 0 && highestStep > Number(student.current_step || 1)) {
@@ -398,7 +497,7 @@ class DistrictHubStore {
     const code = cleanCode(studentCode);
     if (!code) throw new Error('Student code required.');
     const now = isoNow();
-    const json = typeof backpackObj === 'string' ? backpackObj : JSON.stringify(backpackObj || {});
+    const json = districtJson(typeof backpackObj === 'string' ? safeParseJson(backpackObj) : backpackObj || {});
     this.db.prepare(
       'INSERT INTO backpacks (student_code, backpack_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(student_code) DO UPDATE SET backpack_json = excluded.backpack_json, updated_at = excluded.updated_at'
     ).run(code, json, now);
@@ -407,7 +506,7 @@ class DistrictHubStore {
     try {
       const parsed = typeof backpackObj === 'string' ? safeParseJson(backpackObj) : backpackObj;
       if (parsed && parsed.currentStep) {
-        const st = Math.max(1, Math.min(10, Math.round(Number(parsed.currentStep) || 1)));
+        const st = Math.max(1, Math.min(16, Math.round(Number(parsed.currentStep) || 1)));
         const sec = parsed.secondaryHandoff && parsed.secondaryHandoff.track ? cleanText(parsed.secondaryHandoff.track, 24) : '';
         const goal = parsed.weeklyGoalMin ? Math.max(15, Math.min(120, Math.round(Number(parsed.weeklyGoalMin)))) : null;
         if (goal) {
@@ -437,7 +536,7 @@ class DistrictHubStore {
     }));
     let backpack = null;
     if (row && row.backpack_json) {
-      try { backpack = safeParseJson(row.backpack_json); } catch (_) {}
+      try { backpack = safeParseJson(districtJson(safeParseJson(row.backpack_json))); } catch (_) {}
     }
     return {
       studentCode: code,
@@ -548,17 +647,15 @@ class DistrictHubStore {
   _buildStudentSummary(st, sessions, cutoffMs) {
     let weeklyMs = 0;
     let totalMs = 0;
-    let itemsTotal = 0;
-    let itemsFirstTry = 0;
+    const observations = readingSummary(sessions, cutoffMs + 7 * 86400000);
+    const { total: itemsTotal, first: itemsFirstTry, latest } = observations;
     let latestFinished = '';
-    let latestWcpm = null;
-    let latestOralAccuracy = null;
     const activeAlertsMap = new Map();
 
     for (const s of sessions) {
+      // A typing drill is separate from reading practice time and goals.
+      if (s.measure === 'typing_drill') continue;
       totalMs += Number(s.active_ms || 0);
-      itemsTotal += Number(s.items_total || 0);
-      itemsFirstTry += Number(s.items_first_try || 0);
       const ts = Date.parse(s.finished_local || s.received_at || '') || Date.parse(s.received_at || '') || 0;
       if (ts >= cutoffMs) weeklyMs += Number(s.active_ms || 0);
       if ((s.finished_local || s.received_at) > latestFinished) latestFinished = s.finished_local || s.received_at;
@@ -567,18 +664,6 @@ class DistrictHubStore {
       try { alerts = safeParseJson(s.needs_teacher_json || '[]'); } catch (_) {}
       for (const a of alerts) {
         if (!activeAlertsMap.has(a.id)) activeAlertsMap.set(a.id, a);
-      }
-      if (s.payload_json && String(s.payload_json).includes('pathway_oral_wcpm')) {
-        try {
-          const parsed = safeParseJson(s.payload_json);
-          const pItems = Array.isArray(parsed && parsed.items) ? parsed.items : [];
-          for (const pit of pItems) {
-            if (pit && pit.activity === 'pathway_oral_wcpm' && Number(pit.wcpm) > 0) {
-              latestWcpm = Math.round(Number(pit.wcpm));
-              latestOralAccuracy = Math.round(Number(pit.accuracy_pct || 0));
-            }
-          }
-        } catch (_) {}
       }
     }
 
@@ -596,8 +681,11 @@ class DistrictHubStore {
       initialStep: Number(st.initial_step || 1),
       currentStep: Number(st.current_step || 1),
       stepsGained: Math.max(0, Number(st.current_step || 1) - Number(st.initial_step || 1)),
-      latestWcpm,
-      latestOralAccuracy,
+      latestWcpm: latest.first?.rate ?? null,
+      latestOralAccuracy: latest.first?.accuracy ?? null,
+      latestUntimedAccuracy: latest.untimed?.accuracy ?? null,
+      oralObservations: latest,
+      sixWeekWcpm: observations.weekly,
       secondaryTrack: st.secondary_track || '',
       weeklyMinutes,
       weeklyGoalMin: goalMin,
@@ -623,14 +711,24 @@ class DistrictHubStore {
     if (!st) return null;
     const nowMs = now instanceof Date ? now.getTime() : Date.now();
     const cutoffMs = nowMs - 7 * 86400000;
-    const sessions = this.db.prepare('SELECT * FROM sessions WHERE student_code = ? ORDER BY received_at DESC LIMIT 40').all(code);
+    const sessions = this.db.prepare("SELECT * FROM sessions WHERE student_code = ? AND measure <> 'typing_drill' ORDER BY received_at DESC, rowid DESC").all(code);
+    const drill = this.db.prepare("SELECT payload_json, active_ms FROM sessions WHERE student_code = ? AND measure = 'typing_drill' ORDER BY finished_local DESC LIMIT 1").get(code);
+    let latestTyping = null;
+    if (drill) {
+      try {
+        const m = safeParseJson(drill.payload_json).typingMetrics;
+        if (m && Number.isInteger(m.accuracyPct) && m.accuracyPct >= 0 && m.accuracyPct <= 100) {
+          latestTyping = { accuracyPct: m.accuracyPct, durationSec: Math.round(drill.active_ms / 1000),
+            wpm: m.metricComparable === true && Number.isInteger(m.wpm) && m.wpm >= 0 ? m.wpm : null };
+        }
+      } catch (_) { /* A malformed drill cannot replace reading evidence. */ }
+    }
     const summary = this._buildStudentSummary(st, sessions, cutoffMs);
 
     // 6-week rolling active minutes, highest step, and latest Oral WCPM [5w ago ... this week]
     const sixWeekMinutes = [0, 0, 0, 0, 0, 0];
     const sixWeekSteps = [null, null, null, null, null, null];
-    const sixWeekWcpm = [null, null, null, null, null, null];
-    const sixWeekWcpmTs = [0, 0, 0, 0, 0, 0];
+    const sixWeekWcpm = summary.sixWeekWcpm;
     for (const s of sessions) {
       const ts = Date.parse(s.finished_local || s.received_at || '') || Date.parse(s.received_at || '') || 0;
       const ageDays = Math.floor((nowMs - ts) / 86400000);
@@ -640,18 +738,6 @@ class DistrictHubStore {
         const hs = Number(s.highest_step || 0);
         if (hs > 0 && (sixWeekSteps[bucket] == null || hs > sixWeekSteps[bucket])) {
           sixWeekSteps[bucket] = hs;
-        }
-        if (s.payload_json && String(s.payload_json).includes('pathway_oral_wcpm')) {
-          try {
-            const parsed = JSON.parse(s.payload_json, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
-            const items = Array.isArray(parsed && parsed.items) ? parsed.items : [];
-            for (const pit of items) {
-              if (pit && pit.activity === 'pathway_oral_wcpm' && Number(pit.wcpm) > 0 && ts >= sixWeekWcpmTs[bucket]) {
-                sixWeekWcpm[bucket] = Math.round(Number(pit.wcpm));
-                sixWeekWcpmTs[bucket] = ts;
-              }
-            }
-          } catch (_) {}
         }
       }
     }
@@ -671,6 +757,7 @@ class DistrictHubStore {
 
     return {
       student: summary,
+      latestTyping,
       weeklySeries,
       sixWeekMinutes,
       sixWeekSteps,
@@ -948,7 +1035,9 @@ class DistrictHubStore {
       ? Math.round(oralList.reduce((acc, s) => acc + Number(s.latestWcpm || 0), 0) / oralList.length)
       : null;
     const l1AlertCount = ((schoolBoard && schoolBoard.topSkillGroups) || []).reduce(
-      (acc, g) => acc + (Array.isArray(g.l1Notes) && g.l1Notes.length ? g.studentCount : 0),
+      (acc, g) => acc + (Array.isArray(g.l1Notes) && g.l1Notes.length
+        ? (Array.isArray(g.students) ? g.students.length : Number(g.studentCount || 0))
+        : 0),
       0
     );
     const coreCount = students.filter((s) => Number(s.currentStep || 1) <= 10).length;

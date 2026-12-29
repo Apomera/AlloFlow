@@ -54,14 +54,14 @@ exports[`science-sim + studio render goldens > renders + pins a digest for artSt
 
 exports[`science-sim + studio render goldens > renders + pins a digest for astronomy [mount] 1`] = `
 {
-  "buttons": 36,
+  "buttons": 40,
   "canvases": 0,
   "inputs": 3,
-  "lengthBucket": 207,
-  "paths": 1,
+  "lengthBucket": 209,
+  "paths": 12,
   "selects": 1,
-  "sha": "14c3ae35cf56cff5",
-  "svgs": 3,
+  "sha": "e6a6e3606a255c27",
+  "svgs": 5,
 }
 `;
 

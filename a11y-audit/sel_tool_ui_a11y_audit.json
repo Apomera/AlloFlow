@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T15:15:21.787Z",
+  "generatedAt": "2026-12-28T16:35:20.336Z",
   "toolCount": 72,
   "themesAudited": [
     "light",
@@ -15,7 +15,7 @@
     "toolsWithIssues": 0,
     "toolsWithoutStandardShell": [],
     "contrastCoverage": {
-      "textNodesGraded": 18659,
+      "textNodesGraded": 18668,
       "skippedGradientBackground": 658,
       "skippedColourFromCssClass": 735,
       "note": "Skipped nodes are NOT passes. Gradient-backed text has no single background to measure; class-sourced colours cannot be resolved from SSR markup."
@@ -25,7 +25,7 @@
     {
       "id": "advocacy",
       "label": "Self-Advocacy Workshop",
-      "renderedBytes": 422638,
+      "renderedBytes": 422797,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -33,7 +33,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 140882,
+          "renderedBytes": 140935,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -42,7 +42,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 140882,
+          "renderedBytes": 140935,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -51,7 +51,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 140874,
+          "renderedBytes": 140927,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -258,8 +258,8 @@
     },
     {
       "id": "careerCompass",
-      "label": "Career Compass",
-      "renderedBytes": 36847,
+      "label": "Career Compass & Maine Planner",
+      "renderedBytes": 41197,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -267,7 +267,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 12337,
+          "renderedBytes": 13787,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -276,7 +276,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 12337,
+          "renderedBytes": 13787,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -285,7 +285,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 12173,
+          "renderedBytes": 13623,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1819,7 +1819,7 @@
     {
       "id": "quietQuestions",
       "label": "Quiet Questions",
-      "renderedBytes": 28915,
+      "renderedBytes": 28804,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1827,7 +1827,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 9672,
+          "renderedBytes": 9635,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1836,7 +1836,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 9672,
+          "renderedBytes": 9635,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1845,7 +1845,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 9571,
+          "renderedBytes": 9534,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1858,7 +1858,7 @@
     {
       "id": "restorativeCircle",
       "label": "Restorative Circle",
-      "renderedBytes": 61227,
+      "renderedBytes": 60492,
       "standardShell": true,
       "issueCount": 0,
       "errorCount": 0,
@@ -1866,7 +1866,7 @@
       "themes": [
         {
           "theme": "light",
-          "renderedBytes": 20409,
+          "renderedBytes": 20164,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1875,7 +1875,7 @@
         },
         {
           "theme": "dark",
-          "renderedBytes": 20409,
+          "renderedBytes": 20164,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,
@@ -1884,7 +1884,7 @@
         },
         {
           "theme": "high-contrast",
-          "renderedBytes": 20409,
+          "renderedBytes": 20164,
           "standardShell": true,
           "issueCount": 0,
           "errorCount": 0,

@@ -297,6 +297,7 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
       return true;
     });
     const onKeyDown = (event) => {
+      if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
       if (!dialog.isConnected || event.defaultPrevented) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || !isTopTrap() || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); handleCancelRef.current(); return; }
@@ -320,7 +321,11 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
         if (ariaHidden == null) node.removeAttribute('aria-hidden');
         else if (ariaHidden !== 'true') node.setAttribute('aria-hidden', ariaHidden);
       });
-      const wasTopTrap = isTopTrap();
+      let wasTopTrap = true;
+      for (let i = trapStack.length - 1; i >= 0 && trapStack[i] !== trap; i--) {
+        const other = trapStack[i] && trapStack[i].root;
+        if (!other || !(other === dialog || (typeof other.contains === 'function' && (other.contains(dialog) || dialog.contains(other))))) { wasTopTrap = false; break; }
+      }
       const trapIndex = trapStack.indexOf(trap);
       if (trapIndex !== -1) trapStack.splice(trapIndex, 1);
       if (wasTopTrap && previousFocus !== document.body && previousFocus !== document.documentElement) {
@@ -335,6 +340,21 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
       try { cancelBtnRef.current.focus(); } catch (_) {}
     }
   }, [rawConfirmDialog]);
+
+  const handleConfirmActionsKeyDown = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const isRtl = typeof document !== 'undefined' && ((document.documentElement && document.documentElement.dir === 'rtl') || (event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl'));
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+    const items = Array.from(event.currentTarget.querySelectorAll('button:not([disabled])'));
+    const idx = items.indexOf(document.activeElement);
+    if (items.length < 2 || idx === -1) return;
+    event.preventDefault();
+    if (event.key === 'Home') items[0].focus();
+    else if (event.key === 'End') items[items.length - 1].focus();
+    else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+  };
 
   return (
     <div
@@ -356,7 +376,7 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
         aria-modal="true"
         aria-labelledby="alloflow-confirm-title"
         aria-describedby={confirmDialog.detail ? 'alloflow-confirm-message alloflow-confirm-detail' : 'alloflow-confirm-message'}
-        className={`allo-docsuite bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto p-6 animate-in zoom-in-95 duration-200 motion-reduce:animate-none border-2 ${palette.cardBorder}`}
+        className={`allo-docsuite bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto p-6 text-start animate-in zoom-in-95 duration-200 motion-reduce:animate-none border-2 ${palette.cardBorder}`}
       >
         <div className="flex items-start gap-3 mb-4">
           <div className={`w-10 h-10 rounded-full ${palette.iconBg} flex items-center justify-center shrink-0 mt-0.5`}>
@@ -380,7 +400,7 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
         {dialogConfig.detail ? (
           <p id="alloflow-confirm-detail" className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed mb-5 whitespace-pre-wrap">{dialogConfig.detail}</p>
         ) : <div className="mb-5" />}
-        <div className="flex flex-col sm:flex-row gap-3 justify-end">
+        <div data-confirm-actions="true" onKeyDown={handleConfirmActionsKeyDown} className="flex flex-col sm:flex-row gap-3 justify-end">
           <button
             ref={cancelBtnRef}
             type="button"

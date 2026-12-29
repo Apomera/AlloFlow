@@ -602,8 +602,12 @@ describe('Wave 163 Workstream C — DOCX, Present, Read-Along, Compile, Makers &
 
     const makeSrc = read('packets-make.js');
     expect(makeSrc).toContain("var out = Object.create(null);\n    var isProto = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };");
-    expect(makeSrc).toContain("JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null', function (k, v)");
-    expect(makeSrc).toContain('JSON.parse(rawUdl, function (k, v)');
+    const recall = makeSrc.slice(makeSrc.indexOf('  function recall()'), makeSrc.indexOf('  function listed('));
+    expect(recall).toContain('_h.readStorageItem(window, STORE_KEY, null) : window.localStorage.getItem(STORE_KEY)');
+    expect(recall).toContain("_h.safeJsonParse(rawSaved || 'null', { fallback: null })");
+    const blocked = "k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;";
+    expect(recall).toContain("JSON.parse(rawSaved || 'null', function (k, v) { return " + blocked);
+    expect(makeSrc).toMatch(/JSON\.parse\(rawUdl, function \(k, v\) \{\s*return k === '__proto__' \|\| k === 'constructor' \|\| k === 'prototype' \? undefined : v;/);
 
     const wpUiSrc = read('word_practice_ui.js');
     expect(wpUiSrc).toContain('action(async run => {\n        const currentItem');

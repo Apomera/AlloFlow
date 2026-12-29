@@ -1,3 +1,9 @@
 .fraction-notation{display:inline-grid;grid-template-rows:auto auto;text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums;line-height:1.13;letter-spacing:normal;white-space:nowrap;min-width:1.35em;margin:0 .08em}
 .fraction-notation>span{display:block;padding:.075em .17em}
 .fraction-notation>span:first-child{border-bottom:.08em solid currentColor}
+@media screen and (prefers-color-scheme:dark){:root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .frac{color:var(--ink,#e6f2ee)}}
+@media screen{
+ :root[data-udl-warm="1"] .frac{color:var(--ink,#2c2416)}
+ :root[data-udl-hc="1"] .frac{color:#fff}
+}
+@media (prefers-reduced-motion:reduce){.frac,.frac *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

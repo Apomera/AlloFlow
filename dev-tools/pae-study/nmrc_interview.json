@@ -1,0 +1,466 @@
+{
+  "sectors": [
+    "Healthcare & CNA",
+    "Hospitality & Retail",
+    "Trades & Manufacturing",
+    "Office & Skilled Professionals"
+  ],
+  "questions": [
+    {
+      "id": "nmrc-hc-01",
+      "sector": "Healthcare & CNA",
+      "question": "Tell me about yourself and why you want to work in healthcare here in Maine.",
+      "whyEmployersAsk": "Healthcare managers want to hear your reliability, compassion, communication clarity, and genuine commitment to patient care.",
+      "starGuide": {
+        "situation": "Share your background in caregiving, clinical training, or community support.",
+        "task": "Explain the type of care role you are aiming for right now.",
+        "action": "Highlight your CNA or healthcare training, bilingual skills, and hands-on practice.",
+        "result": "Connect your strengths to helping patients and teams at this Maine facility."
+      },
+      "sampleAnswer": "I recently completed my CNA certification here in Portland after caring for older family members and working in community health support back home. I enjoy helping patients stay comfortable, safe, and respected during daily routines. Because I speak English and French, I also help calm patients who feel nervous in a hospital setting. I am excited to bring my steady work ethic and compassion to your care team.",
+      "keyVocab": [
+        { "term": "certification", "definition": "Official proof that you passed required state or professional training." },
+        { "term": "patient-centered care", "definition": "Treating each patient with dignity, empathy, and respect for their needs." },
+        { "term": "reliability", "definition": "Showing up on time and following through on every assigned duty." }
+      ],
+      "maineContextTip": "Greater Portland hospitals and long-term care centers value candidates who are listed on the Maine CNA Registry and mention bilingual skills, which serve Maine's diverse patient communities."
+    },
+    {
+      "id": "nmrc-hc-02",
+      "sector": "Healthcare & CNA",
+      "question": "How do you protect patient privacy and follow HIPAA rules during a busy shift?",
+      "whyEmployersAsk": "Protecting confidential health information is a strict legal requirement in U.S. healthcare settings.",
+      "starGuide": {
+        "situation": "Describe a clinical, training, or caregiving setting with sensitive patient details.",
+        "task": "Explain your duty to keep charts, conversations, and screens private.",
+        "action": "Name concrete habits: closing curtains, logging out of computers, and avoiding hallway gossip.",
+        "result": "State how those habits build trust and keep the unit fully compliant."
+      },
+      "sampleAnswer": "During clinical training, I made privacy part of every step. I always knocked and closed the curtain before personal care, logged out of the charting tablet as soon as I finished my notes, and never discussed a resident's diagnosis in elevators or break rooms. Even when a shift gets busy, those habits protect patient trust and follow HIPAA law.",
+      "keyVocab": [
+        { "term": "HIPAA", "definition": "The federal law that protects private medical records and patient health information." },
+        { "term": "confidentiality", "definition": "Keeping private information strictly between authorized care team members." },
+        { "term": "charting", "definition": "Recording accurate care notes and vital signs in a patient's official medical record." }
+      ],
+      "maineContextTip": "In Maine's close-knit communities, you may recognize neighbors or community members at a clinic; explicitly mention that you never confirm someone is a patient outside work."
+    },
+    {
+      "id": "nmrc-hc-03",
+      "sector": "Healthcare & CNA",
+      "question": "Tell me about a time you helped a nervous, confused, or upset patient or resident.",
+      "whyEmployersAsk": "Employers look for patience, calm body language, and de-escalation skills rather than rushing or arguing.",
+      "starGuide": {
+        "situation": "Set the scene with an anxious or confused resident or person in your care.",
+        "task": "State your goal: helping them feel safe while completing necessary care.",
+        "action": "Describe how you spoke softly, made eye contact, explained each step, and gave simple choices.",
+        "result": "Share how the person calmed down and accepted care safely."
+      },
+      "sampleAnswer": "During my practicum at a memory-care residence, a resident became upset before morning care because she was unsure where she was. I paused, knelt to her eye level, used a calm voice, and introduced myself clearly. I explained one small step at a time and offered her a choice between two sweaters. Within a few minutes she relaxed, smiled, and let me assist her comfortably.",
+      "keyVocab": [
+        { "term": "de-escalation", "definition": "Using a calm tone and respectful actions to lower stress or anger." },
+        { "term": "memory care", "definition": "Specialized support for older adults living with dementia or memory loss." },
+        { "term": "reassurance", "definition": "Kind words or actions that reduce fear and build comfort." }
+      ],
+      "maineContextTip": "Maine has one of the oldest populations in the United States, so strong dementia-care and elder-care communication examples stand out immediately to hiring nurses."
+    },
+    {
+      "id": "nmrc-hc-04",
+      "sector": "Healthcare & CNA",
+      "question": "How do you prevent falls and keep transfers safe for both the patient and yourself?",
+      "whyEmployersAsk": "Patient falls and staff back injuries are top safety risks in hospitals and nursing facilities.",
+      "starGuide": {
+        "situation": "Mention a transfer from bed to wheelchair or assisting someone to walk.",
+        "task": "Explain the safety goal of protecting the resident and using proper body mechanics.",
+        "action": "List exact checks: locking wheelchair brakes, using a gait belt, checking non-slip footwear, and asking for a two-person assist when required.",
+        "result": "Note that following the care plan prevented injury and kept the resident confident."
+      },
+      "sampleAnswer": "Before every transfer, I check the resident's care plan to see if it is a one-person or two-person assist. I lock the bed and wheelchair brakes, place non-slip socks on the resident, secure the gait belt properly, and keep my knees bent and back straight. If a resident seems weaker than usual, I stop and call a coworker for help rather than risking a fall.",
+      "keyVocab": [
+        { "term": "gait belt", "definition": "A strong fabric strap worn around a patient's waist to support safe movement." },
+        { "term": "care plan", "definition": "The written nursing guide listing each patient's exact needs and safety rules." },
+        { "term": "body mechanics", "definition": "Using safe posture and leg strength to lift or move without hurting your back." }
+      ],
+      "maineContextTip": "Maine healthcare employers prefer candidates who ask for a two-person lift instead of lifting alone; calling for assistance is viewed as professionalism, not weakness."
+    },
+    {
+      "id": "nmrc-hc-05",
+      "sector": "Healthcare & CNA",
+      "question": "What would you do if you noticed a sudden change in a patient's vital signs or behavior?",
+      "whyEmployersAsk": "Supervisors need to know you understand your scope of practice and report changes right away.",
+      "starGuide": {
+        "situation": "Imagine checking vitals or helping a patient who suddenly seems dizzy, pale, or short of breath.",
+        "task": "State your responsibility to keep the patient safe and alert the licensed nurse immediately.",
+        "action": "Explain that you stay calm, keep the patient seated or safe, press the call light if needed, and report exact numbers and observations to the RN.",
+        "result": "Explain how fast reporting lets the clinical team intervene early."
+      },
+      "sampleAnswer": "If a resident suddenly looked pale, felt dizzy, or had an abnormal blood pressure or oxygen reading, I would make sure they are sitting or lying safely and never leave them in danger. I would notify the charge nurse right away with the exact numbers and what I observed, then document my readings accurately once the nurse responds. Knowing my scope of practice and reporting promptly protects patients.",
+      "keyVocab": [
+        { "term": "scope of practice", "definition": "The exact duties you are legally trained and licensed to perform." },
+        { "term": "vital signs", "definition": "Key health measurements including temperature, pulse, breathing rate, and blood pressure." },
+        { "term": "charge nurse", "definition": "The supervising registered nurse leading the unit during that shift." }
+      ],
+      "maineContextTip": "If you were a doctor or nurse in your home country, show that you respect U.S. scope-of-practice rules now while working toward Maine licensing or bridge programs through NMRC."
+    },
+    {
+      "id": "nmrc-hc-06",
+      "sector": "Healthcare & CNA",
+      "question": "Healthcare runs 24/7 — how do you handle shift work, teamwork, and reliable attendance?",
+      "whyEmployersAsk": "Late arrivals or unplanned absences directly impact patient safety and overload coworkers on the previous shift.",
+      "starGuide": {
+        "situation": "Describe managing a schedule with early mornings, evenings, or weekend rotations.",
+        "task": "Explain how you plan transportation and communication ahead of time.",
+        "action": "Share concrete steps: checking METRO bus or carpool backup plans, arriving 10 minutes early for handoff, and following call-out notice rules.",
+        "result": "Highlight how coworkers can count on you during busy shifts and winter storms."
+      },
+      "sampleAnswer": "I plan my commute and family schedule at the start of each week so I arrive ten minutes early for shift report. When snow is forecast, I check the Greater Portland METRO alerts the night before and leave earlier so my coworker on the outgoing shift is never stuck waiting. On the floor, I answer call lights promptly for the whole wing, not only my own rooms.",
+      "keyVocab": [
+        { "term": "shift handoff", "definition": "Briefing the incoming team on important patient updates at the end of a shift." },
+        { "term": "call-out policy", "definition": "The employer's rule for how early and whom to contact if you are truly sick." },
+        { "term": "coverage", "definition": "Making sure enough trained staff are present to care for every patient safely." }
+      ],
+      "maineContextTip": "Maine winters bring snowstorms; briefly mentioning your reliable winter transportation plan reassures hospital and nursing home hiring managers."
+    },
+    {
+      "id": "nmrc-hr-01",
+      "sector": "Hospitality & Retail",
+      "question": "Tell me about a time you gave great customer service during a very busy shift.",
+      "whyEmployersAsk": "Hotels, restaurants, and stores want warm, upbeat workers who stay calm and welcoming when lines grow long.",
+      "starGuide": {
+        "situation": "Describe a peak meal rush, weekend sale, or hotel check-in wave.",
+        "task": "Explain how you needed to keep guests happy while moving quickly.",
+        "action": "Detail how you greeted waiting customers, smiled, confirmed orders accurately, and stayed organized.",
+        "result": "Mention positive guest feedback or how the line cleared smoothly."
+      },
+      "sampleAnswer": "At a busy cafe during a holiday weekend, the line stretched to the door and two register orders got backed up. I greeted each waiting customer with eye contact, thanked them for their patience, and double-checked every drink order as I called names clearly. Customers appreciated being acknowledged instead of ignored, and we cleared the rush with zero remakes.",
+      "keyVocab": [
+        { "term": "peak hours", "definition": "The busiest times of the day or week when customer traffic is highest." },
+        { "term": "hospitality", "definition": "Making guests feel genuinely welcomed, comfortable, and cared for." },
+        { "term": "accuracy", "definition": "Getting orders, prices, or reservations right the first time." }
+      ],
+      "maineContextTip": "Portland's Old Port and waterfront businesses pride themselves on friendly, unhurried warmth even during summer tourist rushes."
+    },
+    {
+      "id": "nmrc-hr-02",
+      "sector": "Hospitality & Retail",
+      "question": "How do you handle an unhappy guest or customer who disagrees with a policy?",
+      "whyEmployersAsk": "Managers want to see emotional control, active listening, and knowing when to involve a supervisor politely.",
+      "starGuide": {
+        "situation": "Recall a time a customer was frustrated about a wait time, bill, or return policy.",
+        "task": "State your goal of calming the situation while respecting company policy.",
+        "action": "Show how you listened without interrupting, apologized for the frustration, explained options clearly, or brought in a manager respectfully.",
+        "result": "Describe how the guest left feeling heard and respected."
+      },
+      "sampleAnswer": "When a customer became upset because an item could not be returned without a receipt, I stayed calm and listened until she finished explaining. I said I understood her frustration and clearly shared what I could offer, such as store credit with a manager's approval. I invited my supervisor over smoothly, and the customer thanked us for treating her with respect.",
+      "keyVocab": [
+        { "term": "active listening", "definition": "Giving full attention and confirming you understand before responding." },
+        { "term": "store policy", "definition": "The official workplace rules for returns, discounts, or cancellations." },
+        { "term": "escalate", "definition": "Politely bringing in a manager when a problem needs higher approval." }
+      ],
+      "maineContextTip": "Never argue with a guest; Maine managers love the phrase 'Let me see what I can do to help' followed by calmly looping in a shift lead if needed."
+    },
+    {
+      "id": "nmrc-hr-03",
+      "sector": "Hospitality & Retail",
+      "question": "What do you do if a customer speaks quickly or asks for something you do not understand right away?",
+      "whyEmployersAsk": "Employers want confident communicators who ask polite clarifying questions instead of guessing and making mistakes.",
+      "starGuide": {
+        "situation": "Think of a noisy dining room, phone order, or unfamiliar product name.",
+        "task": "Explain that getting the guest's request right matters more than pretending you heard.",
+        "action": "Share a polite phrase you use to confirm, repeat back key details, or ask a teammate.",
+        "result": "Show that confirming prevented errors and left the guest happy."
+      },
+      "sampleAnswer": "In a noisy restaurant or store, anyone can miss a word. I smile and politely say, 'Excuse me, could you repeat that so I make sure I get it right?' Then I repeat back the key detail—like the room number or menu item—or walk with the customer to confirm the exact product. Guests appreciate the care, and it prevents order mistakes.",
+      "keyVocab": [
+        { "term": "clarify", "definition": "To ask a short follow-up question so there is zero confusion." },
+        { "term": "repeat back", "definition": "Saying an order or instruction aloud to confirm every detail is right." },
+        { "term": "professional tone", "definition": "Speaking clearly, politely, and respectfully under pressure." }
+      ],
+      "maineContextTip": "Maine employers actively hire multilingual staff and value polite verification over guessing; asking to confirm is seen as strong customer service."
+    },
+    {
+      "id": "nmrc-hr-04",
+      "sector": "Hospitality & Retail",
+      "question": "Tell me about a time you noticed a coworker falling behind and stepped in to help.",
+      "whyEmployersAsk": "Hospitality and retail shifts rely on cross-trained teams who pitch in without waiting to be told.",
+      "starGuide": {
+        "situation": "Describe a busy shift where another station (housekeeping, stocking, or front desk) got backed up.",
+        "task": "Explain how helping them protected overall guest experience.",
+        "action": "Share how you finished your task first, checked with your lead, and helped clear the backlog.",
+        "result": "Highlight the team win, such as finishing on time or getting all rooms ready before check-in."
+      },
+      "sampleAnswer": "While working retail stocking, I finished unpacking my aisle fifteen minutes early and noticed the cashier had a long line of shoppers with full carts. I asked the shift lead if I should step in, then helped bag items and return misplaced hangers. The line moved twice as fast, and the cashier thanked me for watching out for the team.",
+      "keyVocab": [
+        { "term": "initiative", "definition": "Noticing what needs to be done and stepping up without being asked." },
+        { "term": "cross-training", "definition": "Learning more than one job station so you can help where needed." },
+        { "term": "shift lead", "definition": "The team member coordinating tasks and breaks during a shift." }
+      ],
+      "maineContextTip": "Smaller Maine shops and inns often have lean teams; showing willingness to help across stations (front desk, stocking, dining) makes you much easier to promote."
+    },
+    {
+      "id": "nmrc-hr-05",
+      "sector": "Hospitality & Retail",
+      "question": "How do you stay accurate when handling cash, POS registers, or room/inventory checklists?",
+      "whyEmployersAsk": "Cash shortages, inventory errors, and missed cleaning steps cost businesses money and hurt reviews.",
+      "starGuide": {
+        "situation": "Point to a role involving payments, stocking counts, or room turnover.",
+        "task": "Explain why attention to detail protects both customers and the business.",
+        "action": "Describe your step-by-step routine: counting change twice, reading screens carefully, or checking off each item on a list.",
+        "result": "Note a clean record of balanced drawers or high inspection scores."
+      },
+      "sampleAnswer": "Whenever I handle payments or checklists, I follow the same step-by-step routine every time. At a register, I keep the customer's bill visible until I count change twice and hand over the receipt. When cleaning or stocking, I do a final thirty-second visual check against the checklist before signing off. That habit keeps my accuracy high even on fast days.",
+      "keyVocab": [
+        { "term": "POS system", "definition": "Point-of-Sale computer or tablet used to ring up purchases and process cards." },
+        { "term": "drawer balance", "definition": "Ensuring the cash in the register matches total recorded sales at closing." },
+        { "term": "inspection checklist", "definition": "A written standard list used to verify quality before a room or shelf is ready." }
+      ],
+      "maineContextTip": "Mentioning familiarity with digital POS tablets or food-safety/cleanliness checklists shows you are ready for modern Portland hotels, grocers, and cafes."
+    },
+    {
+      "id": "nmrc-hr-06",
+      "sector": "Hospitality & Retail",
+      "question": "Our business is much busier from May through October in Maine — how do you stay dependable across seasonal changes?",
+      "whyEmployersAsk": "Maine's tourism economy spikes sharply in summer and fall, so employers need staff who communicate availability clearly.",
+      "starGuide": {
+        "situation": "Acknowledge the busy summer/fall tourism season and quieter winter months.",
+        "task": "Explain how you manage your availability and keep energy up during busy weeks.",
+        "action": "Mention giving advance notice for time-off requests, pacing yourself on busy weekends, and being open to cross-training in slower months.",
+        "result": "Show that you want to build a reliable, long-term relationship with the employer."
+      },
+      "sampleAnswer": "I know summer and fall bring cruise ships, leaf-peepers, and packed weekends in Greater Portland. I am comfortable with weekend and evening shifts during peak season, and I always submit schedule requests well in advance. In quieter winter months, I am glad to cross-train on inventory or prep work so I can remain a dependable year-round team member.",
+      "keyVocab": [
+        { "term": "peak season", "definition": "The months of the year with the highest customer demand and staffing needs." },
+        { "term": "availability", "definition": "The exact days and hours each week that you can reliably work." },
+        { "term": "year-round retention", "definition": "Staying employed steadily across both busy and quieter seasons." }
+      ],
+      "maineContextTip": "Many Portland hospitality employers promote reliable seasonal hires into year-round supervisory or full-time benefit roles once they see strong summer attendance."
+    },
+    {
+      "id": "nmrc-tm-01",
+      "sector": "Trades & Manufacturing",
+      "question": "How do you make workplace safety your top priority on a shop floor, warehouse, or job site?",
+      "whyEmployersAsk": "Safety violations cause serious injuries and costly shutdowns; employers look for disciplined daily habits.",
+      "starGuide": {
+        "situation": "Reference a manufacturing floor, warehouse, construction site, or training lab.",
+        "task": "State that going home safe and protecting coworkers comes before speed.",
+        "action": "Name concrete practices: wearing required PPE, checking guards/tools before use, keeping walkways clear, and following lockout/tagout rules.",
+        "result": "Highlight a clean safety record and strong trust from supervisors."
+      },
+      "sampleAnswer": "Before starting any shift, I inspect my PPE—safety glasses, steel-toe boots, and ear protection—and walk around my workstation to clear cords or spills. I never remove a machine guard or rush a lift just to save ten seconds, and I double-check chemical labels before using cleaners. Following safety rules consistently keeps both me and my crew injury-free.",
+      "keyVocab": [
+        { "term": "PPE", "definition": "Personal Protective Equipment such as safety glasses, gloves, ear protection, and steel-toe boots." },
+        { "term": "OSHA", "definition": "The federal Occupational Safety and Health Administration that sets U.S. workplace safety standards." },
+        { "term": "lockout/tagout", "definition": "Turning off and locking a machine's power source before cleaning or repairing it." }
+      ],
+      "maineContextTip": "Completing an OSHA-10 certification (often offered free or low-cost through Maine adult education and workforce partners) is a major plus for Maine manufacturing and construction employers."
+    },
+    {
+      "id": "nmrc-tm-02",
+      "sector": "Trades & Manufacturing",
+      "question": "Tell me about a time you spotted a defect, damaged tool, or hazard and spoke up.",
+      "whyEmployersAsk": "Quality and safety depend on workers who report issues early instead of hiding mistakes or passing bad parts down the line.",
+      "starGuide": {
+        "situation": "Describe noticing a frayed cord, leaking container, misaligned part, or wrong label.",
+        "task": "Explain the risk if the issue had been ignored.",
+        "action": "Share how you paused work safely, flagged the defect, and informed the supervisor immediately.",
+        "result": "Describe how early reporting prevented waste, rework, or injury."
+      },
+      "sampleAnswer": "During a warehouse packing shift, I noticed that a batch of shipping labels printed with the wrong barcode digits and one pallet jack had a loose wheel. I set the misprinted labels aside, tagged the pallet jack out of service, and alerted my floor lead right away. Catching both issues early prevented a mis-shipped customer order and a possible foot injury.",
+      "keyVocab": [
+        { "term": "quality control", "definition": "Checking products at each step to make sure they meet exact specifications." },
+        { "term": "hazard", "definition": "Any unsafe condition, spill, or broken tool that could cause an injury." },
+        { "term": "rework", "definition": "Time and materials spent fixing a mistake that could have been caught earlier." }
+      ],
+      "maineContextTip": "Maine precision manufacturers, shipbuilders, and food processors prize 'stop-the-line' honesty—reporting a defect right away saves far more money than hiding it."
+    },
+    {
+      "id": "nmrc-tm-03",
+      "sector": "Trades & Manufacturing",
+      "question": "How do you follow work orders, measurements, or technical instructions accurately?",
+      "whyEmployersAsk": "Shop and trade roles require careful reading of tolerances, quantities, and imperial/metric measurements.",
+      "starGuide": {
+        "situation": "Mention assembling parts, cutting materials, or fulfilling a production ticket.",
+        "task": "Explain why reading the full order before starting prevents costly errors.",
+        "action": "Describe checking units (inches vs. millimeters), verifying part numbers, and asking before guessing if an instruction is unclear.",
+        "result": "Share how careful preparation kept output accurate and on schedule."
+      },
+      "sampleAnswer": "I always read the entire work order before touching materials and verify whether measurements are in inches or millimeters, since I trained with metric units earlier in my career and now use both smoothly. I measure twice before cutting or assembling, compare part numbers carefully, and ask my lead if a spec sheet has any unclear note. That keeps scrap rates low.",
+      "keyVocab": [
+        { "term": "work order", "definition": "A written or digital sheet showing exact parts, steps, quantities, and deadlines." },
+        { "term": "tolerance", "definition": "The tiny allowed range of measurement difference for a manufactured part." },
+        { "term": "imperial vs. metric", "definition": "U.S. inches/feet/pounds compared with millimeters/meters/kilograms." }
+      ],
+      "maineContextTip": "Many New Mainers know metric measurements well; practicing U.S. tape-measure fractions (1/16, 1/8, 1/4 inch) before a Maine trades interview shows practical job readiness."
+    },
+    {
+      "id": "nmrc-tm-04",
+      "sector": "Trades & Manufacturing",
+      "question": "Tell me about a time you learned a new machine, tool, or process quickly.",
+      "whyEmployersAsk": "Maine employers often train motivated workers on specialized equipment if they show coachability and focus.",
+      "starGuide": {
+        "situation": "Describe starting on an unfamiliar piece of equipment, software scanner, or assembly station.",
+        "task": "State your goal of reaching safe, independent speed without sacrificing quality.",
+        "action": "Explain how you took written notes, watched the trainer closely, asked smart questions, and practiced step by step.",
+        "result": "Share how soon you were working independently and helping train newer coworkers."
+      },
+      "sampleAnswer": "When my previous warehouse introduced handheld RF barcode scanners, I had never used that model before. I wrote down the key menu steps in a small pocket notebook, watched my supervisor demonstrate twice, and asked for feedback on my first ten pallets. By the end of the first week, I hit the full accuracy and speed target and later helped onboard two new teammates.",
+      "keyVocab": [
+        { "term": "coachable", "definition": "Open to feedback, eager to learn, and quick to apply corrections." },
+        { "term": "standard operating procedure (SOP)", "definition": "The official step-by-step instructions for doing a task safely and consistently." },
+        { "term": "onboard", "definition": "To train and welcome a newly hired worker into daily routines." }
+      ],
+      "maineContextTip": "Maine employers from Westbrook to Bath frequently offer paid apprenticeships and on-the-job training; showing you take notes and welcome coaching is a huge selling point."
+    },
+    {
+      "id": "nmrc-tm-05",
+      "sector": "Trades & Manufacturing",
+      "question": "This job involves standing for long shifts, lifting, or working in cold or warm conditions — how do you stay safe and steady?",
+      "whyEmployersAsk": "Employers want honest assurance that you understand the physical demands and take care of your body on the job.",
+      "starGuide": {
+        "situation": "Acknowledge the physical requirements honestly.",
+        "task": "Show that you know how to stay energized and prevent strain over an 8- to 10-hour shift.",
+        "action": "Mention supportive boots, proper lifting with legs, dressing in layers for Maine weather, staying hydrated, and using carts or team lifts.",
+        "result": "Reassure the employer of your stamina and consistent attendance."
+      },
+      "sampleAnswer": "I am used to active, hands-on work and enjoy staying on my feet during a shift. I invest in proper slip-resistant work boots, dress in warm layers when loading bays are cold in Maine winters, and always lift with my knees rather than my back. For heavy items over the weight limit, I use a hand truck or team lift so I stay strong and dependable all week.",
+      "keyVocab": [
+        { "term": "ergonomics", "definition": "Working and lifting in ways that protect joints and muscles from strain." },
+        { "term": "team lift", "definition": "Two workers lifting a heavy or awkward load together safely." },
+        { "term": "stamina", "definition": "The physical steadiness to maintain safe work across a full shift." }
+      ],
+      "maineContextTip": "Confirming you have appropriate cold-weather gear and sturdy work footwear shows practical readiness for Maine warehouses, boatyards, and construction crews."
+    },
+    {
+      "id": "nmrc-tm-06",
+      "sector": "Trades & Manufacturing",
+      "question": "What does good teamwork look like to you on a production line or job site?",
+      "whyEmployersAsk": "One uncooperative or silent worker can slow down an entire crew or create safety risks.",
+      "starGuide": {
+        "situation": "Think of a shift where everyone depended on each other's timing.",
+        "task": "Define teamwork in clear, practical terms: clear signals, keeping your area clean, and helping transitions.",
+        "action": "Give a brief example of coordinating with teammates across shifts or stations.",
+        "result": "Describe meeting production goals safely with strong morale."
+      },
+      "sampleAnswer": "To me, teamwork on a shop floor means communicating clearly, respecting everyone's pace and safety, and leaving your workstation clean and stocked for the next shift. When I worked on a food-packaging line, we called out line stops right away and helped clear jams together instead of blaming anyone. That kept our line safe, positive, and consistently on target.",
+      "keyVocab": [
+        { "term": "shift transition", "definition": "Handing off a clean, ready workspace and clear notes to the next crew." },
+        { "term": "accountability", "definition": "Taking honest ownership of your part of the job." },
+        { "term": "production target", "definition": "The daily quantity and quality goal a team works to complete safely." }
+      ],
+      "maineContextTip": "Leaving your bench or bay clean for the next shift is a widely respected workplace norm across Maine trades and manufacturing facilities."
+    },
+    {
+      "id": "nmrc-op-01",
+      "sector": "Office & Skilled Professionals",
+      "question": "How does your education or career experience from your home country prepare you for this role in Maine?",
+      "whyEmployersAsk": "Employers may not be familiar with international universities or companies, so they need you to translate your impact clearly.",
+      "starGuide": {
+        "situation": "Briefly explain your previous role, degree, or industry in plain U.S. terms.",
+        "task": "Connect the core skills (analysis, budgeting, client service, or project coordination) directly to this job posting.",
+        "action": "Share one concrete accomplishment with numbers or measurable outcomes, plus any U.S. credentialing or training in progress.",
+        "result": "Show how your global perspective and proven skills add immediate value to a Maine team."
+      },
+      "sampleAnswer": "In my home country, I earned a bachelor's degree in accounting—which I have had evaluated as equivalent to a U.S. degree—and spent four years managing payroll and monthly reconciliations for a 60-person company. The accounting principles, Excel modeling, and audit accuracy are directly transferable here. Since moving to Portland, I completed QuickBooks training through adult education so I can apply my financial background to U.S. standards right away.",
+      "keyVocab": [
+        { "term": "credential evaluation", "definition": "An official review showing how an international degree compares to U.S. education standards." },
+        { "term": "transferable skills", "definition": "Proven abilities—like budgeting, data analysis, or project management—that apply across countries and industries." },
+        { "term": "reconciliation", "definition": "Comparing two financial records to verify every number matches accurately." }
+      ],
+      "maineContextTip": "Through the New Mainers Resource Center (NMRC) at Portland Adult Education, skilled professionals can explain their credential evaluation clearly and describe unfamiliar overseas employers by size and function."
+    },
+    {
+      "id": "nmrc-op-02",
+      "sector": "Office & Skilled Professionals",
+      "question": "Tell me about a time you balanced multiple deadlines without missing important details.",
+      "whyEmployersAsk": "Office, nonprofit, and administrative roles require independent time management and calm prioritization.",
+      "starGuide": {
+        "situation": "Describe a week with overlapping reports, phone calls, client intake, or project deadlines.",
+        "task": "Explain how you needed to deliver accurate work on time for every stakeholder.",
+        "action": "Share the system you used—a priority tracker, calendar blocks, and confirming urgent deadlines with your manager.",
+        "result": "State that every deadline was met accurately with zero surprises."
+      },
+      "sampleAnswer": "At a busy community clinic front desk, I needed to prepare monthly attendance reports on the same afternoon that twenty new client files arrived for scheduling. I listed tasks by deadline, blocked thirty uninterrupted minutes before lunch to finish the report, and flagged two urgent appointments for immediate follow-up. I submitted the report error-free before 3:00 p.m. and confirmed every client's schedule the same day.",
+      "keyVocab": [
+        { "term": "prioritize", "definition": "To rank tasks in order of urgency and importance." },
+        { "term": "stakeholder", "definition": "Any client, coworker, supervisor, or partner affected by your work." },
+        { "term": "deadline", "definition": "The exact date and time a task must be completed." }
+      ],
+      "maineContextTip": "U.S. office managers appreciate proactive communication—if two deadlines truly conflict, mentioning that you check in early to align priorities shows mature professionalism."
+    },
+    {
+      "id": "nmrc-op-03",
+      "sector": "Office & Skilled Professionals",
+      "question": "How do you handle a misunderstanding in an email or team meeting professionally?",
+      "whyEmployersAsk": "Workplace communication styles vary across cultures; employers want respectful, direct problem-solving rather than lingering tension.",
+      "starGuide": {
+        "situation": "Recall a time an email tone, assignment scope, or timeline was unclear.",
+        "task": "Explain your goal of clarifying expectations calmly while keeping trust strong.",
+        "action": "Describe switching from long back-and-forth emails to a brief polite phone call or quick check-in, then summarizing the agreement in writing.",
+        "result": "Show how the project stayed on track and working relationships improved."
+      },
+      "sampleAnswer": "Once, a coworker and I read a project email differently and started duplicating the same spreadsheet section. Instead of sending a tense email, I asked for a quick five-minute conversation, listened to her understanding, and suggested how we could split the tabs cleanly. Afterward, I sent a short friendly recap email confirming who owned each part, and we finished ahead of schedule.",
+      "keyVocab": [
+        { "term": "recap email", "definition": "A short written summary sent after a conversation to confirm next steps." },
+        { "term": "constructive feedback", "definition": "Helpful, respectful suggestions focused on improving work rather than blaming people." },
+        { "term": "alignment", "definition": "Making sure everyone shares the exact same understanding of goals and roles." }
+      ],
+      "maineContextTip": "In U.S. and Maine offices, polite directness is expected: asking a clarifying question early is preferred over staying silent out of politeness."
+    },
+    {
+      "id": "nmrc-op-04",
+      "sector": "Office & Skilled Professionals",
+      "question": "Tell me about a software tool, spreadsheet, or database you learned to use effectively.",
+      "whyEmployersAsk": "Digital fluency in Microsoft Office, Google Workspace, CRM tools, or industry software is essential for modern office roles.",
+      "starGuide": {
+        "situation": "Name a specific software platform you mastered (Excel, Google Sheets, CRM, EHR, or accounting software).",
+        "task": "Explain the workplace problem or workflow you used it to manage.",
+        "action": "Describe concrete features you learned—formulas, filters, mail merge, templates, or reporting.",
+        "result": "Share how your digital skills saved time or reduced manual errors."
+      },
+      "sampleAnswer": "In my last administrative role, our client contact list lived across three separate documents, which caused duplicate outreach. I learned how to clean and combine the records in Excel using data validation, filters, and XLOOKUP formulas, and I built a simple weekly status tracker. That cut our weekly reporting time in half and eliminated duplicate mailings.",
+      "keyVocab": [
+        { "term": "spreadsheet formula", "definition": "A built-in calculation in Excel or Google Sheets that automates totals or lookups." },
+        { "term": "database", "definition": "An organized digital system for storing, searching, and updating client or business records." },
+        { "term": "workflow", "definition": "The repeatable sequence of steps used to complete a task from start to finish." }
+      ],
+      "maineContextTip": "Naming specific tools you practice—even through PAE Digital Literacy or Northstar certificates—helps your resume pass employer screening in Portland's banking, insurance, and nonprofit sectors."
+    },
+    {
+      "id": "nmrc-op-05",
+      "sector": "Office & Skilled Professionals",
+      "question": "Why are you interested in working for our organization, and what are your career goals here?",
+      "whyEmployersAsk": "Hiring managers want to know you researched their mission and plan to grow with them rather than leaving immediately.",
+      "starGuide": {
+        "situation": "Reference one real detail about the organization's services, values, or community impact in Maine.",
+        "task": "Explain how this exact role fits your current skills and next growth step.",
+        "action": "Connect your background to helping their clients or operations succeed in the first 90 days.",
+        "result": "Express clear enthusiasm for contributing and growing long-term."
+      },
+      "sampleAnswer": "I admire how your organization serves families and small businesses across Cumberland County with practical financial guidance. In my first few months, I want to master your internal systems, deliver accurate daily support, and earn the team's trust. Over the next few years, I hope to deepen my U.S. compliance knowledge and grow into a senior coordinator role right here in Maine.",
+      "keyVocab": [
+        { "term": "mission", "definition": "An organization's core purpose and the community need it exists to serve." },
+        { "term": "first 90 days", "definition": "The initial three-month period focused on learning systems and building strong habits." },
+        { "term": "professional growth", "definition": "Building new skills and taking on greater responsibility over time." }
+      ],
+      "maineContextTip": "Research one concrete fact about the Maine employer—such as its regional offices, community partnerships, or local customers—and mention it naturally in your answer."
+    },
+    {
+      "id": "nmrc-op-06",
+      "sector": "Office & Skilled Professionals",
+      "question": "How do you explain complex policies, forms, or technical information clearly to clients or coworkers?",
+      "whyEmployersAsk": "Maine banks, nonprofits, schools, and clinics need professionals who turn dense rules into clear, welcoming steps.",
+      "starGuide": {
+        "situation": "Describe helping a client, customer, or colleague navigate a confusing form, policy, or technical process.",
+        "task": "State your goal of making the information easy to understand without jargon.",
+        "action": "Explain how you broke the process into plain-language steps, used visual checklists, and checked for understanding respectfully.",
+        "result": "Highlight how the client completed the process accurately and felt confident."
+      },
+      "sampleAnswer": "When helping new families understand enrollment paperwork, I avoid technical jargon and break the form into three clear steps: what documents to bring, where to sign, and what happens next. I highlight key dates in writing and ask, 'Which step would you like me to walk through again?' That approach reduces confusion, cuts down on incomplete applications, and makes people feel genuinely supported.",
+      "keyVocab": [
+        { "term": "plain language", "definition": "Clear, everyday wording that readers can understand the first time they hear or read it." },
+        { "term": "jargon", "definition": "Specialized insider terms or acronyms that can confuse people outside a field." },
+        { "term": "check for understanding", "definition": "Inviting questions respectfully to make sure the listener feels clear on next steps." }
+      ],
+      "maineContextTip": "Portland's employers deeply value multilingual professionals who combine technical expertise with warm, plain-language client communication."
+    }
+  ]
+}

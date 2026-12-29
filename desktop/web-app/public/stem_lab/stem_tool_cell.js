@@ -803,6 +803,38 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   // real biology (which organelles each cell type actually has) so it doubles as
   // misconception-busting: bacteria have NO nucleus, plants AND animals both have
   // mitochondria, every cell has ribosomes, only plants have chloroplasts/wall.
+  var CELL_CVD_PALETTE = {
+    nucleus: { color: '#0072B2', cue: '\u25CF', label: 'Genetic Control' },
+    nucleolus: { color: '#0072B2', cue: '\u25CE', label: 'Ribosome Assembly' },
+    nucleoid: { color: '#0072B2', cue: '\u25CF', label: 'Genetic Control' },
+    plasmid: { color: '#56B4E9', cue: '\u25CB', label: 'Accessory DNA' },
+    mitochondria: { color: '#D55E00', cue: '\u25B2', label: 'ATP Energy' },
+    chloroplast: { color: '#009E73', cue: '\u25C6', label: 'Photosynthesis' },
+    cellMembrane: { color: '#56B4E9', cue: '\u25A0', label: 'Selective Barrier' },
+    cellWall: { color: '#009E73', cue: '\u25A3', label: 'Structural Wall' },
+    cytoplasm: { color: '#0072B2', cue: '\u25AB', label: 'Cytosol Matrix' },
+    roughER: { color: '#E69F00', cue: '\u2B21', label: 'Protein Folding' },
+    smoothER: { color: '#F0E442', cue: '\u2B22', label: 'Lipid Synthesis' },
+    golgi: { color: '#E69F00', cue: '\u25C7', label: 'Packaging & Sorting' },
+    ribosomes: { color: '#F0E442', cue: '\u2605', label: 'Translation' },
+    vesicle: { color: '#CC79A7', cue: '\u25CF', label: 'Cargo Transport' },
+    lysosome: { color: '#CC79A7', cue: '\u271A', label: 'Recycling' },
+    vacuole: { color: '#56B4E9', cue: '\u25A1', label: 'Water & Turgor' },
+    peroxisome: { color: '#D55E00', cue: '\u25BD', label: 'Detoxification' },
+    cytoskeleton: { color: '#000000', cue: '\u25BC', label: 'Structural Fibers' },
+    plasmodesmata: { color: '#E69F00', cue: '\u25B8', label: 'Cell Channels' },
+    capsule: { color: '#56B4E9', cue: '\u25AD', label: 'Outer Shield' },
+    pili: { color: '#CC79A7', cue: '\u25B4', label: 'Surface Fibers' },
+    centriole: { color: '#000000', cue: '\u25C8', label: 'Spindle Organizer' },
+    flagellum: { color: '#D55E00', cue: '\u27A4', label: 'Motility' }
+  };
+  function cellOrganelleVisual(key, cvdOn) {
+    var base = _safeOwnGet(CELL_ORGANELLES, key, null);
+    var cvd = _safeOwnGet(CELL_CVD_PALETTE, key, null);
+    if (cvdOn && cvd) return { color: cvd.color, cue: cvd.cue, label: cvd.label };
+    return { color: (base && base.color) || '#67e8f9', cue: cvd ? cvd.cue : '\u25CF', label: '' };
+  }
+
   var CELL_ORGANELLES = {
     cellMembrane: {
       name: 'Cell membrane',
@@ -13015,6 +13047,9 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       var _mountedRef = React.useRef(true);
       var _aiReqSeqRef = React.useRef(0);
       var _xpCreditedRef = React.useRef(Object.create(null));
+      var _cellCvdState = React.useState(false);
+      var cellCvdSafe = _cellCvdState[0];
+      var setCellCvdSafe = _cellCvdState[1];
       var _xpProfileKey = String(ctx.activeProfileId || 'default');
       React.useEffect(function () {
         _mountedRef.current = true;
@@ -13070,17 +13105,27 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
             });
           };
           React.useEffect(function() {
-            if (labToolData._cellProgressHydrated) return;
+            if (labToolData._cellProgressHydrated && !d._interiorPreset) return;
             if (labToolData._persisted !== true && !(typeof labToolData._persisted === 'undefined' && labToolData.cellProgress)) return;
             setLabToolData(function(prev) {
               var p = prev || {}, current = Object.assign({}, p.cell || {}), progress = normalizeCellProgress(p.cellProgress, current);
+              var preset = current._interiorPreset;
+              if (p._cellProgressHydrated && !preset) return prev;
               var type = CELL_PROGRESS_TYPES.indexOf(current.interiorCellType) >= 0 ? current.interiorCellType : progress.currentType;
+              if (preset) type = CELL_PROGRESS_TYPES.indexOf(preset.type) >= 0 ? preset.type : 'animal';
               var restored = applyCellProgressToCell(current, progress.byCellType[type], type);
-                  restored.interiorStudyUndo = null;
+              restored.interiorStudyUndo = null;
+              if (preset) {
+                // A worksheet can focus an organelle without changing mastery or quiz records.
+                delete restored._interiorPreset;
+                restored.interiorSel = typeof preset.selected === 'string' && interiorHas(type, preset.selected) ? preset.selected : null;
+                restored.interiorGuide = null;
+                restored.interiorGuideStep = 0;
+              }
               progress.currentType = type; progress.updatedAt = new Date().toISOString();
               return Object.assign({}, p, { cell: restored, cellProgress: progress, _cellProgressHydrated: true });
             });
-          }, [labToolData._persisted, labToolData._cellProgressHydrated, labToolData.cellProgress]);
+          }, [labToolData._persisted, labToolData._cellProgressHydrated, labToolData.cellProgress, d._interiorPreset]);
 
       // ── Sound Effects (Web Audio) ──
       // ── Cell Biology Audio System (singleton context) ──
@@ -35197,7 +35242,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 
             return d.mode === 'interior' ? React.createElement('details', { 'data-cell-navigation': true, className: 'w-full rounded-xl border border-slate-200 bg-white p-3', style: { flexBasis: '100%' } }, React.createElement('summary', { className: 'cursor-pointer text-sm font-bold text-slate-700' }, 'Change activity'), React.createElement('div', { className: 'mt-3 flex flex-wrap gap-2' }, els)) : React.createElement('div', { 'data-cell-navigation': true, className: 'flex flex-wrap items-start gap-2 ml-auto', style: { flexBasis: '100%' } }, els);
           }
-          return React.createElement("div", { ref: cleanupRef, className: "max-w-6xl mx-auto animate-in fade-in duration-200", "data-cell-tool": true, "data-cell-mode": d.mode || 'observe', "data-cell-study-focus": d.mode === 'interior' && !!d.interiorStudyFocus ? 'true' : undefined },
+          return React.createElement("div", { ref: cleanupRef, className: "max-w-6xl mx-auto animate-in fade-in duration-200", "data-cell-tool": true, "data-cell-mode": d.mode || 'observe', "data-cvd-palette": cellCvdSafe ? "okabe-ito" : "standard", "data-cell-study-focus": d.mode === 'interior' && !!d.interiorStudyFocus ? 'true' : undefined },
 
             React.createElement('style', { 'data-cell-visual-style': true }, `
 /* A quiet, consistent workspace around the living diagram. */
@@ -35578,11 +35623,11 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                       },
                         React.createElement("line", { x1: 28, y1: 16, x2: 432, y2: 16, stroke: "#5eead4", strokeWidth: 1.6, opacity: 0.75 }),
                         [
-                          { x: 46, label: "0.1 µm Virus", r: 2.5, c: "#fb7185" },
-                          { x: 136, label: "1 µm Bacteria", r: 3.5, c: "#fbbf24" },
-                          { x: 234, label: "15 µm Animal", r: 5, c: "#38bdf8" },
-                          { x: 332, label: "60 µm Plant", r: 6, c: "#34d399" },
-                          { x: 422, label: "250 µm Ciliate", r: 6.5, c: "#c084fc" }
+                          { x: 46, label: "0.1 µm Virus", r: 2.5, c: cellCvdSafe ? "#D55E00" : "#fb7185" },
+                          { x: 136, label: "1 µm Bacteria", r: 3.5, c: cellCvdSafe ? "#E69F00" : "#fbbf24" },
+                          { x: 234, label: "15 µm Animal", r: 5, c: cellCvdSafe ? "#56B4E9" : "#38bdf8" },
+                          { x: 332, label: "60 µm Plant", r: 6, c: cellCvdSafe ? "#009E73" : "#34d399" },
+                          { x: 422, label: "250 µm Ciliate", r: 6.5, c: cellCvdSafe ? "#CC79A7" : "#c084fc" }
                         ].map(function(pt, pi) {
                           return React.createElement("g", { key: "cs-" + pi },
                             React.createElement("circle", { cx: pt.x, cy: 16, r: pt.r, fill: pt.c, stroke: "#f8fafc", strokeWidth: 1 }),
@@ -35614,7 +35659,88 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                     React.createElement("div", { className: "cell-hero-pills", role: "list", "aria-label": __alloT('stem.cell.workbench_telemetry_summary', 'Cell Simulator telemetry') },
                       React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🦠 " + obsCount + "/11 " + __alloT('stem.cell.organisms_observed_unit', 'organisms observed')),
                       React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🔎 " + discCount + " " + __alloT('stem.cell.discoveries_unit', 'discoveries')),
-                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🧪 19 " + __alloT('stem.cell.lab_modes_unit', 'lab modes'))
+                      React.createElement("span", { role: "listitem", className: "cell-hero-pill" }, "🧪 19 " + __alloT('stem.cell.lab_modes_unit', 'lab modes')),
+                      React.createElement("button", {
+                        type: "button",
+                        "data-cvd-toggle": "1",
+                        "aria-pressed": cellCvdSafe ? "true" : "false",
+                        onClick: function() {
+                          var nextCvd = !cellCvdSafe;
+                          setCellCvdSafe(nextCvd);
+                          if (typeof announceToSR === 'function') announceToSR(nextCvd ? __alloT('stem.cell.cvd_on_sr', 'Okabe-Ito colorblind-safe organelle palette with shape cues enabled.') : __alloT('stem.cell.cvd_off_sr', 'Standard organelle palette restored.'));
+                        },
+                        className: "cell-preset-btn",
+                        style: cellCvdSafe ? { background: "#0072B2", color: "#ffffff", borderColor: "#56B4E9" } : undefined
+                      }, (cellCvdSafe ? '\u2713 ' : '') + __alloT('stem.cell.cvd_palette_btn', 'Colorblind Palette')),
+                      React.createElement("button", {
+                        type: "button",
+                        "data-cell-export": "notebook",
+                        onClick: function() {
+                          var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                          var curType = CELL_PROGRESS_TYPES.indexOf(d.interiorCellType) >= 0 ? d.interiorCellType : 'animal';
+                          var studiedKeys = Array.isArray(d.interiorSeen) ? d.interiorSeen : [];
+                          var orgRows = interiorOrganelles(curType).slice(0, 12).map(function(k) {
+                            var o = CELL_ORGANELLES[k];
+                            var vis = cellOrganelleVisual(k, true);
+                            return '<tr><td><strong>' + esc(vis.cue + ' ' + (o ? o.name : k)) + '</strong></td><td>' + esc(o ? o.fn : '') + '</td></tr>';
+                          }).join('');
+                          var summaryRows = [
+                            ['Active Lab Station', cellModeLabelMap[activeCellMode] || activeCellMode || 'Observe'],
+                            ['Cell Model Type', curType.charAt(0).toUpperCase() + curType.slice(1) + ' Cell'],
+                            ['Micro-organisms Observed', obsCount + ' / 11'],
+                            ['Discoveries Logged', String(discCount)],
+                            ['Research Points', String(rpVal) + ' RP'],
+                            ['Organelles Inspected', String(studiedKeys.length)],
+                            ['Palette Mode', cellCvdSafe ? 'Okabe-Ito Colorblind-Safe (shape-coded)' : 'Standard']
+                          ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+                          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                            '<meta name="referrer" content="no-referrer"><title>Cell Biology Lab Notebook</title>' +
+                            '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;}.box{border:1.5px solid #0d9488;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+                            '<h1>AlloFlow Cell Biology Lab Notebook</h1><p>Zero-PII printable offline laboratory notebook \u00B7 Non-color organelle shape cues included.</p>' +
+                            '<table><tbody>' + summaryRows + '</tbody></table>' +
+                            '<h2>Key Organelles (' + esc(curType) + ' cell)</h2><table><thead><tr><th>Organelle &amp; Cue</th><th>Primary Function</th></tr></thead><tbody>' + orgRows + '</tbody></table>' +
+                            '<div class="box"><strong>Student Evidence Reflection</strong><p>1. Which organelle structure best matches its function, and what evidence did you observe?<br>________________________________________________________________________</p>' +
+                            '<p>2. How does a plant cell differ from an animal or bacterial cell in maintaining water balance?<br>________________________________________________________________________</p></div></body></html>';
+                          try {
+                            if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                              var u = URL.createObjectURL(blob);
+                              var a = document.createElement('a');
+                              a.href = u;
+                              a.download = 'cell-lab-notebook.html';
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                              setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                              if (typeof announceToSR === 'function') announceToSR(__alloT('stem.cell.notebook_exported_sr', 'Downloaded printable Cell Lab Notebook (.html).'));
+                              if (typeof addToast === 'function') addToast(__alloT('stem.cell.notebook_exported_toast', 'Cell Lab Notebook (.html) downloaded'), 'success');
+                            }
+                          } catch (_) {}
+                        },
+                        className: "cell-preset-btn",
+                        "aria-label": __alloT('stem.cell.export_notebook_html_aria', 'Export Cell Lab Notebook as printable HTML')
+                      }, '\u2B07 ' + __alloT('stem.cell.export_notebook_html', 'Export Lab Notebook (.html)'))
+                    ),
+                    cellCvdSafe && React.createElement("div", {
+                      "data-cell-cvd-legend": "1",
+                      role: "note",
+                      "aria-label": __alloT('stem.cell.cvd_legend_aria', 'Okabe-Ito colorblind-safe organelle key with non-color shape cues'),
+                      style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6, width: '100%' }
+                    },
+                      [
+                        { k: 'nucleus', txt: '\u25CF Nucleus / DNA', bg: '#0072B2', fg: '#ffffff' },
+                        { k: 'mitochondria', txt: '\u25B2 Mitochondria', bg: '#D55E00', fg: '#ffffff' },
+                        { k: 'chloroplast', txt: '\u25C6 Chloroplast / Wall', bg: '#009E73', fg: '#ffffff' },
+                        { k: 'roughER', txt: '\u2B21 ER / Golgi', bg: '#E69F00', fg: '#0f172a' },
+                        { k: 'cellMembrane', txt: '\u25A0 Membrane / Vacuole', bg: '#56B4E9', fg: '#0f172a' },
+                        { k: 'lysosome', txt: '\u271A Lysosome / Vesicle', bg: '#CC79A7', fg: '#0f172a' }
+                      ].map(function(item) {
+                        return React.createElement("span", {
+                          key: item.k,
+                          style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontSize: 11, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+                        }, item.txt);
+                      })
                     )
                   )
                 );
@@ -36126,8 +36252,9 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                     } }),
                   showLabels && narrowLabels && h('ol', { 'data-cell-int-label-legend': true, 'aria-label': __alloT("stem.cell.a11y_study_label_key_numbers_on_the_diagram", "Study label key: numbers on the diagram") },
                     interiorLabelLegend(ctype, zoomLevel, specializationId).map(function (entry) {
-                      var color = CELL_ORGANELLES[entry.key].color || '#67e8f9';
-                      return h('li', { key: 'legend-' + entry.key }, h('button', { type: 'button', 'aria-pressed': sel === entry.key ? 'true' : 'false', onClick: function () { pick(entry.key); } }, h('span', { 'aria-hidden': 'true', style: { borderColor: color } }, String(entry.number)), entry.name));
+                      var vis = cellOrganelleVisual(entry.key, cellCvdSafe);
+                      var color = vis.color;
+                      return h('li', { key: 'legend-' + entry.key }, h('button', { type: 'button', 'aria-pressed': sel === entry.key ? 'true' : 'false', onClick: function () { pick(entry.key); } }, h('span', { 'aria-hidden': 'true', style: { borderColor: color } }, cellCvdSafe ? (vis.cue + ' ' + String(entry.number)) : String(entry.number)), entry.name));
                     })),
                   h('div', { 'data-cell-diagram-caption': true },
                     h('div', { 'data-cell-selection-caption': true }, h('span', null, selOrg ? 'SELECTED STRUCTURE' : 'EXPLORE THE CELL'), h('strong', null, selOrg ? selOrg.name : 'Select a structure to begin'), h('small', null, 'Schematic · not to scale')),
@@ -36164,9 +36291,9 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 ),                h('div', { className: 'text-[10.5px] text-slate-500 mt-1 leading-snug' }, __alloT('stem.cell.interior_caveat', 'Schematic, not to scale: organelle sizes and numbers are simplified (a real cell has hundreds of mitochondria), and this is one 2-D slice of a 3-D cell. Cells also specialize — this is a “typical” one.')),
                 ),
                 // selected organelle info
-                selOrg ? h('div', { 'data-cell-study-surface': true, 'data-cell-selected-structure': sel, tabIndex: -1, className: 'mt-3 p-3 rounded-xl border-2 shadow-sm', style: { borderColor: selOrg.color, background: '#fff', '--cell-accent': selOrg.color }, role: 'status', 'aria-live': 'polite' },
+                selOrg ? h('div', { 'data-cell-study-surface': true, 'data-cell-selected-structure': sel, tabIndex: -1, className: 'mt-3 p-3 rounded-xl border-2 shadow-sm', style: { borderColor: cellOrganelleVisual(sel, cellCvdSafe).color, background: '#fff', '--cell-accent': cellOrganelleVisual(sel, cellCvdSafe).color }, role: 'status', 'aria-live': 'polite' },
                   h('div', { className: 'flex items-center gap-2 mb-1' },
-                    h('span', { className: 'inline-block w-3 h-3 rounded-full', 'aria-hidden': 'true', style: { background: selOrg.color } }),
+                    h('span', { className: 'inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-black', 'aria-hidden': 'true', style: { background: cellOrganelleVisual(sel, cellCvdSafe).color, color: '#0f172a' } }, cellCvdSafe ? cellOrganelleVisual(sel, cellCvdSafe).cue : ''),
                     h('span', { className: 'text-base font-black text-slate-800' }, selOrg.name)),
                   h('figure', { 'data-cell-structure-detail': sel, style: { margin: '0 0 16px', background: '#061c23', border: '1px solid #31505a', borderRadius: '12px', overflow: 'hidden' } },
                     h('canvas', { width: 320, height: 170, role: 'img', 'aria-label': 'Enlarged schematic of ' + selOrg.name + ' in the ' + ctype + ' cell. This still view uses the same illustration as the main diagram.', style: { display: 'block', width: '100%', height: 'auto' }, ref: function(cv) {

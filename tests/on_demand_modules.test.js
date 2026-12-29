@@ -187,6 +187,126 @@ describe('CDNModuleGate asks the host for its module', () => {
   afterEach(() => { roots.forEach(r => act(() => r.unmount())); document.body.innerHTML = ''; delete window.__alloPromoteModuleForKey; vi.useRealTimers(); });
   const render = (element) => { const host = document.createElement('div'); document.body.appendChild(host); const root = ReactDOMClient.createRoot(host); roots.push(root); act(() => root.render(element)); return host; };
 
+  const adapterJs = transformSync(
+    section('function renderGatedView(', 'const CDNModuleGate =') +
+    section('const _alloUseOnDemandModule = ', 'const WordSoundsGenerator = React.memo') +
+    section('const TeacherDashboard = React.memo', 'const QuickStartWizard = React.memo'),
+    { configFile: false, babelrc: false, presets: [require.resolve(resolve('desktop/web-app/node_modules/@babel/preset-react'))] }
+  ).code;
+  const Dashboard = Function('React', 'CDNModuleGate', 't', adapterJs + '\nreturn TeacherDashboard;')(
+    React, Gate, key => key === 'dashboard.teacher_dashboard' ? 'Teacher Dashboard' : undefined
+  );
+
+  it('opens the queued Dashboard on demand and updates an early import when the scorer registers', () => {
+    vi.useFakeTimers();
+    const queue = makeHost();
+    queue.loadModule('TeacherModule', 'teacher.js');
+    queue.loadModule('QuizLiveAggregators', 'quiz.js');
+    queue.endBoot();
+    window.__alloPromoteModuleForKey = queue.window.__alloPromoteModuleForKey;
+    window.__alloPromoteModule = queue.window.__alloPromoteModule;
+    const learner = { id: 'fixture' }, data = [learner];
+    const renderedRows = [];
+    const mount = vi.fn();
+    try {
+      const host = render(React.createElement(Dashboard, { dashboardData: data, onClose: vi.fn() }));
+      expect(queue.loaded.map(([name]) => name).sort()).toEqual(['QuizLiveAggregators', 'TeacherModule']);
+      expect(host.querySelector('[role="dialog"]')).toBe(document.activeElement);
+      expect(host.textContent).toContain('Teacher Dashboard');
+      window.AlloModules.TeacherDashboard = React.memo(({ dashboardData }) => {
+        React.useEffect(() => { mount(); }, []);
+        const label = React.useMemo(() => {
+          renderedRows.push(dashboardData);
+          return window.AlloModules.QuizLiveAggregators ? 'scored' : 'pending';
+        }, [dashboardData]);
+        return React.createElement('button', null, label);
+      });
+      act(() => window.dispatchEvent(new CustomEvent('alloflow:module-registry-changed')));
+      const currentTab = host.querySelector('button');
+      expect(currentTab.textContent).toBe('pending');
+      currentTab.focus();
+      window.AlloModules.QuizLiveAggregators = {};
+      act(() => window.dispatchEvent(new CustomEvent('alloflow:module-registry-changed')));
+      expect(currentTab.textContent).toBe('scored');
+      expect(document.activeElement).toBe(currentTab);
+      expect(mount).toHaveBeenCalledTimes(1);
+      expect(renderedRows).toHaveLength(2);
+      expect(renderedRows.every(rows => rows[0] === learner)).toBe(true);
+      expect(renderedRows[1]).toBe(data);
+      // Allow focus-related tasks to run past both polling intervals.
+      act(() => vi.advanceTimersByTime(1000));
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { delete window.__alloPromoteModule; }
+  });
+
+  it('keeps a failed Dashboard load dismissible and retries the actual owner without a reload loop', () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+    const queue = makeHost();
+    window.__alloModuleOwnerForKey = queue.window.__alloModuleOwnerForKey;
+    window.__alloModuleRegistry = { TeacherModule: { status: 'pending' } };
+    window.__alloPromoteModuleForKey = vi.fn(() => true);
+    window.AlloModules.QuizLiveAggregators = {};
+    try {
+      const host = render(React.createElement(Dashboard, { onClose }));
+      act(() => { window.__alloModuleRegistry.TeacherModule.status = 'failed'; vi.advanceTimersByTime(200); });
+      expect(host.textContent).toContain('could not load');
+      const promote = window.__alloPromoteModuleForKey;
+      const calls = promote.mock.calls.length;
+      act(() => vi.advanceTimersByTime(1000));
+      expect(promote.mock.calls.length).toBe(calls);
+      const retry = [...host.querySelectorAll('button')].find(node => /retry/i.test(node.textContent));
+      act(() => retry.click());
+      expect(promote.mock.calls.length).toBe(calls + 1);
+      expect(promote).toHaveBeenLastCalledWith('TeacherDashboard');
+      act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+      expect(onClose).toHaveBeenCalledTimes(1);
+    } finally {
+      delete window.__alloModuleOwnerForKey;
+      delete window.__alloModuleRegistry;
+    }
+  });
+
+  it('opens the deferred Cloze word bank on entry and preserves the passage across a failed load and retry', () => {
+    vi.useFakeTimers();
+    const code = transformSync(
+      section('function renderGatedView(', 'const CDNModuleGate =') +
+      section('function ClozeInteractionPanel(props)', '// ── CanvasTips'),
+      { configFile: false, babelrc: false, presets: [require.resolve(resolve('desktop/web-app/node_modules/@babel/preset-react'))] }
+    ).code;
+    const Panel = Function('React', 'CDNModuleGate', code + '\nreturn ClozeInteractionPanel;')(React, Gate);
+    window.__alloModuleRegistry = { ClozeInteractionPanel: { status: 'pending' } };
+    const promote = window.__alloPromoteModuleForKey = vi.fn(() => true);
+    const latestGlossary = [{ term: 'clue' }];
+    try {
+      const host = render(React.createElement(React.Fragment, null,
+        React.createElement('input', { defaultValue: 'cl' }),
+        React.createElement(Panel, { latestGlossary, t: k => k === 'simplified.word_bank' ? 'Banco de palabras' : null })
+      ));
+      const field = host.querySelector('input');
+      field.focus();
+      expect(promote).toHaveBeenCalledWith('ClozeInteractionPanel.ClozeInteractionPanel');
+      expect(host.querySelector('[role=status]').textContent).toContain('Banco de palabras');
+      expect(host.querySelector('[role=dialog]')).toBeNull();
+      act(() => { window.__alloModuleRegistry.ClozeInteractionPanel.status = 'failed'; vi.advanceTimersByTime(400); });
+      const count = promote.mock.calls.length;
+      act(() => vi.advanceTimersByTime(1000));
+      expect(promote.mock.calls.length).toBe(count);
+      const retry = host.querySelector('[data-cloze-bank-loading] button');
+      expect(retry.textContent).toMatch(/retry/i);
+      act(() => retry.click());
+      expect(promote.mock.calls.length).toBe(count + 1);
+      window.AlloModules.ClozeInteractionPanel = {
+        ClozeInteractionPanel: props => React.createElement('button', null, props.latestGlossary[0].term)
+      };
+      act(() => window.dispatchEvent(new CustomEvent('alloflow:module-registry-changed')));
+      expect(host.querySelector('[data-cloze-bank-loading]')).toBeNull();
+      expect(host.querySelector('button').textContent).toBe('clue');
+      expect(document.activeElement).toBe(field);
+      expect(field.value).toBe('cl');
+    } finally { delete window.__alloModuleRegistry; }
+  });
+
   it('promotes the module on open, shows loading, then renders it', () => {
     vi.useFakeTimers();
     const promote = vi.fn(() => true);

@@ -114,6 +114,20 @@ describe('Word Sounds XP: what the player shows is what the host credits', () =>
     expect(state.pointHistory).toEqual([]);
   });
 
+  it('credits each new Cloze blank without stacking high-score notices over the reading', () => {
+    const { state, handlers } = makeHost('reading-1');
+    for (const total of [20, 40, 60, 80, 100, 120, 20, 120]) {
+      handlers().handleScoreUpdate(total, 'Cloze Activity', 'reading-1');
+    }
+    expect(state.globalPoints).toBe(120);
+    expect(state.completedActivities.get('reading-1')).toBe(120);
+    expect(state.pointHistory.map(row => row.points)).toEqual([20, 20, 20, 20, 20, 20]);
+    expect(state.toasts).toEqual([]);
+    handlers().handleGameScoreUpdate(20, 'Syntax Scramble');
+    handlers().handleGameScoreUpdate(40, 'Syntax Scramble');
+    expect(state.toasts.map(t => t.message)).toEqual(['toasts.high_score']);
+  });
+
   it('other games keep the high-score rule', () => {
     const { state, handlers } = makeHost('resource-1');
     handlers().handleGameScoreUpdate(50, 'Syntax Scramble');

@@ -33,6 +33,8 @@ const os = require('os');       // self-test scratch dir
 const http = require('http');   // self-test loopback model (127.0.0.1, no listener beyond the run)
 const { zipFileMap } = require('./zip_writer.cjs'); // ePub/DAISY packaging, no CDN, works offline
 const ComprehensiveQa = require('./remediation_comprehensive_qa.cjs');
+const { extractXlsxWorkbookToSemanticHtml, visibleWorkbook, workbookIntake } = require('./xlsx_ooxml_extractor.cjs');
+const { applyImageHold } = require('./remediation_image_review.cjs');
 const {
   EXPORT_MODULE,
   resolveExportModule,
@@ -2265,6 +2267,9 @@ function createDriver(options) {
       }));
     });
     await page.exposeFunction('__mcpGeminiVision', async (prompt, base64Data, mimeType, genOpts) => {
+      if (typeof base64Data === 'string' && base64Data.startsWith('QUxMT1RSQU5TQ1JJUFQ6djE')) {
+        throw new Error('Converted text cannot be submitted as a vision attachment.');
+      }
       const mime = mimeType || 'application/pdf';
       // Image mode: swap the attached document for its rendered pages. Scoped to PDFs on purpose
       // — audio/video transcription and already-image payloads pass through untouched, since the
@@ -2654,48 +2659,25 @@ function createDriver(options) {
     return true;
   }
 
-  // ── Text-family preprocessing (2026-08-17, MCP 0.3.4) ──────────────────────────────────────
-  // The pipeline's entry sniffs PDF magic, Office zips, and image MIME only. The BROWSER handles
-  // md/csv/tsv/spreadsheets by converting them in its intake (view_pdf_audit batch reader):
-  // sheets → convertXlsxToMarkdownTables (a pipeline export), text → UTF-8 decode, then BOTH →
-  // transcribeMediaToPayload(null, 'text/plain', { preText }) which produces the pipeline-native
-  // payload. The driver replicates those exact steps IN THE PAGE with the same exported
-  // functions, so behavior parity with the app is by construction, not by reimplementation.
-  // (.txt rides the text branch — a strict superset of the browser's list.)
+  // Conversion runs inside the page through the pipeline's shared intake helper.
   function textFamilyKind(fileName) {
     if (/\.(xlsx|xlsm|xls|xlsb|ods)$/i.test(fileName || '')) return 'sheet';
     if (/\.(md|markdown|csv|tsv|txt)$/i.test(fileName || '')) return 'text';
     return null;
   }
-  // The conversion itself is inlined in each run evaluate (page.evaluate serializes the whole
-  // callback, so an inlined helper is the robust form; a shared snippet string is not).
   async function audit(opts) {
     const fileName = path.basename(opts.filePath);
-    const b64 = readDocBase64(opts.filePath);
+    const {b64,nativeSheet}=workbookIntake(readDocBase64(opts.filePath),fileName);
     (opts.onLog || log)('audit: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB)');
     return withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64, fileName, auditorCount, textFamily }) => {
-        let effB64 = b64;
-        if (textFamily) {
-          // Mirror of the browser intake (view_pdf_audit batch reader): sheet → markdown tables,
-          // text → UTF-8 decode, both → the pipeline-native text/plain payload.
-          const p0 = window.__mcpPipeline;
-          let textValue;
-          if (textFamily === 'sheet') {
-            const cs = await p0.convertXlsxToMarkdownTables(b64, { fileName });
-            textValue = '# ' + String(fileName || 'Spreadsheet').replace(/\.(xlsx|xlsm|xls|xlsb|ods)$/i, '') + '\n\n' + ((cs && cs.text) || '')
-              + ((cs && cs.truncatedRows) ? ('\n\n*Note: ' + cs.truncatedRows + ' row(s) beyond the first 200 per sheet were omitted.*') : '');
-          } else {
-            textValue = new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
-          }
-          if (!textValue || !textValue.trim()) throw new Error('The file contains no extractable text.');
-          const converted = await p0.transcribeMediaToPayload(null, 'text/plain', { preText: textValue, file: { name: fileName } });
-          effB64 = (converted && converted.payload) || b64;
-        }
+      page.evaluate(async ({ b64, fileName, auditorCount, textFamily, nativeSheet }) => {
+        const { payload: effB64, workbookCoverage } = await window.__mcpPipeline.prepareImportedText(b64, fileName, textFamily, nativeSheet);
+        if(nativeSheet&&workbookCoverage)Object.assign(workbookCoverage,nativeSheet.visibility);
         const a = await window.__mcpPipeline.runPdfAccessibilityAudit(effB64, { skipUiUpdates: true, skipCache: true, fileName, auditorCount });
         return {
           score: a && typeof a.score === 'number' ? a.score : null,
           summary: (a && a.summary) || '',
+          ...(workbookCoverage ? { workbookCoverage, reviewRequired: workbookCoverage.partial || !!workbookCoverage.skippedHiddenSheets || !!workbookCoverage.skippedHiddenCells } : {}),
           documentLanguage: (a && a.documentLanguage) || null,
           isScanned: !!(a && a.isScanned),
           hasSearchableText: a ? a.hasSearchableText !== false : null,
@@ -2721,34 +2703,21 @@ function createDriver(options) {
           },
           _fullAudit: a,
         };
-      }, { b64, fileName, auditorCount: HEADLESS_AUDITOR_COUNT, textFamily: textFamilyKind(fileName) })
+      }, { b64, nativeSheet, fileName, auditorCount: HEADLESS_AUDITOR_COUNT, textFamily: textFamilyKind(fileName) })
     );
   }
 
   async function remediate(opts) {
     loadVendorBundle();
     const fileName = path.basename(opts.filePath);
-    const b64 = readDocBase64(opts.filePath);
+    const {b64,nativeSheet}=workbookIntake(readDocBase64(opts.filePath),fileName);
     const _isPdfInput = /\.pdf$/i.test(fileName);
     (opts.onLog || log)('remediate: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB, target ' + (opts.targetScore || 95) + ')');
     const runOut = await withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64: _rawB64, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, isPdfInput, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
+      page.evaluate(async ({ b64: _rawB64, nativeSheet, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, isPdfInput, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
         const pipeline = window.__mcpPipeline;
-        // Text-family conversion — same mirror of the browser intake as audit()'s evaluate.
-        let b64 = _rawB64;
-        if (textFamily) {
-          let textValue;
-          if (textFamily === 'sheet') {
-            const cs = await pipeline.convertXlsxToMarkdownTables(_rawB64, { fileName });
-            textValue = '# ' + String(fileName || 'Spreadsheet').replace(/\.(xlsx|xlsm|xls|xlsb|ods)$/i, '') + '\n\n' + ((cs && cs.text) || '')
-              + ((cs && cs.truncatedRows) ? ('\n\n*Note: ' + cs.truncatedRows + ' row(s) beyond the first 200 per sheet were omitted.*') : '');
-          } else {
-            textValue = new TextDecoder().decode(Uint8Array.from(atob(_rawB64), (c) => c.charCodeAt(0)));
-          }
-          if (!textValue || !textValue.trim()) throw new Error('The file contains no extractable text.');
-          const converted = await pipeline.transcribeMediaToPayload(null, 'text/plain', { preText: textValue, file: { name: fileName } });
-          b64 = (converted && converted.payload) || _rawB64;
-        }
+        const { payload: b64, workbookCoverage, workbookTables, coverageText } = await pipeline.prepareImportedText(_rawB64, fileName, textFamily, nativeSheet);
+        if(nativeSheet&&workbookCoverage)Object.assign(workbookCoverage,nativeSheet.visibility);
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const loopPolicy = window.AlloModules
           && window.AlloModules.createDocPipeline
@@ -2913,7 +2882,7 @@ function createDriver(options) {
         }
         if (!cur) {
           const fixOptions = {
-            base64: b64, fileName, auditResult: audit,
+            base64: b64, fileName, auditResult: audit, workbookCoverage, workbookTables,
             // (2026-08-17) Optional page-range remediation — fixAndVerifyPdf's own batchOverrides
             // contract; the pipeline normalizes a full-document range back to null itself.
             ...(Array.isArray(pageRange) && pageRange.length === 2 ? { pageRange } : {}),
@@ -3082,9 +3051,10 @@ function createDriver(options) {
         // figureText (2026-11-07): words printed inside described charts and maps, which the figures stand for.
         const contentCoverage=(0,eval)('('+sourceCoverageFn+')')({
           numericReviewRequired: Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n => n?.kind === 'numeric'),
-          relationshipReviewRequired: Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n =>
-            ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete'].includes(n?.kind)),
-          sourceText:cur?.sourceText,outputHtml:cur?.accessibleHtml,pages:cur?.groundTruthPages,method:cur?.groundTruthMethod,pageErrors:coverageExtraction.pageErrors,lowConfidencePages:coverageExtraction.lowConfidencePages,pageRange,figureText:Array.isArray(window.__alloFigureText)?window.__alloFigureText:null,furniture:window.__alloPageFurniture&&Array.isArray(window.__alloPageFurniture.removed)?window.__alloPageFurniture.removed.map(x=>x&&x.text):null,corrections:Array.isArray(window.__alloProofreadCorrections)?window.__alloProofreadCorrections.slice(0,500):null});
+          relationshipReviewRequired: workbookCoverage?.partial === true || !!workbookCoverage?.skippedHiddenSheets || !!workbookCoverage?.skippedHiddenCells || Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n =>
+            ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete', 'wordSpacing', 'tableLayout', 'imageRowLabels'].includes(n?.kind)),
+          sourceText:coverageText ?? cur?.sourceText,outputHtml:cur?.accessibleHtml,pages:cur?.groundTruthPages,method:cur?.groundTruthMethod,pageErrors:coverageExtraction.pageErrors,lowConfidencePages:coverageExtraction.lowConfidencePages,pageRange,figureText:Array.isArray(window.__alloFigureText)?window.__alloFigureText:null,furniture:window.__alloPageFurniture&&Array.isArray(window.__alloPageFurniture.removed)?window.__alloPageFurniture.removed.map(x=>x&&x.text):null,corrections:Array.isArray(window.__alloProofreadCorrections)?window.__alloProofreadCorrections.slice(0,500):null});
+        if (workbookCoverage) contentCoverage.workbook = workbookCoverage;
         let verdict = null;
         let textLayerCaution = null; // set after tagging a scan (scanLayerCaution); read when the verdict is final
         let taggedPdfB64 = null, taggedPdfError = null, taggedPdfDelivery = null, taggedPdfExportMode = null, taggedPdfReadingNotes = [];
@@ -3357,7 +3327,7 @@ function createDriver(options) {
         pageRange: (Array.isArray(opts.pageRange) && opts.pageRange.length === 2)
           ? [Math.max(1, Number(opts.pageRange[0]) || 1), Math.max(1, Number(opts.pageRange[1]) || 1)]
           : null,
-        textFamily: textFamilyKind(fileName),
+        textFamily: textFamilyKind(fileName), nativeSheet,
         // Tagged-PDF export is a PDF-in → PDF-out artifact by default; when exportMode is
         // 'clean_rebuild', skip in-place createTaggedPdf so the Node-side Chromium/typeset
         // builder produces the tagged PDF for both PDF and non-PDF inputs.
@@ -3502,7 +3472,7 @@ function createDriver(options) {
         }
       }
     }
-    return runOut;
+    return applyImageHold(runOut);
   }
 
   // Loopback static server for verapdf/ with REAL Range (206) support — see VERAPDF_URL_OVERRIDE.
@@ -5121,7 +5091,7 @@ function createDriver(options) {
   // them in the page, so the report carries a current self-check beside the veraPDF verdict (as the app does).
   async function buildConformanceReport(opts) {
     const o = opts || {};
-    return withHtmlPage(false, async (page) => {
+    const report=await withHtmlPage(false, async (page) => {
       let taggedPdfInspection = null;
       if (o.taggedPdfBase64 && o.skipPdfPageInspection !== true) {
         try {
@@ -5154,8 +5124,8 @@ function createDriver(options) {
             }, pdfUa);
           }
           if (!ro.pdfUaPart && isUa2) ro.pdfUaPart = 2;
-          const passedChecks = Number(pdfUa.passedChecks) || 0;
-          const failedChecks = Number(pdfUa.failedChecks) || 0;
+          const passedChecks = Number.isSafeInteger(pdfUa.passedChecks)?pdfUa.passedChecks:'unknown';
+          const failedChecks = Number.isSafeInteger(pdfUa.failedChecks)?pdfUa.failedChecks:'unknown';
           normalizedPdfUa = {
             profile: isUa2 ? 'ua2' : 'ua1',
             spec: isUa2 ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)',
@@ -5197,6 +5167,7 @@ function createDriver(options) {
       }, { fixResult: o.fixResult || {}, auditResult: o.auditResult || {}, pdfUa: o.pdfUa || null, reportOpts: o.reportOpts || {},
         taggedPdfBase64: o.taggedPdfBase64 || null, taggedPdfInspection });
     }, Object.assign({}, o, { loadPdfLib: !!o.taggedPdfBase64, loadPdfjs: !!o.taggedPdfBase64 && o.skipPdfPageInspection !== true }));
+    return require('./remediation_review_evidence.cjs').attach(report,o);
   }
 
   // Resource packs stay owned by doc_pipeline_module.js. This adapter only moves the app-shaped
@@ -5314,7 +5285,14 @@ function createDriver(options) {
       };
     }
     const b64 = readDocBase64(o.filePath);
-    return withHtmlPage(false, async (page) => page.evaluate(async ({ data, kind, fileName: fn }) => {
+    const workbook=visibleWorkbook(b64,fileName);
+    if(workbook){
+      const {plainText,documentText,tableGrids,hasData,ok,...summary}=workbook;
+      return {...summary,kind:ext.slice(1),text:plainText,sourceCharCount:plainText.length,
+        mediaImages:0,pageCount:null,isScanned:false,pageErrors:null,unmappedGlyphRatio:0,error:null,
+        reviewRequired:workbook.truncated||workbook.skippedHiddenSheets>0||workbook.skippedHiddenCells>0};
+    }
+    return withHtmlPage(false, async (page) => page.evaluate(async ({ data, kind, fileName: fn, visualStart }) => {
       const p = window.__mcpPipeline;
       // Each extractor returns its OWN shape. The Office ones use `fullText` (with a `method`
       // field that can be 'failed' plus an `error`), the XLSX one produces markdown. Reading a
@@ -5338,7 +5316,15 @@ function createDriver(options) {
         }
         return {
           text, method: r.method || (kind === '.pdf' ? 'text-layer' : (isSheet ? 'sheetjs' : null)), error: r.error || null,
-          sourceCharCount: r.sourceCharCount, mediaImages: (r.mediaImages || []).length || 0,
+          sourceCharCount: r.sourceCharCount,
+          mediaImages: r.sourceImages?.paints ?? ((r.mediaImages || []).length || 0),
+          ...(kind === '.pdf' ? { sourceImages: r.sourceImages, sourceTables: r.sourceTables } : {}),
+          ...(kind === '.docx' && r.wordControls?.total ? { wordControls: r.wordControls } : {}),
+          ...(isSheet ? {
+            sheetCount: r.sheets, skippedHiddenSheets: r.skippedHiddenSheets,
+            truncated: r.truncated, truncatedRows: r.truncatedRows, truncatedColumns: r.truncatedColumns,
+            truncatedLinks: r.truncatedLinks, truncatedNotes: r.truncatedNotes,
+          } : {}),
           pageCount: Number.isFinite(r.pageCount) ? r.pageCount : null,
           isScanned: typeof r.isScanned === 'boolean' ? r.isScanned : null,
           pageErrors: Array.isArray(r.pageErrors) ? r.pageErrors.length : null,
@@ -5355,8 +5341,94 @@ function createDriver(options) {
       else if (isSheet) raw = await p.convertXlsxToMarkdownTables(data, { fileName: fn });
       else if (kind === '.pdf') raw = await p.extractPdfTextDeterministic(data, {});
       else throw new Error('Unsupported extension for deterministic extraction: ' + kind);
-      return Object.assign({ kind: kind.replace('.', '') }, pick(raw));
-    }, { data: b64, kind: ext, fileName }), o);
+      // Export bounded review crops from the painted page. Do not unpack image
+      // streams (they can contain clipped, masked or occluded material).
+      async function renderSourcePictures(lib, pdfBytes, pages, start) {
+        var refs = [], cards = [], errors = [], budget = 0, visited = 0, index = start - 1;
+        for (var record of pages || []) {
+          if (!record || !Array.isArray(record.regions)) continue;
+          for (var region of record.regions) refs.push({ page: record.page, bounds: region.bounds, cell: region.cell });
+        }
+        if (!Number.isSafeInteger(index) || index < 0 || index >= Math.max(1, refs.length)) throw new Error('Choose a picture within the measured source range.');
+        if (!refs.length) return { total: 0, cards: [], errors: [], next: null };
+        var pdf, page, canvas, crop;
+        try {
+          pdf = await lib.getDocument({ data: pdfBytes, isEvalSupported: false }).promise;
+          canvas = document.createElement('canvas');
+          crop = document.createElement('canvas');
+          var vp, current;
+          for (; index < refs.length && index < start + 59; index++) {
+            var ref = refs[index];
+            if (current !== ref.page) {
+              if (visited >= 12) break;
+              if (page) page.cleanup();
+              page = null; vp = null; visited++; current = ref.page;
+              try {
+                page = await pdf.getPage(current);
+                var natural = page.getViewport({ scale: 1 });
+                var scale = Math.min(3, 2200 / Math.max(natural.width, natural.height));
+                if (!Number.isFinite(scale) || !(scale > 0)) throw new Error('Invalid page size');
+                vp = page.getViewport({ scale: scale });
+                canvas.width = Math.ceil(vp.width);
+                canvas.height = Math.ceil(vp.height);
+                if (!(canvas.width > 0 && canvas.height > 0 && canvas.width <= 2201 && canvas.height <= 2201)) throw new Error('Invalid canvas size');
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+              } catch (_) { vp = null; errors.push(current); }
+            }
+            if (!vp) continue;
+            var box = vp.convertToViewportRectangle(ref.bounds);
+            var x = Math.max(0, Math.floor(Math.min(box[0], box[2])));
+            var y = Math.max(0, Math.floor(Math.min(box[1], box[3])));
+            var right = Math.min(canvas.width, Math.ceil(Math.max(box[0], box[2])));
+            var bottom = Math.min(canvas.height, Math.ceil(Math.max(box[1], box[3])));
+            if (!(right > x && bottom > y)) { errors.push(current); continue; }
+            crop.width = right - x; crop.height = bottom - y;
+            crop.getContext('2d').drawImage(canvas, x, y, crop.width, crop.height, 0, 0, crop.width, crop.height);
+            var src = crop.toDataURL('image/png');
+            if (src.length > 3500000) src = crop.toDataURL('image/jpeg', 0.91);
+            if (budget + src.length > 8000000 && cards.length) break;
+            if (src.length > 8000000 || !/^data:image\/(png|jpeg);base64,/.test(src)) { errors.push(current); continue; }
+            budget += src.length;
+            cards.push({ number: index + 1, page: current, cell: ref.cell || null, src: src });
+          }
+          return { total: refs.length, cards: cards, errors: Array.from(new Set(errors)), next: index < refs.length ? index + 1 : null };
+        } finally {
+          if (canvas) canvas.width = canvas.height = 0;
+          if (crop) crop.width = crop.height = 0;
+          if (pdf) await pdf.destroy();
+        }
+      }
+      const output = Object.assign({ kind: kind.replace('.', '') }, pick(raw));
+      if (kind === '.pdf' && visualStart) {
+        if (output.error || !output.sourceImages) throw Error('PDF image measurement unavailable. Check the original PDF.');
+        const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+        output.visualReview = await renderSourcePictures(window.pdfjsLib, bytes, window.__alloSourceVisuals, visualStart);
+        // Show a small, independently verified grid alongside the crops only
+        // when the table reader accounted for every character and one measured
+        // cell contains the whole picture. Never pair by image sequence.
+        const proof = output.visualReview;
+        proof.tables = [];
+        const ordered = new Set(output.sourceTables?.rowOrderedPages || []);
+        const grids = window.__alloSourceTableGrids || [];
+        for (const pg of new Set(proof.cards.filter(c => c.cell).map(c => c.page))) {
+          if (!ordered.has(pg) || proof.tables.length >= 6 || proof.errors.includes(pg)) continue;
+          const matches = grids.filter(t => t.page === pg);
+          if (matches.length !== 1) continue;
+          const rows = matches[0].grid?.rows;
+          const width = rows?.[0]?.cells?.length;
+          if (!(width >= 2 && width <= 6 && rows.length >= 3 && rows.length <= 40)) continue;
+          if (rows.some(r => r.cells?.length !== width || r.cells.some(c => c.rowspan > 1 || c.colspan > 1))) continue;
+          const values = rows.map(r => r.cells.map(c => String(c.text || '')));
+          if (values[0].some(v => !v.trim()) || values.flat().join('').length > 20000) continue;
+          const group = proof.cards.filter(c => c.page === pg && c.cell);
+          const measured = window.__alloSourceVisuals.find(v => v.page === pg);
+          if (!measured || measured.limited || measured.regions.filter(r => r.cell).length !== group.length) continue;
+          if (group.some(c => c.cell.rows !== rows.length || c.cell.columns !== width || c.cell.row < 2)) continue;
+          proof.tables.push({ page: pg, rows: values });
+        }
+      }
+      return output;
+    }, { data: b64, kind: ext, fileName, visualStart: o.visualStart }), o);
   }
 
   async function inspectFormFields(opts) {
@@ -5530,8 +5602,11 @@ function createDriver(options) {
     (o.onLog || log)('finalize: ' + fileName + ' from a person-edited accessible version (' + Math.round(html.length / 1024) + ' KB)' + (hasModelBridge ? '; running host-agent AI semantic audit + deterministic checks' : '; no AI model is used'));
     const noModel = async () => { throw new Error('This step uses no AI model.'); };
     const exportMode = o.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
-    const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), (page) =>
-      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, applySourceMasthead, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, extractMastheadFn, applyMastheadFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
+    const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), async (page) => {
+      const masthead = o.applySourceTheme === true && process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1'
+        ? await SourceMasthead.preparePageMasthead(page, { b64, workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)] })
+        : null;
+      return page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, masthead, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
         const pipeline = window.__mcpPipeline;
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const bin = atob(b64);
@@ -5586,23 +5661,23 @@ function createDriver(options) {
             const themed = await attempt(() => pipeline.applySourceThemeToHtml(workingHtml, sourceVisualTheme));
             if (typeof themed === 'string' && themed.trim()) workingHtml = themed;
           }
-          if (applySourceMasthead === true && extractMastheadFn && applyMastheadFn) {
-            const mastheadRes = await attempt(() => (0, eval)('(' + extractMastheadFn + ')')({ b64, workers: [pdfjsWorker] }));
-            if (mastheadRes && mastheadRes.found) {
-              const applied = await attempt(() => (0, eval)('(' + applyMastheadFn + ')')(workingHtml, mastheadRes));
+          if (masthead) {
+            if (masthead.found) {
+              const applied = await attempt(() => window.__mcpApplySourceMasthead(workingHtml));
               if (applied && typeof applied.html === 'string' && applied.injected) {
                 workingHtml = applied.html;
               }
               sourceMasthead = {
                 found: true,
-                method: mastheadRes.method || 'unknown',
-                width: mastheadRes.width || null,
-                height: mastheadRes.height || null,
+                method: masthead.method || 'unknown',
+                width: masthead.width || null,
+                height: masthead.height || null,
                 injected: Boolean(applied && applied.injected),
-                ...(applied && applied.skippedReason ? { skippedReason: applied.skippedReason } : {}),
+                ...(!applied ? { skippedReason: 'masthead-injection-failed' }
+                  : applied.skippedReason ? { skippedReason: applied.skippedReason } : {}),
               };
-            } else if (mastheadRes) {
-              sourceMasthead = { found: false, reason: mastheadRes.reason || 'no-masthead-detected' };
+            } else {
+              sourceMasthead = masthead;
             }
           }
         }
@@ -5680,11 +5755,13 @@ function createDriver(options) {
         const coverageSourceText = _applyLookalikes ? _applyLookalikes(_personSource, lookalikeCorrections) : _personSource;
         // A person can change an href or transpose cells without changing a
         // single token. Use the freshly extracted PDF, never the prior report.
-        let relationshipNotes;
+        let relationshipNotes, layoutCautions = [];
         try {
           const sourceRelationScope = pipeline.captureSourceRelationships(coverageSourceText);
-          relationshipNotes = pipeline.computeStructuralFidelityNotes(coverageSourceText, html, { sourceRelationScope })
-            .filter(n => ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete'].includes(n?.kind));
+          const compared = pipeline.computeStructuralFidelityNotes(coverageSourceText, html, { sourceRelationScope });
+          layoutCautions = compared.filter(n => ['sourcePictures', 'unlabeledRowImage', 'readingLayoutLimit', 'tablesFlattened'].includes(n?.kind));
+          relationshipNotes = compared
+            .filter(n => ['linkDestination', 'tableAssociation', 'sourceCheckIncomplete', 'wordSpacing', 'tableLayout', 'imageRowLabels'].includes(n?.kind));
         } catch (_) {
           relationshipNotes = [{ kind: 'sourceCheckIncomplete', msg: 'The source links and table entries could not be verified. Reopen the original and compare this edit before sharing.' }];
         }
@@ -5692,26 +5769,33 @@ function createDriver(options) {
         const coveragePages = ((_confirmedEdits.length || _applyLookalikes) && Array.isArray(basePages))
           ? basePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: _forCheck(pg.text) }, typeof pg.rowText === 'string' ? { rowText: _forCheck(pg.rowText) } : {}) : pg))
           : basePages;
-        let numericLossValues = [];
+        // This callback runs in the browser. Use the same OCR reading as the live editor.
+        let numericLossValues = [], numericCheckIncomplete = false;
         try {
-          if (typeof pipeline.numericFidelityLosses === 'function' && coverageSourceText) {
-            const observed = new Map();
-            // A scan reading is markdown; strip its layout marks as the in-app check does (PEF scan, 2026-12-15).
-            const numSrc = scanned ? stripScanReadingMarkup(coverageSourceText) : coverageSourceText;
+          if (coverageSourceText) {
+            const strip = pipeline.stripScanReadingMarkup;
+            const numSrc = scanned ? strip(coverageSourceText) : coverageSourceText;
             const numPages = scanned && Array.isArray(coveragePages)
-              ? coveragePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: stripScanReadingMarkup(pg.text) }) : pg))
+              ? coveragePages.map(pg => pg && typeof pg.text === 'string'
+                ? { ...pg, text: strip(pg.text), ...(typeof pg.rowText === 'string' ? { rowText: strip(pg.rowText) } : {}) }
+                : pg)
               : coveragePages;
-            const losses = pipeline.numericFidelityLosses(numSrc, plainHtmlText, html, plainHtmlText, observed, numPages, { creditFolioAndLists: true, figureText, furniture });
-            numericLossValues = Array.from(losses || []);
+            const losses = pipeline.numericFidelityLosses(numSrc, plainHtmlText, html, plainHtmlText, new Map(), numPages, { creditFolioAndLists: true, figureText, furniture });
+            if (!Array.isArray(losses)) throw new Error('Numeric comparison unavailable');
+            numericLossValues = losses;
           }
-        } catch (_) { numericLossValues = []; }
+        } catch (_) { numericCheckIncomplete = true; }
         const contentCoverage = (0, eval)('(' + sourceCoverageFn + ')')({
-          numericReviewRequired: numericLossValues.length > 0,
+          numericReviewRequired: numericCheckIncomplete || numericLossValues.length > 0,
           relationshipReviewRequired: relationshipNotes.length > 0,
           numericLosses: numericLossValues.slice(0, 25),
           sourceText: coverageSourceText, outputHtml: html, pages: coveragePages, method: scanned ? (scanReading.method || 'ocr') : 'pdf-text-layer',
           pageErrors: [], lowConfidencePages: [], pageRange: null, figureText, furniture,
         });
+        const numericWarning = numericCheckIncomplete
+          ? 'The numeric comparison could not run. Compare the edited values against the original before sharing.'
+          : numericLossValues.length ? 'Source numbers changed or moved. Review the readings against the original before sharing.' : null;
+        if (numericCheckIncomplete) contentCoverage.numericCheckIncomplete = true;
         if (lookalikeCorrections.length && contentCoverage && typeof contentCoverage === 'object') contentCoverage.lookalikeCorrections = lookalikeCorrections.slice(0, 10);
         // 4. Gates, in the order a run applies them.
         const axeCount = axe && Number.isSafeInteger(axe.totalViolations) ? axe.totalViolations : null;
@@ -5821,6 +5905,7 @@ function createDriver(options) {
         }
         // 5. The verdict: never "ready" on person-edited HTML without human visual check; "review" when anything above failed.
         const review = failures.slice();
+        if (numericWarning) review.push(numericWarning);
         if (coverageHold) review.push('Source content coverage requires review');
         if (wordingDifferences.length) review.push('Wording that differs from the original requires review');
         if (activeDecision.error) review.push(activeDecision.error === 'active_content_requires_review' ? 'The original PDF contains scripts, launch actions or embedded files' : 'The original PDF could not be fully scanned for scripts and attachments');
@@ -5829,9 +5914,10 @@ function createDriver(options) {
           : (runAiReview
             ? ('Built from an accessible version that ' + reviewer + ' edited and approved. The host-agent AI semantic review did not return a complete score; axe-core, IBM Equal Access, word coverage of ' + (scanned ? 'the run\'s reading of the scan' : 'the original') + ', and the PDF checks ran.')
             : ('Built from an accessible version that ' + reviewer + ' edited and approved. The AI review was not repeated on the edits; axe-core, IBM Equal Access, word coverage of ' + (scanned ? 'the run\'s reading of the scan' : 'the original') + ' and the PDF checks were.'));
-        const cautions = [aiSummaryLine];
+        const cautions = [aiSummaryLine, ...layoutCautions.map(n => n.msg)];
         const verdict = { level: review.length ? 'review' : 'caution', review, cautions };
-        const fidelityNotes = [{ kind: 'personEdit', caution: true, msg: cautions[0] }, ...relationshipNotes];
+        const fidelityNotes = [{ kind: 'personEdit', caution: true, msg: cautions[0] }, ...relationshipNotes, ...layoutCautions];
+        if (numericWarning) fidelityNotes.push({ kind: 'numeric', msg: numericWarning });
         if (lookalikeCorrections.length) {
           const n = lookalikeCorrections.length;
           const pairs = lookalikeCorrections.map((c) => '"' + c.before + '" to "' + c.after + '"');
@@ -5912,7 +5998,7 @@ function createDriver(options) {
         pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
         exportMode,
         applySourceTheme: o.applySourceTheme === true,
-        applySourceMasthead: o.applySourceTheme === true && process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1',
+        masthead,
         pdfSubject: typeof o.pdfSubject === 'string' ? o.pdfSubject : '',
         wordingCorrections: Array.isArray(o.wordingCorrections) ? o.wordingCorrections.filter((c) => c && typeof c.before === 'string' && typeof c.after === 'string').slice(0, 100).map((c) => ({ before: c.before, after: c.after })) : [],
         furniture: Array.isArray(o.furnitureTexts) ? o.furnitureTexts.filter((t) => typeof t === 'string').slice(0, 2000) : null,
@@ -5922,15 +6008,14 @@ function createDriver(options) {
         pdfLibCdn: vendorAssetUrl('pdf-lib.min.js'),
         pdfjsWorker: vendorAssetUrl(PDFJS_WORKER_ASSET),
         extractThemeFn: _extractSourceVisualThemeFn.toString(),
-        extractMastheadFn: SourceMasthead.extractPage1MastheadFn.toString(),
-        applyMastheadFn: SourceMasthead.applySourceMastheadToHtml.toString(),
         sourceCoverageFn: NarrationPlanner.assessSourceCoverage.toString(),
         verificationEvidenceFn: Verification.compactVerificationEvidence.toString(),
         activeContentFn: activeContentDecision.toString(),
         carryFn: ScanCorrections.carryCorrectionsOntoReading.toString(),
         lookalikeFindFn: Verification.findLookalikeCorrections.toString(),
         lookalikeApplyFn: Verification.applyLookalikeCorrections.toString(),
-      }));
+      });
+    });
     if (exportMode === 'clean_rebuild' && out && !out.taggedPdfError && !out.activeContentDetected) {
       const coverageHold = !!(out.contentCoverage && out.contentCoverage.reviewRequired);
       try {
@@ -6223,7 +6308,7 @@ function createDriver(options) {
     }
     // Automatic post-remediation 3-stage Comprehensive QA pass (Stage 1 4-pillar + Stage 1B PDF Matterhorn + Stage 2 AXTree + Stage 3 Vision summary)
     if (out && typeof out === 'object' && o.skipComprehensiveQa !== true) {
-      const qaHtml = out.html || html || '';
+      const qaHtml = out.accessibleHtml || out.html || html || '';
       if (typeof qaHtml === 'string' && qaHtml.trim()) {
         try {
           out.comprehensiveQa = await ComprehensiveQa.runFullThreeStageQa({
@@ -6239,7 +6324,7 @@ function createDriver(options) {
         }
       }
     }
-    return out;
+    return applyImageHold(out, html);
   }
 
   // ── The comments a person left on the original PDF (2026-11-09; tool pdf_read_annotations) ───────────────
@@ -6505,7 +6590,7 @@ function createDriver(options) {
   return {
     audit, remediate, validatePdfUa, validatePdfUaCli, selfTest, renderPdfToPageImages, exportAccessibleOffice,
     fixContrast, buildConformanceReport, inspectTaggedPdf, extractSourceVisualTheme, applySourceTheme, generateResourcePack, describeImages, transcribeMedia, translateHtml,
-    redactDocumentHtml, extractDocumentText, inspectFormFields, applyFormFields, simplifyHtml,
+    redactDocumentHtml, extractDocumentText, extractXlsxWorkbookToSemanticHtml, inspectFormFields, applyFormFields, simplifyHtml,
     auditWithBothEngines, htmlDerivatives, accessibleHtmlTool, stitchHtmlSections, exportAltFormat, auditHtml, finalizeEdited, readPdfAnnotations,
     renderTypesetTaggedPdf, factReviewAction, getBrowser, openManagedContext,
     cancelActiveRun, close,

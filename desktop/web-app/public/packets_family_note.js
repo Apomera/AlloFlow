@@ -98,8 +98,38 @@
     };
   }
 
+  function isCvdPaletteActive(doc) {
+    var d = doc || (typeof document === 'object' ? document : null);
+    return !!(d && d.documentElement && d.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function ensureNoteSrStatus(doc) {
+    if (!doc || !doc.body || typeof doc.getElementById !== 'function') return null;
+    var node = doc.getElementById('packets-sr-status') || doc.getElementById('allo-family-note-sr-status');
+    if (!node) {
+      node = doc.createElement('div');
+      node.id = 'allo-family-note-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      doc.body.appendChild(node);
+    } else {
+      if (!node.getAttribute('role')) node.setAttribute('role', 'status');
+      if (!node.getAttribute('aria-live')) node.setAttribute('aria-live', 'polite');
+      if (!node.getAttribute('aria-atomic')) node.setAttribute('aria-atomic', 'true');
+    }
+    return node;
+  }
+
+  function announceFamilyNote(doc, message) {
+    var node = ensureNoteSrStatus(doc);
+    if (node) node.textContent = String(message == null ? '' : message);
+  }
+
   function buildFamilyPracticeNoteHtml(opts) {
     var o = opts || {};
+    var cvdOn = !!o.cvdPalette;
     var title = cleanStr(o.title || 'Classroom Practice', 110);
     var studio = cleanStr(o.studioLabel || 'AlloFlow Packets', 80);
     var date = cleanStr(o.date || todayIso(o.now), 24);
@@ -141,19 +171,31 @@
       '</article>';
     }
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    var cvdCss = cvdOn
+      ? ':root{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-green:#009E73;--cvd-vermillion:#D55E00}' +
+        '.slip{border-color:var(--cvd-blue)}h1{color:var(--cvd-blue)}' +
+        '.lang-box{border-color:var(--cvd-green);border-inline-start:4px solid var(--cvd-green);background:#ebf7f2}' +
+        '.tip{border-inline-start:4px dashed var(--cvd-vermillion);background:#fff5eb}'
+      : '';
+
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>Family Practice Note — ' + escHtml(title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:16px auto;max-width:760px;line-height:1.4}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:16px auto;max-width:760px;line-height:1.4}' +
       '.slip{border:2px solid #124e45;border-radius:12px;padding:14px 16px;page-break-inside:avoid}' +
       '.cut{border:0;border-top:2px dashed #666;margin:18px 0;text-align:center}.cut-lbl{font-size:.78rem;color:#444;margin:-10px 0 8px;text-align:center}' +
       '.slip-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}' +
       'h1{font-size:1.1rem;margin:0 0 2px;color:#124e45}.meta{font-size:.84rem;color:#333;margin:0}.who{font-size:.88rem;font-weight:700;white-space:nowrap}' +
-      '.lang-box{border:1px solid #124e45;border-radius:8px;padding:7px 10px;background:#eef6f3;margin:6px 0 8px;font-size:.92rem}' +
+      '.lang-box{border:1px solid #124e45;border-radius:8px;padding:7px 10px;background:#eef6f3;margin:6px 0 8px;font-size:.92rem}.lang-box[dir=rtl]{text-align:right}' +
       'ul{margin:6px 0 10px;padding-left:1.25rem}li{margin:3px 0;font-size:.94rem}.sec{color:#333}' +
-      '.tip{border-left:4px solid #124e45;background:#f8fafc;padding:7px 10px;border-radius:6px;font-size:.9rem;margin-bottom:6px}' +
-      '.foot{font-size:.76rem;color:#444;margin:4px 0 0}@media print{body{margin:8px}}</style>\n' +
+      '.tip{border-inline-start:4px solid #124e45;background:#f8fafc;padding:7px 10px;border-radius:6px;font-size:.9rem;margin-bottom:6px}' +
+      '.foot{font-size:.76rem;color:#444;margin:4px 0 0}' +
+      cvdCss +
+      ':focus-visible{outline:3px solid ' + (cvdOn ? '#0072B2' : '#124e45') + ';outline-offset:2px}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.slip,.lang-box,.tip{background:Canvas;color:CanvasText;border-color:CanvasText}h1,.meta,.sec,.foot,.cut-lbl{color:CanvasText}.cut{border-top-color:CanvasText}}' +
+      '@media print{body{margin:8px;color:#000;background:#fff}h1,.meta,.sec,.foot,.cut-lbl{color:#000}.slip,.lang-box,.tip{background:#fff;border-color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       slipHtml() + '\n' +
       '<hr class="cut"><p class="cut-lbl">&#9986; Cut along dashed line (2 slips per page)</p>\n' +
@@ -163,6 +205,7 @@
 
   function buildBatchFamilyNotesHtml(slips, opts) {
     var o = opts || {};
+    var cvdOn = !!o.cvdPalette;
     var list = (Array.isArray(slips) ? slips : []).slice(0, 12);
     var docTitle = cleanStr(o.documentTitle || 'Weekly Family Practice Notes', 120);
     var sharedLang = o.homeLang || '';
@@ -221,38 +264,59 @@
       pagesHtml.push(block);
     }
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    var cvdCss = cvdOn
+      ? ':root{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-green:#009E73;--cvd-vermillion:#D55E00}' +
+        '.slip{border-color:var(--cvd-blue)}h1{color:var(--cvd-blue)}' +
+        '.lang-box{border-color:var(--cvd-green);border-inline-start:4px solid var(--cvd-green);background:#ebf7f2}' +
+        '.tip{border-inline-start:4px dashed var(--cvd-vermillion);background:#fff5eb}'
+      : '';
+
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(docTitle) + '</title>\n' +
-      '<style>@page{size:letter;margin:10mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:14px auto;max-width:760px;line-height:1.4}' +
+      '<style>:root{color-scheme:light}@page{size:letter;margin:10mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:14px auto;max-width:760px;line-height:1.4}' +
       '.sheet{page-break-after:always}.sheet:last-child{page-break-after:auto}' +
       '.slip{border:2px solid #124e45;border-radius:12px;padding:14px 16px;page-break-inside:avoid}' +
       '.cut{border:0;border-top:2px dashed #666;margin:16px 0;text-align:center}.cut-lbl{font-size:.78rem;color:#444;margin:-10px 0 8px;text-align:center}' +
       '.slip-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}' +
       'h1{font-size:1.08rem;margin:0 0 2px;color:#124e45}.meta{font-size:.84rem;color:#333;margin:0}.who{font-size:.88rem;font-weight:700;white-space:nowrap}' +
-      '.lang-box{border:1px solid #124e45;border-radius:8px;padding:7px 10px;background:#eef6f3;margin:6px 0 8px;font-size:.92rem}' +
+      '.lang-box{border:1px solid #124e45;border-radius:8px;padding:7px 10px;background:#eef6f3;margin:6px 0 8px;font-size:.92rem}.lang-box[dir=rtl]{text-align:right}' +
       'ul{margin:6px 0 10px;padding-left:1.25rem}li{margin:3px 0;font-size:.92rem}.sec{color:#333}' +
-      '.tip{border-left:4px solid #124e45;background:#f8fafc;padding:7px 10px;border-radius:6px;font-size:.88rem;margin-bottom:6px}' +
-      '.foot{font-size:.75rem;color:#444;margin:4px 0 0}@media print{body{margin:0}}</style>\n' +
+      '.tip{border-inline-start:4px solid #124e45;background:#f8fafc;padding:7px 10px;border-radius:6px;font-size:.88rem;margin-bottom:6px}' +
+      '.foot{font-size:.75rem;color:#444;margin:4px 0 0}' +
+      cvdCss +
+      ':focus-visible{outline:3px solid ' + (cvdOn ? '#0072B2' : '#124e45') + ';outline-offset:2px}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,.slip,.lang-box,.tip{background:Canvas;color:CanvasText;border-color:CanvasText}h1,.meta,.sec,.foot,.cut-lbl{color:CanvasText}.cut{border-top-color:CanvasText}}' +
+      '@media print{body{margin:0;color:#000;background:#fff}h1,.meta,.sec,.foot,.cut-lbl{color:#000}.slip,.lang-box,.tip{background:#fff;border-color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       (pagesHtml.length ? pagesHtml.join('\n') : '<p>No groups scheduled.</p>') + '\n' +
       '</body>\n</html>\n';
   }
 
   function downloadFamilyNote(doc, win, fileName, opts) {
-    var html = buildFamilyPracticeNoteHtml(opts);
+    var effectiveOpts = opts && typeof opts === 'object' ? Object.assign({}, opts) : {};
+    if (typeof effectiveOpts.cvdPalette !== 'boolean') {
+      effectiveOpts.cvdPalette = isCvdPaletteActive(doc);
+    }
+    var html = buildFamilyPracticeNoteHtml(effectiveOpts);
     var url = win && win.URL && typeof win.URL.createObjectURL === 'function'
       ? win.URL.createObjectURL(new win.Blob([html], { type: 'text/html;charset=utf-8' })) : '';
-    if (!url || !doc || !doc.body) return { ok: false, html: html };
+    if (!url || !doc || !doc.body) {
+      announceFamilyNote(doc, 'Could not export printable family practice note in this browser.');
+      return { ok: false, html: html };
+    }
+    var dlName = fileName || ('Packets-family-note-' + todayIso() + '.html');
     var a = doc.createElement('a');
     a.href = url;
-    a.download = fileName || ('Packets-family-note-' + todayIso() + '.html');
+    a.download = dlName;
     a.hidden = true;
     doc.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    announceFamilyNote(doc, 'Downloaded printable family practice note (' + dlName + ').');
     return { ok: true, html: html };
   }
 
@@ -363,17 +427,25 @@
               for (var k = 0; k < cur.length; k++) {
                 if (cur[k].toLowerCase() === code.toLowerCase()) { idx = k; break; }
               }
+              var hitCap = false;
               if (idx >= 0) cur.splice(idx, 1);
               else if (cur.length < 6) cur.push(code);
+              else hitCap = true;
               inputEl.value = cur.join(', ');
               renderChips();
               var st = statusId ? doc.getElementById(statusId) : null;
-              if (st) st.textContent = cur.length ? ('Selected small group (' + cur.length + '/6): ' + cur.join(', ')) : 'Cleared small-group selection.';
+              if (st) {
+                if (hitCap) st.textContent = 'Small groups hold up to 6 code names. Deselect one to add ' + code + '.';
+                else st.textContent = cur.length ? ('Selected small group (' + cur.length + '/6): ' + cur.join(', ')) : 'Cleared small-group selection.';
+              }
             });
             chipsEl.appendChild(btn);
           });
           chipsEl.hidden = false;
         };
+        inputEl.addEventListener('input', function () {
+          if (rosterCodes.length) renderChips();
+        });
         loadBtn.addEventListener('click', function () { fileEl.click(); });
         fileEl.addEventListener('change', function () {
           var f = fileEl.files && fileEl.files[0];
@@ -395,6 +467,10 @@
             rosterCodes = res.codes;
             renderChips();
             if (st) st.textContent = 'Loaded ' + rosterCodes.length + ' code names (zero storage). Tap up to 6 chips to build today’s group.';
+          };
+          reader.onerror = function () {
+            var st = statusId ? doc.getElementById(statusId) : null;
+            if (st) st.textContent = 'Could not read that roster file. Try saving it as UTF-8 CSV or TXT.';
           };
           reader.readAsText(f);
         });
@@ -576,6 +652,7 @@
 
   function buildStudioSessionSummaryHtml(opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
+    var cvdOn = !!o.cvdPalette;
     var studio = cleanStr(o.studioTitle || 'AlloFlow Live Teach Studio', 100);
     var date = cleanStr(o.date || todayIso(o.now), 24);
     var rawLearners = Array.isArray(o.learners) ? o.learners.join(', ') : String(o.learners || '');
@@ -597,7 +674,7 @@
       : '<section class="box solid"><h2>Mastery Snapshot</h2><p>All practiced items were answered cleanly on the first try — ready for spaced review or the next skill set.</p></section>';
     var breakdownHtml = bRows.length
       ? ('<section class="sec"><h2>Per-Student Small-Group Breakdown (Code Names Only)</h2>'
-        + '<table data-summary-breakdown-table="1"><thead><tr><th>Student (code)</th><th>First-try</th><th>Items to firm up</th></tr></thead><tbody>'
+        + '<table data-summary-breakdown-table="1"><thead><tr><th scope="col">Student (code)</th><th scope="col">First-try</th><th scope="col">Items to firm up</th></tr></thead><tbody>'
         + bRows.map(function (r) {
             return '<tr><td><strong>' + escHtml(cleanStr(r.codeName, 60)) + '</strong></td>'
               + '<td>' + escHtml(cleanStr(r.scoreText, 80)) + '</td>'
@@ -606,18 +683,30 @@
         + '</tbody></table></section>')
       : '';
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+    var cvdCss = cvdOn
+      ? ':root{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-green:#009E73;--cvd-vermillion:#D55E00}'
+        + 'h1{color:var(--cvd-blue)}.pill{border-color:var(--cvd-blue);background:#e6f2fa}'
+        + '.warn{background:#fff5eb;border-color:var(--cvd-vermillion);border-style:dashed}'
+        + '.solid{background:#ebf7f2;border-color:var(--cvd-green)}'
+      : '';
+
+    return '<!doctype html>\n<html lang="en"' + (cvdOn ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n'
       + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n'
       + '<meta name="referrer" content="no-referrer">\n'
       + '<title>Session Summary — ' + escHtml(studio) + '</title>\n'
-      + '<style>@page{size:letter;margin:12mm}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:0;padding:12mm;line-height:1.45;background:#fff}'
+      + '<style>:root{color-scheme:light}@page{size:letter;margin:12mm}*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:0;padding:12mm;line-height:1.45;background:#fff}'
       + 'h1{font-size:1.3rem;margin:0 0 4px;color:#124e45}h2{font-size:1.02rem;margin:0 0 6px}.meta{font-size:.9rem;color:#333;margin:0 0 10px}'
       + '.lead{font-size:1rem;margin:0 0 10px}.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}'
       + '.pill{border:1.5px solid #124e45;border-radius:8px;padding:5px 10px;background:#eef6f3;font-weight:700;font-size:.9rem}'
       + '.box{border:1.5px solid #222;border-radius:8px;padding:10px 12px;margin:10px 0;break-inside:avoid}'
       + '.warn{background:#fff8eb;border-color:#9a3412}.solid{background:#f3f9f6}.signoff{background:#f8fafc}'
       + 'table{width:100%;border-collapse:collapse;margin:6px 0 10px}th,td{border:1px solid #333;padding:6px 8px;text-align:left}th{background:#f1f5f9}'
-      + '.sq{font-weight:700;margin-right:4px}.foot{font-size:.8rem;color:#444;margin-top:10px}@media print{body{padding:0}}</style>\n'
+      + '.sq{font-weight:700;margin-right:4px}.foot{font-size:.8rem;color:#444;margin-top:10px}'
+      + cvdCss
+      + ':focus-visible{outline:3px solid ' + (cvdOn ? '#0072B2' : '#124e45') + ';outline-offset:2px}'
+      + '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}'
+      + '@media (forced-colors:active){body,.pill,.box,th,td{background:Canvas;color:CanvasText;border-color:CanvasText}h1,.meta,.foot{color:CanvasText}}'
+      + '@media print{body{padding:0;color:#000;background:#fff}h1,.meta,.foot{color:#000}.pill,.box,th{background:#fff;border-color:#000}th,td{border-color:#000}}</style>\n'
       + '</head>\n<body>\n<main data-studio-session-summary="1">\n'
       + '<h1>Live Direct Instruction Session Summary</h1>\n'
       + '<p class="meta"><strong>Studio:</strong> ' + escHtml(studio) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(date) + ' &nbsp;|&nbsp; <strong>Students (codes):</strong> ' + escHtml(learners) + '</p>\n'
@@ -734,6 +823,7 @@
           printBtn.textContent = 'Print 1-page summary (.html)';
           printBtn.addEventListener('click', function () {
             var payload = collectSummaryPayload();
+            payload.cvdPalette = isCvdPaletteActive(doc);
             var html = buildStudioSessionSummaryHtml(payload);
             var statusEl = payload.statusEl;
             if (w && w.URL && typeof w.URL.createObjectURL === 'function' && doc.body) {
@@ -746,7 +836,9 @@
               a.click();
               a.remove();
               setTimeout(function () { try { w.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
-              if (statusEl) statusEl.textContent = 'Downloaded 1-page printable session summary (.html, code names only).';
+              var msg = 'Downloaded 1-page printable session summary (.html, code names only).';
+              if (statusEl) statusEl.textContent = msg;
+              announceFamilyNote(doc, msg);
             }
           });
           if (btn.nextSibling) btn.parentNode.insertBefore(printBtn, btn.nextSibling);
@@ -921,6 +1013,7 @@
           a.target = '_blank';
           a.rel = 'noopener';
           a.setAttribute('data-breakdown-solo', r.codeName);
+          a.setAttribute('aria-label', 'Teach solo for ' + r.codeName);
           a.textContent = 'Teach solo';
           tdAct.appendChild(a);
         }
@@ -932,6 +1025,7 @@
           qa.target = '_blank';
           qa.rel = 'noopener';
           qa.setAttribute('data-breakdown-quiz', r.codeName);
+          qa.setAttribute('aria-label', 'Open exit ticket for ' + r.codeName);
           qa.textContent = 'Exit ticket';
           tdAct.appendChild(qa);
         }
@@ -941,6 +1035,7 @@
           famBtn.type = 'button';
           famBtn.className = 'btn btn-small';
           famBtn.setAttribute('data-breakdown-family', r.codeName);
+          famBtn.setAttribute('aria-label', 'Print family slip for ' + r.codeName);
           famBtn.textContent = 'Family slip';
           famBtn.addEventListener('click', function () {
             var w = (opts && opts.win) || doc.defaultView || (typeof window !== 'undefined' ? window : null);
@@ -994,7 +1089,8 @@
         var html = buildBatchFamilyNotesHtml(slips, {
           documentTitle: studioTitle + ' — Personalized Small-Group Family Slips',
           homeLang: langVal,
-          stationBilingual: (w && w.AlloPacketStationBilingual) || null
+          stationBilingual: (w && w.AlloPacketStationBilingual) || null,
+          cvdPalette: isCvdPaletteActive(doc)
         });
         if (w && w.URL && typeof w.URL.createObjectURL === 'function' && doc.body) {
           var url = w.URL.createObjectURL(new w.Blob([html], { type: 'text/html;charset=utf-8' }));
@@ -1006,6 +1102,7 @@
           a.click();
           a.remove();
           setTimeout(function () { try { w.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+          announceFamilyNote(doc, 'Downloaded personalized family practice slips for ' + missedRows.length + ' students.');
         }
       });
       batchWrap.appendChild(batchBtn);
@@ -1053,6 +1150,7 @@
           .map(function (s) { return s.trim(); })
           .filter(Boolean);
         var speaking = false;
+        var speechSeq = 0;
 
         function setSpeaking(on) {
           speaking = !!on;
@@ -1060,7 +1158,25 @@
           btn.textContent = speaking ? 'Stop audio (S)' : 'Read aloud (S)';
         }
 
+        function pickLocalEnglishVoice() {
+          if (!synth || typeof synth.getVoices !== 'function') return null;
+          var voices = null;
+          try { voices = synth.getVoices(); } catch (_) { voices = null; }
+          if (!Array.isArray(voices) || !voices.length) return null;
+          var localUs = null;
+          var localEn = null;
+          for (var vi = 0; vi < voices.length; vi++) {
+            var v = voices[vi];
+            if (!v || v.localService !== true) continue;
+            var lang = String(v.lang || '').toLowerCase();
+            if (lang === 'en-us' || lang.indexOf('en-us') === 0) { localUs = v; break; }
+            if (!localEn && (lang === 'en' || lang.indexOf('en-') === 0 || lang.indexOf('en_') === 0)) localEn = v;
+          }
+          return localUs || localEn || null;
+        }
+
         function stopSpeech() {
+          speechSeq += 1;
           if (synth && typeof synth.cancel === 'function') {
             try { synth.cancel(); } catch (_) {}
           }
@@ -1084,22 +1200,33 @@
           if (speaking) { stopSpeech(); return; }
           var txt = collectPromptText();
           if (!txt) return;
+          speechSeq += 1;
+          var mySeq = speechSeq;
           if (typeof synth.cancel === 'function') {
             try { synth.cancel(); } catch (_) {}
           }
           var u = new Utter(txt);
           u.lang = 'en-US';
           u.rate = 0.96;
-          u.onend = function () { setSpeaking(false); };
-          u.onerror = function () { setSpeaking(false); };
+          var localVoice = pickLocalEnglishVoice();
+          if (localVoice) {
+            try { u.voice = localVoice; } catch (_) {}
+          }
+          u.onend = function () { if (mySeq === speechSeq) setSpeaking(false); };
+          u.onerror = function () { if (mySeq === speechSeq) setSpeaking(false); };
           setSpeaking(true);
-          try { synth.speak(u); } catch (_) { setSpeaking(false); }
+          try { synth.speak(u); } catch (_) { if (mySeq === speechSeq) setSpeaking(false); }
         }
 
         btn.addEventListener('click', toggleSpeech);
 
         doc.addEventListener('keydown', function (ev) {
           if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+          if (speaking && ev.key === 'Escape') {
+            ev.preventDefault();
+            stopSpeech();
+            return;
+          }
           if (isSingleKeyOff(doc)) return;
           if (String(ev.key || '').toLowerCase() !== 's') return;
           var t = ev.target;
@@ -1286,6 +1413,7 @@
       var waitSel = doc.querySelector('[data-wait-pace-select="1"]');
       if (waitSel && (params.wait === '0' || params.wait === 'extended' || params.wait === 'default')) {
         waitSel.value = params.wait;
+        if (ChangeEvt) waitSel.dispatchEvent(new ChangeEvt('change', { bubbles: true }));
         applied = true;
       }
     }
@@ -1339,6 +1467,8 @@
     buildFamilyPracticeNoteHtml: buildFamilyPracticeNoteHtml,
     buildBatchFamilyNotesHtml: buildBatchFamilyNotesHtml,
     downloadFamilyNote: downloadFamilyNote,
+    isCvdPaletteActive: isCvdPaletteActive,
+    announceFamilyNote: announceFamilyNote,
     extractCodeNamesFromRosterText: extractCodeNamesFromRosterText,
     mountRosterPickers: mountRosterPickers,
     formatPaceClock: formatPaceClock,

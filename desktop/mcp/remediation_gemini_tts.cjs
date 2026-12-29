@@ -64,9 +64,13 @@ async function synthesizeGeminiTtsWav(opts = {}) {
   const fetchImpl = typeof opts.fetchImpl === 'function' ? opts.fetchImpl : fetch;
   const timeoutMs = Number.isFinite(opts.timeoutMs) ? Math.max(2000, opts.timeoutMs) : 45000;
 
-  const textPart = { type: 'text', text };
-  if (style) {
-    textPart.annotations = [{ type: 'speech_metadata', style }];
+  if(opts.containsStudentRecords===true)throw Error('Student records require local narration');
+  const {spokenCodes,languageInfo}=require('./remediation_spoken_codes.cjs');
+  const speech=spokenCodes(text,opts.languageHint);
+  const direction=[languageInfo(opts.languageHint).name,style,speech.direction].filter(Boolean).join('. ');
+  const textPart = { type: 'text', text:speech.text };
+  if (direction) {
+    textPart.annotations = [{ type: 'speech_metadata', style:direction }];
   }
 
   const body = {

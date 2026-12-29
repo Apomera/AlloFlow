@@ -1081,8 +1081,20 @@ function SchoolRewardsPanel(props) {
       if (event.defaultPrevented || !dialog.isConnected || !isTopTrap()) return;
       if ((event.nativeEvent && event.nativeEvent.isComposing) || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape') {
+        try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
         event.preventDefault();
         event.stopPropagation();
+        if (speakingRef.current) {
+          stopSrSpeech();
+          return;
+        }
+        const openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails && dialog.contains(openDetails)) {
+          openDetails.open = false;
+          const sum = openDetails.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+          return;
+        }
         stopSrSpeech();
         if (typeof onCloseRef.current === 'function') onCloseRef.current();
         return;
@@ -1169,9 +1181,24 @@ function SchoolRewardsPanel(props) {
     <style>{SR_THEME_STYLES}</style>
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="schoolrewards-title" aria-describedby="schoolrewards-subtitle" data-help-key="schoolrewards_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} tabIndex={-1} onClick={(event) => event.stopPropagation()} className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">
       <header className="border-b border-slate-200 bg-gradient-to-r from-emerald-50 via-white to-teal-50 px-5 py-4">
-        <div className="flex items-start justify-between gap-3">
-          <h2 id="schoolrewards-title" className="flex items-center gap-2 text-xl font-black text-slate-900"><span aria-hidden="true">{'🎟️'}</span> {tt('schoolrewards.title', 'School Rewards & Store')}</h2>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 id="schoolrewards-title" className="min-w-0 flex items-center gap-2 text-xl font-black text-slate-900 break-words"><span aria-hidden="true">{'🎟️'}</span> {tt('schoolrewards.title', 'School Rewards & Store')}</h2>
+        <div data-school-rewards-header-actions="true" onKeyDown={(e) => {
+          if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+          const items = Array.from(e.currentTarget.querySelectorAll('a[href], button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+          const cur = items.indexOf(e.target);
+          if (cur < 0 || items.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+          let next = cur;
+          if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = items.length - 1;
+          else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % items.length;
+          else next = (cur - 1 + items.length) % items.length;
+          e.preventDefault();
+          items[next]?.focus();
+        }} className="flex flex-wrap items-center gap-1.5 max-w-full">
           <a className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600" href="https://alloflow-cdn.pages.dev/school-rewards-manual" target="_blank" rel="noopener noreferrer" data-help-key="schoolrewards_manual">{tt('schoolrewards.manual', 'Manual')}</a>
           {canOpenSrReadingSettings && (
             <button type="button" data-school-rewards-reading-settings="true" data-help-key="schoolrewards_reading_settings" aria-haspopup="dialog" onClick={openSrReadingSettings} aria-label={tt('reading_settings.title', 'Reading settings')} title={tt('reading_settings.title', 'Reading settings')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-2.5 text-sm font-black text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">Aa</button>
@@ -1189,7 +1216,22 @@ function SchoolRewardsPanel(props) {
         </div>}
         <section aria-labelledby="sr-path-choices" data-help-key="schoolrewards_paths">
           <h3 id="sr-path-choices" tabIndex={-1} className="text-base font-black text-slate-900">{tt('schoolrewards.choose_path', 'What would you like to do?')}</h3>
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          <div data-school-rewards-paths="true" onKeyDown={(e) => {
+            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+            const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'));
+            const cur = btns.indexOf(e.target);
+            if (cur < 0 || btns.length < 2) return;
+            let rtl = false;
+            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+            let next = cur;
+            if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = btns.length - 1;
+            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % btns.length;
+            else next = (cur - 1 + btns.length) % btns.length;
+            e.preventDefault();
+            btns[next]?.focus();
+          }} className="mt-3 grid gap-2 sm:grid-cols-3">
             {[['practice', 'Try demo'], ['join', 'Join existing Store'], ['setup', 'Set up school Store']].map(([id, label]) => <button key={id} type="button" className={path === id ? SR_BTN_PRIMARY : SR_BTN_SECONDARY} aria-pressed={path === id} onClick={() => choosePath(id)} data-store-path={id}>{tt('schoolrewards.path_' + id, label)}</button>)}
           </div>
           {!path && <p className="mt-3 text-sm text-slate-700">{tt('schoolrewards.choose_path_help', 'Teachers usually join their existing school Store. A district-approved administrator sets up the shared Store once.')}</p>}

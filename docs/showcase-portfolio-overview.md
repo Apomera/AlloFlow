@@ -1,8 +1,16 @@
 # AlloFlow Document Remediation — Showcase Portfolio Overview
 
-_Snapshot refreshed after Wave 19 (`2026-12-20`) from `node dev-tools/audit_review_kits.cjs --markdown` (zero network calls; advisory automated pre-screens only — human assistive-technology review is required before claiming WCAG, Section 508, PDF/UA, or ADA Title II conformance)._
+## Cutler update, December 26, 2026
 
-## Executive Summary
+Start with the [caregiver guide](../review_kits/usm-cutler-2026-12/caregiver.html), [proposed pilot](../review_kits/usm-cutler-2026-12/caregiver-pilot.html) and [six scoring exercises](../review_kits/usm-cutler-2026-12/caregiver-field-guide.html). A separate [provider exercise](../review_kits/usm-cutler-2026-12/facility-practice.html) demonstrates a missing fourth form row. The [review notes](cutler-caregiver-showcase.md) cover the limits, the portable caregiver kit and commands for rebuilding eight tagged PDFs.
+
+The [three corrected annual reports](../review_kits/usm-cutler-2026-12/chart-review.html) match all 75 plotted percentages in HTML and tagged PDF after 11 corrections. The [Maine long-term services and supports report](../review_kits/usm-cutler-2026-12/remediated_documents/cutler_disability_doc1/03_VALIDATION_SUMMARY.html) now has six reading formats with 217 printed values checked against source positions and four unlabeled bars identified. The searchable Cutler library contains 88 drafts with no independent signoff recorded. The portfolio still covers 358 documents and 716 primary files. The caregiver guide, proposal and field materials are separate.
+
+For a potential community applicant, use the [grant working copy](cutler-grant-worksheet.md) to identify the host’s evidence and the partner roles still to confirm. It is separate from participant testing.
+
+The historical dashboard below records the December 20 snapshot. Its counts predate these additions. Automated checks describe the tests that ran. Human review of each format and its actual use remains necessary.
+
+## December 20 inventory
 
 - **12 review kits** spanning **403 document folders** (`358` in the USM portfolio rollup + `4` standalone USM + `41` across K–12, state agency, higher-ed, federal corpus, and community baseline-audit kits).
 - **1,045.30 MB total** on disk, of which **578.44 MB (`55.3%`)** is spoken-audio MP3 narration (`119` MP3 files).
@@ -55,9 +63,10 @@ _Hub UX key: `S` = sort, `R` = reset, `E` = empty state, `K` = `/` keyboard shor
 3. **Public expansion backlog:** See [`docs/public-showcase-targets-backlog.md`](public-showcase-targets-backlog.md) and [`docs/public-showcase-targets.json`](public-showcase-targets.json) (`30` curated targets across Portland, ME municipal/transit/K–12/water, Maine DOE/DOT/SOS, DOJ, PHS, King MS, and USM/UMS; `38` valid HTTPS allow-listed URLs; `3` `STALE-404` landing pages flagged).
 4. **Live remediation case studies (Waves 16–18):** All **3** King Middle School 2026–2027 calendars (`05_`, `06_`, `07_`) and the **12-page PWD 2025 Annual Water Quality Report** (`02_pwd_water_quality_2025`) inside `portland-community-2026-12` are dual `PDF/UA-2: 0/0` + `WTPDF 1.0 Accessibility (wt1a): 0/0` remediated (`244,898` / `244,882` passed checks, `44/44` Matterhorn) with multi-format bundles (Accessible HTML, PDF/UA-2, Large Print `18pt`, uncontracted Grade 1 Braille `.brf`, and Markdown) — see [`docs/case-study-king-middle-school-calendars.md`](case-study-king-middle-school-calendars.md) and [`docs/case-study-portland-water-district-2025-ccr.md`](case-study-portland-water-district-2025-ccr.md).
 
-## Regenerating This Snapshot
+## Repeating the checks
 
 ```sh
 node dev-tools/audit_review_kits.cjs --markdown
 node dev-tools/audit_review_kits.cjs --json
+node dev-tools/verify_review_kit_fidelity.cjs
 ```

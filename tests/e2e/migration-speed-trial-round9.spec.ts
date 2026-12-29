@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GlHarness } from './helpers/stem_gl_harness';
+import { openFolds } from './helpers/migration_round31';
 
 // Every scenario is independent and reads geometry actually submitted to WebGL.
 test.describe.configure({ retries: 0, timeout: 180_000 });
@@ -27,6 +28,8 @@ async function mount(page: Page, seed: Record<string, unknown> = {}, motion: 're
   await harness.mount(page, { migration: { tab: 'flight3d', flightCamera: 'chase', flightPaused: true,
     flightSpecies: 'canada_goose', flightWind: 0, ...seed } },
     'document.querySelector(".migration-flight-stage")?.getAttribute("data-flight-ready")==="true"');
+  // The notebook and the challenges sit in one closed fold under the scene.
+  await page.locator('[data-flight-lab]').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
   expect(await harness.glScene(page)).toMatchObject({ hasScene: true });
   await page.evaluate(() => {
     const record = (window as any).__glCanvas()?.rec;
@@ -42,7 +45,7 @@ async function saved(page: Page) {
   return page.evaluate(() => JSON.parse(JSON.stringify((window as any).__toolData.migration)));
 }
 async function wind(page: Page, value: number) {
-  const control = page.getByRole('slider', { name: /Along-route wind in meters per second/ });
+  const control = page.getByRole('slider', { name: /Wind along the route/ });
   await control.fill(String(value)); await expect(control).toHaveValue(String(value)); await frames(page);
 }
 async function theme(page: Page, dark: boolean) {
@@ -156,7 +159,7 @@ function expectClearOfHud(state: any, margin = 4) {
 // CASES
 test('Migration opt-in speed arrows use one actual geometry scale for tailwind, headwind, calm and clamped ground speed', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 }); await mount(page);
-  const control = page.getByRole('checkbox', { name: 'Show speed vectors', exact: true });
+  const control = page.getByRole('checkbox', { name: 'Show speed arrows in the scene', exact: true });
   await expect(control).not.toBeChecked(); expect((await vectors(page)).visible).toBe(false);
   await control.check(); await frames(page);
   const calm = await vectors(page); expectSpeeds(calm, 40, 0);
@@ -170,10 +173,10 @@ test('Migration opt-in speed arrows use one actual geometry scale for tailwind, 
   await page.getByRole('combobox', { name: '3D migration focus species', exact: true }).selectOption('monarch'); await wind(page, -15);
   const clamped = await vectors(page); expectSpeeds(clamped, 12, -15); expect(clamped.unitsPerMph).toBe(calm.unitsPerMph); reviewed.push(clamped);
   const key = page.locator('.migration-flight-layer-key'); await expect(key).toContainText('0 mph');
-  await expect(page.locator('[data-speed-vector-note]')).toContainText('holds ground speed at zero');
+  await expect(page.locator('[data-speed-vector-note]')).toContainText('stops at zero');
   await page.getByRole('combobox', { name: '3D migration focus species', exact: true }).selectOption('canada_goose'); await wind(page, 10);
   await expect(page.locator('[data-speed-role=air]')).toHaveText('Airspeed: 40 mph');
-  await expect(page.locator('[data-speed-role=wind]')).toHaveText('Along-route wind: +22.4 mph');
+  await expect(page.locator('[data-speed-role=wind]')).toHaveText('Wind: 22 mph from behind');
   await expect(page.locator('[data-speed-role=ground]')).toHaveText('Ground speed: 62 mph');
   await expect(page.locator("[data-migration-id=\"migration-flight-stage\"]")).toHaveAttribute('aria-label', /Ground speed: 62 mph/);
   for (const camera of ['Chase', 'Aerial', 'Side']) {
@@ -203,16 +206,17 @@ test('Migration speed vectors remain readable while paused and Reduce motion is 
   expect(reducedStill.arrows).toEqual(reduced.arrows); expectSpeeds(reducedStill, 40, 10);
   await page.getByRole('button', { name: 'Study', exact: true }).click(); await frames(page);
   const isolated = await vectors(page); expect(isolated.visible).toBe(false); expect(isolated.arrows.every((arrow: any) => !arrow.visible && !arrow.renderables)).toBe(true);
-  await expect(page.getByRole('checkbox', { name: 'Show speed vectors', exact: true })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Show speed arrows in the scene', exact: true })).toBeChecked();
   await expect(page.locator('.migration-flight-layer-key')).toHaveCount(1);
   await expect(page.locator('.migration-flight-layer-key')).toHaveAttribute('data-speed-vectors', 'false');
   await expect(page.locator('[data-speed-role]')).toHaveCount(0);
   await expect(page.locator('[data-speed-vector-note]')).toContainText('hidden in Study');
   await page.getByRole('button', { name: 'Chase', exact: true }).click(); await frames(page);
   const restored = await vectors(page); expectSpeeds(restored, 40, 10); expect(restored.uuid).toBe(paused.uuid);
+  await openFolds(page);
   await page.getByRole('checkbox', { name: 'Show wingtip airflow', exact: true }).uncheck();
   await expect(page.locator('.migration-flight-layer-key')).toHaveCount(1);
-  await page.getByRole('checkbox', { name: 'Show speed vectors', exact: true }).uncheck(); await frames(page);
+  await page.getByRole('checkbox', { name: 'Show speed arrows in the scene', exact: true }).uncheck(); await frames(page);
   expect((await vectors(page)).visible).toBe(false); await expect(page.locator('.migration-flight-layer-key')).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
   await writeFile(join(report, 'desktop-speed-motion-review.json'), JSON.stringify({ paused, still, moving, reduced, reducedStill, isolated, restored }, null, 2));
@@ -244,7 +248,7 @@ test('Migration keyboard review restores each historical trial pair while preser
   await page.locator('.migration-flight-stage').screenshot({ path: join(report, 'desktop-revisited-trial-vectors.png') });
   await wind(page, -9); await expect(status).toBeEmpty();
   await keyboardReview(page, 'Revisit trial 2', { flightSpecies: 'snow_goose', flightSeason: 'spring', flightFormation: 'solo', flightWind: -10 });
-  const restore = page.getByRole('button', { name: 'Restore baseline controls', exact: true }); await restore.focus(); await page.keyboard.press('Enter'); await frames(page);
+  const restore = page.getByRole('button', { name: 'Go back to my baseline', exact: true }); await restore.focus(); await page.keyboard.press('Enter'); await frames(page);
   const currentBaseline = await saved(page);
   expect(currentBaseline).toMatchObject({ flightSpecies: 'monarch', flightSeason: 'spring', flightFormation: 'swarm', flightWind: -15, flightCamera: 'chase', flightPaused: true, flightShowSpeedVectors: true });
   expect(retainedLearning(currentBaseline)).toEqual(retainedLearning(before)); await expect(status).toBeEmpty(); expectSpeeds(await vectors(page), 12, -15);
@@ -280,8 +284,9 @@ for (const dark of [false, true]) test.describe('phone ' + (dark ? 'dark' : 'lig
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   test('Migration native touch speed layers and paired trial review fit the viewport and pass accessibility checks', async ({ page }) => {
     await mount(page, evidenceSeed()); await theme(page, dark);
-    const control = page.getByRole('checkbox', { name: 'Show speed vectors', exact: true }); await control.tap(); await expect(control).toBeChecked(); await frames(page);
+    const control = page.getByRole('checkbox', { name: 'Show speed arrows in the scene', exact: true }); await control.tap(); await expect(control).toBeChecked(); await frames(page);
     const initial = await vectors(page); expectSpeeds(initial, 40, -4);
+    await openFolds(page);
     await page.getByRole('checkbox', { name: 'Show wingtip airflow', exact: true }).tap();
     await expect(page.locator('.migration-flight-layer-key')).toHaveCount(1);
     await page.getByRole('button', { name: 'Revisit trial 2', exact: true }).tap(); await frames(page);
@@ -297,7 +302,7 @@ for (const dark of [false, true]) test.describe('phone ' + (dark ? 'dark' : 'lig
     const aerialHeadwind = await vectors(page); expectSpeeds(aerialHeadwind, 40, -15); expectClearOfHud(aerialHeadwind);
     await page.locator('.migration-flight-stage').screenshot({ path: join(report, stem + '-aerial-headwind.png') });
     await page.getByRole('combobox', { name: '3D migration focus species', exact: true }).selectOption('peregrine'); await wind(page, 25);
-    const aerialTailwind = await vectors(page); expectSpeeds(aerialTailwind, 60, 25); expectClearOfHud(aerialTailwind);
+    const aerialTailwind = await vectors(page); expectSpeeds(aerialTailwind, 30, 25); expectClearOfHud(aerialTailwind);
     await page.locator('.migration-flight-stage').screenshot({ path: join(report, stem + '-aerial-max-tailwind.png') });
     await page.getByRole('button', { name: 'Revisit baseline for trial 2', exact: true }).tap(); await frames(page);
     const restoredBaseline = await vectors(page); expectSpeeds(restoredBaseline, 40, 0); expectClearOfHud(restoredBaseline);

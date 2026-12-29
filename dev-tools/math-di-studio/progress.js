@@ -95,4 +95,4 @@ function comparison(print=false){
   row(button('Open next steps','selectLesson(current,5)',true),button('Reteach a step','selectLesson(current,6)'))+'</section>';
 }
 function progressView(){return comparison()}
-function printProgress(){el('paper').innerHTML=comparison(true);window.print()}
+function printProgress(){setSafeDom(el('paper'),comparison(true));window.print()}

@@ -698,6 +698,7 @@ function FabStack(props) {
     const value = t(key);
     return value && value !== key ? value : fallback;
   };
+  const placeLauncher = props.placeLauncher || (node => node);
   const toolsTitle = isTeacherMode ? toolLabel('student_tools.teacher_title', 'Reading tools') : toolLabel('student_tools.title', 'Student tools');
   const toolsOpenLabel = isTeacherMode ? toolLabel('toolbar.reading_tools_open', 'Open reading tools') : t('toolbar.student_tools_open');
   const toolsCloseLabel = isTeacherMode ? toolLabel('toolbar.reading_tools_close', 'Close reading tools') : t('toolbar.student_tools_close');
@@ -1056,7 +1057,7 @@ function FabStack(props) {
             display: block;
           }
           /* The launcher floats over the bottom of the reading area on phones: leave room to scroll content clear of it, and stop focused controls short of it. */
-          #allo-resource {
+          body:not(:has([data-lesson-tools-slot])) #allo-resource {
             padding-bottom: 4.75rem;
             scroll-padding-bottom: 4.75rem;
           }
@@ -1223,6 +1224,8 @@ function FabStack(props) {
               </div>
               <button
                 type="button"
+                hidden={!!props.placeLauncher}
+                style={props.placeLauncher ? { display: 'none' } : undefined}
                 data-fab-dock-toggle="true"
                 onClick={() => toggleFabDocked()}
                 title={isFabDocked ? toolLabel('student_tools.expand_tab', 'Show full button') : toolLabel('student_tools.collapse_tab', 'Tuck into edge tab')}
@@ -1537,7 +1540,7 @@ function FabStack(props) {
           </div>
         )}
 
-        <div className="flex items-center gap-1">
+        {placeLauncher(<div className="flex items-center gap-1">
           {/* Tucking into the edge tab lives in the open panel (data-fab-dock-toggle), not beside the launcher. */}
           <button
             ref={toggleRef}
@@ -1554,7 +1557,7 @@ function FabStack(props) {
             data-help-key="fab_toggle"
           >
             <Wrench size={isFabDocked && !isFabExpanded ? 18 : 20} aria-hidden="true" />
-            {!(isFabDocked && !isFabExpanded) && <span className="text-sm font-black">{toolsTitle}</span>}
+            {(!isFabDocked || isFabExpanded || (props.placeLauncher && (activeView === 'sentence-frames' || activeView === 'concept-sort'))) && <span className="text-sm font-black">{toolsTitle}</span>}
             {!dictationIsActive && activeToolCount > 0 && (
               <span
                 data-active-tools-count={activeToolCount}
@@ -1573,7 +1576,7 @@ function FabStack(props) {
               </span>
             )}
           </button>
-        </div>
+        </div>)}
       </div>
     </>
   );

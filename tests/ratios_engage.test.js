@@ -395,11 +395,11 @@ describe('(4) grades 4-5 open on times-as-many; Mixtures sits behind Grade 6', (
   it('grade 5 missions leave out Mixtures until asked; grade 6 and a teacher lock show it', async () => {
     const app = await mount({ _ratioLab: { labView: 'missions' } }, { gradeLevel: '5th Grade' });
     const tabs = () => $$('[id^="ratio-mission-tab-"]').map((tab) => tab.id.replace('ratio-mission-tab-', ''));
-    expect(tabs()).toEqual(['recipe', 'scale', 'detective']);
+    expect(tabs()).toEqual(['recipe', 'scale', 'detective', 'race', 'gears']);
     expect($('[data-ratio-mission]').getAttribute('data-ratio-mission')).toBe('recipe');
     await click($('[data-ratio-show-grade6]'));
     await tick();
-    expect(tabs()).toEqual(['mixture', 'recipe', 'scale', 'detective']);
+    expect(tabs()).toEqual(['mixture', 'recipe', 'scale', 'detective', 'race', 'gears']);
     expect(app.state().missionTab).toBe('mixture');
     expect(document.activeElement.id).toBe('ratio-mission-tab-mixture');
     await unmount();

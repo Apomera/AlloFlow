@@ -104,7 +104,7 @@ window.StemLab = window.StemLab || {
       '.theme-dark .manip-starter-label{color:#fed7aa}',
       '.theme-dark .manip-starter-chip{background:#1e293b;border-color:rgba(251,146,60,.55);color:#ffedd5}',
       '.theme-dark .manip-starter-chip:hover{background:#334155;border-color:#fb923c;color:#ffffff}',
-      '.theme-dark .manip-starter-chip[aria-pressed="true"]{background:#ea580c;border-color:#fed7aa;color:#ffffff}',
+      '.theme-dark .manip-starter-chip[aria-pressed="true"],.dark .manip-starter-chip[aria-pressed="true"]{background:#c2410c;border-color:#fed7aa;color:#ffffff}',
       // (2026-11-29) No dark .manip-pv-stage: in the dark theme the tool sits on the host's white card,
       // and a dark stage there put the grey "×10" and purple "10→1 ready" labels on navy (about 2:1).
       '[data-manipulatives-command] button:focus-visible,.manip-starter-bar button:focus-visible{outline:3px solid #ea580c;outline-offset:2px}',
@@ -116,6 +116,8 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .manip-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .manip-starter-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast [data-manipulatives-command] button:focus-visible,.theme-contrast .manip-starter-bar button:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
+      '.theme-contrast [data-stem-tool-shell="base10"] :is([style*="background: rgb(252, 231, 243)"],[style*="background: rgb(251, 207, 232)"]){background:#000000!important;border-color:#ffff00!important;color:#ffff00!important}',
+      '@media (forced-colors:active){[data-stem-tool-shell="base10"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="base10"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}',
       // Visuals pass 2026-11-29: one-time trade motion; reduced motion shows the settled picture at once.
       '@keyframes mp-b10-fly{0%{opacity:1;transform:translate(0,0)}80%{opacity:1;transform:translate(var(--bx),var(--by))}100%{opacity:0;transform:translate(var(--bx),var(--by))}}',
       '@keyframes mp-b10-land{0%,78%{opacity:0}100%{opacity:1}}',
@@ -195,7 +197,8 @@ window.StemLab = window.StemLab || {
     { id: 'nb_practice5',   icon: '\ud83d\udd17', name: 'Bond Builder',     desc: 'Get 5 number-bond practice problems right' },
     { id: 'cra_complete',   icon: '\ud83d\udd04', name: 'Triple Threat',    desc: 'Complete all 3 stages of a CRA problem' },
     { id: 'challenge_hub',  icon: '\ud83c\udfc6', name: 'Hub Champion',     desc: 'Solve 10 Challenge Hub problems' },
-    { id: 'all_12_modes',   icon: '\ud83c\udf1f', name: 'Polyglot',         desc: 'Try all 12 manipulative modes' }
+    { id: 'all_12_modes',   icon: '\ud83c\udf1f', name: 'Polyglot',         desc: 'Try all 12 manipulative modes' },
+    { id: 'same_all',       icon: '\ud83d\udd04', name: 'Trade Master',     desc: 'Finish all 4 levels of Same Number, New Blocks' }
   ];
 
   // Geoboard polygon checks, shared by the challenge checker and the Polygon Builder badge.
@@ -611,6 +614,10 @@ window.StemLab = window.StemLab || {
       camera.updateProjectionMatrix();
     }
 
+    function schedule() {
+      if (!rafId && state === 'ready') rafId = requestAnimationFrame(frame);
+    }
+
     function resize() {
       if (!renderer || !canvasEl) return;
       var w = canvasEl.clientWidth || 1, hh = canvasEl.clientHeight || 1;
@@ -619,10 +626,11 @@ window.StemLab = window.StemLab || {
       camera.aspect = w / hh;
       camera.updateProjectionMatrix();
       dirty = true;
+      schedule();
     }
 
     function frame() {
-      rafId = requestAnimationFrame(frame);
+      rafId = 0;
       if (state !== 'ready' || !pending) return;
       var m = pending;
       try {
@@ -641,7 +649,7 @@ window.StemLab = window.StemLab || {
 
     return {
       isReady: function () { return state === 'ready'; },
-      submit: function (m) { pending = m; },
+      submit: function (m) { pending = m; schedule(); },
       debug: function () {
         if (state !== 'ready' || !renderer) return { state: state };
         var gl = renderer.getContext();
@@ -681,7 +689,7 @@ window.StemLab = window.StemLab || {
           } else { window.addEventListener('resize', resize); }
           state = 'ready';
           appliedSig = ''; appliedCamSig = ''; dirty = true;
-          if (!rafId) rafId = requestAnimationFrame(frame);
+          schedule();
           if (pending && typeof pending.onReady === 'function') { try { pending.onReady(); } catch (e2) {} }
         }).catch(function () { if (seq !== mountSeq) return; fail('cdn'); });
       },
@@ -829,10 +837,88 @@ window.StemLab = window.StemLab || {
   }
   try { window.ManipulativesPure = { mbSlot: mbSlot, mbSlices: mbSlices, mbLayout: mbLayout, ctLayout: ctLayout, pvdLayout: pvdLayout, MB_CAP: MB_CAP, CT_CAP: CT_CAP, PVD_CAP: PVD_CAP, MB_TRADE_MS: MB_TRADE_MS }; } catch (e) {}
 
+  // ── Same Number, New Blocks: one number, many block counts ──
+  // b = [hundreds, tens, ones]. A trade never changes the value and always changes the count by 9.
+  var SNB = (function() {
+    var MOVES = { ht: [0, 1], to: [1, 2], ot: [2, 1], th: [1, 0] }, CAP = [9, 39, 69], LEVELS = [1, 2, 3, 4];
+    function rng(seed) { var a = (seed * 2654435761) >>> 0; return function() { a = (a + 0x6D2B79F5) >>> 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    function normal(n) { return [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10]; }
+    function count(b) { return b[0] + b[1] + b[2]; }
+    function value(b) { return b[0] * 100 + b[1] * 10 + b[2]; }
+    function why(b, m) { // null when the trade works, else the reason it does not
+      var v = MOVES[m]; if (!v) return 'none';
+      if (b[v[0]] < (v[1] > v[0] ? 1 : 10)) return 'few';
+      return b[v[1]] + (v[1] > v[0] ? 10 : 1) > CAP[v[1]] ? 'full' : null;
+    }
+    function trade(b, m) {
+      if (why(b, m)) return b;
+      var v = MOVES[m], c = b.slice(), down = v[1] > v[0];
+      c[v[0]] -= down ? 1 : 10; c[v[1]] += down ? 10 : 1; return c;
+    }
+    function puzzle(lv, i) {
+      var r = rng(lv * 7919 + i * 104729 + 17), pick = function(a, z) { return a + Math.floor(r() * (z - a + 1)); }, h, t, o, k, n;
+      if (lv === 1) { t = pick(2, 5); o = pick(1, 8); return { n: t * 10 + o, target: t + o + 9 * (i === 0 ? 1 : pick(1, 2)) }; }
+      if (lv === 2) { h = pick(1, 4); t = pick(0, 6); o = pick(1, 9); return { n: h * 100 + t * 10 + o, target: h + t + o + 9 * (i === 0 ? 2 : pick(2, 4)) }; }
+      if (lv === 3) { // one trade, then across a zero, then two trades
+        h = pick(3, 7); o = pick(0, 5);
+        var kind = i % 3, mo = pick(o + 1, 9), mh = pick(1, h - 1), mt;
+        if (kind === 0) { t = pick(3, 9); mt = pick(1, t - 1); }
+        else if (kind === 1) { t = 0; mt = pick(1, 8); }
+        else { t = pick(1, 6); mt = pick(t, 8); }
+        return { n: h * 100 + t * 10 + o, take: mh * 100 + mt * 10 + mo };
+      }
+      var g = rng(lv * 31 + Math.floor(i / 3) * 1009 + 5), odd = Math.floor(g() * 3), most = g() < 0.5, ok = i % 3 === odd ? !most : most;
+      h = pick(0, 2); t = pick(3, 7); o = pick(1, 8); k = pick(1, 3); n = h * 100 + t * 10 + o;
+      return { n: n, target: h + t + o + 9 * k - (ok ? 0 : pick(1, 8)), ask: true };
+    }
+    function possible(p) { var d = p.target - count(normal(p.n)); return p.target == null || (d >= 0 && d % 9 === 0 && p.target <= p.n); }
+    function solved(p, b) {
+      if (p.take == null) return count(b) === p.target;
+      return normal(p.take).every(function(x, q) { return b[q] >= x; });
+    }
+    function fewest(p) { // breadth-first, so the first hit is the smallest number of trades
+      var start = normal(p.n), seen = {}, row = [start], d = 0; seen[start.join()] = 1;
+      while (row.length && d < 12) {
+        if (row.some(function(b) { return solved(p, b); })) return d;
+        var next = [];
+        row.forEach(function(b) { Object.keys(MOVES).forEach(function(m) { if (why(b, m)) return; var c = trade(b, m), key = c.join(); if (!seen[key]) { seen[key] = 1; next.push(c); } }); });
+        row = next; d++;
+      }
+      return null;
+    }
+    function counts(n) { var a = [], c = count(normal(n)); for (; c <= n && a.length < 5; c += 9) a.push(c); return a; }
+    function open(lv, i) { var p = puzzle(lv, i), b = normal(p.n); return { lv: lv, i: i, b: b, trail: [count(b)], n: 0 }; }
+    function whole(v, max) { return typeof v === 'number' && Math.floor(v) === v && v >= 0 && v <= max; }
+    function read(raw) { // a saved game, or a fresh one if anything in it does not add up
+      var s = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, lv = LEVELS.indexOf(s.lv) >= 0 ? s.lv : 1, i = whole(s.i, 9999) ? s.i : 0;
+      var f = open(lv, i), p = puzzle(lv, i);
+      if (!Array.isArray(s.b) || s.b.length !== 3 || !s.b.every(function(x, q) { return whole(x, CAP[q]); }) || value(s.b) !== p.n) return f;
+      f.b = s.b.slice(); f.n = whole(s.n, 9999) ? s.n : 0;
+      f.trail = Array.isArray(s.trail) && s.trail.length && s.trail.length <= 10 && s.trail.every(function(x) { return whole(x, 200); }) ? s.trail.slice() : [count(f.b)];
+      f.hint = s.hint === true; f.last = MOVES[s.last] ? s.last : null; f.note = ['few', 'full', 'can', 'big', 'ten'].indexOf(s.note) >= 0 ? s.note : null;
+      f.cant = s.cant === true && !!p.ask && !possible(p);
+      f.done = f.cant ? s.done === true : solved(p, f.b);
+      return f;
+    }
+    return { LEVELS: LEVELS, CAP: CAP, MOVES: MOVES, normal: normal, count: count, value: value, why: why, trade: trade, puzzle: puzzle, possible: possible, solved: solved, fewest: fewest, counts: counts, open: open, read: read };
+  })();
+  try { window.ManipulativesSame = SNB; } catch (e) {}
+  function snFill(s, map) { return String(s).replace(/\{(\w+)\}/g, function(m, k) { return map && map[k] != null ? String(map[k]) : m; }); }
+
+  var MANIP_12 = ['blocks', 'abacus', 'slideRule', 'quiz', 'tenFrame', 'counters', 'pvDisks', 'hundredsChart', 'patternBlocks', 'geoboard', 'cRods', 'numberBonds'];
+  function manipTried(v) { return v && typeof v === 'object' ? MANIP_12.filter(function(m) { return v[m]; }).length : 0; }
+  function snLevels(d) { var v = d && d.sameSolved; return v && typeof v === 'object' ? SNB.LEVELS.filter(function(l) { return v['L' + l] === true; }).length : 0; }
+
   window.StemLab.registerTool('base10', {
     icon: '\uD83E\uDDEE', label: 'Math Manipulatives',
     desc: 'Base-10 blocks, abacus, slide rule & place value quiz.',
     color: 'orange', category: 'math',
+    questDataKey: '_manipulatives',
+    questHooks: [
+      { id: 'same_2', label: 'Finish 2 levels of Same Number, New Blocks', icon: '\uD83D\uDD04', check: function(d) { return snLevels(d) >= 2; }, progress: function(d) { return Math.min(2, snLevels(d)) + '/2 levels'; } },
+      { id: 'models_5', label: 'Try 5 different math models', icon: '\uD83E\uDDEE', check: function(d) { return manipTried(d && d.modesVisited) >= 5; }, progress: function(d) { return Math.min(5, manipTried(d && d.modesVisited)) + '/5 models'; } },
+      { id: 'quiz_5', label: 'Get 5 place-value quiz answers right', icon: '\uD83E\uDDE0', check: function(d) { return (Number(d && d.quizSolved) || 0) >= 5; }, progress: function(d) { return Math.min(5, Number(d && d.quizSolved) || 0) + '/5 right'; } }
+    ],
     render: function(ctx) {
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // The control strip sits on the HOST surface - white in light and dark,
@@ -1112,6 +1198,7 @@ window.StemLab = window.StemLab || {
         chk('nb_practice5',   (s.nbSolved || 0) >= 5);
         chk('cra_complete',   !!s.craCompleted);
         chk('challenge_hub',  (s.hubSolved || 0) >= 10);
+        chk('same_all',       !!s.sameAll);
         chk('all_12_modes',   (function() {
           var v = s.modesVisited || modesVisited;
           var manips = ['blocks','abacus','slideRule','quiz','tenFrame','counters','pvDisks','hundredsChart','patternBlocks','geoboard','cRods','numberBonds'];
@@ -1346,6 +1433,7 @@ window.StemLab = window.StemLab || {
         else if (manipMode === 'geoboard')      context = 'Geoboard ' + geoboardSize + 'x' + geoboardSize + ' with ' + geoboardSegments.length + ' segments drawn.' + (gbChallenge ? ' Challenge: ' + gbChallenge.q : '');
         else if (manipMode === 'cRods')         context = 'Cuisenaire rods workspace: ' + cRods.length + ' rods, total length ' + rodSum + '.' + (cRodChallenge ? ' Challenge: ' + cRodChallenge.q : '');
         else if (manipMode === 'numberBonds')   context = 'Number bond: whole = ' + nbWhole + ', part 1 = ' + nbPart1 + ', part 2 = ' + (nbWhole - nbPart1) + '. Sub-mode: ' + nbMode + '.';
+        else if (manipMode === 'sameNumber')    context = 'Same Number, New Blocks: trading base-ten blocks so the same number uses a different count of blocks. Give hints, never the answer.';
         else if (manipMode === 'cra')           context = 'CRA Progression. ' + (craTarget ? 'Working on ' + craTarget.a + ' ' + craTarget.op + ' ' + craTarget.b + ' at step ' + craStep + ' of 3 (' + ['concrete', 'representational', 'abstract'][craStep - 1] + ').' : 'No problem selected yet.');
         else if (manipMode === 'challenges')    context = 'Challenge Hub.' + (crChallenge ? ' Working on: ' + crChallenge.q : ' No problem picked yet.');
         else context = 'Browsing the ' + manipMode + ' section.';
@@ -1474,25 +1562,25 @@ window.StemLab = window.StemLab || {
       // ── Place Value Column ──
       var placeCol = function(label, symbol, place, color, lightColor, bw, bh, gridC, gridR) {
         return h('div', { 
-          className: 'bg-white rounded-xl p-3 border-2 text-center shadow-sm',
+          className: 'bg-white rounded-xl p-3 border-2 text-center shadow-sm min-w-0',
           style: Object.assign({ borderColor: lightColor }, regroupFlash === place ? { animation: 'b10regroup 0.7s ease' } : {})
         },
           h('div', { className: 'text-xs font-bold uppercase mb-1', style: { color: color } }, symbol + ' ' + label),
-          h('div', { className: 'flex items-center justify-center gap-1 sm:gap-2' },
+          h('div', { className: 'flex flex-wrap items-center justify-center gap-1 sm:gap-2 min-w-0' },
             h('button', { type: 'button', disabled:b10[place] === 0, 'aria-label': __alloT('stem.manipulatives.remove_block_from', 'Remove one block from ') + label,
               onClick: function() { var n = Object.assign({}, b10); n[place] = Math.max(0, n[place] - 1); upd({ b10: n }); if (soundEnabled) sfxClick(); },
-              className: 'w-11 h-11 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
-              style: { background: lightColor + '33', color: color }
+              className: 'shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
+              style: { width: 44, height: 44, minWidth: 44, minHeight: 44, background: lightColor + '33', color: color }
             }, '\u2212'),
-            h('span', { className: 'text-2xl font-bold w-8 shrink-0 text-center', style: { color: color } }, b10[place]),
+            h('span', { className: 'text-2xl font-bold min-w-[2rem] shrink-0 text-center', style: { color: color } }, b10[place]),
             h('button', { type: 'button', disabled:b10[place] >= 20, 'aria-describedby':b10[place] >= 20 ? 'b10-add-limit-'+place : undefined, 'aria-label': __alloT('stem.manipulatives.add_block_to', 'Add one block to ') + label,
               onClick: function() {
                 if (b10[place] >= 20) return;
                 var n = Object.assign({}, b10); n[place] = Math.min(20, n[place] + 1); upd({ b10: n }); if (soundEnabled) sfxClick();
                 if (n[place] + n.tens * 10 + n.hundreds * 100 + n.thousands * 1000 + (place === 'ones' ? n[place] : b10.ones) >= 0) checkBadges({ totalValue: n.ones + n.tens * 10 + n.hundreds * 100 + n.thousands * 1000 });
               },
-              className: 'w-11 h-11 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
-              style: { background: lightColor + '33', color: color }
+              className: 'shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
+              style: { width: 44, height: 44, minWidth: 44, minHeight: 44, background: lightColor + '33', color: color }
             }, '+')
           ),
           b10[place] >= 20 && h('p', { id:'b10-add-limit-'+place, className:'text-xs text-slate-700 mt-2' }, __alloT('stem.manipulatives.add_after_trade', 'Trade or remove blocks from this place before adding more.')),
@@ -1542,7 +1630,7 @@ window.StemLab = window.StemLab || {
         blocks: 'Base-10 blocks', abacus: 'Abacus', slideRule: 'Slide rule', quiz: 'Place-value quiz',
         tenFrame: 'Ten frames', counters: 'Counters', pvDisks: 'Place-value disks', hundredsChart: 'Hundreds chart',
         patternBlocks: 'Pattern blocks', geoboard: 'Geoboard', cRods: 'Cuisenaire rods', numberBonds: 'Number bonds',
-        fracBars: 'Fraction bars', algebraTiles: 'Algebra tiles', cra: 'CRA progression', challenges: 'Challenge hub'
+        sameNumber: 'Same number, new blocks', fracBars: 'Fraction bars', algebraTiles: 'Algebra tiles', cra: 'CRA progression', challenges: 'Challenge hub'
       }[manipMode] || 'Math resources';
       var manipDisplayValue = manipMode === 'blocks' ? totalValue : (manipMode === 'abacus' ? abacusTotal : score.correct);
       var manipNext = manipMode === 'blocks' && totalValue === 0
@@ -1579,7 +1667,7 @@ window.StemLab = window.StemLab || {
                 h('p', { className: 'mt-2 max-w-2xl text-sm leading-6 text-orange-100' }, 'Make number relationships visible, then connect concrete models to pictures and equations.'),
                 h('p', { className: 'mt-1.5 text-sm text-white' }, manipNext),
                 h('div', { className: 'mt-2.5 flex flex-wrap items-center gap-1.5' },
-                  h('span', { className: 'manip-telemetry-pill' }, __alloT('stem.manipulatives.pill_explored', 'Explored'), ' ', h('strong', null, String(Object.keys(modesVisited).length) + '/12')),
+                  h('span', { className: 'manip-telemetry-pill' }, __alloT('stem.manipulatives.pill_explored', 'Explored'), ' ', h('strong', null, String(manipTried(modesVisited)) + '/12')),
                   regroupCount > 0 && h('span', { className: 'manip-telemetry-pill' }, __alloT('stem.manipulatives.pill_regroups', 'Regroups'), ' ', h('strong', null, String(regroupCount))),
                   streak > 0 && h('span', { className: 'manip-telemetry-pill' }, '🔥 ', h('strong', null, String(streak)))
                 )
@@ -1648,6 +1736,7 @@ window.StemLab = window.StemLab || {
         // Organized into 2 rows: classic manipulatives first, then v3 additions.
         (function() {
           var choices = [{ id: 'blocks',        icon: '\uD83E\uDDF1', label: __alloT('stem.manipulatives.base_10_blocks', 'Base-10 Blocks') },
+           { id: 'sameNumber',    icon: '\uD83D\uDD04', label: __alloT('stem.manipulatives.sn_title', 'Same Number, New Blocks') },
            { id: 'abacus',        icon: '\uD83E\uDDEE', label: __alloT('stem.manipulatives.abacus', 'Abacus') },
            { id: 'slideRule',     icon: '\uD83D\uDCCF', label: __alloT('stem.manipulatives.slide_rule', 'Slide Rule') },
            { id: 'quiz',          icon: '\uD83E\uDDE0', label: __alloT('stem.manipulatives.quiz', 'Quiz') },
@@ -1675,7 +1764,7 @@ window.StemLab = window.StemLab || {
            { id: 'inquiry',       icon: '\uD83D\uDD2C', label: __alloT('stem.manipulatives.math_inquiry', 'Math Inquiry') }
           ];
           var groups = [
-            { label: __alloT('stem.manipulatives.group_count_place', 'Counting & place value'), ids: ['blocks','abacus','tenFrame','counters','pvDisks','hundredsChart','numberBonds'] },
+            { label: __alloT('stem.manipulatives.group_count_place', 'Counting & place value'), ids: ['blocks','sameNumber','abacus','tenFrame','counters','pvDisks','hundredsChart','numberBonds'] },
             { label: __alloT('stem.manipulatives.group_fraction_relationships', 'Fractions & relationships'), ids: ['fracBars','cRods','slideRule','algebraTiles','cra'] },
             { label: __alloT('stem.manipulatives.group_shape_space', 'Shapes & space'), ids: ['patternBlocks','geoboard'] },
             { label: __alloT('stem.manipulatives.group_practice_inquiry', 'Practice & inquiry'), ids: ['quiz','challenges','puzzles','activities','inquiry'] },
@@ -1729,6 +1818,7 @@ window.StemLab = window.StemLab || {
         (function() {
           var MODE_META = {
             blocks:    { accent: '#a855f7', soft: 'rgba(168,85,247,0.10)', icon: '\uD83E\uDDF1', title: __alloT('stem.manipulatives.base_10_blocks_ones_tens_hundreds_thou', 'Base-10 Blocks \u2014 ones, tens, hundreds, thousands'),  hint: __alloT('stem.manipulatives.the_whole_point_of_place_value_made_ta', 'The whole point of place value made TANGIBLE. 10 ones = 1 ten; 10 tens = 1 hundred; 10 hundreds = 1 thousand. Regrouping (carrying / borrowing) becomes obvious when you have to physically swap blocks.') },
+            sameNumber: { accent: '#7c3aed', soft: 'rgba(124,58,237,0.10)', icon: '\uD83D\uDD04', title: __alloT('stem.manipulatives.sn_header', 'Same Number, New Blocks \u2014 trade without changing the value'), hint: __alloT('stem.manipulatives.sn_header_hint', '34 can be 3 tens and 4 ones, or 2 tens and 14 ones. Seeing both is what makes regrouping in addition and subtraction make sense.') },
             abacus:    { accent: '#dc2626', soft: 'rgba(220,38,38,0.10)',  icon: '\uD83E\uDDEE', title: __alloT('stem.manipulatives.abacus_4_500_years_of_mental_arithmeti', 'Abacus \u2014 4,500 years of mental arithmetic'),         hint: __alloT('stem.manipulatives.soroban_japanese_and_suanpan_chinese_a', 'Soroban (Japanese) and Suanpan (Chinese) are still taught \u2014 advanced users beat calculators on speed for many problems. Each rod is a place value; bead-state IS the number. Concrete \u2192 mental in months.') },
             slideRule: { accent: '#0891b2', soft: 'rgba(8,145,178,0.10)',  icon: '\uD83D\uDCCF', title: __alloT('stem.manipulatives.slide_rule_logarithms_in_your_hand', 'Slide Rule \u2014 logarithms in your hand'),              hint: __alloT('stem.manipulatives.how_engineers_multiplied_before_electr', 'How engineers multiplied before electronic calculators: align logarithmic scales, read the answer. Apollo 11 (1969) did orbital math with slide rules. Replaced en masse only after the HP-35 dropped in 1972.') },
             quiz:      { accent: '#d97706', soft: 'rgba(217,119,6,0.10)',  icon: '\uD83E\uDDE0', title: __alloT('stem.manipulatives.quiz_graded_place_value_arithmetic', 'Quiz \u2014 graded place-value + arithmetic'),           hint: __alloT('stem.manipulatives.ccss_1_nbt_2_nbt_3_nbt_4_nbt_progressi', 'CCSS 1.NBT, 2.NBT, 3.NBT, 4.NBT progression. Mixed concrete-pictorial-abstract sequencing (CPA, Bruner 1966) is the spine of every well-designed elementary math curriculum.') },
@@ -1781,6 +1871,145 @@ window.StemLab = window.StemLab || {
       );
 
       // ═══════════════════════════════════════════════════════════════
+      // ── SAME NUMBER, NEW BLOCKS ──
+      // ═══════════════════════════════════════════════════════════════
+      if (manipMode === 'sameNumber') {
+        var sn = SNB.read(_m.same), snP = SNB.puzzle(sn.lv, sn.i), snCount = SNB.count(sn.b), snStart = SNB.count(SNB.normal(snP.n)), snNeed = snP.take != null ? SNB.normal(snP.take) : null;
+        var snDone = _m.sameSolved && typeof _m.sameSolved === 'object' && !Array.isArray(_m.sameSolved) ? _m.sameSolved : {};
+        var snPl = function(n, q) {
+          var one = [__alloT('stem.manipulatives.sn_one_hundred', '{n} hundred'), __alloT('stem.manipulatives.sn_one_ten', '{n} ten'), __alloT('stem.manipulatives.sn_one_one', '{n} one')];
+          var many = [__alloT('stem.manipulatives.sn_many_hundreds', '{n} hundreds'), __alloT('stem.manipulatives.sn_many_tens', '{n} tens'), __alloT('stem.manipulatives.sn_many_ones', '{n} ones')];
+          return snFill((n === 1 ? one : many)[q], { n: n });
+        };
+        var snBlocks = function(n) { return snFill(n === 1 ? __alloT('stem.manipulatives.sn_block', '{n} block') : __alloT('stem.manipulatives.sn_blocks', '{n} blocks'), { n: n }); };
+        var snTrades = function(n) { return snFill(n === 1 ? __alloT('stem.manipulatives.sn_trade', '{n} trade') : __alloT('stem.manipulatives.sn_trades', '{n} trades'), { n: n }); };
+        var snList = function(b) { return b.map(function(x, q) { return x ? snPl(x, q) : null; }).filter(Boolean).join(' + '); };
+        var snMoveText = { ht: __alloT('stem.manipulatives.sn_move_ht', '1 hundred → 10 tens'), to: __alloT('stem.manipulatives.sn_move_to', '1 ten → 10 ones'), th: __alloT('stem.manipulatives.sn_move_th', '10 tens → 1 hundred'), ot: __alloT('stem.manipulatives.sn_move_ot', '10 ones → 1 ten') };
+        var snSave = function(next) { upd({ same: next }); };
+        var snFocus = function(id) { setTimeout(function() { var el = document.getElementById(id); if (el && el.focus) el.focus(); }, 60); };
+        var snOpen = function(lv, i) { snSave(SNB.open(lv, i)); if (soundEnabled) sfxClick(); };
+        // Level 4 counts once an impossible puzzle has been explained; the others once solved.
+        var snWin = function(next, said) {
+          var key = 'L' + next.lv, earns = next.lv < 4 || next.cant, first = earns && !snDone[key], all = Object.assign({}, snDone);
+          if (earns) all[key] = true;
+          upd({ same: next, sameSolved: all });
+          if (soundEnabled) sfxCorrect();
+          if (first && awardXP) awardXP('base10', 10, 'Same Number, New Blocks: level ' + next.lv);
+          if (first && SNB.LEVELS.every(function(l) { return all['L' + l]; })) checkBadges({ sameAll: true });
+          if (announceToSR) announceToSR(said);
+          snFocus('sn-next');
+        };
+        var snTrade = function(m) {
+          if (sn.done) return;
+          var bad = SNB.why(sn.b, m);
+          if (bad) { snSave(Object.assign({}, sn, { note: bad, last: null })); if (soundEnabled) sfxWrong(); if (announceToSR) announceToSR(snNote(bad)); return; }
+          var b = SNB.trade(sn.b, m), next = Object.assign({}, sn, { b: b, n: sn.n + 1, last: m, note: null, trail: sn.trail.concat([SNB.count(b)]).slice(-10) }), said = snMoveText[m].replace('→', '=') + '. ' + snList(b) + '. ' + snBlocks(SNB.count(b)) + '.';
+          if (SNB.solved(snP, b)) { next.done = true; snWin(next, said + ' ' + __alloT('stem.manipulatives.sn_did_it', 'You did it!')); return; }
+          snSave(next); if (soundEnabled) sfxRegroup(); if (announceToSR) announceToSR(said);
+        };
+        var snNote = function(code) {
+          if (code === 'few') return __alloT('stem.manipulatives.sn_note_few', 'You do not have enough of those blocks for that trade.');
+          if (code === 'full') return __alloT('stem.manipulatives.sn_note_full', 'That mat is full. Trade some blocks back first.');
+          if (code === 'can') return snFill(__alloT('stem.manipulatives.sn_note_can', 'It can be done. You started with {s} and need {t}. That is {d} more. How many nines are in {d}?'), { s: snStart, t: snP.target, d: snP.target - snStart });
+          if (code === 'big') return snFill(__alloT('stem.manipulatives.sn_note_big', '{n} could be all ones. That is {n} blocks, so {t} is not too many.'), { n: snP.n, t: snP.target });
+          return __alloT('stem.manipulatives.sn_note_ten', 'Close! 10 blocks come in, but 1 block goes out. What does that change the count by?');
+        };
+        var snCant = function() {
+          if (SNB.possible(snP)) { snSave(Object.assign({}, sn, { note: 'can' })); if (soundEnabled) sfxWrong(); if (announceToSR) announceToSR(snNote('can')); return; }
+          snSave(Object.assign({}, sn, { cant: true, note: null })); if (soundEnabled) sfxClick(); snFocus('sn-why-0');
+        };
+        var snWhy = function(id) {
+          if (id === 'nine') { snWin(Object.assign({}, sn, { done: true, note: null }), __alloT('stem.manipulatives.sn_did_it', 'You did it!')); return; }
+          snSave(Object.assign({}, sn, { note: id })); if (soundEnabled) sfxWrong(); if (announceToSR) announceToSR(snNote(id));
+        };
+        var snInk = isContrast ? { fill: ['#000000', '#000000', '#000000'], line: ['#ffff00', '#ffff00', '#ffff00'], grid: '#ffffff', ten: '#00ff00' }
+          : { fill: ['#93c5fd', '#6ee7b7', '#fdba74'], line: ['#1e40af', '#065f46', '#9a3412'], grid: '#0f172a', ten: '#6b21a8' };
+        // One place on the mat, to scale: a one is 8 x 8, a ten is ten ones tall, a hundred is ten tens wide.
+        var snMat = function(q, n, gone) {
+          var U = 8, parts = [], W, H, per = 3, g, i, x, y, line = snInk.line[q];
+          var piece = function(k, px, py, w, hh, out) {
+            var d = ''; if (q < 2 && !out) for (var j = 1; j < 10; j++) { d += 'M' + px + ' ' + (py + j * U) + 'h' + w; if (q === 0) d += 'M' + (px + j * U) + ' ' + py + 'v' + hh; }
+            return h('g', { key: 'p' + k, 'data-sn-piece': out ? 'gone' : 'here' }, h('rect', { x: px, y: py, width: w, height: hh, rx: 1.5, fill: out ? 'none' : snInk.fill[q], stroke: line, strokeWidth: 1.4, strokeDasharray: out ? '3 3' : undefined }), d && h('path', { d: d, stroke: snInk.grid, strokeWidth: 0.5, opacity: isContrast ? 0.8 : 0.4, fill: 'none' }));
+          };
+          if (q === 0) { W = 3 * 88 - 6; H = Math.max(1, Math.ceil(n / per)) * 88 - 4; for (i = 0; i < n; i++) parts.push(piece(i, 1 + (i % per) * 88, 1 + Math.floor(i / per) * 88, 80, 80, i >= n - gone)); }
+          else {
+            var gw = q === 1 ? 10 * 11 : 5 * 11, gh = q === 1 ? 80 : 2 * 11, gx = gw + 12, gy = gh + 14; per = q === 1 ? 2 : 3;
+            W = per * gx - 6; H = Math.max(1, Math.ceil(n / 10 / per)) * gy - 2;
+            for (g = 0; g * 10 < n; g++) {
+              x = 3 + (g % per) * gx; y = 5 + Math.floor(g / per) * gy;
+              if (n - g * 10 >= 10 && !gone) parts.push(h('rect', { key: 'g' + g, 'data-sn-ten': g, x: x - 2.5, y: y - 3.5, width: gw + 2, height: gh + 4, rx: 4, fill: 'none', stroke: snInk.ten, strokeWidth: 1.4, strokeDasharray: '5 3' }));
+              for (i = 0; i < 10 && g * 10 + i < n; i++) parts.push(piece(g * 10 + i, q === 1 ? x + i * 11 : x + (i % 5) * 11, q === 1 ? y : y + Math.floor(i / 5) * 11, U, q === 1 ? 80 : U, g * 10 + i >= n - gone));
+            }
+          }
+          return h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, role: 'img', 'aria-label': snPl(n, q), style: { display: 'block', maxWidth: '100%', height: 'auto' } }, parts);
+        };
+        var snBtn = 'transition-colors motion-reduce:transition-none px-3 py-2 rounded-lg text-sm font-bold border-2 ';
+        var snLevelText = [__alloT('stem.manipulatives.sn_level_1', 'Tens and ones'), __alloT('stem.manipulatives.sn_level_2', 'With hundreds'), __alloT('stem.manipulatives.sn_level_3', 'Ready to take away'), __alloT('stem.manipulatives.sn_level_4', 'Possible or not?')];
+        var snMoveBtn = function(m) {
+          var off = SNB.why(sn.b, m);
+          return h('button', { key: m, type: 'button', 'data-sn-move': m, 'aria-disabled': off ? 'true' : undefined, onClick: function() { snTrade(m); }, style: { minHeight: 44, width: '100%', borderStyle: off ? 'dashed' : 'solid' },
+            className: snBtn + (off ? 'bg-white text-slate-600 border-slate-400' : 'bg-violet-50 text-violet-900 border-violet-700 hover:bg-violet-100') }, snMoveText[m] + (off ? ' ' + (off === 'full' ? __alloT('stem.manipulatives.sn_off_full', '(mat is full)') : __alloT('stem.manipulatives.sn_off_few', '(not enough)')) : ''));
+        };
+        var snGoal = snNeed ? snFill(__alloT('stem.manipulatives.sn_goal_ready', 'Get {n} ready to take away {m}.'), { n: snP.n, m: snP.take })
+          : snP.ask ? snFill(__alloT('stem.manipulatives.sn_goal_ask', 'Can you show {n} with exactly {t} blocks?'), { n: snP.n, t: snP.target })
+          : snFill(__alloT('stem.manipulatives.sn_goal_count', 'Show {n} with exactly {t} blocks.'), { n: snP.n, t: snP.target });
+        var snHint = function() {
+          if (!snNeed) return snCount > snP.target ? snFill(__alloT('stem.manipulatives.sn_hint_less', 'You have {c} blocks. That is too many. Which trade gives you fewer blocks?'), { c: snCount })
+            : snFill(__alloT('stem.manipulatives.sn_hint_more', 'You have {c} and want {t}. Break one block into ten smaller ones and watch how the count changes.'), { c: snCount, t: snP.target });
+          var q = sn.b[2] < snNeed[2] ? 2 : sn.b[1] < snNeed[1] ? 1 : 0;
+          if (q === 0) return __alloT('stem.manipulatives.sn_hint_back', 'You need more hundreds. Trade 10 tens back.');
+          if (q === 2 && !sn.b[1]) return __alloT('stem.manipulatives.sn_hint_zero', 'You need more ones, but there are no tens to break. Where can you get tens?');
+          return snFill(__alloT('stem.manipulatives.sn_hint_need', 'You have {a} but need {b}. Which block can you break?'), { a: snPl(sn.b[q], q), b: snPl(snNeed[q], q) });
+        };
+        var snDoneText = function() {
+          var best = SNB.fewest(snP), used = snFill(__alloT('stem.manipulatives.sn_used', 'You used {a}.'), { a: snTrades(sn.n) }), par = sn.n > best ? ' ' + snFill(__alloT('stem.manipulatives.sn_best', 'It can be done in {b}.'), { b: snTrades(best) }) : ' ' + __alloT('stem.manipulatives.sn_is_best', 'Nobody can do it in fewer.');
+          var list = SNB.counts(snP.n), more = list[list.length - 1] + 9 <= snP.n, pattern = snFill(__alloT('stem.manipulatives.sn_pattern', 'Block counts that work for {n}: {list}. Each trade changes the count by 9, because 1 block goes out and 10 come in, or the other way round.'), { n: snP.n, list: list.join(', ') + (more ? ' …' : '') });
+          if (sn.cant) return [snFill(__alloT('stem.manipulatives.sn_cant_done', 'Right! {t} blocks can never show {n}.'), { t: snP.target, n: snP.n }), pattern];
+          if (snNeed) { var left = SNB.normal(snP.take).map(function(x, q) { return sn.b[q] - x; }); return [snFill(__alloT('stem.manipulatives.sn_ready_done', 'Ready! Take away {m} (the dashed blocks) and {left} is left: {list}.'), { m: snP.take, left: snP.n - snP.take, list: snList(left) }), used + par + ' ' + __alloT('stem.manipulatives.sn_ready_why', 'This is what regrouping does when you subtract on paper.')]; }
+          return [snFill(__alloT('stem.manipulatives.sn_count_done', '{list} is still {n}, now with {t} blocks.'), { list: snList(sn.b), n: snP.n, t: snCount }), used + par, pattern].concat(snP.ask && !snDone.L4 ? [__alloT('stem.manipulatives.sn_ask_more', 'To finish this level, find one that cannot be done and say why.')] : []);
+        };
+        var snD = snP.target - snStart;
+        var snReasons = [['ten', __alloT('stem.manipulatives.sn_why_ten', 'Every trade changes the count by 10.')], ['nine', snFill(__alloT('stem.manipulatives.sn_why_nine', 'Every trade changes the count by 9, and {d} is not made of nines.'), { d: snD })], ['big', snFill(__alloT('stem.manipulatives.sn_why_big', '{t} blocks is too many for {n}.'), { t: snP.target, n: snP.n })]];
+        if (sn.i % 2) snReasons.reverse();
+        var snLast = sn.last && (SNB.MOVES[sn.last][1] > SNB.MOVES[sn.last][0] ? __alloT('stem.manipulatives.sn_out_in', '1 block out, 10 blocks in: 9 more blocks.') : __alloT('stem.manipulatives.sn_in_out', '10 blocks out, 1 block in: 9 fewer blocks.'));
+        return h('div', { className: 'space-y-3 max-w-3xl mx-auto animate-in fade-in duration-200' },
+          headerEl,
+          h('section', { 'data-same-number': 'true', 'aria-labelledby': 'sn-title', className: 'bg-white rounded-xl border-2 border-violet-200 p-3 space-y-3' },
+            h('h3', { id: 'sn-title', className: 'text-base font-bold text-violet-900' }, '\uD83D\uDD04 ' + __alloT('stem.manipulatives.sn_title', 'Same Number, New Blocks')),
+            h('p', { className: 'text-sm text-slate-800' }, __alloT('stem.manipulatives.sn_intro', 'Trade blocks to show the same number in a new way. The number never changes. The count of blocks does.')),
+            h('div', { role: 'group', 'aria-label': __alloT('stem.manipulatives.sn_levels', 'Level'), className: 'flex flex-wrap gap-2' }, SNB.LEVELS.map(function(l) {
+              var on = sn.lv === l;
+              return h('button', { key: l, type: 'button', 'aria-pressed': on, onClick: function() { if (!on) snOpen(l, 0); }, style: { minHeight: 44 }, className: snBtn + (on ? 'bg-violet-700 text-white border-violet-700' : 'bg-white text-violet-900 border-violet-700 hover:bg-violet-50') }, l + '. ' + snLevelText[l - 1] + (snDone['L' + l] ? ' ✓' : ''));
+            })),
+            h('p', { id: 'sn-goal', className: 'text-lg font-bold text-slate-900' }, snGoal),
+            snNeed && h('p', { className: 'text-sm text-slate-800' }, snFill(__alloT('stem.manipulatives.sn_goal_need', 'You need at least {list}.'), { list: snNeed.map(function(x, q) { return snPl(x, q); }).join(', ') })),
+            h('p', { 'data-sn-now': snCount, className: 'text-sm font-bold text-violet-900' }, snP.n + ' = ' + snList(sn.b) + ' · ' + snBlocks(snCount)),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 10 } }, [0, 1, 2].filter(function(q) { return q > 0 || snP.n >= 100; }).map(function(q) {
+              var need = snNeed && snNeed[q], ok = need != null && sn.b[q] >= need, gone = snNeed && sn.done ? need : 0;
+              return h('div', { key: q, 'data-sn-place': q, className: 'rounded-lg border border-slate-300 p-2 space-y-2', style: { display: 'flex', flexDirection: 'column' } },
+                h('p', { className: 'text-sm font-bold text-slate-900' }, snPl(sn.b[q], q) + (snNeed ? ' ' + (ok ? '✓' : snFill(__alloT('stem.manipulatives.sn_need', '(need {n})'), { n: need })) : '')),
+                h('div', { style: { flex: '1 1 auto', minHeight: 30 } }, sn.b[q] > 0 && snMat(q, sn.b[q], gone)),
+                !sn.done && !sn.cant && h('div', { className: 'space-y-2' }, (q === 0 ? ['ht'] : q === 1 ? (snP.n >= 100 ? ['to', 'th'] : ['to']) : ['ot']).map(snMoveBtn)));
+            })),
+            snLast && !sn.done && h('p', { className: 'text-sm text-slate-800' }, snLast),
+            sn.trail.length > 1 && h('p', { 'data-sn-trail': 'true', className: 'text-sm text-slate-800' }, h('strong', null, __alloT('stem.manipulatives.sn_trail', 'Block count so far:')), ' ' + sn.trail.join(' → ')),
+            sn.cant && !sn.done && h('div', { 'data-sn-why': 'true', role: 'group', 'aria-labelledby': 'sn-why', className: 'space-y-2' },
+              h('p', { id: 'sn-why', className: 'text-sm font-bold text-slate-900' }, __alloT('stem.manipulatives.sn_why', 'You are right, it cannot be done. Why not?')),
+              snReasons.map(function(r, k) { return h('button', { key: r[0], id: 'sn-why-' + k, type: 'button', onClick: function() { snWhy(r[0]); }, style: { minHeight: 44, display: 'block', width: '100%', textAlign: 'left' }, className: snBtn + 'bg-white text-violet-900 border-violet-700 hover:bg-violet-50' }, r[1]); })),
+            sn.note && !sn.done && h('p', { 'data-sn-note': sn.note, className: 'text-sm font-bold text-red-700' }, snNote(sn.note)),
+            sn.hint && !sn.done && !sn.cant && h('p', { 'data-sn-hint': 'true', className: 'text-sm text-slate-800' }, '\uD83D\uDCA1 ' + snHint()),
+            sn.done && h('div', { 'data-sn-done': 'true', className: 'rounded-lg border-2 border-green-700 bg-green-50 p-3 space-y-1' }, snDoneText().map(function(line, k) { return h('p', { key: k, className: 'text-sm text-green-900' + (k ? '' : ' font-bold') }, (k ? '' : '\uD83C\uDF89 ') + line); })),
+            h('div', { className: 'flex flex-wrap gap-2' },
+              h('button', { id: 'sn-next', type: 'button', onClick: function() { snOpen(sn.lv, sn.i + 1); }, style: { minHeight: 44 }, className: snBtn + (sn.done ? 'bg-violet-700 text-white border-violet-700 hover:bg-violet-800' : 'bg-white text-violet-900 border-violet-700 hover:bg-violet-50') }, __alloT('stem.manipulatives.sn_new', 'New puzzle')),
+              sn.done && sn.lv < 4 && h('button', { type: 'button', onClick: function() { snOpen(sn.lv + 1, 0); snFocus('sn-next'); }, style: { minHeight: 44 }, className: snBtn + 'bg-white text-violet-900 border-violet-700 hover:bg-violet-50' }, __alloT('stem.manipulatives.sn_next_level', 'Next level')),
+              snP.ask && !sn.done && !sn.cant && h('button', { type: 'button', 'data-sn-cant': 'true', onClick: snCant, style: { minHeight: 44 }, className: snBtn + 'bg-white text-violet-900 border-violet-700 hover:bg-violet-50' }, __alloT('stem.manipulatives.sn_cant', 'It cannot be done')),
+              !sn.done && !sn.cant && sn.n > 0 && h('button', { type: 'button', onClick: function() { snOpen(sn.lv, sn.i); snFocus('sn-next'); }, style: { minHeight: 44 }, className: snBtn + 'bg-white text-violet-900 border-violet-700 hover:bg-violet-50' }, __alloT('stem.manipulatives.sn_restart', 'Start again')),
+              !sn.done && !sn.cant && h('button', { type: 'button', 'aria-pressed': !!sn.hint, onClick: function() { snSave(Object.assign({}, sn, { hint: !sn.hint })); if (!sn.hint && announceToSR) announceToSR(snHint()); }, style: { minHeight: 44 }, className: snBtn + 'bg-white text-violet-900 border-violet-700 hover:bg-violet-50' }, '\uD83D\uDCA1 ' + __alloT('stem.manipulatives.sn_hint', 'Hint')))
+          )
+        );
+      }
+
+      // ═══════════════════════════════════════════════════════════════
       // ── BASE-10 BLOCKS MODE ──
       // ═══════════════════════════════════════════════════════════════
       if (manipMode === 'blocks') {
@@ -1788,14 +2017,15 @@ window.StemLab = window.StemLab || {
           headerEl,
           totalValue === 0 && !b10Challenge && h('div', { className: 'rounded-xl border border-orange-300 bg-orange-50 p-3 text-orange-950' },
             h('p', { className: 'text-sm mb-2' }, __alloT('stem.manipulatives.first_exchange_prompt', 'Try this: build 14 ones, then trade ten ones for one ten. Does the total change?')),
-            h('button', {type:'button',className:'rounded-lg border border-orange-700 px-3 py-2 text-sm font-bold',onClick:function(){upd({b10:{ones:14,tens:0,hundreds:0,thousands:0},b10Challenge:null,b10Feedback:null,b10AddMode:false,b10Addends:null});}},__alloT('stem.manipulatives.start_fourteen','Start with 14 ones'))
+            h('button', {type:'button',className:'rounded-lg border border-orange-700 px-3 py-2 text-sm font-bold',onClick:function(){upd({b10:{ones:14,tens:0,hundreds:0,thousands:0},b10Challenge:null,b10Feedback:null,b10AddMode:false,b10Addends:null});}},__alloT('stem.manipulatives.start_fourteen','Start with 14 ones')), ' ',
+            h('button', {type:'button','data-open-same-number':'true',className:'rounded-lg border border-orange-700 px-3 py-2 text-sm font-bold',onClick:function(){switchMode('sameNumber');}},__alloT('stem.manipulatives.sn_open','Play Same Number, New Blocks'))
           ),
           h('style', null, __alloT('stem.manipulatives.keyframes_b10regroup_0_transform_scale', '@keyframes b10regroup { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168,85,247,0.55), 0 0 0 0 rgba(251,191,36,0.45); } 45% { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(168,85,247,0.26), 0 0 24px 6px rgba(251,191,36,0.32); } 100% { transform: scale(1); box-shadow: 0 0 0 14px rgba(168,85,247,0), 0 0 0 0 rgba(251,191,36,0); } }')),
 
           h('div', { className: 'bg-gradient-to-b from-orange-50 to-amber-50 rounded-xl border-2 border-orange-200 p-3 sm:p-6' },
             // Total display with expanded form + number words
             h('div', { className: 'text-center mb-4' },
-              h('span', { className: 'text-4xl font-bold text-orange-800 font-mono' + onHostInk }, totalValue.toLocaleString()),
+              h('span', { className: 'text-4xl font-bold font-mono ' + (onHostInk ? onHostInk.trim() : 'text-orange-800') }, totalValue.toLocaleString()),
               showExpanded && totalValue > 0 && h('div', { className: 'text-xs text-orange-800 font-mono mt-1' }, expandedForm(totalValue)),
               showExpanded && totalValue > 0 && totalValue < 10000 && h('div', { className: 'text-[0.6875rem] text-orange-800 italic mt-0.5' }, '"' + numberWords(totalValue) + '"'),
               h('span', { className: 'text-2xl text-slate-600 mx-3' }, '='),
@@ -1954,14 +2184,14 @@ window.StemLab = window.StemLab || {
 
           // Difficulty selector
           h('div', { className: 'flex gap-1.5 items-center flex-wrap' },
-            h('span', { className: 'text-[0.6875rem] font-bold text-slate-600' + onHostInk }, 'Difficulty:'),
+            h('span', { className: 'text-[0.6875rem] font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Difficulty:'),
             [{ id: 'ones', label: '1\u20139', color: '#c2410c' }, { id: 'tens', label: '10\u201399', color: '#047857' }, { id: 'hundreds', label: '100\u2013999', color: '#1d4ed8' }, { id: 'thousands', label: '1K\u20139K', color: '#be185d' }, { id: 'any', label: 'Any', color: '#475569' }].map(function(dl) {
               return h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.challenge_range', 'Challenge range: ') + dl.label, 'aria-pressed':diffLevel === dl.id, key: dl.id, onClick: function() { upd({ diffLevel: dl.id }); },
                 className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (diffLevel === dl.id ? 'text-white shadow' : 'bg-white border border-slate-400 text-slate-600 hover:bg-slate-50'),
                 style: diffLevel === dl.id ? { backgroundColor: dl.color } : {}
               }, dl.label);
             }),
-            h('label', { className: 'flex items-center gap-1 text-[0.6875rem] font-bold text-orange-800 cursor-pointer ml-auto' + onHostInk },
+            h('label', { className: 'flex items-center gap-1 text-[0.6875rem] font-bold cursor-pointer ml-auto ' + (onHostInk ? onHostInk.trim() : 'text-orange-800') },
               h('input', { type: 'checkbox', checked: showExpanded, onChange: function() { upd({ showExpanded: !showExpanded }); }, className: 'accent-orange-600' }), __alloT('stem.manipulatives.expanded_form_2', 'Expanded Form'))
           ),
 
@@ -2018,7 +2248,7 @@ window.StemLab = window.StemLab || {
           headerEl,
           // Total + speed timer
           h('div', { className: 'text-center' },
-            h('span', { className: 'text-4xl font-bold font-mono text-amber-800' + onHostInk }, abacusTotal.toLocaleString()),
+            h('span', { className: 'text-4xl font-bold font-mono ' + (onHostInk ? onHostInk.trim() : 'text-amber-800') }, abacusTotal.toLocaleString()),
             speedChallenge && h('div', { className: 'text-xs font-bold text-rose-500 mt-1' }, '\u23F1\uFE0F Target: ' + speedChallenge.target.toLocaleString() + ' \u2014 GO!'),
             speedBest && h('span', { className: 'text-[0.6875rem] text-amber-500 ml-2' }, '\uD83C\uDFC6 Best: ' + speedBest.toFixed(1) + 's')
           ),
@@ -2136,7 +2366,7 @@ window.StemLab = window.StemLab || {
             var x = PAD + (log10(sn) + (offset || 0)) * RULER_W;
             if (x < PAD || x > PAD + RULER_W) continue;
             ticks.push(h('line', { key: label + sn, x1: x, y1: yBase - 12, x2: x, y2: yBase + 12, stroke: color, strokeWidth: sn === 1 || sn === 10 ? 2 : 1 }));
-            ticks.push(h('text', { key: label + 't' + sn, x: x, y: yBase + 24, textAnchor: 'middle', fill: color, style: { fontSize: '10px', fontWeight: 'bold' } }, sn));
+            ticks.push(h('text', { key: label + 't' + sn, x: x, y: yBase + 24, textAnchor: 'middle', fill: color, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, sn));
           }
           for (var sm = 1; sm < 10; sm++) {
             for (var ss = 1; ss <= 9; ss++) {
@@ -2376,10 +2606,10 @@ window.StemLab = window.StemLab || {
         return h('div', { className: 'space-y-4 max-w-3xl mx-auto animate-in fade-in duration-200' },
           headerEl,
           h('div', { className: 'flex flex-wrap items-center gap-3 justify-center mb-3' },
-            h('p', { className: 'text-3xl font-black text-orange-800' + onHostInk, 'data-tf-count': tfCount }, tfCount),
-            h('span', { className: 'text-xl text-slate-700' + onHostInk }, ' of ' + tfMax),
-            !tfHideRest && h('p', { className: 'text-xl font-bold text-orange-700' + onHostInk }, tfCount === tfMax ? 'full!' : (tfMax - tfCount) + ' more to fill'),
-            h('label', { className: 'ml-auto flex items-center gap-1 text-xs font-bold text-orange-700' + onHostInk, style: { minHeight: 44 } },
+            h('p', { className: 'text-3xl font-black ' + (onHostInk ? onHostInk.trim() : 'text-orange-800'), 'data-tf-count': tfCount }, tfCount),
+            h('span', { className: 'text-xl ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, ' of ' + tfMax),
+            !tfHideRest && h('p', { className: 'text-xl font-bold ' + (onHostInk ? onHostInk.trim() : 'text-orange-700') }, tfCount === tfMax ? 'full!' : (tfMax - tfCount) + ' more to fill'),
+            h('label', { className: 'ml-auto flex items-center gap-1 text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-orange-700'), style: { minHeight: 44 } },
               h('input', { type: 'checkbox', checked: tenFrameDouble,
                 onChange: function(e) { upd({ tenFrameDouble: e.target.checked, tenFrameFilled: Math.min(tfCount, e.target.checked ? 20 : 10) }); },
                 'aria-label': __alloT('stem.manipulatives.toggle_double_ten_frame', 'Toggle double ten frame'),
@@ -4299,6 +4529,7 @@ window.StemLab = window.StemLab || {
           else if (srcMode === 'patternBlocks') snap = { patternBlocks: patternBlocks };
           else if (srcMode === 'geoboard') snap = { geoboardSegments: geoboardSegments, geoboardSize: geoboardSize };
           else if (srcMode === 'cRods') snap = { cRods: cRods };
+          else if (srcMode === 'sameNumber') snap = { same: _m.same };
           else if (srcMode === 'numberBonds') snap = { nbWhole: nbWhole, nbPart1: nbPart1 };
           else if (srcMode === 'slideRule') snap = { slideRule: sr };
           else if (srcMode === 'fracBars') snap = { fbDenoms: fbDenoms, fbSelected: fbSelected };
@@ -4327,8 +4558,8 @@ window.StemLab = window.StemLab || {
           var url = 'data:application/json;charset=utf-8,' + encodeURIComponent(blob);
           var a = document.createElement('a');
           a.href = url; a.download = 'manipulatives-library.json';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+          var okD = false;
+          try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, okD ? 15000 : 0); }
         };
         var importConstr = function(file) {
           if (!file) return;
@@ -4419,7 +4650,7 @@ window.StemLab = window.StemLab || {
                       h('button', { type: 'button', onClick: function() { loadConstr(n); },
                         className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200' },
                         __alloT('stem.manipulatives.open', 'Open')),
-                      h('button', { type: 'button', onClick: function() { deleteConstr(n); },
+                      h('button', { type: 'button', 'aria-label': 'Delete ' + n, onClick: function() { deleteConstr(n); },
                         className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' },
                         '✕')
                     );
@@ -4489,7 +4720,7 @@ window.StemLab = window.StemLab || {
               }, style: { flex: 1, padding: 6, fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid ' + sm.border, background: sm.bg, color: sm.color, cursor: 'pointer' } }, __alloT('stem.manipulatives.log_this_lesson_design', '📋 Log this lesson design')),
               h('button', { type: 'button', onClick: function() { setIQ({ gradeLevel: 4, abstractness: 3, scaffoldDensity: 5, errorTolerance: 5 }); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, __alloT('stem.manipulatives.reset_7', 'Reset'))
             ),
-            iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
+            iq.log.length > 0 && h('div', { tabIndex: 0, style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · g' + e.g + ' abs' + e.a + ' sc' + e.sc + ' et' + e.et + ' → idx ' + e.idx); })
             ),
             h('label', { style: { display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, __alloT('stem.manipulatives.your_hypothesis_which_slider_should_a_', 'Your hypothesis (which slider should a beginning teacher worry about most? Why?)')),
@@ -4519,7 +4750,7 @@ window.StemLab = window.StemLab || {
       // ═══════════════════════════════════════════════════════════════
       if (manipMode === 'teacher') {
         var totalSolved = blocksSolved + abacusSolved + slideSolved + quizSolved;
-        var modesUsed = Object.keys(modesVisited).length;
+        var modesUsed = manipTried(modesVisited);
         var badgesCount = Object.keys(earnedBadges).length;
         var pct = badgeDefs.length > 0 ? Math.round((badgesCount / badgeDefs.length) * 100) : 0;
 
@@ -4536,7 +4767,7 @@ window.StemLab = window.StemLab || {
           var url = 'data:application/json;charset=utf-8,' + encodeURIComponent(blob);
           var a = document.createElement('a');
           a.href = url; a.download = 'manipulatives-progress.json';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
         };
 
         var exportCSV = function() {
@@ -4565,7 +4796,7 @@ window.StemLab = window.StemLab || {
           var url = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
           var a = document.createElement('a');
           a.href = url; a.download = 'manipulatives-progress.csv';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); }
         };
 
         var resetProgress = async function() {
@@ -6762,7 +6993,7 @@ window.StemLab = window.StemLab || {
             arr.push(h('button', { type: 'button',
               key: kind + '-' + i,
               onClick: function() { atSub(kind); },
-              'aria-label': 'Remove a ' + kind + ' tile',
+              'aria-label': __alloT('stem.manipulatives.a11y_remove_tile', 'Remove a {kind} tile').replace('{kind}', kind),
               title: __alloT('stem.manipulatives.click_to_remove_2', 'Click to remove'),
               style: {
                 width: w + 'px', height: ht + 'px',

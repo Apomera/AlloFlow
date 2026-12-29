@@ -18,23 +18,34 @@ function walk(node, predicate) {
 }
 function readFormationMetrics(ui) {
   return {
-    efficiency: Number(ui.element('data-formation-efficiency').textContent.replace('%', '').trim()),
-    saving: Number(ui.element('data-formation-saving').textContent.replace('%', '').trim()),
+    lifted: ui.element('data-formation-lifted').textContent.trim(),
+    // Sinking air costs energy. Then the label reads "Extra work" and the number counts as a loss.
+    saving: Number(ui.element('data-formation-saving').textContent.replace('%', '').trim()) * (/^Extra work/.test(ui.element('data-formation-saving').previousElementSibling.textContent) ? -1 : 1),
     rotations: Number(ui.element('data-formation-rotations').textContent.trim())
   };
 }
+// Asks each bird in turn, the way a learner would, and goes back to the chosen one.
+function birdsInSinkingAir(ui) {
+  const chosen = ui.element('data-formation-bird-select').value;
+  const sinking = Array.from({ length: 9 }, (_, index) => { ui.select(index); return /in the sinking air behind bird/.test(ui.position.textContent); });
+  ui.select(chosen);
+  return sinking.filter(Boolean).length;
+}
 function expectFormationMetrics(ui) {
-  const metrics = readFormationMetrics(ui), meter = ui.element('data-formation-efficiency-meter');
-  const describedEfficiency = Number(ui.position.textContent.match(/Formation efficiency: (\d+)%/)[1]);
-  expect(metrics.efficiency).toBe(describedEfficiency);
-  expect(meter.value).toBe(metrics.efficiency);
-  expect(metrics.saving).toBe(Math.round(metrics.efficiency * tool._testing.savingFor('v')));
+  const metrics = readFormationMetrics(ui), [lifted, followers] = metrics.lifted.match(/^(\d+) of (\d+)$/).slice(1).map(Number);
+  expect(followers).toBe(8);
+  expect(lifted).toBeLessThanOrEqual(followers);
+  // One saving is enough. A second percentage for the same thing confused readers.
+  expect(ui.host.textContent).not.toMatch(/formation efficiency/i);
+  expect(metrics.saving).toBe(Math.round((lifted * tool._testing.savingFor('v') - birdsInSinkingAir(ui) * 0.1) / followers * 100) || 0);
   expect(metrics.saving).toBeLessThanOrEqual(Math.round(tool._testing.savingFor('v') * 100));
   return metrics;
 }
+// Each bird has one shadow, 13 x 3.4 at (+3, +12). A big flock or a narrow
+// screen shrinks the whole bird, shadow included.
 function paintedBirds(ui) {
-  return ui.context.operations.filter(op => op[0] === 'ellipse' && op[3] === 13 && op[4] === 3.4)
-    .map(op => ['bird', op[1] - 3, op[2] - 12]);
+  return ui.context.operations.filter(op => op[0] === 'ellipse' && Math.abs(op[4] / op[3] - 3.4 / 13) < 1e-9)
+    .map(op => ['bird', op[1] - 3 * op[3] / 13, op[2] - 12 * op[3] / 13]);
 }
 // Bird paths live inside their canvas transform scopes. HUD rounded corners and
 // energy-bar borders use the same path method in screen coordinates; resizing
@@ -115,23 +126,20 @@ afterEach(async () => {
 });
 
 describe('V-formation responsive semantic readout', () => {
-  it('groups the scene in a named figure with visible captions, definition-list metrics and a labelled native meter', () => {
+  it('groups the scene in a named figure with visible captions and definition-list metrics', () => {
     const first = mount(), second = mount({}, { dark: true });
     for (const ui of [first, second]) {
       const figure = ui.element('data-formation-figure'), caption = ui.element('data-formation-readout');
-      const title = ui.element('data-formation-readout-title'), meter = ui.element('data-formation-efficiency-meter');
+      const title = ui.element('data-formation-readout-title');
       expect(figure.tagName).toBe('FIGURE'); expect(caption.tagName).toBe('FIGCAPTION');
       expect(caption.closest('figure')).toBe(figure); expect(figure.contains(ui.canvas)).toBe(true);
       expect(figure.getAttribute('aria-labelledby')).toBe(title.id); expect(title.textContent.trim()).not.toBe('');
       expect(caption.compareDocumentPosition(ui.canvas) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      for (const metric of ['efficiency', 'saving', 'rotations']) {
+      for (const metric of ['lifted', 'saving', 'rotations']) {
         const value = ui.element('data-formation-' + metric);
         expect(value.tagName).toBe('DD'); expect(value.closest('dl')).not.toBeNull();
         expect(value.previousElementSibling.tagName).toBe('DT'); expect(value.previousElementSibling.textContent.trim()).not.toBe('');
       }
-      expect(meter.tagName).toBe('METER'); expect([meter.min, meter.max]).toEqual([0, 100]);
-      const meterLabel = ui.host.querySelector('[id="' + meter.getAttribute('aria-labelledby') + '"]');
-      expect(meterLabel).not.toBeNull(); expect(meterLabel.textContent).toMatch(/efficiency/i);
       expect(caption.querySelector('[role="status"],[role="alert"],[role="log"],[aria-live="polite"],[aria-live="assertive"]')).toBeNull();
       expectFormationMetrics(ui);
     }
@@ -154,15 +162,16 @@ describe('V-formation responsive semantic readout', () => {
     expect(key.textContent).toMatch(/behind/i);
   });
 
-  it('keeps the semantic meter and follower saving synchronized across arrangements, keyboard edits and passive resize', () => {
+  it('keeps the count of helped birds and their saving synchronized across arrangements, keyboard edits and passive resize', () => {
     const ui = mount(), saved = structuredClone(ui.state);
-    expect(expectFormationMetrics(ui)).toMatchObject({ efficiency: 0, saving: 0 });
-    ui.auto(); expect(expectFormationMetrics(ui)).toMatchObject({ efficiency: 100, saving: 22 });
+    // The flock starts in single file, where every follower works harder.
+    expect(expectFormationMetrics(ui)).toMatchObject({ lifted: '0 of 8', saving: -10 });
+    ui.auto(); expect(expectFormationMetrics(ui)).toMatchObject({ lifted: '8 of 8', saving: 22 });
     ui.select(1); ui.range('x', 100); ui.range('y', 0);
-    expect(expectFormationMetrics(ui).efficiency).toBeLessThan(100);
+    expect(expectFormationMetrics(ui).saving).toBeLessThan(22);
     ui.key('ArrowLeft'); expectFormationMetrics(ui);
     const before = readFormationMetrics(ui); width = 280; drive(); expect(readFormationMetrics(ui)).toEqual(before);
-    ui.scatter(); expect(expectFormationMetrics(ui)).toMatchObject({ efficiency: 0, saving: 0 });
+    ui.scatter(); expect(expectFormationMetrics(ui)).toMatchObject({ lifted: '0 of 8', saving: 0 });
     expect(ui.writes).toEqual([]); expect(ui.state).toEqual(saved); expect(ui.announce).not.toHaveBeenCalled();
   });
 
@@ -196,7 +205,7 @@ describe('V-formation responsive semantic readout', () => {
 
 describe('V-formation keyboard and native positioning', () => {
   it('offers named native controls, visible instructions and uniquely associated descriptions', () => {
-    const first = mount(), second = mount();
+    const first = mount(), second = mount(); first.scatter();
     const descriptions = first.canvas.getAttribute('aria-describedby').split(' ');
     expect(descriptions.every(id => first.host.querySelector('[id="' + id + '"]'))).toBe(true);
     expect(second.canvas.getAttribute('aria-describedby')).not.toBe(first.canvas.getAttribute('aria-describedby'));
@@ -215,7 +224,7 @@ describe('V-formation keyboard and native positioning', () => {
 
   it('moves the chosen bird coarsely and finely without changing other birds, saved notes or focus', () => {
     const ui = mount(), saved = structuredClone(ui.state);
-    ui.select(1); ui.canvas.focus();
+    ui.scatter(); ui.select(1); ui.canvas.focus();
     expect(ui.key('ArrowRight').defaultPrevented).toBe(true); ui.key('ArrowUp'); ui.key('ArrowLeft', { shiftKey: true });
     expect(ui.position.textContent).toContain('Bird 2: 54% from the left, 45% from the top');
     drive(); expect(ui.point()).toEqual({ x: 28 + 0.54 * 564, y: 92 + 0.45 * 248 });
@@ -229,7 +238,7 @@ describe('V-formation keyboard and native positioning', () => {
     const right = ui.element('data-formation-move', 'right'); right.focus(); ui.click('data-formation-move', 'right');
     expect(document.activeElement).toBe(right);
     expect(ui.position.textContent).toContain('Bird 3: 85% from the left, 20% from the top');
-    expect(ui.status.textContent).toContain('Formation efficiency:');
+    expect(ui.status.textContent).toMatch(/This bird is (not )?in (the )?rising air/);
     ui.click('data-formation-focus'); expect(document.activeElement).toBe(ui.canvas);
     drive(); expect(ui.point()).toEqual({ x: 28 + 0.85 * 564, y: 92 + 0.2 * 248 });
   });
@@ -260,11 +269,14 @@ describe('V-formation keyboard and native positioning', () => {
 
   it('provides the upwash partner and leader cost in the nonvisual readout', () => {
     const ui = mount(); ui.auto(); ui.select(1);
-    expect(ui.position.textContent).toContain('Follower: in the upwash of bird 1.');
-    expect(ui.position.textContent).toContain('Formation efficiency: 100%.');
-    ui.range('x', 100); ui.range('y', 0);
-    expect(ui.position.textContent).toContain('outside the model’s upwash zones');
-    ui.select(0); expect(ui.position.textContent).toContain('Leader: pays the full flight cost.');
+    expect(ui.position.textContent).toContain('This bird is in the rising air behind bird 1.');
+    ui.range('x', 45); ui.range('y', 100);
+    expect(ui.position.textContent).toContain('This bird is not in rising air.');
+    ui.select(0); expect(ui.position.textContent).toContain('Leader: no bird ahead helps it.');
+    // The bird in front leads, so the job moves with it.
+    ui.select(1); ui.range('x', 100);
+    expect(ui.position.textContent).toContain('Leader: no bird ahead helps it.');
+    ui.select(0); expect(ui.position.textContent).not.toContain('Leader');
   });
 
   it.each([1, 2])('maps resized pointer dragging to the same positions as native controls at DPR %s', dpr => {
@@ -352,8 +364,8 @@ describe('V-formation still-frame interaction', () => {
     const pose = paintedBirdPose(ui);
     expect(pose.length).toBeGreaterThan(0);
     const energy = ui.context.operations.filter(op => op[0] === 'fillRect' && op[4] === 3).map(op => op[3]);
-    expect(description).toContain('in the upwash of bird 1');
-    expect(description).toContain('Formation efficiency: 100%');
+    expect(description).toContain('in the rising air behind bird 1');
+    expect(expectFormationMetrics(ui).lifted).toBe('8 of 8');
     width = 260; drive();
     expect(ui.position.textContent).toBe(description);
     const resizedPose = paintedBirdPose(ui);
@@ -369,10 +381,10 @@ describe('V-formation still-frame interaction', () => {
   it('establishes fresh model geometry only when a new flock is explicitly arranged', () => {
     width = 1000; const ui = mount(); ui.auto(); width = 260; drive();
     ui.auto(); ui.select(1); drive();
-    expect(ui.position.textContent).toContain('in the upwash of bird 1');
-    expect(ui.position.textContent).toContain('Formation efficiency: 100%');
+    expect(ui.position.textContent).toContain('in the rising air behind bird 1');
+    expect(expectFormationMetrics(ui).lifted).toBe('8 of 8');
     ui.scatter(); ui.range('x', 35); ui.range('y', 42); drive();
-    expect(ui.position.textContent).toContain('in the upwash of bird 1');
+    expect(ui.position.textContent).toContain('in the rising air behind bird 1');
   });
 
   it('keeps the new canvas loop alive when the previous canvas is removed in the same task', async () => {
@@ -383,7 +395,7 @@ describe('V-formation still-frame interaction', () => {
     expect(ui.canvas).not.toBe(oldCanvas);
     await act(async () => {});
     const newContext = ui.context, newPaints = newContext.paints, oldPaints = oldContext.paints;
-    ui.key('ArrowRight'); drive(3);
+    ui.scatter(); ui.key('ArrowRight'); drive(3);
     expect(newContext.paints).toBeGreaterThan(newPaints);
     const writes = ui.writes.length, awards = ui.award.mock.calls.length;
     act(() => oldFrame(999));
@@ -407,8 +419,7 @@ describe('V-formation still-frame interaction', () => {
     const ui = mount(); drive(2); const initial = ui.context.paints;
     drive(4); expect(ui.context.paints).toBe(initial);
     ui.scatter(); ui.auto(); drive(); expect(ui.context.paints).toBe(initial + 1);
-    expect(ui.element('data-formation-efficiency').textContent.trim()).toBe('100%');
-    expect(ui.element('data-formation-efficiency-meter').value).toBe(100);
+    expect(ui.element('data-formation-lifted').textContent.trim()).toBe('8 of 8');
     const old = ui.point(); ui.key('ArrowLeft'); drive(); expect(ui.context.paints).toBe(initial + 2); expect(ui.point()).not.toEqual(old);
     drive(4); expect(ui.context.paints).toBe(initial + 2);
   });
@@ -434,8 +445,16 @@ describe('V-formation still-frame interaction', () => {
     expect(ui.element('data-formation-pause').getAttribute('aria-pressed')).toBe('false');
   });
 
-  it('awards a perfect formation once despite repeated arrangement and selection repaints', () => {
+  it('waits to award a perfect formation until all three places near the leader are tested', () => {
     const ui = mount({ perfectVFormed: false }); ui.auto(); drive();
+    expect(ui.award).not.toHaveBeenCalled(); expect(ui.state.perfectVFormed).toBe(false);
+    ui.set({ vPlaces: { behind: true, side: true } }); drive(); expect(ui.award).not.toHaveBeenCalled();
+    ui.set({ vPlaces: { behind: true, side: true, beside: true } }); ui.auto(); drive();
+    expect(ui.award).toHaveBeenCalledTimes(1); expect(ui.state.perfectVFormed).toBe(true);
+  });
+
+  it('awards a perfect formation once despite repeated arrangement and selection repaints', () => {
+    const ui = mount({ perfectVFormed: false, vPlaces: { behind: true, side: true, beside: true } }); ui.auto(); drive();
     expect(ui.award).toHaveBeenCalledTimes(1); expect(ui.state.perfectVFormed).toBe(true);
     ui.select(1); drive(); ui.auto(); drive(); ui.select(2); drive();
     expect(ui.award).toHaveBeenCalledTimes(1);

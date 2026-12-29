@@ -78,6 +78,52 @@
             "kind": "manual",
             "resourceRef": "trg-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "trg-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "trg-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "trg-visual-anatomy-scale",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "trg-visual-sight-unit",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "trg-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "trg-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "trg-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "trg-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "trg-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "trg-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "trg-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -219,6 +265,94 @@
                   "anchorX": 76,
                   "anchorY": 50
                 }
+              ],
+              "explore": {
+                "imageHash": "img-6i7-b71ac9dd",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "angle-theta",
+                  "x": 24,
+                  "y": 68,
+                  "label": "Reference angle θ & Adjacent",
+                  "description": "Every trig ratio depends on which acute angle θ you stand at—the blue leg next to θ is Adjacent.",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "cofunction-comp"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "cofunction-comp"
+                  },
+                  "practice": {
+                    "question": "What changes when you choose the other acute angle in a right triangle?",
+                    "first": "The opposite and adjacent legs swap roles.",
+                    "second": "The hypotenuse becomes a leg.",
+                    "correctIndex": 0,
+                    "hint": "The hypotenuse always faces the right angle."
+                  },
+                  "reading": {
+                    "resourceRef": "trg-reading",
+                    "cue": "Stand at your chosen acute angle",
+                    "glossaryRef": "trg-glossary",
+                    "term": "Triangle Legs"
+                  }
+                },
+                {
+                  "id": "opposite-leg",
+                  "x": 51,
+                  "y": 48,
+                  "label": "Opposite leg (across from θ)",
+                  "description": "The green vertical side sits directly across from θ—opposite for θ, yet adjacent for the top complementary angle!",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "inverse-sine-ladder"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "inverse-sine-ladder"
+                  },
+                  "practice": {
+                    "question": "A ladder makes an angle with the ground. Which length is opposite that angle?",
+                    "first": "The vertical height reached",
+                    "second": "The ladder itself",
+                    "correctIndex": 0,
+                    "hint": "The opposite side does not touch the chosen angle."
+                  },
+                  "reading": {
+                    "resourceRef": "trg-reading",
+                    "cue": "switch to the other acute corner"
+                  }
+                },
+                {
+                  "id": "soh-cah-toa",
+                  "x": 77,
+                  "y": 50,
+                  "label": "SOH-CAH-TOA ratio bars",
+                  "description": "Color-coded bars pair Opposite/Hypotenuse (sin), Adjacent/Hypotenuse (cos), and Opposite/Adjacent (tan).",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "special-30-60-90"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "special-30-60-90"
+                  },
+                  "practice": {
+                    "question": "You know the adjacent leg and hypotenuse. Which ratio uses them directly?",
+                    "first": "Cosine",
+                    "second": "Tangent",
+                    "correctIndex": 0,
+                    "hint": "Check which ratio puts the hypotenuse underneath the adjacent length."
+                  },
+                  "reading": {
+                    "resourceRef": "trg-reading",
+                    "cue": "Use SOH-CAH-TOA",
+                    "glossaryRef": "trg-glossary",
+                    "term": "SOH-CAH-TOA"
+                  }
+                }
               ]
             },
             {
@@ -250,6 +384,84 @@
                   "position": "top-right",
                   "anchorX": 81,
                   "anchorY": 48
+                }
+              ],
+              "explore": {
+                "imageHash": "img-58j-3cf1a9c4",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "shared-angle",
+                  "x": 22,
+                  "y": 72,
+                  "label": "Shared acute angle θ",
+                  "description": "All three nested right triangles share angle θ and a 90° corner, making them similar by AA.",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "similar-scaling"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "similar-scaling"
+                  },
+                  "practice": {
+                    "question": "Why are the nested right triangles similar?",
+                    "first": "Their hypotenuses are equal.",
+                    "second": "They share two angles.",
+                    "correctIndex": 1,
+                    "hint": "Look for the right angle and the marked acute angle."
+                  }
+                },
+                {
+                  "id": "scaled-2x",
+                  "x": 58,
+                  "y": 56,
+                  "label": "2× scaled opposite leg",
+                  "description": "Doubling the triangle doubles both opposite and hypotenuse, so their ratio stays completely unchanged.",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "similar-scaling"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "similar-scaling"
+                  },
+                  "practice": {
+                    "question": "The ratio of opposite to hypotenuse was 3/5. What is it after every length doubles?",
+                    "first": "6/5",
+                    "second": "6/10",
+                    "correctIndex": 1,
+                    "hint": "Scale both lengths in the fraction."
+                  }
+                },
+                {
+                  "id": "scaled-3x",
+                  "x": 81,
+                  "y": 34,
+                  "label": "3× scaled triangle",
+                  "description": "Because every similar triangle shares the same side ratios, sin(θ), cos(θ), and tan(θ) depend ONLY on angle θ.",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "similar-scaling"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "similar-scaling"
+                  },
+                  "practice": {
+                    "question": "All sides triple. What happens to the tangent of the same angle?",
+                    "first": "It stays the same.",
+                    "second": "It triples.",
+                    "correctIndex": 0,
+                    "hint": "Write the new ratio with a factor of 3 on both sides of the fraction."
+                  },
+                  "reading": {
+                    "resourceRef": "trg-reading",
+                    "cue": "Triple a 3-4-5 right triangle",
+                    "glossaryRef": "trg-glossary",
+                    "term": "Similarity"
+                  }
                 }
               ]
             }
@@ -352,6 +564,66 @@
                   "anchorX": 68,
                   "anchorY": 65
                 }
+              ],
+              "explore": {
+                "imageHash": "img-c2f-48c626f1",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "depression-angle",
+                  "x": 31,
+                  "y": 34,
+                  "label": "Angle of depression (horizontal)",
+                  "description": "Measured downward strictly from the lighthouse’s dashed HORIZONTAL sightline—never from the vertical wall!",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "elevation-depression"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "elevation-depression"
+                  },
+                  "practice": {
+                    "question": "Where does the angle of depression begin?",
+                    "first": "At the vertical tower wall",
+                    "second": "At a horizontal through the observer",
+                    "correctIndex": 1,
+                    "hint": "Look for the dashed line at eye level."
+                  },
+                  "reading": {
+                    "resourceRef": "trg-reading",
+                    "cue": "depression from a tower"
+                  }
+                },
+                {
+                  "id": "elevation-angle",
+                  "x": 68,
+                  "y": 66,
+                  "label": "Angle of elevation (equal)",
+                  "description": "Parallel horizontal sightlines create equal alternate interior angles, so elevation from the boat equals depression from the tower.",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "elevation-depression"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "elevation-depression"
+                  },
+                  "practice": {
+                    "question": "The downward angle is 22°. What angle does the boat measure above horizontal?",
+                    "first": "68°",
+                    "second": "22°",
+                    "correctIndex": 1,
+                    "hint": "The same sightline crosses two parallel horizontal lines."
+                  },
+                  "reading": {
+                    "resourceRef": "trg-reading",
+                    "cue": "Always measure an angle of elevation",
+                    "glossaryRef": "trg-glossary",
+                    "term": "Elevation"
+                  }
+                }
               ]
             },
             {
@@ -383,6 +655,62 @@
                   "position": "top-right",
                   "anchorX": 59,
                   "anchorY": 29
+                }
+              ],
+              "explore": {
+                "imageHash": "img-8tb-68a5a26b",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "unit-circle-tri",
+                  "x": 29,
+                  "y": 44,
+                  "label": "Unit Circle triangle (r = 1)",
+                  "description": "With hypotenuse r = 1, the horizontal leg is x = cos(θ) and the vertical leg is y = sin(θ), so cos²θ + sin²θ = 1.",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "unit-circle-pyth"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "unit-circle-pyth"
+                  },
+                  "practice": {
+                    "question": "At a point in the first quadrant, which coordinate gives cosine?",
+                    "first": "Horizontal x",
+                    "second": "Vertical y",
+                    "correctIndex": 0,
+                    "hint": "Divide the adjacent leg by the radius of 1."
+                  },
+                  "reading": {
+                    "resourceRef": "trg-reading",
+                    "cue": "Place a right triangle inside a unit circle",
+                    "glossaryRef": "trg-glossary",
+                    "term": "Unit Circle"
+                  }
+                },
+                {
+                  "id": "sine-wave-height",
+                  "x": 68,
+                  "y": 48,
+                  "label": "Sine wave traces height y",
+                  "description": "As the red point rotates around the circle, its vertical height sin(θ) smoothly traces out the green sine wave.",
+                  "check": {
+                    "resourceRef": "trg-quiz",
+                    "itemKey": "unit-circle-pyth"
+                  },
+                  "explain": {
+                    "resourceRef": "trg-frames",
+                    "itemKey": "unit-circle-pyth"
+                  },
+                  "practice": {
+                    "question": "At the very top of the unit circle, what height should the sine graph show?",
+                    "first": "0",
+                    "second": "1",
+                    "correctIndex": 1,
+                    "hint": "Read the point’s vertical coordinate."
+                  }
                 }
               ]
             }
@@ -631,7 +959,15 @@
               "It increases by a factor of 16 because area grows with the square of the scale"
             ],
             "correctAnswer": "It stays exactly 0.60 because similar triangles keep identical side ratios for θ",
-            "conceptLabel": "similarity invariance of trigonometric ratios"
+            "conceptLabel": "similarity invariance of trigonometric ratios",
+            "studyKey": "similar-scaling",
+            "optionFeedback": [
+              "Both the opposite side AND the hypotenuse multiply by 4, so the factor of 4 cancels out in the fraction!",
+              "The numerator scales by 4 right along with the denominator: 24 / 40 still simplifies to 6 / 10 = 0.60.",
+              "Spot on! Scaling creates similar right triangles (AA), so sin(θ) = 6/10 = 24/40 = 0.60 stays completely invariant.",
+              "Area scales by 4² = 16, but trig ratios compare two linear lengths so the scale factor cancels."
+            ],
+            "transferPrompt": "A 3-4-5 right triangle is scaled by 10 to a 30-40-50 triangle. Verify that tan(θ) for the smallest angle stays identical."
           },
           {
             "type": "mcq",
@@ -643,7 +979,15 @@
               "5/12, because angle B lies directly next to the shortest leg of triangle ABC"
             ],
             "correctAnswer": "5/13, because A and B are complementary so sin(A) equals cos(B) directly",
-            "conceptLabel": "complementary cofunction identity sin a equals cos b"
+            "conceptLabel": "complementary cofunction identity sin a equals cos b",
+            "studyKey": "cofunction-comp",
+            "optionFeedback": [
+              "Exactly! The side opposite angle A (length 5) is adjacent to complementary angle B, so cos(B) = sin(A) = 5/13.",
+              "12/13 is cos(A) and sin(B)—for cos(B), use the leg ADJACENT to B, which is the same leg opposite A (5).",
+              "13/5 is larger than 1, which is impossible for cosine of an acute angle in a right triangle.",
+              "5/12 is tan(A), not cos(B)—cosine divides adjacent leg by hypotenuse (13)."
+            ],
+            "transferPrompt": "If cos(35°) ≈ 0.819, what acute angle θ has sin(θ) ≈ 0.819 without using a calculator?"
           },
           {
             "type": "mcq",
@@ -655,7 +999,15 @@
               "sin^-1(8/10), because 8 is opposite angle θ and the 10-foot ladder is the hypotenuse"
             ],
             "correctAnswer": "sin^-1(8/10), because 8 is opposite angle θ and the 10-foot ladder is the hypotenuse",
-            "conceptLabel": "inverse trig to find unknown angle from opposite and hypotenuse"
+            "conceptLabel": "inverse trig to find unknown angle from opposite and hypotenuse",
+            "studyKey": "inverse-sine-ladder",
+            "optionFeedback": [
+              "Regular sin() takes an ANGLE and outputs a ratio—when you know the side ratio and need the angle, use INVERSE sin⁻¹!",
+              "Careful: the 10-foot ladder is the slanted HYPOTENUSE, not the flat adjacent base—use Opposite / Hypotenuse (sine).",
+              "The 8-foot vertical wall is ACROSS from (opposite) the ground angle θ, not adjacent to it.",
+              "Spot on! Opposite (8 ft) over Hypotenuse (10 ft) uses sine, and solving for angle θ uses sin⁻¹(8/10)."
+            ],
+            "transferPrompt": "If you know a ramp rises 2 feet vertically over a 24-foot horizontal ground run (adjacent), which inverse trig function finds the ramp’s angle?"
           },
           {
             "type": "mcq",
@@ -667,7 +1019,15 @@
               "158°, because parallel horizontal sightlines make the two angles supplementary"
             ],
             "correctAnswer": "22°, because parallel horizontal sightlines form equal alternate interior angles",
-            "conceptLabel": "angle of depression equals angle of elevation"
+            "conceptLabel": "angle of depression equals angle of elevation",
+            "studyKey": "elevation-depression",
+            "optionFeedback": [
+              "68° is the angle against the vertical tower wall—both elevation and depression are measured strictly from HORIZONTAL sightlines!",
+              "Yes! The two parallel horizontal sightlines make the angle of depression and angle of elevation equal alternate interior angles (22°).",
+              "Alternate interior angles between parallel lines are equal—never doubled.",
+              "158° is obtuse—an angle of elevation up to a lighthouse beacon is acute and matches 22°."
+            ],
+            "transferPrompt": "A pilot looks down from horizontal at a 15° angle of depression toward a runway beacon. What angle of elevation does the runway sensor measure up to the plane?"
           },
           {
             "type": "mcq",
@@ -679,7 +1039,15 @@
               "28 meters, because doubling the hypotenuse gives the leg across from 30°"
             ],
             "correctAnswer": "7 meters, because sin(30°) = 1/2 so the opposite leg is half the hypotenuse",
-            "conceptLabel": "special right triangle 30-60-90 exact side ratios"
+            "conceptLabel": "special right triangle 30-60-90 exact side ratios",
+            "studyKey": "special-30-60-90",
+            "optionFeedback": [
+              "Spot on! In a 30°–60°–90° triangle, sin(30°) = 1/2, so the side opposite 30° is half of 14 m = 7 m.",
+              "Multiplying by √3 gives a side longer than the hypotenuse (14 m), which is impossible for a leg!",
+              "Dividing by √2 belongs to an isosceles 45°–45°–90° triangle, not 30°–60°–90°.",
+              "A right triangle’s leg can never be longer than its hypotenuse—divide 14 by 2 instead of doubling."
+            ],
+            "transferPrompt": "In that same 30°–60°–90° triangle with hypotenuse 14 m and short leg 7 m, what is the exact length of the leg opposite 60°?"
           },
           {
             "type": "mcq",
@@ -691,7 +1059,15 @@
               "3/5, because every Quadrant I angle has identical horizontal and vertical legs"
             ],
             "correctAnswer": "4/5, from cos²θ + sin²θ = 1 using the matching 3-4-5 right triangle legs",
-            "conceptLabel": "unit circle pythagorean identity cos squared plus sin squared equals 1"
+            "conceptLabel": "unit circle pythagorean identity cos squared plus sin squared equals 1",
+            "studyKey": "unit-circle-pyth",
+            "optionFeedback": [
+              "Use the Pythagorean identity cos²θ + sin²θ = 1 (squares add to 1), not cos θ + sin θ = 1!",
+              "5/3 is greater than 1, so it cannot lie on a circle of radius 1.",
+              "Exactly! (3/5)² + sin²θ = 1 ⇒ sin²θ = 16/25 ⇒ sin(θ) = 4/5 in Quadrant I.",
+              "x and y are equal only at 45° (√2/2, √2/2)—here x = 3/5 gives y = 4/5."
+            ],
+            "transferPrompt": "On the Unit Circle in Quadrant I, if sin(θ) = 5/13, use cos²θ + sin²θ = 1 to find cos(θ)."
           },
           {
             "type": "shortAnswer",
@@ -726,22 +1102,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Because both right triangles share a 90° angle and acute angle ____, they are similar by AA, so their ____ ratio stays equal."
+            "text": "Because both right triangles share a 90° angle and acute angle ____, they are similar by AA, so their ____ ratio stays equal.",
+            "studyKey": "similar-scaling"
           },
           {
-            "text": "Relative to angle ____, the known side ____ is ____ and the unknown side ____ is ____, so I use the ____ ratio."
+            "text": "Relative to angle ____, the known side ____ is ____ and the unknown side ____ is ____, so I use the ____ ratio.",
+            "studyKey": "special-30-60-90"
           },
           {
-            "text": "Since I know the ____ and ____ sides and need the angle θ, I apply inverse ____: θ = ____."
+            "text": "Since I know the ____ and ____ sides and need the angle θ, I apply inverse ____: θ = ____.",
+            "studyKey": "inverse-sine-ladder"
           },
           {
-            "text": "Because angles A and B are complementary (A + B = 90°), the side opposite A is ____ to B, proving sin(A) = ____."
+            "text": "Because angles A and B are complementary (A + B = 90°), the side opposite A is ____ to B, proving sin(A) = ____.",
+            "studyKey": "cofunction-comp"
           },
           {
-            "text": "Measuring strictly from the horizontal sightline, the angle of depression (____°) equals the angle of ____ by alternate interior angles."
+            "text": "Measuring strictly from the horizontal sightline, the angle of depression (____°) equals the angle of ____ by alternate interior angles.",
+            "studyKey": "elevation-depression"
           },
           {
-            "text": "On the Unit Circle (r = 1), the radius forms a right triangle with legs x = ____ and y = ____, proving cos²θ + sin²θ = ____."
+            "text": "On the Unit Circle (r = 1), the radius forms a right triangle with legs x = ____ and y = ____, proving cos²θ + sin²θ = ____.",
+            "studyKey": "unit-circle-pyth"
           }
         ],
         "rubric": "| Criteria | 1 — Setup Mismatch | 3 — Partial Trig Model | 5 — Precise Geometric Modeler |\n|---|---|---|---|\n| Diagram & Ratio Selection | Confuses O/A/H or mixes regular vs. inverse trig | Picks correct ratio but omits units or horizontal reference | Labels O, A, H accurately relative to θ, selects sin/cos/tan or inverse correctly, and checks degree mode |\n| Similarity & Proof Rigor | Computes answer with no geometric reason | Cites SOH-CAH-TOA without proving why it holds | Justifies with AA similarity, complementary cofunctions, alternate interior angles, or cos²θ + sin²θ = 1 |"

@@ -68,7 +68,7 @@ function _ensurePersonaChatA11yCss() {
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) { color-scheme: dark; color: #f1f5f9 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(div,section,article,aside,header,footer,details,p,span)[class*="bg-"]:not([role="button"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #1e293b !important; background-image: none !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-emerald-50"],[class*="bg-amber-50"],[class*="bg-rose-50"],[class*="bg-purple-50"],[class*="bg-blue-50"]):not(button):not([role="button"]):not(input):not(textarea):not(select) { background-color: #0f172a !important; border-color: #475569 !important; color: #f1f5f9 !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div) { color: #f1f5f9 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: #f1f5f9 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) span.bg-yellow-200 { background-color: #facc15 !important; color: #020617 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-purple-700,.text-purple-800) { color: #c7d2fe !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(.text-emerald-700,.text-emerald-800,.text-teal-700,.text-teal-800) { color: #a7f3d0 !important; }',
@@ -87,9 +87,9 @@ function _ensurePersonaChatA11yCss() {
     '  /* Wave 30B: High Contrast Mode & High Contrast Reading Theme */',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) { color-scheme: dark; color: #ffffff !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(div,section,article,aside,header,footer,details,p,span)[class*="bg-"]:not([role="button"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #000000 !important; background-image: none !important; border: 2px solid #ffffff !important; color: #ffffff !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div) { color: #ffffff !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,legend,summary,div) { color: #ffffff !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) span.bg-yellow-200 { background-color: #ffff00 !important; color: #000000 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,summary) { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,summary,legend) { color: #ffff00 !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) { background-color: #ffff00 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) * { color: #000000 !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
@@ -431,15 +431,30 @@ function PersonaRoleSwap(props) {
       {typeof props.onBack === 'function' && <button type="button" onClick={props.onBack} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{label('back', 'Back to interview')}</button>}
     </div>
     <p className="mt-1 text-xs leading-relaxed text-slate-600">{label('intro', 'Pick a question. Answer it the way {name} would, in their voice, and back it up with evidence from the source.', { name: names.join(' & ') })}</p>
-    {excerpt && <details className="mt-2 rounded-lg border border-teal-200 bg-teal-50/60 p-2 text-xs text-slate-800">
-      <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-1">{label('source', 'Read the source passage')}{indexedSource && indexedSource.paragraphs.length > 0 ? ' (¶1–¶' + indexedSource.paragraphs.length + ')' : ''}</summary>
+    {excerpt && <details data-persona-role-swap-source="true" onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="mt-2 rounded-lg border border-teal-200 bg-teal-50/60 p-2 text-xs text-slate-800">
+      <summary className="cursor-pointer font-bold text-teal-900 min-h-11 flex items-center py-1">{label('source', 'Read the source passage')}{indexedSource && indexedSource.paragraphs.length > 0 ? ' (¶1–¶' + indexedSource.paragraphs.length + ')' : ''}</summary>
       <div data-persona-role-swap-passage tabIndex={0} role="region" aria-label={label('source', 'Read the source passage')} className="mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 space-y-2">
         {indexedSource && indexedSource.paragraphs.length > 0 ? indexedSource.paragraphs.map(function (para) {
           return <p key={para.index} className="leading-relaxed"><span className="me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900">{para.tag}</span>{para.text}</p>;
         }) : excerpt}
       </div>
     </details>}
-    <div role="group" aria-labelledby={baseId + '-title'} className="mt-3 flex flex-wrap gap-2">
+    <div role="group" data-role-swap-question-group="true" aria-labelledby={baseId + '-title'} onKeyDown={function (e) {
+      if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      var btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(function (b) { return !b.hidden && !b.closest('[hidden], [inert]'); });
+      var cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      var rtl = false;
+      try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+      var nextIdx = cur;
+      if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = btns.length - 1;
+      else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) nextIdx = (cur + 1) % btns.length;
+      else nextIdx = (cur - 1 + btns.length) % btns.length;
+      e.preventDefault();
+      btns[nextIdx]?.focus();
+    }} className="mt-3 flex flex-wrap gap-2">
       {questions.map(function (q) {
         var done = Boolean(answers[q.id] && String(answers[q.id].answer || '').trim());
         var text = q.own ? (String((answers[q.id] || {}).question || '').trim() || label('own_question', 'Your own question')) : q.text;
@@ -479,7 +494,7 @@ function PersonaRoleSwap(props) {
         <div className="flex flex-wrap items-center gap-2 font-bold">
           <span>{readiness.ready ? '✓ Ready to save' : 'Readiness check'}</span>
           <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 tabular-nums">{readiness.totalWords} words</span>
-          {excerpt && <span className={'rounded-full px-2 py-0.5 border ' + (readiness.verifiedQuoteCount > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800')}>
+          {excerpt && <span className={'rounded-full px-2 py-0.5 border ' + (readiness.verifiedQuoteCount > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900')}>
             {readiness.verifiedQuoteCount > 0 ? ('✓ ' + readiness.verifiedQuoteCount + ' verified quote' + (readiness.verifiedQuoteCount === 1 ? '' : 's')) : 'Add a source quote'}
           </span>}
         </div>
@@ -1006,7 +1021,7 @@ function PersonaChatView(props) {
         <div role="status" data-persona-preflight-nudge className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <p className="font-bold leading-relaxed">{personaState.preflightNudge.nudge}</p>
-            <button type="button" aria-label={inquiryLabel('dismiss_coaching_nudge_aria', 'Dismiss coaching nudge')} onClick={function () { if (typeof setPersonaState === 'function') setPersonaState(function (p) { return Object.assign({}, p, { preflightNudge: null }); }); }} className="shrink-0 rounded px-1.5 py-0.5 font-bold text-amber-800 hover:bg-amber-100">×</button>
+            <button type="button" aria-label={inquiryLabel('dismiss_coaching_nudge_aria', 'Dismiss coaching nudge')} onClick={function () { if (typeof setPersonaState === 'function') setPersonaState(function (p) { return Object.assign({}, p, { preflightNudge: null }); }); try { document.getElementById(id)?.focus(); } catch (_) {} }} className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded font-bold text-amber-800 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700">×</button>
           </div>
           {Array.isArray(personaState.preflightNudge.stems) && personaState.preflightNudge.stems.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
@@ -1014,6 +1029,7 @@ function PersonaChatView(props) {
                 return <button type="button" key={sIdx} onClick={function () {
                   setPersonaInput(stem);
                   if (typeof setPersonaState === 'function') setPersonaState(function (p) { return Object.assign({}, p, { preflightNudge: null }); });
+                  try { document.getElementById(id)?.focus(); } catch (_) {}
                 }} className="min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-start text-xs font-semibold text-amber-950 hover:bg-amber-100">
                   {stem}
                 </button>;
@@ -1049,21 +1065,37 @@ function PersonaChatView(props) {
             disabled: busy,
             label: composerLabel('dictate', 'Dictate'),
             onTranscript: function (spoken) {
-              var prev = String(value || '').trimEnd();
-              var merged = ((prev ? prev + ' ' : '') + spoken).slice(0, 2000);
+              var clean = String(spoken || '').trim();
+              if (!clean) return;
+              var prev = String(value || '');
+              var el = typeof document !== 'undefined' ? document.getElementById(id) : null;
+              var hasExplicitCaret = !personaAutoSend && el && Number.isInteger(el.selectionStart) && Number.isInteger(el.selectionEnd) && ((typeof document !== 'undefined' && document.activeElement === el) || el.selectionStart > 0 || el.selectionEnd > 0);
+              var start = hasExplicitCaret ? Math.max(0, Math.min(prev.length, el.selectionStart)) : prev.length;
+              var end = hasExplicitCaret ? Math.max(start, Math.min(prev.length, el.selectionEnd)) : start;
+              var before = prev.slice(0, start);
+              var after = prev.slice(end);
+              var lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+              var trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+              var merged = (before + lead + clean + trail + after).slice(0, 2000);
               setPersonaInput(merged);
               if (personaAutoSend && merged.trim() && !busy && !personaStudentTextAiOff) {
                 var crisis = _pcScreenCrisis(merged, { onSafetyFlag: props.onSafetyFlag || props.handleAiSafetyFlag || null, source: panel ? 'persona_panel_dictate' : 'persona_single_dictate' });
                 if (crisis) { setPersonaCrisisBanner(crisis.message); return; }
                 if (panel) { if (typeof handlePanelChatSubmit === 'function') handlePanelChatSubmit(merged); }
                 else if (typeof handlePersonaChatSubmit === 'function') handlePersonaChatSubmit(merged);
+              } else if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+                var caretPos = Math.min(merged.length, before.length + lead.length + clean.length);
+                window.requestAnimationFrame(function () {
+                  if (!el.isConnected) return;
+                  try { el.focus(); if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos); } catch (_) {}
+                });
               }
             },
           })}
         </div>
         <div className="flex items-center gap-2">
           {value.trim().length > 0 && !busy && (
-            <button type="button" data-persona-clear-draft onClick={() => setPersonaInput('')}
+            <button type="button" data-persona-clear-draft onClick={() => { setPersonaInput(''); try { document.getElementById(id)?.focus(); } catch (_) {} }}
               className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
               {composerLabel('clear', 'Clear')}
             </button>
@@ -1316,6 +1348,14 @@ function PersonaChatView(props) {
       if (event.key === 'Escape') {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-persona-definition-dialog], [data-persona-reflection-dialog], [data-persona-summary-dialog], [data-persona-archive-dialog]')) {
+          return;
+        }
+        var openDetails = event.target && typeof event.target.closest === 'function' ? event.target.closest('details[open]') : null;
+        if (openDetails) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails.open = false;
+          openDetails.querySelector('summary')?.focus();
           return;
         }
         // Role Swap holds unsaved student writing; Escape there must not close (and erase) it.
@@ -2244,7 +2284,7 @@ function PersonaChatView(props) {
   var renderReflectionReferenceDrawer = function () {
     var recentTurns = (Array.isArray(personaState.chatHistory) ? personaState.chatHistory : []).slice(-8);
     if (!recentTurns.length && !_indexedPersonaSource.paragraphs.length) return null;
-    return <details data-persona-reflection-reference className="rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-xs text-slate-800">
+    return <details data-persona-reflection-reference onKeyDown={function (e) { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }} className="rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-xs text-slate-800">
       <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-1">
         Review interview highlights &amp; source passage{_indexedPersonaSource.paragraphs.length ? ' (¶1–¶' + _indexedPersonaSource.paragraphs.length + ')' : ''}
       </summary>
@@ -2280,7 +2320,7 @@ function PersonaChatView(props) {
         <ErrorBoundary fallbackMessage={t('persona.interface_error')}>
         {/* Outer theme-{theme} wrapper puts .theme-dark/.theme-contrast ABOVE .allo-docsuite
             so descendant dark-mode remap rules actually match inside this body portal. */}
-        <div className={`theme-${_personaShellTheme} fixed inset-0 z-[9999]`} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}>
+        <div role="presentation" className={`theme-${_personaShellTheme} fixed inset-0 z-[9999]`} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}>
         <div
             className={`allo-docsuite w-full h-full bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-1 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300 ${_personaFontClass}`}
             data-reading-theme={_personaReadingTheme}
@@ -2926,6 +2966,16 @@ function PersonaChatView(props) {
                                 onKeyDown={(e) => {
                                     if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                     if (e.key === 'Escape' && !reflectionBusy) {
+                                        const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+                                        const openDet = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]')) || e.currentTarget.querySelector('details[open]');
+                                        if (openDet && e.currentTarget.contains(openDet)) {
+                                            openDet.open = false;
+                                            const sum = openDet.querySelector(':scope > summary') || openDet.querySelector('summary');
+                                            if (sum && typeof sum.focus === 'function') { try { sum.focus(); } catch (_) {} }
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            return;
+                                        }
                                         e.preventDefault();
                                         e.stopPropagation();
                                         handleSetIsPersonaReflectionOpenToFalse();
@@ -3053,7 +3103,7 @@ function PersonaChatView(props) {
                                  {typeof handleRetryPortraitGeneration === 'function' && personaState.selectedCharacter && <button type="button"
                                      aria-label={t('persona.generate_portrait_for', { name: personaState.selectedCharacter?.name || t('persona.character_fallback') || 'character' }) || `Generate portrait for ${personaState.selectedCharacter?.name || 'character'}`}
                                      onClick={() => handleRetryPortraitGeneration(personaState.selectedCharacter)}
-                                     className="bg-yellow-500 hover:bg-yellow-600 text-yellow-900 px-4 py-2 rounded-full text-sm text-slate-600 group-hover:text-indigo-700 transition-colors motion-reduce:transition-none flex items-center gap-2 transition-all motion-reduce:transition-none shadow-md hover:shadow-lg"
+                                     className="min-h-11 bg-amber-300 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-full text-sm transition-colors motion-reduce:transition-none flex items-center gap-2 shadow-md hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                  >
                                      <RefreshCw size={16} aria-hidden="true" />
                                      {t('persona.generate_portrait') || 'Generate portrait'}
@@ -3160,7 +3210,32 @@ function PersonaChatView(props) {
                                 ></div>
                             </div>
                         </div>
-                        <div className="w-full xl:w-auto xl:flex-1 flex flex-wrap items-center justify-start xl:justify-end gap-2 min-w-0">
+                        <div
+                            data-persona-chat-toolbar="true"
+                            role="toolbar"
+                            aria-label={t('persona.chat_controls_aria') || 'Interview controls'}
+                            onKeyDown={(e) => {
+                                if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                                const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])')).filter(el => !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+                                if (btns.length < 2) return;
+                                const idx = btns.indexOf(e.target?.closest?.('button'));
+                                if (idx < 0) return;
+                                let isRtl = false;
+                                try { isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(e.currentTarget).direction === 'rtl') || (typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl')); } catch (_) {}
+                                const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+                                const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+                                let nextIdx = idx;
+                                if (e.key === nextKey) nextIdx = (idx + 1) % btns.length;
+                                else if (e.key === prevKey) nextIdx = (idx - 1 + btns.length) % btns.length;
+                                else if (e.key === 'Home') nextIdx = 0;
+                                else if (e.key === 'End') nextIdx = btns.length - 1;
+                                else return;
+                                e.preventDefault();
+                                try { btns[nextIdx].focus(); } catch (_) {}
+                            }}
+                            className="w-full xl:w-auto xl:flex-1 flex flex-wrap items-center justify-start xl:justify-end gap-1.5 min-w-0"
+                        >
                         {typeof window !== 'undefined' && typeof window.__alloOpenReadingSettings === 'function' && (
                             <button type="button"
                                 data-persona-reading-settings="true"
@@ -3523,7 +3598,7 @@ function PersonaChatView(props) {
                         {!isPersonaFreeResponse && renderPersonaTurnError()}
                         {isPersonaFreeResponse && !showPersonaHints && !personaState.isLoading && (
                             <div className="px-4 pt-2 pb-0 flex justify-center animate-in motion-reduce:animate-none slide-in-from-bottom-2 fade-in">
-                                <span className={`text-xs font-bold px-3 py-1 rounded-full border shadow-sm transition-colors motion-reduce:transition-none ${!personaTurnHintsViewed ? 'bg-green-50 text-green-700 border-green-200' : 'bg-orange-50 text-orange-700 border-orange-200'}`}>
+                                <span className={`text-xs font-bold px-3 py-1 rounded-full border shadow-sm transition-colors motion-reduce:transition-none ${!personaTurnHintsViewed ? 'bg-green-50 text-green-900 border-green-200' : 'bg-orange-50 text-orange-900 border-orange-200'}`}>
                                     {!personaTurnHintsViewed ? t('persona.hard_mode_active') : t('persona.hints_viewed_status')}
                                 </span>
                             </div>
@@ -3635,6 +3710,16 @@ function PersonaChatView(props) {
                                 onKeyDown={(e) => {
                                     if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
                                     if (e.key === 'Escape' && !reflectionBusy) {
+                                        const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+                                        const openDet = (activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]')) || e.currentTarget.querySelector('details[open]');
+                                        if (openDet && e.currentTarget.contains(openDet)) {
+                                            openDet.open = false;
+                                            const sum = openDet.querySelector(':scope > summary') || openDet.querySelector('summary');
+                                            if (sum && typeof sum.focus === 'function') { try { sum.focus(); } catch (_) {} }
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            return;
+                                        }
                                         e.preventDefault();
                                         e.stopPropagation();
                                         handleSetIsPersonaReflectionOpenToFalse();

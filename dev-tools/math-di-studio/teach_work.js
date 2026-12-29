@@ -26,7 +26,7 @@ const worksheetTeach=(()=>{
  const lastFrame=new WeakMap();
  function paint(root,html){
   if(root.firstChild&&lastFrame.get(root)===html)return false;
-  root.innerHTML=html;lastFrame.set(root,html);return true;
+  setSafeDom(root,html);lastFrame.set(root,html);return true;
  }
  function setScreen(html){
   paint(preview,html);
@@ -305,7 +305,7 @@ const worksheetTeach=(()=>{
   if(printing&&!full.open&&!mirror)teacherGuide();
   else{
    const surface=node('div',undefined,'class-space');
-   surface.innerHTML=currentFrame();paper.append(surface);
+   setSafeDom(surface,currentFrame());paper.append(surface);
   }
  }
  function close(){

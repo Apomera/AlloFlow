@@ -11,12 +11,15 @@
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-results.css">
+<link rel="stylesheet" href="packets-evidence.css">
 <script src="packets-page.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_results_reader.js" defer></script>
 <script src="packets_followup.js" defer></script>
 <script src="packets_studio_helpers.js" defer></script>
+<script src="packets_iep_family.js" defer></script>
+<script src="packets_plaafp.js" defer></script>
 <script src="packets-results.js" defer></script>
 </head>
 <body>
@@ -31,75 +34,79 @@
     <details class="top-menu">
       <summary>All tools</summary>
       <nav aria-label="Other Packets tools">
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
-            <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
-            <a href="packets-pathway.html">Guided Reading Pathway</a>
-            <a href="packets-make.html">Phonics &amp; Sounds</a>
-            <a href="packets-sound-check.html">Sound Skills Check</a>
-            <a href="packets-cat.html">Word Reading Check</a>
-            <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
-            <a href="packets-symbol-runner.html">Quick Naming</a>
-            <a href="packets-maze.html">Maze Reading</a>
-            <a href="packets-comprehension.html">Guided Comprehension</a>
-            <a href="packets-read-along.html">Read-Along</a>
-            <a href="packets-chain-teach.html">Teach Word Chaining</a>
-            <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
-            <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
-            <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
-            <a href="packets-vocab.html">Vocabulary</a>
-            <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
-            <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
-            <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
-            <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
-            <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
-            <a href="packets-sentence-teach.html">Teach Sentence Building</a>
-            <a href="packets-choice.html">Choice, Sort &amp; Write</a>
-            <a href="packets-present-export.html">Present &amp; print</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
-            <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
-            <a href="packets-math-practice.html">Math Fact Practice</a>
-            <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
-            <a href="packets-math-routines.html">Visual Math Lessons</a>
-            <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
-            <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
-            <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
-            <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
-            <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
-            <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
-            <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
-            <a href="packets-check.html">Math Check</a>
-            <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
-            <a href="packets-math-studio.html">Math Intervention Studio</a>
-            <a href="packets-stem-lab.html">STEM Quick Checks</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
-            <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
-            <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
-            <a href="packets-aac.html">AAC Boards</a>
-            <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
-            <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
-            <a href="packets-class.html">Make for my class</a>
-            <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
-            <a href="packets-week-planner.html">Weekly Rotation Planner</a>
-            <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
-            <a href="packets-packs.html">Starter Pack Library</a>
-            <a href="packets-playlist.html">Unit Playlists</a>
-            <a href="packets-compile.html">Bring In from AlloFlow</a>
-          </div>
-          <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
-            <span class="top-menu-label" id="top-menu-g6">Results</span>
-            <a href="packets-results.html" aria-current="page">Add up results</a>
-            <a href="packets-my-progress.html">My Reading Progress (Students)</a>
-            <a href="packets-district-console.html">District Progress Console</a>
-            <a href="packets-rti.html">RTI studies and local norms</a>
-            <a href="packets-qr.html">Collect results by QR code</a>
-          </div>
-                </nav>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+                                    <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+                                    <a href="packets-pathway.html">Guided Reading Pathway</a>
+                                    <a href="packets-make.html">Phonics &amp; Sounds</a>
+                                    <a href="packets-sound-check.html">Sound Skills Check</a>
+                                    <a href="packets-cat.html">Word Reading Check</a>
+                                    <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+                                    <a href="packets-symbol-runner.html">Quick Naming</a>
+                                    <a href="packets-maze.html">Maze Reading</a>
+                                    <a href="packets-comprehension.html">Guided Comprehension</a>
+                                    <a href="packets-read-along.html">Read-Along</a>
+                                    <a href="packets-chain-teach.html">Teach Word Chaining</a>
+                                    <a href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+                                    <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+                                    <a href="packets-reading-plan.html">Reading plans</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+                                    <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+                                    <a href="packets-vocab.html">Vocabulary</a>
+                                    <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+                                    <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+                                    <a href="packets-vocab-teach.html">Teach Vocabulary (On Screen)</a>
+                                    <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+                                    <a href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+                                    <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+                                    <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+                                    <a href="packets-present-export.html">Present &amp; print</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+                                    <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+                                    <a href="packets-math-pathway.html">Guided Math Pathway</a>
+                                    <a href="packets-math-practice.html">Math Fact Practice</a>
+                                    <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+                                    <a href="packets-math-routines.html">Visual Math Lessons</a>
+                                    <a href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+                                    <a href="packets-area-model-teach.html">Teach Multiplication Area Models</a>
+                                    <a href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+                                    <a href="packets-fraction-teach.html">Teach Fraction Comparison</a>
+                                    <a href="packets-time-teach.html">Teach Clocks &amp; Elapsed Time</a>
+                                    <a href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+                                    <a href="packets-number-line-teach.html">Teach Open Number Lines &amp; Integers</a>
+                                    <a href="packets-check.html">Math Check</a>
+                                    <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+                                    <a href="packets-math-studio.html">Math Intervention Studio</a>
+                                    <a href="packets-stem-lab.html">STEM Quick Checks</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+                                    <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+                                    <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+                                    <a href="packets-aac.html">AAC Boards</a>
+                                    <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+                                    <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+                                    <a href="packets-class.html">Make for my class</a>
+                                    <a href="packets-lesson-block.html">Small-Group Lesson Block</a>
+                                    <a href="packets-week-planner.html">Weekly Rotation Planner</a>
+                                    <a href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+                                    <a href="packets-packs.html">Starter Pack Library</a>
+                                    <a href="packets-playlist.html">Unit Playlists</a>
+                                    <a href="packets-open.html">Open a practice file</a>
+                                    <a href="packets-compile.html">Bring In from AlloFlow</a>
+                                  </div>
+                                  <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+                                    <span class="top-menu-label" id="top-menu-g6">Results</span>
+                                    <a href="packets-results.html" aria-current="page">Add up results</a>
+                                    <a href="packets-my-progress.html">My Reading Progress (Students)</a>
+                                    <a href="packets-district-console.html">District Progress Console</a>
+                                    <a href="packets-district-setup.html">District Setup</a>
+                                    <a href="packets-rti.html">RTI studies and local norms</a>
+                                    <a href="packets-qr.html">Collect results by QR code</a>
+                                  </div>
+                                                                </nav>
     </details>
     <a class="top-link" href="packets.html">Make a file</a>
   </div>
@@ -116,7 +123,7 @@
       <li>This page runs without AI. It can suggest practice from the items students missed or tried again.</li>
       <li>Results history is optional. Nothing is kept on this device unless you turn on <strong>Keep these results on this device</strong>. When it is on, the results shown on this page are kept in this browser's storage for this site (local storage), on this device only. <strong>Remove them from this device</strong> deletes them. On a shared computer, leave it off.</li>
       <li>The files you save from this page are made in this tab and saved to this device by your browser.</li>
-      <li>This page loads eleven files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-results.css</code>), seven scripts (<code>packets-page.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packets_results_reader.js</code>, <code>packets_followup.js</code>, <code>packets_studio_helpers.js</code>, <code>packets-results.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
+      <li>This page loads fourteen files, all from this site. They include the page itself, three stylesheets (<code>packets.css</code>, <code>packets-results.css</code>, <code>packets-evidence.css</code>), nine scripts (<code>packets-page.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packets_results_reader.js</code>, <code>packets_followup.js</code>, <code>packets_studio_helpers.js</code>, <code>packets_iep_family.js</code>, <code>packets_plaafp.js</code>, <code>packets-results.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
       <li>There are no cookies and nothing to sign in to.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
     </ul>
@@ -132,9 +139,21 @@
   <div class="wrap">
     <p class="print-only print-head" id="print-head"></p>
     <h1>Add up results</h1>
+    <p class="hint no-print">For Your turn samples, <a id="results-reading-plan" href="packets-reading-plan.html">open the teacher file in Reading plans</a> and choose Returns.</p>
     <p class="results-lead">See how the group did and follow each student’s progress over time.</p>
     <noscript><p class="note note-problem">This page needs JavaScript to read your files. Nothing is sent anywhere.</p></noscript>
     <p id="said" class="sr-only" role="status" aria-live="polite"></p>
+    <div class="note no-print" id="results-storage-warning" hidden>
+      <p role="alert" id="results-storage-message"></p>
+      <button type="button" class="btn btn-small" id="keep-retry" hidden>Retry browser save</button>
+      <button type="button" class="btn btn-small" id="keep-original" hidden>Download previous private copy</button>
+      <button type="button" class="btn btn-small" id="keep-remove" hidden>Remove previous copy from this device</button>
+    </div>
+    <div id="results-copy-ask" class="note no-print" role="group" aria-labelledby="results-copy-question" hidden>
+      <p id="results-copy-question"></p>
+      <button type="button" class="btn btn-small" id="results-copy-yes" aria-describedby="results-copy-question">Confirm</button>
+      <button type="button" class="btn btn-small" id="results-copy-cancel" aria-describedby="results-copy-question">Cancel</button>
+    </div>
 
     <section id="state-empty" aria-labelledby="drop-title">
       <div id="drop" class="drop">
@@ -168,7 +187,7 @@
       </div>
     </section>
 
-    <section id="state-results" aria-labelledby="results-title" hidden>
+    <section id="state-results" aria-labelledby="results-title" data-triage-view="heatmap" hidden>
       <div class="results-head">
         <div>
           <h2 id="results-title" tabindex="-1">Results</h2>
@@ -182,7 +201,7 @@
         </p>
       </div>
       <p id="start-over-ask" class="note no-print" hidden>
-        <span>Clear the results from this page? The files on your device are not touched. Goals and paper scores you typed here are lost unless you saved them.</span>
+        <span>Clear this page and its saved browser copy? Downloaded files stay on the device. Check your latest download first. Unsaved changes will be lost.</span>
         <button type="button" class="btn btn-small" id="start-over-yes">Clear the page</button>
         <button type="button" class="btn btn-small" id="start-over-no">Keep the results</button>
       </p>
@@ -203,7 +222,7 @@
               <textarea id="returns-codes" rows="4" spellcheck="false" autocomplete="off" autocapitalize="none"></textarea>
               <button type="button" id="returns-use" class="btn btn-small btn-primary">Check returns</button>
             </div>
-            <p class="hint">The class list stays in this tab. Only the code names you choose for follow-up go to the practice maker.</p>
+            <p class="hint">The class list stays in this tab unless you include it in a saved results file. Only the code names you choose for follow-up go to the practice maker.</p>
           </div>
           <div id="returns-report" hidden>
             <div class="class-list-tools">
@@ -222,6 +241,12 @@
         <button type="button" class="btn btn-small" id="save-nudge-go" aria-describedby="save-nudge-text">Save all of this as one file</button>
       </p>
       <p id="results-undo" class="save-nudge no-print" role="status" hidden></p>
+
+      <div id="results-triage-tabs" class="results-triage-tabs no-print" role="tablist" aria-label="Results triage views">
+        <button type="button" class="btn btn-small results-triage-tab" id="triage-tab-heatmap" role="tab" data-triage-tab="heatmap" aria-selected="true" aria-controls="state-results">Class Mastery Heatmap</button>
+        <button type="button" class="btn btn-small results-triage-tab" id="triage-tab-reteach" role="tab" data-triage-tab="reteach" aria-selected="false" aria-controls="state-results">Item Analysis &amp; Reteach</button>
+        <button type="button" class="btn btn-small results-triage-tab" id="triage-tab-exports" role="tab" data-triage-tab="exports" aria-selected="false" aria-controls="state-results">Gradebook &amp; Admin Exports</button>
+      </div>
 
       <fieldset class="view-pick no-print">
         <legend class="sr-only">What to show</legend>
@@ -242,6 +267,8 @@
         </div>
         <div id="middles"></div>
         <div id="group-table"></div>
+        <div id="group-heatmap" class="udl-group-card" hidden></div>
+        <div id="group-reading-action-plan" class="udl-group-card" hidden></div>
       </div>
 
       <section id="view-learner" aria-labelledby="learner-title" hidden>
@@ -262,6 +289,11 @@
         <div id="language-goals-body" class="take-more-body"></div>
       </details>
 
+      <details id="class-review-fold" class="take-more no-print">
+        <summary><span>Private class review across lessons (optional)</span> <span class="take-more-hint" id="class-review-hint">Confirm students once per class, compare reading &amp; math evidence, record teacher decisions, and merge offline copies</span></summary>
+        <div id="class-review-body" class="take-more-body"></div>
+      </details>
+
       <section id="take" class="take no-print" aria-labelledby="take-title">
         <h3 id="take-title">Take it with you</h3>
         <div class="take-row">
@@ -269,6 +301,7 @@
           <button type="button" class="btn" id="print-learner">Print this student</button>
           <button type="button" class="btn" id="copy-summary">Copy student summary</button>
           <button type="button" class="btn" id="save-csv">Save a summary (CSV)</button>
+          <button type="button" class="btn" id="save-ic-csv">Export Infinite Campus Gradebook CSV</button>
         </div>
         <details class="take-more" id="take-more-exports">
           <summary><span>More exports &amp; backup</span> <span class="take-more-hint">UDL &amp; supports CSV, session backup file, MTSS triage JSON, Word report (.docx)</span></summary>
@@ -278,6 +311,7 @@
               <button type="button" class="btn" id="save-bundle">Save all of this as one file</button>
               <button type="button" class="btn" id="export-mtss">Export MTSS triage JSON</button>
             </div>
+            <label class="radio results-lock-opt" id="include-return-list-wrap" hidden><input type="checkbox" id="include-return-list"> <span>Include the return checklist in this file. It includes code names for students still waiting. Keep the file private.</span></label>
             <label class="radio results-lock-opt" id="lock-bundle-wrap"><input type="checkbox" id="lock-bundle"> <span>Lock saved results file with a passphrase (optional)</span></label>
             <div class="vault-recovery-card" id="results-recovery-box" hidden role="region" aria-labelledby="results-recovery-title">
               <p class="vault-recovery-title" id="results-recovery-title">Save your one-time recovery code</p>
@@ -355,10 +389,15 @@
         </details>
         <p class="hint">The summary has one row for each result and opens in a spreadsheet. For a timed check, the column accuracy_of_attempted_pct is the share right of the questions the student reached (accuracy_pct also counts the ones not reached).</p>
         <p id="take-said" class="take-said" role="status"></p>
+        <div id="results-verify" class="note no-print" hidden>
+          <label for="results-verify-file">Verify the download by choosing the file you just saved</label>
+          <input type="file" id="results-verify-file" accept=".json,application/json">
+          <p id="results-verify-said" role="status"></p>
+        </div>
         <div id="copy-summary-box" class="copy-summary-wrap" hidden></div>
         <div class="keep">
           <label class="keep-switch"><input type="checkbox" id="keep" role="switch" aria-describedby="keep-hint"> Keep these results on this device</label>
-          <p class="hint" id="keep-hint">Off: nothing is kept, and closing this tab clears the page. On: the results stay in this browser, on this device, until you remove them. On a shared computer, leave it off.</p>
+          <p class="hint" id="keep-hint">Leave this off on shared computers. Turning it on saves a separate, unprotected copy in this browser, even if you lock your download. Remove the browser copy before handing over the device.</p>
           <p class="keep-row">
             <button type="button" class="btn btn-small" id="forget" hidden>Remove them from this device</button>
             <span id="keep-said" role="status"></span>

@@ -6177,7 +6177,7 @@ var GEOGRAPHY_PROFILES = {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-weathersystems-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-weathersystems-hc-extra-css';
-    st.textContent = "[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,summary){touch-action:manipulation}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,summary){touch-action:manipulation}[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible,[data-weather-hero] :is(button,input,select,summary):focus-visible{outline:3px solid #38bdf8!important;outline-offset:2px!important}@media (prefers-reduced-motion: reduce){[data-stem-tool-shell=\"weatherSystems\"] *,[data-weather-hero] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}}@media (forced-colors: active){[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible,[data-weather-hero] :is(button,input,select,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-stem-tool-shell=\"weatherSystems\"] :is(button,[role=\"tab\"][aria-selected=\"true\"]){border:1px solid ButtonText!important}}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
     document.head.appendChild(st);
   })();
   (function() {
@@ -6187,6 +6187,25 @@ var GEOGRAPHY_PROFILES = {
     st.textContent = '.ws-map-grid{display:grid;gap:.75rem;padding:.75rem}@media(min-width:640px){.ws-map-grid{gap:1rem;padding:1rem}}@media(min-width:1024px){.ws-map-grid{grid-template-columns:minmax(0,1fr) 285px;align-items:start}}';
     document.head.appendChild(st);
   })();
+  function WeatherSystemsPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-weathersystems-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('weatherSystems', {
     icon: '\uD83C\uDF26\uFE0F',
     label: 'Weather Systems & Forecasting',
@@ -10848,7 +10867,61 @@ var geographyGroup = new THREE.Group();
                   style: contrast
                     ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                     : { backgroundColor: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(186,230,253,0.35)' }
-                }, '\uD83D\uDCF8 Snapshot')
+                }, '\uD83D\uDCF8 Snapshot'),
+                h(WeatherSystemsPrintSheetBtn, {
+                  React: React,
+                  className: 'min-h-11 rounded-xl border px-2.5 py-1.5 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none sm:px-3 sm:py-2',
+                  ariaLabel: __alloT('stem.weathersystems.export_lab_sheet_aria', 'Export printable zero-PII Weather Systems Lab Sheet HTML'),
+                  label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.weathersystems.export_lab_sheet', 'Lab Sheet (.html)'),
+                  style: contrast
+                    ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00', cursor: 'pointer' }
+                    : { backgroundColor: 'rgba(255,255,255,0.14)', color: '#ffffff', borderColor: 'rgba(186,230,253,0.4)', cursor: 'pointer' },
+                  onExport: function () {
+                    var esc = function (s) {
+                      return String(s == null ? '' : s)
+                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                    };
+                    var dp = dewPointC(current.temperature, current.humidity);
+                    var metaRows = [
+                      ['Grade Band', String(band)],
+                      ['Active Lab Tab', String(activeTabId)],
+                      ['Weather Scenario', hideForecastSpoilers ? 'Active Forecast Mission (spoiler-protected)' : (String(scenario.name) + ' (T+' + String(state.simHour) + 'h)')],
+                      ['Surface Temperature & Dew Point', String(current.temperature) + '\u00B0C (Dew Point ' + String(dp) + '\u00B0C)'],
+                      ['Air Pressure & Humidity', String(current.pressure) + ' hPa \u00B7 ' + String(current.humidity) + '% RH'],
+                      ['Wind Vector', String(cardinal(current.windDir)) + ' at ' + String(current.windSpeed) + ' km/h'],
+                      ['Stations Inspected', String(Object.keys(d.stationsViewed || {}).length) + ' stations'],
+                      ['Forecast Record', String(d.forecastsIssued || 0) + ' issued (Best score: ' + String(d.bestForecast || 0) + '/100)']
+                    ].map(function (r) {
+                      return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                    }).join('');
+                    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                      '<meta name="referrer" content="no-referrer"><title>Weather Systems Lab Sheet</title>' +
+                      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0369a1;margin:0 0 6px;}h2{color:#075985;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0f9ff;width:36%;}.box{border:1.5px solid #0284c7;border-radius:8px;padding:12px;background:#f0f9ff;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                      '<h1>AlloFlow Weather Systems &amp; Forecasting — Printable Lab Sheet</h1>' +
+                      '<p>Zero-PII offline printable meteorology worksheet \u00B7 Air masses, fronts, pressure tendencies, dew point, and evidence-based forecasting.</p>' +
+                      '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                      '<table><tbody>' + metaRows + '</tbody></table>' +
+                      '<div class="box"><strong>Student Meteorology Forecast Defense (CER)</strong>' +
+                      '<p>1. Evidence from Station Readings: How do pressure (' + esc(String(current.pressure)) + ' hPa), dew point spread, and wind direction support your weather forecast?<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                      '<p>2. Uncertainty &amp; Timing: Which atmospheric variable would change your precipitation or hazard forecast most if it shifted by 20%?<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                      '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                    try {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'alloflow-weathersystems-lab-sheet.html';
+                      a.rel = 'noopener noreferrer';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                      if (typeof announce === 'function') announce(__alloT('stem.weathersystems.sr_sheet_exported', 'Exported printable zero-PII Weather Systems Lab Sheet (.html).'));
+                      if (typeof addToast === 'function') addToast(__alloT('stem.weathersystems.toast_sheet_exported', 'Weather Systems Lab Sheet (.html) downloaded'), 'success');
+                    } catch (_) {}
+                  }
+                })
               )
             )
           ),

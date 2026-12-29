@@ -13,6 +13,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 // tie building to volume, area and surface area, checked from the student's own
 // selected blocks. Every number in the feedback is computed from those blocks.
 const BUILDER = readFileSync('stem_lab/stem_tool_geometryworld_builder.js', 'utf8');
+const CORE = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
 let cfg, pure;
 beforeAll(() => {
   const lab = resetStemLab();
@@ -22,6 +23,9 @@ beforeAll(() => {
   } });
   new Function(BUILDER)();
   cfg = lab._registry.geometryWorld;
+  // Plans are drawn and checked by the core tool, so give the deck that part of it.
+  const views = CORE.slice(CORE.indexOf('  // ── Front, right and top views ──'), CORE.indexOf('  // ── End of mirror ──'));
+  lab.geometryWorldLessonChecks = new Function(views + '\nreturn {planMatch: geometryPlanMatch, slicePlanMatch: geometrySlicePlanMatch, symmetryFacts: geometrySymmetryFacts, viewDiffText: geometryViewDiffText, planCells: geometryPlanCells, viewSheet: geometryViewSheet, renderViewSheet: renderGeometryViewSheet, renderViewRows: renderGeometryViewRows};')();
   pure = window.StemLab.geometryWorldBuilderPure;
 });
 afterEach(() => { delete window.__geoWorldEngine; });
@@ -33,6 +37,9 @@ function box(w, d, h, at = { x: 0, y: 1, z: 0 }) {
 }
 const piece = (x, y, z, shape = 'cube') => ({ x, y, z, type: 'stone', shape, rotation: 0 });
 const stairs = () => [0, 1, 2, 3].flatMap((x) => Array.from({ length: x + 1 }, (_, y) => piece(x, 1 + y, 0)));
+
+// Stacks of cubes on a floor plan: rows from the back to the front.
+const stacks = (heights) => heights.flatMap((row, z) => row.flatMap((h, x) => Array.from({ length: h }, (_, y) => piece(x, 1 + y, z))));
 
 // One worked solution per challenge, built the way a student would.
 const SOLUTIONS = {
@@ -48,6 +55,18 @@ const SOLUTIONS = {
   wrap24: box(2, 3, 4),
   double123: box(2, 4, 6),
   wrap22: box(1, 2, 3),
+  plan4: stacks([[2, 1], [1, 0]]),
+  slices6: stacks([[3, 2, 1]]),
+  // Four layers of 5 in a plus shape.
+  slices20: stacks([[0, 4, 0], [4, 4, 4], [0, 4, 0]]),
+  slices17: [...box(2, 2, 1), ...box(3, 3, 1, { x: 0, y: 2, z: 0 }), ...box(2, 2, 1, { x: 0, y: 3, z: 0 })],
+  plan8: stacks([[1, 3, 2], [1, 1, 0]]),
+  plan10: stacks([[2, 3], [1, 4]]),
+  shell19: box(3, 3, 3).filter((c) => c.x === 2 || c.y === 3 || c.z === 2),
+  // A T, a letter S laid flat, and a cube without its eight corners.
+  mirror6: [piece(0, 1, 0), piece(1, 1, 0), piece(2, 1, 0), piece(1, 2, 0), piece(1, 3, 0), piece(1, 4, 0)],
+  turn4: [piece(0, 1, 0), piece(1, 1, 0), piece(1, 1, 1), piece(2, 1, 1)],
+  mirror3: box(3, 3, 3).filter((c) => !(c.x !== 1 && c.y !== 2 && c.z !== 1)),
 };
 
 describe('build challenge deck', () => {
@@ -72,6 +91,53 @@ describe('build challenge deck', () => {
     expect(area(SOLUTIONS.half45)).toBeNull();
     expect(pure.buildChallengeFacts(box(3, 2, 2)).box).toBe(true);
     expect(pure.buildChallengeFacts(stairs()).box).toBe(false);
+  });
+
+  it('compares a build with a drawn plan view by view, whichever side is its front', () => {
+    const plan = pure.BUILD_CHALLENGES.find((c) => c.id === 'plan8'), check = (blocks) => pure.evaluateBuildChallenge(plan, blocks);
+    const quarterTurn = SOLUTIONS.plan8.map((c) => ({ ...c, x: -c.z, z: c.x }));
+    expect(check(quarterTurn).status).toBe('met');
+    const mirror = SOLUTIONS.plan8.map((c) => ({ ...c, x: -c.x }));
+    expect(check(mirror).status).toBe('revise');
+    const short = check(SOLUTIONS.plan8.filter((c) => c.y < 3));
+    expect(short.status).toBe('revise');
+    expect(short.checks.find((c) => c.label === 'Front view')).toMatchObject({ ok: false, detail: '1 square to add' });
+    expect(short.checks.find((c) => c.label === 'Right view').ok).toBe(false);
+    // Half pieces have slanted or thin faces that a plan of cubes does not show.
+    expect(check([...SOLUTIONS.plan8.slice(1), piece(9, 1, 9, 'halfB')]).status).toBe('revise');
+  });
+
+  it('checks an order slice by slice from the top, and takes any arrangement that fits', () => {
+    const order = pure.BUILD_CHALLENGES.find((c) => c.id === 'slices6'), check = (blocks) => pure.evaluateBuildChallenge(order, blocks), row = (n, y, dx) => Array.from({ length: n }, (_, i) => piece(dx * i, y, dx ? 0 : i));
+    expect(check([...row(3, 1, 0), ...row(2, 2, 0), piece(0, 3, 0)]).status).toBe('met');
+    expect(check([...row(1, 1, 1), ...row(2, 2, 1), ...row(3, 3, 1)]).status).toBe('revise');
+    expect(check([...row(3, 1, 1), ...row(1, 2, 1)]).checks.map((c) => c.label + ' / ' + c.detail)).toEqual(['Slice 3 up: 1 square / you built 0', 'Slice 2 up: 2 squares / you built 1', 'Bottom slice: 3 squares / you built 3']);
+    expect(check([...row(3, 1, 1), ...row(2, 2, 1), piece(0, 3, 0, 'halfB')]).status).toBe('revise');
+    // Four matching slices of 5: a box is turned away, a leaning stack is not.
+    const alike = pure.BUILD_CHALLENGES.find((c) => c.id === 'slices20');
+    expect(pure.evaluateBuildChallenge(alike, box(5, 1, 4)).checks.filter((c) => !c.ok).map((c) => c.label)).toEqual(['Not a single box']);
+    expect(pure.evaluateBuildChallenge(alike, [1, 2, 3, 4].flatMap((y) => Array.from({ length: 5 }, (_, i) => piece(i + y, y, 0)))).status).toBe('met');
+  });
+
+  it('accepts the shell but not the full cube when the same views need fewer cubes', () => {
+    const shell = pure.BUILD_CHALLENGES.find((c) => c.id === 'shell19');
+    expect(SOLUTIONS.shell19).toHaveLength(19);
+    const full = pure.evaluateBuildChallenge(shell, box(3, 3, 3));
+    expect(full.checks.filter((c) => !c.ok).map((c) => c.label + ': ' + c.detail)).toEqual(['19 cubes or fewer: you used 27']);
+  });
+
+  it('checks flips and turns, and says which one still fails', () => {
+    const check = (id, blocks) => { const r = pure.evaluateBuildChallenge(pure.BUILD_CHALLENGES.find((c) => c.id === id), blocks); return [r.status, ...r.checks.filter((c) => !c.ok).map((c) => c.label + ': ' + c.detail)]; };
+    // Seen from the side, the same T still counts: left and right depend on where you stand.
+    expect(check('mirror6', SOLUTIONS.mirror6.map((c) => ({ ...c, x: c.z, z: c.x })))).toEqual(['met']);
+    expect(check('mirror6', stairs())).toEqual(['revise', 'Matches a left to right flip: some cubes have no partner']);
+    // A plus drawn on the floor matches every flip, but one of them says nothing about a flat shape.
+    expect(check('mirror3', SOLUTIONS.slices20.filter((c) => c.y === 1))).toEqual(['revise', 'At least 2 cubes long, wide and high: the thinnest way is 1']);
+    expect(check('mirror6', SOLUTIONS.mirror6.slice(0, 4))).toEqual(['revise', '6 cubes or more: you used 4']);
+    expect(check('turn4', [piece(0, 1, 0), piece(0, 1, 1), piece(1, 1, 1)])).toEqual(['revise', 'Matches a half turn, like a top: some cubes have no partner', 'Matches no upright mirror: an upright mirror from corner to corner still matches']);
+    expect(check('turn4', box(3, 2, 1))).toEqual(['revise', 'Matches no upright mirror: an upright mirror through the middle still matches']);
+    expect(check('mirror3', box(3, 3, 3).slice(1))).toEqual(['revise', 'Matches a flip along X (east to west): some cubes have no partner', 'Matches a flip top to bottom: some cubes have no partner', 'Matches a flip along Z (north to south): some cubes have no partner']);
+    expect(check('mirror3', [...box(3, 3, 3), piece(9, 1, 9, 'halfB')])).toContain('Matches a flip top to bottom: Mirror compares full cubes, and this build includes smaller pieces');
   });
 
   it('says what is missing, using the numbers the student built', () => {
@@ -131,10 +197,10 @@ describe('build challenge card in the Free Build dock', () => {
       const card = view.host.querySelector('.gwe-challenge');
       expect(card).toBeTruthy();
       expect(card.textContent).toContain('Twelve-cube prism');
-      expect(card.textContent).toContain('0 of 12 solved');
+      expect(card.textContent).toContain('0 of ' + pure.BUILD_CHALLENGES.length + ' solved');
       click(view.host.querySelector('[data-gwe-challenge-check]'));
       expect(view.host.querySelector('.gwe-challenge-result').getAttribute('data-status')).toBe('met');
-      expect(view.host.querySelector('.gwe-challenge').textContent).toContain('1 of 12 solved');
+      expect(view.host.querySelector('.gwe-challenge').textContent).toContain('1 of ' + pure.BUILD_CHALLENGES.length + ' solved');
       expect(view.state().builderChallengesDone).toEqual({ prism12: true });
       expect(view.calls.xp).toEqual([['geometryWorld', 10, 'Build challenge: Twelve-cube prism']]);
       expect(window.__geoWorldEngine.events).toContain('build_challenge_met');

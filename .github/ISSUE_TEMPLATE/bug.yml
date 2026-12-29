@@ -1,0 +1,31 @@
+name: Bug report
+description: Tell us how to reproduce something that went wrong.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Use a made-up example. Leave out names, school or student records, keys, screenshots, files and private links.
+        For suspected data exposure or a security flaw, [report it privately](https://github.com/Apomera/AlloFlow/security/policy).
+  - type: input
+    id: location
+    attributes:
+      label: Where did this happen?
+      description: Include the tool, how you opened it and your browser or device if known.
+      placeholder: STEAM Lab, Angle Explorer in the browser app, Firefox on Windows
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What steps led to the problem?
+      description: Start at the screen you opened. Use fictional lesson material.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: Tell us if work disappeared, a step failed or you found a way around it.
+    validations:
+      required: true

@@ -23,8 +23,11 @@ import { GlHarness } from './helpers/stem_gl_harness';
  *      click listener closed over `placingObj` from the first render (null),
  *      so the tab's whole point was unreachable.
  *   2. Wind — the Lines/Dots toggle flipped state and left the canvas alone.
+ *      (The rebuilt lab always draws lines, so the speed slider and the side
+ *      buttons stand in for it: both must reach the mounted canvas.)
  *   3. Routes — picking a species set `selectedSpecies` and left consecutive
  *      canvas frames byte-identical: the bird never flew its route.
+ *      (A bird now flies when "Fly this route" is pressed, not on selection.)
  *
  * jsdom cannot catch any of this (no canvas, no rAF) and a screenshot test
  * cannot either, because mounting WITH the state already set renders correctly.
@@ -36,6 +39,8 @@ import { GlHarness } from './helpers/stem_gl_harness';
  * plot — passes because that one was fixed a day earlier and is already in
  * that copy. Its own failing state was demonstrated separately against a
  * pre-fix build. Every test here has been seen to fail where its bug lives.
+ * That was the first version of this lab. The rebuild renamed the controls, so
+ * this file can no longer be run against those old copies.
  */
 
 test.describe.configure({ timeout: 150_000 });
@@ -61,34 +66,6 @@ window.__mgHash = function () {
   for (var i = 0; i < d.length; i += 16) s = (s * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 2147483647;
   return s;
 };
-// Local edge energy. "Differs from a corner sample" saturates near 77% on this
-// tab because the sky is a gradient, and cannot see stroke length at all;
-// particle tails against a smooth gradient are the only sharp edges here, so
-// longer tails raise this.
-window.__mgEdges = function () {
-  var cv = document.querySelector('#wrap canvas');
-  var w = cv.width, h = cv.height;
-  var d = cv.getContext('2d').getImageData(0, 0, w, h).data;
-  var edges = 0, tot = 0;
-  for (var y = 0; y < h; y += 3) {
-    for (var x = 0; x < w - 4; x += 3) {
-      var i = (y * w + x) * 4, j = (y * w + x + 4) * 4;
-      tot++;
-      if (Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2]) > 24) edges++;
-    }
-  }
-  return Math.round((edges / tot) * 10000) / 100;
-};
-// Signature of the right-hand coefficient plot only. The airfoil half is known
-// to be live, so hashing the whole surface would prove nothing about the graph.
-window.__mgPlotHash = function () {
-  var cv = document.querySelector('#wrap canvas');
-  var x = Math.round(cv.width * 0.70);
-  var d = cv.getContext('2d').getImageData(x, 0, Math.round(cv.width * 0.25), cv.height).data;
-  var s = 0;
-  for (var i = 0; i < d.length; i += 4) s = (s * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) % 2147483647;
-  return s;
-};
 window.__mgClick = function (needle) {
   var els = document.querySelectorAll('#wrap button');
   for (var i = 0; i < els.length; i++) {
@@ -96,20 +73,19 @@ window.__mgClick = function (needle) {
   }
   return false;
 };
-window.__mgSetRange = function (max, v) {
-  var els = document.querySelectorAll('#wrap input[type=range]');
-  for (var i = 0; i < els.length; i++) {
-    if (els[i].max === String(max)) {
-      var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(els[i], String(v));
-      els[i].dispatchEvent(new Event('input', { bubbles: true }));
-      return true;
-    }
-  }
-  return false;
+window.__mgSetRange = function (selector, v) {
+  var el = document.querySelector('#wrap ' + selector);
+  if (!el) return false;
+  var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+  setter.call(el, String(v));
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
 };
 window.__mgCanvasBox = function () {
-  var r = document.querySelector('#wrap canvas').getBoundingClientRect();
+  var cv = document.querySelector('#wrap canvas');
+  // The question card comes first, so the picture may start below the window.
+  cv.scrollIntoView({ block: 'center', behavior: 'instant' });
+  var r = cv.getBoundingClientRect();
   return { x: r.x, y: r.y, w: r.width, h: r.height };
 };
 `,
@@ -140,87 +116,92 @@ test('wind: arming a feature and clicking the field places it', async ({ page })
   expect(objects[0].type).toBe('mountain');
 });
 
-test('wind: the Lines/Dots toggle changes what is drawn', async ({ page }) => {
+test('wind: the speed slider and the side buttons change the air that is drawn', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await harness.mount(page, {
-    migration: { tab: 'wind', windObjects: [{ type: 'mountain', x: 200, y: 240 }] },
+    migration: { tab: 'wind', windSpeed: 0, windDir: 0, windObjects: [{ type: 'mountain', x: 420, y: 170 }] },
   }, undefined, MOUNT);
 
-  // Observe the real particle strokes while preserving the native draw calls.
-  // Edge density is not monotonic here: Lines removes the filled dots while
-  // lengthening their tails, and two animated samples contain different random
-  // particle positions, turbulence, and cloud edges. The submitted commands
-  // establish whether the already-mounted canvas reads the changed mode.
+  // Read the strokes the tool submits. Orange lines are rising air and blue
+  // lines are sinking air, so a finished frame says which side has which.
   await page.evaluate(() => {
     const canvas = document.querySelector('#wrap canvas') as HTMLCanvasElement;
     const context = canvas.getContext('2d')!;
-    const originalClear = context.clearRect;
-    const originalStroke = context.stroke;
-    let active = { dots: 0, lines: 0 };
-    (window as any).__mgParticleFrame = null;
+    const { clearRect, stroke, moveTo } = context;
+    const inks: Record<string, 'up' | 'down'> = { '#d2480b': 'up', '#2457c5': 'down' };
+    let active: { up: number[]; down: number[] } = { up: [], down: [] };
+    let start = 0;
+    (window as any).__mgAir = null;
+    context.moveTo = function(x: number, y: number) { start = x; return moveTo.call(this, x, y); };
     context.clearRect = function(...args: Parameters<CanvasRenderingContext2D['clearRect']>) {
       // The next clear starts a new frame, so publish only a completed frame.
-      (window as any).__mgParticleFrame = { ...active };
-      active = { dots: 0, lines: 0 };
-      return originalClear.apply(this, args);
+      const middle = (list: number[]) => list.length ? list.reduce((sum, x) => sum + x, 0) / list.length : null;
+      (window as any).__mgAir = { up: active.up.length, down: active.down.length, upAt: middle(active.up), downAt: middle(active.down) };
+      active = { up: [], down: [] };
+      return clearRect.apply(this, args);
     };
     context.stroke = function(...args: any[]) {
-      if (this.strokeStyle instanceof CanvasGradient) {
-        if (Math.abs(this.lineWidth - 1.4) < 0.01) active.dots++;
-        if (Math.abs(this.lineWidth - 1.8) < 0.01) active.lines++;
-      }
-      return originalStroke.apply(this, args as []);
+      const kind = inks[String(this.strokeStyle)];
+      if (kind) active[kind].push(start);
+      return stroke.apply(this, args as []);
     };
   });
-  async function expectParticleMode(mode: 'dots' | 'lines') {
-    const other = mode === 'dots' ? 'lines' : 'dots';
-    await expect.poll(async () => page.evaluate(({ mode, other }) => {
-      const frame = (window as any).__mgParticleFrame;
-      return !!frame && frame[mode] > 100 && frame[other] === 0;
-    }, { mode, other }), { message: `completed canvas frame did not draw ${mode} particles` }).toBe(true);
-  }
+  const air = () => page.evaluate(() => (window as any).__mgAir as { up: number; down: number; upAt: number; downAt: number } | null);
 
-  await expectParticleMode('dots');
-  // The visible label names the current mode. Operate the real mounted control.
-  expect(await page.evaluate(() => (window as any).__mgClick('Dots'))).toBe(true);
-  await expect.poll(() => page.evaluate(() => (window as any).__toolData.migration.showStreamlines)).toBe(true);
-  await expectParticleMode('lines');
+  await expect.poll(async () => (await air()) !== null).toBe(true);
+  expect(await air(), 'still air should not rise or sink').toMatchObject({ up: 0, down: 0 });
 
-  // Verify the reverse transition too; a one-time repaint cannot satisfy both.
-  expect(await page.evaluate(() => (window as any).__mgClick('Lines'))).toBe(true);
-  await expect.poll(() => page.evaluate(() => (window as any).__toolData.migration.showStreamlines)).toBe(false);
-  await expectParticleMode('dots');
+  expect(await page.evaluate(() => (window as any).__mgSetRange('[data-wind-speed]', 20))).toBe(true);
+  await expect.poll(async () => { const now = await air(); return !!now && now.up > 0 && now.down > 0 && now.upAt < now.downAt; },
+    { message: 'wind from the left should rise on the left of the mountain and sink on its right' }).toBe(true);
+
+  await page.locator('#wrap [data-wind-from="right"]').click();
+  await expect.poll(async () => { const now = await air(); return !!now && now.up > 0 && now.down > 0 && now.upAt > now.downAt; },
+    { message: 'wind from the right should swap the two sides' }).toBe(true);
+
+  // Back again: a one-time repaint cannot satisfy both directions.
+  await page.locator('#wrap [data-wind-from="left"]').click();
+  await expect.poll(async () => { const now = await air(); return !!now && now.up > 0 && now.upAt < now.downAt; }).toBe(true);
 });
 
-test('routes: picking a species animates its route', async ({ page }) => {
+test('routes: picking a species changes the map, and flying the route moves the bird', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await harness.mount(page, { migration: { tab: 'routes' } }, undefined, MOUNT);
   await page.waitForTimeout(1400);
+  const sample = () => page.evaluate(() => (window as any).__mgHash());
+  const before = await sample();
 
   expect(await page.evaluate(() => (window as any).__mgClick('Snow Goose'))).toBe(true);
-  await page.waitForTimeout(800);
-  expect(await page.evaluate(() => (window as any).__toolData.migration.selectedSpecies)).toBe('snow_goose');
+  await expect.poll(() => page.evaluate(() => (window as any).__toolData.migration.selectedSpecies)).toBe('snow_goose');
+  // The map zooms to the route, then rests. Two equal samples prove that it is
+  // at rest, so any later change comes from the flight.
+  await expect.poll(async () => { const one = await sample(); await page.waitForTimeout(400); return one === await sample(); },
+    { message: 'the map should come to rest after it zooms', timeout: 20_000 }).toBe(true);
+  expect(await sample(), 'map never repainted after a species was selected').not.toBe(before);
 
-  // With no species the map is deliberately painted once and then idles, so a
-  // frozen selection shows up as two identical frames.
-  const a = await page.evaluate(() => (window as any).__mgHash());
-  await page.waitForTimeout(1000);
-  const b = await page.evaluate(() => (window as any).__mgHash());
-  expect(b, 'map never repainted after a species was selected').not.toBe(a);
+  await page.locator('#wrap [data-route-fly]').click();
+  await page.waitForTimeout(500);
+  const a = await sample();
+  await page.waitForTimeout(700);
+  expect(await sample(), 'the bird never flew its route').not.toBe(a);
 });
 
-test('aerodynamics: the coefficient plot follows the angle-of-attack slider', async ({ page }) => {
+test('wings: the picture and the graph follow the tilt slider', async ({ page }) => {
+  // With motion reduced the picture is painted once and then left alone, so a
+  // change in it can only come from the slider.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await harness.mount(page, {
     migration: { tab: 'aero', aoa: 4, selectedWing: 'soaring' },
   }, undefined, MOUNT);
   await page.waitForTimeout(1400);
+  const sample = () => page.evaluate(() => (window as any).__mgHash());
+  const before = await sample();
+  await page.waitForTimeout(500);
+  expect(await sample(), 'the still picture should not change on its own').toBe(before);
+  const dots = await page.locator('#wrap [data-wing-chart] .mg-lift-dot').count();
 
-  const before = await page.evaluate(() => (window as any).__mgPlotHash());
-  // 4 -> 12 degrees, both below the soaring wing's 16 degree stall: past it the
-  // pulsing full-canvas stall overlay repaints the plot region on its own and a
-  // frozen graph passes anyway.
-  expect(await page.evaluate(() => (window as any).__mgSetRange(20, 12))).toBe(true);
-  await page.waitForTimeout(1400);
-
-  const after = await page.evaluate(() => (window as any).__mgPlotHash());
-  expect(after, 'plot region is pinned to the angle it mounted with').not.toBe(before);
+  expect(await page.evaluate(() => (window as any).__mgSetRange('[data-wing-tilt]', 12))).toBe(true);
+  await expect.poll(sample, { message: 'picture is pinned to the tilt it mounted with' }).not.toBe(before);
+  // The graph gains a dot for the tilt that was just tested.
+  await expect.poll(() => page.locator('#wrap [data-wing-chart] .mg-lift-dot').count()).toBe(dots + 1);
 });

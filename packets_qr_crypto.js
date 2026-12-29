@@ -390,6 +390,7 @@
       var K = '', G = '', D = '', O = '', X = {}, P = [], supKeys = [], supAt = {}, supTotals = {};
       var anyDigits = false, anyRole = false, anySup = false, anyX = false;
       var ids = [], rows = [], plain = [], focus = [], recall = [];
+      var shortWriting = false;
       var digit = function (v, x, key) {
         if (v == null || v === '' || !isFinite(Number(v))) return '-';
         var n = Math.max(0, Math.round(Number(v)));
@@ -603,7 +604,14 @@
         if (pairs.length) anySup = true;
         P.push(pairs.length ? pairs : 0);
         var target = qrText(it.target, 240);
-        var resp = Array.isArray(it.responses) ? it.responses.slice(0, 12).map(function (r) { return qrText(r, 260); }) : [];
+        var resp = Array.isArray(it.responses) ? it.responses.slice(0, 12).map(function (r) {
+          var clipped = qrText(r, 260);
+          if (typeof r === 'string' && r.length > clipped.length) {
+            shortWriting = true;
+            if (/[\uD800-\uDBFF]$/.test(clipped)) clipped = clipped.slice(0, -1);
+          }
+          return clipped;
+        }) : [];
         rows.push([qrText(it.word, 240), target, !resp.length ? 0 : (resp.length === 1 && target !== '' && resp[0] === target) ? 1 : resp, Math.max(0, Math.round(Number(it.ms) || 0))]);
         var hasReadAlongAns = act === 'read_along' && (resp.length > 0 || (Array.isArray(x.qm) && x.qm.length > 0));
         var isDynFocus = partStr === 'transfer' || partStr === 'posttest';
@@ -630,6 +638,7 @@
         A: acts,
         K: K,
       };
+      if (shortWriting) base.wcut = 1;
       if (mode === 'check') base.m = 1;
       if (pkt.form) base.f = qrText(pkt.form, 16);
       if (baseHm) base.hm = baseHm;
@@ -680,13 +689,13 @@
         if (base.z != null) base.z &= ~8;
         return json;
       };
-      var done = function (level) { return { payload: JSON.parse(packed(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), truncated: level > 0, level: level }; };
+      var done = function (level) { return { payload: JSON.parse(packed(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), truncated: level > 0 || shortWriting, level: level }; };
       var fits = function () { return utf8Encode(packed()).length <= MAX_QR_PLAINTEXT; };
       var fitsScan = function () { return utf8Encode(packed()).length <= SCAN_QR_PLAINTEXT; };
       var wording = function (i, timed) { return [ids[i], rows[i][0], rows[i][1], rows[i][2]].concat(timed ? [rows[i][3]] : []); };
       if (anySup) { base.S = supKeys; base.P = P; }
       base.R = items.map(function (_, i) { return qrTrimRow(wording(i, true), 0); });
-      if (fits()) return { payload: base, truncated: false, level: 0 };
+      if (fits()) return { payload: base, truncated: shortWriting, level: 0 };
       // 2026-12-07 (round 3): the tight form. A result that fits one code in full is written above exactly as before.
       // A longer result with teaching in it (teaching rows or follow-up items) is first written shorter, with nothing
       // left out, and only then goes down the levels. Each rule is used only when the reader gets back exactly what
@@ -979,7 +988,7 @@
         var ctTag = aeadSeal(aeadKey, nonce, pt, aad);
         wire = concatBytes([new Uint8Array([1]), fpBytes, ephPk, nonce, ctTag]);
       }
-      return { code: QR_PREFIX + toBase32(wire), fingerprint: pk.fingerprint, bytes: wire.length, truncated: packed.truncated, level: packed.level };
+      return { code: QR_PREFIX + toBase32(wire), fingerprint: pk.fingerprint, bytes: wire.length, truncated: packed.truncated, level: packed.level, writingShort: packed.payload.wcut === 1 };
     }
 
     var ALNUM = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
@@ -1332,7 +1341,9 @@
   function leftOutOf(p) {
     var c = Math.max(0, Math.min(3, Math.round(Number(p.c) || 0)));
     var cn = Array.isArray(p.cn) ? p.cn : [0, 0];
-    return { level: c, times: c >= 1, noWording: c >= 2 ? Math.max(0, Number(cn[0]) || 0) : 0, missedNoWording: c >= 3 ? Math.max(0, Number(cn[1]) || 0) : 0, helpsAsTotals: c >= 3 && !!p.pt };
+    var omitted = { level: c, times: c >= 1, noWording: c >= 2 ? Math.max(0, Number(cn[0]) || 0) : 0, missedNoWording: c >= 3 ? Math.max(0, Number(cn[1]) || 0) : 0, helpsAsTotals: c >= 3 && !!p.pt };
+    if (p.wcut === 1) omitted.writing = true;
+    return omitted;
   }
   // 2026-12-07 (round 3): a long result with teaching may come in the tight form (compactResult: xd, T, z). It is
   // turned back into the plain version 2 form here, so everything below reads one form. A payload with none of the
@@ -1792,7 +1803,7 @@
       items: items,
       summary: { items: Number(sum[0]) || 0, done: Number(sum[1]) || 0, firstTry: Number(sum[2]) || 0, afterRetry: Number(sum[3]) || 0, missed: Number(sum[4]) || 0, practised: Number(sum[5]) || 0 },
       qrLeftOut: v2 ? leftOutOf(p) : { level: p.tr ? 9 : 0, times: false, noWording: 0, missedNoWording: 0, helpsAsTotals: false },
-      qrTruncated: v2 ? leftOutOf(p).level > 0 : !!p.tr,
+      qrTruncated: v2 ? leftOutOf(p).level > 0 || p.wcut === 1 : !!p.tr,
       qrSupports: totals,
     };
     if (!v2 || p.a != null) out.activeMs = activeMs;

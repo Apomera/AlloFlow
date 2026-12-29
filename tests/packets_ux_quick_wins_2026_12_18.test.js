@@ -42,11 +42,11 @@ describe('UX Quick Wins (2026-12-18): disclosures, asset counts, print, and nav'
 
   it('matches actual local file and script counts in proof drawers', () => {
     const checks = [
-      ['packets-sound-check.html', 'fourteen files', 'nine scripts'],
-      ['packets-cat.html', 'fifteen core files', 'ten scripts'],
-      ['packets-math-studio.html', 'five files', 'two small scripts'],
+      ['packets-sound-check.html', 'fifteen files', 'ten scripts', 15, 10],
+      ['packets-cat.html', 'sixteen core files', 'eleven scripts', 16, 11],
+      ['packets-math-studio.html', 'five files', 'two small scripts', 5, 2],
     ];
-    for (const [file, filesText, scriptsText] of checks) {
+    for (const [file, filesText, scriptsText, total, scriptCount] of checks) {
       const html = read(file);
       const doc = new JSDOM(html).window.document;
       const scripts = doc.querySelectorAll('script[src]').length;
@@ -54,9 +54,8 @@ describe('UX Quick Wins (2026-12-18): disclosures, asset counts, print, and nav'
       const icons = doc.querySelectorAll('link[rel="icon"]').length;
       expect(html, file).toContain(filesText);
       expect(html, file).toContain(scriptsText);
-      expect(1 + scripts + styles + icons, file).toBe(
-        file === 'packets-math-studio.html' ? 5 : file === 'packets-sound-check.html' ? 14 : 15
-      );
+      expect(scripts, file).toBe(scriptCount);
+      expect(1 + scripts + styles + icons, file).toBe(total);
     }
     expect(read('packets-math-studio.html')).toContain('packets-math-studio.js');
     expect(read('packets-try.html')).toContain('packets-open.html and packets-lesson.html');

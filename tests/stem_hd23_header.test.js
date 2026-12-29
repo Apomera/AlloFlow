@@ -66,7 +66,8 @@ describe('Listen tells screen-reader users to leave it off', () => {
     await render({});
     expect(listenBtn().title).toBe(HINT + ' ' + SR_NOTE);
     await act(async () => { listenBtn().click(); });
-    expect(toasts.join(' ')).toContain(SR_NOTE);
+    expect(host.querySelector('[data-stem-listen-notice]').textContent).toContain(SR_NOTE);
+    expect(toasts.join(' ')).not.toContain(SR_NOTE);
     expect(host.querySelector('#stem-a11y-live').textContent).toContain(SR_NOTE);
   });
   it('is its own key, so the existing hint key (and its translations) is untouched', async () => {

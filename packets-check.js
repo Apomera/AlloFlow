@@ -54,6 +54,133 @@
   var said = function (error) { return String((error && error.message) || error || ''); };
 
   var loader, builder;
+  var OPTIONAL_SCRIPT_LOADS = Object.create(null);
+  var ALLOWED_OPTIONAL_SCRIPTS = {
+    'word_sounds_take_home_loader.js': function () { return window.AlloWordSoundsTakeHome || null; },
+    'packets_check_directions.js': function () { return window.AlloPacketCheckDirections || null; },
+    'packets_docx.js': function () { return window.AlloPacketDocx || null; },
+  };
+  var FALLBACK_SAVE_CSV = 'Save results as a spreadsheet file (CSV)';
+  var FALLBACK_CHECK_LABELS = {
+    check_one_minute: '1 minute',
+    check_minutes: '{n} minutes',
+    check_seconds: '{n} seconds',
+    check_ready_timed: 'You have {time}. Do as many as you can.',
+    check_ready_untimed: 'There is no clock. Take your time.',
+  };
+  var FALLBACK_CHECK_ADAPTERS = {
+    quantity_discrimination: {
+      labels: { quantity_discrimination_question: 'Which number is bigger?' },
+      prepare: function (p) {
+        p = p || {};
+        var whole = function (v) { return (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isSafeInteger(Number(v)) && Math.abs(Number(v)) <= 99999999; };
+        if (!whole(p.left) || !whole(p.right)) return { missing: ['two whole numbers'] };
+        var left = Number(p.left), right = Number(p.right);
+        if (left === right) return { missing: ['two different numbers'] };
+        var bigger = Math.max(left, right);
+        if (p.answer != null && (!whole(p.answer) || Number(p.answer) !== bigger)) return { missing: ['an answer that is the bigger number'] };
+        return { item: { word: left + ' or ' + right, left: left, right: right, answer: String(bigger) } };
+      },
+    },
+    missing_number: {
+      labels: { missing_number_question: 'What number is missing?', missing_number_label: '{problem}. Type the missing number.' },
+      prepare: function (p) {
+        p = p || {};
+        var display = String(p.display == null ? '' : p.display).replace(/\s+/g, ' ').trim();
+        if (!display || display.length > 40 || (display.match(/_{2,}/g) || []).length !== 1) return { missing: ['a problem with one blank written as __'] };
+        if (p.answer == null || p.answer === '' || !Number.isSafeInteger(Number(p.answer)) || Math.abs(Number(p.answer)) > 99999999) return { missing: ['a whole-number answer'] };
+        return { item: { word: display, display: display, answer: String(Number(p.answer)) } };
+      },
+    },
+    math_computation: {
+      labels: { math_computation_label: '{problem}. Type the answer.' },
+      prepare: function (p) {
+        p = p || {};
+        var whole = function (v) { return v != null && v !== '' && Number.isSafeInteger(Number(v)) && Math.abs(Number(v)) <= 99999999; };
+        if (p.a == null && p.b == null && p.display != null) {
+          var display = String(p.display).replace(/\s+/g, ' ').trim();
+          if (!display || display.length > 40) return { missing: ['a problem of 1 to 40 characters'] };
+          if (!whole(p.answer)) return { missing: ['a whole-number answer'] };
+          return { item: { word: display, display: display, answer: String(Number(p.answer)) } };
+        }
+        if (!whole(p.a) || !whole(p.b)) return { missing: ['two whole numbers'] };
+        var a = Number(p.a), b = Number(p.b);
+        var symbol = p.op === 'add' ? '+' : p.op === 'sub' ? String.fromCharCode(0x2212) : p.op === 'mul' ? String.fromCharCode(0xD7) : p.op === 'div' ? String.fromCharCode(0xF7) : '';
+        if (!symbol) return { missing: ['an operation: add, sub, mul or div'] };
+        if (p.op === 'div' && b === 0) return { missing: ['a divisor that is not 0'] };
+        if (p.op === 'div' && a % b !== 0 && p.allowRemainder !== true) return { missing: ['a division with no remainder'] };
+        var answer = p.op === 'add' ? a + b : p.op === 'sub' ? a - b : p.op === 'mul' ? a * b : Math.trunc(a / b);
+        if (!whole(answer)) return { missing: ['an answer of 8 digits or fewer'] };
+        if (p.answer != null && Number(p.answer) !== answer) return { missing: ['an answer that matches the problem'] };
+        var item = { word: a + ' ' + symbol + ' ' + b, a: a, b: b, symbol: symbol, answer: String(answer) };
+        if (p.op === 'div' && p.allowRemainder === true) item.remainder = true;
+        return { item: item };
+      },
+    },
+  };
+  function checkAdapters() {
+    var active = loader || window.AlloWordSoundsTakeHome;
+    if (active && active.CHECK_ADAPTERS) return active.CHECK_ADAPTERS;
+    return FALLBACK_CHECK_ADAPTERS;
+  }
+  function checkLabels() {
+    var active = loader || window.AlloWordSoundsTakeHome;
+    if (active && active.CHECK_LABELS) return active.CHECK_LABELS;
+    return FALLBACK_CHECK_LABELS;
+  }
+  function ensureOptionalScript(file) {
+    var getter = has(ALLOWED_OPTIONAL_SCRIPTS, file) ? ALLOWED_OPTIONAL_SCRIPTS[file] : null;
+    if (!getter) return Promise.resolve(null);
+    var readyVal = getter();
+    if (readyVal) {
+      if (file === 'word_sounds_take_home_loader.js') loader = readyVal;
+      return Promise.resolve(readyVal);
+    }
+    if (!doc || !doc.head) return Promise.resolve(null);
+    if (!OPTIONAL_SCRIPT_LOADS[file]) {
+      OPTIONAL_SCRIPT_LOADS[file] = new Promise(function (resolve) {
+        var settled = false;
+        var sc = doc.createElement('script');
+        var finish = function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          sc.onload = sc.onerror = null;
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+          var val = getter();
+          if (file === 'word_sounds_take_home_loader.js' && val) {
+            loader = val;
+            if (val.DEFAULT_LABELS && val.DEFAULT_LABELS.save_csv) setText('csv-label', val.DEFAULT_LABELS.save_csv);
+          }
+          if (!val) delete OPTIONAL_SCRIPT_LOADS[file];
+          resolve(val || null);
+        };
+        var timer = setTimeout(finish, 8000);
+        sc.src = file;
+        sc.onload = sc.onerror = finish;
+        try {
+          doc.head.appendChild(sc);
+        } catch (_) {
+          finish();
+        }
+      });
+    }
+    return OPTIONAL_SCRIPT_LOADS[file];
+  }
+  function needsDirectionsScript() {
+    return true;
+  }
+  function ensureBuildScripts(todo) {
+    var loads = [];
+    if (!loader && window.AlloWordSoundsTakeHome) loader = window.AlloWordSoundsTakeHome;
+    if (!loader || typeof loader.buildHtml !== 'function') loads.push(ensureOptionalScript('word_sounds_take_home_loader.js'));
+    if (needsDirectionsScript(todo) && !window.AlloPacketCheckDirections) loads.push(ensureOptionalScript('packets_check_directions.js'));
+    if (!loads.length) return null;
+    return Promise.all(loads).then(function () {
+      if (!loader && window.AlloWordSoundsTakeHome) loader = window.AlloWordSoundsTakeHome;
+      return loader;
+    });
+  }
   var bank = {};            // the problem sets, under the names the builder asks for
   var ready = [];           // the ready checks this page can make
   var lessons = {};         // one lesson for each check, grade and version, as the builder makes it
@@ -81,7 +208,9 @@
   // ---------------------------------------------------------------------------
   // What this page keeps: the last choices, in this browser only. Never the teacher code or a code name.
   // ---------------------------------------------------------------------------
+  var drafts = null;
   function remember() {
+    if (drafts) return drafts.saveLocal();
     try {
       window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, check: state.check, grades: state.grades, version: state.version,
         problems: state.problems, title: state.title, readyTitle: state.readyTitle, time: state.time, skip: state.skip }));
@@ -107,7 +236,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : ''
+        bilingualLang: /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(bi) ? bi : ''
       };
     } catch (_) {
       return empty;
@@ -227,7 +356,7 @@
   // Its spaces do not break (2026-11-13, teacher-journey L11): "__ + 8 = 14" stays on one line at any width.
   // tests/packets_maker_examples.test.js works each one out again from the builder.
   function cardExample(id, item) {
-    var adapter = loader.CHECK_ADAPTERS[id], words = (adapter && adapter.labels) || {}, made = null;
+    var adapter = checkAdapters()[id], words = (adapter && adapter.labels) || {}, made = null;
     try { made = adapter.prepare(item, {}); } catch (_) { made = null; }
     if (!made || !made.item) return '';
     var problem = String(made.item.word).replace(/ /g, NBSP);
@@ -235,7 +364,7 @@
     return ask ? 'Example: ' + ask + ' Answer: ' + made.item.answer + '.' : '';
   }
   function ownExample() {
-    var seen = checkPart(OWN_EXAMPLE), label = loader.CHECK_ADAPTERS.math_computation.labels.math_computation_label;
+    var seen = checkPart(OWN_EXAMPLE), label = checkAdapters().math_computation.labels.math_computation_label;
     return seen.ok && label ? 'Example: You type ' + OWN_EXAMPLE + '. The student sees ' + label.replace('{problem}', function () { return String(seen.text).replace(/ /g, NBSP); }) + ' Answer: ' + seen.answer + '.' : '';
   }
   // What one version holds, in numbers: said at step 2 and again in the summary.
@@ -389,7 +518,7 @@
     try { builtOne = builder.lessonFromMathProblems({ problems: [problem], allowRemainders: !!(state && state.allowRemainders) }); } catch (error) { return out(reason(error)); }
     act = builtOne.blocks[0].activity;
     raw = builtOne.blocks[0].items[0];
-    try { made = loader.CHECK_ADAPTERS[act].prepare(raw, {}); } catch (_) { made = null; }
+    try { made = checkAdapters()[act].prepare(raw, {}); } catch (_) { made = null; }
     if (!made || !made.item) return out('This cannot be used' + (made && made.missing ? ': it needs ' + made.missing.join(', ') : '') + '.');
     if (given != null && String(given) !== made.item.answer) return out(made.item.word + ' is ' + made.item.answer + ', not ' + given + '.');
     // An answer below 0 is shown with the minus sign the problems use (U+2212), not a hyphen (2026-11-13, teacher-journey pass).
@@ -759,14 +888,35 @@
     var run = buildRun, todo, result;
     try {
       todo = plan();
-      result = buildFor(todo, '');
     } catch (error) {
-      var msg = 'The file could not be put together (' + (said(error) || 'no reason was given') + '). Your choices are still here.';
-      if (run === buildRun) problem(msg);
-      return Promise.resolve({ html: null, said: said(error) || msg });
+      var planMsg = 'The file could not be put together (' + (said(error) || 'no reason was given') + '). Your choices are still here.';
+      if (run === buildRun) problem(planMsg);
+      return Promise.resolve({ html: null, said: said(error) || planMsg });
     }
-    if (run === buildRun) drawResult(result, todo);
-    return Promise.resolve(built && built.html ? { html: built.html, url: fileUrl } : { html: null, said: 'Could not update the file.' });
+    var finishMake = function () {
+      if (run !== buildRun) return { html: null, said: 'Build superseded.' };
+      if (!loader && window.AlloWordSoundsTakeHome) loader = window.AlloWordSoundsTakeHome;
+      if (!loader || typeof loader.buildHtml !== 'function' || !loader.CHECK_ADAPTERS || !loader.CHECK_ADAPTERS.math_computation) {
+        var missMsg = 'This page could not load the part that writes the file. Check the connection, then try again.';
+        problem(missMsg);
+        return { html: null, said: missMsg };
+      }
+      try {
+        result = buildFor(todo, '');
+      } catch (error) {
+        var msg = 'The file could not be put together (' + (said(error) || 'no reason was given') + '). Your choices are still here.';
+        if (run === buildRun) problem(msg);
+        return { html: null, said: said(error) || msg };
+      }
+      if (run === buildRun) drawResult(result, todo);
+      return built && built.html ? { html: built.html, url: fileUrl } : { html: null, said: 'Could not update the file.' };
+    };
+    var pending = ensureBuildScripts(todo);
+    if (pending) {
+      making('Loading the file builder…');
+      return pending.then(finishMake, finishMake);
+    }
+    return Promise.resolve(finishMake());
   }
   function describePreview(lesson) {
     var out = [], blocks = lesson && Array.isArray(lesson.blocks) ? lesson.blocks : [];
@@ -1062,6 +1212,11 @@
     if (list.names.length < 2) { setText('batch-problem', 'Type at least two code names for a .zip file, or press Save the file above for one student.'); return; }
     if (!built) { setText('batch-problem', 'The file above is not ready yet.'); return; }
     if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') { setText('batch-problem', 'This page could not load the part that makes .zip files. Load the page again.'); return; }
+    var pending = ensureBuildScripts(built.todo);
+    if (pending) {
+      setText('batch-said', 'Loading the file builder…');
+      return pending.then(function () { return makeBatch(); });
+    }
     var versions = batchVersions(list.names.length), bases = {}, rotating = batchRotates();
     var csvCellSafe = function (v) {
       var s = String(v == null ? '' : v);
@@ -1157,13 +1312,13 @@
   var fill = function (text, values) { return String(text).replace(/\{(\w+)\}/g, function (all, key) { return has(values, key) ? String(values[key]) : all; }); };
   // A time in the file's own words: "1 minute", "2 minutes", "90 seconds".
   function fileTime(seconds) {
-    var words = loader.CHECK_LABELS, n = Math.round(seconds);
+    var words = checkLabels(), n = Math.round(seconds);
     if (n % 60 === 0) return n === 60 ? words.check_one_minute : fill(words.check_minutes, { n: n / 60 });
     return fill(words.check_seconds, { n: n });
   }
   // The check as the file holds it: the samples (the practice questions) and the scored items, in order, each with its answer.
   function paperOf(lesson) {
-    var block = lesson.blocks[0], adapter = loader.CHECK_ADAPTERS[block.activity], check = lesson.check || {};
+    var block = lesson.blocks[0], adapter = checkAdapters()[block.activity], check = lesson.check || {};
     var rows = block.items.map(function (raw, i) {
       var made = adapter && typeof adapter.prepare === 'function' ? adapter.prepare(raw || {}, {}) : null;
       if (!made || !made.item) throw new Error('item ' + (i + 1) + ' cannot be printed');
@@ -1356,7 +1511,7 @@
   }
   // A worked example of digits correct, counted by the file's own scoring of one item.
   function digitExample(paper) {
-    var adapter = loader.CHECK_ADAPTERS.math_computation;
+    var adapter = checkAdapters().math_computation;
     var row = paper.items.filter(function (item) { return /^[0-9]{2,}$/.test(item.answer); })[0];
     if (!row || !adapter || typeof adapter.score !== 'function') return '';
     var key = row.answer, wrote = key.slice(0, -1) + ((Number(key.charAt(key.length - 1)) + 1) % 10);
@@ -1461,7 +1616,7 @@
         paperHowEl.parentNode.insertBefore(box, insertRef);
       });
     }
-    setText('paper-time', paper.limit ? fill(loader.CHECK_LABELS.check_ready_timed, { time: fileTime(paper.limit) }) : loader.CHECK_LABELS.check_ready_untimed);
+    setText('paper-time', paper.limit ? fill(checkLabels().check_ready_timed, { time: fileTime(paper.limit) }) : checkLabels().check_ready_untimed);
     show('paper-samples-part', paper.samples.length > 0);
     $('paper-samples').className = 'paper-items paper-samples cols-' + plan.cols;
     paper.samples.forEach(function (row, i) { $('paper-samples').appendChild(paperItem(row, 'Practice', sampleShapes[i])); });
@@ -1814,6 +1969,13 @@
   function downloadMathPaperDocx() {
     setText('ps-problem', '');
     if (!currentPaper) { setText('ps-problem', 'Build a math check first.'); return; }
+    if (!window.AlloPacketDocx) {
+      setText('ps-preview', 'Loading Word export builder…');
+      return ensureOptionalScript('packets_docx.js').then(function (mod) {
+        if (!mod) { setText('ps-problem', 'The Word conference report builder is not loaded.'); return; }
+        downloadMathPaperDocx();
+      });
+    }
     var docxMod = window.AlloPacketDocx;
     var zipMod = window.AlloPacketZip;
     if (!docxMod || typeof docxMod.buildProgressReportDocx !== 'function' || !zipMod) {
@@ -1907,6 +2069,12 @@
   }
   function downloadDocx() {
     if (!paperOn || !currentPaper) return;
+    if (!window.AlloPacketDocx) {
+      return ensureOptionalScript('packets_docx.js').then(function (mod) {
+        if (!mod) return problem('This page could not load the part that makes Word files. Load the page again.');
+        return downloadDocx();
+      });
+    }
     var docxMod = window.AlloPacketDocx;
     var zipMod = window.AlloPacketZip;
     if (!docxMod || typeof docxMod.buildMathWorksheetDocx !== 'function' || typeof docxMod.downloadDocx !== 'function') {
@@ -1982,7 +2150,7 @@
     var sampleShapes = laid.shapes.slice(0, paper.samples.length);
     var itemShapes = laid.shapes.slice(paper.samples.length);
     var how = PAPER_HOW[paper.kind] + (all.some(function (row) { return row.remainder; }) ? ' Leave out the remainder.' : '') + (laid.cols > 1 ? ' Go across each row.' : '') + (paper.skip ? ' If you get stuck, go on to the next one.' : '');
-    var timeLine = paper.limit ? fill(loader.CHECK_LABELS.check_ready_timed, { time: fileTime(paper.limit) }) : loader.CHECK_LABELS.check_ready_untimed;
+    var timeLine = paper.limit ? fill(checkLabels().check_ready_timed, { time: fileTime(paper.limit) }) : checkLabels().check_ready_untimed;
     var head = metrics.page + 12 * Math.ceil(paper.title.length / 50) + 15 + 8 * Math.ceil(how.length / 70) + 12 + 10
       + (paper.samples.length ? 12 + rowsOf(sampleShapes, laid.cols, metrics).reduce(function (sum, row) { return sum + row.mm; }, 0) : 0);
     var sheets = sheetsOf(rowsOf(itemShapes, laid.cols, metrics), metrics.down - metrics.turn - head, metrics);
@@ -2137,6 +2305,12 @@
   }
   function downloadBundle() {
     if (!built || !paperOn || !currentPaper) return;
+    if (!window.AlloPacketDocx) {
+      return ensureOptionalScript('packets_docx.js').then(function (mod) {
+        if (!mod) return problem('This page could not load the part that makes Word files. Load the page again.');
+        return downloadBundle();
+      });
+    }
     var zipMod = window.AlloPacketZip;
     var docxMod = window.AlloPacketDocx;
     if (!zipMod || typeof zipMod.create !== 'function') {
@@ -2273,7 +2447,7 @@
     if (Array.isArray(result.homeLanguages)) {
       fresh.homeLanguages = result.homeLanguages
         .map(function (c) { return String(c || '').trim().toLowerCase(); })
-        .filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
+        .filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c); });
     }
     if (typeof result.stationMode === 'boolean') fresh.stationMode = result.stationMode;
     if (result.title) items.push('Title: ' + result.title + (/[.!?]$/.test(result.title) ? '' : '.'));
@@ -3135,13 +3309,23 @@
   }
   function syncLitDocxButton() {
     var docxMod = window.AlloPacketDocx;
-    var available = !!(docxMod && typeof docxMod.buildLiteracyCbmDocx === 'function');
+    var available = !!(window.AlloPacketZip && (!docxMod || typeof docxMod.buildLiteracyCbmDocx === 'function'));
     show('lit-cbm-download-docx', available);
     var btn = $('lit-cbm-download-docx');
     if (btn) btn.disabled = !available;
   }
   function downloadLitExaminerDocx() {
     setText('lit-cbm-problem', '');
+    if (!window.AlloPacketDocx) {
+      setText('lit-cbm-info', 'Loading Word examiner sheet builder…');
+      return ensureOptionalScript('packets_docx.js').then(function (mod) {
+        if (!mod || typeof mod.buildLiteracyCbmDocx !== 'function') {
+          setText('lit-cbm-problem', 'The Word examiner sheet builder is not loaded.');
+          return;
+        }
+        downloadLitExaminerDocx();
+      });
+    }
     var docxMod = window.AlloPacketDocx;
     if (!docxMod || typeof docxMod.buildLiteracyCbmDocx !== 'function') {
       setText('lit-cbm-problem', 'The Word examiner sheet builder is not loaded.');
@@ -3361,10 +3545,10 @@
   }
 
   function start() {
-    loader = window.AlloWordSoundsTakeHome;
+    loader = window.AlloWordSoundsTakeHome || null;
     builder = window.AlloPacketChecks;
     var missing = [];
-    if (!loader || typeof loader.buildHtml !== 'function' || !loader.CHECK_ADAPTERS || !loader.CHECK_ADAPTERS.math_computation) missing.push('the part that writes the file');
+    if (loader && (typeof loader.buildHtml !== 'function' || !loader.CHECK_ADAPTERS || !loader.CHECK_ADAPTERS.math_computation)) missing.push('the part that writes the file');
     if (!builder || typeof builder.buildCheckPacket !== 'function' || typeof builder.lessonFromMathForm !== 'function' || typeof builder.lessonFromMathProblems !== 'function'
       || typeof builder.parseProblems !== 'function') missing.push('the part that makes a check');
     if (!missing.length) {
@@ -3380,7 +3564,21 @@
     fallbackTitle = builder.lessonFromMathProblems({ problems: [{ a: 1, b: 1, op: 'add' }] }).title;
     drawCards();
     state = recall();
-    if (loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_csv) setText('csv-label', loader.DEFAULT_LABELS.save_csv);
+    var helper = window.AlloPacketTeacherDrafts;
+    if (helper) drafts = helper.stateEditor({
+      editor: 'check', initial: defaults(), get: function () { return state; },
+      fields: 'f-docx-density f-docx-page-size f-math-print-font f-docx-key',
+      validate: function (s) { return !s.check || s.check === OWN || !!readyRow(s.check); },
+      apply: function (next, startup) {
+        state = next;
+        if (startup) { hadSavedMakerState = true; return; }
+        goTo(1, false);
+        drawBilingualPicker();
+        if ($('f-problems')) $('f-problems').value = state.problems;
+      }
+    });
+    if (drafts) drafts.loadLocal();
+    setText('csv-label', (loader && loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_csv) || FALLBACK_SAVE_CSV);
     // "Open a file I made" and one file for each student are extras: without their scripts the page works as before.
     var kit = window.AlloPacketReopen;
     reopenKit = kit && typeof kit.readCheck === 'function' && window.AlloPacketVerify && typeof window.AlloPacketVerify.readParts === 'function' && typeof FileReader === 'function' ? kit : null;

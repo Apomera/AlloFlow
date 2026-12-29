@@ -3353,6 +3353,8 @@ function ConceptQuestSolo({
   });
   const [confirmation, setConfirmation] = React.useState('');
   const [error, setError] = React.useState('');
+  const [turnFeedback, setTurnFeedback] = React.useState('');
+  const soloRootRef = React.useRef(null);
   const headingRef = React.useRef(null);
   const actionLock = React.useRef(false);
   const revision = React.useRef(null);
@@ -3608,6 +3610,151 @@ function ConceptQuestSolo({
     }
   }
   const canResolve = item && solo.grade(item, active?.response || {}).complete;
+  const hotkeyRef = React.useRef(null);
+  hotkeyRef.current = {
+    active,
+    quest,
+    currentRoom,
+    item,
+    terminal,
+    confirmation,
+    canResolve,
+    resolveTurn,
+    updateRun,
+    travel,
+    base,
+    tr
+  };
+  React.useEffect(() => {
+    if (!active?.recapOpen || !quest?.lastRound) return;
+    const lr = quest.lastRound;
+    const verdict = lr.gradable === false ? tr('solo_review_recorded', 'Self-review recorded.') : lr.correct ? tr('solo_correct', 'Correct. Your ability succeeded!') : lr.status === 'partially-correct' ? tr('solo_partly_correct', 'Partly correct. Review the answer guide before your next turn.') : tr('solo_incorrect', 'Review the concept and try another turn.');
+    const damageText = tr('solo_damage', 'You dealt {damage} damage and lost {incoming} health.', {
+      damage: lr.damage,
+      incoming: lr.incoming
+    });
+    const clearedText = lr.enemyDefeated ? lr.roomKind === 'boss' ? tr('solo_boss_cleared', 'Mastery Gate defeated!') : tr('solo_room_cleared', 'Encounter cleared! Concept sigil earned.') : '';
+    setTurnFeedback([verdict, damageText, clearedText].filter(Boolean).join(' '));
+  }, [active?.recapOpen, quest?.lastRound, quest?.turn]);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return undefined;
+    const isTypingControl = el => {
+      if (!el || el.nodeType !== 1) return false;
+      const tag = String(el.tagName || '').toUpperCase();
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      return Boolean(el.isContentEditable || typeof el.getAttribute === 'function' && el.getAttribute('contenteditable') === 'true');
+    };
+    const onKeyDown = event => {
+      const st = hotkeyRef.current;
+      if (!st || !st.active || !st.quest || st.confirmation || st.terminal) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target && event.target.nodeType === 1 ? event.target : null;
+      const activeEl = typeof document !== 'undefined' && document.activeElement && document.activeElement.nodeType === 1 ? document.activeElement : null;
+      if (isTypingControl(target) || isTypingControl(activeEl)) return;
+      const key = String(event.key || '');
+      const lower = key.toLowerCase();
+      if ((key === '1' || key === '2' || key === '3' || key === '4') && !st.active.recapOpen && st.quest.phase === 'battle' && st.item && !st.item.selfReviewRequired) {
+        const idx = Number(key) - 1;
+        const type = st.item.type || 'mcq';
+        if (type === 'mcq' && Array.isArray(st.item.options) && idx < st.item.options.length) {
+          event.preventDefault();
+          st.updateRun({
+            response: {
+              ...(st.active.response || {}),
+              answerIndex: idx
+            }
+          });
+          setTurnFeedback(st.tr('solo_hotkey_choice', 'Selected choice {num}.', {
+            num: idx + 1
+          }));
+          return;
+        }
+        if (type === 'multi-select' && Array.isArray(st.item.options) && idx < st.item.options.length) {
+          event.preventDefault();
+          const prevList = Array.isArray(st.active.response?.selectedIndices) ? st.active.response.selectedIndices : [];
+          const has = prevList.includes(idx);
+          const nextList = has ? prevList.filter(v => v !== idx) : [...prevList, idx];
+          st.updateRun({
+            response: {
+              ...(st.active.response || {}),
+              selectedIndices: nextList
+            }
+          });
+          setTurnFeedback(has ? st.tr('solo_hotkey_unselected', 'Unselected choice {num}.', {
+            num: idx + 1
+          }) : st.tr('solo_hotkey_choice', 'Selected choice {num}.', {
+            num: idx + 1
+          }));
+          return;
+        }
+        if (type === 'answer-evidence') {
+          const ansOpts = st.item.answerOptions || st.item.options || [];
+          if (idx < ansOpts.length) {
+            event.preventDefault();
+            st.updateRun({
+              response: {
+                ...(st.active.response || {}),
+                answerIndex: idx
+              }
+            });
+            setTurnFeedback(st.tr('solo_hotkey_choice', 'Selected choice {num}.', {
+              num: idx + 1
+            }));
+            return;
+          }
+        }
+      }
+      if (lower === 'h' && !st.active.recapOpen && st.quest.phase === 'battle') {
+        const hintDetails = soloRootRef.current?.querySelector?.('details[data-solo-hint-box]');
+        if (hintDetails) {
+          event.preventDefault();
+          hintDetails.open = !hintDetails.open;
+          setTurnFeedback(hintDetails.open ? st.tr('solo_hint_opened', 'Strategy clue opened.') : st.tr('solo_hint_closed', 'Strategy clue closed.'));
+        } else {
+          setTurnFeedback(st.tr('solo_hint_none', 'No strategy clue is available for this item.'));
+        }
+        return;
+      }
+      if (lower === 'n' || key === 'Enter') {
+        if (key === 'Enter') {
+          const focusTag = String((target || activeEl)?.tagName || '').toUpperCase();
+          if (focusTag === 'BUTTON' || focusTag === 'A' || focusTag === 'SUMMARY') return;
+        }
+        if (st.active.recapOpen && st.quest.lastRound) {
+          event.preventDefault();
+          st.updateRun({
+            recapOpen: false
+          });
+          setTurnFeedback(st.tr('solo_continuing', 'Continuing adventure.'));
+          return;
+        }
+        if (!st.active.recapOpen && st.quest.phase === 'battle' && st.canResolve) {
+          event.preventDefault();
+          st.resolveTurn();
+          return;
+        }
+        if (!st.active.recapOpen && st.quest.phase === 'explore' && st.currentRoom) {
+          const neighbors = Array.isArray(st.currentRoom.neighbors) ? st.currentRoom.neighbors : [];
+          const reqSigils = st.base.requiredSigils(st.quest);
+          const sigilsLeft = Math.max(0, reqSigils - st.quest.sigils.length);
+          const nextRoomId = neighbors.find(id => {
+            const room = st.base.getRoom(st.quest, id);
+            return room && !(room.kind === 'boss' && sigilsLeft > 0);
+          });
+          if (nextRoomId) {
+            event.preventDefault();
+            const room = st.base.getRoom(st.quest, nextRoomId);
+            st.travel(nextRoomId);
+            setTurnFeedback(st.tr('solo_hotkey_travel', 'Entered {room}.', {
+              room: room?.name || nextRoomId
+            }));
+          }
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const [speakingSoloKey, setSpeakingSoloKey] = React.useState('');
   const [mapOpen, setMapOpen] = React.useState(true);
   const speakingSoloRef = React.useRef('');
@@ -3784,10 +3931,17 @@ function ConceptQuestSolo({
     }, c.text)));
   };
   return /*#__PURE__*/React.createElement("section", {
+    ref: soloRootRef,
     "data-concept-quest-solo": "true",
     "aria-label": tr('solo_title', 'Concept Quest solo adventure'),
     className: "overflow-hidden rounded-2xl border-2 border-indigo-200 bg-slate-50 text-slate-900"
-  }, /*#__PURE__*/React.createElement("header", {
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-solo-turn-feedback": "true",
+    role: "status",
+    "aria-live": "polite",
+    "aria-atomic": "true",
+    className: "sr-only"
+  }, turnFeedback), /*#__PURE__*/React.createElement("header", {
     className: "flex flex-wrap items-start justify-between gap-3 bg-indigo-950 p-5 text-white"
   }, /*#__PURE__*/React.createElement("div", {
     className: "min-w-0"
@@ -4250,7 +4404,10 @@ function ConceptQuestSolo({
     disabled: !canResolve,
     onClick: resolveTurn,
     className: buttonClass + ' w-full bg-indigo-700 text-white'
-  }, item.selfReviewRequired ? tr('solo_finish_review', '3. Record self-review and continue') : tr('solo_resolve', '3. Resolve this turn'))))), /*#__PURE__*/React.createElement("aside", {
+  }, item.selfReviewRequired ? tr('solo_finish_review', '3. Record self-review and continue') : tr('solo_resolve', '3. Resolve this turn')), /*#__PURE__*/React.createElement("p", {
+    "data-solo-keyboard-hints": "true",
+    className: "text-xs text-slate-600"
+  }, tr('solo_keyboard_hints', 'Keyboard shortcuts: 1–4 select choice · H toggle clue · N or Enter resolve / next step'))))), /*#__PURE__*/React.createElement("aside", {
     "aria-label": tr('solo_map_and_inventory', 'Adventure map and inventory'),
     className: "space-y-4"
   }, /*#__PURE__*/React.createElement("details", {

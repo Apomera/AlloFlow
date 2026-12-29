@@ -22,7 +22,7 @@ function _alloE2T(key, fallback, params) {
   if (document.getElementById('allo-sf-focus-css')) return;
   var st = document.createElement('style');
   st.id = 'allo-sf-focus-css';
-  st.textContent = '.sf-modal-root :is(button,a[href],input,select,textarea,summary,[role="button"],[role="tab"]){touch-action:manipulation}.sf-modal-root :is(button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid #fff!important;outline-offset:2px!important;box-shadow:0 0 0 5px #0f172a!important;border-radius:6px}@media (forced-colors:active){.sf-modal-root :is(button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline-color:Highlight!important;box-shadow:none!important}}@media (prefers-reduced-motion:reduce){.sf-modal-root,.sf-modal-root *,.sf-modal-root *::before,.sf-modal-root *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b!important;color:#cbd5e1!important;border:2px dashed #64748b!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) :where(input,select,textarea):disabled{background-color:#1e293b!important;color:#cbd5e1!important;border-color:#64748b!important;opacity:1!important}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) :where(input,textarea)::placeholder{color:#94a3b8!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:is(:disabled,[aria-disabled="true"]),:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000!important;background-image:none!important;color:#e2e8f0!important;border:2px dashed #94a3b8!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:is(:disabled,[aria-disabled="true"]) *,:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:is(:disabled,[aria-disabled="true"]):hover *{color:#e2e8f0!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00!important;background-image:none!important;color:#000000!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) :where(input,textarea)::placeholder{color:#cbd5e1!important}';
+  st.textContent = '.sf-modal-root :is(button,a[href],input,select,textarea,summary,[role="button"],[role="tab"]){touch-action:manipulation}.sf-modal-root :is(button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid #fff!important;outline-offset:2px!important;box-shadow:0 0 0 5px #0f172a!important;border-radius:6px}@media (forced-colors:active){.sf-modal-root :is(button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline-color:Highlight!important;box-shadow:none!important}}@media (prefers-reduced-motion:reduce){.sf-modal-root,.sf-modal-root *,.sf-modal-root *::before,.sf-modal-root *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,[data-reading-theme="dark"] .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b!important;color:#cbd5e1!important;border:2px dashed #64748b!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,[data-reading-theme="dark"] .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,[data-reading-theme="dark"] .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) :where(input,select,textarea):disabled{background-color:#1e293b!important;color:#cbd5e1!important;border-color:#64748b!important;opacity:1!important}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,[data-reading-theme="dark"] .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) :where(input,textarea)::placeholder{color:#94a3b8!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) :where(div,section,aside,header,footer,main,nav,article,details,summary,form,fieldset,ul,li):not(button):not(button *){background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) :where(h1,h2,h3,h4,h5,p,span,label,li,strong,small,summary):not(button):not(button *){color:#ffffff!important;background-color:transparent!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) button:not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) button:not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important;background:transparent!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) :where(input,select,textarea):not(:disabled){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) button:is(:disabled,[aria-disabled="true"]),:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000!important;background-image:none!important;color:#e2e8f0!important;border:2px dashed #94a3b8!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) button:is(:disabled,[aria-disabled="true"]) *,:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) button:is(:disabled,[aria-disabled="true"]):hover *{color:#e2e8f0!important;background:transparent!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00!important;background-image:none!important;color:#000000!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important;background:transparent!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,[data-reading-theme="highContrast"] .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]):not(#sf-hc) :where(input,textarea)::placeholder{color:#cbd5e1!important}';
   if (document.head) document.head.appendChild(st);
 })();
 
@@ -2777,7 +2777,7 @@ const StoryForge = React.memo(({
   const t = tFunc || ((k) => k);
   const ux = (key, fallback) => {
     const value = t('storyforge_updates.' + key);
-    return typeof value === 'string' && value !== 'storyforge_updates.' + key ? value : fallback;
+    return typeof value === 'string' && value.trim() && value !== 'storyforge_updates.' + key ? value : fallback;
   };
   // Announcement text. The host t() also returns undefined when a lang pack
   // holds a GROUP OBJECT where a leaf string belongs — it checks the pack
@@ -2786,7 +2786,9 @@ const StoryForge = React.memo(({
   // takes the whole tool down (the free-t() crash class). Always a string.
   const ta = (key, params) => {
     const v = t(key, params);
-    return typeof v === 'string' ? v : String(key || '');
+    if (typeof v === 'string' && v.trim()) return v;
+    const leaf = String(key || '').split('.').pop() || '';
+    return leaf.replace(/^(?:storyforge_attr_|storyforge_aria_|storyforge_)/, '').replace(/_/g, ' ').trim() || String(key || '');
   };
   const [sfCrisisNotice, setSfCrisisNotice] = useState('');
   // The host may hand a blocked fn (truthy), and a keyless teacher's call returns nothing: ask the host.
@@ -4859,6 +4861,9 @@ const StoryForge = React.memo(({
         }
       }
       if (e.key === 'Escape' && isOpen && !e.defaultPrevented && !(e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey)) {
+        if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
+        try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
+        const openDetails = (e.target && typeof e.target.closest === 'function') ? e.target.closest('details[open]') : null;
         if (exportConsent) finishExportConsent(false);
         else if (importConfirmation) finishImportConfirmation(false);
         else if (showCloseConfirm) setShowCloseConfirm(false);
@@ -4868,6 +4873,9 @@ const StoryForge = React.memo(({
           const menu = modalRootRef.current.querySelector('[data-sf-project-menu][open]');
           menu.open = false;
           menu.querySelector('summary')?.focus();
+        } else if (openDetails && modalRootRef.current?.contains(openDetails)) {
+          openDetails.open = false;
+          openDetails.querySelector(':scope > summary')?.focus({ preventScroll: true });
         } else safeClose();
         e.preventDefault();
       }
@@ -9276,7 +9284,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
         </button>}
         <div className="p-2.5 relative space-y-1.5">
           {(p.text || p.scaffoldFrame || '').trim() && (
-            <div className="bg-amber-50 border border-amber-200 rounded-md px-2 py-1 text-xs text-amber-800 italic leading-snug">
+            <div className="bg-amber-50 border border-amber-200 rounded-md px-2 py-1 text-xs text-amber-900 italic leading-snug">
               {smartTruncate(p.text || p.scaffoldFrame, 200)}
             </div>
           )}
@@ -9685,12 +9693,12 @@ const comicAltCoverageLabel = layoutMode === 'comic'
             data-help-key="story_forge_theme_toggle"
             onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }}
             className="min-h-11 min-w-11 hover:bg-white/20 p-2 rounded-full transition-colors motion-reduce:transition-none flex items-center justify-center gap-1"
-            aria-label={t("a11y.toggle_theme")}
+            aria-label={t("a11y.toggle_theme") || "Toggle theme"}
             title={hostTheme === 'contrast' ? _alloE2T("story_forge.ui.high_contrast", "High Contrast") : hostTheme === 'dark' ? _alloE2T("story_forge.ui.dark_mode", "Dark Mode") : _alloE2T("story_forge.ui.light_mode", "Light Mode")}
           >
             <span className="text-sm" aria-hidden="true">{hostTheme === 'contrast' ? '\uD83D\uDC41' : hostTheme === 'dark' ? '\uD83C\uDF19' : '\u2600\uFE0F'}</span>
           </button>
-          <button type="button" data-sf-focusable onClick={safeClose} className="hover:bg-white/20 p-2 rounded-full transition-colors motion-reduce:transition-none" aria-label={t("a11y.close_story_forge")}>
+          <button type="button" data-sf-focusable onClick={safeClose} className="hover:bg-white/20 p-2 rounded-full transition-colors motion-reduce:transition-none" aria-label={t("a11y.close_story_forge") || "Close Story Forge"}>
             <X size={24} />
           </button>
         </div>
@@ -9747,7 +9755,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                     ? 'bg-blue-50 text-blue-800 border-blue-200 hover:bg-blue-100'
                     : phaseHealth.status === 'optional'
                       ? 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                      : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
+                      : 'bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100';
             const statusLabel = phaseHealth.status === 'ready' ? 'ready' : phaseHealth.status === 'optional' ? 'optional' : phaseHealth.status === 'blocked' ? 'blocked' : phaseHealth.status === 'progress' ? 'in progress' : 'needs review';
             return (
               <React.Fragment key={p}>
@@ -9788,7 +9796,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 type="button"
                 data-sf-focusable
                 onClick={() => resolveReadinessIssue(primaryReadinessIssue)}
-                className={`sf-health-action min-w-0 sm:max-w-xs rounded-lg border px-3 py-2 text-start text-xs font-bold flex items-center gap-2 ${projectReadiness.blockers.length ? 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'}`}
+                className={`sf-health-action min-w-0 sm:max-w-xs rounded-lg border px-3 py-2 text-start text-xs font-bold flex items-center gap-2 ${projectReadiness.blockers.length ? 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100' : 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'}`}
                 title={primaryReadinessIssue.detail}
               >
                 <span className="min-w-0 flex-1">
@@ -9834,7 +9842,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 <h3 className="text-2xl font-black text-slate-800">{_alloE2T("story_forge.ui.plan_your", "Plan your")} {artifactType === 'comic' ? 'comic' : 'story'}</h3>
                 <p className="text-slate-600 text-sm mt-1">{_alloE2T("story_forge.ui.name_your", "Name your")} {artifactType === 'comic' ? 'comic' : 'story'}{_alloE2T("story_forge.ui.choose_a_genre_and_set_vocabulary", ", choose a genre, and set vocabulary goals")}</p>
                 <div className="flex gap-2 justify-center mt-2 flex-wrap">
-                  <button type="button" data-sf-import-draft onClick={importDraftJSON} className="px-3 py-1 bg-cyan-100 text-cyan-700 rounded-full text-xs font-bold hover:bg-cyan-200 transition-colors motion-reduce:transition-none inline-flex items-center gap-1">
+                  <button type="button" data-sf-import-draft onClick={importDraftJSON} className="px-3 py-1 bg-cyan-100 text-cyan-900 rounded-full text-xs font-bold hover:bg-cyan-200 transition-colors motion-reduce:transition-none inline-flex items-center gap-1">
                     <Plus size={10} /> {_alloE2T("story_forge.ui.import_classmates_draft", "Import classmate's draft")}</button>
                 </div>
               </div>
@@ -10022,15 +10030,15 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                     id="sf-new-vocab-term"
                     type="text" value={newTerm} onChange={(e) => setNewTerm(e.target.value)}
                     onKeyDown={(e) => { if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') addVocabTerm(); }}
-                    placeholder={t("placeholders.add_a_term")}
-                    aria-label={t("a11y.vocabulary_term")}
+                    placeholder={t("placeholders.add_a_term") || "Add a term"}
+                    aria-label={t("a11y.vocabulary_term") || "Vocabulary term"}
                     className="min-w-0 flex-1 text-sm p-2 border border-slate-400 rounded-lg focus:ring-2 focus:ring-rose-300"
                   />
                   <input
                     type="text" value={newDef} onChange={(e) => setNewDef(e.target.value)}
                     onKeyDown={(e) => { if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') addVocabTerm(); }}
-                    placeholder={t("placeholders.definition_optional")}
-                    aria-label={t("a11y.term_definition")}
+                    placeholder={t("placeholders.definition_optional") || "Definition (optional)"}
+                    aria-label={t("a11y.term_definition") || "Term definition"}
                     className="min-w-0 flex-1 text-sm p-2 border border-slate-400 rounded-lg focus:ring-2 focus:ring-rose-300"
                   />
                   <button type="button" onClick={addVocabTerm} disabled={!newTerm.trim()} className="w-full sm:w-auto justify-center px-4 py-2 bg-rose-600 text-white rounded-lg text-sm font-bold hover:bg-rose-700 disabled:opacity-50 transition-colors motion-reduce:transition-none flex items-center gap-1">
@@ -10342,7 +10350,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                     <button type="button"
                       onClick={() => draftComicCameraPass()}
                       disabled={isProcessing || !paragraphs.some(p => (p.text || p.scaffoldFrame || '').trim().length > 0)}
-                      className="px-4 py-2 bg-cyan-100 text-cyan-700 rounded-full text-xs font-bold hover:bg-cyan-200 transition-colors motion-reduce:transition-none flex items-center gap-2 disabled:opacity-50"
+                      className="px-4 py-2 bg-cyan-100 text-cyan-900 rounded-full text-xs font-bold hover:bg-cyan-200 transition-colors motion-reduce:transition-none flex items-center gap-2 disabled:opacity-50"
                       title={ta('a11y.storyforge_attr_plan_shot_angle_mood_and_pacing')}
                     >
                       <Sparkles size={14} /> {_alloE2T("story_forge.ui.camera_pass", "Camera Pass")}</button>
@@ -10664,7 +10672,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                     </div>
                   </div>
                   {p.scaffoldFrame && (
-                    <div className="px-4 py-2 bg-amber-50 border-b border-amber-100 text-xs text-amber-700 italic flex items-center gap-2">
+                    <div className="px-4 py-2 bg-amber-50 border-b border-amber-100 text-xs text-amber-900 italic flex items-center gap-2">
                       <HelpCircle size={12} className="shrink-0" /> {p.scaffoldFrame}
                     </div>
                   )}
@@ -10886,7 +10894,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                                   type="button"
                                   onClick={() => tightenComicBubbles(idx)}
                                   disabled={isProcessing}
-                                  className="px-2 py-0.5 rounded-full text-xs font-black bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 disabled:opacity-40 transition-colors motion-reduce:transition-none"
+                                  className="px-2 py-0.5 rounded-full text-xs font-black bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 disabled:opacity-40 transition-colors motion-reduce:transition-none"
                                   title={ta('a11y.storyforge_attr_tighten_this_panel_s_bubbles')}
                                 >{_alloE2T("story_forge.ui.tighten", "Tighten")}</button>
                               )}
@@ -11237,7 +11245,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         {comicContinuityAudit.issueCount ? ' - ' + comicContinuityAudit.issueCount + (" " + _alloE2T("story_forge.ui.review_note", "review note")) + (comicContinuityAudit.issueCount === 1 ? '' : 's') : ''}
                       </div>
                     </div>
-                    <span className={'self-start sm:self-auto rounded-full border px-2.5 py-1 text-xs font-black uppercase ' + (comicContinuityAudit.status === 'Clear' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700')}>
+                    <span className={'self-start sm:self-auto rounded-full border px-2.5 py-1 text-xs font-black uppercase ' + (comicContinuityAudit.status === 'Clear' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900')}>
                       {comicContinuityAudit.status}
                     </span>
                   </div>
@@ -12969,7 +12977,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                             type="button"
                             data-sf-focusable
                             onClick={() => resolveReadinessIssue(issue)}
-                            className={`sf-preflight-action shrink-0 rounded-lg border px-3 py-2 text-xs font-black flex items-center gap-1.5 ${isBlocker ? 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'}`}
+                            className={`sf-preflight-action shrink-0 rounded-lg border px-3 py-2 text-xs font-black flex items-center gap-1.5 ${isBlocker ? 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100' : 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'}`}
                           >
                             {getReadinessActionLabel(issue)} <ArrowRight size={12} aria-hidden="true" />
                           </button>
@@ -12995,7 +13003,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                       <div className="text-xs text-slate-600 mt-1">{comicExportProof.readyPages}/{comicExportProof.pageCount} {_alloE2T("story_forge.ui.pages_clear", "pages clear ·")} {comicExportProof.issueCount} {_alloE2T("story_forge.ui.proof_note", "proof note")}{comicExportProof.issueCount === 1 ? '' : 's'}</div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                      <span className={`rounded-full border px-2.5 py-1 text-xs font-black uppercase ${comicExportProof.status === 'Ready' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
+                      <span className={`rounded-full border px-2.5 py-1 text-xs font-black uppercase ${comicExportProof.status === 'Ready' ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
                         {comicExportProof.status}
                       </span>
                       <button
@@ -13081,12 +13089,31 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         >
                           <ArrowLeft size={15} aria-hidden="true" />
                         </button>
-                        <div className="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label={ta('a11y.storyforge_attr_comic_pages')}>
+                        <div className="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label={ta('a11y.storyforge_attr_comic_pages')}
+                          onKeyDown={(e) => {
+                            if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+                            const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]:not([disabled])'));
+                            const cur = tabs.indexOf(e.target);
+                            if (cur < 0 || tabs.length < 2) return;
+                            let rtl = false;
+                            try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+                            let next = cur;
+                            if (e.key === 'Home') next = 0;
+                            else if (e.key === 'End') next = tabs.length - 1;
+                            else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % tabs.length;
+                            else next = (cur - 1 + tabs.length) % tabs.length;
+                            e.preventDefault();
+                            const nextPage = comicPageGroups[next]?.page;
+                            if (nextPage != null) setComicPreviewPage(nextPage);
+                            tabs[next]?.focus();
+                          }}>
                           {comicPageGroups.map((page) => (
                             <button
                               key={`preview-tab-${page.page}`}
                               type="button"
                               role="tab"
+                              tabIndex={comicPreviewPage === page.page ? 0 : -1}
                               data-sf-focusable
                               aria-selected={comicPreviewPage === page.page}
                               aria-controls={`sf-comic-preview-page-${page.page}`}
@@ -13269,7 +13296,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 <div className="flex flex-wrap gap-2 items-end">
                   <button type="button" onClick={exportStoryForgeProject} className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-xs font-bold hover:bg-emerald-800 transition-colors motion-reduce:transition-none flex items-center gap-2" aria-label={ta('a11y.storyforge_attr_export_full_story_forge_project')}>
                     <Download size={14} /> {_alloE2T("story_forge.ui.export_storyforge", "Export .storyforge")}</button>
-                  <button type="button" data-sf-import-draft onClick={importDraftJSON} className="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold hover:bg-emerald-200 transition-colors motion-reduce:transition-none flex items-center gap-2" aria-label={ta('a11y.storyforge_attr_import_story_forge_project')}>
+                  <button type="button" data-sf-import-draft onClick={importDraftJSON} className="px-4 py-2 bg-emerald-100 text-emerald-900 rounded-lg text-xs font-bold hover:bg-emerald-200 transition-colors motion-reduce:transition-none flex items-center gap-2" aria-label={ta('a11y.storyforge_attr_import_story_forge_project')}>
                     <Plus size={14} /> {_alloE2T("story_forge.ui.import_project", "Import project")}</button>
                   <label className="flex-1 min-w-[180px]">
                     <span className="sr-only">{ta('a11y.storyforge_ui_checkpoint_name')}</span>
@@ -13299,7 +13326,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
                   <button type="button" onClick={exportDraftJSON} className="px-4 py-2 bg-cyan-700 text-white rounded-lg text-xs font-bold hover:bg-cyan-800 transition-colors motion-reduce:transition-none flex items-center gap-2">
                     <Download size={14} /> {_alloE2T("story_forge.ui.export_draft_json", "Export Draft (.json)")}</button>
-                  <button type="button" data-sf-import-draft onClick={importDraftJSON} className="px-4 py-2 bg-cyan-100 text-cyan-700 rounded-lg text-xs font-bold hover:bg-cyan-200 transition-colors motion-reduce:transition-none flex items-center gap-2">
+                  <button type="button" data-sf-import-draft onClick={importDraftJSON} className="px-4 py-2 bg-cyan-100 text-cyan-900 rounded-lg text-xs font-bold hover:bg-cyan-200 transition-colors motion-reduce:transition-none flex items-center gap-2">
                     <Plus size={14} /> {_alloE2T("story_forge.ui.import_classmates_draft_2", "Import Classmate's Draft")}</button>
                 </div>
               </div>

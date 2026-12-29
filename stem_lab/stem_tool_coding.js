@@ -16,6 +16,37 @@
   if (document.head) document.head.appendChild(st);
 })();
 
+// ── Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7) ──
+(function() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-coding-forced-colors-css')) return;
+  var st = document.createElement('style');
+  st.id = 'allo-coding-forced-colors-css';
+  var scopes = ['[data-stem-tool-shell="codingPlayground"]', '[data-coding-tool="true"]'];
+  var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+  var focusSel = scopes.map(function(sc) {
+    return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+  }).join(', ');
+  var activeSel = scopes.map(function(sc) {
+    return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+  }).join(', ');
+  st.textContent = [
+    '@media (forced-colors: active) {',
+    '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+    '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+    '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+    '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+    '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+    '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+    '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+    '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+    '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+    '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+    '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; }',
+    '}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+
 // WCAG 1.4.3 high contrast: host buttons go black with green ink; drop the gradient painted over that black
 (function() {
   if (typeof document === 'undefined' || !document.head || document.getElementById('allo-coding-hc-css')) return;
@@ -6133,6 +6164,60 @@
             );
           }
 
+          var exportCodingSheetHtml = function() {
+            var esc = function(s) {
+              return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            };
+            var isRobot = playgroundMode === 'robot';
+            var activeList = isRobot ? (Array.isArray(robotBlocks) ? robotBlocks : []) : (Array.isArray(blocks) ? blocks : []);
+            var activeMission = isRobot
+              ? (robotChallengeIdx >= 0 && ROBOT_CHALLENGES[robotChallengeIdx] ? ROBOT_CHALLENGES[robotChallengeIdx].title : 'Free Exploration (Robot Maze)')
+              : (challengeIdx >= 0 && CHALLENGES[challengeIdx] ? CHALLENGES[challengeIdx].title : 'Free Exploration (Turtle Graphics)');
+            var speedLabel = speed <= 50 ? 'Fast (50 ms/step)' : speed >= 500 ? 'Slow (500 ms/step)' : 'Normal (200 ms/step)';
+            var blockCounts = {};
+            activeList.forEach(function(b) {
+              var k = (b && b.type) ? String(b.type) : 'step';
+              blockCounts[k] = (blockCounts[k] || 0) + 1;
+            });
+            var countRows = Object.keys(blockCounts).sort().map(function(k) {
+              return '<tr><td><code>' + esc(k) + '</code></td><td>' + esc(blockCounts[k]) + '</td></tr>';
+            }).join('') || '<tr><td colspan="2">No blocks placed yet — build a sequence or load a template to log program structure.</td></tr>';
+            var metaRows = [
+              ['Playground Mode', isRobot ? 'Robot Maze Navigation' : 'Turtle Graphics'],
+              ['Editor View', String(codeMode || 'visual')],
+              ['Active Mission', activeMission],
+              ['Execution Speed', speedLabel],
+              ['Total Program Blocks', String(activeList.length)],
+              ['Text Code Lines', (!isRobot && codeMode === 'text' && typeof textCode === 'string' && textCode.trim()) ? String(textCode.trim().split('\n').length) : 'Block / Outline mode']
+            ].map(function(r) {
+              return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+            }).join('');
+            var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+              '<meta name="referrer" content="no-referrer"><title>Coding Playground Lab Sheet</title>' +
+              '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#312e81;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+              '<h1>AlloFlow Coding Playground Lab Sheet</h1><p>Zero-PII printable offline computer science lab sheet \u00B7 Algorithm structure, loops, and debugging evidence.</p>' +
+              '<table><tbody>' + metaRows + '</tbody></table>' +
+              '<h2>Instruction Block Inventory</h2><table><thead><tr><th>Block Type</th><th>Count</th></tr></thead><tbody>' + countRows + '</tbody></table>' +
+              '<div class="box"><strong>Student Debugging &amp; Algorithm Reflection</strong>' +
+              '<p>1. Where could a repeat loop or helper pattern simplify your current algorithm?<br>________________________________________________________________________</p>' +
+              '<p>2. Describe one bug you observed when stepping through your program and how you fixed it:<br>________________________________________________________________________</p></div>' +
+              '</body></html>';
+            try {
+              var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a');
+              a.href = url;
+              a.download = 'alloflow-coding-lab-sheet.html';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              if (typeof announceToSR === 'function') announceToSR(t('stem.coding.sr_sheet_exported', 'Exported printable zero-PII Coding Playground Lab Sheet HTML.'));
+            } catch (_) {}
+          };
+
           return React.createElement("div", {
             "data-coding-tool": "true",
             className: "grid gap-4 relative",
@@ -6533,6 +6618,14 @@
                 onClick: handleExportPNG,
                 className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition-all"
               }, t('stem.coding.png', "📥 PNG")),
+              // Export Lab Sheet HTML (strict-CSP, Zero-PII)
+              React.createElement("button", {
+                type: 'button',
+                'data-coding-export': 'sheet',
+                "aria-label": t('stem.coding.export_lab_sheet_aria', "Export printable zero-PII Coding Lab Sheet HTML"),
+                onClick: exportCodingSheetHtml,
+                className: "px-3 py-1.5 rounded-lg text-xs font-bold bg-white/15 text-white hover:bg-white/25 transition-all border border-indigo-200/40"
+              }, "\uD83D\uDDA8\uFE0F " + t('stem.coding.export_lab_sheet', "Lab Sheet")),
               // Templates
               React.createElement("button", { type: 'button', "aria-label": t('stem.coding.templates', "Templates"),
                 onClick: function () { upd('showTemplates', !showTemplates); },

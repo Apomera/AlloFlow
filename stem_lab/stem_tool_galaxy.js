@@ -2234,6 +2234,114 @@ function renderGalaxyEvidenceWorkbench(o) {
     return true;
   }
 
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Galaxy Explorer) ──
+  function _gxEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _exportGalaxyLabSheetHtml(opts) {
+    var galaxyType = opts.galaxyType || 'Spiral';
+    var simMode = opts.simMode || 'galaxy';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Hubble & Spectral Symbols' : 'Standard';
+    var metaRows = [
+      ['Active Galaxy Morphology', galaxyType],
+      ['Simulation Mode', simMode],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _gxEscHtml(r[0]) + '</th><td>' + _gxEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var hubbleRows = [
+      ['\u25CF Spiral (Sa/Sb/Sc) [SPIRAL]', 'Wound star-forming disk arms', 'Circle cue (#0072B2)'],
+      ['\u25B2 Barred Spiral (SBa/SBb) [BAR]', 'Central bar feeding spiral arms', 'Triangle cue (#56B4E9)'],
+      ['\u25A0 Elliptical (E0\u2013E7) [ELLIP]', 'Older red-yellow stellar spheroid', 'Square cue (#E69F00)'],
+      ['\u25C6 Lenticular (S0) [S0]', 'Disk + bulge with low gas/dust', 'Diamond cue (#009E73)'],
+      ['\u2605 Irregular / Starburst [IRR]', 'Asymmetric tidal or starburst system', 'Star cue (#CC79A7)'],
+      ['\u2726 Redshift / Metallicity [SPEC]', 'Spectral shift & [Fe/H] indicator', 'Spark cue (#D55E00)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _gxEscHtml(r[0]) + '</strong></td><td>' + _gxEscHtml(r[1]) + '</td><td>' + _gxEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Galaxy Explorer Lab Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#312e81;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Galaxy Explorer Lab Sheet</h1><p>Zero-PII printable offline astrophysics lab sheet \u00B7 Okabe-Ito Hubble class &amp; spectral symbol cues included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Hubble Classification &amp; Spectral Symbol Key</h2><table><thead><tr><th>Class / Feature</th><th>Astrophysical Signature</th><th>Non-Color Cue</th></tr></thead><tbody>' + hubbleRows + '</tbody></table>' +
+      '<div class="box"><strong>Astrophysics Evidence Prompt:</strong> Compare Keplerian vs. flat dark-matter rotation curves and explain what star metallicity reveals about a galaxy\u2019s star-formation history.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'galaxy-explorer-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function GalaxyCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-galaxy-root]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'sp', txt: '\u25CF Spiral Sa/Sb/Sc [SPIRAL]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'sb', txt: '\u25B2 Barred Spiral SBa/SBb [BAR]', bg: '#56B4E9', fg: '#0f172a' },
+      { k: 'el', txt: '\u25A0 Elliptical E0\u2013E7 [ELLIP]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 's0', txt: '\u25C6 Lenticular S0 / Halo [S0]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'ir', txt: '\u2605 Irregular / Starburst [IRR]', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'z', txt: '\u2726 Redshift / Spectral [SPEC]', bg: '#D55E00', fg: '#ffffff' }
+    ];
+    return el('div', {
+      className: 'cvd-bar galaxy-cvd-bar',
+      'data-galaxy-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 10px', padding: '8px 12px', borderRadius: 12, background: '#0f172a', border: '1px solid rgba(148,163,184,0.35)' }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#1e293b', color: '#f8fafc', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-galaxy-export': 'sheet',
+        'aria-label': 'Export Galaxy Explorer Lab Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#1e293b', color: '#f8fafc', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-galaxy-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito Hubble class and spectral symbol cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#020617', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   // ═══ 🔬 galaxy (galaxy) ═══
   if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('galaxy', {
     icon: "🌌",
@@ -13904,7 +14012,7 @@ if (!window._galaxyHasLoadedOnce) {
 
 
 
-          return React.createElement("div", { ref: galaxyA11yRoot, "data-galaxy-root": "true", "data-galaxy-contrast": isContrast ? "true" : "false", role: "region", "aria-labelledby": "galaxy-tool-title", className: "max-w-7xl mx-auto animate-in fade-in duration-200", style: { position: 'relative', overflowX: 'clip' } },
+          return React.createElement("div", { ref: galaxyA11yRoot, "data-galaxy-root": "true", "data-cvd-palette": (d && d._cvdPalette) ? "okabe-ito" : "standard", "data-galaxy-contrast": isContrast ? "true" : "false", role: "region", "aria-labelledby": "galaxy-tool-title", className: "max-w-7xl mx-auto animate-in fade-in duration-200", style: { position: 'relative', overflowX: 'clip' } },
 
             renderTutorial('galaxy', _tutGalaxy),
 
@@ -13977,7 +14085,28 @@ if (!window._galaxyHasLoadedOnce) {
 
             ),
 
-
+            React.createElement(GalaxyCvdBar, {
+              React: React,
+              initial: !!(d && d._cvdPalette),
+              onToggle: function(next) {
+                upd('_cvdPalette', next);
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR(next
+                    ? 'Okabe-Ito colorblind-safe Hubble class and spectral symbol cues enabled.'
+                    : 'Standard Galaxy Explorer palette restored.');
+                }
+              },
+              onExportSheet: function(isCvd) {
+                _exportGalaxyLabSheetHtml({
+                  galaxyType: (gType && gType.label) ? gType.label : 'Spiral',
+                  simMode: simMode || 'galaxy',
+                  cvdSafe: isCvd
+                });
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR('Galaxy Explorer printable lab sheet downloaded as HTML.');
+                }
+              }
+            }),
 
             // ── Galaxy Simulation Mode ──
 

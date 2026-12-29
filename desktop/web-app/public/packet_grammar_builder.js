@@ -11,7 +11,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = 2;
+  var VERSION = 4;
   var ACTIVITY_IDS = ['gram_spot', 'gram_clause_build', 'gram_choice', 'gram_sort', 'gram_paragraph_edit', 'gram_clause_tag'];
 
   function getBank(opts) {
@@ -174,6 +174,7 @@
     '.gr-pe-card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
     '.gr-pe-tab{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);color:var(--ink);font:inherit;font-size:.88rem;font-weight:800;cursor:pointer}',
     '.gr-pe-tab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}',
+    '.gr-pe-slots .gr-choice[aria-pressed="true"]:not(.is-right):not(.is-wrong),[data-gram-fix][aria-pressed="true"]:not(.is-right):not(.is-wrong){background:var(--accent);color:var(--accent-ink);font-weight:700}',
     '.gr-pe-status{font-size:.86rem;font-weight:700;color:var(--muted)}',
     '.gr-role-legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '.gr-role-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:10px;font-size:.82rem;font-weight:800}',
@@ -220,7 +221,7 @@
     '.gr-live-preview{padding:10px 14px;border-radius:12px;border:1.5px solid var(--ok,#065f46);background:var(--ok-bg,#ecfdf5);display:grid;gap:6px;font-size:.96rem;line-height:1.6;color:var(--ink)}',
     '.gr-live-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
     '.gr-live-title{margin:0;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#065f46}',
-    '.gr-live-fixed{display:inline-block;padding:1px 6px;border-radius:6px;border:1.5px solid #065f46;background:#ffffff;color:#064e3b;font-weight:800}',
+    '.gr-live-fixed{padding:0 2px;border-bottom:2px solid #285e94;background:#eff6ff;color:#183d67;font-weight:700}',
     '.gr-clause-helper{padding:10px 12px;border-radius:12px;border:1.5px dashed var(--accent);background:var(--soft);display:grid;gap:4px;font-size:.9rem;line-height:1.45;color:var(--ink)}',
     '.gr-transfer-banner{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;border:2px solid #0f766e;background:#f0fdfa;color:#115e59;font-size:.8rem;font-weight:800}',
     '.gr-streak-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1.5px solid #047857;background:#ecfdf5;color:#065f46;font-size:.8rem;font-weight:800}',
@@ -434,8 +435,10 @@
     var errIdx = Number(item.errorIndex);
     var expectedFix = String(item.targetFix || '').trim();
     var expectedFull = String(item.target || (errIdx + '|' + expectedFix));
-    var pickedSeg = -1;
-    var pickedFix = '';
+    var correction = !isCheck && ctx.readingDraft;
+    var pickedSeg = correction && correction.value ? correction.value.segment : -1;
+    var pickedIndex = correction && correction.value ? correction.value.fix : -1;
+    var pickedFix = pickedIndex < 0 ? '' : String(fixChoices[pickedIndex]);
     var segBtns = [];
     var fixBtns = [];
     var letters = 'ABCDEFGH';
@@ -447,7 +450,7 @@
       el('span', { class: 'gr-badge', text: item.skillLabel || 'Spot & Fix' }),
     ]);
     if (spotTransferActive) {
-      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'After help \u00b7 Try this item' }));
     }
     var gSpotStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.gramWinStreak)) || 0;
     if (gSpotStreak >= 2) {
@@ -514,11 +517,13 @@
     if (wrap._earTestDrawer) wrap.appendChild(wrap._earTestDrawer);
     if (wrap._punctTestDrawer) wrap.appendChild(wrap._punctTestDrawer);
     if (wrap._clauseHelperDrawer) wrap.appendChild(wrap._clauseHelperDrawer);
-    wrap.appendChild(el('p', { class: 'gr-prompt', text: 'Step 1: Tap the word or phrase with the grammar error. Step 2: Pick the best fix.' }));
+    wrap.appendChild(el('p', { class: 'gr-prompt', text: 'Choose the part to edit. Then pick the best replacement.' }));
+    if (item.prompt) wrap.appendChild(el('p', { class: 'gr-sub', text: item.prompt }));
 
     var spotPreview = !isCheck ? el('div', { class: 'gr-live-preview', 'data-gram-spot-preview': '', role: 'region', 'aria-label': 'Preview of sentence with your chosen fix', hidden: true }) : null;
     function paintSpotPreview() {
       if (!spotPreview) return;
+      if (correction && !locked) correction.set({ segment: pickedSeg, fix: pickedIndex });
       if (pickedSeg < 0 || !pickedFix) { spotPreview.hidden = true; spotPreview.textContent = ''; return; }
       var fixedTokens = segs.map(function (t, ti) { return ti === pickedSeg ? pickedFix : String(t); });
       var fullFixed = fixedTokens.join(' ').replace(/\s+([,.;:!?])/g, '$1');
@@ -559,7 +564,7 @@
         type: 'button',
         class: 'gr-tok',
         'data-gram-tok': String(idx),
-        'aria-pressed': 'false',
+        'aria-pressed': pickedSeg === idx ? 'true' : 'false',
         text: String(tok),
         on: {
           click: function () {
@@ -585,14 +590,15 @@
         type: 'button',
         class: 'gr-choice',
         'data-gram-fix': String(idx),
-        'aria-pressed': 'false',
+        'aria-pressed': pickedIndex === idx ? 'true' : 'false',
         on: {
           click: function () {
             if (locked || ctx.isDone()) return;
             pickedFix = String(fc);
+            pickedIndex = idx;
             fixBtns.forEach(function (fb, fi) {
               fb.setAttribute('aria-pressed', fi === idx ? 'true' : 'false');
-              fb.className = fi === idx ? 'gr-choice is-right' : 'gr-choice';
+              fb.className = 'gr-choice';
             });
             paintSpotPreview();
           },
@@ -605,6 +611,7 @@
       fixList.appendChild(btn);
     });
     wrap.appendChild(fixList);
+    if (correction && correction.value) paintSpotPreview();
     if (spotPreview) wrap.appendChild(spotPreview);
 
     var ruleSlot = el('div', { 'data-gr-rule': '', hidden: true });
@@ -824,6 +831,7 @@
         word: raw.word || 'gram_spot',
         skillLabel: raw.skillLabel || 'Spot & Fix',
         segments: segs,
+        prompt: raw.prompt || '',
         fixChoices: fixChoices,
         answer: target,
       },
@@ -855,7 +863,7 @@
       el('span', { class: 'gr-badge', text: item.skillLabel || 'Clause & Connector Builder' }),
     ]);
     if (transferActive) {
-      head.appendChild(el('span', { class: 'gr-transfer-badge', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      head.appendChild(el('span', { class: 'gr-transfer-badge', 'data-transfer-check-badge': '1', text: 'After help \u00b7 Try this item' }));
     }
     var gClStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.gramWinStreak)) || 0;
     if (gClStreak >= 2) {
@@ -1033,6 +1041,7 @@
             }
             var ok = validAnswers.indexOf(picked.toLowerCase()) >= 0;
             var outcome = ctx.answer(picked, ok, {
+              choiceIndex: idx,
               correctText: 'Clean syntax. That fits the sentence structure.',
               retryText: 'Not quite. Read the structural clue below and try another choice.',
               missedText: 'See the Grammar Rule Card below.',
@@ -1047,11 +1056,8 @@
               }
               recordGramStreak(true);
             } else if (outcome === 'retry') {
-              tried[idx] = true;
-              btn.className = 'gr-choice is-tried';
-              btn.setAttribute('aria-disabled', 'true');
               ctx.support('hint');
-              showRuleCard(false);
+              markTried();
             } else if (outcome === 'missed') {
               locked = true;
               ctx.support('rule_card_used');
@@ -1071,6 +1077,13 @@
         el('span', { class: 'gr-key', 'aria-hidden': 'true', text: letters.charAt(idx) || String(idx + 1) }),
         el('span', { text: String(opt).trim() ? String(opt) : '(no punctuation)' }),
       ]);
+      function markTried() {
+        tried[idx] = true;
+        btn.className = 'gr-choice is-tried';
+        btn.setAttribute('aria-disabled', 'true');
+        showRuleCard(false);
+      }
+      if (ctx.triedChoice && ctx.triedChoice(idx)) markTried();
       buttons.push(btn);
       list.appendChild(btn);
     });
@@ -1081,7 +1094,7 @@
       if (typeof ctx.support === 'function') ctx.support('step_down_rescue');
       var rb = item.rescueBridge && typeof item.rescueBridge === 'object' ? item.rescueBridge : {
         title: 'Bridge Reset \u00b7 Complete Clause Check',
-        beforeAfter: 'Before: The bus arrived late, we still made period one. -> After: The bus arrived late, so we still made period one.',
+        beforeAfter: 'Before: The bus arrived late, we still made period one. -> After: The bus arrived late, but we still made period one.',
         cue: 'Join two complete thoughts with a comma PLUS a coordinating conjunction (, so / , and / , but).',
         checkPrompt: 'Quick check before resuming: Which sentence joins two clauses cleanly?',
         choices: ['Rain soaked the field, so practice moved indoors.', 'Rain soaked the field, practice moved indoors.'],
@@ -1236,7 +1249,7 @@
     ]);
     var transferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.gramTransferPending);
     if (transferActive) {
-      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '', text: 'After help \u00b7 Try this item' }));
     }
     var gChStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.gramWinStreak)) || 0;
     if (gChStreak >= 2) {
@@ -1363,6 +1376,7 @@
             }
             var ok = String(ch).trim().toLowerCase() === expected.toLowerCase();
             var outcome = ctx.answer(String(ch), ok, {
+              choiceIndex: idx,
               correctText: 'Strong revision. Clear and grammatically sound.',
               retryText: 'Not quite. Read the structural clue and try another option.',
               missedText: 'Review the Grammar Rule Card below.',
@@ -1377,11 +1391,8 @@
               }
               recordGramStreak(true);
             } else if (outcome === 'retry') {
-              tried[idx] = true;
-              btn.className = 'gr-choice is-tried';
-              btn.setAttribute('aria-disabled', 'true');
               ctx.support('hint');
-              showRuleCard(false);
+              markTried();
             } else if (outcome === 'missed') {
               locked = true;
               ctx.support('rule_card_used');
@@ -1400,6 +1411,13 @@
         el('span', { class: 'gr-key', 'aria-hidden': 'true', text: letters.charAt(idx) || String(idx + 1) }),
         el('span', { text: String(ch) }),
       ]);
+      function markTried() {
+        tried[idx] = true;
+        btn.className = 'gr-choice is-tried';
+        btn.setAttribute('aria-disabled', 'true');
+        showRuleCard(false);
+      }
+      if (ctx.triedChoice && ctx.triedChoice(idx)) markTried();
       buttons.push(btn);
       list.appendChild(btn);
     });
@@ -1558,7 +1576,7 @@
       el('span', { class: 'gr-badge', text: item.skillLabel || 'Structure & Function Sort' }),
     ]);
     if (peTransferActive) {
-      sortHead.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      sortHead.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'After help \u00b7 Try this item' }));
     }
     var sortRefDrawer = null;
     if (!isCheck) {
@@ -1839,6 +1857,14 @@
     var activeSlot = 0;
     var slotSeg = errors.map(function () { return -1; });
     var slotFix = errors.map(function () { return ''; });
+    var slotChoice = errors.map(function () { return -1; });
+    var editing = !isCheck && ctx.readingDraft;
+    if (editing && editing.value) {
+      activeSlot = editing.value.active;
+      slotSeg = editing.value.segments.slice();
+      slotChoice = editing.value.fixes.slice();
+      slotChoice.forEach(function (n, i) { if (n >= 0) slotFix[i] = String(errors[i].choices[n]); });
+    }
     var segBtns = [];
     var slotCards = [];
     var slotTabBtns = [];
@@ -1852,7 +1878,7 @@
       el('span', { class: 'gr-badge', text: item.skillLabel || ('Paragraph Editing \u00b7 ' + errors.length + ' Errors') }),
     ]);
     if (peTransferActive) {
-      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'After help \u00b7 Try this item' }));
     }
     var refDrawer = null;
     if (!isCheck) {
@@ -1952,6 +1978,7 @@
     var paraBox = el('div', { class: 'gr-para-box', role: 'group', 'aria-label': 'Connected paragraph phrases — tap the phrases with errors' });
 
     function refreshParagraphVisuals() {
+      if (editing && !locked) editing.set({ active: activeSlot, segments: slotSeg.slice(), fixes: slotChoice.slice() });
       var readyCount = 0;
       for (var si = 0; si < errors.length; si++) {
         if (slotSeg[si] >= 0 && slotFix[si]) readyCount += 1;
@@ -1989,14 +2016,14 @@
     var liveRepairedText = '';
     if (!isCheck) {
       livePreviewBody = el('p', { class: 'gr-rule-body', 'data-gram-para-preview-text': '' });
-      var liveHeadKids = [el('span', { class: 'gr-live-title', text: 'Live Repaired Paragraph Preview (Practice Only)' })];
+      var liveHeadKids = [el('span', { class: 'gr-live-title', text: 'Preview your edits · Practice' })];
       var hasParaRepaired = !!(paraKeys && paraKeys.repaired && typeof ctx.play === 'function');
       if (hasParaRepaired || typeof ctx.deviceVoice === 'function') {
         liveHeadKids.push(el('button', {
           type: 'button',
           class: 'gr-ref-btn',
           'data-gram-hear-repaired': '',
-          text: '\u25B6 Hear repaired paragraph',
+          text: '\u25B6 Hear my draft',
           on: {
             click: function () {
               if (typeof ctx.support === 'function') ctx.support('readAloud');
@@ -2007,7 +2034,7 @@
                 var v = ctx.deviceVoice('en-US');
                 if (v && typeof v.speak === 'function') v.speak(curRep);
               };
-              if (hasParaRepaired && paraKeys.repairedText && curRep === normText(paraKeys.repairedText)) {
+              if (hasParaRepaired && paraKeys.repairedText && curRep.toLowerCase().replace(/\s*—\s*/g, '—') === normText(paraKeys.repairedText).toLowerCase().replace(/\s*—\s*/g, '—')) {
                 Promise.resolve(ctx.play(paraKeys.repaired)).then(function (ok) {
                   if (!ok) speakRepFallback();
                 }).catch(function () { speakRepFallback(); });
@@ -2041,22 +2068,25 @@
       livePreviewBox.hidden = false;
       livePreviewBody.textContent = '';
       var docRef = ctx.root && ctx.root.ownerDocument;
-      var outParts = [];
+      var previous = '';
       segs.forEach(function (sTxt, idx) {
-        if (idx > 0) {
-          if (docRef) livePreviewBody.appendChild(docRef.createTextNode(' '));
-          else livePreviewBody.appendChild(el('span', { text: ' ' }));
+        var changed = Object.prototype.hasOwnProperty.call(fixBySeg, idx);
+        var shown = changed ? fixBySeg[idx] : sTxt;
+        // Two edits join a fragment to the next clause. Keep the original
+        // draft and the response intact, but show the correct joined case.
+        if (/,$/.test(previous) && /^(Nearby neighborhoods|Residents asked)\b/.test(shown)) {
+          shown = shown.charAt(0).toLowerCase() + shown.slice(1);
         }
-        if (Object.prototype.hasOwnProperty.call(fixBySeg, idx)) {
-          outParts.push(fixBySeg[idx]);
-          livePreviewBody.appendChild(el('span', { class: 'gr-live-fixed', 'data-live-fixed-seg': String(idx), text: '[FIXED] ' + fixBySeg[idx] }));
+        var gap = idx > 0 && !/—$/.test(previous) && !/^[,.;:?!—]/.test(shown);
+        if (gap) livePreviewBody.appendChild(docRef ? docRef.createTextNode(' ') : el('span', { text: ' ' }));
+        if (changed) {
+          livePreviewBody.appendChild(el('span', { class: 'gr-live-fixed', 'data-live-fixed-seg': String(idx), text: shown }));
         } else {
-          outParts.push(sTxt);
-          if (docRef) livePreviewBody.appendChild(docRef.createTextNode(sTxt));
-          else livePreviewBody.appendChild(el('span', { text: sTxt }));
+          livePreviewBody.appendChild(docRef ? docRef.createTextNode(shown) : el('span', { text: shown }));
         }
+        previous = shown;
       });
-      liveRepairedText = outParts.join(' ');
+      liveRepairedText = livePreviewBody.textContent;
     }
 
     segs.forEach(function (segText, segIdx) {
@@ -2115,14 +2145,15 @@
           type: 'button',
           class: 'gr-choice',
           'data-pe-choice': slotIdx + '-' + ci,
-          'aria-pressed': 'false',
+          'aria-pressed': slotChoice[slotIdx] === ci ? 'true' : 'false',
           on: {
             click: function () {
               if (locked || ctx.isDone()) return;
               slotFix[slotIdx] = String(ch);
+              slotChoice[slotIdx] = ci;
               btns.forEach(function (ob, obi) {
                 ob.setAttribute('aria-pressed', obi === ci ? 'true' : 'false');
-                ob.className = obi === ci ? 'gr-choice is-right' : 'gr-choice';
+                ob.className = 'gr-choice';
               });
               if (slotSeg[slotIdx] < 0) {
                 activeSlot = slotIdx;
@@ -2452,7 +2483,7 @@
       el('span', { class: 'gr-badge', text: item.skillLabel || 'Visual Clause Tagging' }),
     ]);
     if (peTransferActive) {
-      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'After help \u00b7 Try this item' }));
     }
     var refDrawer = null;
     if (!isCheck) {
@@ -2912,7 +2943,7 @@
     },
     {
       title: 'Bridge Reset \u00b7 Fixing a Comma Splice',
-      beforeAfter: 'Before: The bus arrived late, we still made period one. -> After: The bus arrived late, so we still made period one.',
+      beforeAfter: 'Before: The bus arrived late, we still made period one. -> After: The bus arrived late, but we still made period one.',
       cue: 'Never join two complete sentences with only a comma; add a coordinating conjunction (, so / , and / , but) or a period.',
       checkPrompt: 'Quick check before resuming: Which sentence avoids a comma splice?',
       choices: ['Rain soaked the field, so practice moved indoors.', 'Rain soaked the field, practice moved indoors.'],
@@ -2936,6 +2967,52 @@
     },
   ];
 
+  // Use a worked example and a separate two-choice practice item from the
+  // assigned unit. These checks follow help and do not establish mastery.
+  var UNIT_PRACTICE = {
+    gram_z1_pos: ['The wheel turns smooth.', 'The wheel turns smoothly.', 'Which sentence uses an adverb to describe how the team worked?', 'The team worked quietly.', 'The team worked quiet.'],
+    gram_z1_complete: ['The show began, we sat.', 'The show began. We sat.', 'Which version has no run-on or fragment?', 'We left when the show ended.', 'When the show ended.'],
+    gram_z1_sva: ['The pack of cards are new.', 'The pack of cards is new.', 'Which verb agrees with the subject?', 'The lights on the stage are bright.', 'The lights on the stage is bright.'],
+    gram_z1_tense: ['Yesterday Ali ran and jumps.', 'Yesterday Ali ran and jumped.', 'Which sentence keeps both actions in the past?', 'Last week we met and drew plans.', 'Last week we meet and drew plans.'],
+    gram_z2_bbs: ['We wore boots so it rained.', 'We wore boots because it rained.', 'Which sentence shows that ice caused the delay?', 'The road was icy, so we waited.', 'The road was icy because we waited.'],
+    gram_z2_subord: ['Although it rained, but we ran.', 'Although it rained, we ran.', 'Which sentence joins two contrasting ideas correctly?', 'Although tired, Jo stayed to help.', 'Although tired, but Jo stayed to help.'],
+    gram_z2_pronouns: ['As Jay met Remy, he waved.', 'As Jay met Remy, Jay waved.', 'Which version is clear about who called?', 'Lee called Pat after Pat left.', 'Lee called Pat after they left.'],
+    gram_z2_commas: ['After we ate we rested.', 'After we ate, we rested.', 'Which sentence marks the end of the opening clause?', 'When the gate opened, we ran.', 'When the gate opened we, ran.'],
+    gram_z3_combining: ['The van was blue. It arrived.', 'The blue van arrived.', 'Which sentence says where the beans grew without repeating the location?', 'We grew beans in a sunny plot.', 'In a sunny plot, we grew beans in the plot.'],
+    gram_z3_modifiers: ['Reading the map, the path appeared.', 'Reading the map, I saw the path.', 'Which version puts the walker right after the opening phrase?', 'Walking home, I noticed the moon.', 'Walking home, the moon appeared.'],
+    gram_z3_parallel: ['We like art, dance and to sing.', 'We like painting, dancing and singing.', 'Which list uses matching forms?', 'We plan to meet, talk and vote.', 'We plan to meet, talking and vote.'],
+    gram_z3_punct_voice: ['We tested the lock, it held.', 'We tested the lock. It held.', 'Which version separates two complete thoughts?', 'The door opened. We stepped in.', 'The door opened, we stepped in.'],
+    gram_s2_z1_irreg_questions: ['Sam has went home.', 'Sam has gone home.', 'Which form follows has in edited English?', 'Mia has taken the train.', 'Mia has took the train.'],
+    gram_s2_z1_pronoun_case: ['The class chose he.', 'The class chose him.', 'Which pronoun fits after the verb invited?', 'Kai invited us.', 'Kai invited we.'],
+    gram_s2_z1_apostrophe_hyphen: ["The boats sail tore.", "The boat’s sail tore.", 'Which phrase shows a hat belonging to one pilot?', 'the pilot’s hat', 'the pilots’ hat'],
+    gram_s2_z1_clause_foundations: ['Since the river rose.', 'We left since the river rose.', 'Which is a complete sentence?', 'The road flooded.', 'Because the road flooded.'],
+    gram_s2_z2_compound_complex: ['It was cold, we left.', 'It was cold, so we left.', 'Which version connects both main clauses?', 'The bus stopped, and we got off.', 'The bus stopped, we got off.'],
+    gram_s2_z2_colon_dash: ['We need: milk and rice.', 'We need two foods: milk and rice.', 'Which colon follows a complete thought?', 'Bring two tools: tape and a ruler.', 'Bring: tape and a ruler.'],
+    gram_s2_z2_participial: ['Turning the key, the door opened.', 'Turning the key, Nia opened the door.', 'Which phrase is next to the person doing the action?', 'Riding uphill, Bo saw a fox.', 'Riding uphill, the road curved.'],
+    gram_s2_z2_active_concise: ['The goal was set by us.', 'We set the goal.', 'Which version names the doer first?', 'We tested the motor.', 'The motor was tested by us.'],
+    gram_s2_z3_elliptical: ['My score exceeded Jo.', 'My score exceeded Jo’s score.', 'Which sentence compares two costs?', 'Our cost was lower than theirs.', 'Our cost was lower than them.'],
+    gram_s2_z3_register_tone: ['The fee was way up.', 'The fee rose by 20%.', 'Which sentence gives a precise observation?', 'Six of ten plants grew.', 'Lots of plants grew well.'],
+    gram_s2_z3_coherence: ['It snowed. Instead, we stayed in.', 'It snowed. As a result, we stayed in.', 'Which word signals contrast with an earlier idea?', 'However', 'Therefore'],
+    gram_s2_z3_rhetorical_editing: ['We aimed to learn and teaching.', 'We aimed to learn and teach.', 'Which revision keeps the paired actions parallel?', 'We planned to write and edit.', 'We planned to write and editing.']
+  };
+
+  function unitPractice(unitId, label, it, idx) {
+    var pair = UNIT_PRACTICE[unitId];
+    var card = pair ? {
+      title: 'Guided practice · ' + label,
+      beforeAfter: 'Before: ' + pair[0] + ' -> After: ' + pair[1],
+      cue: it.ruleBody || it.anchorCue || '',
+      checkPrompt: pair[2],
+      choices: pair.slice(3),
+      answerIndex: 0
+    } : cloneRescueBridge(BRIDGE_RESCUE_CARDS[idx % BRIDGE_RESCUE_CARDS.length]);
+    if (parseInt(fnv1a('grammar|' + unitId + '|' + (it.id || idx)), 16) >>> 9 & 1) {
+      card.choices.reverse();
+      card.answerIndex = 1 - card.answerIndex;
+    }
+    return card;
+  }
+
   function cloneRescueBridge(rb) {
     return {
       title: rb.title,
@@ -2950,8 +3027,48 @@
   // ---------------------------------------------------------------------------
   // Lesson & HTML Compilation
   // ---------------------------------------------------------------------------
+  // Give enough context to decide between grammatical sentences with
+  // different meanings. Keep the same editing task on paper and on screen.
+  var SPOT_TASKS = {
+    cmp_1: 'Show the contrast between a delay and getting to class on time.',
+    cmp_2: 'Make one complete sentence that gives both the reason and what the group did.',
+    bbs_5: 'Show a contrast between the appearance of the ice and the warning.',
+    bbs_6: 'Show the result of shielding the streetlamps.',
+    bbs_7: 'Show that the forecast was the reason for saving water.',
+    bbs_8: 'Keep the contrast between one improvement and a concern.',
+    sub_5: 'Keep the contrast without using a second connector.',
+    sub_7: 'Keep the cause at the beginning and punctuate the two clauses.',
+    sub_8: 'Explain what has to happen first.',
+    prn_1: 'Make it clear that the person receiving the notebook noticed the torn page.',
+    prn_2: 'Make it clear that the form needs the signature.',
+    prn_3: 'Treat the committee as one group throughout.',
+    cmb_6: 'State the claim directly, without phrases announcing an opinion.',
+    cmb_7: 'Remove repeated ideas and unnecessary words without changing the plan.',
+    cmb_8: 'Keep the meaning that the statement applies to all the sensors.',
+    cmb_9: 'Remove the repeated idea.',
+    mod_1: 'Make Samuel the person walking across the viaduct.',
+    mod_2: 'Show that Devon is tired after work.',
+    mod_3: 'Make Nia the person taking action to prevent damage.',
+    mod_4: 'Make it clear that the report includes the graphs.',
+    pv_3: 'Show the contrast between public support and the lack of funds.',
+    pv_4: 'Use active voice and keep the same people, action and time.',
+    cf_1: 'Make a complete sentence with a subject and a main verb.',
+    pa_1: 'Show that the stage director checked the weather.',
+    pa_2: 'Make Priya the person who spent three hours debugging.',
+    ac_1: 'Express the decision in one verb. Keep the original meaning.',
+    ac_2: 'Give the reason in the fewest words without changing the meaning.',
+    ac_10: 'Keep the condition without a wordy introduction.',
+    rt_1: 'Use the formal tone of a county report.',
+    rt_2: 'Make a claim this small survey could support.',
+    rt_10: 'Use formal language throughout.',
+    ch_1: 'Show that lower prices made the purchase possible.',
+    ch_2: 'Connect two events that happened at the same time. Neither event is an example of the other.',
+    ch_10: 'Show what happened as a result of sharing the van.',
+    re_2: 'Show who reviewed the logs and found the pattern.',
+  };
+
   function compileItem(it, unitLabel, unitId, idx, stepDownOn) {
-    var rescuePayload = stepDownOn ? cloneRescueBridge(BRIDGE_RESCUE_CARDS[idx % BRIDGE_RESCUE_CARDS.length]) : undefined;
+    var rescuePayload = stepDownOn ? unitPractice(unitId, unitLabel, it, idx) : undefined;
     var compiled = null;
     if (it.type === 'gram_spot') {
       var ansFix = it.fixChoices[it.correctFixIndex || 0];
@@ -2962,6 +3079,7 @@
           word: unitLabel,
           skillLabel: unitLabel + ' \u00b7 Spot & Fix',
           segments: it.segments.slice(),
+          prompt: SPOT_TASKS[it.id] || '',
           errorIndex: it.errorIndex,
           fixChoices: seededShuffle(it.fixChoices, 'gr-spot|' + unitId + '|' + it.id),
           targetFix: ansFix,
@@ -3110,7 +3228,7 @@
 
   function buildGramModelItem(unit, firstItem) {
     var src = firstItem || (unit && Array.isArray(unit.items) && unit.items[0]) || {};
-    var rawBA = String(src.beforeAfter || '').trim();
+    var rawBA = String(src.modelExample || src.beforeAfter || '').trim();
     var beforeText = '';
     var afterText = '';
     if (rawBA.indexOf('->') >= 0) {
@@ -3164,9 +3282,10 @@
     if (wantModel && chosen.length) {
       var modelItem = buildGramModelItem(unit, chosen[0]);
       if (opts.readAloud !== false && opts.modelAudio !== null && opts.modelAudio !== false) {
+        // The bundled narration describes only the first example in the unit.
         var rawAudio = (opts.modelAudio && typeof opts.modelAudio === 'object')
           ? opts.modelAudio
-          : ((root && root.AlloGramModelAudio && root.AlloGramModelAudio.units && unit && unit.id && !opts.customText)
+          : ((root && root.AlloGramModelAudio && root.AlloGramModelAudio.units && unit && unit.id && !opts.customText && chosen[0] === unit.items[0])
               ? root.AlloGramModelAudio.units[unit.id]
               : null);
         if (rawAudio && typeof rawAudio === 'object') {
@@ -3204,8 +3323,23 @@
       else if (root && root.AlloGramModelAudio && root.AlloGramModelAudio.items && !opts.customText) rawItemAudio = root.AlloGramModelAudio.items;
     }
     var peUriRe = /^data:audio\/(mpeg|mp3|ogg|wav|webm);base64,[A-Za-z0-9+/=]{40,}$/;
+    // Rotate the solution through all four positions before reusing one.
+    // Keep the same order for this lesson on re-open and on paper.
+    var choiceNumber = 0;
+    function position(options, key) {
+      if (!options || options.length !== 4 || options.indexOf(key) < 0) return;
+      var slots = seededShuffle([0, 1, 2, 3], 'positions|' + unit.id + '|' + Math.floor(choiceNumber / 4));
+      var index = slots[choiceNumber++ % 4];
+      options[options.indexOf(key)] = options[index];
+      options[index] = key;
+    }
     chosen.forEach(function (it, idx) {
       var builtItem = compileItem(it, unit.skillLabel || unit.title, unit.id, idx, wantStepDown);
+      var q = builtItem.item;
+      // Keep the turn after the worked example, but never count a copy as new evidence.
+      if (idx === 0 && wantModel) { q.modeledInLesson = true; q.practice = true; }
+      position(q.choices || q.options || q.fixChoices, q.targetFix || q.target);
+      if (q.errors) q.errors.forEach(function (edit) { position(edit.choices, edit.targetFix); });
       if (rawParaAudio && builtItem.activity === 'gram_paragraph_edit' && builtItem.item && builtItem.item.id) {
         var peRec = rawParaAudio[builtItem.item.id];
         if (peRec && typeof peRec === 'object') {
@@ -3252,7 +3386,7 @@
     var lesson = {
       schema: 'alloflow-take-home-lesson/v2',
       lessonId: 'grammar-' + slug(unit.id + '-' + title, 36),
-      revision: 1,
+      revision: 3,
       title: title,
       mode: isCheck ? 'probe' : 'practice',
       learner: str(opts.learner || opts.codeName || '', 40) || undefined,
@@ -3445,11 +3579,18 @@
     var opts = options && typeof options === 'object' ? options : {};
     var unit = resolveSource(opts);
     var title = str(opts.title, 80) || (unit.title + ' — Grammar & Syntax Worksheet');
-    var items = unit.items.slice(0, Number(opts.itemCount) || 12).map(function (it, idx) {
+    // Print the selected formats, order and options from the same lesson
+    // compiler. The raw bank stores correct choices before counterbalancing.
+    var compiled = buildLesson(Object.assign({}, opts, { includeModel: false, adaptiveStepDown: false, readAloud: false }));
+    var questions = [];
+    compiled.blocks.forEach(function (block) {
+      block.items.forEach(function (q) { questions.push(Object.assign({ type: block.activity }, q)); });
+    });
+    var items = questions.map(function (it, idx) {
       if (it.type === 'gram_spot') {
         return {
-          prompt: (idx + 1) + '. [Spot & Fix] Circle the grammar error and write the fix:\n   "' + it.segments.join(' ') + '"',
-          answer: it.segments[it.errorIndex] + ' -> ' + it.fixChoices[it.correctFixIndex] + ' (' + it.ruleTitle + ')',
+          prompt: (idx + 1) + '. [Spot & Fix] Circle the part to edit and write the replacement.' + (it.prompt ? ' ' + it.prompt : '') + '\n   "' + it.segments.join(' ') + '"',
+          answer: it.segments[it.errorIndex] + ' -> ' + it.targetFix + ' (' + it.ruleTitle + ')',
         };
       }
       if (it.type === 'gram_clause_build') {
@@ -3469,7 +3610,7 @@
         return {
           prompt: (idx + 1) + '. [Paragraph Editing] ' + it.prompt + '\n   "' + paraTxt + '"',
           answer: (it.errors || []).map(function (e, ei) {
-            return 'Edit ' + (ei + 1) + ': ' + e.wrong + ' -> ' + (e.choices && e.choices[e.answerIndex || 0]);
+            return 'Edit ' + (ei + 1) + ': ' + e.wrong + ' -> ' + e.targetFix;
           }).join(' | ') + ' (' + it.ruleTitle + ')',
         };
       }
@@ -3481,7 +3622,7 @@
       }
       return {
         prompt: (idx + 1) + '. [Revise] ' + it.prompt + (it.original ? ('\n   Draft: "' + it.original + '"') : '') + '\n   ' + it.choices.map(function (c, ci) { return String.fromCharCode(65 + ci) + ') ' + c; }).join('\n   '),
-        answer: it.choices[it.answerIndex] + ' (' + it.ruleTitle + ')',
+        answer: it.target + ' (' + it.ruleTitle + ')',
       };
     });
     return {

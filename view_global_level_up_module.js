@@ -158,6 +158,26 @@ function GlobalLevelUpModal({
   handleSetShowGlobalLevelUpToFalse,
   t
 }) {
+  const _rawT = t;
+  const _gluFallbacks = {
+    "common.new_badge": "NEW",
+    "common.xp": "XP",
+    "feedback.level_up_title": "Level Up!",
+    "feedback.level_reached": "You reached Level {level}!",
+    "feedback.next_milestone": "Next Milestone",
+    "feedback.continue_learning": "Continue Learning"
+  };
+  t = (k, params) => {
+    const val = typeof _rawT === "function" ? params !== void 0 ? _rawT(k, params) : _rawT(k) : "";
+    if (typeof val === "string" && val.trim() && val !== k) return val;
+    let out = Object.prototype.hasOwnProperty.call(_gluFallbacks, k) ? _gluFallbacks[k] : typeof val === "string" ? val : "";
+    if (params && typeof params === "object" && typeof out === "string") {
+      Object.keys(params).forEach((name) => {
+        out = out.split("{" + name + "}").join(String(params[name]));
+      });
+    }
+    return out;
+  };
   const Trophy = window.AlloIcons && window.AlloIcons.Trophy || window.Trophy || (() => null);
   const dialogRef = React.useRef(null);
   const continueButtonRef = React.useRef(null);
@@ -179,7 +199,7 @@ function GlobalLevelUpModal({
     while (branch && branch.parentElement) {
       const parent = branch.parentElement;
       Array.from(parent.children).forEach((sibling) => {
-        if (!sibling || sibling === branch || seenSiblings.has(sibling) || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region]')) return;
+        if (!sibling || sibling === branch || seenSiblings.has(sibling) || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/i.test(sibling.tagName) || typeof sibling.matches === "function" && sibling.matches('[aria-live], [role="status"], [role="alert"], [data-toast-region], [data-allo-reading-settings]')) return;
         seenSiblings.add(sibling);
         isolatedSiblings.push({
           el: sibling,
@@ -223,6 +243,11 @@ function GlobalLevelUpModal({
       if (!isTopTrap()) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === "Escape") {
+        if (typeof document !== "undefined" && document.querySelector("[data-allo-reading-settings]")) return;
+        try {
+          if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+        } catch (_) {
+        }
         event.preventDefault();
         event.stopPropagation();
         closeHandlerRef.current();
@@ -267,7 +292,17 @@ function GlobalLevelUpModal({
       const wasTopTrap = isTopTrap();
       const trapIndex = trapStack.indexOf(trap);
       if (trapIndex !== -1) trapStack.splice(trapIndex, 1);
-      if (wasTopTrap && previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === "function") previousFocus.focus();
+      if (!wasTopTrap) return;
+      const focusLost = () => !document.activeElement || document.activeElement === document.body || document.activeElement === document.documentElement || dialog.contains(document.activeElement);
+      if (!focusLost()) return;
+      if (previousFocus && previousFocus !== document.body && previousFocus !== document.documentElement && previousFocus.isConnected && typeof previousFocus.focus === "function" && !previousFocus.closest('[hidden], [inert], [aria-hidden="true"]')) {
+        previousFocus.focus();
+      }
+      if (!focusLost()) return;
+      const remaining = trapStack[trapStack.length - 1];
+      const owner = remaining && (remaining.root || remaining);
+      const targets = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"] [data-dialog-initial-focus]')).filter((el) => !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]') && (!owner || owner.contains?.(el)) && isolatedSiblings.some((sibling) => sibling.el.contains(el)));
+      if (targets.length === 1) targets[0].focus({ preventScroll: true });
     };
   }, []);
   const pointerStartedInsideRef = React.useRef(false);

@@ -361,8 +361,9 @@
     var liveLabel = getT()('onboarding.live_region_label');
     div.setAttribute('aria-label',
       (liveLabel && liveLabel !== 'onboarding.live_region_label') ? liveLabel : 'AlloBot onboarding announcements');
+    // An off-screen left position widens RTL documents and shifts fixed controls.
     div.style.cssText =
-      'position:absolute;left:-10000px;top:auto;width:1px;height:1px;' +
+      'position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;' +
       'overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap;';
     try { document.body.appendChild(div); } catch (_) { return null; }
     if (assertive) _assertiveRegion = div; else _politeRegion = div;
@@ -1567,6 +1568,23 @@
       },
     },
   };
+
+  // WCAG 2.2 AA stylesheet for onboarding helpers & guided surfaces
+  (function injectOnboardingHelpersA11yCss() {
+    try {
+      if (typeof document === 'undefined') return;
+      var host = document.head || document.documentElement;
+      if (!host || typeof host.appendChild !== 'function' || document.getElementById('allo-onboarding-helpers-a11y-css')) return;
+      var st = document.createElement('style');
+      st.id = 'allo-onboarding-helpers-a11y-css';
+      st.textContent = [
+        '[data-onboarding-coach] :is(button, a, input, select, textarea, [tabindex]):focus-visible, [data-help-key]:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }',
+        '@media (prefers-reduced-motion: reduce) { [data-onboarding-coach], [data-onboarding-coach] *, [data-help-key], .alloflow-onboarding-highlight { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }',
+        '@media (forced-colors: active) { [data-onboarding-coach], .alloflow-onboarding-highlight { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; box-shadow: none !important; forced-color-adjust: auto !important; } [data-onboarding-coach] :is(button, a, input, select, textarea, [tabindex]):focus-visible, [data-help-key]:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-onboarding-coach] :is(button[aria-pressed="true"], [role="tab"][aria-selected="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; forced-color-adjust: none !important; } }'
+      ].join('\n');
+      host.appendChild(st);
+    } catch (_) {}
+  })();
 
   // Module-load auto-greeter — installs the single internal subscriber.
   installAutoGreeter();

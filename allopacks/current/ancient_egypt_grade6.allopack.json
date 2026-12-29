@@ -104,6 +104,44 @@
             "label": "I named one thing I use that depends on someone else growing food",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "eg-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "eg-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "eg-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "eg-outline",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "eg-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "eg-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "eg-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "eg-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "eg-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "6th Grade • 4 goals • notice the chain around you"
@@ -188,6 +226,60 @@
                   "position": "bottom-right",
                   "anchorX": 88,
                   "anchorY": 68
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1b6j-27db8ec0",
+                "aspectRatio": 2
+              },
+              "explorePoints": [
+                {
+                  "id": "flood-season",
+                  "label": "Flood season",
+                  "description": "Water from the Nile spread across low fields. Knowing roughly when the flood would come helped farmers plan their work.",
+                  "x": 34,
+                  "y": 45,
+                  "check": {
+                    "resourceRef": "eg-quiz",
+                    "itemKey": "question-59b4a5ef4d"
+                  },
+                  "reading": {
+                    "resourceRef": "eg-reading",
+                    "cue": "Each year the Nile flooded",
+                    "glossaryRef": "eg-glossary",
+                    "term": "Nile"
+                  },
+                  "practice": {
+                    "question": "How would a flood that came in a different season each year change farming?",
+                    "first": "Farmers could always plant on one fixed date.",
+                    "second": "Planting dates would be harder to choose.",
+                    "correctIndex": 1,
+                    "hint": "Compare the signals a farmer gets from a regular flood and an unpredictable one."
+                  }
+                },
+                {
+                  "id": "what-stays-behind",
+                  "label": "What stays behind",
+                  "description": "When the water receded, a layer of fine mud stayed. Look for shoots growing in the dark soil.",
+                  "x": 79,
+                  "y": 79,
+                  "check": {
+                    "resourceRef": "eg-quiz",
+                    "itemKey": "question-59b4a5ef4d"
+                  },
+                  "reading": {
+                    "resourceRef": "eg-reading",
+                    "cue": "left behind dark silt",
+                    "glossaryRef": "eg-glossary",
+                    "term": "Silt"
+                  },
+                  "practice": {
+                    "question": "Why does the picture show new growth in the dark strip?",
+                    "first": "Floodwater left rich silt there.",
+                    "second": "The plants can grow without soil there.",
+                    "correctIndex": 0,
+                    "hint": "Think about what the water carried from upstream and dropped on the fields."
+                  }
                 }
               ]
             }
@@ -432,6 +524,84 @@
                   "position": "bottom-right",
                   "anchorX": 87,
                   "anchorY": 55
+                }
+              ],
+              "explore": {
+                "imageHash": "img-ra7-438c529c",
+                "aspectRatio": 2.7467811158798283
+              },
+              "explorePoints": [
+                {
+                  "id": "food-to-spare",
+                  "label": "Food to spare",
+                  "description": "Imagine the sacks contain more grain than the growers need. That extra food can feed people who do other jobs.",
+                  "x": 36,
+                  "y": 44,
+                  "check": {
+                    "resourceRef": "eg-quiz",
+                    "itemKey": "question-83acb8ef93"
+                  },
+                  "reading": {
+                    "resourceRef": "eg-reading",
+                    "cue": "more grain than the farmers",
+                    "glossaryRef": "eg-glossary",
+                    "term": "Surplus"
+                  },
+                  "practice": {
+                    "question": "A village grows 90 sacks and needs 80 to feed the farming families. How much is left for others?",
+                    "first": "90 sacks",
+                    "second": "10 sacks",
+                    "correctIndex": 1,
+                    "hint": "Separate the whole harvest from the share left after meeting the families' needs."
+                  }
+                },
+                {
+                  "id": "time-for-a-craft",
+                  "label": "Time for a craft",
+                  "description": "A potter can spend the day shaping pots if someone else grows enough food to share or trade.",
+                  "x": 63,
+                  "y": 47,
+                  "check": {
+                    "resourceRef": "eg-quiz",
+                    "itemKey": "question-6b0835314e"
+                  },
+                  "reading": {
+                    "resourceRef": "eg-reading",
+                    "cue": "some people do not have to farm",
+                    "glossaryRef": "eg-glossary",
+                    "term": "Specialist"
+                  },
+                  "practice": {
+                    "question": "Suppose the harvest barely feeds the farmers. What could happen to a full-time potter?",
+                    "first": "They could make more pots full time.",
+                    "second": "They might need to farm for part of the year.",
+                    "correctIndex": 1,
+                    "hint": "Trace backward from the craft to the stored grain. Who provides the potter's meals?"
+                  }
+                },
+                {
+                  "id": "counting-the-grain",
+                  "label": "Counting the grain",
+                  "description": "A scribe could keep track of grain entering or leaving storage. That record could help officials plan distributions.",
+                  "x": 88,
+                  "y": 50,
+                  "check": {
+                    "resourceRef": "eg-quiz",
+                    "itemKey": "question-593a0d23bc"
+                  },
+                  "reading": {
+                    "resourceRef": "eg-reading",
+                    "cue": "grain needs counting",
+                    "glossaryRef": "eg-glossary",
+                    "term": "Bureaucracy"
+                  },
+                  "practice": {
+                    "question": "Which find would show how a storehouse was managed?",
+                    "first": "A list of grain received and sent out",
+                    "second": "A painting of an empty basket",
+                    "correctIndex": 0,
+                    "hint": "Look for evidence of quantities and transactions across several days."
+                  }
                 }
               ]
             },
@@ -824,7 +994,8 @@
               "It happened only once in a farmer's lifetime, so it did no harm"
             ],
             "correctAnswer": "It arrived at about the same time each year, so people could plan",
-            "conceptLabel": "predictability beats size"
+            "conceptLabel": "predictability beats size",
+            "studyKey": "question-59b4a5ef4d"
           },
           {
             "type": "mcq",
@@ -836,7 +1007,8 @@
               "It was the first thing the pharaoh ever asked people for"
             ],
             "correctAnswer": "It let some people stop farming and do one thing instead",
-            "conceptLabel": "surplus makes specialists"
+            "conceptLabel": "surplus makes specialists",
+            "studyKey": "question-83acb8ef93"
           },
           {
             "type": "mcq",
@@ -848,7 +1020,8 @@
               "Instructions carved to teach children their letters"
             ],
             "correctAnswer": "Records and receipts: lists of grain and who owed what",
-            "conceptLabel": "writing began as accounting"
+            "conceptLabel": "writing began as accounting",
+            "studyKey": "question-593a0d23bc"
           },
           {
             "type": "mcq",
@@ -860,7 +1033,8 @@
               "Tombs and official records were made by and for the powerful"
             ],
             "correctAnswer": "Tombs and official records were made by and for the powerful",
-            "conceptLabel": "whose evidence survived"
+            "conceptLabel": "whose evidence survived",
+            "studyKey": "question-fb84e8a128"
           },
           {
             "type": "mcq",
@@ -872,7 +1046,8 @@
               "the flood had failed and farming became pointless"
             ],
             "correctAnswer": "somebody else was growing enough food for them",
-            "conceptLabel": "surplus makes specialists"
+            "conceptLabel": "surplus makes specialists",
+            "studyKey": "question-6b0835314e"
           },
           {
             "type": "shortAnswer",
@@ -964,6 +1139,60 @@
                   "position": "top-right",
                   "anchorX": 76,
                   "anchorY": 52
+                }
+              ],
+              "explore": {
+                "imageHash": "img-13tj-96868fe9",
+                "aspectRatio": 2
+              },
+              "explorePoints": [
+                {
+                  "id": "a-view-chosen-for-a-tomb",
+                  "label": "A view chosen for a tomb",
+                  "description": "Paint on a surviving tomb wall tells us what its makers chose to show. Many families had no such record.",
+                  "x": 24,
+                  "y": 42,
+                  "check": {
+                    "resourceRef": "eg-quiz",
+                    "itemKey": "question-fb84e8a128"
+                  },
+                  "reading": {
+                    "resourceRef": "eg-reading",
+                    "cue": "made by and for the powerful",
+                    "glossaryRef": "eg-glossary",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "Whose life might be missing if we studied only richly painted tombs?",
+                    "first": "A farmer without a decorated tomb",
+                    "second": "The ruler who paid for the paintings",
+                    "correctIndex": 0,
+                    "hint": "Ask who could afford to leave this kind of record."
+                  }
+                },
+                {
+                  "id": "a-different-kind-of-clue",
+                  "label": "A different kind of clue",
+                  "description": "An oven or a broken pot can preserve clues about meals in a settlement, even when no written account remains.",
+                  "x": 85,
+                  "y": 68,
+                  "check": {
+                    "resourceRef": "eg-quiz",
+                    "itemKey": "question-fb84e8a128"
+                  },
+                  "reading": {
+                    "resourceRef": "eg-reading",
+                    "cue": "Archaeologists work hard on ordinary settlements",
+                    "glossaryRef": "eg-glossary",
+                    "term": "Archaeologist"
+                  },
+                  "practice": {
+                    "question": "How could researchers learn more about everyday cooking?",
+                    "first": "Study food remains around the oven.",
+                    "second": "Count the painted figures in the tomb.",
+                    "correctIndex": 0,
+                    "hint": "Match your question to where daily meals were likely prepared."
+                  }
                 }
               ]
             },

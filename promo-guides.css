@@ -87,4 +87,13 @@ body.briefing-deck { background:#111b39; page:briefing }
 .kit { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:10px }
 .kit li { padding:12px 14px; background:white; border:1px solid #99d8cf; border-radius:12px }
 .kit a { display:block; font-size:1.05em; font-weight:750 }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
+}
+@media (forced-colors: active) {
+    main,header,.example,#teacher-note,.kit li,.briefing-deck section { background:Canvas; color:CanvasText; border:1px solid CanvasText; box-shadow:none }
+    button,#teacher-note input { background:ButtonFace; color:ButtonText; border:1px solid ButtonText }
+    .briefing-deck button:disabled { color:GrayText; border-color:GrayText }
+    :focus-visible,main:focus-visible,.briefing-deck nav :focus-visible { outline:3px solid Highlight; outline-offset:3px }
+}
 @media print { .jump { display:none } .part { border-top:1px solid #94a3b8; margin-top:14pt; padding-top:8pt } }

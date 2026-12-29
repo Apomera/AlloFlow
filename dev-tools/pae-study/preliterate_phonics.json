@@ -1,0 +1,1445 @@
+{
+  "title": "Audio-First Pre-Literate / SLIFE & CASAS EFL 1 Phonics Ramp",
+  "version": "4.0",
+  "audience": "Adult emergent readers, SLIFE learners, and ESOL waitlist beginners in Greater Portland, Maine",
+  "summary": "Listen-first adult phonics ramp covering the A–Z everyday alphabet, 30 adult survival sight words and 18 pure-vector Portland community and safety signs with 11-language newcomer glosses and audio-by-ear support, plus 12 spoken-first tap drills.",
+  "translationLanguages": ["fr", "pt", "es", "ar", "so", "sw", "ht", "vi", "zh", "ln", "rw"],
+  "alphabet": [
+    {
+      "id": "prelit-alpha-a",
+      "upper": "A",
+      "lower": "a",
+      "phonemeCue": "/a/ as in address",
+      "keyword": "Address",
+      "spokenScript": "Letter A. Address. Write your street address on the form.",
+      "audioId": "prelit-alpha-a",
+      "iconKind": "address-envelope"
+    },
+    {
+      "id": "prelit-alpha-b",
+      "upper": "B",
+      "lower": "b",
+      "phonemeCue": "/b/ as in bus",
+      "keyword": "Bus",
+      "spokenScript": "Letter B. Bus. Take the Metro bus to class.",
+      "audioId": "prelit-alpha-b",
+      "iconKind": "bus"
+    },
+    {
+      "id": "prelit-alpha-c",
+      "upper": "C",
+      "lower": "c",
+      "phonemeCue": "/k/ as in clinic",
+      "keyword": "Clinic",
+      "spokenScript": "Letter C. Clinic. Check in at the front desk of the clinic.",
+      "audioId": "prelit-alpha-c",
+      "iconKind": "clinic-cross"
+    },
+    {
+      "id": "prelit-alpha-d",
+      "upper": "D",
+      "lower": "d",
+      "phonemeCue": "/d/ as in doctor",
+      "keyword": "Doctor",
+      "spokenScript": "Letter D. Doctor. I have an appointment with the doctor today.",
+      "audioId": "prelit-alpha-d",
+      "iconKind": "doctor-stethoscope"
+    },
+    {
+      "id": "prelit-alpha-e",
+      "upper": "E",
+      "lower": "e",
+      "phonemeCue": "/e/ as in exit",
+      "keyword": "Exit",
+      "spokenScript": "Letter E. Exit. Follow the green exit sign to leave the building.",
+      "audioId": "prelit-alpha-e",
+      "iconKind": "exit-door"
+    },
+    {
+      "id": "prelit-alpha-f",
+      "upper": "F",
+      "lower": "f",
+      "phonemeCue": "/f/ as in form",
+      "keyword": "Form",
+      "spokenScript": "Letter F. Form. Fill out the intake form with a pen.",
+      "audioId": "prelit-alpha-f",
+      "iconKind": "form-page"
+    },
+    {
+      "id": "prelit-alpha-g",
+      "upper": "G",
+      "lower": "g",
+      "phonemeCue": "/g/ as in grocery",
+      "keyword": "Grocery",
+      "spokenScript": "Letter G. Grocery. Buy fresh fruit at the grocery store.",
+      "audioId": "prelit-alpha-g",
+      "iconKind": "grocery-basket"
+    },
+    {
+      "id": "prelit-alpha-h",
+      "upper": "H",
+      "lower": "h",
+      "phonemeCue": "/h/ as in hospital",
+      "keyword": "Hospital",
+      "spokenScript": "Letter H. Hospital. Go to the hospital for a serious emergency.",
+      "audioId": "prelit-alpha-h",
+      "iconKind": "hospital-building"
+    },
+    {
+      "id": "prelit-alpha-i",
+      "upper": "I",
+      "lower": "i",
+      "phonemeCue": "/ai/ as in ID",
+      "keyword": "ID",
+      "spokenScript": "Letter I. I D. Please show your photo I D card at the desk.",
+      "audioId": "prelit-alpha-i",
+      "iconKind": "id-card"
+    },
+    {
+      "id": "prelit-alpha-j",
+      "upper": "J",
+      "lower": "j",
+      "phonemeCue": "/j/ as in job",
+      "keyword": "Job",
+      "spokenScript": "Letter J. Job. Apply for a full-time job in Portland.",
+      "audioId": "prelit-alpha-j",
+      "iconKind": "job-briefcase"
+    },
+    {
+      "id": "prelit-alpha-k",
+      "upper": "K",
+      "lower": "k",
+      "phonemeCue": "/k/ as in key",
+      "keyword": "Key",
+      "spokenScript": "Letter K. Key. Keep your apartment key in a safe pocket.",
+      "audioId": "prelit-alpha-k",
+      "iconKind": "key"
+    },
+    {
+      "id": "prelit-alpha-l",
+      "upper": "L",
+      "lower": "l",
+      "phonemeCue": "/l/ as in lease",
+      "keyword": "Lease",
+      "spokenScript": "Letter L. Lease. Read your apartment lease carefully before you sign.",
+      "audioId": "prelit-alpha-l",
+      "iconKind": "lease-doc"
+    },
+    {
+      "id": "prelit-alpha-m",
+      "upper": "M",
+      "lower": "m",
+      "phonemeCue": "/m/ as in Metro",
+      "keyword": "Metro",
+      "spokenScript": "Letter M. Metro. Wait at the Metro bus stop on Congress Street.",
+      "audioId": "prelit-alpha-m",
+      "iconKind": "metro-stop"
+    },
+    {
+      "id": "prelit-alpha-n",
+      "upper": "N",
+      "lower": "n",
+      "phonemeCue": "/n/ as in name",
+      "keyword": "Name",
+      "spokenScript": "Letter N. Name. Print your first name and last name clearly.",
+      "audioId": "prelit-alpha-n",
+      "iconKind": "name-badge"
+    },
+    {
+      "id": "prelit-alpha-o",
+      "upper": "O",
+      "lower": "o",
+      "phonemeCue": "/oh/ as in open",
+      "keyword": "Open",
+      "spokenScript": "Letter O. Open. The office is open at eight thirty in the morning.",
+      "audioId": "prelit-alpha-o",
+      "iconKind": "open-sign"
+    },
+    {
+      "id": "prelit-alpha-p",
+      "upper": "P",
+      "lower": "p",
+      "phonemeCue": "/p/ as in paycheck",
+      "keyword": "Paycheck",
+      "spokenScript": "Letter P. Paycheck. Check your hours on every paycheck.",
+      "audioId": "prelit-alpha-p",
+      "iconKind": "paycheck"
+    },
+    {
+      "id": "prelit-alpha-q",
+      "upper": "Q",
+      "lower": "q",
+      "phonemeCue": "/kw/ as in question",
+      "keyword": "Question",
+      "spokenScript": "Letter Q. Question. Raise your hand when you have a question.",
+      "audioId": "prelit-alpha-q",
+      "iconKind": "question-mark"
+    },
+    {
+      "id": "prelit-alpha-r",
+      "upper": "R",
+      "lower": "r",
+      "phonemeCue": "/r/ as in rent",
+      "keyword": "Rent",
+      "spokenScript": "Letter R. Rent. Pay your apartment rent on the first of the month.",
+      "audioId": "prelit-alpha-r",
+      "iconKind": "rent-home"
+    },
+    {
+      "id": "prelit-alpha-s",
+      "upper": "S",
+      "lower": "s",
+      "phonemeCue": "/s/ as in school",
+      "keyword": "School",
+      "spokenScript": "Letter S. School. Adult education classes meet at the school.",
+      "audioId": "prelit-alpha-s",
+      "iconKind": "school-building"
+    },
+    {
+      "id": "prelit-alpha-t",
+      "upper": "T",
+      "lower": "t",
+      "phonemeCue": "/t/ as in ticket",
+      "keyword": "Ticket",
+      "spokenScript": "Letter T. Ticket. Keep your bus ticket or pass in your wallet.",
+      "audioId": "prelit-alpha-t",
+      "iconKind": "ticket"
+    },
+    {
+      "id": "prelit-alpha-u",
+      "upper": "U",
+      "lower": "u",
+      "phonemeCue": "/ur/ as in urgent",
+      "keyword": "Urgent",
+      "spokenScript": "Letter U. Urgent. Visit urgent care for a fever or small cut.",
+      "audioId": "prelit-alpha-u",
+      "iconKind": "urgent-care"
+    },
+    {
+      "id": "prelit-alpha-v",
+      "upper": "V",
+      "lower": "v",
+      "phonemeCue": "/v/ as in visit",
+      "keyword": "Visit",
+      "spokenScript": "Letter V. Visit. Confirm the time for your clinic visit.",
+      "audioId": "prelit-alpha-v",
+      "iconKind": "visit-calendar"
+    },
+    {
+      "id": "prelit-alpha-w",
+      "upper": "W",
+      "lower": "w",
+      "phonemeCue": "/w/ as in work",
+      "keyword": "Work",
+      "spokenScript": "Letter W. Work. Arrive ten minutes early for your work shift.",
+      "audioId": "prelit-alpha-w",
+      "iconKind": "work-clock"
+    },
+    {
+      "id": "prelit-alpha-x",
+      "upper": "X",
+      "lower": "x",
+      "phonemeCue": "/eks/ as in X-ray",
+      "keyword": "X-ray",
+      "spokenScript": "Letter X. X-ray. The clinic nurse took an X-ray of my wrist.",
+      "audioId": "prelit-alpha-x",
+      "iconKind": "xray-frame"
+    },
+    {
+      "id": "prelit-alpha-y",
+      "upper": "Y",
+      "lower": "y",
+      "phonemeCue": "/y/ as in year",
+      "keyword": "Year",
+      "spokenScript": "Letter Y. Year. Write the month, day, and year of your birth.",
+      "audioId": "prelit-alpha-y",
+      "iconKind": "year-calendar"
+    },
+    {
+      "id": "prelit-alpha-z",
+      "upper": "Z",
+      "lower": "z",
+      "phonemeCue": "/z/ as in zip code",
+      "keyword": "Zip code",
+      "spokenScript": "Letter Z. Zip code. Portland zip codes start with zero four one.",
+      "audioId": "prelit-alpha-z",
+      "iconKind": "zip-pin"
+    }
+  ],
+  "sightWords": [
+    {
+      "id": "prelit-sight-01",
+      "word": "name",
+      "sentence": "Please write your full name on the top line.",
+      "spokenScript": "Name. Please write your full name on the top line.",
+      "audioId": "prelit-sight-01",
+      "translations": {
+        "fr": "nom",
+        "pt": "nome",
+        "es": "nombre",
+        "ar": "الاسم",
+        "so": "magac",
+        "sw": "jina",
+        "ht": "non",
+        "vi": "tên",
+        "zh": "姓名",
+        "ln": "nkómbó",
+        "rw": "izina"
+      }
+    },
+    {
+      "id": "prelit-sight-02",
+      "word": "address",
+      "sentence": "My home address is in Portland, Maine.",
+      "spokenScript": "Address. My home address is in Portland, Maine.",
+      "audioId": "prelit-sight-02",
+      "translations": {
+        "fr": "adresse",
+        "pt": "endereço",
+        "es": "dirección",
+        "ar": "العنوان",
+        "so": "cinwaan",
+        "sw": "anwani",
+        "ht": "adrès",
+        "vi": "địa chỉ",
+        "zh": "地址",
+        "ln": "adrɛsɛ",
+        "rw": "aderesi"
+      }
+    },
+    {
+      "id": "prelit-sight-03",
+      "word": "phone",
+      "sentence": "Write your phone number on the school card.",
+      "spokenScript": "Phone. Write your phone number on the school card.",
+      "audioId": "prelit-sight-03",
+      "translations": {
+        "fr": "téléphone",
+        "pt": "telefone",
+        "es": "teléfono",
+        "ar": "هاتف",
+        "so": "telefoon",
+        "sw": "simu",
+        "ht": "telefòn",
+        "vi": "điện thoại",
+        "zh": "电话",
+        "ln": "telefone",
+        "rw": "telefoni"
+      }
+    },
+    {
+      "id": "prelit-sight-04",
+      "word": "date",
+      "sentence": "Write today's date next to your name.",
+      "spokenScript": "Date. Write today's date next to your name.",
+      "audioId": "prelit-sight-04",
+      "translations": {
+        "fr": "date",
+        "pt": "data",
+        "es": "fecha",
+        "ar": "التاريخ",
+        "so": "taariikh",
+        "sw": "tarehe",
+        "ht": "dat",
+        "vi": "ngày tháng",
+        "zh": "日期",
+        "ln": "mokɔlɔ ya sanza",
+        "rw": "itariki"
+      }
+    },
+    {
+      "id": "prelit-sight-05",
+      "word": "signature",
+      "sentence": "Put your signature at the bottom of the page.",
+      "spokenScript": "Signature. Put your signature at the bottom of the page.",
+      "audioId": "prelit-sight-05",
+      "translations": {
+        "fr": "signature",
+        "pt": "assinatura",
+        "es": "firma",
+        "ar": "التوقيع",
+        "so": "saxiix",
+        "sw": "sahihi",
+        "ht": "siyati",
+        "vi": "chữ ký",
+        "zh": "签名",
+        "ln": "sinyatirɛ",
+        "rw": "umukono"
+      }
+    },
+    {
+      "id": "prelit-sight-06",
+      "word": "open",
+      "sentence": "The library is open until six o'clock.",
+      "spokenScript": "Open. The library is open until six o'clock.",
+      "audioId": "prelit-sight-06",
+      "translations": {
+        "fr": "ouvert",
+        "pt": "aberto",
+        "es": "abierto",
+        "ar": "مفتوح",
+        "so": "furan",
+        "sw": "wazi",
+        "ht": "louvri",
+        "vi": "mở cửa",
+        "zh": "开放",
+        "ln": "efungwami",
+        "rw": "birafunguye"
+      }
+    },
+    {
+      "id": "prelit-sight-07",
+      "word": "closed",
+      "sentence": "The office is closed on Sunday.",
+      "spokenScript": "Closed. The office is closed on Sunday.",
+      "audioId": "prelit-sight-07",
+      "translations": {
+        "fr": "fermé",
+        "pt": "fechado",
+        "es": "cerrado",
+        "ar": "مغلق",
+        "so": "xiran",
+        "sw": "imefungwa",
+        "ht": "fèmen",
+        "vi": "đóng cửa",
+        "zh": "关闭",
+        "ln": "ekangami",
+        "rw": "birafunze"
+      }
+    },
+    {
+      "id": "prelit-sight-08",
+      "word": "push",
+      "sentence": "Push the door forward to enter the lobby.",
+      "spokenScript": "Push. Push the door forward to enter the lobby.",
+      "audioId": "prelit-sight-08",
+      "translations": {
+        "fr": "pousser",
+        "pt": "empurre",
+        "es": "empujar",
+        "ar": "ادفع",
+        "so": "riix",
+        "sw": "sukuma",
+        "ht": "pouse",
+        "vi": "đẩy",
+        "zh": "推",
+        "ln": "tindika",
+        "rw": "sunika"
+      }
+    },
+    {
+      "id": "prelit-sight-09",
+      "word": "pull",
+      "sentence": "Pull the handle toward you to open the door.",
+      "spokenScript": "Pull. Pull the handle toward you to open the door.",
+      "audioId": "prelit-sight-09",
+      "translations": {
+        "fr": "tirer",
+        "pt": "puxe",
+        "es": "jalar",
+        "ar": "اسحب",
+        "so": "jiid",
+        "sw": "vuta",
+        "ht": "rale",
+        "vi": "kéo",
+        "zh": "拉",
+        "ln": "benda",
+        "rw": "kurura"
+      }
+    },
+    {
+      "id": "prelit-sight-10",
+      "word": "exit",
+      "sentence": "Use the front exit when class ends.",
+      "spokenScript": "Exit. Use the front exit when class ends.",
+      "audioId": "prelit-sight-10",
+      "translations": {
+        "fr": "sortie",
+        "pt": "saída",
+        "es": "salida",
+        "ar": "مخرج",
+        "so": "bixid",
+        "sw": "kutoka",
+        "ht": "sòti",
+        "vi": "lối ra",
+        "zh": "出口",
+        "ln": "ekɔtelo ya kobima",
+        "rw": "aho basohokera"
+      }
+    },
+    {
+      "id": "prelit-sight-11",
+      "word": "enter",
+      "sentence": "Enter the building through the main door.",
+      "spokenScript": "Enter. Enter the building through the main door.",
+      "audioId": "prelit-sight-11",
+      "translations": {
+        "fr": "entrer",
+        "pt": "entrar",
+        "es": "entrar",
+        "ar": "دخول",
+        "so": "gal",
+        "sw": "ingia",
+        "ht": "antre",
+        "vi": "đi vào",
+        "zh": "进入",
+        "ln": "kɔta",
+        "rw": "injira"
+      }
+    },
+    {
+      "id": "prelit-sight-12",
+      "word": "stop",
+      "sentence": "Stop at the red corner sign and look both ways.",
+      "spokenScript": "Stop. Stop at the red corner sign and look both ways.",
+      "audioId": "prelit-sight-12",
+      "translations": {
+        "fr": "arrêt",
+        "pt": "pare",
+        "es": "alto",
+        "ar": "توقف",
+        "so": "joogso",
+        "sw": "simama",
+        "ht": "kanpe",
+        "vi": "dừng lại",
+        "zh": "停止",
+        "ln": "telema",
+        "rw": "hagarara"
+      }
+    },
+    {
+      "id": "prelit-sight-13",
+      "word": "walk",
+      "sentence": "Wait for the white walk light to cross Congress Street.",
+      "spokenScript": "Walk. Wait for the white walk light to cross Congress Street.",
+      "audioId": "prelit-sight-13",
+      "translations": {
+        "fr": "marcher",
+        "pt": "caminhar",
+        "es": "caminar",
+        "ar": "امشِ",
+        "so": "soco",
+        "sw": "tembea",
+        "ht": "mache",
+        "vi": "đi bộ",
+        "zh": "步行",
+        "ln": "tambola",
+        "rw": "genda"
+      }
+    },
+    {
+      "id": "prelit-sight-14",
+      "word": "help",
+      "sentence": "Ask the front desk if you need help.",
+      "spokenScript": "Help. Ask the front desk if you need help.",
+      "audioId": "prelit-sight-14",
+      "translations": {
+        "fr": "aide",
+        "pt": "ajuda",
+        "es": "ayuda",
+        "ar": "مساعدة",
+        "so": "caawimaad",
+        "sw": "msaada",
+        "ht": "èd",
+        "vi": "giúp đỡ",
+        "zh": "帮助",
+        "ln": "lisalisi",
+        "rw": "ubufasha"
+      }
+    },
+    {
+      "id": "prelit-sight-15",
+      "word": "work",
+      "sentence": "I go to work after my morning English class.",
+      "spokenScript": "Work. I go to work after my morning English class.",
+      "audioId": "prelit-sight-15",
+      "translations": {
+        "fr": "travail",
+        "pt": "trabalho",
+        "es": "trabajo",
+        "ar": "عمل",
+        "so": "shaqo",
+        "sw": "kazi",
+        "ht": "travay",
+        "vi": "công việc",
+        "zh": "工作",
+        "ln": "mosala",
+        "rw": "akazi"
+      }
+    },
+    {
+      "id": "prelit-sight-16",
+      "word": "pay",
+      "sentence": "Pay the bus fare when you step on board.",
+      "spokenScript": "Pay. Pay the bus fare when you step on board.",
+      "audioId": "prelit-sight-16",
+      "translations": {
+        "fr": "payer",
+        "pt": "pagar",
+        "es": "pagar",
+        "ar": "يدفع",
+        "so": "bixi",
+        "sw": "lipa",
+        "ht": "peye",
+        "vi": "trả tiền",
+        "zh": "付款",
+        "ln": "futa",
+        "rw": "ishyura"
+      }
+    },
+    {
+      "id": "prelit-sight-17",
+      "word": "rent",
+      "sentence": "Keep a receipt every time you pay rent.",
+      "spokenScript": "Rent. Keep a receipt every time you pay rent.",
+      "audioId": "prelit-sight-17",
+      "translations": {
+        "fr": "loyer",
+        "pt": "aluguel",
+        "es": "alquiler",
+        "ar": "إيجار",
+        "so": "kiro",
+        "sw": "kodi ya nyumba",
+        "ht": "lwaye",
+        "vi": "tiền thuê nhà",
+        "zh": "房租",
+        "ln": "lofuta ya ndako",
+        "rw": "ubukode bw'inzu"
+      }
+    },
+    {
+      "id": "prelit-sight-18",
+      "word": "bus",
+      "sentence": "The Metro bus stops near the school every thirty minutes.",
+      "spokenScript": "Bus. The Metro bus stops near the school every thirty minutes.",
+      "audioId": "prelit-sight-18",
+      "translations": {
+        "fr": "bus",
+        "pt": "ônibus",
+        "es": "autobús",
+        "ar": "حافلة",
+        "so": "bas",
+        "sw": "basi",
+        "ht": "bis",
+        "vi": "xe buýt",
+        "zh": "公交车",
+        "ln": "bisi",
+        "rw": "bisi"
+      }
+    },
+    {
+      "id": "prelit-sight-19",
+      "word": "clinic",
+      "sentence": "Call the clinic if you need a free interpreter.",
+      "spokenScript": "Clinic. Call the clinic if you need a free interpreter.",
+      "audioId": "prelit-sight-19",
+      "translations": {
+        "fr": "clinique",
+        "pt": "clínica",
+        "es": "clínica",
+        "ar": "عيادة",
+        "so": "rug caafimaad",
+        "sw": "kliniki",
+        "ht": "klinik",
+        "vi": "phòng khám",
+        "zh": "诊所",
+        "ln": "lopitalo moke",
+        "rw": "ivuriro"
+      }
+    },
+    {
+      "id": "prelit-sight-20",
+      "word": "doctor",
+      "sentence": "The doctor listens carefully to my questions.",
+      "spokenScript": "Doctor. The doctor listens carefully to my questions.",
+      "audioId": "prelit-sight-20",
+      "translations": {
+        "fr": "médecin",
+        "pt": "médico",
+        "es": "médico",
+        "ar": "طبيب",
+        "so": "dhakhtar",
+        "sw": "daktari",
+        "ht": "doktè",
+        "vi": "bác sĩ",
+        "zh": "医生",
+        "ln": "monganga",
+        "rw": "muganga"
+      }
+    },
+    {
+      "id": "prelit-sight-21",
+      "word": "school",
+      "sentence": "Portland Adult Education is a welcoming school.",
+      "spokenScript": "School. Portland Adult Education is a welcoming school.",
+      "audioId": "prelit-sight-21",
+      "translations": {
+        "fr": "école",
+        "pt": "escola",
+        "es": "escuela",
+        "ar": "مدرسة",
+        "so": "dugsi",
+        "sw": "shule",
+        "ht": "lekòl",
+        "vi": "trường học",
+        "zh": "学校",
+        "ln": "kelasi",
+        "rw": "ishuri"
+      }
+    },
+    {
+      "id": "prelit-sight-22",
+      "word": "office",
+      "sentence": "Check in at the main office when you arrive.",
+      "spokenScript": "Office. Check in at the main office when you arrive.",
+      "audioId": "prelit-sight-22",
+      "translations": {
+        "fr": "bureau",
+        "pt": "escritório",
+        "es": "oficina",
+        "ar": "مكتب",
+        "so": "xafiis",
+        "sw": "ofisi",
+        "ht": "biwo",
+        "vi": "văn phòng",
+        "zh": "办公室",
+        "ln": "biro",
+        "rw": "ibiro"
+      }
+    },
+    {
+      "id": "prelit-sight-23",
+      "word": "today",
+      "sentence": "Today is a good day to practice reading.",
+      "spokenScript": "Today. Today is a good day to practice reading.",
+      "audioId": "prelit-sight-23",
+      "translations": {
+        "fr": "aujourd'hui",
+        "pt": "hoje",
+        "es": "hoy",
+        "ar": "اليوم",
+        "so": "maanta",
+        "sw": "leo",
+        "ht": "jodi a",
+        "vi": "hôm nay",
+        "zh": "今天",
+        "ln": "lelo",
+        "rw": "uyu munsi"
+      }
+    },
+    {
+      "id": "prelit-sight-24",
+      "word": "tomorrow",
+      "sentence": "My job interview is tomorrow at ten o'clock.",
+      "spokenScript": "Tomorrow. My job interview is tomorrow at ten o'clock.",
+      "audioId": "prelit-sight-24",
+      "translations": {
+        "fr": "demain",
+        "pt": "amanhã",
+        "es": "mañana",
+        "ar": "غداً",
+        "so": "berri",
+        "sw": "kesho",
+        "ht": "demen",
+        "vi": "ngày mai",
+        "zh": "明天",
+        "ln": "lobi ekoya",
+        "rw": "ejo hazaza"
+      }
+    },
+    {
+      "id": "prelit-sight-25",
+      "word": "morning",
+      "sentence": "English class starts at nine in the morning.",
+      "spokenScript": "Morning. English class starts at nine in the morning.",
+      "audioId": "prelit-sight-25",
+      "translations": {
+        "fr": "matin",
+        "pt": "manhã",
+        "es": "mañana",
+        "ar": "صباح",
+        "so": "subax",
+        "sw": "asubuhi",
+        "ht": "maten",
+        "vi": "buổi sáng",
+        "zh": "早上",
+        "ln": "ntɔngɔ",
+        "rw": "igitondo"
+      }
+    },
+    {
+      "id": "prelit-sight-26",
+      "word": "afternoon",
+      "sentence": "The Learning Lab is open in the afternoon.",
+      "spokenScript": "Afternoon. The Learning Lab is open in the afternoon.",
+      "audioId": "prelit-sight-26",
+      "translations": {
+        "fr": "après-midi",
+        "pt": "tarde",
+        "es": "tarde",
+        "ar": "بعد الظهر",
+        "so": "galab",
+        "sw": "alasiri",
+        "ht": "apremidi",
+        "vi": "buổi chiều",
+        "zh": "下午",
+        "ln": "nsima ya midi",
+        "rw": "nyuma ya saa sita"
+      }
+    },
+    {
+      "id": "prelit-sight-27",
+      "word": "yes",
+      "sentence": "Yes, I would like a free interpreter please.",
+      "spokenScript": "Yes. Yes, I would like a free interpreter please.",
+      "audioId": "prelit-sight-27",
+      "translations": {
+        "fr": "oui",
+        "pt": "sim",
+        "es": "sí",
+        "ar": "نعم",
+        "so": "haa",
+        "sw": "ndiyo",
+        "ht": "wi",
+        "vi": "vâng",
+        "zh": "是的",
+        "ln": "ɛɛ",
+        "rw": "yego"
+      }
+    },
+    {
+      "id": "prelit-sight-28",
+      "word": "no",
+      "sentence": "No, I do not have any medicine allergies.",
+      "spokenScript": "No. No, I do not have any medicine allergies.",
+      "audioId": "prelit-sight-28",
+      "translations": {
+        "fr": "non",
+        "pt": "não",
+        "es": "no",
+        "ar": "لا",
+        "so": "maya",
+        "sw": "hapana",
+        "ht": "non",
+        "vi": "không",
+        "zh": "不是",
+        "ln": "tɛ",
+        "rw": "oya"
+      }
+    },
+    {
+      "id": "prelit-sight-29",
+      "word": "please",
+      "sentence": "Could you speak slowly, please?",
+      "spokenScript": "Please. Could you speak slowly, please?",
+      "audioId": "prelit-sight-29",
+      "translations": {
+        "fr": "s'il vous plaît",
+        "pt": "por favor",
+        "es": "por favor",
+        "ar": "من فضلك",
+        "so": "fadlan",
+        "sw": "tafadhali",
+        "ht": "tanpri",
+        "vi": "xin vui lòng",
+        "zh": "请",
+        "ln": "nabondeli yo",
+        "rw": "ndakwinginze"
+      }
+    },
+    {
+      "id": "prelit-sight-30",
+      "word": "thank you",
+      "sentence": "Thank you for helping me today.",
+      "spokenScript": "Thank you. Thank you for helping me today.",
+      "audioId": "prelit-sight-30",
+      "translations": {
+        "fr": "merci",
+        "pt": "obrigado",
+        "es": "gracias",
+        "ar": "شكراً",
+        "so": "mahadsanid",
+        "sw": "asante",
+        "ht": "mèsi",
+        "vi": "cảm ơn",
+        "zh": "谢谢",
+        "ln": "matɔndi",
+        "rw": "murakoze"
+      }
+    }
+  ],
+  "survivalSigns": [
+    {
+      "id": "prelit-sign-01",
+      "label": "EXIT",
+      "category": "safety",
+      "svgKind": "sign-exit",
+      "meaning": "Shows the safe door to leave a building or hallway.",
+      "portlandTip": "In Maine schools, clinics, and workplaces, lit EXIT signs stay visible even if the power goes out during a winter storm.",
+      "spokenScript": "Exit. This sign shows the safe door to leave a building.",
+      "audioId": "prelit-sign-01",
+      "translations": {
+        "fr": "Sortie",
+        "pt": "Saída",
+        "es": "Salida",
+        "ar": "مخرج",
+        "so": "Bixid",
+        "sw": "Kutoka",
+        "ht": "Sòti",
+        "vi": "Lối ra",
+        "zh": "出口",
+        "ln": "Ekɔtelo ya kobima",
+        "rw": "Aho basohokera"
+      }
+    },
+    {
+      "id": "prelit-sign-02",
+      "label": "EMERGENCY EXIT",
+      "category": "safety",
+      "svgKind": "sign-emergency-exit",
+      "meaning": "Use this door only during a fire, alarm, or urgent evacuation.",
+      "portlandTip": "Opening an Emergency Exit during normal hours may sound an alarm—keep the area in front of it clear at work.",
+      "spokenScript": "Emergency exit. Use this door only during a fire or urgent emergency.",
+      "audioId": "prelit-sign-02",
+      "translations": {
+        "fr": "Sortie de secours",
+        "pt": "Saída de emergência",
+        "es": "Salida de emergencia",
+        "ar": "مخرج طوارئ",
+        "so": "Bixidda degdegga ah",
+        "sw": "Mlango wa dharura",
+        "ht": "Sòti ijans",
+        "vi": "Lối thoát hiểm",
+        "zh": "紧急出口",
+        "ln": "Ekɔtelo ya kobima na ntango ya likama",
+        "rw": "Aho basohokera mu byihutirwa"
+      }
+    },
+    {
+      "id": "prelit-sign-03",
+      "label": "STOP",
+      "category": "safety",
+      "svgKind": "sign-stop",
+      "meaning": "Come to a full stop and check carefully before moving forward.",
+      "portlandTip": "Whether driving, biking, or pushing a stroller on Congress Street, always check for turning cars at STOP corners.",
+      "spokenScript": "Stop. Come to a full stop and look both ways before moving.",
+      "audioId": "prelit-sign-03",
+      "translations": {
+        "fr": "Arrêt",
+        "pt": "Pare",
+        "es": "Alto",
+        "ar": "توقف",
+        "so": "Joogso",
+        "sw": "Simama",
+        "ht": "Kanpe",
+        "vi": "Dừng lại",
+        "zh": "停止",
+        "ln": "Telema",
+        "rw": "Hagarara"
+      }
+    },
+    {
+      "id": "prelit-sign-04",
+      "label": "CAUTION: WET FLOOR",
+      "category": "safety",
+      "svgKind": "sign-wet-floor",
+      "meaning": "The floor ahead is slippery from water, snow, or mopping—walk slowly.",
+      "portlandTip": "Yellow Wet Floor signs appear in almost every Portland lobby and grocery store on snowy and rainy Maine days.",
+      "spokenScript": "Caution, wet floor. Walk slowly because the floor ahead is slippery.",
+      "audioId": "prelit-sign-04",
+      "translations": {
+        "fr": "Attention : sol mouillé",
+        "pt": "Cuidado: piso molhado",
+        "es": "Precaución: piso mojado",
+        "ar": "تحذير: أرضية مبللة",
+        "so": "Digtooni: dhul qoyan",
+        "sw": "Tahadhari: sakafu yenye maji",
+        "ht": "Atansyon: planche mouye",
+        "vi": "Cẩn thận: sàn ướt",
+        "zh": "小心地滑",
+        "ln": "Kebá: mabele ezali na mai",
+        "rw": "Witonde: hasi haranyerera"
+      }
+    },
+    {
+      "id": "prelit-sign-05",
+      "label": "NO SMOKING",
+      "category": "safety",
+      "svgKind": "sign-no-smoking",
+      "meaning": "Smoking and vaping are not allowed inside or near this doorway.",
+      "portlandTip": "Maine law bans smoking inside public buildings, buses, schools, and within twenty feet of entrances.",
+      "spokenScript": "No smoking. Smoking and vaping are not allowed in this area.",
+      "audioId": "prelit-sign-05",
+      "translations": {
+        "fr": "Défense de fumer",
+        "pt": "Proibido fumar",
+        "es": "Prohibido fumar",
+        "ar": "ممنوع التدخين",
+        "so": "Sigaar cabbid ma bannaan",
+        "sw": "Hairuhusiwi kuvuta sigara",
+        "ht": "Entèdi fimen",
+        "vi": "Cấm hút thuốc",
+        "zh": "禁止吸烟",
+        "ln": "Epekisami komela likaya",
+        "rw": "Birabujijwe kunywa itabi"
+      }
+    },
+    {
+      "id": "prelit-sign-06",
+      "label": "METRO BUS STOP",
+      "category": "transit",
+      "svgKind": "sign-bus-stop",
+      "meaning": "Wait beside this sign to board a Greater Portland METRO bus.",
+      "portlandTip": "Check the route number posted on the sign pole and wave clearly as your METRO bus approaches in winter.",
+      "spokenScript": "Metro bus stop. Wait beside this sign to catch the city bus.",
+      "audioId": "prelit-sign-06",
+      "translations": {
+        "fr": "Arrêt de bus Metro",
+        "pt": "Ponto de ônibus Metro",
+        "es": "Parada de autobús Metro",
+        "ar": "محطة حافلة مترو",
+        "so": "Joojinta baska Metro",
+        "sw": "Kituo cha basi cha Metro",
+        "ht": "Arè bis Metro",
+        "vi": "Trạm xe buýt Metro",
+        "zh": "Metro 公交车站",
+        "ln": "Esika ya bisi Metro",
+        "rw": "Aho bisi ya Metro ihagarara"
+      }
+    },
+    {
+      "id": "prelit-sign-07",
+      "label": "WALK",
+      "category": "transit",
+      "svgKind": "sign-walk",
+      "meaning": "The white walking person light means you may begin crossing the street.",
+      "portlandTip": "Even when the white WALK figure lights up in downtown Portland, glance left and right for cars turning right on red.",
+      "spokenScript": "Walk. The white walking figure means it is safe to start crossing the street.",
+      "audioId": "prelit-sign-07",
+      "translations": {
+        "fr": "Marchez",
+        "pt": "Atravesse",
+        "es": "Camine",
+        "ar": "امشِ الآن",
+        "so": "Soco",
+        "sw": "Vuka barabara",
+        "ht": "Mache",
+        "vi": "Được đi bộ",
+        "zh": "请通行",
+        "ln": "Tambola",
+        "rw": "Ambuka"
+      }
+    },
+    {
+      "id": "prelit-sign-08",
+      "label": "DON'T WALK",
+      "category": "transit",
+      "svgKind": "sign-dont-walk",
+      "meaning": "The orange raised hand means wait on the sidewalk and do not start crossing.",
+      "portlandTip": "If the hand flashes while you are already in the street, finish crossing safely; if you are still on the curb, wait for the next light.",
+      "spokenScript": "Don't walk. The raised orange hand means wait safely on the sidewalk.",
+      "audioId": "prelit-sign-08",
+      "translations": {
+        "fr": "Ne marchez pas",
+        "pt": "Não atravesse",
+        "es": "No camine",
+        "ar": "لا تعبر",
+        "so": "Ha socon",
+        "sw": "Usivuke barabara",
+        "ht": "Pa mache",
+        "vi": "Không đi bộ",
+        "zh": "禁止通行",
+        "ln": "Kotambola te",
+        "rw": "Ntiwambuke"
+      }
+    },
+    {
+      "id": "prelit-sign-09",
+      "label": "CROSSWALK",
+      "category": "transit",
+      "svgKind": "sign-crosswalk",
+      "meaning": "Marks a painted pedestrian crossing where drivers must yield to people walking.",
+      "portlandTip": "Press the silver button on the crosswalk pole on busy Portland avenues like Forest Avenue to trigger the walk signal.",
+      "spokenScript": "Crosswalk. Cross the street inside the painted crosswalk lines.",
+      "audioId": "prelit-sign-09",
+      "translations": {
+        "fr": "Passage piéton",
+        "pt": "Faixa de pedestres",
+        "es": "Cruce peatonal",
+        "ar": "معبر مشاة",
+        "so": "Marinka dadka lugeeya",
+        "sw": "Kivuko cha watembea kwa miguu",
+        "ht": "Pasaj pyeton",
+        "vi": "Lối sang đường",
+        "zh": "人行横道",
+        "ln": "Esika ya kokatisa balabala",
+        "rw": "Aho abanyamaguru bambukira"
+      }
+    },
+    {
+      "id": "prelit-sign-10",
+      "label": "OPEN",
+      "category": "building",
+      "svgKind": "sign-open",
+      "meaning": "The office, shop, or clinic is open now and welcoming visitors.",
+      "portlandTip": "Look near the OPEN sign for posted weekday and Saturday hours so you know when the office closes.",
+      "spokenScript": "Open. This office or store is open now and ready for visitors.",
+      "audioId": "prelit-sign-10",
+      "translations": {
+        "fr": "Ouvert",
+        "pt": "Aberto",
+        "es": "Abierto",
+        "ar": "مفتوح",
+        "so": "Furan",
+        "sw": "Wazi",
+        "ht": "Louvri",
+        "vi": "Đang mở cửa",
+        "zh": "正在营业",
+        "ln": "Efungwami",
+        "rw": "Birafunguye"
+      }
+    },
+    {
+      "id": "prelit-sign-11",
+      "label": "CLOSED",
+      "category": "building",
+      "svgKind": "sign-closed",
+      "meaning": "The office or shop is not open right now—check posted hours for when it reopens.",
+      "portlandTip": "During heavy Portland snowstorms, Portland Adult Education posts school closures on TV, text alerts, and the website.",
+      "spokenScript": "Closed. This office or store is closed right now. Check the posted hours.",
+      "audioId": "prelit-sign-11",
+      "translations": {
+        "fr": "Fermé",
+        "pt": "Fechado",
+        "es": "Cerrado",
+        "ar": "مغلق",
+        "so": "Xiran",
+        "sw": "Imefungwa",
+        "ht": "Fèmen",
+        "vi": "Đã đóng cửa",
+        "zh": "暂停营业",
+        "ln": "Ekangami",
+        "rw": "Birafunze"
+      }
+    },
+    {
+      "id": "prelit-sign-12",
+      "label": "PUSH",
+      "category": "building",
+      "svgKind": "sign-push",
+      "meaning": "Press the door or bar away from your body to open it.",
+      "portlandTip": "Many school and clinic exit doors have a wide horizontal push bar for quick, easy opening.",
+      "spokenScript": "Push. Press the door forward away from you to open it.",
+      "audioId": "prelit-sign-12",
+      "translations": {
+        "fr": "Pousser",
+        "pt": "Empurre",
+        "es": "Empujar",
+        "ar": "ادفع",
+        "so": "Riix",
+        "sw": "Sukuma",
+        "ht": "Pouse",
+        "vi": "Đẩy vào",
+        "zh": "推门",
+        "ln": "Tindika",
+        "rw": "Sunika"
+      }
+    },
+    {
+      "id": "prelit-sign-13",
+      "label": "PULL",
+      "category": "building",
+      "svgKind": "sign-pull",
+      "meaning": "Hold the handle and pull the door toward your body to open it.",
+      "portlandTip": "If you are carrying bags or pushing a stroller, look for the blue wheelchair button beside public building doors to open them automatically.",
+      "spokenScript": "Pull. Pull the door handle toward you to open it.",
+      "audioId": "prelit-sign-13",
+      "translations": {
+        "fr": "Tirer",
+        "pt": "Puxe",
+        "es": "Jalar",
+        "ar": "اسحب",
+        "so": "Jiid",
+        "sw": "Vuta",
+        "ht": "Rale",
+        "vi": "Kéo ra",
+        "zh": "拉门",
+        "ln": "Benda",
+        "rw": "Kurura"
+      }
+    },
+    {
+      "id": "prelit-sign-14",
+      "label": "RESTROOMS",
+      "category": "building",
+      "svgKind": "sign-restrooms",
+      "meaning": "Shows where the public bathrooms are located inside a building.",
+      "portlandTip": "Many Portland schools, libraries, and clinics also offer an All-Gender or Family Restroom with a baby-changing table.",
+      "spokenScript": "Restrooms. Follow this sign to find the public bathrooms.",
+      "audioId": "prelit-sign-14",
+      "translations": {
+        "fr": "Toilettes",
+        "pt": "Banheiros",
+        "es": "Baños",
+        "ar": "دورات المياه",
+        "so": "Musqulaha",
+        "sw": "Vyoo",
+        "ht": "Twalèt",
+        "vi": "Nhà vệ sinh",
+        "zh": "洗手间",
+        "ln": "Twalɛti",
+        "rw": "Ubwiherero"
+      }
+    },
+    {
+      "id": "prelit-sign-15",
+      "label": "HOSPITAL",
+      "category": "health",
+      "svgKind": "sign-hospital",
+      "meaning": "A blue square sign with a white H points toward a nearby hospital.",
+      "portlandTip": "Blue H street signs in Portland guide drivers and walkers toward Maine Medical Center on Bramhall Street and Northern Light Mercy Hospital.",
+      "spokenScript": "Hospital. The blue sign with a white H points the way to the hospital.",
+      "audioId": "prelit-sign-15",
+      "translations": {
+        "fr": "Hôpital",
+        "pt": "Hospital",
+        "es": "Hospital",
+        "ar": "مستشفى",
+        "so": "Isbitaal",
+        "sw": "Hospitali",
+        "ht": "Lopital",
+        "vi": "Bệnh viện",
+        "zh": "医院",
+        "ln": "Lopitalo",
+        "rw": "Ibitaro"
+      }
+    },
+    {
+      "id": "prelit-sign-16",
+      "label": "EMERGENCY",
+      "category": "health",
+      "svgKind": "sign-emergency",
+      "meaning": "Marks the 24-hour Hospital Emergency Department for serious illness or injury.",
+      "portlandTip": "For life-threatening emergencies like chest pain or severe bleeding, call 911 immediately—hospitals provide free medical interpreters 24 hours a day.",
+      "spokenScript": "Emergency. This red sign marks the twenty-four-hour hospital emergency entrance.",
+      "audioId": "prelit-sign-16",
+      "translations": {
+        "fr": "Urgences",
+        "pt": "Emergência",
+        "es": "Emergencia",
+        "ar": "الطوارئ",
+        "so": "Xaalad degdeg ah",
+        "sw": "Dharura",
+        "ht": "Ijans",
+        "vi": "Cấp cứu",
+        "zh": "急诊室",
+        "ln": "Lisungi ya mbangu",
+        "rw": "Ubutabazi bwihuse"
+      }
+    },
+    {
+      "id": "prelit-sign-17",
+      "label": "PHARMACY",
+      "category": "health",
+      "svgKind": "sign-pharmacy",
+      "meaning": "Shows the counter where you pick up doctor prescriptions and ask about medicine.",
+      "portlandTip": "At Portland pharmacies, you can ask the pharmacist for large-print or translated medicine directions at no extra charge.",
+      "spokenScript": "Pharmacy. Go to the pharmacy counter to pick up your prescription medicine.",
+      "audioId": "prelit-sign-17",
+      "translations": {
+        "fr": "Pharmacie",
+        "pt": "Farmácia",
+        "es": "Farmacia",
+        "ar": "صيدلية",
+        "so": "Farmashiye",
+        "sw": "Duka la dawa",
+        "ht": "Famasi",
+        "vi": "Nhà thuốc",
+        "zh": "药房",
+        "ln": "Famasi",
+        "rw": "Farumasi"
+      }
+    },
+    {
+      "id": "prelit-sign-18",
+      "label": "WASH HANDS",
+      "category": "health",
+      "svgKind": "sign-wash-hands",
+      "meaning": "Wash your hands with soap and warm water for at least twenty seconds.",
+      "portlandTip": "Maine food-service and healthcare employers require every worker to wash hands before starting a shift and after using the restroom.",
+      "spokenScript": "Wash hands. Wash with soap and warm water for twenty seconds.",
+      "audioId": "prelit-sign-18",
+      "translations": {
+        "fr": "Lavez-vous les mains",
+        "pt": "Lave as mãos",
+        "es": "Lávese las manos",
+        "ar": "اغسل يديك",
+        "so": "Gacmaha dhaq",
+        "sw": "Nawa mikono",
+        "ht": "Lave men ou",
+        "vi": "Rửa tay",
+        "zh": "请洗手",
+        "ln": "Sokola mabɔkɔ",
+        "rw": "Karaba intoki"
+      }
+    }
+  ],
+  "audioMatchDrills": [
+    {
+      "id": "prelit-drill-01",
+      "prompt": "Listen and tap the matching sign.",
+      "spokenScript": "You want to leave the building safely. Tap the Exit sign.",
+      "audioId": "prelit-drill-01",
+      "choices": [
+        { "label": "EXIT", "svgKind": "sign-exit" },
+        { "label": "RESTROOMS", "svgKind": "sign-restrooms" },
+        { "label": "PHARMACY", "svgKind": "sign-pharmacy" }
+      ],
+      "answerIndex": 0,
+      "feedback": "Great job! EXIT shows the safe way out of a building."
+    },
+    {
+      "id": "prelit-drill-02",
+      "prompt": "Listen and tap the matching sign.",
+      "spokenScript": "The crosswalk light shows an orange raised hand. Tap Don't Walk.",
+      "audioId": "prelit-drill-02",
+      "choices": [
+        { "label": "WALK", "svgKind": "sign-walk" },
+        { "label": "DON'T WALK", "svgKind": "sign-dont-walk" },
+        { "label": "METRO BUS STOP", "svgKind": "sign-bus-stop" }
+      ],
+      "answerIndex": 1,
+      "feedback": "Correct! DON'T WALK means wait safely on the sidewalk."
+    },
+    {
+      "id": "prelit-drill-03",
+      "prompt": "Listen and tap the matching sign.",
+      "spokenScript": "The lobby floor was just mopped after a Maine snowstorm. Tap Caution Wet Floor.",
+      "audioId": "prelit-drill-03",
+      "choices": [
+        { "label": "NO SMOKING", "svgKind": "sign-no-smoking" },
+        { "label": "OPEN", "svgKind": "sign-open" },
+        { "label": "CAUTION: WET FLOOR", "svgKind": "sign-wet-floor" }
+      ],
+      "answerIndex": 2,
+      "feedback": "Well done! The yellow CAUTION: WET FLOOR sign warns you to walk slowly."
+    },
+    {
+      "id": "prelit-drill-04",
+      "prompt": "Listen and tap the matching sign.",
+      "spokenScript": "Your doctor sent your prescription to the store. Tap Pharmacy.",
+      "audioId": "prelit-drill-04",
+      "choices": [
+        { "label": "PHARMACY", "svgKind": "sign-pharmacy" },
+        { "label": "HOSPITAL", "svgKind": "sign-hospital" },
+        { "label": "WASH HANDS", "svgKind": "sign-wash-hands" }
+      ],
+      "answerIndex": 0,
+      "feedback": "Yes! PHARMACY is the counter where you pick up prescription medicine."
+    },
+    {
+      "id": "prelit-drill-05",
+      "prompt": "Listen and tap the matching word.",
+      "spokenScript": "Please write your signature at the bottom of the form. Tap the word signature.",
+      "audioId": "prelit-drill-05",
+      "choices": [
+        { "label": "address", "word": "address" },
+        { "label": "signature", "word": "signature" },
+        { "label": "tomorrow", "word": "tomorrow" }
+      ],
+      "answerIndex": 1,
+      "feedback": "Nice work! Signature starts with S and goes at the bottom of a form."
+    },
+    {
+      "id": "prelit-drill-06",
+      "prompt": "Listen and tap the matching word.",
+      "spokenScript": "The Portland clinic opens at eight in the morning. Tap the word clinic.",
+      "audioId": "prelit-drill-06",
+      "choices": [
+        { "label": "school", "word": "school" },
+        { "label": "office", "word": "office" },
+        { "label": "clinic", "word": "clinic" }
+      ],
+      "answerIndex": 2,
+      "feedback": "Correct! Clinic starts with the letter C and is where you see a nurse or doctor."
+    },
+    {
+      "id": "prelit-drill-07",
+      "prompt": "Listen and tap the matching word.",
+      "spokenScript": "Wait at the corner for the Metro bus. Tap the word bus.",
+      "audioId": "prelit-drill-07",
+      "choices": [
+        { "label": "bus", "word": "bus" },
+        { "label": "rent", "word": "rent" },
+        { "label": "pay", "word": "pay" }
+      ],
+      "answerIndex": 0,
+      "feedback": "Exact match! Bus starts with the /b/ sound of the letter B."
+    },
+    {
+      "id": "prelit-drill-08",
+      "prompt": "Listen and tap the matching word.",
+      "spokenScript": "Your appointment is tomorrow afternoon. Tap the word tomorrow.",
+      "audioId": "prelit-drill-08",
+      "choices": [
+        { "label": "today", "word": "today" },
+        { "label": "tomorrow", "word": "tomorrow" },
+        { "label": "morning", "word": "morning" }
+      ],
+      "answerIndex": 1,
+      "feedback": "Great listening! Tomorrow is the day after today."
+    },
+    {
+      "id": "prelit-drill-09",
+      "prompt": "Listen and tap the door sign.",
+      "spokenScript": "Hold the handle and pull the door toward you. Tap Pull.",
+      "audioId": "prelit-drill-09",
+      "choices": [
+        { "label": "PUSH", "svgKind": "sign-push" },
+        { "label": "CLOSED", "svgKind": "sign-closed" },
+        { "label": "PULL", "svgKind": "sign-pull" }
+      ],
+      "answerIndex": 2,
+      "feedback": "Right! PULL means bring the handle toward your body."
+    },
+    {
+      "id": "prelit-drill-10",
+      "prompt": "Listen and tap the starting letter.",
+      "spokenScript": "Doctor starts with the sound d. Tap the letter D.",
+      "audioId": "prelit-drill-10",
+      "choices": [
+        { "label": "D d", "word": "D d" },
+        { "label": "B b", "word": "B b" },
+        { "label": "P p", "word": "P p" }
+      ],
+      "answerIndex": 0,
+      "feedback": "Spot on! D makes the /d/ sound at the beginning of doctor and date."
+    },
+    {
+      "id": "prelit-drill-11",
+      "prompt": "Listen and tap the starting letter.",
+      "spokenScript": "Metro and morning start with the sound m. Tap the letter M.",
+      "audioId": "prelit-drill-11",
+      "choices": [
+        { "label": "N n", "word": "N n" },
+        { "label": "M m", "word": "M m" },
+        { "label": "W w", "word": "W w" }
+      ],
+      "answerIndex": 1,
+      "feedback": "Awesome! M makes the /m/ sound in Metro and morning."
+    },
+    {
+      "id": "prelit-drill-12",
+      "prompt": "Listen and tap the matching sign.",
+      "spokenScript": "Before starting your kitchen or clinic shift, wash with soap and warm water. Tap Wash Hands.",
+      "audioId": "prelit-drill-12",
+      "choices": [
+        { "label": "EMERGENCY", "svgKind": "sign-emergency" },
+        { "label": "CROSSWALK", "svgKind": "sign-crosswalk" },
+        { "label": "WASH HANDS", "svgKind": "sign-wash-hands" }
+      ],
+      "answerIndex": 2,
+      "feedback": "Well done! Washing hands for twenty seconds keeps coworkers, patients, and families healthy."
+    }
+  ]
+}

@@ -4,10 +4,10 @@ el('foot').textContent='Practice only · Nothing is submitted. You can point, wr
 let pathIndex=0,step=0,help='',ratings=[];
 function pairMenu(){
  el('live').textContent='';
- el('top').innerHTML='<small>Paired practice</small><h1>'+data.title+'</h1>';
- el('view').innerHTML='<section><h2 tabindex="-1">Choose a focus</h2><p>Watch the first example. Look for what changes in the next one. You can ask for help at any time.</p><div class="grid">'+
+ setSafeDom(el('top'),'<small>Paired practice</small><h1>'+data.title+'</h1>');
+ setSafeDom(el('view'),'<section><h2 tabindex="-1">Choose a focus</h2><p>Watch the first example. Look for what changes in the next one. You can ask for help at any time.</p><div class="grid">'+
   data.paths.map((path,i)=>'<button class="focus-choice" onclick="beginPair('+i+')"><small>Set '+(i+1)+'</small><b>'+path.title+'</b><br>'+path.ask+'</button>').join('')+
-  '</div></section>';
+  '</div></section>');
  focusTitle();
 }
 function beginPair(i){
@@ -18,14 +18,14 @@ function showPair(){
  el('live').textContent='';
  const fade=step>=2&&step<=4||help==='retry';
  document.title=fade?'Paired practice':data.title+' · Paired practice';
- el('top').innerHTML='<h1>'+(fade?['','Try again','Your turn','Short review','A new story'][step]:data.title)+'</h1>'+
-  pairProgress(fade?{title:'Set '+(pathIndex+1)}:path,step);
+ setSafeDom(el('top'),'<h1>'+(fade?['','Try again','Your turn','Short review','A new story'][step]:data.title)+'</h1>'+
+  pairProgress(fade?{title:'Set '+(pathIndex+1)}:path,step));
  if(step===5){
-  el('view').innerHTML='<section><h2 tabindex="-1">What changed between the first two examples?</h2>'+
+  setSafeDom(el('view'),'<section><h2 tabindex="-1">What changed between the first two examples?</h2>'+
    '<p>Explain one step to a partner. Use objects, a drawing or words. This list is for practice only.</p>'+
    '<details><summary>Compare the pair again</summary><div class="grid">'+pairProblem(path,0,true,false,true)+pairProblem(path,1,true,false,true)+'</div><p class="note">'+path.cards[1].contrast+'</p></details>'+
    pairSummary(path,ratings)+
-   row(button('Try the other set','beginPair(1-pathIndex)',true),button('Choose a focus','pairMenu()'))+'</section>';
+   row(button('Try the other set','beginPair(1-pathIndex)',true),button('Choose a focus','pairMenu()'))+'</section>');
   focusTitle();return;
  }
  let body;
@@ -43,7 +43,7 @@ function showPair(){
    '<div class="gap">'+row(help?button('Show the model',"help='model';showPair()"):button('Give me a hint',"help='hint';showPair()"),
      button('Leave unanswered',"finishCard('skip')"))+'</div>';
  }
- el('view').innerHTML='<div class="grid pair-grid">'+pairProblem(path,step,!step||help==='model',help==='retry')+'<aside>'+body+'</aside></div>';
+ setSafeDom(el('view'),'<div class="grid pair-grid">'+pairProblem(path,step,!step||help==='model',help==='retry')+'<aside>'+body+'</aside></div>');
  if(el('pair-answer')){
   el('pair-answer').onkeydown=e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();tryCard()}};
   el('pair-answer').focus();

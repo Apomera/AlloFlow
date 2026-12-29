@@ -109,7 +109,7 @@ describe('Symbol Studio AAC playback ownership', () => {
     expect(browserSpeech.speak).not.toHaveBeenCalled();
   });
 
-  it('ignores a support-board phrase that resolves after Symbol Studio closes', async () => {
+  it('previews choices locally and ignores presentation speech that resolves after Studio closes', async () => {
     const pending = deferred(); const onCallTTS = vi.fn(() => pending.promise);
     host = document.createElement('div'); document.body.appendChild(host); root = ReactDOMClient.createRoot(host);
     await settle(() => root.render(React.createElement(SymbolStudio, baseProps({ initialTab: 'quickboards', onCallTTS }))));
@@ -119,7 +119,20 @@ describe('Symbol Studio AAC playback ownership', () => {
       Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(option, 'A quiet break');
       option.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await settle(() => control('Choice board option 1').parentElement.parentElement.click());
+    expect(onCallTTS).not.toHaveBeenCalled();
+    await settle(() => control('Choose A quiet break').click());
+    expect(onCallTTS).not.toHaveBeenCalled();
+    expect(browserSpeech.speak.mock.calls[0][0].text).toBe('A quiet break');
+    browserSpeech.speak.mockClear();
+    const other = control('Choice board option 2');
+    await settle(() => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(other, 'Keep going');
+      other.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await settle(() => control('Present Quick Board full screen for student').click());
+    const first = host.querySelector('[data-qb-present-overlay] .sq-card:not([hidden])');
+    expect(first.textContent).toContain('A quiet break');
+    await settle(() => first.click());
     expect(onCallTTS).toHaveBeenCalledTimes(1);
     expect(onCallTTS.mock.calls[0][0]).toBe('A quiet break');
     await settle(() => root.render(React.createElement(SymbolStudio, baseProps({ initialTab: 'quickboards', onCallTTS, isOpen: false }))));

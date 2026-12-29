@@ -21,17 +21,17 @@ function revisit(k,i){
  const l=activeLesson(),it=progress[current][k].rows[i],x=l.items[i+(k==='review'?5:0)];
  const retry=x.q===l.retest.q?'solo':'retest';
  revision++;
- el('view').innerHTML='<div class="grid"><article>'+equation(x.q)+workedPicture(x)+'</article><aside><small>After the check · Teacher copy</small><h2 tabindex="-1">'+(it.blank?'Check access first':'Ask before correcting')+'</h2>'+
+ setSafeDom(el('view'),'<div class="grid"><article>'+equation(x.q)+workedPicture(x)+'</article><aside><small>After the check · Teacher copy</small><h2 tabindex="-1">'+(it.blank?'Check access first':'Ask before correcting')+'</h2>'+
  '<blockquote>'+(it.blank?'Show me what the question is asking. You can point or use objects.':cue(l.id,x,it.number))+'</blockquote>'+
  '<p>This is one possible starting point. Ask the learner to show their work.</p><details><summary>Model and guide this item</summary><p>'+x.model+'</p>'+workedSteps(x)+'</details>'+
  '<p>Have the learner repeat the whole problem. Switch to an easier example, then try another problem without a cue.</p>'+
- row(button('Practice a different item',"openRetry('"+retry+"')",true),button('Reteach with a pair','selectLesson(current,6)'),button('Back to results','selectLesson(current,3)'))+'</aside></div>';
+ row(button('Practice a different item',"openRetry('"+retry+"')",true),button('Reteach with a pair','selectLesson(current,6)'),button('Back to results','selectLesson(current,3)'))+'</aside></div>');
  focusTitle();
 }
 function openRetry(which){
  const l=activeLesson(),x=l[which];
  revision++;
- el('view').innerHTML='<div class="grid"><article>'+equation(x.q)+'</article><aside><small>Teacher observation · Practice</small><h2 tabindex="-1">Try again without the picture</h2><p>Ask for the answer and an explanation. This example may be familiar from guided practice. Keep it outside the independent score.</p><details><summary>Show the model</summary>'+workedPicture(x)+'<p>'+x.model+'</p></details>'+row(button('Back to results','selectLesson(current,3)'),button('Return to instruction','selectLesson(current,1)'))+'</aside></div>';
+ setSafeDom(el('view'),'<div class="grid"><article>'+equation(x.q)+'</article><aside><small>Teacher observation · Practice</small><h2 tabindex="-1">Try again without the picture</h2><p>Ask for the answer and an explanation. This example may be familiar from guided practice. Keep it outside the independent score.</p><details><summary>Show the model</summary>'+workedPicture(x)+'<p>'+x.model+'</p></details>'+row(button('Back to results','selectLesson(current,3)'),button('Return to instruction','selectLesson(current,1)'))+'</aside></div>');
  focusTitle();
 }
 function paperCheck(form,key){
@@ -40,10 +40,10 @@ function paperCheck(form,key){
  const sheet='<small>AlloFlow Packets · '+(key?'Teacher answer key':'Student copy')+'</small><h1>'+title+' · '+l.strand+'</h1>'+
   (key?'<p>Use this sheet after the check. Note prompted and skipped responses separately.</p>':'<p>Code _______________________ &nbsp; Date ______________</p><p>Take your time. Give one answer for each problem. You may skip a problem.</p>')+
   items.map((x,i)=>'<div class="paper-item"><b>'+(i+1)+'. '+x.q.replace('__','□')+'</b>'+(key?' &nbsp; Answer · '+x.n+'<p>'+x.model+'</p>':'<p>Answer ____________________</p>')+'</div>').join('');
- el('paper').innerHTML=sheet;
+ setSafeDom(el('paper'),sheet);
  window.print();
 }
-window.addEventListener('afterprint',()=>{el('paper').innerHTML=paper(activeLesson(),progress[current])});
+window.addEventListener('afterprint',()=>{setSafeDom(el('paper'),paper(activeLesson(),progress[current]))});
 function printTools(){
  return '<section class="gap"><h2>Paper and partner access</h2><p>Use the same five problems with paper, AAC or a partner. Enter responses in Review results for Series '+progress[current].formSet+'. Keep the key separate from the student copy.</p>'+
  row(button('Create mixed practice','selectLesson(current,8)'),button('Print check', 'paperCheck(0,false)',true),button('Print review','paperCheck(1,false)',true),

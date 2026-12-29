@@ -744,6 +744,7 @@ function FabStack(props) {
     const value = t(key);
     return value && value !== key ? value : fallback;
   };
+  const placeLauncher = props.placeLauncher || ((node) => node);
   const toolsTitle = isTeacherMode ? toolLabel("student_tools.teacher_title", "Reading tools") : toolLabel("student_tools.title", "Student tools");
   const toolsOpenLabel = isTeacherMode ? toolLabel("toolbar.reading_tools_open", "Open reading tools") : t("toolbar.student_tools_open");
   const toolsCloseLabel = isTeacherMode ? toolLabel("toolbar.reading_tools_close", "Close reading tools") : t("toolbar.student_tools_close");
@@ -1087,7 +1088,7 @@ function FabStack(props) {
             display: block;
           }
           /* The launcher floats over the bottom of the reading area on phones: leave room to scroll content clear of it, and stop focused controls short of it. */
-          #allo-resource {
+          body:not(:has([data-lesson-tools-slot])) #allo-resource {
             padding-bottom: 4.75rem;
             scroll-padding-bottom: 4.75rem;
           }
@@ -1250,6 +1251,8 @@ function FabStack(props) {
         "button",
         {
           type: "button",
+          hidden: !!props.placeLauncher,
+          style: props.placeLauncher ? { display: "none" } : void 0,
           "data-fab-dock-toggle": "true",
           onClick: () => toggleFabDocked(),
           title: isFabDocked ? toolLabel("student_tools.expand_tab", "Show full button") : toolLabel("student_tools.collapse_tab", "Tuck into edge tab"),
@@ -1545,7 +1548,7 @@ function FabStack(props) {
         t("student_tools.report_problem") || "Something not working? Report a problem"
       ))
     ),
-    /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+    placeLauncher(/* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         ref: toggleRef,
@@ -1562,7 +1565,7 @@ function FabStack(props) {
         "data-help-key": "fab_toggle"
       },
       /* @__PURE__ */ React.createElement(Wrench, { size: isFabDocked && !isFabExpanded ? 18 : 20, "aria-hidden": "true" }),
-      !(isFabDocked && !isFabExpanded) && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-black" }, toolsTitle),
+      (!isFabDocked || isFabExpanded || props.placeLauncher && (activeView === "sentence-frames" || activeView === "concept-sort")) && /* @__PURE__ */ React.createElement("span", { className: "text-sm font-black" }, toolsTitle),
       !dictationIsActive && activeToolCount > 0 && /* @__PURE__ */ React.createElement(
         "span",
         {
@@ -1573,7 +1576,7 @@ function FabStack(props) {
         activeToolCount
       ),
       dictationIsActive && /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1 rounded-full bg-white/20 px-2 py-1 text-xs font-black uppercase tracking-wide" }, /* @__PURE__ */ React.createElement("span", { className: "h-1.5 w-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), !(isFabDocked && !isFabExpanded) && (dictationPhase === "transcribing" ? toolLabel("student_tools.dictation_working", "Working") : toolLabel("student_tools.dictation_listening", "Listening")))
-    ))
+    )))
   ));
 }
 FabStack.magnifierLayout = magnifierLayout;

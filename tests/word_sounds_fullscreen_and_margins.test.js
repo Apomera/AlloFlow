@@ -120,6 +120,20 @@ describe('students get the whole screen', () => {
     expect(replay, 'the replay control the zoom rule targets').toBeTruthy();
     expect(replay.getAttribute('aria-label')).toMatch(/Play/i);
   });
+  it('keeps the counting instruction readable and the five number cards together on a short phone', async () => {
+    await mount();
+    const task = q('.ws-stu-task [data-ws-counting-task]');
+    expect(task.querySelector('[data-ws-count-dropzone]')).toBeTruthy();
+    expect(task.querySelector('[data-ws-play-prompt]')).toBeTruthy();
+    expect(task.querySelectorAll('[data-ws-cards] [data-ws-card]').length).toBeGreaterThan(2);
+    const css = sheet();
+    expect(css).toContain('@media (max-width: 540px), (max-height: 720px)');
+    // The compact rule must beat the square .w-48.h-48 target in this same sheet.
+    expect(css).toMatch(/\.ws-stu-task \[data-ws-counting-task\] \[data-ws-count-dropzone\] \{[^}]*height: auto; min-height: 60px/);
+    expect(css).toMatch(/\.ws-stu-header \{[^}]*grid-template-columns: minmax\(0, 1fr\)[^}]*height: auto;/);
+    expect(css).not.toMatch(/\.ws-stu-title \{[^}]*max-height/);
+    expect(css).toContain('width: clamp(44px, calc((100% - 32px) / 5), 64px)');
+  });
   it('number cards keep the hook their size rule uses', async () => {
     await mount();
     expect(q('[data-ws-task-area]').querySelectorAll('[data-ws-card].ws-card-small.w-16.h-16').length).toBeGreaterThan(2);
@@ -168,6 +182,24 @@ describe('pinned row: three notices, none laid over the task', () => {
     expect(q('[data-ws-task-area]').contains(notice)).toBe(false);
     expect(notice.classList.contains('ws-stu-banner')).toBe(true);
     expect(notice.querySelector('button')).toBeTruthy();
+  });
+  it('leaves failed sound recovery available to a keyboard user and restores focus after another failure', async () => {
+    await mount();
+    await tick(1600);
+    const retry = () => q('[data-ws-audio-notice] button');
+    expect(retry()).toBeTruthy();
+    expect(q('[data-ws-task-area]').getAttribute('aria-label')).toMatch(/Counting/i);
+    retry().focus();
+    await tick(16000);
+    expect(retry()).toBeTruthy();
+    expect(document.activeElement).toBe(retry());
+    const progress = q('[data-ws-student-progress]')?.outerHTML;
+    await act(async () => retry().click());
+    await tick(1200);
+    expect(retry()).toBeTruthy();
+    expect(document.activeElement).toBe(retry());
+    expect(q('[data-ws-student-progress]')?.outerHTML).toBe(progress);
+    expect(q('[data-ws-feedback]')).toBeNull();
   });
   it('no rule takes a notice out of flow, at any width', () => {
     const rows = sheet().split('\n').filter((line) => /ws-stu-feedback|ws-stu-banner/.test(line));

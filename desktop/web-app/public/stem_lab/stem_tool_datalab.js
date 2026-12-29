@@ -708,6 +708,119 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     }
   };
 
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Data Lab) ──
+  function _dlEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _exportDataLabSheetHtml(opts) {
+    var band = opts.band || 'Grades 6–8';
+    var graphsCount = Number(opts.graphsCount) || 0;
+    var askedCount = Number(opts.askedCount) || 0;
+    var datasetsCount = Number(opts.datasetsCount) || 0;
+    var pathSummary = opts.pathSummary || '0/4';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Series Markers' : 'Standard';
+    var metaRows = [
+      ['Grade Band', band],
+      ['Inquiry Path Progress', pathSummary],
+      ['Datasets Loaded', String(datasetsCount)],
+      ['Graphs Checked', String(graphsCount)],
+      ['Socratic Questions Logged', String(askedCount)],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _dlEscHtml(r[0]) + '</th><td>' + _dlEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var seriesRows = [
+      ['\u25CF Series A / Primary', 'Solid line + circle marker', 'Okabe-Ito Blue (#0072B2)'],
+      ['\u25B2 Series B / Group 2', 'Dashed line + triangle marker', 'Okabe-Ito Orange (#E69F00)'],
+      ['\u25A0 Series C / Group 3', 'Dotted line + square marker', 'Okabe-Ito Bluish Green (#009E73)'],
+      ['\u25C6 Outlier / Extreme Point', 'Diamond badge [OUT]', 'Okabe-Ito Vermillion (#D55E00)'],
+      ['\u2605 Regression / Mean Line', 'Star callout + dash-dot', 'Okabe-Ito Reddish Purple (#CC79A7)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _dlEscHtml(r[0]) + '</strong></td><td>' + _dlEscHtml(r[1]) + '</td><td>' + _dlEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Data Lab Investigation Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#3730a3;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Data Lab Investigation Sheet</h1><p>Zero-PII printable offline data science lab sheet \u00B7 Okabe-Ito series markers and non-color cues included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Okabe-Ito Series Marker &amp; Statistical Cue Key</h2><table><thead><tr><th>Series / Statistic</th><th>Non-Color Cue</th><th>Palette Reference</th></tr></thead><tbody>' + seriesRows + '</tbody></table>' +
+      '<div class="box"><strong>CER Investigation Prompt:</strong> Write a Claim supported by two quantitative pieces of Evidence (center &amp; spread) and explain how subgroup grouping or outliers affect your Reasoning.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'data-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function DataLabCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-datalab-launcher]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 's1', txt: '\u25CF Series A / Primary (Solid)', bg: '#0072B2', fg: '#ffffff' },
+      { k: 's2', txt: '\u25B2 Series B / Group 2 (Dashed)', bg: '#E69F00', fg: '#0f172a' },
+      { k: 's3', txt: '\u25A0 Series C / Group 3 (Dotted)', bg: '#009E73', fg: '#ffffff' },
+      { k: 'out', txt: '\u25C6 Outlier / Extreme [OUT]', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'reg', txt: '\u2605 Regression / Mean Trend', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'med', txt: '\u271A Median / IQR Reference', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar datalab-cvd-bar',
+      'data-datalab-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 12, background: props.isDark ? '#1e293b' : '#f8fafc', border: '1px solid ' + (props.isDark ? '#475569' : '#cbd5e1') }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-datalab-export': 'sheet',
+        'aria-label': 'Export Data Lab Investigation Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: props.isDark ? '#0f172a' : '#ffffff', color: props.isDark ? '#f8fafc' : '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-datalab-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito data series marker and non-color cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('dataLab', {
     icon: '🗃️',
     label: 'Data Lab',
@@ -1063,6 +1176,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       return h('div', {
         className: 'flex flex-col gap-4 animate-in fade-in duration-300 w-full text-slate-800',
         'data-datalab-launcher': 'true',
+        'data-datalab-tool': 'true',
+        'data-cvd-palette': (slice && slice._cvdPalette) ? 'okabe-ito' : 'standard',
         'data-datalab-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
         style: {
           backgroundColor: shellTheme.bg,
@@ -1112,6 +1227,38 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('span', { style: pillHeroStyle }, t('stem.dataLab.pill_questions', 'Questions Asked: ') + safeAsked),
             h('span', { style: pillHeroStyle }, aiOn ? t('stem.dataLab.pill_ai_on', 'Socratic AI Tutor: ON') : t('stem.dataLab.pill_ai_off', 'Built-in Prompts Mode')))
         ),
+        h(DataLabCvdBar, {
+          React: React,
+          initial: !!(slice && slice._cvdPalette),
+          isDark: isDark || isContrast,
+          onToggle: function(next) {
+            if (typeof setLabToolData === 'function') {
+              setLabToolData(function(prev) {
+                var safe = (prev && typeof prev === 'object') ? prev : {};
+                var cur = (safe.dataLab && typeof safe.dataLab === 'object') ? safe.dataLab : {};
+                return Object.assign({}, safe, { dataLab: Object.assign({}, cur, { _cvdPalette: next }) });
+              });
+            }
+            if (typeof announceToSR === 'function') {
+              announceToSR(next
+                ? 'Okabe-Ito colorblind-safe data series markers enabled.'
+                : 'Standard Data Lab palette restored.');
+            }
+          },
+          onExportSheet: function(isCvd) {
+            _exportDataLabSheetHtml({
+              band: _safeOwnGet(bandLabelMap(t), band, band),
+              pathSummary: pathDoneCount + '/' + steps.length,
+              datasetsCount: loadedSets.length,
+              graphsCount: graphsMade.length,
+              askedCount: safeAsked,
+              cvdSafe: isCvd
+            });
+            if (typeof announceToSR === 'function') {
+              announceToSR('Data Lab printable investigation sheet downloaded as HTML.');
+            }
+          }
+        }),
         renderInquiryPipeline(),
         renderHero(),
         desktopState === 'sent' && h('p', { className: 'text-xs ' + ink.info, role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' },

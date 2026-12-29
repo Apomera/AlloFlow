@@ -82,6 +82,18 @@ describe('Assess completion lifecycle and privacy-safe delivery settings', () =>
     expect(helpers._quizReadAttemptReceipt(key)).toBeNull();
   });
 
+  it('keeps omitted timing immediate and treats imported teacher settings conservatively', () => {
+    const timing = raw => helpers._quizNormalizeDeliverySettings(raw).feedbackTiming;
+    expect(timing()).toBe('immediate');
+    expect(timing({ profile: 'custom' })).toBe('immediate');
+    for (const [feedbackTiming, expected] of [
+      [' Immediate ', 'immediate'], ['After-Submission', 'after-submit'], ['after-submit', 'after-submit'],
+      ['Teacher-Graded', 'teacher-graded'], [' Teacher-Release ', 'teacher-release'],
+      ['teacher_only', 'teacher-graded'], ['teacher release', 'teacher-graded'],
+      ['custom-delay', 'after-submit'], [null, 'after-submit'], [1, 'after-submit'],
+    ]) expect(timing({ profile: 'custom', feedbackTiming })).toBe(expected);
+  });
+
   it('defaults to untimed flexible access and clamps custom timing safely', () => {
     expect(helpers._quizNormalizeDeliverySettings()).toMatchObject({
       profile: 'flexible', pacing: 'all-at-once', timeLimitMinutes: 0,

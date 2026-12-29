@@ -2914,6 +2914,28 @@ window.StemLab = window.StemLab || {
       var React = ctx.React;
       var h = React.createElement;
 
+      if (!this._PunnettPrintSheetBtn) {
+        this._PunnettPrintSheetBtn = function PunnettPrintSheetBtn(p) {
+          var R = p.React;
+          var st = R.useState(false);
+          var mounted = st[0];
+          var setMounted = st[1];
+          R.useEffect(function () { setMounted(true); }, []);
+          if (!mounted) return null;
+          return R.createElement('button', {
+            type: 'button',
+            'data-print-sheet': '1',
+            'data-punnett-export': 'sheet',
+            className: p.className,
+            onClick: p.onExport,
+            'aria-label': p.ariaLabel,
+            title: p.ariaLabel,
+            style: { minHeight: 44 }
+          }, p.label);
+        };
+      }
+      var PunnettPrintSheetBtn = this._PunnettPrintSheetBtn;
+
       if (!this._PunnettComponent) {
         this._PunnettComponent = function PunnettLab(props) {
           var ctx = props.ctx;
@@ -4843,7 +4865,79 @@ window.StemLab = window.StemLab || {
                   className: 'punnett-control border ' + (showAI ? 'bg-sky-100 text-sky-800 border-sky-400' : 'bg-white text-slate-700 border-slate-200'),
                   'aria-expanded': showAI,
                   'aria-controls': 'punnett-ai-panel'
-                }, '🤖 Tutor')
+                }, '🤖 Tutor'),
+                h(PunnettPrintSheetBtn, {
+                  React: React,
+                  className: 'punnett-control border bg-white text-slate-700 border-slate-200',
+                  ariaLabel: __alloT('stem.punnett.export_lab_sheet_aria', 'Export printable zero-PII Punnett Square Lab Sheet HTML'),
+                  label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.punnett.export_lab_sheet', 'Lab Sheet (.html)'),
+                  onExport: function() {
+                    var esc = function(s) {
+                      return String(s == null ? '' : s)
+                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                    };
+                    var p1 = String(d.p1 || 'Aa').slice(0, 8);
+                    var p2 = String(d.p2 || 'Aa').slice(0, 8);
+                    var modeLabel = String(d.mode || 'complete');
+                    var traitLabel = String(d.trait || 'Seed Shape / General Trait');
+                    var a1 = p1.slice(0, 1) || 'A', a2 = p1.slice(1, 2) || 'a';
+                    var b1 = p2.slice(0, 1) || 'A', b2 = p2.slice(1, 2) || 'a';
+                    var normPair = function(x, y) {
+                      return (x === x.toUpperCase() && y !== y.toUpperCase()) ? (x + y) : (y === y.toUpperCase() && x !== x.toUpperCase()) ? (y + x) : (x + y);
+                    };
+                    var cells = [normPair(a1, b1), normPair(a1, b2), normPair(a2, b1), normPair(a2, b2)];
+                    var gCounts = {};
+                    cells.forEach(function(g) { gCounts[g] = (gCounts[g] || 0) + 1; });
+                    var genoSummary = Object.keys(gCounts).map(function(g) {
+                      return g + ': ' + gCounts[g] + '/4 (' + Math.round((gCounts[g] / 4) * 100) + '%)';
+                    }).join(' · ');
+                    var domCount = cells.filter(function(g) { return /[A-Z]/.test(g); }).length;
+                    var phenoSummary = modeLabel === 'complete'
+                      ? ('Dominant: ' + domCount + '/4 (' + Math.round((domCount / 4) * 100) + '%) · Recessive: ' + (4 - domCount) + '/4 (' + Math.round(((4 - domCount) / 4) * 100) + '%)')
+                      : ('Mode: ' + modeLabel + ' (inspect heterozygote expression)');
+                    var metaRows = [
+                      ['Active Genetics Activity', String((currentSub && currentSub.label) || subtool || 'Cross Lab')],
+                      ['Inheritance Mode', modeLabel],
+                      ['Active Trait / Preset', traitLabel],
+                      ['Parental Cross (P1 \u00D7 P2)', p1 + ' \u00D7 ' + p2],
+                      ['Predicted Genotype Ratios', genoSummary],
+                      ['Predicted Phenotype Summary', phenoSummary],
+                      ['Lab Progress', String(d.researchPoints || 0) + ' RP \u00B7 Quests ' + String(completedQuestCount) + '/' + String(PUNNETT_CHALLENGES.length) + ' \u00B7 Badges ' + String(Object.keys(badges).length) + '/' + String(BADGES.length)]
+                    ].map(function(r) {
+                      return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                    }).join('');
+                    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                      '<meta name="referrer" content="no-referrer"><title>Punnett Square Lab Sheet</title>' +
+                      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#6d28d9;margin:0 0 6px;}h2{color:#5b21b6;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f5f3ff;}.sq{width:auto;min-width:260px;} .sq th,.sq td{text-align:center;min-width:70px;font-weight:700;}.box{border:1.5px solid #7c3aed;border-radius:8px;padding:12px;background:#f5f3ff;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                      '<h1>AlloFlow Punnett Square — Printable Lab Sheet</h1>' +
+                      '<p>Zero-PII offline printable genetics worksheet \u00B7 Mendelian crosses, genotype &amp; phenotype ratios, and inheritance reasoning.</p>' +
+                      '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                      '<table><tbody>' + metaRows + '</tbody></table>' +
+                      '<h2>2 \u00D7 2 Cross Grid (' + esc(p1) + ' \u00D7 ' + esc(p2) + ')</h2>' +
+                      '<table class="sq"><thead><tr><th>Gametes</th><th>' + esc(b1) + '</th><th>' + esc(b2) + '</th></tr></thead><tbody>' +
+                      '<tr><th scope="row">' + esc(a1) + '</th><td>' + esc(cells[0]) + '</td><td>' + esc(cells[1]) + '</td></tr>' +
+                      '<tr><th scope="row">' + esc(a2) + '</th><td>' + esc(cells[2]) + '</td><td>' + esc(cells[3]) + '</td></tr></tbody></table>' +
+                      '<div class="box"><strong>Student Genetics Reflection</strong>' +
+                      '<p>1. Explain how the genotype ratio (' + esc(genoSummary) + ') produces the expected phenotype ratio for this cross:<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                      '<p>2. Why might a real sample of 4 offspring differ from the predicted Punnett square probabilities?<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                      '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                    try {
+                      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                      var url = URL.createObjectURL(blob);
+                      var a = document.createElement('a');
+                      a.href = url;
+                      a.download = 'alloflow-punnett-lab-sheet.html';
+                      a.rel = 'noopener noreferrer';
+                      document.body.appendChild(a);
+                      a.click();
+                      document.body.removeChild(a);
+                      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                      if (typeof announceToSR === 'function') announceToSR(__alloT('stem.punnett.sr_sheet_exported', 'Exported printable zero-PII Punnett Square Lab Sheet (.html).'));
+                      if (typeof addToast === 'function') addToast(__alloT('stem.punnett.toast_sheet_exported', 'Punnett Lab Sheet (.html) downloaded'), 'success');
+                    } catch (_) {}
+                  }
+                })
               )
             ),
 

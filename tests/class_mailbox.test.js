@@ -82,14 +82,14 @@ function makeGsSandbox() {
             svc.createTextOutput = s => { const o = { _c: s, setMimeType: () => o, getContent: () => o._c }; return o; };
             return svc;
         })(),
-        DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => folder }), createFolder: () => folder },
+        mbRootFolder_: folder,
         Utilities: {
             getUuid: () => 'aaaaaaaa-bbbb-cccc-dddd-' + String(uuidCounter++).padStart(12, '0'),
             computeHmacSha256Signature: (value, key) => Array.from(Buffer.from((String(key) + '|' + String(value)).repeat(8)).subarray(0, 32)),
             base64EncodeWebSafe: bytes => Buffer.from(bytes).toString('base64url'),
         },
     };
-    const factory = new Function(...Object.keys(services), gsSource + '; return { handle: handle, doGet: doGet, doPost: doPost, setupMailboxOwner: setupMailboxOwner };');
+    const factory = new Function(...Object.keys(services), gsSource + '; return { handle: handle, doGet: doGet, doPost: doPost, setupMailboxOwner: setupMailboxOwner, saveNote: saveMailboxRecoveryNote };');
     const gs = factory(...Object.values(services));
     const call = p => JSON.parse(gs.handle(p).getContent());
     call.setupOwner = () => { gs.setupMailboxOwner(); return { ok: true, admin: props.get("admin") }; };
@@ -100,7 +100,7 @@ describe('Code.gs protocol (real source, mocked Google services)', () => {
     it('runs the full live-session lifecycle with separated teacher and participant capabilities', () => {
         const { call } = makeGsSandbox();
         const K = 'k_secret_k_secret_20';
-        expect(call({ a: 'hello' }).v).toBe(35);
+        expect(call({ a: 'hello' }).v).toBe(36);
         const claim = call.setupOwner();
         expect(claim.ok).toBe(true);
         expect(claim.admin.length).toBeGreaterThanOrEqual(32);
@@ -552,18 +552,20 @@ describe('Code.gs hardening (v2)', () => {
         expect(call({ a: 'auth', admin: claim.admin })).toMatchObject({ ok: true, admin: true, claimed: true });
     });
 
-    it('backs the admin token up as a Drive note at claim and refreshes it on auth (v3)', () => {
-        const { call, driveFiles } = makeGsSandbox();
+    it('only writes a private token note on an explicit owner action in the editor', () => {
+        const { call, gs, driveFiles } = makeGsSandbox();
         const noteName = 'ADMIN-TOKEN (do not share).txt';
         const claim = call.setupOwner();
-        expect(driveFiles.has(noteName)).toBe(true);
-        expect(driveFiles.get(noteName)).toContain(claim.admin);
-        // Wrong token must NOT rewrite the note; valid auth refreshes it.
-        driveFiles.delete(noteName);
         call({ a: 'auth', admin: 'wrong-token' });
-        expect(driveFiles.has(noteName)).toBe(false);
         call({ a: 'auth', admin: claim.admin });
+        expect(driveFiles.has(noteName)).toBe(false);
+        gs.saveNote();
         expect(driveFiles.get(noteName)).toContain(claim.admin);
+        const rotated = call({ a: 'rotateadmin', admin: claim.admin });
+        expect(rotated.ok).toBe(true);
+        expect(driveFiles.get(noteName)).not.toContain(rotated.admin);
+        gs.saveNote();
+        expect(driveFiles.get(noteName)).toContain(rotated.admin);
     });
 
     it('survives cache eviction of the session marker via the durable Properties fallback (v4)', () => {

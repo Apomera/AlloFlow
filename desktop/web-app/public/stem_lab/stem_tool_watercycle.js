@@ -2229,6 +2229,29 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     + '@media(max-width:820px){.wc-precip-lab .wc-precip-layout{grid-template-rows:none}.wc-precip-lab .wc-precip-layout>:is(.wc-precip-visual-top,.wc-precip-controls,.wc-precip-visual-rest){grid-column:auto;grid-row:auto}}'
     + '@container storm-lab (max-width:820px){.wc-precip-lab .wc-precip-layout{grid-template-rows:none}.wc-precip-lab .wc-precip-layout>:is(.wc-precip-visual-top,.wc-precip-controls,.wc-precip-visual-rest){grid-column:auto;grid-row:auto}}';
   // Round 4 Explore: deck disclosure, readable cycle-strip labels, no canvas badges over the touch targets, contrast fixes.
+  var WC_MAP_VIEW_STYLE = [
+    '.wc-system-layout{display:contents}',
+    '@media(min-width:1100px){.wc-system-layout[data-map-view="2d"]{display:grid;grid-template-columns:minmax(0,1fr) clamp(11.5rem,19%,15rem);gap:12px;margin-bottom:12px;align-items:stretch}.wc-system-layout[data-map-view="2d"] .wc-stage-rack{grid-template-columns:minmax(0,1fr);grid-template-rows:auto repeat(6,minmax(44px,1fr));margin:0}.wc-system-layout[data-map-view="2d"] .wc-stage-rack button{justify-content:flex-start;padding-inline:.625rem;text-align:start}.wc-system-layout .wc-canvas-shell[data-watercycle-view="2d"]:not([data-allo-fullscreen-active]):not(:fullscreen){height:clamp(360px,calc(100dvh - 294px),520px)!important;margin-bottom:0}}',
+    '@media(max-width:560px){.wc-system-layout .wc-canvas-shell[data-watercycle-view="2d"]:not([data-allo-fullscreen-active]):not(:fullscreen){height:clamp(330px,calc(100dvh - 515px),380px)!important}}',
+    '.wc-map-intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin:0 0 12px;color:var(--wc-viz-ink);overflow-wrap:anywhere}',
+    '.wc-map-prompt{flex:1 1 22rem;min-width:0}.wc-map-prompt h2{margin:0;color:inherit;font-size:clamp(1.0625rem,2vw,1.375rem);font-weight:750;line-height:1.3;text-wrap:pretty}',
+    '.wc-map-prompt p{margin:4px 0 0;font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--wc-viz-muted)}',
+    '.wc-map-actions,.wc-journey-entry{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.wc-map-actions{flex:0 1 auto;min-inline-size:0}',
+    '.wc-map-actions button,.wc-journey-entry button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;min-height:44px;border:1px solid currentColor;border-radius:11px;font-weight:700;font-size:.9375rem;line-height:1.3;background:var(--wc-viz-card,transparent);color:var(--wc-viz-ink,inherit);overflow-wrap:anywhere}',
+    '.wc-map-actions button:hover,.wc-journey-entry button:hover{background:var(--wc-viz-tint)}.wc-map-actions svg{flex:none}',
+    '.wc-map-actions button:is([aria-expanded=true],[aria-pressed=true]){color:#fff;background:#155e54;box-shadow:inset 0 -3px 0 #0e403a}',
+    '.wc-map-actions button[aria-expanded=true] svg{transform:rotate(180deg)}',
+    '.wc-map-actions button:focus-visible,.wc-journey-entry button:focus-visible{outline:3px solid var(--wc-viz-focus,currentColor);outline-offset:2px}',
+    '.wc-journey-entry{margin-block:8px 14px;font-size:.875rem;line-height:1.4;color:var(--wc-viz-muted,inherit)}',
+    '.wc-map-choices[hidden]{display:none!important}.wc-map-choices .wc-studio-toprow{display:none!important}.wc-map-choices .wc-studio-deck{padding-block:4px!important;margin-bottom:10px!important}',
+    '.wc-explorer-root .wc-stage-rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.75rem),1fr));align-items:stretch;margin:0 0 10px;box-shadow:none}.wc-explorer-root .wc-stage-rack-label{grid-column:1/-1;font-size:.8125rem;color:var(--wc-viz-muted);letter-spacing:.04em}',
+    '.wc-explorer-root .wc-stage-rack button{min-height:44px;min-width:0;gap:5px;padding:6px;font-size:.875rem;line-height:1.3;overflow-wrap:anywhere}.wc-stage-rack button>span:first-child{flex-shrink:0}',
+    '.wc-explorer-root .wc-stage-rack button[aria-pressed=true]{box-shadow:inset 0 -3px currentColor}.wc-explorer-root .wc-stage-rack button:focus-visible{outline:3px solid var(--wc-viz-focus);outline-offset:2px}',
+    '.wc-explorer-root[data-visual-contrast=true] .wc-map-actions button:is([aria-expanded=true],[aria-pressed=true]){color:#000;background:#ff0;border-color:#ff0}',
+    '@media(max-width:700px){.wc-map-actions{width:100%}.wc-map-actions button{flex:1 1 6rem;padding:6px}.wc-explorer-root .wc-stage-rack{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px;gap:4px!important}.wc-stage-symbol{display:none}.wc-explorer-root .wc-stage-rack button{padding:5px 3px;gap:3px}.wc-explorer-root .wc-stage-rack button>span:last-child{min-width:0}}',
+    '@media(forced-colors:active){.wc-map-actions button:is([aria-expanded=true],[aria-pressed=true]),.wc-stage-rack button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}'
+  ].join('');
+
   var WC_EXPLORE_R4_STYLE = '.wc-deck-more{min-width:0;align-self:stretch;width:100%;text-align:left}.wc-deck-more>summary{display:list-item;min-height:44px;padding:11px 4px 6px;cursor:pointer;font-size:13px;font-weight:800;border-top:1px solid rgba(14,116,144,.18)}.wc-deck-more>:not(summary){margin-top:10px}.wc-deck-more>summary:focus-visible{outline:3px solid #0369a1;outline-offset:2px;border-radius:6px}.wc-explorer-root.dark .wc-deck-more>summary:focus-visible{outline-color:#fde68a}'
     + '.wc-cycle-strip-labels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:2px;font-size:12px;line-height:1.3;font-weight:700;text-align:center;color:#334155}.wc-cycle-strip-labels .is-current{font-weight:900;color:#075985;text-decoration:underline;text-underline-offset:2px}.wc-explorer-root.dark .wc-cycle-strip-labels{color:#cbd5e1}.wc-explorer-root.dark .wc-cycle-strip-labels .is-current{color:#7dd3fc}.wc-explorer-root[data-visual-contrast=true] .wc-cycle-strip-labels,.wc-explorer-root[data-visual-contrast=true] .wc-cycle-strip-labels .is-current{color:#ffff00}'
     + '.wc-canvas-shell[data-watercycle-view="2d"] .wc-canvas-topbar{flex-direction:column;align-items:flex-start;right:auto;gap:6px}.wc-canvas-shell[data-watercycle-view="2d"] .wc-canvas-topbar .wc-chip-row{max-width:none;justify-content:flex-start}@media(max-width:560px){.wc-canvas-shell[data-watercycle-view="2d"] .wc-canvas-topbar{display:none}}'
@@ -8123,6 +8146,12 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
     render:function(ctx){
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var React=ctx.React; var h=React.createElement;
+      var _wcReactInt = React && (React.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED || React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+      var _wcDispCur = _wcReactInt && ((_wcReactInt.ReactCurrentDispatcher && _wcReactInt.ReactCurrentDispatcher.current) || _wcReactInt.H);
+      var _wcHasDisp = !!(_wcDispCur && typeof _wcDispCur.useState === 'function' && _wcDispCur.useState !== _wcDispCur.useEffect);
+      var _wcCvdState = _wcHasDisp ? React.useState(false) : [false, null];
+      var wcCvdSafe = !!(_wcCvdState[0] || (ctx.toolData && ctx.toolData.waterCycle && ctx.toolData.waterCycle._cvdPalette));
+      var setWcCvdSafe = _wcCvdState[1];
       var labToolData=ctx.toolData; var setLabToolData=ctx.setToolData;
       var setStemLabTool=ctx.setStemLabTool;
       var toolSnapshots=ctx.toolSnapshots; var setToolSnapshots=ctx.setToolSnapshots;
@@ -8985,7 +9014,13 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   tab.experienceType === 'piloted3d' && h('span', { className: 'wc-mode-kind' }, t('stem.watercycle.mode_3d_simulation', '3D SIMULATION'))
                 );
               })
-            ), wcMode === 'worlds' || (deferInvite && !investigation) ? null : renderInvestigation());
+            ),
+            h('style', null, WC_MAP_VIEW_STYLE),
+            ctx && typeof ctx.openWaterCycleJourney === 'function' && h('div', { className: 'wc-journey-entry' },
+              h('button', { type: 'button', 'data-watershed-journey-launch': 'true', onClick: ctx.openWaterCycleJourney, 'aria-describedby': 'wcJourneyEntryNote' },
+                t('stem.watercycle.map_journey', 'Play Watershed as a Field Journey')),
+              h('span', { id: 'wcJourneyEntryNote' }, t('stem.watercycle.map_journey_note', 'Optional pilot · separate journey saves'))),
+            wcMode === 'worlds' || deferInvite ? null : renderInvestigation());
           }
 
           function startStewardCampaign(opts) {
@@ -31186,15 +31221,17 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
             canvasEl._wcInit = true;
 
-            var cW = canvasEl.width = canvasEl.offsetWidth * 2;
+            // Retain the same two samples per CSS pixel at every pane size. Setting
+            // width/height resets the context, so only resize an actual, visible map.
+            var dpr = 2;
+            var cW = canvasEl.width = Math.max(1, canvasEl.offsetWidth) * dpr;
 
-            var cH = canvasEl.height = canvasEl.offsetHeight * 2;
+            var cH = canvasEl.height = Math.max(1, canvasEl.offsetHeight) * dpr;
 
             var ctx = canvasEl.getContext('2d');
             if (!ctx) { canvasEl._wcInit = false; return; }
 
-            var dpr = 2;
-
+            var wcResizeObserver2d = null;
             var tick = 0;
             var wcAlive = true;
             var wcMotionReduced = false;
@@ -31244,6 +31281,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             function cleanupWaterCycleCanvas() {
               wcAlive = false;
               cancelWaterCycleFrame();
+              if (wcResizeObserver2d) wcResizeObserver2d.disconnect();
+              else if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('resize', resizeWaterCycleMap);
               canvasEl.removeEventListener('click', onWaterCycleCanvasClick);
               if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onWaterCycleVisibilityChange);
               if (wcMotionMedia) {
@@ -31603,13 +31642,14 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 var cRect2d = canvasEl.getBoundingClientRect();
                 if (shell2d && cRect2d.width > 0 && cRect2d.height > 0) {
                   var sx2d = cW / cRect2d.width, sy2d = cH / cRect2d.height;
-                  var chrome2d = shell2d.querySelectorAll('.wc-canvas-title, .wc-chip-row');
+                  var chrome2d = shell2d.querySelectorAll('.wc-canvas-title, .wc-chip-row, .wc-touch-hot, .wc-touch-tag');
                   for (var ci2d = 0; ci2d < chrome2d.length; ci2d++) {
                     var pr2d = chrome2d[ci2d].getBoundingClientRect();
                     if (!(pr2d.width > 0)) continue;
+                    var pad = chrome2d[ci2d].classList?.contains('wc-touch-hot') ? 5 : 0;
                     rects.push({
-                      x: (pr2d.left - cRect2d.left) * sx2d, y: (pr2d.top - cRect2d.top) * sy2d,
-                      w: pr2d.width * sx2d, h: pr2d.height * sy2d
+                      x: (pr2d.left - cRect2d.left - pad) * sx2d, y: (pr2d.top - cRect2d.top - pad) * sy2d,
+                      w: (pr2d.width + 2 * pad) * sx2d, h: (pr2d.height + 2 * pad) * sy2d
                     });
                   }
                 }
@@ -31960,7 +32000,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               var state = canvasEl.dataset.journeyState || 'idle';
               var paused = canvasEl.dataset.journeyPaused === 'true' || canvasEl.dataset.wc2dPaused === 'true';
               var snapshot = wcJourneyPaintSnapshot2d(state, journey.progress, paused, parseFloat(canvasEl.dataset.journeySpeed || '1'), JOURNEY_NEXT);
-              var blockers = wcCanvasChromeRects2d().concat([{ x: 4 * dpr, y: cH - 22 * dpr, w: 130 * dpr, h: 18 * dpr }]);
+              var blockers = wcCanvasChromeRects2d();
               if (snapshot.state !== 'idle' && snapshot.state !== 'complete' && snapshot.state !== 'ground_choice') {
                 var parcel = interpPath(snapshot.state, wcMotionReduced ? 0.55 : Math.min(snapshot.progress, 0.999));
                 blockers.push({ x: parcel.x * cW - 14 * dpr, y: parcel.y * cH - 14 * dpr, w: 28 * dpr, h: 28 * dpr });
@@ -32071,7 +32111,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 var evapSurfaceX2d = cW * 0.22;
                 var evapSurfaceY2d = cH * 0.61;
                 evidenceArrow2d(cW * 0.08, cH * 0.38, evapSurfaceX2d - 8 * dpr, evapSurfaceY2d - 4 * dpr, '#f59e0b', false);
-                evidenceLabel2d('LATENT HEAT IN', cW * 0.035, cH * 0.35, '#f59e0b', evapSurfaceX2d, evapSurfaceY2d);
                 ctx.strokeStyle = 'rgba(186,230,253,0.86)';
                 ctx.lineWidth = 1.5 * dpr;
                 ctx.setLineDash([4 * dpr, 4 * dpr]);
@@ -32088,6 +32127,8 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                   ctx.stroke();
                 }
                 ctx.globalAlpha = 1;
+                // Finish the vapor path before painting the two callouts above it.
+                evidenceLabel2d('LATENT HEAT IN', cW * 0.035, cH * 0.35, '#f59e0b', evapSurfaceX2d, evapSurfaceY2d);
                 evidenceLabel2d('INVISIBLE VAPOR — PATH SHOWN', cW * 0.12, cH * 0.28, '#7dd3fc', cW * 0.25, cH * 0.30);
               } else if (stageId === 'condensation' || evidenceState2d === 'condensing') {
                 var lensX2d = cW * 0.38;
@@ -33859,6 +33900,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               }
               labels.forEach(function (lbl) {
                 var isActive = activeId === lbl.id;
+                if (!isActive && canvasEl.dataset.wcMapLabels === 'false') return;
                 ctx.save();
                 var lblColor = lbl.id === 'condensation' && isDark ? '#cbd5e1' : lbl.color;
                 ctx.font = (isActive ? 'bold ' : '') + ((isActive ? 12 : 11) * dpr) + 'px sans-serif';
@@ -34188,18 +34230,6 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 wcJourneyPlates2d.forEach(function(card) { wcDrawJourneyCard2d(ctx, card, dpr); });
               }
 
-              // ── HUD ──
-
-              ctx.fillStyle = 'rgba(0,0,0,0.5)';
-
-              ctx.fillRect(4 * dpr, cH - 22 * dpr, 130 * dpr, 18 * dpr);
-
-              ctx.font = (6 * dpr) + 'px sans-serif';
-
-              ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.textAlign = 'left';
-
-              ctx.fillText('\uD83C\uDF0D 71% of Earth is water \u2022 97% is saltwater', 8 * dpr, cH - 10 * dpr);
-
               if (typeof window !== 'undefined' && window.__testHooks) {
                 window.__testHooks.waterCycle = {
                   tick: tick,
@@ -34240,6 +34270,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
             canvasEl._wcRedraw = function() {
               cancelWaterCycleFrame();
+              wcChromeCache2d.key = '';
               draw(true);
             };
 
@@ -34328,6 +34359,30 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               });
             };
 
+            function resizeWaterCycleMap() {
+              if (!wcAlive || !canvasEl.isConnected) return;
+              var width = canvasEl.offsetWidth * dpr, height = canvasEl.offsetHeight * dpr;
+              if (!width || !height || (width === cW && height === cH)) return;
+              // Particle positions use CSS pixels. Journey paths, including their
+              // trails, already use fractions of the scene and need no adjustment.
+              var sx = width / cW, sy = height / cH;
+              [evapPs, rainPs, cloudPs, transPs, infiltPs, snowPs, fogPs, starField].forEach(function(points) {
+                points.forEach(function(p) { p.x *= sx; p.y *= sy; });
+              });
+              lightning.x *= sx;
+              lightning.branches.forEach(function(b) { b.x1 *= sx; b.x2 *= sx; b.y1 *= sy; b.y2 *= sy; });
+              cW = canvasEl.width = width;
+              cH = canvasEl.height = height;
+              wcChromeCache2d.key = '';
+              // The regular redraw cancels the old RAF and also paints paused maps.
+              canvasEl._wcRedraw();
+            }
+            if (typeof ResizeObserver !== 'undefined') {
+              wcResizeObserver2d = new ResizeObserver(resizeWaterCycleMap);
+              wcResizeObserver2d.observe(canvasEl);
+            } else if (typeof window !== 'undefined' && window.addEventListener) {
+              window.addEventListener('resize', resizeWaterCycleMap);
+            }
             // Paint restored paused views once after the journey callbacks are ready.
             // draw() schedules another frame only when playback is running.
             canvasEl._wcRedraw();
@@ -39596,6 +39651,13 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             } else if (k === 'g' || k === 'G') {
               e.preventDefault();
               toggleWcWalkthrough();
+            } else if (k === 'Escape' && !e.isComposing && !e.defaultPrevented && d.wcExploreOpen &&
+                !wcFocusMode && tgt.closest && tgt.closest('#wcExploreChoices, #wcExploreToggle')) {
+              e.preventDefault();
+              e.stopPropagation();
+              upd('wcExploreOpen', false);
+              var trigger = document.getElementById('wcExploreToggle');
+              if (trigger) trigger.focus();
             } else if (k === 'Escape' && wcFocusMode) {
               e.preventDefault();
               toggleWcFocusMode();
@@ -42143,12 +42205,42 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
             );
           }
 
+          var wcHostedMap = !!(ctx && ctx.hostOwnsBack);
+          function renderWcMapIntro() {
+            if (!wcHostedMap) return null;
+            var processPrompts = {
+              evaporation: [t('stem.watercycle.map_question_evaporation', 'Where does water go when the sun warms it?'), t('stem.watercycle.map_flow_evaporation', 'Surface water → Atmosphere')],
+              condensation: [t('stem.watercycle.map_question_condensation', 'What happens when water vapor cools?'), t('stem.watercycle.map_flow_condensation', 'Water vapor → Cloud droplets')],
+              precipitation: [t('stem.watercycle.map_question_precipitation', 'How does water fall back to Earth?'), t('stem.watercycle.map_flow_precipitation', 'Cloud water or ice → Land or ocean')],
+              collection: [t('stem.watercycle.map_question_collection', 'Where does rainwater gather?'), t('stem.watercycle.map_flow_collection', 'Rain and runoff → Rivers, lakes and oceans')],
+              transpiration: [t('stem.watercycle.map_question_transpiration', 'How do leaves return water to the air?'), t('stem.watercycle.map_flow_transpiration', 'Plant water → Atmosphere')],
+              infiltration: [t('stem.watercycle.map_question_infiltration', 'Where does water go as it soaks into the ground?'), t('stem.watercycle.map_flow_infiltration', 'Surface water → Soil and groundwater')]
+            };
+            var prompt = journeyView === '2d' && !d.journeyActive && processPrompts[resolvedStageId];
+            return h('div', { className: 'wc-map-intro' },
+              h('div', { className: 'wc-map-prompt' },
+                h('h2', { dir: 'auto' }, prompt ? prompt[0] : currentStageLabel),
+                prompt && h('p', { dir: 'auto' }, prompt[1])),
+              h('div', { className: 'wc-map-actions' },
+                h('button', { id: 'wcExploreToggle', type: 'button', 'aria-controls': 'wcExploreChoices', 'aria-expanded': !!d.wcExploreOpen,
+                  onClick: function() { upd('wcExploreOpen', !d.wcExploreOpen); } },
+                  t('stem.watercycle.map_explore', 'Explore'),
+                  h('svg', { width: 18, height: 18, viewBox: '0 0 20 20', 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2 },
+                    h('path', { d: 'M5 8l5 5 5-5' }))),
+                journeyView === '2d' && !d.journeyActive && h('button', { type: 'button', 'aria-controls': 'wcCanvas', 'aria-pressed': !!d.wcMapLabels,
+                  onClick: function() { upd('wcMapLabels', !d.wcMapLabels); } },
+                  h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', 'aria-hidden': true, fill: 'none', stroke: 'currentColor', strokeWidth: 2 },
+                    h('path', { d: 'M3 4h9l9 9-8 8-10-10z', strokeLinejoin: 'round' }), h('circle', { cx: 8, cy: 9, r: 1 })),
+                  t('stem.watercycle.map_labels', 'Labels'))));
+          }
+
           return React.createElement(React.Fragment, null,
             renderWcLifecycleGuard(),
             React.createElement("div", {
               className: "wc-explorer-root max-w-3xl mx-auto animate-in fade-in duration-200 " + (isDark ? "dark text-slate-100" : "text-slate-800"),
               "data-visual-contrast": String(!!isContrast),
               "data-wc-focus-mode": String(wcFocusMode),
+              "data-cvd-palette": wcCvdSafe ? "okabe-ito" : "standard",
               role: "region",
               "aria-label": t('stem.watercycle.water_cycle_keyboard_shortcuts_1_throu', "Water Cycle. Keyboard shortcuts: 1 through 6 select a stage, G starts or stops the Guided Walkthrough, J toggles Journey mode, R U P choose your journey path, Escape exits Focus Canvas mode."),
               "aria-keyshortcuts": "1 2 3 4 5 6 G J R U P Escape",
@@ -42156,6 +42248,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               onKeyDown: onWcKey
             },
 
+            renderWcMapIntro(),
+            React.createElement("div", {
+              id: "wcExploreChoices", className: wcHostedMap ? "wc-map-choices" : undefined,
+              hidden: wcHostedMap && !d.wcExploreOpen
+            },
             React.createElement("div", { className: "wc-explorer-header wc-studio-deck mb-3" },
               React.createElement("div", { className: "wc-studio-toprow" },
                 (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', 
@@ -42166,11 +42263,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
                 React.createElement("div", { className: "wc-studio-emblem", "aria-hidden": "true" },
                   React.createElement("svg", { width: 32, height: 32, viewBox: "0 0 44 44", "aria-hidden": "true" },
-                    React.createElement("circle", { cx: 22, cy: 22, r: 19, fill: "none", stroke: isContrast ? "#ffff00" : "#0284c7", strokeWidth: 1.8, strokeDasharray: "5 3" }),
-                    React.createElement("circle", { cx: 31, cy: 13, r: 4.5, fill: isContrast ? "#ffff00" : "#f59e0b" }),
-                    React.createElement("path", { d: "M12 20 C12 16 16 14 19 15 C21 13 26 14 27 17 C29 17 31 19 30 22 L13 22 C11 22 10 21 12 20 Z", fill: isContrast ? "#ffff00" : "#38bdf8" }),
-                    React.createElement("path", { d: "M16 26 L16 31 M22 25 L22 31 M28 26 L28 31", stroke: isContrast ? "#ffff00" : "#0284c7", strokeWidth: 2, strokeLinecap: "round" }),
-                    React.createElement("path", { d: "M9 34 Q16 31 22 34 T35 34", fill: "none", stroke: isContrast ? "#ffff00" : "#0ea5e9", strokeWidth: 2.2, strokeLinecap: "round" })
+                    React.createElement("circle", { cx: 22, cy: 22, r: 19, fill: "none", stroke: isContrast ? "#ffff00" : (wcCvdSafe ? "#0072B2" : "#0284c7"), strokeWidth: 1.8, strokeDasharray: "5 3" }),
+                    React.createElement("circle", { cx: 31, cy: 13, r: 4.5, fill: isContrast ? "#ffff00" : (wcCvdSafe ? "#E69F00" : "#f59e0b") }),
+                    React.createElement("path", { d: "M12 20 C12 16 16 14 19 15 C21 13 26 14 27 17 C29 17 31 19 30 22 L13 22 C11 22 10 21 12 20 Z", fill: isContrast ? "#ffff00" : (wcCvdSafe ? "#56B4E9" : "#38bdf8") }),
+                    React.createElement("path", { d: "M16 26 L16 31 M22 25 L22 31 M28 26 L28 31", stroke: isContrast ? "#ffff00" : (wcCvdSafe ? "#0072B2" : "#0284c7"), strokeWidth: 2, strokeLinecap: "round" }),
+                    React.createElement("path", { d: "M9 34 Q16 31 22 34 T35 34", fill: "none", stroke: isContrast ? "#ffff00" : (wcCvdSafe ? "#009E73" : "#0ea5e9"), strokeWidth: 2.2, strokeLinecap: "round" })
                   )
                 ),
 
@@ -42185,7 +42282,45 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                     color: isHeaderSurfaceDark ? "#facc15" : "#075985",
                     borderColor: isHeaderSurfaceDark ? "#facc15" : "#bae6fd"
                   }
-                }, "ANIMATED")
+                }, "ANIMATED"),
+                React.createElement("button", {
+                  type: "button",
+                  "data-cvd-toggle": "1",
+                  "aria-pressed": wcCvdSafe ? "true" : "false",
+                  onClick: function() {
+                    var nextCvd = !wcCvdSafe;
+                    if (typeof setWcCvdSafe === 'function') setWcCvdSafe(nextCvd);
+                    upd('_cvdPalette', nextCvd);
+                    if (typeof announceToSR === 'function') {
+                      announceToSR(nextCvd
+                        ? 'Okabe-Ito colorblind-safe hydrologic flux and reservoir palette with dash and symbol cues enabled.'
+                        : 'Standard water cycle palette restored.');
+                    }
+                  },
+                  className: "ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors",
+                  style: wcCvdSafe
+                    ? { background: '#0072B2', color: '#ffffff', borderColor: '#56B4E9', minHeight: 36 }
+                    : { background: isHeaderSurfaceDark ? '#0f172a' : '#ffffff', color: isHeaderSurfaceDark ? '#f8fafc' : '#0f172a', borderColor: isHeaderSurfaceDark ? '#94a3b8' : '#64748b', minHeight: 36 }
+                }, (wcCvdSafe ? '\u2713 ' : '') + 'Colorblind Palette')
+              ),
+              wcCvdSafe && React.createElement("div", {
+                "data-watercycle-cvd-legend": "1",
+                role: "note",
+                "aria-label": 'Okabe-Ito water cycle flux arrows and reservoir states key with dash and symbol cues',
+                style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 8, padding: '6px 10px', borderRadius: 10, background: '#0f172a', border: '1.5px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+              },
+                [
+                  { k: 'evap', txt: '\u2191 Evaporation / Vapor (Dashed Arrow)', bg: '#E69F00', fg: '#0f172a' },
+                  { k: 'cond', txt: '\u25CF Condensation / Cloud (Dotted Ring)', bg: '#56B4E9', fg: '#0f172a' },
+                  { k: 'prec', txt: '\u25BC Precipitation (Solid Arrow)', bg: '#0072B2', fg: '#ffffff' },
+                  { k: 'run', txt: '\u25C6 Runoff & Ocean Reservoir (Solid Fill)', bg: '#009E73', fg: '#ffffff' },
+                  { k: 'inf', txt: '\u25A0 Groundwater / Infiltration (Dash-Dot)', bg: '#CC79A7', fg: '#0f172a' }
+                ].map(function(item) {
+                  return React.createElement("span", {
+                    key: item.k,
+                    style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.45)' }
+                  }, item.txt);
+                })
               ),
 
               // Round 4: readings, the cycle strip and the scenario presets sit behind one disclosure
@@ -42327,6 +42462,10 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               )
             ),
 
+            ),
+            investigation && renderInvestigation(),
+
+            React.createElement("div", { className: "wc-system-layout", "data-map-view": journeyView },
             React.createElement("div", {
               className: "wc-canvas-shell relative rounded-xl overflow-hidden shadow-lg mb-3 border-2 " + (isDark ? "border-slate-800/80" : "border-sky-300"),
               "data-watercycle-canvas-shell": "true",
@@ -42374,6 +42513,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
                 id: "wcCanvas",
                 className: "wc-canvas-element",
                 "data-watercycle-canvas": "true",
+                "data-wc-map-labels": wcHostedMap && !d.journeyActive ? String(!!d.wcMapLabels) : undefined,
                 "data-render-mode": journeyView === '2d' ? 'visual' : 'state-only',
                 "data-active-stage": resolvedStageId,
                 "data-water-phase-from": currentMatterEnergy.phaseFrom,
@@ -42817,6 +42957,82 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
             ),
 
+            React.createElement("div", { className: "wc-stage-rack flex flex-wrap gap-1.5 mb-3", role: "group", "data-watercycle-stage-rack": "true", "aria-label": t('stem.watercycle.water_cycle_stages', "Water cycle stages") },
+              React.createElement("span", { className: "wc-stage-rack-label" }, t('stem.watercycle.cycle_stages', "Cycle stages")),
+              STAGES.map(function (stage, stageIdx) {
+                // active-tab ink: pick near-black or white per stage color so white
+                // never sits on a light stage fill (e.g. evaporation amber #f59e0b = 2.15:1).
+                var _wcInk = (function (hex) {
+                  var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+                  var lin = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                  var L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+                  return ((L + 0.05) / 0.05) >= (1.05 / (L + 0.05)) ? '#0a0f1a' : '#ffffff';
+                })(stage.color);
+                // INACTIVE-chip ink for dark mode. An inactive chip paints the
+                // stage colour at ~15% over the dark panel and then writes the
+                // SAME colour on top, which only works for the bright stages:
+                // measured on the dark chip, condensation #64748b = 3.25:1,
+                // precipitation #3b82f6 = 4.03:1 and infiltration #92400e =
+                // 2.33:1 -- that last one is effectively unreadable. Lighten
+                // toward white until it clears 4.5:1, so the chip keeps its hue
+                // identity instead of being flattened to a generic grey.
+                // (The static contrast gate cannot see this: the colour is a
+                // variable, not a hex literal. It was found by looking.)
+                // Inactive chips paint the stage colour at ~15% over the dark
+                // panel and then write the SAME colour on top, which only works
+                // for the bright stages: on that ground infiltration #92400e
+                // measured 2.33:1, condensation 3.25 and precipitation 4.03.
+                // Compute the chip's own ground, then lighten the ink onto it.
+                // Both themes tint the chip with the stage's OWN hue and then
+                // write that same hue on top -- '25' (~14.5%) over the dark
+                // panel, '15' (~8.2%) over the white card. Light was the worse
+                // half and was missed first time round: transpiration measured
+                // 2.02:1, collection 2.42, precipitation 3.18 (axe, on the real
+                // rendered ground). Compute whichever ground applies, then let
+                // wcReadableInk move the ink away from it.
+                // Dark chips sit on the stage rack's translucent sky ground
+                // (rgba(8,47,73,.42), 09-29), lighter than the bare panel: precipitation
+                // fell to 4.32. Tint over that rack ground on the lighter host panel
+                // (#1e293b) so the ink clears on either dark panel.
+                var _wcChipBg = wcTintGround(stage.color, isDark ? 0.145 : 0.082, isDark, isDark ? [21, 44, 65] : null);
+                // Target 5.2, not 4.5: the chip ground is COMPUTED from the
+                // tint alpha, and the rendered value differs slightly (the
+                // panel behind is not pure white), which left precipitation
+                // at 4.45 and collection at 4.28 on a 4.5 target. The margin
+                // absorbs that estimation error instead of fitting one reading.
+                var _wcChipInk = wcReadableInk(stage.color, _wcChipBg, 5.2);
+                var isActive = (d.activeStage || 'evaporation') === stage.id;
+                var isViewed = !!(d.stagesViewed && d.stagesViewed[stage.id]);
+                var isCausalStage = wcCausalStageIds.indexOf(stage.id) >= 0;
+                var shortcut = (stageIdx + 1).toString();
+                return React.createElement("button", { type: 'button',
+                  "aria-label": "Stage " + shortcut + ": " + stage.label + (isActive ? " (selected)" : "") + (isViewed ? " (visited)" : " (not yet visited)") + (isCausalStage ? " (affected by current scenario)" : ""),
+                  "aria-pressed": isActive,
+                  key: stage.id,
+                  "data-causal-stage": isCausalStage ? "true" : "false",
+                  "data-stage-viewed": String(isViewed),
+                  onClick: function () {
+                    selectStage(stage.id);
+                    if (typeof announceToSR === 'function') announceToSR(stage.label + ' stage selected.');
+                    if (typeof canvasNarrate === 'function') {
+                      canvasNarrate('waterCycle', 'stage_select', {
+                        first: 'Selected ' + stage.label + ' stage. ' + (typeof selDesc === 'string' ? selDesc.substring(0, 80) : ''),
+                        repeat: stage.label + ' stage.',
+                        terse: stage.label + '.'
+                      }, { debounce: 500 });
+                    }
+                  },
+                  className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none inline-flex items-center gap-1.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isActive ? 'shadow-md' : 'border hover:opacity-80') + (isCausalStage ? ' wc-stage-causal' : ''),
+                  style: { backgroundColor: isActive ? stage.color : (isDark ? stage.color + '25' : stage.color + '15'), borderColor: stage.color, color: isActive ? _wcInk : _wcChipInk }
+                },
+                  React.createElement("span", { className: "inline-flex items-center justify-center w-4 h-4 rounded text-[0.625rem] font-bold " + (isActive ? "bg-white/25 text-white" : "bg-white/60"), "aria-hidden": "true" }, shortcut),
+                  isViewed && React.createElement("span", { className: "wc-stage-viewed-mark", "aria-hidden": "true" }, "\u2713"),
+                  React.createElement("span", null, React.createElement("span", { className: "wc-stage-symbol", "aria-hidden": "true" }, stage.emoji + " "), stage.label));
+              })
+            ),
+
+            ),
+
             React.createElement("div", {
               className: "wc-canvas-guide",
               id: "wcCanvasGuideDescription",
@@ -42873,6 +43089,9 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               ),
               React.createElement("span", { className: "wc-canvas-guide-depiction", "data-vapor-guidance": wcCanvasGuideHasVapor ? "visible" : "not-applicable" },
                 wcCanvasGuideHasVapor && React.createElement("span", null, __alloT('stem.watercycle.diagram_guide_vapor_note', 'Water vapor is invisible; drawn marks trace its path.'))
+              ),
+              journeyView === '2d' && React.createElement("span", { className: "wc-surface-water", style: { flex: "1 1 100%", fontSize: "0.875rem", lineHeight: 1.5 } },
+                t('stem.watercycle.map_surface_water', "Water covers about 71% of Earth’s surface. About 97% of Earth’s water is salt water.")
               ),
               journeyView === '2d' && React.createElement("button", {
                 type: "button",
@@ -43177,81 +43396,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               )
             ),
 
-            React.createElement("div", { className: "wc-stage-rack flex flex-wrap gap-1.5 mb-3", role: "group", "data-watercycle-stage-rack": "true", "aria-label": t('stem.watercycle.water_cycle_stages', "Water cycle stages") },
-              React.createElement("span", { className: "wc-stage-rack-label" }, t('stem.watercycle.cycle_stages', "Cycle stages")),
-              STAGES.map(function (stage, stageIdx) {
-                // active-tab ink: pick near-black or white per stage color so white
-                // never sits on a light stage fill (e.g. evaporation amber #f59e0b = 2.15:1).
-                var _wcInk = (function (hex) {
-                  var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-                  var lin = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-                  var L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-                  return ((L + 0.05) / 0.05) >= (1.05 / (L + 0.05)) ? '#0a0f1a' : '#ffffff';
-                })(stage.color);
-                // INACTIVE-chip ink for dark mode. An inactive chip paints the
-                // stage colour at ~15% over the dark panel and then writes the
-                // SAME colour on top, which only works for the bright stages:
-                // measured on the dark chip, condensation #64748b = 3.25:1,
-                // precipitation #3b82f6 = 4.03:1 and infiltration #92400e =
-                // 2.33:1 -- that last one is effectively unreadable. Lighten
-                // toward white until it clears 4.5:1, so the chip keeps its hue
-                // identity instead of being flattened to a generic grey.
-                // (The static contrast gate cannot see this: the colour is a
-                // variable, not a hex literal. It was found by looking.)
-                // Inactive chips paint the stage colour at ~15% over the dark
-                // panel and then write the SAME colour on top, which only works
-                // for the bright stages: on that ground infiltration #92400e
-                // measured 2.33:1, condensation 3.25 and precipitation 4.03.
-                // Compute the chip's own ground, then lighten the ink onto it.
-                // Both themes tint the chip with the stage's OWN hue and then
-                // write that same hue on top -- '25' (~14.5%) over the dark
-                // panel, '15' (~8.2%) over the white card. Light was the worse
-                // half and was missed first time round: transpiration measured
-                // 2.02:1, collection 2.42, precipitation 3.18 (axe, on the real
-                // rendered ground). Compute whichever ground applies, then let
-                // wcReadableInk move the ink away from it.
-                // Dark chips sit on the stage rack's translucent sky ground
-                // (rgba(8,47,73,.42), 09-29), lighter than the bare panel: precipitation
-                // fell to 4.32. Tint over that rack ground on the lighter host panel
-                // (#1e293b) so the ink clears on either dark panel.
-                var _wcChipBg = wcTintGround(stage.color, isDark ? 0.145 : 0.082, isDark, isDark ? [21, 44, 65] : null);
-                // Target 5.2, not 4.5: the chip ground is COMPUTED from the
-                // tint alpha, and the rendered value differs slightly (the
-                // panel behind is not pure white), which left precipitation
-                // at 4.45 and collection at 4.28 on a 4.5 target. The margin
-                // absorbs that estimation error instead of fitting one reading.
-                var _wcChipInk = wcReadableInk(stage.color, _wcChipBg, 5.2);
-                var isActive = (d.activeStage || 'evaporation') === stage.id;
-                var isViewed = !!(d.stagesViewed && d.stagesViewed[stage.id]);
-                var isCausalStage = wcCausalStageIds.indexOf(stage.id) >= 0;
-                var shortcut = (stageIdx + 1).toString();
-                return React.createElement("button", { type: 'button',
-                  "aria-label": "Stage " + shortcut + ": " + stage.label + (isActive ? " (selected)" : "") + (isViewed ? " (visited)" : " (not yet visited)") + (isCausalStage ? " (affected by current scenario)" : ""),
-                  "aria-pressed": isActive,
-                  key: stage.id,
-                  "data-causal-stage": isCausalStage ? "true" : "false",
-                  "data-stage-viewed": String(isViewed),
-                  onClick: function () {
-                    selectStage(stage.id);
-                    if (typeof announceToSR === 'function') announceToSR(stage.label + ' stage selected.');
-                    if (typeof canvasNarrate === 'function') {
-                      canvasNarrate('waterCycle', 'stage_select', {
-                        first: 'Selected ' + stage.label + ' stage. ' + (typeof selDesc === 'string' ? selDesc.substring(0, 80) : ''),
-                        repeat: stage.label + ' stage.',
-                        terse: stage.label + '.'
-                      }, { debounce: 500 });
-                    }
-                  },
-                  className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all motion-reduce:transition-none inline-flex items-center gap-1.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isActive ? 'shadow-md' : 'border hover:opacity-80') + (isCausalStage ? ' wc-stage-causal' : ''),
-                  style: { backgroundColor: isActive ? stage.color : (isDark ? stage.color + '25' : stage.color + '15'), borderColor: stage.color, color: isActive ? _wcInk : _wcChipInk }
-                },
-                  React.createElement("span", { className: "inline-flex items-center justify-center w-4 h-4 rounded text-[0.625rem] font-bold " + (isActive ? "bg-white/25 text-white" : "bg-white/60"), "aria-hidden": "true" }, shortcut),
-                  isViewed && React.createElement("span", { className: "wc-stage-viewed-mark", "aria-hidden": "true" }, "\u2713"),
-                  React.createElement("span", null, stage.emoji + " " + stage.label));
-              })
-            ),
-
-React.createElement("div", {
+            React.createElement("div", {
               className: "wc-stage-focus" + " wc-live-transfer" + (isDark ? " is-dark" : "") + (isContrast ? " is-contrast" : ""),
               "data-lt-process": wcLiveTransfer.id,
               id: "wcStageFocusDescription",

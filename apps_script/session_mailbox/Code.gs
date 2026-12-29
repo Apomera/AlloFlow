@@ -7,12 +7,16 @@
  * What it stores, where:
  *  - Live messages and documents: bounded Apps Script CacheService entries,
  *    eligible for early eviction and expiring within 45 minutes to 6 hours.
- *  - Session markers/secrets: an absolute 6-hour access window. Persistent
+ *  - Session markers/secrets: up to 6 hours. Packets requests the chosen
+ *    lesson window for its message parts and returns. Persistent
  *    markers and cached session data are removed on close or pruning paths;
  *    this is not a scheduled physical-deletion guarantee.
  *  - Homework packs and completed submission JSON: files in the owner's
  *    "AlloFlow Class Mailbox" Drive folder, plus submissions-index.json
- *    listing the submissions for the owner's AlloFlow. Delete them any time.
+ *    listing the submissions for the owner's AlloFlow. The Full manifest
+ *    uses drive.file. Existing mailboxes need mailbox_folder_id in Script
+ *    properties. Run testMailboxDrive as the owner before using real work.
+ *    The optional teacher credential note requires saveMailboxRecoveryNote.
  *
  * Access model (capability tokens, no student logins):
  *  - admin token: required for teacher broadcasts, full class state, session
@@ -26,7 +30,7 @@
  * Apps Script cannot answer). GET on the /exec URL shows a human status line.
  */
 
-var VERSION = 35;
+var VERSION = 36;
 // Optional pre-generated admin token injected by AlloFlow when a teacher clicks
 // "Copy script code". Stored into ScriptProperties on the first authenticated
 // request if no 'admin' property exists yet; public HTTP requests still cannot
@@ -162,6 +166,7 @@ function doPost(e) {
     return handle(p);
   } catch (err) {
     if (err && err.code === 'mailbox-session-busy') return out({ ok: false, e: 'busy' });
+    if (err && /^drive-[a-z]+$/.test(err.code || '')) return out({ ok: false, e: err.code });
     return out({ ok: false, e: 'server' });
   }
 }
@@ -234,11 +239,12 @@ function configureMailboxOwner_(rotate) {
       throw new Error('Close active sessions before rotating the token, or wait for their six-hour access window to end.');
     }
     if (!token || rotate) {
-      token = newToken();
+      var firstEnrollment = !token;
+      token = !rotate && isToken(PRECONFIGURED_ADMIN_TOKEN, 24, 96) ? PRECONFIGURED_ADMIN_TOKEN : newToken();
       props.setProperty('admin', token);
+      if (firstEnrollment && !props.getProperty('mailbox_folder_id')) props.setProperty('mailbox_new_folder', '1');
     }
     props.setProperty('admin_owner_email', owner);
-    saveTokenNote(token);
     return 'Owner setup complete. Copy admin from Project Settings > Script properties into the AlloFlow Admin token field. Keep it private.';
   } finally { lock.releaseLock(); }
 }
@@ -270,7 +276,7 @@ function actorRateKey(code, actor, kind) {
 
 function handle(p) {
   var a = String(p.a || '');
-  if (a === 'hello') return out({ ok: true, v: VERSION, activities: SUPPORTED_ACTIVITY_TYPES.slice(), delivery: SUPPORTED_DELIVERY.slice(), t: Date.now() });
+  if (a === 'hello') return out({ ok: true, v: VERSION, activities: SUPPORTED_ACTIVITY_TYPES.slice(), delivery: mailboxDelivery_(), driveCheck: 1, submissionPages: 1, t: Date.now() });
 
   var props = PropertiesService.getScriptProperties();
   if (a === 'claim') {
@@ -284,6 +290,7 @@ function handle(p) {
     admin = PRECONFIGURED_ADMIN_TOKEN;
     if (mbTimingSafeEq_(p.admin, admin)) {
       props.setProperty('admin', admin);
+      props.setProperty('mailbox_new_folder', '1');
     }
   }
   var isAdmin = !!(admin && mbTimingSafeEq_(p.admin, admin));
@@ -292,12 +299,9 @@ function handle(p) {
     return out({ ok: false, e: errCode || 'not-admin' });
   }
 
-  // Cheap ownership check so a reconnecting teacher can validate a pasted
-  // admin token. On success it also (re)writes the Drive token note, so
-  // deployments claimed before v3 gain the backup file.
+  // Signing in must not create a copy of the teacher credential in Drive.
   if (a === 'auth') {
     if (!isAdmin && !rateCheck(cache, 'r:auth:fail', 30)) return out({ ok: false, e: 'rate-limited', retryAfterMs: 60000 });
-    if (isAdmin) saveTokenNote(admin);
     return out({ ok: true, admin: !!isAdmin, claimed: !!admin, t: Date.now() });
   }
 
@@ -319,7 +323,6 @@ function handle(p) {
       return { ok: true, admin: rotated, t: Date.now() };
     });
     if (!rotatedRes) return out({ ok: false, e: 'busy' });
-    if (rotatedRes.ok) saveTokenNote(rotatedRes.admin);
     return out(rotatedRes);
   }
   if (a === 'closeall') {
@@ -332,14 +335,18 @@ function handle(p) {
     if (!isAdmin) return denyAdmin_('not-admin');
     var code = String(p.c || '').toUpperCase();
     if (!/^[A-Z0-9]{4,8}$/.test(code) || !isToken(p.k)) return out({ ok: false, e: 'bad-request' });
+    var windowSec = p.packetSeconds === undefined ? 0 : Number(p.packetSeconds);
+    if (p.packetSeconds !== undefined && !(windowSec > 0 && windowSec <= SESSION_TTL_SEC && windowSec === Math.floor(windowSec))) return out({ ok: false, e: 'bad-request' });
     // A reused code must not resurface messages, documents, or signaling from
     // a previous class that happened to use the same short code.
     var opened = withSessionLifecycleLock(function() {
       clearSessionEphemeral(cache, code);
       cache.remove('s:' + code);
       var openedAt = Date.now();
-      props.setProperty('sess_' + code, String(p.k) + '|' + openedAt);
-      cacheSessionSecret(cache, code, { k: String(p.k), at: openedAt, expiresAt: openedAt + SESSION_TTL_SEC * 1000 }, openedAt);
+      var stored = String(p.k) + '|' + openedAt + (windowSec ? '|p' + windowSec : '');
+      props.setProperty('sess_' + code, stored);
+      if (windowSec) cache.put('n:' + code + ':up', '0', windowSec);
+      cacheSessionSecret(cache, code, sessionMarker(stored, openedAt), openedAt);
       return true;
     });
     if (!opened) return out({ ok: false, e: 'busy' });
@@ -369,10 +376,21 @@ function handle(p) {
     if (!actor) return out({ ok: false, e: 'denied' });
     if (a === 'end') {
       if (actor.role !== 'teacher') return out({ ok: false, e: 'not-admin' });
-      return closeSession(cache, props, sc) ? out({ ok: true }) : out({ ok: false, e: 'busy' });
+      var ended = withSessionLifecycleLock(function() {
+        var live = sessionMarker(props.getProperty('sess_' + sc), Date.now());
+        if (!live || live.k !== secret || (p.k !== undefined && p.k !== live.k)) return { ok: false, e: 'no-session' };
+        // Compare the final read and close under the same lock as send().
+        var latest = live.packetSeconds ? live.up : Number(cache.get('n:' + sc + ':up') || 0);
+        if (p.receivedThrough !== undefined && p.receivedThrough !== latest) {
+          return { ok: false, e: 'pending-returns' };
+        }
+        closeSessionLocked(cache, props, sc);
+        return { ok: true };
+      });
+      return out(ended || { ok: false, e: 'busy' });
     }
-    if (a === 'send') return send(cache, sc, p, actor);
-    return recv(cache, sc, p, actor);
+    if (a === 'send') return send(cache, sc, p, actor, props, secret);
+    return recv(cache, sc, p, actor, props);
   }
 
   // Session document store (v7): teacher and participant capabilities are
@@ -385,14 +403,14 @@ function handle(p) {
     var dactor = requestActor(p, dcode, dsecret, admin);
     if (!dactor) return out({ ok: false, e: 'denied' });
     if (a === 'dget') return docGet(cache, dcode, p, dactor);
-    return docWrite(cache, dcode, a, p, dactor);
+    return docWrite(cache, dcode, a, p, dactor, props, dsecret);
   }
 
   // Server-side session recovery (v5): the durable sess_<code> markers ARE
   // the teacher's open-session list (one admin owns this mailbox). Storage is
   // unavailable in the Gemini Canvas iframe, so the client cannot remember a
   // running session locally — it asks the server instead, authenticated by
-  // the admin token (recoverable from the Drive backup note). No manual code
+  // the admin token (recoverable from the owner's Script Properties). No manual code
   // re-entry needed after a refresh.
   if (a === 'mysessions') {
     if (!isAdmin) return denyAdmin_('not-admin');
@@ -411,6 +429,10 @@ function handle(p) {
     return out({ ok: true, sessions: sessions, t: Date.now() });
   }
 
+  if (a === 'checkdrive') {
+    if (!isAdmin) return denyAdmin_('not-admin');
+    return out(checkMailboxDrive_());
+  }
   if (a === 'putpack') {
     if (!isAdmin) return denyAdmin_('not-admin');
     return putPack(cache, p);
@@ -540,22 +562,27 @@ function validSessionWindow(value, now) {
   return value && typeof value.k === 'string' && isToken(value.k)
     && typeof value.at === 'number' && isFinite(value.at) && Math.floor(value.at) === value.at
     && value.at > 0 && value.at <= now
-    && value.expiresAt === value.at + SESSION_TTL_SEC * 1000
+    && value.expiresAt === value.at + (value.packetSeconds || SESSION_TTL_SEC) * 1000
+    && value.expiresAt <= value.at + SESSION_TTL_SEC * 1000
     && now < value.expiresAt;
 }
 
 function sessionMarker(stored, now) {
   if (typeof stored !== 'string') return null;
-  var match = /^([A-Za-z0-9_-]{10,96})\|([1-9][0-9]{0,15})$/.exec(stored);
+  var match = /^([A-Za-z0-9_-]{10,96})\|([1-9][0-9]{0,15})(?:\|p([1-9][0-9]{0,4})(?:\|([0-9]{1,9}))?)?$/.exec(stored);
   if (!match) return null;
   var at = Number(match[2]);
-  var marker = { k: match[1], at: at, expiresAt: at + SESSION_TTL_SEC * 1000 };
+  var marker = { k: match[1], at: at, expiresAt: at + Number(match[3] || SESSION_TTL_SEC) * 1000 };
+  if (match[3]) {
+    marker.packetSeconds = Number(match[3]);
+    marker.up = Number(match[4] || 0);
+  }
   return validSessionWindow(marker, now) ? marker : null;
 }
 
 function cacheSessionSecret(cache, code, marker, now) {
   var remaining = Math.floor((marker.expiresAt - now) / 1000);
-  if (remaining > 0) cache.put('s:' + code, JSON.stringify({ v: 1, k: marker.k, at: marker.at, expiresAt: marker.expiresAt }), Math.min(SESSION_TTL_SEC, remaining));
+  if (remaining > 0) cache.put('s:' + code, JSON.stringify({ v: 1, k: marker.k, at: marker.at, expiresAt: marker.expiresAt, packetSeconds: marker.packetSeconds }), Math.min(SESSION_TTL_SEC, remaining));
 }
 
 // Cache hits carry the original absolute deadline, never a new six-hour lease.
@@ -645,7 +672,7 @@ function normalizeParticipantMessage(value, uid) {
   }
   return null;
 }
-function send(cache, code, p, actor) {
+function send(cache, code, p, actor, props, secret) {
   var box = cleanBox(p.box);
   if (!box) return out({ ok: false, e: 'bad-box' });
   if ((actor.role === 'teacher' && box !== 'down') || (actor.role === 'participant' && box !== 'up')) {
@@ -661,22 +688,29 @@ function send(cache, code, p, actor) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(LIVE_WRITE_LOCK_MS)) return out({ ok: false, e: 'busy' });
   try {
+    var live = sessionMarker(props.getProperty('sess_' + code), Date.now());
+    if (!live || live.k !== secret) return out({ ok: false, e: 'no-session' });
+    var remaining = Math.max(1, Math.floor((live.expiresAt - Date.now()) / 1000));
     var limit = actor.role === 'teacher' ? RATE_LIMIT_MSGS : PARTICIPANT_WRITES_PER_MIN;
     if (!rateCheck(cache, actorRateKey(code, actor, 'send'), limit)) {
       return out({ ok: false, e: 'rate-limited', retryAfterMs: 60000 });
     }
     var nKey = 'n:' + code + ':' + box;
-    var next = (parseInt(cache.get(nKey), 10) || 0) + 1;
+    var countReturns = live.packetSeconds && box === 'up';
+    var next = (countReturns ? live.up : parseInt(cache.get(nKey), 10) || 0) + 1;
     var text = JSON.stringify({ i: next, f: from, t: Date.now(), v: value });
     if (text.length > MAX_MSG_CHARS) return out({ ok: false, e: 'too-big' });
     var slot = next % MESSAGE_RING_SIZE;
-    cache.put('m:' + code + ':' + box + ':' + slot, text, MESSAGE_TTL_SEC);
-    cache.put(nKey, String(next), SESSION_TTL_SEC);
+    // Retain only a count on the existing marker. Even simultaneous eviction
+    // of the cache counter and payload must be distinguishable from no returns.
+    if (countReturns) props.setProperty('sess_' + code, live.k + '|' + live.at + '|p' + live.packetSeconds + '|' + next);
+    cache.put('m:' + code + ':' + box + ':' + slot, text, live.packetSeconds ? remaining : Math.min(remaining, MESSAGE_TTL_SEC));
+    cache.put(nKey, String(next), remaining);
     return out({ ok: true, i: next });
   } finally { lock.releaseLock(); }
 }
 
-function recv(cache, code, p, actor) {
+function recv(cache, code, p, actor, props) {
   var requested = String(p.box || '');
   if ((actor.role === 'teacher' && requested !== 'up') || (actor.role === 'participant' && requested !== 'down')) {
     return out({ ok: false, e: 'denied' });
@@ -692,7 +726,15 @@ function recv(cache, code, p, actor) {
     var box = cleanBox(boxes[bi]);
     if (!box) continue;
     var since = parseInt(sinceList[bi], 10) || 0;
-    var latest = parseInt(cache.get('n:' + code + ':' + box), 10) || 0;
+    var count = cache.get('n:' + code + ':' + box);
+    var latest = parseInt(count, 10) || 0;
+    if (count === null && box === 'up' && props) {
+      var cached = cache.get('s:' + code);
+      if (!cached || cached.indexOf('"packetSeconds":') !== -1) {
+        var marker = sessionMarker(props.getProperty('sess_' + code), Date.now());
+        if (marker && marker.packetSeconds) latest = marker.up;
+      }
+    }
     if (latest - since > MESSAGE_RING_SIZE) since = latest - MESSAGE_RING_SIZE;
     var keys = [];
     for (var i = since + 1; i <= latest && keys.length < MAX_RECV_MSGS; i++) keys.push('m:' + code + ':' + box + ':' + (i % MESSAGE_RING_SIZE));
@@ -775,10 +817,10 @@ function readDocEnvelope(cache, code, p) {
   try { return JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { return null; }
 }
 
-function writeDocEnvelope(cache, code, p, env) {
+function writeDocEnvelope(cache, code, p, env, remaining) {
   var text = JSON.stringify(env);
   if (text.length > MAX_DOC_CHARS) return false;
-  cache.put('d:' + code + ':' + p, text, p === 's' ? SESSION_TTL_SEC : MESSAGE_TTL_SEC);
+  cache.put('d:' + code + ':' + p, text, Math.min(remaining || SESSION_TTL_SEC, p === 's' ? SESSION_TTL_SEC : MESSAGE_TTL_SEC));
   return true;
 }
 
@@ -1327,7 +1369,7 @@ function participantCanWritePeer(tok, actor, action, payload) {
   return true;
 }
 
-function docWrite(cache, code, action, p, actor) {
+function docWrite(cache, code, action, p, actor, props, secret) {
   var tok = cleanDocPath(p.p);
   if (!tok) return out({ ok: false, e: 'bad-path' });
   var updates = p.u;
@@ -1345,6 +1387,12 @@ function docWrite(cache, code, action, p, actor) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(LIVE_WRITE_LOCK_MS)) return out({ ok: false, e: 'busy' });
   try {
+    var remaining;
+    if (props && tok === 's' && action === 'dset') {
+      var live = sessionMarker(props.getProperty('sess_' + code), Date.now());
+      if (!live || live.k !== secret) return out({ ok: false, e: 'no-session' });
+      remaining = Math.max(1, Math.floor((live.expiresAt - Date.now()) / 1000));
+    }
     var limit = actor.role === 'teacher' ? RATE_LIMIT_MSGS : PARTICIPANT_WRITES_PER_MIN;
     if (!rateCheck(cache, actorRateKey(code, actor, 'doc'), limit)) {
       return out({ ok: false, e: 'rate-limited', retryAfterMs: 60000 });
@@ -1380,71 +1428,256 @@ function docWrite(cache, code, action, p, actor) {
         data = mergedData;
       }
       var env = { w: nextDocVersion(cache, code), d: data };
-      if (!writeDocEnvelope(cache, code, tok, env)) return out({ ok: false, e: 'too-big' });
+      if (!writeDocEnvelope(cache, code, tok, env, remaining)) return out({ ok: false, e: 'too-big' });
       if (peer) bumpDocIndex(cache, code, peer.col, peer.uid, env.w, false);
       return out({ ok: true, w: env.w, t: Date.now() });
     }
     if (!current || !current.d || typeof current.d !== 'object') return out({ ok: false, e: 'no-doc' });
     var patched = applyDocUpdates(current.d, updates);
     var env2 = { w: nextDocVersion(cache, code), d: patched };
-    if (!writeDocEnvelope(cache, code, tok, env2)) return out({ ok: false, e: 'too-big' });
+    if (!writeDocEnvelope(cache, code, tok, env2, remaining)) return out({ ok: false, e: 'too-big' });
     if (peer) bumpDocIndex(cache, code, peer.col, peer.uid, env2.w, false);
     var responseData = actor.role === 'participant' && tok === 's' ? projectSessionForParticipant(env2.d, actor.uid) : env2.d;
     return out({ ok: true, w: env2.w, d: responseData, t: Date.now() });
   } finally { lock.releaseLock(); }
 }
-function mbMakeDriveItemPrivate_(item) {
+// Full mailbox storage. Only the app-created files exposed by drive.file are
+// accessible. The root ID comes from Script Properties, never an HTTP request.
+var mbRootFolder_;
+var MB_FOLDER_MIME = 'application/vnd.google-apps.folder';
+var MB_FIELDS = 'id,name,mimeType,ownedByMe,shared,trashed,parents,createdTime,webViewLink';
+
+function mailboxDelivery_() {
+  var forms = false;
   try {
-    if (item && typeof item.setSharing === 'function' && typeof DriveApp !== 'undefined' && DriveApp.Access && DriveApp.Permission) {
-      item.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
-    }
-    if (item && typeof item.setShareableByEditors === 'function') {
-      item.setShareableByEditors(false);
-    }
-  } catch (aclErr) {}
-}
-function packFolder() {
-  var it = DriveApp.getFoldersByName(FOLDER_NAME);
-  if (it.hasNext()) return it.next();
-  var lock = (typeof LockService !== 'undefined' && LockService && LockService.getScriptLock) ? LockService.getScriptLock() : null;
-  if (lock) {
-    if (!lock.tryLock(5000)) throw new Error('Mailbox folder initialization is busy; retry shortly.');
-    try {
-      var it2 = DriveApp.getFoldersByName(FOLDER_NAME);
-      if (it2.hasNext()) return it2.next();
-      var lockedFolder = DriveApp.createFolder(FOLDER_NAME);
-      mbMakeDriveItemPrivate_(lockedFolder);
-      return lockedFolder;
-    } finally { lock.releaseLock(); }
-  }
-  var folder = DriveApp.createFolder(FOLDER_NAME);
-  mbMakeDriveItemPrivate_(folder);
-  return folder;
+    var scopes = ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL).getAuthorizedScopes();
+    forms = scopes.indexOf('https://www.googleapis.com/auth/forms') !== -1;
+  } catch (_) {}
+  return SUPPORTED_DELIVERY.filter(function(name) { return name !== 'form' || forms; });
 }
 
-// Keep a copy of the admin token as a file in the OWNER's Drive folder, so a
-// teacher who loses it (new device, fresh Canvas) can always recover it from
-// Drive instead of spelunking Script Properties. The file lives in the
-// owner's private Drive — the web app never serves it to callers; handing it
-// out on request would make the token protect nothing.
-function saveTokenNote(token) {
+function mbDriveError_(reason, status) {
+  var err = new Error(reason);
+  err.code = reason;
+  err.status = status;
+  return err;
+}
+
+function mbDriveRequest_(method, id, query, body, contentType) {
+  if (id && !/^[A-Za-z0-9_-]{1,200}$/.test(id)) throw mbDriveError_('drive-folder');
+  var path = (query.uploadType ? '/upload' : '') + '/drive/v3/files' + (id ? '/' + id : '');
+  var params = Object.keys(query).map(function(key) {
+    return key + '=' + encodeURIComponent(String(query[key]));
+  }).join('&');
+  var options = { method: method, followRedirects: false, muteHttpExceptions: true };
+  if (body !== undefined) {
+    options.contentType = contentType || 'application/json; charset=UTF-8';
+    options.payload = contentType ? body : JSON.stringify(body);
+  }
+  var response;
   try {
-    var name = 'ADMIN-TOKEN (do not share).txt';
-    var body = 'AlloFlow Class Mailbox admin token — treat it like a password:\n\n'
-      + token + '\n\n'
-      + 'Paste it into AlloFlow (Live class without accounts -> Admin token field)\n'
-      + 'when reconnecting from a new device or a fresh Canvas paste.\n\n'
-      + 'To replace it: close active sessions, then run rotateMailboxOwnerToken\n'
-      + 'in the Apps Script editor as the deploying owner. Paste the replacement\n'
-      + 'admin token from Script properties into AlloFlow.';
-    var folder = packFolder();
-    var it = folder.getFilesByName(name);
-    var tokenFile = it.hasNext() ? it.next().setContent(body) : folder.createFile(name, body, 'text/plain');
+    options.headers = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+    response = UrlFetchApp.fetch('https://www.googleapis.com' + path + (params ? '?' + params : ''), options);
+  } catch (_) { throw mbDriveError_('drive-unreachable'); }
+  var status = response.getResponseCode();
+  var text = response.getContentText();
+  if (status < 200 || status >= 300) {
+    // Do not send Google's error text (which can include file IDs) to callers.
+    var reason = status === 404 ? 'drive-folder' : status === 401 || status === 403 ? 'drive-permission' : 'drive-error';
+    if (status === 403 && /accessNotConfigured|SERVICE_DISABLED/.test(text)) reason = 'drive-disabled';
+    if (status === 429 || /rateLimitExceeded|userRateLimitExceeded/.test(text)) reason = 'drive-busy';
+    if (/storageQuotaExceeded/.test(text)) reason = 'drive-full';
+    throw mbDriveError_(reason, status);
+  }
+  if (query.alt === 'media') return text;
+  if (!text && method === 'delete') return {};
+  try { return JSON.parse(text, function(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
+  catch (_) { throw mbDriveError_('drive-error'); }
+}
+
+function mbPrivateItem_(meta, parent, folder) {
+  if (!meta || !/^[A-Za-z0-9_-]{1,200}$/.test(meta.id || '') || !meta.mimeType
+      || (meta.mimeType === MB_FOLDER_MIME) !== folder || meta.ownedByMe !== true
+      || meta.shared !== false || meta.trashed !== false
+      || (parent && (!Array.isArray(meta.parents) || meta.parents.indexOf(parent) === -1))) {
+    throw mbDriveError_('drive-folder');
+  }
+  return meta;
+}
+
+function mbDriveUpload_(bytes, sourceMime, name, targetMime, parent, submissionSource) {
+  var boundary = 'alloflow-' + Utilities.getUuid();
+  var meta = { name: name, mimeType: targetMime, parents: [parent] };
+  // Tag just the server-verified assignment or session ID. A rescan can
+  // restore a class filter without downloading every student's answers.
+  if (submissionSource) meta.appProperties = { mailboxSource: submissionSource };
+  var contentMime = /^text\//i.test(sourceMime) && sourceMime.indexOf('charset=') === -1 ? (sourceMime + '; charset=UTF-8') : sourceMime;
+  var head = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
+    + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: ' + contentMime + '\r\n\r\n';
+  var tail = '\r\n--' + boundary + '--\r\n';
+  var payload = Utilities.newBlob(head).getBytes().concat(bytes, Utilities.newBlob(tail).getBytes());
+  var created = mbDriveRequest_('post', '', { uploadType: 'multipart', fields: MB_FIELDS }, payload, 'multipart/related; boundary=' + boundary);
+  return mbPrivateItem_(created, parent, false);
+}
+
+function mbDriveFile_(meta, parent) {
+  mbPrivateItem_(meta, parent, false);
+  return {
+    getId: function() { return meta.id; },
+    getName: function() { return meta.name; },
+    getSubmissionSource: function() { return meta.appProperties && meta.appProperties.mailboxSource; },
+    getDateCreated: function() { return new Date(meta.createdTime); },
+    getUrl: function() { return meta.webViewLink || ('https://drive.google.com/open?id=' + meta.id); },
+    getBlob: function() {
+      return { getDataAsString: function() { return mbDriveRequest_('get', meta.id, { alt: 'media' }); } };
+    },
+    setContent: function(text) {
+      var updated = mbDriveRequest_('patch', meta.id, { uploadType: 'media', fields: MB_FIELDS },
+        Utilities.newBlob(String(text)).getBytes(), meta.mimeType);
+      mbPrivateItem_(updated, parent, false);
+      return this;
+    },
+    setTrashed: function() { mbDriveRequest_('patch', meta.id, { fields: 'id' }, { trashed: true }); }
+  };
+}
+
+// Fetch Drive list pages lazily, so a time-limited submission scan can stop
+// without loading the whole folder. Names used for lookups are script-generated.
+function mbDriveFiles_(parent, name, folders, submissionsOnly) {
+  var q = "'" + parent + "' in parents and trashed = false and 'me' in owners and mimeType "
+    + (folders ? '=' : '!=') + " '" + MB_FOLDER_MIME + "'";
+  if (name) q += " and name = '" + name.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+  if (submissionsOnly) q += " and name contains 'submission-'";
+  var list = [], page = '', index = 0, first = true;
+  var visited = Object.create(null);
+  function hasNext() {
+    while ((first || page) && (name || index >= list.length)) {
+      var query = { q: q, spaces: 'drive', fields: 'nextPageToken,incompleteSearch,files(' + MB_FIELDS + (submissionsOnly ? ',appProperties' : '') + ')', pageSize: name ? 2 : 100 };
+      if (page) query.pageToken = page;
+      var result = mbDriveRequest_('get', '', query);
+      if (!result || !Array.isArray(result.files) || result.incompleteSearch) throw mbDriveError_('drive-error');
+      page = result.nextPageToken || '';
+      if (page && (typeof page !== 'string' || visited[page])) throw mbDriveError_('drive-error');
+      if (page) visited[page] = true;
+      // A continuation token alone does not prove that two files matched.
+      // Finish an exact-name query before returning the only match. Keep
+      // submission scans lazy so the time-limited reader can stop early.
+      list = name ? list.concat(result.files) : result.files;
+      first = false;
+      index = 0;
+      if (name && list.length > 1) throw mbDriveError_('drive-duplicate');
+    }
+    return index < list.length;
+  }
+  return { hasNext: hasNext, next: function() {
+    if (!hasNext()) throw mbDriveError_('drive-error');
+    var item = mbPrivateItem_(list[index++], parent, folders);
+    if (name && item.name !== name) throw mbDriveError_('drive-error');
+    return folders ? mbDriveFolder_(item) : mbDriveFile_(item, parent);
+  } };
+}
+
+function mbDriveFolder_(meta) {
+  var id = mbPrivateItem_(meta, '', true).id;
+  return {
+    getId: function() { return id; },
+    getFilesByName: function(name) { return mbDriveFiles_(id, name, false); },
+    getFoldersByName: function(name) { return mbDriveFiles_(id, name, true); },
+    getFiles: function() { return mbDriveFiles_(id, '', false); },
+    searchFiles: function() { return mbDriveFiles_(id, '', false, true); },
+    createFolder: function(name) {
+      var folder = mbDriveRequest_('post', '', { fields: MB_FIELDS }, { name: name, mimeType: MB_FOLDER_MIME, parents: [id] });
+      return mbDriveFolder_(mbPrivateItem_(folder, id, true));
+    },
+    createFile: function(name, text, mime, submissionSource) {
+      var blob = typeof name === 'string' ? Utilities.newBlob(text, mime, name) : name;
+      var type = blob.getContentType();
+      var file = mbDriveUpload_(blob.getBytes(), type, blob.getName(), type.split(';')[0], id, submissionSource);
+      return mbDriveFile_(file, id);
+    }
+  };
+}
+
+// Never select a folder by its display name. A fresh project creates one
+// private root. Older deployments must deliberately bind their existing ID.
+function packFolder() {
+  if (mbRootFolder_) return mbRootFolder_;
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('mailbox_folder_id');
+  if (!id) {
+    var lock = LockService.getScriptLock();
+    var alreadyLocked = lock.hasLock();
+    if (!alreadyLocked && !lock.tryLock(5000)) throw mbDriveError_('drive-busy');
     try {
-      tokenFile.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
-      if (typeof tokenFile.setShareableByEditors === 'function') tokenFile.setShareableByEditors(false);
-    } catch (aclErr) {}
-  } catch (e) { /* best-effort: never block claim/auth on Drive hiccups */ }
+      id = props.getProperty('mailbox_folder_id');
+      if (!id) {
+        if (props.getProperty('mailbox_new_folder') !== '1') throw mbDriveError_('drive-migration');
+        var created = mbDriveRequest_('post', '', { fields: MB_FIELDS }, { name: FOLDER_NAME, mimeType: MB_FOLDER_MIME });
+        id = mbPrivateItem_(created, '', true).id;
+        props.setProperty('mailbox_folder_id', id);
+        props.deleteProperty('mailbox_new_folder');
+      }
+    } finally { if (!alreadyLocked) lock.releaseLock(); }
+  }
+  if (!/^[A-Za-z0-9_-]{1,200}$/.test(id) || id === 'root') throw mbDriveError_('drive-folder');
+  var meta = mbPrivateItem_(mbDriveRequest_('get', id, { fields: MB_FIELDS }), '', true);
+  if (meta.id !== id) throw mbDriveError_('drive-folder');
+  mbRootFolder_ = mbDriveFolder_(meta);
+  return mbRootFolder_;
+}
+
+// Editor-only opt-in for an older project with no files to migrate.
+function startNewMailboxFolder() {
+  requireMailboxOwner_();
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('mailbox_folder_id')) throw new Error('A mailbox folder is already connected.');
+  if (!props.getProperty('admin')) throw new Error('Run setupMailboxOwner first.');
+  props.setProperty('mailbox_new_folder', '1');
+  packFolder();
+  return 'Private folder created. Run the Drive test before sharing links.';
+}
+
+// Editor-only, on demand. Authentication and rotation never write credentials.
+function saveMailboxRecoveryNote() {
+  requireMailboxOwner_();
+  var token = PropertiesService.getScriptProperties().getProperty('admin');
+  if (!isToken(token, 24, 96)) throw new Error('Run setupMailboxOwner first.');
+  var body = 'AlloFlow Class Mailbox teacher token. Keep this file private.\n\n' + token
+    + '\n\nSaved ' + new Date().toISOString() + '. After a rotation, replace this note using saveMailboxRecoveryNote.';
+  replacePackFileV7('ADMIN-TOKEN (do not share).txt', body, 'text/plain');
+  return 'Private recovery note saved. Replace it if you rotate the teacher token.';
+}
+
+function checkMailboxDrive_() {
+  var testFile, failure = '';
+  try {
+    var folder = packFolder();
+    var marker = 'AlloFlow temporary check ' + Utilities.getUuid();
+    var name = 'alloflow-check-' + Utilities.getUuid() + '.txt';
+    testFile = folder.createFile(name, marker, 'text/plain');
+    if (testFile.getBlob().getDataAsString() !== marker) throw mbDriveError_('drive-read');
+    // A folder visible by ID alone is insufficient for pack and inbox lookups.
+    var found = folder.getFilesByName(name);
+    if (!found.hasNext() || found.next().getId() !== testFile.getId()) throw mbDriveError_('drive-read');
+  } catch (err) {
+    failure = /^drive-[a-z]+$/.test(err.code || '') ? err.code : 'drive-error';
+  } finally {
+    if (testFile) {
+      try {
+        // Only the disposable file returned by this invocation's create request.
+        mbDriveRequest_('delete', testFile.getId(), {});
+      } catch (_) { failure = 'drive-cleanup'; }
+    }
+  }
+  if (failure) return { ok: false, e: failure, drive: false };
+  return { ok: true, drive: true, forms: mailboxDelivery_().indexOf('form') !== -1 };
+}
+
+function testMailboxDrive() {
+  requireMailboxOwner_();
+  var result = checkMailboxDrive_();
+  if (!result.ok) throw new Error('Mailbox storage check failed (' + result.e + '). See the setup guide.');
+  return 'Drive write, read, lookup and cleanup verified.';
 }
 
 function findPackFile(id) {
@@ -2996,14 +3229,16 @@ function putSubmission(cache, props, p, admin) {
     var safeName = String(payload.studentName || 'Student').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'Student';
     var stamp = Utilities.formatDate ? Utilities.formatDate(new Date(), 'UTC', 'yyyyMMdd-HHmmss') : String(Date.now());
     var filename = 'submission-' + safeName + '-' + stamp + '-' + sid.slice(-8) + '.json';
-    var createdSubFile = packFolder().createFile(filename, JSON.stringify(payload, null, 2), 'application/json');
-    mbMakeDriveItemPrivate_(createdSubFile);
-    // Best effort: a file the index misses is still found by a rescan.
+    packFolder().createFile(filename, JSON.stringify(payload, null, 2), 'application/json', sourceId);
+    // The file is already in Drive. If the index update fails, signal the
+    // next listing to rescan without retaining any names in properties.
     try {
       var sidx = readSubmissionIndex() || { v: 1, items: [] };
       sidx.items.push({ n: filename, at: Date.now(), kind: sourceKind, src: sourceId });
       writeSubmissionIndex(sidx);
-    } catch (idxErr) {}
+    } catch (idxErr) {
+      try { props.setProperty('mailbox_index_pending', '1'); } catch (_) {}
+    }
     for (var r = 1; r <= of; r++) cache.remove(cachePrefix + r);
     var receipt = { ok: true, filename: filename, sourceKind: sourceKind, receivedAt: payload.mailboxReceipt.receivedAt };
     cache.put(receiptKey, JSON.stringify(receipt), UPLOAD_TTL_SEC);
@@ -3024,14 +3259,21 @@ var SUBMISSION_NAME_RE = /^submission-[A-Za-z0-9_-]{1,120}\.json$/;
 function readSubmissionIndex() {
   var file = findNamedPackFileV7(SUBMISSION_INDEX);
   if (!file) return null;
+  // Treat a failed read differently from an absent file. Rebuilding over
+  // a transient Drive error would lose assignments and collected flags.
+  var raw = file.getBlob().getDataAsString();
   try {
-    var idx = JSON.parse(file.getBlob().getDataAsString(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
-    return idx && Array.isArray(idx.items) ? idx : null;
-  } catch (e) { return null; }
+    var idx = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    if (idx && Array.isArray(idx.items)) return idx;
+  } catch (_) {}
+  throw mbDriveError_('drive-index');
 }
 
 function writeSubmissionIndex(idx) {
-  if (idx.items.length > SUBMISSION_INDEX_MAX) idx.items = idx.items.slice(idx.items.length - SUBMISSION_INDEX_MAX);
+  if (idx.items.length > SUBMISSION_INDEX_MAX) {
+    idx.limited = true;
+    idx.items = idx.items.slice(idx.items.length - SUBMISSION_INDEX_MAX);
+  }
   replacePackFileV7(SUBMISSION_INDEX, JSON.stringify(idx), 'application/json');
 }
 
@@ -3052,30 +3294,59 @@ function scanSubmissionFiles(idx) {
     known[name] = true;
     var at = 0;
     try { at = file.getDateCreated().getTime(); } catch (e2) {}
-    idx.items.push({ n: name, at: at, kind: '', src: '' });
+    var source = file.getSubmissionSource ? file.getSubmissionSource() : '';
+    var kind = typeof source === 'string' && /^PK-[0-9a-f-]{36}$/i.test(source) ? 'homework'
+      : typeof source === 'string' && /^[A-Z0-9]{4,8}$/.test(source) ? 'live' : '';
+    idx.items.push({ n: name, at: at, kind: kind, src: kind ? source : '' });
   }
   idx.items.sort(function(x, y) { return (x.at || 0) - (y.at || 0); });
   return true;
 }
 
 function listSubmissions(p) {
+  var sources = null;
+  if (p.srcs !== undefined) {
+    if (!Array.isArray(p.srcs) || !p.srcs.length || p.srcs.length > SUBMISSION_LIST_MAX
+        || !p.srcs.every(function(s) { return typeof s === 'string' && /^PK-[0-9a-f-]{36}$/i.test(s); })) {
+      return out({ ok: false, e: 'bad-request' });
+    }
+    sources = Object.create(null);
+    p.srcs.forEach(function(s) { sources[s] = true; });
+  }
+  if (p.before !== undefined && (typeof p.before !== 'string' || !SUBMISSION_NAME_RE.test(p.before))) return out({ ok: false, e: 'bad-request' });
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return out({ ok: false, e: 'busy' });
   var idx;
   var complete = true;
   try {
+    var props = PropertiesService.getScriptProperties();
+    var pending = props.getProperty('mailbox_index_pending');
     idx = readSubmissionIndex() || { v: 1, items: [] };
-    if (!idx.scannedAt || p.rescan) {
+    if (!idx.scannedAt || p.rescan || pending) {
       complete = scanSubmissionFiles(idx);
       if (complete) idx.scannedAt = Date.now();
+      else delete idx.scannedAt;
       writeSubmissionIndex(idx);
+      if (pending && complete) props.deleteProperty('mailbox_index_pending');
     }
   } finally { lock.releaseLock(); }
-  var wanted = idx.items.filter(function(item) { return p.all || !item.got; });
+  // Use the previous page's last filename as the boundary. New arrivals or
+  // marked items between requests cannot push earlier work out of view.
+  var end = idx.items.length;
+  if (p.before) {
+    end = idx.items.findIndex(function(item) { return item.n === p.before; });
+    if (end < 0) return out({ ok: false, e: 'stale-cursor' });
+  }
+  if (idx.limited) complete = false;
+  var wanted = idx.items.slice(0, end).filter(function(item) {
+    if (sources && !item.src) complete = false;
+    return (!sources || sources[item.src] === true) && (p.all || !item.got);
+  });
   var items = wanted.slice(-SUBMISSION_LIST_MAX).reverse().map(function(item) {
     return { n: item.n, at: item.at || 0, kind: item.kind || '', src: item.src || '', got: item.got || 0 };
   });
-  return out({ ok: true, items: items, more: Math.max(0, wanted.length - items.length), complete: complete, t: Date.now() });
+  var more = Math.max(0, wanted.length - items.length);
+  return out({ ok: true, items: items, more: more, next: more ? items[items.length - 1].n : '', complete: complete, t: Date.now() });
 }
 
 function getSubmission(p) {
@@ -3359,9 +3630,7 @@ function deliveryFolder() {
   try {
     var it2 = parent.getFoldersByName(DELIVERY_FOLDER_NAME);
     if (it2.hasNext()) return it2.next();
-    var lockedFolder = parent.createFolder(DELIVERY_FOLDER_NAME);
-    mbMakeDriveItemPrivate_(lockedFolder);
-    return lockedFolder;
+    return parent.createFolder(DELIVERY_FOLDER_NAME);
   } finally { lock.releaseLock(); }
 }
 
@@ -3435,39 +3704,6 @@ function decodeDeliveryBytes(p) {
 }
 
 // Multipart upload through the Drive REST API so Drive performs the DOCX /
-// PPTX / HTML -> native conversion server-side (DriveApp.createFile cannot
-// convert). The bearer token carries only the scopes this script was granted,
-// i.e. drive.file, so the call can create files but not read the Drive.
-function driveCreateConverted(bytes, sourceMime, name, targetMime, folderId) {
-  var boundary = 'alloflow-' + Utilities.getUuid();
-  var meta = { name: name, mimeType: targetMime, parents: [folderId] };
-  var contentMime = /^text\//i.test(sourceMime) && sourceMime.indexOf('charset=') === -1 ? (sourceMime + '; charset=UTF-8') : sourceMime;
-  var head = '--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'
-    + JSON.stringify(meta) + '\r\n--' + boundary + '\r\nContent-Type: ' + contentMime + '\r\n\r\n';
-  var tail = '\r\n--' + boundary + '--\r\n';
-  var payload = Utilities.newBlob(head).getBytes().concat(bytes, Utilities.newBlob(tail).getBytes());
-  var res;
-  try {
-    res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink', {
-      method: 'post',
-      contentType: 'multipart/related; boundary=' + boundary,
-      payload: payload,
-      headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-      muteHttpExceptions: true
-    });
-  } catch (err) {
-    return { e: 'drive-error', d: String((err && err.message) || err).slice(0, 200) };
-  }
-  var code = res.getResponseCode();
-  var body = {};
-  try { body = JSON.parse(res.getContentText() || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (err) {}
-  if (code < 200 || code >= 300 || !body.id) {
-    var detail = (body.error && body.error.message) || ('HTTP ' + code);
-    return { e: 'drive-error', d: String(detail).slice(0, 200), status: code };
-  }
-  return { id: body.id, url: body.webViewLink || ('https://drive.google.com/open?id=' + body.id), mime: body.mimeType || targetMime };
-}
-
 function deliverDocument(p) {
   var mime = String(p.mime || '').toLowerCase().split(';')[0].trim();
   if (!Object.prototype.hasOwnProperty.call(DELIVER_ALLOWED_MIMES, mime)) return out({ ok: false, e: 'bad-mime' });
@@ -3494,19 +3730,16 @@ function deliverDocument(p) {
     return out({ ok: false, e: 'drive-error', d: String((err && err.message) || err).slice(0, 200) });
   }
   if (target) {
-    var made = driveCreateConverted(deliveryBytes, mime, name, target, folder.getId());
-    if (made.e) return out({ ok: false, e: made.e, d: made.d, status: made.status });
     try {
-      if (typeof DriveApp !== 'undefined' && typeof DriveApp.getFileById === 'function') {
-        mbMakeDriveItemPrivate_(DriveApp.getFileById(made.id));
-      }
-    } catch (aclErr) {}
-    return out({ ok: true, id: made.id, url: made.url, name: name, mime: made.mime, converted: true, t: Date.now() });
+      var made = mbDriveUpload_(deliveryBytes, mime, name, target, folder.getId());
+      return out({ ok: true, id: made.id, url: made.webViewLink || ('https://drive.google.com/open?id=' + made.id), name: name, mime: made.mimeType, converted: true, t: Date.now() });
+    } catch (err) {
+      return out({ ok: false, e: 'drive-error', d: err.code || 'drive-error', status: err.status });
+    }
   }
   try {
     var blobMime = /^text\//i.test(mime) ? (mime + '; charset=UTF-8') : mime;
     var file = folder.createFile(Utilities.newBlob(deliveryBytes, blobMime, name));
-    mbMakeDriveItemPrivate_(file);
     return out({ ok: true, id: file.getId(), url: file.getUrl(), name: name, mime: mime, converted: false, t: Date.now() });
   } catch (err2) {
     return out({ ok: false, e: 'drive-error', d: String((err2 && err2.message) || err2).slice(0, 200) });
@@ -3514,14 +3747,53 @@ function deliverDocument(p) {
 }
 
 function formChoiceText(value) {
-  return String(value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  return (typeof value === 'string' || typeof value === 'number') ? String(value).replace(/\s+/g, ' ').trim() : '';
+}
+
+// Validate before creating anything. A shortened list changes the meaning of
+// numeric keys. Blank, duplicate or truncated choices cannot be graded safely.
+function mailboxFormChoices_(item, isQuiz) {
+  var raw = Array.isArray(item.options) ? item.options : [];
+  if (raw.length > MAX_FORM_CHOICES) return { error: 'Use up to ' + MAX_FORM_CHOICES + ' choices per question.' };
+  var options = raw.map(formChoiceText);
+  var key = item.answer != null ? item.answer : item.answers != null ? item.answers : item.correct;
+  var keys = !isQuiz || key == null ? [] : Array.isArray(key) ? key : [key];
+  if (isQuiz && Number(item.points) > 0 && !keys.length) {
+    return { error: 'Choose a correct answer for a graded question or set the points to zero.' };
+  }
+  if (options.length < 2 && !keys.length) return { options: [] };
+  if (options.length < 2 || options.some(function(label, i) { return !label || label.length > 200 || options.indexOf(label) !== i; })) {
+    return { error: 'Use distinct, nonempty choices up to 200 characters each.' };
+  }
+  var correct = [];
+  for (var i = 0; i < keys.length; i++) {
+    var index = typeof keys[i] === 'number' ? keys[i] : options.indexOf(formChoiceText(keys[i]));
+    if (!Number.isInteger(index) || index < 0 || index >= options.length || correct.indexOf(index) >= 0) {
+      return { error: 'The answer key must match each correct choice exactly once.' };
+    }
+    correct.push(index);
+  }
+  if (item.type !== 'checkbox' && correct.length > 1) return { error: 'Choose one correct answer or use checkboxes.' };
+  return { options: options, correct: correct };
 }
 
 function deliverForm(p) {
   var title = safeFileName(p.title, 'AlloFlow quiz');
-  var items = Array.isArray(p.items) ? p.items.slice(0, MAX_FORM_ITEMS) : [];
+  var items = Array.isArray(p.items) ? p.items : [];
   if (!items.length) return out({ ok: false, e: 'bad-request' });
+  if (items.length > MAX_FORM_ITEMS) return out({ ok: false, e: 'form-limit', d: 'Split this form into groups of up to ' + MAX_FORM_ITEMS + ' items.' });
   var isQuiz = p.quiz !== false;
+  var prepared = [];
+  for (var i = 0; i < items.length; i++) {
+    var row = items[i] || {};
+    var prompt = String(row.prompt || row.question || '').trim();
+    if (prompt.length > 500) return out({ ok: false, e: 'form-limit', d: 'Shorten question ' + (i + 1) + ' to 500 characters.' });
+    if (!row.type || row.type === 'mc' || row.type === 'checkbox') {
+      prepared[i] = mailboxFormChoices_(row, isQuiz);
+      if (prepared[i].error) return out({ ok: false, e: 'form-choices', d: 'Question ' + (i + 1) + '. ' + prepared[i].error });
+      if (!prompt && prepared[i].correct && prepared[i].correct.length) return out({ ok: false, e: 'form-choices', d: 'Enter a prompt for graded question ' + (i + 1) + '.' });
+    }
+  }
   var form;
   try {
     form = FormApp.create(title);
@@ -3536,7 +3808,7 @@ function deliverForm(p) {
     if (isQuiz) form.setIsQuiz(true);
     try { form.setCollectEmail(false); } catch (e1) {}
     try { form.setRequireLogin(false); } catch (e2) {}   // Workspace-only setter; students have no accounts
-    items.forEach(function (raw) {
+    items.forEach(function (raw, rowIndex) {
       var item = raw && typeof raw === 'object' ? raw : {};
       var type = String(item.type || 'mc');
       var prompt = String(item.prompt || item.question || '').trim().slice(0, 500);
@@ -3549,32 +3821,14 @@ function deliverForm(p) {
         return;
       }
       if (type === 'mc' || type === 'checkbox') {
-        var rawOptions = (Array.isArray(item.options) ? item.options : []).map(formChoiceText).filter(Boolean).slice(0, MAX_FORM_CHOICES);
-        var options = [];
-        var seenOpt = {};
-        var origToDedup = {};
-        rawOptions.forEach(function (optText, origIdx) {
-          if (!Object.prototype.hasOwnProperty.call(seenOpt, optText)) {
-            seenOpt[optText] = options.length;
-            options.push(optText);
-          }
-          origToDedup[origIdx] = seenOpt[optText];
-        });
+        var options = prepared[rowIndex].options;
         if (options.length < 2) return;
-        var answers = Array.isArray(item.answer) ? item.answer : [item.answer];
-        var correct = {};
-        answers.forEach(function (ans) {
-          if (typeof ans === 'number' && origToDedup[ans] !== undefined) correct[origToDedup[ans]] = 1;
-          else if (typeof ans === 'string') {
-            var idx = options.indexOf(formChoiceText(ans));
-            if (idx >= 0) correct[idx] = 1;
-          }
-        });
+        var correct = prepared[rowIndex].correct;
         var q = type === 'mc' ? form.addMultipleChoiceItem() : form.addCheckboxItem();
         q.setTitle(prompt);
         if (item.help) q.setHelpText(String(item.help).slice(0, 1000));
-        q.setChoices(options.map(function (text, i) { return q.createChoice(text, isQuiz && !!correct[i]); }));
-        if (isQuiz && points) q.setPoints(points);
+        q.setChoices(options.map(function (text, i) { return correct.length ? q.createChoice(text, correct.indexOf(i) >= 0) : q.createChoice(text); }));
+        if (correct.length && points) q.setPoints(points);
         if (item.required) q.setRequired(true);
         built++;
         return;
@@ -3583,25 +3837,29 @@ function deliverForm(p) {
       t.setTitle(prompt);
       if (item.help) t.setHelpText(String(item.help).slice(0, 1000));
       if (isQuiz && points) t.setPoints(points);
-      var hasAnswer = (typeof item.answer === 'string' && item.answer.trim()) || typeof item.answer === 'number' || typeof item.answer === 'boolean';
-      if (isQuiz && hasAnswer) {
-        // Forms cannot auto-grade free text from a script; keep the expected
-        // answer as feedback so the teacher grades it in one glance.
-        t.setGeneralFeedback(FormApp.createFeedback().setText('Expected: ' + String(item.answer).slice(0, 500)).build());
-      }
+      // Expected short answers and rubrics belong in the teacher's grading
+      // materials. Google Forms general feedback is visible to respondents.
       if (item.required) t.setRequired(true);
       built++;
     });
     if (built === 0) {
-      try { DriveApp.getFileById(form.getId()).setTrashed(true); } catch (trashErr0) {}
+      try { mbDriveRequest_('patch', form.getId(), { fields: 'id' }, { trashed: true }); } catch (trashErr0) {}
       return out({ ok: false, e: 'bad-request', d: 'No valid form items to build.', dropped: items.length });
     }
   } catch (err3) {
-    try { DriveApp.getFileById(form.getId()).setTrashed(true); } catch (trashErr) {}
+    try { mbDriveRequest_('patch', form.getId(), { fields: 'id' }, { trashed: true }); } catch (trashErr) {}
     return out({ ok: false, e: 'form-error', d: String((err3 && err3.message) || err3).slice(0, 200) });
   }
-  try { DriveApp.getFileById(form.getId()).moveTo(deliveryFolder()); } catch (err4) { /* stays in My Drive root */ }
-  return out({ ok: true, id: form.getId(), editUrl: form.getEditUrl(), url: form.getPublishedUrl(), items: built, dropped: Math.max(0, items.length - built), quiz: isQuiz, t: Date.now() });
+  var filed = false;
+  try {
+    var parent = deliveryFolder().getId();
+    var formFile = mbDriveRequest_('get', form.getId(), { fields: 'parents' });
+    var move = { addParents: parent, fields: 'id,parents' };
+    if (formFile.parents && formFile.parents.length) move.removeParents = formFile.parents.join(',');
+    var moved = mbDriveRequest_('patch', form.getId(), move, {});
+    filed = moved.parents && moved.parents.indexOf(parent) >= 0;
+  } catch (_) { /* Some projects may only have Forms access to this file. */ }
+  return out({ ok: true, filed: !!filed, id: form.getId(), editUrl: form.getEditUrl(), url: form.getPublishedUrl(), items: built, dropped: Math.max(0, items.length - built), quiz: isQuiz, t: Date.now() });
 }
 
 function fetchPageBlockedIpv4Parts_(parts) {

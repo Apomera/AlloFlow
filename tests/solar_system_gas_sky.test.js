@@ -70,8 +70,9 @@ describe('gas giant sky and Saturn ring arch', () => {
       expect(gasSky).toMatch(/gsGrad\.addColorStop\(0, '#0[0-9a-f]{5}'\)/);
       expect(source).toMatch(/if \(isGas && THREE\.sRGBEncoding !== undefined\) skyTex\.encoding = THREE\.sRGBEncoding;/);
       expect(source).toMatch(/if \(isGas\) skyMat\.fog = false;/);
-      expect(source).toMatch(/clTex\.encoding = THREE\.sRGBEncoding/);
-      expect(source).toMatch(/stormTex\.encoding = THREE\.sRGBEncoding/);
+      // Cloud colours are given as display colours, so the lit clouds turn them into light first.
+      expect(source.slice(source.indexOf('function solarCloudDeck('), source.indexOf('function solarBuildCloudscape('))).toMatch(/new THREE\.Color\(hex\)\.convertSRGBToLinear\(\)/);
+      expect(source, 'every cloud shader ends in the display colour space').toMatch(/'#include <tonemapping_fragment>', '#include <encodings_fragment>'/);
       // The look keys reach the sub and probe chase view, not only the pilot view.
       expect(source).toMatch(/camera\.lookAt\(playerPos\.x, playerPos\.y \+ \(isGas \? [\d.]+ : 0\) \+ Math\.tan\(pitch\) \* 6, playerPos\.z\);/);
     });

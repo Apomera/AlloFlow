@@ -126,7 +126,7 @@ function proveCommit(root, commit, files) {
   return commit;
 }
 
-function buildManifest({ root = ROOT, assets, publicRoot = path.join(root, 'desktop', 'web-app', 'public'), fallbackCommit = null } = {}) {
+function buildManifest({ root = ROOT, assets, publicRoot = path.join(root, 'desktop', 'web-app', 'public'), fallbackCommit = null, versioned = false } = {}) {
   root = path.resolve(root);
   publicRoot = path.resolve(publicRoot);
   const names = [...new Set(assets || discoverAssets(root))].map(assetPath).sort();
@@ -140,7 +140,18 @@ function buildManifest({ root = ROOT, assets, publicRoot = path.join(root, 'desk
       const mirror = readRegular(publicRoot, name);
       if (!source.equals(mirror)) throw new Error(`Root/public asset bytes differ: ${name}`);
       bytes[name] = source;
-      records[name] = Object.freeze({ integrity: 'sha384-' + createHash('sha384').update(source).digest('base64'), bytes: source.length });
+      const entry = { integrity: 'sha384-' + createHash('sha384').update(source).digest('base64'), bytes: source.length };
+      if (versioned) {
+        // Only top-level modules can move. A module using currentScript must
+        // resolve its siblings from the original URL supplied by the loader.
+        // The two document generators use currentScript in exported HTML,
+        // where it refers to the student's inline script and never to this file.
+        const text = source.toString('utf8');
+        const inlineOnly = name === 'doc_pipeline_browser_module.js' || name === 'doc_pipeline_module.js';
+        entry.versioned = /^[A-Za-z0-9_-]+_module\.js$/.test(name) && !/import\.meta\.url/.test(text)
+          && (!/currentScript/.test(text) || inlineOnly || text.includes('alloAssetUrl'));
+      }
+      records[name] = Object.freeze(entry);
     } catch (error) {
       errors.push(error.code === 'ENOENT' ? `Missing required root/public asset: ${name}` : error.message);
     }
@@ -148,7 +159,7 @@ function buildManifest({ root = ROOT, assets, publicRoot = path.join(root, 'desk
   if (errors.length) throw new Error(`Asset approval failed (${errors.length}):\n${errors.slice(0, 12).join('\n')}${errors.length > 12 ? '\nAdditional mismatches omitted' : ''}`);
   Object.freeze(records);
   const body = {
-    schemaVersion: 1, assets: records,
+    schemaVersion: versioned ? 2 : 1, assets: records,
     fallbackCommit: fallbackCommit === null ? null : proveCommit(root, fallbackCommit, bytes),
     allowDesktopRemoteFallback: false
   };
@@ -203,7 +214,7 @@ function assertHostCurrent({ root = ROOT, hostFile = 'desktop/web-app/src/App.js
   if (!absoluteHost.startsWith(root + path.sep)) throw new Error('Trusted host must stay inside the selected source root');
   const relativeHost = path.relative(root, absoluteHost).split(path.sep).join('/');
   const manifest = readEmbeddedManifest(readRegular(root, relativeHost).toString('utf8'));
-  const current = buildManifest({ root, fallbackCommit: manifest.fallbackCommit });
+  const current = buildManifest({ root, fallbackCommit: manifest.fallbackCommit, versioned: manifest.schemaVersion === 2 });
   if (canonical(current) !== canonical(manifest)) throw new Error('Trusted host delivery manifest is stale for current root/public bytes; regenerate it before building');
   return manifest;
 }
@@ -247,10 +258,15 @@ function run(argv = process.argv.slice(2)) {
     else if (arg.startsWith('--host=')) host = arg.slice(7);
     else throw new Error(`Unknown argument: ${arg}`);
   }
-  const manifest = buildManifest({ root, fallbackCommit });
+  if (host !== null && !HOST_FILES.includes(host)) throw new Error('Select a known canonical host or generated host mirror');
+  // A check must prove the released pin against Git, even if the caller did not
+  // repeat it. Only an explicit sync creates a new policy (local by default).
+  const manifest = host !== null && !sync ? assertHostCurrent({ root, hostFile: host }) : buildManifest({ root, fallbackCommit });
+  if (fallbackCommit !== null && manifest.fallbackCommit !== fallbackCommit) {
+    throw new Error('Release fallback commit differs from the requested revision');
+  }
   const block = buildHostBlock(manifest);
   if (host !== null) {
-    if (!HOST_FILES.includes(host)) throw new Error('Select a known canonical host or generated host mirror');
     const target = path.resolve(root, host);
     if (target === root || !target.startsWith(root + path.sep)) throw new Error('Host path must stay inside the selected root');
     const source = readRegular(root, host).toString('utf8');

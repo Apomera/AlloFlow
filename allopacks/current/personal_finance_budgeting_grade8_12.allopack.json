@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "pfb-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "pfb-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "pfb-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "pfb-visual-budget",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "pfb-visual-interest",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "pfb-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "pfb-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "pfb-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "pfb-faq",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "pfb-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "pfb-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "pfb-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -215,6 +261,88 @@
                   "anchorX": 78,
                   "anchorY": 36
                 }
+              ],
+              "explore": {
+                "imageHash": "img-g1j-91b29647",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "gross-pay",
+                  "x": 18,
+                  "y": 46,
+                  "label": "Gross pay (before deductions)",
+                  "description": "Gross pay is your total hourly or salary earnings before taxes and withholdings are subtracted.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "practice": {
+                    "question": "In the pictured pay flow, where does the gross amount appear?",
+                    "first": "After all deductions",
+                    "second": "Before deductions",
+                    "correctIndex": 1,
+                    "hint": "Start at the wide entrance to the funnel."
+                  },
+                  "reading": {
+                    "resourceRef": "pfb-reading",
+                    "cue": "that headline figure is gross pay"
+                  }
+                },
+                {
+                  "id": "tax-funnel",
+                  "x": 50,
+                  "y": 52,
+                  "label": "Taxes & payroll withholdings",
+                  "description": "Income taxes, payroll taxes, and benefits flow out before money reaches your bank account.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "practice": {
+                    "question": "In a sample payslip, $400 comes out of $2,400. What reaches the wallet?",
+                    "first": "$2,000",
+                    "second": "$2,800",
+                    "correctIndex": 0,
+                    "hint": "Decide whether the outgoing arrow adds to or subtracts from the pay."
+                  }
+                },
+                {
+                  "id": "net-wallet",
+                  "x": 80,
+                  "y": 48,
+                  "label": "Net take-home pay",
+                  "description": "Always build your 50/30/20 budget from NET pay—the actual cash landing in your wallet or checking account.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "practice": {
+                    "question": "Which number is split into categories in this example budget?",
+                    "first": "Take-home pay",
+                    "second": "Total earnings before deductions",
+                    "correctIndex": 0,
+                    "hint": "Follow the amount that leaves the funnel."
+                  },
+                  "reading": {
+                    "resourceRef": "pfb-reading",
+                    "cue": "Always build a budget from net pay",
+                    "glossaryRef": "pfb-glossary",
+                    "term": "Net Pay"
+                  }
+                }
               ]
             },
             {
@@ -246,6 +374,90 @@
                   "position": "bottom-right",
                   "anchorX": 62,
                   "anchorY": 68
+                }
+              ],
+              "explore": {
+                "imageHash": "img-d9j-b806df30",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "needs-slice",
+                  "x": 20,
+                  "y": 50,
+                  "label": "50% Needs",
+                  "description": "Essentials like rent, groceries, utilities, and commuting take roughly half of net take-home pay.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "practice": {
+                    "question": "In the sample 50/30/20 model, what is the 50% slice of $2,000?",
+                    "first": "$500",
+                    "second": "$1,000",
+                    "correctIndex": 1,
+                    "hint": "Half of the budget belongs to this slice."
+                  },
+                  "reading": {
+                    "resourceRef": "pfb-reading",
+                    "cue": "Essential housing, groceries",
+                    "glossaryRef": "pfb-glossary",
+                    "term": "Budget"
+                  }
+                },
+                {
+                  "id": "wants-slice",
+                  "x": 80,
+                  "y": 36,
+                  "label": "30% Wants",
+                  "description": "Flexible spending like music gear, movies, and coffee stays bounded so it does not crowd out essentials.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "net-pay-503020"
+                  },
+                  "practice": {
+                    "question": "Which item fits the example’s flexible spending category?",
+                    "first": "Basic groceries",
+                    "second": "Movie tickets",
+                    "correctIndex": 1,
+                    "hint": "Find the expense that could be skipped for entertainment."
+                  }
+                },
+                {
+                  "id": "savings-slice",
+                  "x": 78,
+                  "y": 78,
+                  "label": "20% Savings & emergency fund",
+                  "description": "Funding liquid emergency savings first shields your budget from unexpected bills without high-APR debt.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "emergency-fund"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "emergency-fund"
+                  },
+                  "practice": {
+                    "question": "Which event fits the emergency category in this example?",
+                    "first": "An unexpected repair",
+                    "second": "A planned night at the movies",
+                    "correctIndex": 0,
+                    "hint": "Think about which expense arrived without warning."
+                  },
+                  "reading": {
+                    "resourceRef": "pfb-reading",
+                    "cue": "months of essential expenses",
+                    "glossaryRef": "pfb-glossary",
+                    "term": "Emergency Fund"
+                  }
                 }
               ]
             }
@@ -354,6 +566,90 @@
                   "anchorX": 79,
                   "anchorY": 41
                 }
+              ],
+              "explore": {
+                "imageHash": "img-6z3-98b5e860",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "starting-principal",
+                  "x": 22,
+                  "y": 76,
+                  "label": "Starting principal (P)",
+                  "description": "Both accounts begin with the exact same deposit—time and compounding rate create the long-term split.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "compound-vs-simple"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "compound-vs-simple"
+                  },
+                  "practice": {
+                    "question": "Why do the two curves start at the same point?",
+                    "first": "Both examples use the same initial deposit.",
+                    "second": "Both must end at the same balance.",
+                    "correctIndex": 0,
+                    "hint": "Compare the balances at time zero."
+                  }
+                },
+                {
+                  "id": "simple-line",
+                  "x": 74,
+                  "y": 54,
+                  "label": "Simple interest (linear)",
+                  "description": "Simple interest adds the same dollar amount each year based only on the original principal.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "compound-vs-simple"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "compound-vs-simple"
+                  },
+                  "practice": {
+                    "question": "Why is this simple interest model drawn as a straight line?",
+                    "first": "A larger amount is added each year.",
+                    "second": "The same amount is added each year.",
+                    "correctIndex": 1,
+                    "hint": "Look at the difference between successive values."
+                  },
+                  "reading": {
+                    "resourceRef": "pfb-reading",
+                    "cue": "on the original principal",
+                    "glossaryRef": "pfb-glossary",
+                    "term": "Simple Interest"
+                  }
+                },
+                {
+                  "id": "compound-curve",
+                  "x": 74,
+                  "y": 24,
+                  "label": "Compound interest (exponential)",
+                  "description": "Compound interest earns interest on prior interest, curving steeper every doubling period (Rule of 72).",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "compound-vs-simple"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "compound-vs-simple"
+                  },
+                  "practice": {
+                    "question": "What makes later annual steps larger in this positive-rate model?",
+                    "first": "The original deposit gets smaller every year.",
+                    "second": "Earlier interest joins the base for the next calculation.",
+                    "correctIndex": 1,
+                    "hint": "Check which balance the next percentage uses."
+                  },
+                  "reading": {
+                    "resourceRef": "pfb-reading",
+                    "cue": "the principal and prior interest",
+                    "glossaryRef": "pfb-glossary",
+                    "term": "Compounding"
+                  }
+                }
               ]
             },
             {
@@ -385,6 +681,68 @@
                   "position": "bottom-right",
                   "anchorX": 68,
                   "anchorY": 58
+                }
+              ],
+              "explore": {
+                "imageHash": "img-in3-12b9e880",
+                "aspectRatio": 1.4884
+              },
+              "explorePoints": [
+                {
+                  "id": "pay-full",
+                  "x": 36,
+                  "y": 44,
+                  "label": "Pay full balance ($0 interest)",
+                  "description": "Paying the full statement balance on time uses the grace period to build credit while paying zero APR.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "credit-grace"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "credit-grace"
+                  },
+                  "practice": {
+                    "question": "A statement shows $300 due and a $20 minimum. How much of that statement remains after a $300 payment?",
+                    "first": "$0",
+                    "second": "$280",
+                    "correctIndex": 0,
+                    "hint": "Subtract the actual payment from the statement balance."
+                  },
+                  "reading": {
+                    "resourceRef": "pfb-reading",
+                    "cue": "the full statement balance",
+                    "glossaryRef": "pfb-glossary",
+                    "term": "Credit Score"
+                  }
+                },
+                {
+                  "id": "minimum-spiral",
+                  "x": 73,
+                  "y": 38,
+                  "label": "Minimum-only debt spiral",
+                  "description": "Paying only the minimum leaves high-APR debt compounding against you month after month.",
+                  "check": {
+                    "resourceRef": "pfb-quiz",
+                    "itemKey": "credit-grace"
+                  },
+                  "explain": {
+                    "resourceRef": "pfb-frames",
+                    "itemKey": "credit-grace"
+                  },
+                  "practice": {
+                    "question": "A $20 payment is made on a $300 balance. What remains before new charges or interest?",
+                    "first": "$0",
+                    "second": "$280",
+                    "correctIndex": 1,
+                    "hint": "Distinguish the minimum payment from the full amount shown."
+                  },
+                  "reading": {
+                    "resourceRef": "pfb-reading",
+                    "cue": "Paying only the tiny required minimum",
+                    "glossaryRef": "pfb-glossary",
+                    "term": "APR"
+                  }
                 }
               ]
             }
@@ -646,7 +1004,15 @@
               "$240 per month (10% of gross pay)"
             ],
             "correctAnswer": "$400 per month (20% of net pay)",
-            "conceptLabel": "budgeting from net pay"
+            "conceptLabel": "budgeting from net pay",
+            "studyKey": "net-pay-503020",
+            "optionFeedback": [
+              "Careful! You took 20% of $2,400 gross pay—always subtract taxes and deductions first ($2,400 − $400 = $2,000 net).",
+              "Spot on! Net take-home pay is $2,000, and 20% of $2,000 is $400 per month for savings.",
+              "30% of net pay ($600) is the Wants slice—Savings is the 20% slice ($400).",
+              "That is 10% of gross pay; use 20% of net pay ($2,000 × 0.20 = $400)."
+            ],
+            "transferPrompt": "If a part-time worker brings home $1,500 in NET pay each month, how many dollars go to Needs (50%), Wants (30%), and Savings (20%)?"
           },
           {
             "type": "mcq",
@@ -658,7 +1024,15 @@
               "$10 more—year 2 earns 10% on year 1’s $100"
             ],
             "correctAnswer": "$10 more—year 2 earns 10% on year 1’s $100",
-            "conceptLabel": "simple vs compound interest math"
+            "conceptLabel": "simple vs compound interest math",
+            "studyKey": "compound-vs-simple",
+            "optionFeedback": [
+              "Simple interest pays $100 + $100 = $1,200, but in Year 2 compound interest also earns 10% on Year 1’s $100 interest!",
+              "Compound interest earns interest on prior interest—not double the whole balance each year.",
+              "Check Year 2 closely: Year 1 gives $100 interest, and 10% of that $100 is $10 extra (total $1,210 vs. $1,200).",
+              "Exactly! Simple gives $1,200 while annual compounding gives $1,210—an extra $10 from earning 10% on Year 1’s interest."
+            ],
+            "transferPrompt": "Why does the gap between simple interest and compound interest look tiny in Year 2 ($10) yet become huge by Year 20?"
           },
           {
             "type": "mcq",
@@ -670,7 +1044,15 @@
               "About 36 years (half of 72)"
             ],
             "correctAnswer": "About 12 years (72 divided by 6)",
-            "conceptLabel": "rule of 72 doubling time"
+            "conceptLabel": "rule of 72 doubling time",
+            "studyKey": "rule-of-72",
+            "optionFeedback": [
+              "Yes! The Rule of 72 estimates doubling time as 72 ÷ interest rate = 72 ÷ 6 = 12 years.",
+              "Higher rates double money FASTER, not slower—divide 72 by the annual percentage rate.",
+              "72 ÷ 4 = 18 applies to a 4% rate; here the rate is 6%, so compute 72 ÷ 6.",
+              "36 years would be a 2% annual return (72 ÷ 2 = 36)."
+            ],
+            "transferPrompt": "Compare two accounts using the Rule of 72: Account A earns 4% and Account B earns 8%. How many times can $1,000 double in 36 years in each account?"
           },
           {
             "type": "mcq",
@@ -682,7 +1064,15 @@
               "Split purchases evenly across three different high-APR cards"
             ],
             "correctAnswer": "Pay the full statement balance on or before every due date",
-            "conceptLabel": "avoiding credit card apr interest"
+            "conceptLabel": "avoiding credit card apr interest",
+            "studyKey": "credit-grace",
+            "optionFeedback": [
+              "Paying only the minimum leaves the remaining balance accruing 24% APR interest every month!",
+              "That is a common credit myth—leaving an unpaid balance costs interest without helping your score.",
+              "Spot on! Paying the full statement balance on or before the due date triggers the grace period and costs $0 in interest.",
+              "Spreading unpaid balances across multiple high-APR cards still charges 24% interest on every unpaid dollar."
+            ],
+            "transferPrompt": "Why is a credit card’s \"minimum payment\" designed to protect the bank’s revenue rather than get you out of debt quickly?"
           },
           {
             "type": "mcq",
@@ -694,7 +1084,15 @@
               "So inflation automatically multiplies the account balance every winter"
             ],
             "correctAnswer": "So cash stays accessible immediately without selling at a loss or borrowing",
-            "conceptLabel": "liquidity and emergency funds"
+            "conceptLabel": "liquidity and emergency funds",
+            "studyKey": "emergency-fund",
+            "optionFeedback": [
+              "Savings accounts prioritize stability and quick access—not beating long-term stock market averages.",
+              "Exactly! Liquid savings stay ready the day a car repair or medical bill hits, preventing forced losses or high-APR debt.",
+              "You can legally use checking or savings for medical bills; liquidity and price stability are the real reasons.",
+              "Inflation erodes cash value over time rather than multiplying it—an emergency fund trades maximum growth for instant safety."
+            ],
+            "transferPrompt": "If a sudden $600 car repair happens during a month when stock prices dropped 25%, why is a liquid emergency fund much better than selling stocks or using a 24% APR card?"
           },
           {
             "type": "mcq",
@@ -706,7 +1104,15 @@
               "Inflation only affects business loans and leaves cash unchanged"
             ],
             "correctAnswer": "The $500 face value stays fixed while its purchasing power shrinks",
-            "conceptLabel": "inflation and real purchasing power"
+            "conceptLabel": "inflation and real purchasing power",
+            "studyKey": "inflation-cash",
+            "optionFeedback": [
+              "The printed bills stay $500—what shrinks is how many groceries or goods that $500 can buy.",
+              "Cash earning 0% loses ground to 4% inflation, whereas a 5% account outpaces 4% inflation.",
+              "Spot on! The face value stays $500, while rising prices shrink its real purchasing power every year.",
+              "Inflation raises everyday consumer prices (food, rent, transit), directly lowering what idle cash can purchase."
+            ],
+            "transferPrompt": "Suppose a savings account pays 1% interest while inflation is 4%. Explain in one sentence whether your money’s real purchasing power grew or shrank."
           },
           {
             "type": "shortAnswer",
@@ -741,22 +1147,28 @@
         "mode": "list",
         "items": [
           {
-            "text": "Because my net take-home pay is $____ after deductions, a 50/30/20 split allocates $____ to needs, $____ to wants, and $____ to savings."
+            "text": "Because my net take-home pay is $____ after deductions, a 50/30/20 split allocates $____ to needs, $____ to wants, and $____ to savings.",
+            "studyKey": "net-pay-503020"
           },
           {
-            "text": "Simple interest models this balance linearly as A = P(1 + rt), whereas compound interest grows exponentially as A = P(1 + r/n)^(nt), creating a $____ difference over ____ years."
+            "text": "Simple interest models this balance linearly as A = P(1 + rt), whereas compound interest grows exponentially as A = P(1 + r/n)^(nt), creating a $____ difference over ____ years.",
+            "studyKey": "compound-vs-simple"
           },
           {
-            "text": "By the Rule of 72, an account earning ____% compounded annually doubles in about ____ years, which means starting earlier matters because ____."
+            "text": "By the Rule of 72, an account earning ____% compounded annually doubles in about ____ years, which means starting earlier matters because ____.",
+            "studyKey": "rule-of-72"
           },
           {
-            "text": "Paying only the minimum on a ____% APR balance is costly because ____, whereas paying the full statement balance on time costs $0 in interest."
+            "text": "Paying only the minimum on a ____% APR balance is costly because ____, whereas paying the full statement balance on time costs $0 in interest.",
+            "studyKey": "credit-grace"
           },
           {
-            "text": "Keeping $____ in a liquid emergency fund protects my budget when ____ happens without forcing high-APR debt."
+            "text": "Keeping $____ in a liquid emergency fund protects my budget when ____ happens without forcing high-APR debt.",
+            "studyKey": "emergency-fund"
           },
           {
-            "text": "With inflation around ____%, holding cash at 0% loses real purchasing power because ____."
+            "text": "With inflation around ____%, holding cash at 0% loses real purchasing power because ____.",
+            "studyKey": "inflation-cash"
           }
         ],
         "rubric": "| Criteria | 1 — Surface Guess | 3 — Partial Math | 5 — Verified Financial Model |\n|---|---|---|---|\n| Net-Pay Budgeting | Budgets from gross pay or leaves total unbalanced | Calculates net pay with minor category errors | Balances 100% of net pay across realistic needs, wants, and savings with clear math |\n| Linear vs. Exponential Math | Confuses simple and compound growth | Sets up formula but misses compounding impact | Correctly calculates simple vs. compound growth and explains exponential acceleration |\n| Credit & Risk Strategy | Assumes minimum payments are harmless | Notes high APR slows payoff | Quantifies APR cost, prioritizes full-balance payoff, and plans a liquid emergency buffer |"

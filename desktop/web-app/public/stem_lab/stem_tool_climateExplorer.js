@@ -760,6 +760,57 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
   })();
   try { window.__ClimateExplorerPure = __ClimateExplorerPure; } catch (_) {}
 
+  // ── Okabe-Ito Colorblind-Safe Control Bar (self-contained hook state; safe for direct tool.render calls) ──
+  function CeCvdControlBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var state = R.useState(!!props.initial);
+    var active = state[0];
+    var setActive = state[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('.ce-explorer-root')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var bands = [
+      { k: 'co2', txt: '\u25CF CO\u2082 Series (solid)', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'temp', txt: '\u25A0 Temp Anomaly (dashed)', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'b15', txt: '\u25B2 +1.5\u00B0C Safe Band', bg: '#009E73', fg: '#ffffff' },
+      { k: 'b20', txt: '\u25C6 +2.0\u00B0C Paris Limit', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'b30', txt: '\u2605 +3.0\u00B0C+ High Emissions', bg: '#CC79A7', fg: '#0f172a' }
+    ];
+    return el(R.Fragment, null,
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '8px 10px', borderRadius: 8, border: '1px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '8px 10px', borderRadius: 8, border: '1px solid ' + props.borderColor, background: props.raisedBg, color: props.textColor, fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + props.btnLabel),
+      active && el('div', {
+        'data-climate-cvd-legend': '1',
+        role: 'note',
+        'aria-label': props.legendAria,
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 6, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        bands.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   // ── Lifecycle & Post-Commit Crisis Guard (returns null -> 0 SSR bytes; safe for direct tool.render calls) ──
   function CeLifecycleGuard(props) {
     var R = props.React;
@@ -1627,6 +1678,49 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       // project. This render callback is also used outside a React component,
       // so it must not introduce conditional hooks. The DOM marker prevents
       // duplicate same-tick requests and expires when the tool is unmounted.
+      var ceCvdSafe = !!d.ceCvdSafe;
+      var exportClimateSheetHtml = function() {
+        var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+        var cleanPct = Math.max(0, Math.min(100, 100 - (typeof rsFossil === 'number' ? rsFossil : 0)));
+        var carbonStr = (ct && ct.complete && typeof ct.total === 'number') ? ((ct.total / 1000).toFixed(1) + ' t CO2e/yr') : 'Not yet completed';
+        var metaRows = [
+          ['Active Lab Section', ceTabTitles[tab] || String(tab || 'carbon')],
+          ['Mauna Loa CO2 Baseline', KEELING_LATEST.ppm.toFixed(1) + ' ppm (' + KEELING_LATEST.y + ' annual avg)'],
+          ['Renewable Grid Share', cleanPct + '% clean energy'],
+          ['Estimated Footprint', carbonStr],
+          ['Palette Mode', ceCvdSafe ? 'Okabe-Ito Colorblind-Safe (pattern & symbol cues)' : 'Standard']
+        ].map(function(r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+        var bandRows = [
+          ['\u25B2 +1.5\u00B0C Target', 'Rapid net-zero pathway', 'Lowest heatwave and coral-loss risk'],
+          ['\u25C6 +2.0\u00B0C Paris Limit', 'Strong emissions cuts', 'Substantial sea-level and drought stress'],
+          ['\u25A0 +3.0\u00B0C Current Policy', 'Slow decarbonization', 'High compounding tipping-point risk'],
+          ['\u2605 +4.0\u00B0C High Emissions', 'Unabated fossil growth', 'Severe global ecosystem disruption']
+        ].map(function(r) { return '<tr><td><strong>' + esc(r[0]) + '</strong></td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Climate Explorer Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#065f46;margin:0 0 6px;}h2{color:#047857;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfdf5;}.box{border:1.5px solid #059669;border-radius:8px;padding:12px;background:#ecfdf5;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+          '<h1>AlloFlow Climate Explorer Lab Sheet</h1><p>Zero-PII printable offline science lab sheet \u00B7 Okabe-Ito warming bands and emissions series cues included.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Warming Bands &amp; Emissions Pathways</h2><table><thead><tr><th>Warming Band</th><th>Pathway</th><th>System Impact</th></tr></thead><tbody>' + bandRows + '</tbody></table>' +
+          '<div class="box"><strong>Student Evidence Reflection</strong><p>1. How do cumulative CO\u2082 emissions relate to projected global warming under IPCC TCRE?<br>________________________________________________________________________</p>' +
+          '<p>2. Which two clean-energy or drawdown levers made the largest reduction in your model, and why?<br>________________________________________________________________________</p></div></body></html>';
+        try {
+          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var u = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = u;
+            a.download = 'climate-explorer-lab-sheet.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+            if (typeof announceToSR === 'function') announceToSR(__alloT('stem.climateExplorer.sheet_exported_sr', 'Downloaded printable Climate Explorer Lab Sheet (.html).'));
+            if (typeof addToast === 'function') addToast(__alloT('stem.climateExplorer.sheet_exported_toast', 'Climate Lab Sheet (.html) downloaded'), 'success');
+          }
+        } catch (_) {}
+      };
       var exportButton = typeof document !== 'undefined' ? document.getElementById('ce-export') : null;
       var exportBusy = !!(exportButton && exportButton._ceCopyPending);
       var exportedReport = typeof d.exportedReport === 'string' ? d.exportedReport : '';
@@ -2796,8 +2890,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
               else{c.beginPath();c.arc(px,py,3,0,Math.PI*2);c.fill();}
             });
           }
-          drawPlot({top:54,min:300,max:440,ticks:[300,350,400,440],tickLabel:function(value){return String(value);},title:__alloT('stem.climateExplorer.keeling_chart_co2_title','Mauna Loa CO₂ (ppm)'),subtitle:__alloT('stem.climateExplorer.keeling_chart_sample','Selected historical sample'),data:KEELING_DATA,key:'ppm',color:'#60a5fa',dash:[]});
-          drawPlot({top:286,min:-0.2,max:1.4,ticks:[-0.2,0,0.5,1.0,1.4],tickLabel:function(value){return (value>0?'+':'')+value.toFixed(1);},title:__alloT('stem.climateExplorer.keeling_chart_temperature_title','Temperature anomaly (°C)'),subtitle:__alloT('stem.climateExplorer.keeling_chart_temperature_baseline','Baseline: 1951–1980'),data:GLOBAL_TEMP,key:'t',color:'#fbbf24',dash:[8,5],square:true});
+          drawPlot({top:54,min:300,max:440,ticks:[300,350,400,440],tickLabel:function(value){return String(value);},title:__alloT('stem.climateExplorer.keeling_chart_co2_title','Mauna Loa CO₂ (ppm)'),subtitle:__alloT('stem.climateExplorer.keeling_chart_sample','Selected historical sample'),data:KEELING_DATA,key:'ppm',color:ceCvdSafe?'#0072B2':'#60a5fa',dash:[]});
+          drawPlot({top:286,min:-0.2,max:1.4,ticks:[-0.2,0,0.5,1.0,1.4],tickLabel:function(value){return (value>0?'+':'')+value.toFixed(1);},title:__alloT('stem.climateExplorer.keeling_chart_temperature_title','Temperature anomaly (°C)'),subtitle:__alloT('stem.climateExplorer.keeling_chart_temperature_baseline','Baseline: 1951–1980'),data:GLOBAL_TEMP,key:'t',color:ceCvdSafe?'#D55E00':'#fbbf24',dash:[8,5],square:true});
           if(hasStudio&&!rm&&!hc&&!beaconRaf&&canvas.isConnected&&!(typeof document!=='undefined'&&document.hidden)){
             beaconRaf=requestAnimationFrame(function(){
               beaconRaf=0;
@@ -4226,6 +4320,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       ];
       return el('div', {
         className: 'ce-explorer-root',
+        'data-climate-tool': '1',
+        'data-cvd-palette': ceCvdSafe ? 'okabe-ito' : 'standard',
         style: {
           background: ceBgLayers,
           backgroundRepeat: 'no-repeat, no-repeat, repeat, no-repeat',
@@ -4267,6 +4363,30 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
             el('p', { style: { margin: 0, fontSize: 12, color: quizColors.muted, fontWeight: 600 } }, 'Understand \u2022 Calculate \u2022 Act')
           ),
           el('div', { style: { minWidth:0, maxWidth:'100%', marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
+            el(CeCvdControlBar, {
+              React: React,
+              initial: ceCvdSafe,
+              borderColor: quizColors.border,
+              raisedBg: quizColors.raised,
+              textColor: quizColors.text,
+              btnLabel: __alloT('stem.climateExplorer.cvd_palette_btn', 'Colorblind Palette'),
+              legendAria: __alloT('stem.climateExplorer.cvd_legend_aria', 'Okabe-Ito warming bands and emissions series key with pattern cues'),
+              onToggle: function(nextCvd) {
+                upd('ceCvdSafe', nextCvd);
+                if (typeof announceToSR === 'function') {
+                  announceToSR(nextCvd
+                    ? __alloT('stem.climateExplorer.cvd_on_sr', 'Okabe-Ito colorblind-safe warming bands and emissions pattern cues enabled.')
+                    : __alloT('stem.climateExplorer.cvd_off_sr', 'Standard climate color palette restored.'));
+                }
+              }
+            }),
+            el('button', {
+              type: 'button',
+              'data-climate-export': 'sheet',
+              'aria-label': __alloT('stem.climateExplorer.export_sheet_aria', 'Export Climate Explorer Lab Sheet as printable HTML'),
+              onClick: exportClimateSheetHtml,
+              style: { minHeight:44,padding:'8px 10px',borderRadius:8,border:'1px solid '+quizColors.border,background:quizColors.raised,color:quizColors.text,fontSize:12,fontWeight:700,cursor:'pointer' }
+            }, '\u2B07 ' + __alloT('stem.climateExplorer.export_sheet_btn', 'Export Lab Sheet (.html)')),
             el('button', { id:'ce-export',onClick:exportClimateReport,'data-ce-export-tab':tab,'aria-busy':exportBusy,'aria-disabled':exportBusy,'aria-controls':'ce-export-panel',title: __alloT('stem.climateExplorer.export_your_climate_report_to_clipboar', 'Export your climate report to clipboard'),
               type:'button',style: { minHeight:44,padding:'8px 10px',borderRadius:8,border:'1px solid '+quizColors.border,background:quizColors.raised,color:quizColors.text,fontSize:12,fontWeight:700,cursor:'pointer' } }, '\uD83D\uDCC4 Export'),
             el('button', { id:'ce-quiz-toggle', type:'button', onClick:toggleQuiz, 'aria-expanded':!!quizOpen, 'aria-controls':'ce-quiz-panel', style: { padding: '8px 12px', minHeight:44, borderRadius: 8, border: '1px solid '+quizColors.border, background:quizColors.raised, color:quizColors.text, '--ce-quiz-focus':quizColors.focus, fontSize: 12, fontWeight: 700, cursor: 'pointer' } }, '\uD83E\uDDE0 ' + __alloT('stem.climateExplorer.quiz_label','Quiz')),

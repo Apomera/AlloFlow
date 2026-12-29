@@ -3797,6 +3797,54 @@
         { id: 'source', label: '6. Methods + sources' }
       ];
 
+      var exportCellAtlasSheetHtml = function () {
+        var esc = function (s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var metaRows = [
+          ['Active Tissue Atlas', String((tissue && (tissue.label || tissue.name || tissue.id)) || 'Pancreas')],
+          ['Active View', String(view || 'map')],
+          ['Selected Cell Type', String((selectedCell && (selectedCell.label || selectedCell.name || selectedCell.id)) || 'Beta cell')],
+          ['Focal Marker Gene', String((selectedGene && (selectedGene.id || selectedGene.symbol || selectedGene.name)) || (selectedCell && selectedCell.marker) || 'INS')],
+          ['Cell Types Explored', String(exploredCount)],
+          ['Mystery Cells Solved', String(correctCount) + ' / 3'],
+          ['Tissue Atlases Visited', String(visitedCount) + ' / 3'],
+          ['Evidence Route Milestones', String(routeDoneCount) + ' / 5 (' + String(routePercent) + '%)']
+        ].map(function (r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var cellRows = (Array.isArray(CELL_TYPES) ? CELL_TYPES.slice(0, 8) : []).map(function (c) {
+          return '<tr><td><strong>' + esc(c.label || c.name || c.id) + '</strong></td><td><code>' + esc(c.marker || '') + '</code></td><td>' + esc(c.role || c.summary || '') + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Cell Atlas Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0e7490;margin:0 0 6px;}h2{color:#075985;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ecfeff;}.box{border:1.5px solid #0891b2;border-radius:8px;padding:12px;background:#ecfeff;margin-top:14px;}.note{font-size:12px;color:#334155;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+          '<h1>AlloFlow Cell Atlas Lab Sheet</h1><p>Zero-PII printable offline genomics lab sheet \u00B7 Single-cell marker evidence, tissue comparison, and cautious CER reasoning.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Reference Cell Types &amp; Primary Markers</h2><table><thead><tr><th>Cell Type</th><th>Primary Marker</th><th>Biological Role</th></tr></thead><tbody>' + cellRows + '</tbody></table>' +
+          '<div class="box"><strong>Student Cautious CER Reflection</strong>' +
+          '<p>1. Claim &amp; Marker Evidence: Which two marker genes best support your cell-type identification, and how do they separate it from lookalike cells?<br>________________________________________________________________________</p>' +
+          '<p>2. Boundary &amp; Limitation: Why is single-cell RNA expression evidence not by itself a clinical diagnosis or proof of protein mechanism?<br>________________________________________________________________________</p></div>' +
+          '<p class="note">Open HCA instructional summary (' + esc(SOURCE && SOURCE.license ? SOURCE.license : 'CC-BY') + '). Zero student personal data included.</p>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-cellatlas-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          announce(__alloT('stem.cellatlas.sr_sheet_exported', 'Exported printable zero-PII Cell Atlas Lab Sheet (.html).'));
+          if (ctx && typeof ctx.addToast === 'function') ctx.addToast(__alloT('stem.cellatlas.toast_sheet_exported', 'Cell Atlas Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+
       return h('main', { className: 'cal-shell', 'data-cell-atlas-tool': 'true' },
         h('header', { className: 'cal-top' },
           (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', className: 'cal-back', onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(null); announce(__alloT('stem.cellatlas.sr_returned_to_steam_lab_tools', 'Returned to STEAM Lab tools.')); }, 'aria-label': __alloT('stem.cellatlas.a11y_back_to_steam_lab_tools', 'Back to STEAM Lab tools') }, '\u2190')) : null),
@@ -3836,7 +3884,15 @@
               h('h1', { className: 'cal-title' }, 'Cell Atlas Lab'),
               h('span', { className: 'cal-subject-badge' }, 'Science · Genomics')),
             h('p', { className: 'cal-subtitle' }, tissue.subtitle)),
-          h('span', { className: 'cal-source-chip' }, 'Open HCA source | ' + SOURCE.license)),
+          h('span', { className: 'cal-source-chip' }, 'Open HCA source | ' + SOURCE.license),
+          h('button', {
+            type: 'button',
+            'data-cellatlas-export': 'sheet',
+            className: 'cal-pill',
+            onClick: exportCellAtlasSheetHtml,
+            'aria-label': __alloT('stem.cellatlas.export_lab_sheet_aria', 'Export printable zero-PII Cell Atlas Lab Sheet HTML'),
+            style: { minHeight: 44, padding: '8px 12px', fontWeight: 700, cursor: 'pointer' }
+          }, '\uD83D\uDDA8\uFE0F ' + __alloT('stem.cellatlas.export_lab_sheet', 'Lab Sheet (.html)'))),
         h('section', { className: 'cal-mission', 'aria-labelledby': 'cal-mission-title' },
           h('div', null,
             h('p', { className: 'cal-kicker' }, 'Investigation question'),

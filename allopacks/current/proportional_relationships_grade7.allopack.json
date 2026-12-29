@@ -99,6 +99,40 @@
             "label": "I found a proportional relationship in real life and named its constant",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "pr-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "pr-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "pr-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "pr-math",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "pr-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "pr-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "pr-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "pr-challenge",
+            "instruction": 8
+          }
         ]
       },
       "meta": "7th Grade • 3 goals • builds on ratios"
@@ -133,7 +167,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: scientific-educational. Square text-free educational AlloPack artwork. Editorial colored-pencil and soft clay study. Three distinct tacos in a neat row on one plain ceramic plate. No text, numbers, currency or decorations resembling additional tacos. Warm ivory background, large legible central composition. Avoid photorealism, people, letters, numbers, watermark, labels and decorative clutter.",
               "caption": "The lesson assumes a fixed $3 per taco with no fees or discounts. The three pictured tacos illustrate the context, not real menu prices. Whole taco counts are discrete even when a line shows the general rule.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-16lr-d2fd5c8b",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "one-price-per-taco",
+                  "label": "One price per taco",
+                  "description": "Suppose each taco costs $3. The middle taco costs just as much as either of the others.",
+                  "x": 51,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "pr-quiz",
+                    "itemKey": "question-bdf22ab767"
+                  },
+                  "reading": {
+                    "resourceRef": "pr-reading",
+                    "cue": "every taco costs",
+                    "glossaryRef": "pr-glossary",
+                    "term": "Unit rate"
+                  },
+                  "practice": {
+                    "question": "What is the price of this plate of three under that rule?",
+                    "first": "$9",
+                    "second": "$6",
+                    "correctIndex": 0,
+                    "hint": "Attach a $3 price to each taco and total all three."
+                  }
+                },
+                {
+                  "id": "test-the-price-rule",
+                  "label": "Test the price rule",
+                  "description": "A fixed delivery charge would apply to the whole order. That would change the average cost per taco.",
+                  "x": 77,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "pr-quiz",
+                    "itemKey": "question-5bda34ac44"
+                  },
+                  "reading": {
+                    "resourceRef": "pr-reading",
+                    "cue": "fee, discount or change",
+                    "glossaryRef": "pr-glossary",
+                    "term": "Proportional"
+                  },
+                  "practice": {
+                    "question": "Which change keeps the total proportional to the number of tacos?",
+                    "first": "Charge $4 for each taco",
+                    "second": "Add $4 to each whole order",
+                    "correctIndex": 0,
+                    "hint": "Compare the cost of one taco and two tacos under each change."
+                  }
+                }
+              ]
             },
             {
               "id": "prx-lesson-2",
@@ -146,7 +234,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: Four boxes each contain three teal counters.",
               "caption": "Each input box contributes three output counters. Four boxes give twelve counters. The constant is three counters per box; this picture represents countable whole boxes.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-62j-c632a401",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "three-per-group",
+                  "label": "Three per group",
+                  "description": "One box holds three dots. Let x count boxes and y count all their dots.",
+                  "x": 20,
+                  "y": 49,
+                  "check": {
+                    "resourceRef": "pr-quiz",
+                    "itemKey": "question-bdf22ab767"
+                  },
+                  "reading": {
+                    "resourceRef": "pr-reading",
+                    "cue": "constant of proportionality",
+                    "glossaryRef": "pr-glossary",
+                    "term": "Constant"
+                  },
+                  "practice": {
+                    "question": "Which rule gives the number of dots?",
+                    "first": "y = x + 3",
+                    "second": "y = 3x",
+                    "correctIndex": 1,
+                    "hint": "Try the rule on a single box, then try four boxes."
+                  }
+                },
+                {
+                  "id": "check-a-ratio",
+                  "label": "Check a ratio",
+                  "description": "Count twelve dots in four boxes. The ratio of dots to boxes should match what you see in one box.",
+                  "x": 81,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "pr-quiz",
+                    "itemKey": "question-5aa86b9acd"
+                  },
+                  "reading": {
+                    "resourceRef": "pr-reading",
+                    "cue": "divide y by x",
+                    "glossaryRef": "pr-glossary",
+                    "term": "Ratio"
+                  },
+                  "practice": {
+                    "question": "Which calculation gives dots per box?",
+                    "first": "4 divided by 12",
+                    "second": "12 divided by 4",
+                    "correctIndex": 1,
+                    "hint": "Say the output first, then divide by the number of groups."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -315,7 +457,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: A rising teal graph line crosses the vertical axis at 0; 3 red points are marked.",
               "caption": "Assume every taco costs $3 with no extra fees: y = 3x. Marked pairs are (1,3), (2,6), (4,12). Whole tacos give discrete points on this line. Read horizontal x from 0 to 5, left to right; vertical y from 0 to 15, bottom to top. Each grid interval is 0.5 horizontally and 1.5 vertically. The caption supplies scales; add editable axis labels before independent graph reading.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-5m7-ab47170b",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "the-origin",
+                  "label": "The origin",
+                  "description": "At the place where the axes meet, both coordinates are zero. This row needs its own check.",
+                  "x": 15,
+                  "y": 83,
+                  "check": {
+                    "resourceRef": "pr-quiz",
+                    "itemKey": "question-5a153c6598"
+                  },
+                  "reading": {
+                    "resourceRef": "pr-reading",
+                    "cue": "Check any zero-input row",
+                    "glossaryRef": "pr-glossary",
+                    "term": "Origin"
+                  },
+                  "practice": {
+                    "question": "How do you check the zero-input point for proportionality?",
+                    "first": "Divide zero by zero",
+                    "second": "Check for a zero output",
+                    "correctIndex": 1,
+                    "hint": "Substitute zero for x in the multiplication rule."
+                  }
+                },
+                {
+                  "id": "a-straight-path",
+                  "label": "A straight path",
+                  "description": "The red points sit along a straight line through zero. Every doubling of the horizontal distance doubles the vertical distance.",
+                  "x": 71,
+                  "y": 30,
+                  "check": {
+                    "resourceRef": "pr-quiz",
+                    "itemKey": "question-93549d8eff"
+                  },
+                  "reading": {
+                    "resourceRef": "pr-reading",
+                    "cue": "curved graphs can do that",
+                    "glossaryRef": "pr-glossary",
+                    "term": "Proportional"
+                  },
+                  "practice": {
+                    "question": "Would a curve through the same origin also guarantee a proportional rule?",
+                    "first": "No, the ratio must stay constant",
+                    "second": "Yes, the starting point is enough",
+                    "correctIndex": 0,
+                    "hint": "Trace the line beyond the first point and check how its slope behaves."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -420,7 +616,61 @@
               "decorative": false,
               "imagenPrompt": "Exact text-free mathematical diagram: A rising teal graph line crosses the vertical axis at 10; 0 red points are marked.",
               "caption": "Model y = 5x + 10. The nonzero intercept makes this model nonproportional.  These are illustrative model assumptions, not measured data. Read horizontal x from 0 to 4, left to right; vertical y from 0 to 30, bottom to top. Each grid interval is 0.4 horizontally and 3 vertically. The caption supplies scales; add editable axis labels before independent graph reading.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-5k3-be85b4b5",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "water-at-time-zero",
+                  "label": "Water at time zero",
+                  "description": "The line starts above the origin. The pool had water in it before the filling began.",
+                  "x": 15,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "pr-quiz",
+                    "itemKey": "question-5bda34ac44"
+                  },
+                  "reading": {
+                    "resourceRef": "pr-reading",
+                    "cue": "At zero minutes",
+                    "glossaryRef": "pr-glossary",
+                    "term": "Output"
+                  },
+                  "practice": {
+                    "question": "What makes total water fail the zero-input test?",
+                    "first": "The same amount enters every minute",
+                    "second": "The first ten gallons are already there",
+                    "correctIndex": 1,
+                    "hint": "Read the height where the line touches the vertical axis."
+                  }
+                },
+                {
+                  "id": "a-different-output",
+                  "label": "A different output",
+                  "description": "During steady filling, the new water alone increases by five gallons each minute. Subtract the starting amount from the total.",
+                  "x": 65,
+                  "y": 31,
+                  "check": {
+                    "resourceRef": "pr-quiz",
+                    "itemKey": "question-5bda34ac44"
+                  },
+                  "reading": {
+                    "resourceRef": "pr-reading",
+                    "cue": "amount ADDED",
+                    "glossaryRef": "pr-glossary",
+                    "term": "Output"
+                  },
+                  "practice": {
+                    "question": "Which output doubles between one minute and two minutes?",
+                    "first": "The amount added",
+                    "second": "The total water present",
+                    "correctIndex": 0,
+                    "hint": "Separate the starting ten gallons from what flows in each minute."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -614,11 +864,13 @@
             "steps": [
               {
                 "explanation": "The constant is output divided by input, so divide dollars by hours.",
-                "latex": ""
+                "latex": "",
+                "hint": "The rate tells what a single hour earns. Which quantity belongs below the fraction bar?"
               },
               {
                 "explanation": "30 divided by 2 equals 15, and 75 divided by 5 equals 15 — same answer.",
-                "latex": ""
+                "latex": "",
+                "hint": "Divide the earnings by the hours for each row. Do the two rates agree?"
               },
               {
                 "explanation": "The constant of proportionality is 15 dollars per hour.",
@@ -633,11 +885,13 @@
             "steps": [
               {
                 "explanation": "Once you have the constant, multiply the input by it.",
-                "latex": ""
+                "latex": "",
+                "hint": "Find what the job pays for one hour using the table in the previous problem."
               },
               {
                 "explanation": "8 hours times 15 dollars per hour.",
-                "latex": ""
+                "latex": "",
+                "hint": "Make a row for the new time. Multiply the earnings for one hour by the number of hours."
               },
               {
                 "explanation": "That equals $120.",
@@ -652,11 +906,13 @@
             "steps": [
               {
                 "explanation": "A proportional relationship has the form y equals k times x.",
-                "latex": ""
+                "latex": "",
+                "hint": "Try a few inputs. What operation takes each input to its output?"
               },
               {
                 "explanation": "Here the constant k is 4.",
-                "latex": ""
+                "latex": "",
+                "hint": "Write a rule with the input letter in place of a particular input. Test it at zero and again with another value."
               },
               {
                 "explanation": "So the equation is y = 4x.",
@@ -671,11 +927,13 @@
             "steps": [
               {
                 "explanation": "Divide output by input for each pair: 5/1, 10/2, 15/3.",
-                "latex": ""
+                "latex": "",
+                "hint": "What would have to stay the same for every pair to fit a proportional rule?"
               },
               {
                 "explanation": "Each equals 5 — the same answer every time.",
-                "latex": ""
+                "latex": "",
+                "hint": "For each pair, divide the second value by the first. Compare every quotient before deciding."
               },
               {
                 "explanation": "So it is proportional with a constant of 5.",
@@ -690,11 +948,13 @@
             "steps": [
               {
                 "explanation": "Divide output by input: 8/1 = 8, 11/2 = 5.5, 14/3 is about 4.67.",
-                "latex": ""
+                "latex": "",
+                "hint": "Equal changes in the outputs are only one clue. What would a proportional relationship require?"
               },
               {
                 "explanation": "The answers are different, so the relationship is NOT proportional.",
-                "latex": ""
+                "latex": "",
+                "hint": "Test the ratio of output to input in each row. Use two of your calculations as evidence."
               },
               {
                 "explanation": "The pairs fit y = 3x + 5. At x = 0 the model gives 5, not zero. The first listed output 8 occurs at x = 1 and is not the intercept.",
@@ -709,11 +969,13 @@
             "steps": [
               {
                 "explanation": "Find the constant: people per cup is 12 divided by 3, which is 4 people per cup.",
-                "latex": ""
+                "latex": "",
+                "hint": "Draw a table with columns for cups and people. Keep the pairs together."
               },
               {
                 "explanation": "To feed 20 people, divide 20 by 4 people per cup.",
-                "latex": ""
+                "latex": "",
+                "hint": "Find people per cup. How many groups of that size would feed everyone in the new group?"
               },
               {
                 "explanation": "That is 5 cups of rice.",
@@ -857,7 +1119,8 @@
               "Equal y/x for nonzero x; any x = 0 row must have y = 0"
             ],
             "correctAnswer": "Equal y/x for nonzero x; any x = 0 row must have y = 0",
-            "conceptLabel": "proportionality test"
+            "conceptLabel": "proportionality test",
+            "studyKey": "question-5a153c6598"
           },
           {
             "type": "mcq",
@@ -869,7 +1132,8 @@
               "0"
             ],
             "correctAnswer": "6",
-            "conceptLabel": "identifying the constant"
+            "conceptLabel": "identifying the constant",
+            "studyKey": "question-bdf22ab767"
           },
           {
             "type": "mcq",
@@ -881,7 +1145,8 @@
               "A flat horizontal line across the graph"
             ],
             "correctAnswer": "A rising straight line through the origin (0, 0)",
-            "conceptLabel": "proportional graphs"
+            "conceptLabel": "proportional graphs",
+            "studyKey": "question-93549d8eff"
           },
           {
             "type": "mcq",
@@ -893,7 +1158,8 @@
               "Yes, constant is 9"
             ],
             "correctAnswer": "Yes, constant is 4.5",
-            "conceptLabel": "finding the constant"
+            "conceptLabel": "finding the constant",
+            "studyKey": "question-5aa86b9acd"
           },
           {
             "type": "mcq",
@@ -905,7 +1171,8 @@
               "It actually is proportional, just written differently"
             ],
             "correctAnswer": "When x is 0, y is 2, not 0 — it does not pass through the origin",
-            "conceptLabel": "why not proportional"
+            "conceptLabel": "why not proportional",
+            "studyKey": "question-5bda34ac44"
           },
           {
             "type": "shortAnswer",

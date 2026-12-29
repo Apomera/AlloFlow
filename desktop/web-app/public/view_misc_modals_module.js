@@ -682,6 +682,18 @@ function AllobotLessonRevision({ revision, operationId, tx, disabled, styles, on
       }
     )),
     revision.followupText && /* @__PURE__ */ React.createElement("div", { className: "text-xs" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, tx("chat_guide.revision_kept_followup", "Kept follow-up")), /* @__PURE__ */ React.createElement("p", { className: "whitespace-pre-wrap break-words", style: { overflowWrap: "anywhere" } }, revision.followupText)),
+    revision.canSuggestLesson && /* @__PURE__ */ React.createElement("div", { className: "rounded-lg border p-2" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        className: button,
+        style: { minHeight: 44 },
+        disabled: blocked || !selection.length,
+        "data-revision-suggestions": true,
+        onClick: () => choose("suggest", { resourceIds: selection })
+      },
+      tx("resource_nav.adjust.suggest_selection", "Suggest adjustments for selected resources")
+    ), /* @__PURE__ */ React.createElement("p", { className: `mt-1 text-xs ${styles.subText}` }, tx("resource_nav.adjust.local_scope", "Review suggestions locally and save separate copies. No written request is needed."))),
     /* @__PURE__ */ React.createElement("p", { className: `text-xs ${styles.subText}` }, tx("chat_guide.revision_ai_scope", "Prepare revision sends the editable fields of your selected material and this request to your configured AI provider.")),
     /* @__PURE__ */ React.createElement("button", { type: "submit", disabled: blocked || !selection.length || !instruction.trim(), style: { minHeight: 44 }, className: button }, tx("chat_guide.revision_prepare", "Prepare revision"))
   ), busy && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-sm" }, revision.mode === "preparing" ? tx("chat_guide.revision_preparing", "Preparing proposed edits\u2026") : revision.mode === "refining" ? tx("chat_guide.revision_refining", "Refining the current proposal\u2026") : revision.mode === "questioning" ? tx("chat_guide.revision_questioning", "Answering about this proposal\u2026") : revision.mode === "undoing" ? tx("chat_guide.revision_undoing", "Restoring the earlier content\u2026") : tx("chat_guide.revision_applying", "Applying reviewed edits\u2026")), reviewing && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-xs" }, tx("chat_guide.revision_review_hint", "Compare each proposed change. Your lesson stays unchanged until you choose Apply edits.")), (revision.warnings || []).map((warning, index) => /* @__PURE__ */ React.createElement("p", { key: index, className: "text-xs font-semibold break-words", style: { overflowWrap: "anywhere" } }, warningText(warning))), /* @__PURE__ */ React.createElement("ol", { className: "space-y-3", "aria-label": tx("chat_guide.revision_changes", "Proposed changes") }, (revision.changes || []).map((change, index) => /* @__PURE__ */ React.createElement("li", { key: index, className: "min-w-0 rounded-lg border p-2 space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-semibold break-words", style: { overflowWrap: "anywhere" } }, index + 1, ". ", change.resourceTitle || resources.find((item) => item.id === change.resourceId)?.title || tx("chat_guide.revision_resource", "Resource"), ": ", humanLabel(change.label || tx("chat_guide.revision_content", "Content"))), /* @__PURE__ */ React.createElement("details", { open: true, className: "min-w-0 text-xs" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-semibold", style: { minHeight: 24 } }, tx("chat_guide.revision_compare", "Before and after")), /* @__PURE__ */ React.createElement("p", { className: "mt-2 font-semibold" }, tx("chat_guide.revision_before", "Before")), /* @__PURE__ */ React.createElement("pre", { className: "mt-1 whitespace-pre-wrap break-words font-sans", style: { overflowWrap: "anywhere" } }, display(change.before)), /* @__PURE__ */ React.createElement("p", { className: "mt-2 font-semibold" }, tx("chat_guide.revision_after", "After")), /* @__PURE__ */ React.createElement("pre", { className: "mt-1 whitespace-pre-wrap break-words font-sans", style: { overflowWrap: "anywhere" } }, display(change.after)))))), revision.answer && /* @__PURE__ */ React.createElement("section", { className: "rounded-lg border p-2 text-sm", "aria-label": tx("chat_guide.revision_answer", "Answer about the proposal") }, /* @__PURE__ */ React.createElement("h4", { className: "font-semibold mb-1" }, tx("chat_guide.revision_answer", "Answer about the proposal")), /* @__PURE__ */ React.createElement("p", { className: "whitespace-pre-wrap break-words", style: { overflowWrap: "anywhere" } }, revision.answer), /* @__PURE__ */ React.createElement("p", { className: `text-xs mt-2 ${styles.subText}` }, tx("chat_guide.revision_answer_unchanged", "This answer does not change the proposal or the lesson."))), revision.needsFollowupChoice && /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tx("chat_guide.revision_followup_choose", "Choose how to handle the follow-up"), className: "space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs whitespace-pre-wrap break-words" }, revision.followupText), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: blocked, style: { minHeight: 44 }, className: button, onClick: () => choose("followup-choice", { mode: "refine" }) }, tx("chat_guide.revision_refine", "Refine proposal")), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: blocked, style: { minHeight: 44 }, className: button, onClick: () => choose("followup-choice", { mode: "question" }) }, tx("chat_guide.revision_ask", "Ask about proposal"))), !revision.needsFollowupChoice && /* @__PURE__ */ React.createElement("form", { className: "space-y-2 rounded-lg border p-2", "aria-label": tx("chat_guide.revision_followup_form", "Follow up on the proposed edits"), onSubmit: (event) => event.preventDefault() }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-semibold" }, tx("chat_guide.revision_followup_label", "Refine these edits or ask a question"), /* @__PURE__ */ React.createElement(
@@ -761,10 +773,73 @@ function AllobotLessonRevision({ revision, operationId, tx, disabled, styles, on
   ));
 }
 function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDirty = () => {
-} }) {
+}, edited = true }) {
   const [values, setValues] = React.useState(() => ({ ...params }));
   React.useEffect(() => () => onDirty(false), []);
-  const entries = Object.entries(fields || {});
+  const commandOption = (key, value) => {
+    const ids = {
+      "key points": "key_points",
+      brief: "brief",
+      original: "original_detail",
+      expanded: "explain_more",
+      "in depth": "in_depth",
+      guided: "guided",
+      supported: "supported",
+      standard: "standard",
+      challenging: "challenging",
+      advanced: "advanced",
+      highlight: "highlight",
+      require: "require_label",
+      optional: "optional_label",
+      show: "show_label",
+      hide: "hide_label",
+      add: "add_label",
+      new: "new_label",
+      keep: key === "length" ? "keep_length" : "keep",
+      explain: "step_words",
+      preserve: "preserve_terms",
+      recall: "recall",
+      apply: "apply",
+      reason: "reason",
+      "full frames": "strong",
+      "partial frames": "moderate",
+      starters: "light",
+      independent: "independent",
+      steps: "split",
+      reasoning: "explain",
+      "another method": "another",
+      "original task": "task_none",
+      "starting cue": "start",
+      "step by step": "plan",
+      none: "cue_none",
+      completed: "complete",
+      half: "half",
+      "one step": "one_step",
+      "short groups": "chunks",
+      concise: "concise",
+      "independent planning": "independent_steps",
+      "quick answer": "quick",
+      detailed: "detailed",
+      deeper: "deeper",
+      access: "access_goal",
+      guide: "guide_goal",
+      independence: "independent_goal",
+      extend: "deeper_goal"
+    };
+    if (value === "shorter") return tx("simplified.adapt_shorter", "Shorter sentences");
+    if (value === "every point") return tx("resource_nav.adjust.every", "Blank in each");
+    if (value === "original" && key !== "detail") return tx("simplified.reader_original", "Original");
+    const fallback = value.charAt(0).toUpperCase() + value.slice(1);
+    if (key === "grade" || key === "reading") {
+      if (value === "simpler") return tx("simplified.simpler_setting", "Simpler");
+      if (value === "more complex") return tx("simplified.complex_setting", "More complex");
+      if (value === "slightly harder") return tx("resource_nav.adjust.slight_up", "Slightly more challenging");
+      const code = value === "Kindergarten" ? "k" : value === "College" ? "college" : value === "Graduate Level" ? "grad" : "g" + parseInt(value, 10);
+      return tx("input.level_options." + code, fallback);
+    }
+    return ids[value] ? tx("resource_nav.adjust." + ids[value], fallback) : fallback;
+  };
+  const entries = Object.entries(fields || {}).filter(([key, field]) => !field.onlyWhenSet || params?.[key] != null);
   if (!entries.length) return null;
   return /* @__PURE__ */ React.createElement(
     "form",
@@ -777,13 +852,43 @@ function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDi
         });
       }
     },
-    entries.map(([key, field]) => /* @__PURE__ */ React.createElement("label", { key, className: "block text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "block mb-1 font-medium" }, tx(field.labelKey || "cmd.param_" + key, field.label || key), field.required && /* @__PURE__ */ React.createElement("span", { className: `ms-1 font-normal ${styles.subText}` }, " ", tx("common.required_marker", "(required)"))), /* @__PURE__ */ React.createElement(
+    entries.map(([key, field]) => field.resourceSelection ? /* @__PURE__ */ React.createElement("div", { key, className: "text-xs", "data-adjust-command-scope": true }, /* @__PURE__ */ React.createElement("span", { className: "font-semibold" }, tx("resource_nav.adjust.resource_selection", "Resources to review")), /* @__PURE__ */ React.createElement("ul", { className: "list-inside list-disc" }, String(params[key] || "").split(",").map((type) => {
+      const labels = {
+        directions: ["directions_name", "Clear Directions"],
+        faq: ["faq_name", "FAQ"],
+        quiz: ["quiz_name", "Quiz"],
+        glossary: ["glossary_name", "Glossary"],
+        "sentence-frames": ["frames_name", "Writing supports"],
+        math: ["math_name", "Math practice"],
+        "note-taking": ["notes_name", "Guided Notes"],
+        outline: ["outline_name", "Outline"],
+        "anchor-chart": ["chart_name", "Anchor chart"],
+        "concept-sort": ["sort_name", "Concept sort"]
+      };
+      const label = type === "analysis" ? tx("common.analysis", "Analyzed Source Text") : type === "simplified" ? tx("common.adapted_text", "Adapted Text") : Object.hasOwn(labels, type) ? tx("resource_nav.adjust." + labels[type][0], labels[type][1]) : "";
+      return label ? /* @__PURE__ */ React.createElement("li", { key: type }, label) : null;
+    }))) : /* @__PURE__ */ React.createElement("label", { key, className: "block text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "block mb-1 font-medium" }, tx(field.labelKey || "cmd.param_" + key, field.label || key), field.required && /* @__PURE__ */ React.createElement("span", { className: `ms-1 font-normal ${styles.subText}` }, " ", tx("common.required_marker", "(required)"))), Array.isArray(field.values) ? /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        name: key,
+        value: values[key] || "",
+        disabled,
+        onChange: (event) => {
+          onDirty(true);
+          setValues((previous) => ({ ...previous, [key]: event.target.value }));
+        },
+        className: `w-full min-w-0 rounded border p-2 ${styles.input}`
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "" }, tx("resource_nav.adjust.as_is", "Keep as is")),
+      field.values.map((value) => /* @__PURE__ */ React.createElement("option", { key: value, value }, commandOption(key, value)))
+    ) : /* @__PURE__ */ React.createElement(
       "input",
       {
         name: key,
         type: field.type === "integer" ? "number" : "text",
         step: field.type === "integer" ? 1 : void 0,
         min: field.min,
+        max: field.max,
         maxLength: field.maxLength || 200,
         required: !!field.required,
         disabled,
@@ -796,7 +901,7 @@ function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDi
         className: `w-full min-w-0 rounded border p-2 ${styles.input}`
       }
     ))),
-    /* @__PURE__ */ React.createElement("button", { type: "submit", disabled, className: `px-3 py-1.5 rounded-lg text-xs font-bold ${styles.secondaryButton}` }, tx("chat_guide.apply_fields", "Apply details"))
+    (edited || entries.some(([, field]) => !field.onlyWhenSet)) && /* @__PURE__ */ React.createElement("button", { type: "submit", disabled, className: `px-3 py-1.5 rounded-lg text-xs font-bold ${styles.secondaryButton}` }, tx("chat_guide.apply_fields", "Apply details"))
   );
 }
 function _ensureMiscModalsA11yCss() {
@@ -809,7 +914,7 @@ function _ensureMiscModalsA11yCss() {
   const HC = ':is(.theme-contrast,[data-reading-theme="highContrast"])';
   const R = '[data-misc-modal="true"]';
   const SOLID_EX = ':not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-indigo-9"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-purple-6"]):not([class*="bg-purple-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-teal-7"]):not([class*="bg-cyan-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-rose-6"]):not([class*="bg-rose-7"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-violet-6"]):not([class*="from-violet-7"]):not([class*="from-purple-6"]):not([class*="from-purple-7"]):not([class*="from-slate-8"]):not([class*="from-slate-9"])';
-  style.textContent = R + " button," + R + " a," + R + " summary," + R + ' [role="menuitem"],' + R + ' [role="button"],' + R + " input," + R + " select," + R + " textarea{touch-action:manipulation}" + R + " [data-misc-modal-close]{inset-inline-end:0.75rem}" + R + "[data-udl-guide-dock]{inset-inline-end:1rem}" + R + ' [data-help-key="ai_backend_guided_back_btn"]:dir(rtl)>span:first-child{display:inline-block;transform:scaleX(-1)}' + R + " :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){" + R + " :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){" + R + "," + R + " *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}@media screen{" + /* Reading themes (warm, cream, sage, sky, dim) */
+  style.textContent = R + " button," + R + " a," + R + " summary," + R + ' [role="menuitem"],' + R + ' [role="button"],' + R + " input," + R + " select," + R + " textarea{touch-action:manipulation}" + R + " [data-misc-modal-close]{inset-inline-end:0.75rem}" + R + '[data-udl-guide-dock]{inset-inline-end:1rem}#udl-guide-panel[data-guide-action]>:first-child{position:sticky;top:0;z-index:2}#udl-guide-panel[data-guide-action]>[role="log"]{flex:1 0 auto;max-height:10rem}#udl-guide-panel[data-guide-action]>[data-testid="allobot-active-work"]{overflow:visible;max-height:none!important;flex:none!important}#udl-guide-panel[data-guide-action] :is(button,select,input){min-height:44px}@media (max-width:640px){#udl-guide-panel[aria-labelledby="udl-guide-title"]{top:max(.5rem,env(safe-area-inset-top))!important;bottom:max(.5rem,env(safe-area-inset-bottom))!important}#udl-guide-panel[aria-labelledby="udl-guide-title"]>:first-child{padding:.5rem;gap:.25rem;flex-wrap:wrap}#udl-guide-panel #udl-guide-title{font-size:.875rem;line-height:1.2;min-width:0}#udl-guide-panel[data-guide-action]>[data-testid="allobot-active-work"]{padding:.5rem}}' + R + ' [data-help-key="ai_backend_guided_back_btn"]:dir(rtl)>span:first-child{display:inline-block;transform:scaleX(-1)}' + R + " :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors: active){" + R + " :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}@media (prefers-reduced-motion: reduce){" + R + "," + R + " *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}@media screen{" + /* Reading themes (warm, cream, sage, sky, dim) */
   RT + " " + R + "{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + "{background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]){color:var(--allo-rt-fg,#1f2937)!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]){background-color:#4338ca!important;color:#ffffff!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) button{background-color:rgba(15,23,42,0.38)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,0.4)!important}' + RT + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' + RT + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' + RT + " " + R + ' :where(button[class*="bg-"]' + SOLID_EX + "){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}" + RT + " " + R + " :where(input,select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}" + RT + " " + R + " :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#475569)!important;opacity:1!important}" + RT + " " + R + " kbd{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border:1px solid var(--allo-rt-border,#94a3b8)!important}" + RT + " " + R + " a{color:var(--allo-rt-fg,#1f2937)!important}" + /* Dark mode */
   DK + " " + R + "{background-color:#0f172a!important;color:#f1f5f9!important;border-color:#334155!important}" + DK + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + "{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#334155!important}" + DK + " " + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white){color:#e2e8f0!important}' + DK + " " + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]){background-color:#3730a3!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]) *{color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]){background-color:#047857!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' + DK + " " + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' + DK + " " + R + " button:not(:disabled)" + SOLID_EX + "{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}" + DK + " " + R + " button:disabled{background-color:#0f172a!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}" + DK + " " + R + " button:disabled *{color:#94a3b8!important}" + DK + " " + R + " :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}" + DK + " " + R + " :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}" + DK + " " + R + " kbd{background-color:#0f172a!important;color:#f8fafc!important;border:1px solid #64748b!important}" + DK + " " + R + " a{color:#93c5fd!important}" + DK + " " + R + " :focus-visible{outline:2px solid #93c5fd!important;outline-offset:2px!important}" + /* High Contrast */
   HC + " " + R + "{background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}" + HC + " " + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]{background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' + HC + " " + R + " :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div){color:#ffffff!important}" + HC + " " + R + " a{color:#ffff00!important;text-decoration:underline!important}" + HC + " " + R + " button:not(:disabled){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}" + HC + " " + R + " button:not(:disabled) *{color:#ffff00!important}" + HC + " " + R + " button:hover:not(:disabled){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}" + HC + " " + R + " button:hover:not(:disabled) *{color:#000000!important}" + HC + " " + R + ' button:not(:disabled):is([aria-pressed="true"],[aria-current="page"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' + HC + " " + R + ' button:not(:disabled):is([aria-pressed="true"],[aria-current="page"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#000000!important}' + HC + " " + R + " button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}" + HC + " " + R + " button:disabled *{color:#cbd5e1!important}" + HC + " " + R + " :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}" + HC + " " + R + " :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}" + HC + " " + R + " :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}}";
@@ -890,7 +995,7 @@ function UDLGuideModal(props) {
     aiStandardQuery: _rawAiStandardQuery,
     aiStandardRegion,
     autoSendVoice,
-    chatStyles,
+    chatStyles: suppliedChatStyles,
     handleAutoFillToggle,
     handleBlueprintUIUpdate,
     handleExecuteBlueprint,
@@ -927,25 +1032,54 @@ function UDLGuideModal(props) {
     setUdlStandardGrade,
     showStemLab,
     showUDLGuide,
-    suggestedStandards,
+    suggestedStandards: _rawSuggestedStandards,
     alloVoiceActive,
     voiceAvailable,
     onToggleVoiceAgent,
-    t,
+    t: _rawT,
     theme,
     udlInput: _rawUdlInput,
     udlInputRef,
-    udlMessages,
+    udlMessages: _rawUdlMessages,
     udlScrollRef,
     udlStandardFramework,
     udlStandardGrade
   } = props;
-  const safeUdlMessages = Array.isArray(udlMessages) ? udlMessages : [];
+  const _udlGuideFallbacks = {
+    "common.close": "Close",
+    "standards.region_framework_placeholder": "Region or framework",
+    "standards.search_button_title": "Search standards",
+    "standards.consult_btn_title": "Consult standards",
+    "wizard.independent_learning_goal": "Independent learning goal",
+    "wizard.skill_search_placeholder": "Search skills or standards"
+  };
+  const t = (key, ...rest) => {
+    const res = typeof _rawT === "function" ? _rawT(key, ...rest) : "";
+    if (typeof res === "string" && res.trim() && res !== key) return res;
+    return Object.prototype.hasOwnProperty.call(_udlGuideFallbacks, key) ? _udlGuideFallbacks[key] : typeof res === "string" ? res : "";
+  };
+  const udlMessages = Array.isArray(_rawUdlMessages) ? _rawUdlMessages : [];
+  const suggestedStandards = Array.isArray(_rawSuggestedStandards) ? _rawSuggestedStandards : [];
+  const chatStyles = suppliedChatStyles?.container ? suppliedChatStyles : {
+    container: "bg-white border border-slate-300 shadow-2xl",
+    header: "bg-indigo-700 text-white",
+    body: "bg-slate-50",
+    userBubble: "bg-indigo-700 text-white",
+    modelBubble: "bg-white text-slate-800 border border-slate-300",
+    inputArea: "bg-white border-t border-slate-300",
+    input: "bg-white border-slate-400 text-slate-900",
+    button: "bg-indigo-700 text-white hover:bg-indigo-800",
+    secondaryButton: "bg-white border border-slate-400 text-slate-700 hover:bg-slate-100",
+    text: "text-slate-800",
+    subText: "text-slate-600",
+    ...suppliedChatStyles
+  };
+  const safeUdlMessages = udlMessages;
   const udlInput = typeof _rawUdlInput === "string" ? _rawUdlInput : "";
   const safeUdlInput = udlInput;
   const aiStandardQuery = typeof _rawAiStandardQuery === "string" ? _rawAiStandardQuery : "";
   const safeAiStandardQuery = aiStandardQuery;
-  const safeSuggestedStandards = Array.isArray(suggestedStandards) ? suggestedStandards : [];
+  const safeSuggestedStandards = suggestedStandards;
   const [udlCrisisBanner, setUdlCrisisBanner] = React.useState("");
   const sendUdlMessageSafe = React.useCallback((...args) => {
     const payload = args[0];
@@ -1010,10 +1144,24 @@ function UDLGuideModal(props) {
     });
     (focusable()[0] || overlay).focus();
     const onKey = (ev) => {
+      if (ev.target && typeof ev.target.closest === "function" && ev.target.closest("[data-allo-reading-settings]")) return;
       if (ev.defaultPrevented) return;
       if (!isTopTrap()) return;
       if (ev.key === "Escape" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
         if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229) return;
+        try {
+          if (ev.target && typeof ev.target.matches === "function" && ev.target.matches("select:open")) return;
+        } catch (_) {
+        }
+        const openDetails = ev.target && typeof ev.target.closest === "function" ? ev.target.closest("details[open]") : null;
+        if (openDetails && overlay.contains(openDetails)) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openDetails.open = false;
+          const sum = openDetails.querySelector(":scope > summary");
+          if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+          return;
+        }
         ev.preventDefault();
         ev.stopPropagation();
         closePreviewRef.current();
@@ -1058,11 +1206,25 @@ function UDLGuideModal(props) {
     const previousFocus = typeof document !== "undefined" ? document.activeElement : null;
     const onKey = (ev) => {
       if (ev.key !== "Escape") return;
+      if (ev.target && typeof ev.target.closest === "function" && ev.target.closest("[data-allo-reading-settings]")) return;
       if (ev.isComposing || ev.nativeEvent?.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      try {
+        if (ev.target && typeof ev.target.matches === "function" && ev.target.matches("select:open")) return;
+      } catch (_) {
+      }
       if (ev.defaultPrevented) return;
       if (Array.isArray(window.__alloFocusTrapStack) && window.__alloFocusTrapStack.length > 0) return;
       const root = guideRef.current;
       if (root && root.querySelector('[data-testid="bp-preview-overlay"]')) return;
+      const openDetails = ev.target && typeof ev.target.closest === "function" ? ev.target.closest("details[open]") : null;
+      if (openDetails && root && root.contains(openDetails)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openDetails.open = false;
+        const sum = openDetails.querySelector(":scope > summary");
+        if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+        return;
+      }
       ev.preventDefault();
       closeGuideRef.current();
     };
@@ -1123,7 +1285,16 @@ function UDLGuideModal(props) {
   const commandOptions = activeOperation?.operationKind === "command" && Array.isArray(activeOperation.commandOptions) ? activeOperation.commandOptions.filter((option, index, options) => option && typeof option.commandId === "string" && option.commandId.trim() && typeof option.label === "string" && option.label.trim() && options.findIndex((candidate) => candidate?.commandId === option.commandId) === index).slice(0, 5) : [];
   const commandCompletion = activeOperation?.operationKind === "command" && activeOperation.operationStatus === "success" ? activeOperation.commandCompletion : null;
   const hasCommandCompletion = !!activeOperation?.operationId && commandCompletion?.requestId === activeOperation.operationId && _allobotCompletionActions(commandCompletion).length > 0;
-  const isChoosingCommand = !!activeOperation && activeOperation.operationKind === "command" && (activeOperation.operationStatus === "review" && (commandOptions.length > 0 || !!activeOperation.commandClarification) || activeOperation.operationStatus === "pending" && !!activeOperation.commandProgress || ["error", "failed"].includes(activeOperation.operationStatus) && !!activeOperation.operationId && activeOperation.commandRecovery?.requestId === activeOperation.operationId && (activeOperation.commandRecovery.canRetry === true || activeOperation.commandRecovery.canCopyDiagnostics === true) || hasCommandCompletion) || activeOperation?.operationKind === "lesson-revision";
+  const reviewingAction = activeOperation?.operationKind === "command" && activeOperation.operationStatus === "review" && !!activeOperation.commandReview;
+  React.useEffect(() => {
+    if (!reviewingAction || isCollapsed || !showUDLGuide) return;
+    const panel = guideRef.current;
+    const card = panel?.querySelector('[data-testid="allobot-active-work"]');
+    if (!card || panel.scrollHeight <= panel.clientHeight) return;
+    const top = panel.firstElementChild?.offsetHeight || 0;
+    panel.scrollTop += card.getBoundingClientRect().top - panel.getBoundingClientRect().top - top;
+  }, [reviewingAction, activeOperation?.operationId, isCollapsed, showUDLGuide]);
+  const isChoosingCommand = reviewingAction || !!activeOperation && activeOperation.operationKind === "command" && (activeOperation.operationStatus === "review" && (commandOptions.length > 0 || !!activeOperation.commandClarification) || activeOperation.operationStatus === "pending" && !!activeOperation.commandProgress || ["error", "failed"].includes(activeOperation.operationStatus) && !!activeOperation.operationId && activeOperation.commandRecovery?.requestId === activeOperation.operationId && (activeOperation.commandRecovery.canRetry === true || activeOperation.commandRecovery.canCopyDiagnostics === true) || hasCommandCompletion) || activeOperation?.operationKind === "lesson-revision";
   if (!showUDLGuide) return null;
   if (isCollapsed) {
     return /* @__PURE__ */ React.createElement(
@@ -1168,7 +1339,8 @@ function UDLGuideModal(props) {
       role: "dialog",
       "aria-labelledby": "udl-guide-title",
       "data-misc-modal": "true",
-      style: { zIndex: showStemLab ? 10490 : void 0, maxWidth: isUDLGuideExpanded ? void 0 : "calc(100vw - 2rem)", top: "clamp(1rem, 8vh, 96px)", bottom: "calc(min(1rem, 16px) + var(--alloflow-host-corner-clear, 0px))" },
+      "data-guide-action": reviewingAction || void 0,
+      style: { zIndex: showStemLab ? 10490 : 10005, maxWidth: isUDLGuideExpanded ? void 0 : "calc(100vw - 2rem)", top: "clamp(1rem, 8vh, 96px)", bottom: "calc(min(1rem, 16px) + var(--alloflow-host-corner-clear, 0px))" },
       "data-udl-guide-dock": isUDLGuideExpanded ? void 0 : "",
       className: `allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-y-auto overflow-x-hidden transition-all ${isUDLGuideExpanded ? "inset-4 top-24" : "top-24 end-4 w-96"} ${isSpotlightMode ? "opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto" : "opacity-100"} ${chatStyles.container}`
     },
@@ -1273,6 +1445,20 @@ function UDLGuideModal(props) {
         /* @__PURE__ */ React.createElement(Eye, { size: 14, className: "mt-0.5 shrink-0", "aria-hidden": "true" }),
         /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, tx("chat_guide.show_me", "Point things out on screen")), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, isShowMeMode ? tx("common.on", "On") : tx("common.off", "Off"), " \u2014 ", tx("chat_guide.show_me_desc", "Asking \u201Cwhere is\u2026\u201D always points, with or without this.")))
       ),
+      props.onSuggestLessonAdjustments && !isChoosingCommand && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          role: "menuitem",
+          type: "button",
+          disabled: isChatProcessing,
+          onClick: () => {
+            setChatMenuOpen(false);
+            props.onSuggestLessonAdjustments();
+          },
+          className: "flex w-full min-h-11 items-center rounded-lg px-2 py-2 text-start text-xs font-bold hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40"
+        },
+        tx("resource_nav.adjust.lesson_suggest", "Suggest adjustments across this lesson")
+      ),
       props.canReviseLesson === true && /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -1342,7 +1528,7 @@ function UDLGuideModal(props) {
         className: `flex-1 min-h-0 p-4 overflow-y-auto space-y-4 custom-scrollbar ${chatStyles.body}`,
         ref: udlScrollRef
       },
-      udlMessages.map((msg, idx) => /* @__PURE__ */ React.createElement("div", { key: idx, className: `flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}` }, (!msg.type || msg.type === "choices" && msg.operationKind) && /* @__PURE__ */ React.createElement("div", { className: `max-w-[85%] p-3 rounded-xl text-sm shadow-sm ${msg.role === "user" ? `${chatStyles.userBubble} rounded-br-none` : `${chatStyles.modelBubble} rounded-bl-none`}` }, renderFormattedText(msg.text), msg.role === "model" && /* @__PURE__ */ React.createElement(AllobotEvidenceCard, { evidence: msg.evidence, tx, renderFormattedText })), msg.type === "blueprint" && /* @__PURE__ */ React.createElement("div", { className: `max-w-[92%] p-3 rounded-xl text-sm ${chatStyles.modelBubble}`, "data-testid": "blueprint-history" }, renderFormattedText(msg.text || tx("chat_guide.lesson_shared", "A lesson plan was added to this conversation.")), msg.blueprintSummary && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs" }, Array.isArray(msg.blueprintSummary) ? msg.blueprintSummary.join(" \u2192 ") : msg.blueprintSummary)), msg.type === "safety-pause" && /* @__PURE__ */ React.createElement(
+      udlMessages.map((msg, idx) => reviewingAction && msg === activeOperation ? null : /* @__PURE__ */ React.createElement("div", { key: idx, className: `flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}` }, (!msg.type || msg.type === "choices" && msg.operationKind) && /* @__PURE__ */ React.createElement("div", { className: `max-w-[85%] p-3 rounded-xl text-sm shadow-sm ${msg.role === "user" ? `${chatStyles.userBubble} rounded-br-none` : `${chatStyles.modelBubble} rounded-bl-none`}` }, renderFormattedText(msg.text), msg.role === "model" && /* @__PURE__ */ React.createElement(AllobotEvidenceCard, { evidence: msg.evidence, tx, renderFormattedText })), msg.type === "blueprint" && /* @__PURE__ */ React.createElement("div", { className: `max-w-[92%] p-3 rounded-xl text-sm ${chatStyles.modelBubble}`, "data-testid": "blueprint-history" }, renderFormattedText(msg.text || tx("chat_guide.lesson_shared", "A lesson plan was added to this conversation.")), msg.blueprintSummary && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs" }, Array.isArray(msg.blueprintSummary) ? msg.blueprintSummary.join(" \u2192 ") : msg.blueprintSummary)), msg.type === "safety-pause" && /* @__PURE__ */ React.createElement(
         "div",
         {
           role: "alert",
@@ -1536,6 +1722,7 @@ function UDLGuideModal(props) {
           key: activeOperation.operationId + ":" + JSON.stringify(activeOperation.commandReview.params),
           fields: activeOperation.commandReview.fields,
           params: activeOperation.commandReview.params,
+          edited: hasUnappliedFields,
           onDirty: (dirty) => markFieldsDirty(activeOperation.operationId, dirty),
           tx,
           disabled: isChatProcessing,
@@ -1593,7 +1780,7 @@ function UDLGuideModal(props) {
           key: index,
           type: "button",
           disabled: choice.disabled || activeOperation.operationKind === "command" && !activeOperation.operationId || isChatProcessing && choice.value !== "__allo_plan_stop" || hasUnappliedFields && ["__allo_do", "__allo_plan_run"].includes(choice.value),
-          className: `px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 ${chatStyles.button}`,
+          className: `px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40 ${choice.value === "__allo_skip" ? chatStyles.secondaryButton : chatStyles.button}`,
           onClick: () => handleSendUDLMessage(activeOperation.operationKind === "command" ? { action: "command-choice", requestId: activeOperation.operationId, value: choice.value } : choice.value)
         },
         choice.label
@@ -1787,7 +1974,18 @@ function UDLGuideModal(props) {
         id: "udl-autofill-check",
         "data-help-key": "chat_autofill"
       }
-    ), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 text-xs" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udl-autofill-check", className: "cursor-pointer font-semibold" }, tx("chat_guide.plan_lesson_mode", "Help me build a lesson")), /* @__PURE__ */ React.createElement("p", { id: "udl-lesson-mode-help", className: `mt-1 ${chatStyles.subText}` }, tx("chat_guide.plan_lesson_mode_help", "Uses lesson settings and recent discussion to draft a plan for your review.")))), props.canReviseLesson === true && /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 text-xs" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udl-autofill-check", className: "cursor-pointer font-semibold" }, tx("chat_guide.plan_lesson_mode", "Help me build a lesson")), /* @__PURE__ */ React.createElement("p", { id: "udl-lesson-mode-help", className: `mt-1 ${chatStyles.subText}` }, tx("chat_guide.plan_lesson_mode_help", "Uses lesson settings and recent discussion to draft a plan for your review.")))), props.onSuggestLessonAdjustments && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-lesson-adjustment-start": true,
+        disabled: isChatProcessing,
+        className: `w-full min-h-11 px-3 py-2 mb-2 rounded-lg text-xs font-bold whitespace-normal disabled:opacity-40 ${chatStyles.secondaryButton}`,
+        onClick: props.onSuggestLessonAdjustments
+      },
+      /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2726 "),
+      tx("resource_nav.adjust.lesson_suggest", "Suggest adjustments across this lesson")
+    ), props.canReviseLesson === true && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2536,10 +2734,24 @@ function AIBackendModalBody(props) {
   const [confirmForgetKey, setConfirmForgetKey] = React.useState(false);
   const [confirmForgetCloudKey, setConfirmForgetCloudKey] = React.useState(false);
   const handleAIBackendDialogKeyDown = (event) => {
+    if (event.target && typeof event.target.closest === "function" && event.target.closest("[data-allo-reading-settings]")) return;
     const trapStack = window.__alloFocusTrapStack;
     if (Array.isArray(trapStack) && trapStack.length > 0 && aiBackendTrapRef.current && trapStack[trapStack.length - 1] !== aiBackendTrapRef.current) return;
     if (event.key === "Escape" && !event.ctrlKey && !event.metaKey && !event.altKey) {
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      try {
+        if (event.target && typeof event.target.matches === "function" && event.target.matches("select:open")) return;
+      } catch (_) {
+      }
+      const openDetails = event.target && typeof event.target.closest === "function" ? event.target.closest("details[open]") : null;
+      if (openDetails && aiBackendDialogRef.current && aiBackendDialogRef.current.contains(openDetails)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openDetails.open = false;
+        const sum = openDetails.querySelector(":scope > summary");
+        if (sum && typeof sum.focus === "function") sum.focus({ preventScroll: true });
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       setShowAIBackendModal(false);
@@ -2820,7 +3032,7 @@ function AIBackendModalBody(props) {
     };
     const SD_SLATE = "text-xs font-bold mt-2 text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200";
     const SD_GREEN = "text-xs font-bold mt-2 text-green-800 bg-green-50 p-2.5 rounded-xl border border-green-100";
-    const SD_AMBER = "text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
+    const SD_AMBER = "text-xs font-bold mt-2 text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
     strip.style.display = "";
     if (window._sdTurbo?.ready) {
       setLine(t("ai_backend.sd_ready") || "Ready. Images generate on this computer when cloud image AI is unavailable.", SD_GREEN);
@@ -2911,7 +3123,7 @@ function AIBackendModalBody(props) {
       if (stripText.textContent !== line) stripText.textContent = line;
       if (strip.className !== cls) strip.className = cls;
     };
-    const AMBER = "text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
+    const AMBER = "text-xs font-bold mt-2 text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
     if (!(typeof window !== "undefined" && window._isDesktopBundledApp)) {
       setLine(
         t("ai_backend.engine_desktop_only") || "The Built-in Engine runs inside AlloFlow Desktop. Install the desktop app to use local AI on this computer \u2014 no account or key needed.",
@@ -2997,7 +3209,7 @@ function AIBackendModalBody(props) {
       const status = document.getElementById("ai-backend-status");
       if (status) {
         status.textContent = t("ai_backend.preset_applied") || "Preset applied. Test connection to discover models, then reload to apply.";
-        status.className = "text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
+        status.className = "text-xs font-bold mt-2 text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
       }
     }
     setConfigRevision((revision) => revision + 1);
@@ -3297,6 +3509,10 @@ function AIBackendModalBody(props) {
         style: { zIndex: aiBackendOverlayZ },
         className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300",
         onMouseDown: (e) => {
+          if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) {
+            aiBackendBackdropDownRef.current = false;
+            return;
+          }
           aiBackendBackdropDownRef.current = e.target === e.currentTarget;
         },
         onClick: (e) => {
@@ -3318,6 +3534,10 @@ function AIBackendModalBody(props) {
         style: { zIndex: aiBackendOverlayZ },
         className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300",
         onMouseDown: (e) => {
+          if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) {
+            aiBackendBackdropDownRef.current = false;
+            return;
+          }
           aiBackendBackdropDownRef.current = e.target === e.currentTarget;
         },
         onClick: (e) => {
@@ -3383,6 +3603,10 @@ function AIBackendModalBody(props) {
       style: { zIndex: aiBackendOverlayZ },
       className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300",
       onMouseDown: (e) => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("[data-allo-reading-settings]")) {
+          aiBackendBackdropDownRef.current = false;
+          return;
+        }
         aiBackendBackdropDownRef.current = e.target === e.currentTarget;
       },
       onClick: (e) => {
@@ -3575,7 +3799,7 @@ function AIBackendModalBody(props) {
           if (ig) ig.value = "auto";
           if (s) {
             s.textContent = isStudentAiSetup ? _alloS2T("misc_modals.ui.disconnected_the_session_key_was_erased", "Disconnected. The session key was erased.") : _alloS2T("misc_modals.ui.reset_to_defaults_reload_page_to", "\u{1F504} Reset to defaults \u2014 reload page to apply");
-            s.className = "text-xs font-bold mt-2 text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
+            s.className = "text-xs font-bold mt-2 text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-100";
           }
         },
         className: "min-h-11 bg-slate-200 text-slate-800 px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-slate-300 transition-all motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-700 focus-visible:ring-offset-2"

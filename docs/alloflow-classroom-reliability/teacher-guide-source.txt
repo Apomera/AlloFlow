@@ -1,0 +1,201 @@
+<div id="af-map-guide-proposal">
+  <div class="viz-controls" role="group" aria-label="Preview a visit to Lesson Map">
+    <span class="text-small">Preview</span>
+    <button class="btn" type="button" data-scene="new" aria-pressed="true">First visit</button>
+    <button class="btn" type="button" data-scene="return" aria-pressed="false">With saved work</button>
+  </div>
+  <div class="viz-dotted-background af-stage">
+    <section class="af-map" aria-label="Proposed teacher guide in Lesson Map">
+      <header class="af-row">
+        <div class="af-brand">
+          <span class="af-mark"><i data-lucide="map" aria-hidden="true"></i></span>
+          <div><span class="af-tag">AlloFlow · Teacher</span><h2>Lesson Map</h2></div>
+        </div>
+        <button type="button" class="af-link cursor-interaction" data-go="workspace">Full Workspace <i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
+      </header>
+      <div class="af-body">
+        <button type="button" data-go="resume" class="af-resume cursor-interaction" hidden>
+          <i data-lucide="history" aria-hidden="true"></i><span><strong>Continue last workspace</strong><small>Photosynthesis · Sample lesson</small></span><i data-lucide="arrow-right" aria-hidden="true"></i>
+        </button>
+        <div class="af-row af-title">
+          <h3 id="af-map-heading">What would you like to do?</h3>
+          <button id="af-map-toggle" class="af-link cursor-interaction" type="button" aria-controls="af-map-tasks" aria-expanded="true">Hide guide</button>
+        </div>
+        <div class="af-tasks" id="af-map-tasks" role="group" aria-label="Teacher tasks">
+          <button type="button" class="cursor-interaction" data-go="create"><span class="af-icon"><i data-lucide="file-plus-2" aria-hidden="true"></i></span><span>Create a lesson</span></button>
+          <button type="button" class="cursor-interaction" data-go="adapt"><span class="af-icon"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></span><span>Adapt materials</span></button>
+          <button type="button" class="cursor-interaction" data-go="assign"><span class="af-icon"><i data-lucide="send" aria-hidden="true"></i></span><span>Assign practice</span></button>
+          <button type="button" class="cursor-interaction" data-go="review"><span class="af-icon"><i data-lucide="clipboard-check" aria-hidden="true"></i></span><span>Review work</span></button>
+          <button type="button" class="cursor-interaction" data-go="plan"><span class="af-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></span><span>Plan next steps</span></button>
+        </div>
+        <div class="af-start">
+          <span class="af-tag" id="af-start-label">Start options</span>
+          <div class="af-options" role="group" aria-label="Existing start options">
+            <button type="button" class="cursor-interaction" data-go="lesson"><i data-lucide="blocks" aria-hidden="true"></i>Connected Lesson</button>
+            <button type="button" class="cursor-interaction" data-go="tool"><i data-lucide="wrench" aria-hidden="true"></i>Single Tool</button>
+            <button type="button" class="cursor-interaction" data-go="offline"><i data-lucide="download" aria-hidden="true"></i>Offline Packets</button>
+          </div>
+        </div>
+        <div class="af-target" role="status" aria-live="polite" aria-atomic="true" hidden>
+          <div class="af-row">
+            <h3 id="af-target-name"></h3>
+            <button type="button" class="af-link cursor-interaction" id="af-map-back"><i data-lucide="arrow-left" aria-hidden="true"></i> Back</button>
+          </div>
+          <ul id="af-target-list"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<style>
+#af-map-guide-proposal .af-stage {margin-top:12px;padding:clamp(7px,2vw,18px);border-radius:16px}
+#af-map-guide-proposal .af-map {
+  --paper:light-dark(#ffffff,#161e2c);--ink:light-dark(#182540,#e9f1ff);--sub:light-dark(#4c5d78,#bfcee5);
+  --line:light-dark(#dae1ef,#3b4a63);--soft:light-dark(#f4f7fc,#1e293d);--brand:light-dark(#4338ca,#b1b7ff);
+  --tint:light-dark(#edf0ff,#2c3057);--leaf:light-dark(#087967,#69e2c9);--mist:light-dark(#e0f6f0,#163f40);
+  background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;
+  font-family:ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.45;overflow-wrap:anywhere;container-type:inline-size;
+  box-shadow:0 5px 20px light-dark(#142f5810,#04091130);
+}
+#af-map-guide-proposal .af-map * {box-sizing:border-box;min-width:0}
+#af-map-guide-proposal .af-map [hidden] {display:none}
+#af-map-guide-proposal .af-map :is(h2,h3,ul) {margin:0;color:var(--ink);line-height:1.35;letter-spacing:-.02em;font-weight:700}
+#af-map-guide-proposal .af-map h2 {font-size:1.35em}
+#af-map-guide-proposal .af-map h3 {font-size:1.09em}
+#af-map-guide-proposal .af-map button {border:1px solid var(--line);background:var(--paper);border-radius:12px;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px;font-family:inherit;font-weight:600;font-size:.95em;line-height:1.38;white-space:normal}
+#af-map-guide-proposal .af-map button:hover {border-color:var(--brand);background:var(--tint)}
+#af-map-guide-proposal .af-map button[aria-pressed=true] {border-color:var(--brand);background:var(--tint);box-shadow:inset 0 0 0 1px var(--brand);color:var(--brand)}
+#af-map-guide-proposal .af-map .af-link {border:0;color:var(--brand);background:transparent;padding:6px;gap:5px}
+#af-map-guide-proposal .af-map .af-link:hover {text-decoration:underline}
+#af-map-guide-proposal .af-map :is(.af-row,.af-brand,.af-options) {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#af-map-guide-proposal .af-map .af-row {justify-content:space-between;row-gap:2px}
+#af-map-guide-proposal .af-map header {border-bottom:1px solid var(--line);padding:13px 20px}
+#af-map-guide-proposal .af-mark, #af-map-guide-proposal .af-icon {display:grid;place-items:center;flex:none}
+#af-map-guide-proposal .af-map .af-mark {width:39px;height:39px;background:var(--tint);color:var(--brand);border-radius:12px}
+#af-map-guide-proposal .af-map .af-icon {color:var(--brand);background:var(--tint);border-radius:10px;width:34px;height:34px}
+#af-map-guide-proposal .af-map :is(.af-icon,.af-mark) svg {width:19px;height:19px}
+#af-map-guide-proposal .af-map :is([data-go=review],[data-go=plan]) .af-icon {background:var(--mist);color:var(--leaf)}
+#af-map-guide-proposal .af-map .af-tag {display:block;font-size:.85em;font-weight:600;color:var(--sub)}
+#af-map-guide-proposal .af-body {padding:12px 20px 20px}
+#af-map-guide-proposal .af-map .af-resume {width:100%;margin:4px 0 10px;justify-content:flex-start;gap:12px;text-align:left;padding:14px;background:var(--soft)}
+#af-map-guide-proposal .af-resume small {display:block;font-size:.94em;color:var(--sub);font-weight:400;margin-top:3px}
+#af-map-guide-proposal .af-resume svg {color:var(--brand);flex:none}
+#af-map-guide-proposal .af-resume svg:last-child {margin-inline-start:auto}
+#af-map-guide-proposal .af-tasks {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:5px 0 18px}
+#af-map-guide-proposal .af-map .af-tasks button {flex-direction:column;justify-content:flex-start;padding:13px 6px;gap:9px}
+#af-map-guide-proposal .af-map .af-tasks button span:last-child {max-width:11ch}
+#af-map-guide-proposal .af-options {margin-top:8px}
+#af-map-guide-proposal .af-options button {flex:1 1 auto}
+#af-map-guide-proposal .af-options svg {color:var(--brand);flex:none}
+#af-map-guide-proposal .af-target {background:var(--soft);padding:6px 15px 14px;border-radius:12px}
+#af-map-guide-proposal .af-map .af-target ul {list-style:none;display:grid;gap:6px;padding:0;font-weight:400;line-height:1.45;letter-spacing:normal}
+#af-map-guide-proposal .af-target li {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;color:var(--sub);font-size:.95em}
+#af-map-guide-proposal .af-target strong {color:var(--ink);font-weight:650}
+@container (max-width:535px) {
+  #af-map-guide-proposal .af-map header {padding:12px}
+  #af-map-guide-proposal .af-body {padding:8px 12px 13px}
+  #af-map-guide-proposal .af-tasks {grid-template-columns:1fr;gap:6px;margin:4px 0 14px}
+  #af-map-guide-proposal .af-map .af-tasks button {flex-direction:row;justify-content:flex-start;gap:12px;padding:6px 10px;text-align:left}
+  #af-map-guide-proposal .af-map .af-tasks button span:last-child {max-width:none}
+  #af-map-guide-proposal .af-map .af-options {display:grid;grid-template-columns:1fr;gap:6px}
+  #af-map-guide-proposal .af-map .af-options button {justify-content:flex-start;padding-left:16px}
+  #af-map-guide-proposal .af-map .af-title {margin-bottom:5px}
+}
+</style>
+<script>
+(() => {
+ const host=document.getElementById('af-map-guide-proposal');
+ const find=selector=>host.querySelector(selector);
+ const symbols={
+  'map':'M2 5 8 2l8 3 6-3v17l-6 3-8-3-6 3ZM8 2v17M16 5v17',
+  'arrow-up-right':'M5 19 18 6M7 6h11v11',
+  'arrow-right':'M3 12h17m-7-7 7 7-7 7',
+  'arrow-left':'M21 12H4m7-7-7 7 7 7',
+  'history':'M3 5v6h6M3 11a9 9 0 1 1 2 7m7-11v5l4 2',
+  'file-plus-2':'M19 11V7l-5-5H5v20h9M14 2v6h5M8 12h4m-4 4h3m4 1h7m-3.5-3.5v7',
+  'sliders-horizontal':'M2 6h5m4 0h11M2 12h12m4 0h4M2 18h7m4 0h9M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M9 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  'send':'M2 10 22 2l-8 20-3-9ZM11 13 22 2',
+  'clipboard-check':'M8 5H4v17h16V5h-4M8 3h8v4H8ZM8 14l3 3 5-6',
+  'calendar-check':'M3 5h18v16H3ZM3 9h18M7 2v5m10-5v5M8 15l3 3 5-6',
+  'blocks':'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3Zm11 3h7M17.5 13.5v7',
+  'wrench':'M14 4a6 6 0 0 0-2 7l-9 8 2 2 9-8a6 6 0 0 0 7-8l-4 4-3-3 4-4Q16 2 14 4Z',
+  'download':'M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5'
+ };
+ for(const placeholder of host.querySelectorAll('i[data-lucide]')){
+  const d=symbols[placeholder.dataset.lucide];
+  if(!d)continue;
+  const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  for(const [name,value] of Object.entries({viewBox:'0 0 24 24',width:16,height:16,fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true}))icon.setAttribute(name,value);
+  path.setAttribute('d',d);icon.append(path);placeholder.replaceWith(icon);
+ }
+ const toggle=find('#af-map-toggle'), tasks=find('#af-map-tasks'), back=find('#af-map-back');
+ const target=find('.af-target'), start=find('.af-start'), resume=find('.af-resume'), routes=find('#af-target-list');
+ const destinations={
+  create:['Create a lesson',['Connected Lesson','Build a sequence of activities'],['Quick Start','Start with a document or passage']],
+  adapt:['Adapt materials',['Lesson Map','Choose a source and add reading supports'],['Find a tool','Browse accessibility tools']],
+  assign:['Assign practice',['Choose delivery and check returns','Prepare a student file'],['Share & Collect','Review sharing options']],
+  review:['Review work',['Add up results','Open returned Packet files'],['Submission Inbox','Check classroom submissions'],['Teacher Dashboard','Review saved student work']],
+  plan:['Plan next steps',['Add up results','Choose a practice group'],['Teacher Dashboard','Plan a follow-up'],['Educator Hub','Choose a reteaching routine']],
+  workspace:['Full Workspace',['Find a tool','Search the complete tool library'],['Educator Hub','Planning and teacher tools']],
+  resume:['Continue last workspace',['Photosynthesis','Resume the sample lesson with its materials intact']],
+  lesson:['Connected Lesson',['Lesson Map','Choose a source or sample lesson']],
+  tool:['Single Tool',['Find a tool','Open a single activity']],
+  offline:['Offline Packets',['Packet makers','Choose an activity to prepare'],['Add up results','Open returned work']]
+ };
+ let view={scene:'new',open:true,active:''};
+ const draw=()=>{
+  for(const btn of host.querySelectorAll('[data-scene]'))btn.setAttribute('aria-pressed',String(view.scene===btn.dataset.scene));
+  resume.hidden=view.scene!=='return';
+  toggle.textContent=view.open?'Hide guide':'Show guide';
+  toggle.setAttribute('aria-expanded',String(view.open));
+  tasks.hidden=!view.open;
+  find('#af-map-heading').textContent=view.open?'What would you like to do?':'Choose how to start';
+  find('#af-start-label').hidden=!view.open;
+  for(const btn of host.querySelectorAll('[data-go]'))btn.setAttribute('aria-pressed',String(view.active===btn.dataset.go));
+  const current=destinations[view.active];
+  target.hidden=!current;
+  start.hidden=!!current;
+  routes.replaceChildren();
+  if(current){
+   find('#af-target-name').textContent=current[0];
+   for(const [name,detail] of current.slice(1)){
+    const li=document.createElement('li'),label=document.createElement('strong'),sub=document.createElement('span');
+    label.textContent=name;sub.textContent=detail;li.append(label,sub);routes.append(li);
+   }
+  }
+ };
+ function change(updates){
+  view={...view,...updates};
+  draw();
+  if(window.openai?.setWidgetState)window.openai.setWidgetState({modelContent:null,privateContent:{lessonMapPreview:{...view}}}).catch(()=>{});
+ }
+ function restore(state){
+  const s=state?.privateContent?.lessonMapPreview;
+  if(s && ['new','return'].includes(s.scene) && typeof s.open==='boolean'){
+   const active=Object.hasOwn(destinations,s.active)?s.active:'';
+   view={scene:s.scene,open:s.open,active};
+  }
+  draw();
+ }
+ host.querySelectorAll('[data-scene]').forEach(btn=>btn.addEventListener('click',()=>change({scene:btn.dataset.scene,open:btn.dataset.scene==='new',active:''})));
+ toggle.addEventListener('click',()=>change({open:!view.open,active:''}));
+ host.querySelectorAll('[data-go]').forEach(btn=>btn.addEventListener('click',()=>{
+  change({active:view.active===btn.dataset.go?'':btn.dataset.go});
+  if(btn.hidden||start.contains(btn)) back.focus({preventScroll:true});
+ }));
+ back.addEventListener('click',()=>{
+  const prev=find('[data-go="'+view.active+'"]');
+  change({active:''});
+  if(prev)prev.focus({preventScroll:true});
+ });
+ restore(window.openai?.widgetState);
+ window.addEventListener('openai:set_globals',event=>{
+  if(event.detail?.globals && Object.hasOwn(event.detail.globals,'widgetState'))restore(event.detail.globals.widgetState);
+ });
+ if(globalThis.Tweak){
+  const map=find('.af-map'),prefs={scale:14};
+  const tweak=new Tweak({container:map,onChange:()=>{map.style.fontSize=prefs.scale+'px';}});
+  tweak.addSlider(prefs,'scale',{label:'Text size',min:14,max:20,step:1,unit:'px'});
+ }
+})();
+</script>

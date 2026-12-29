@@ -31,17 +31,17 @@ function showTurn(){
  const phase=run.stage;
  el('live').textContent='';
  const label=done?'Finished':phase==='pause'?'A short break':index>=base?'Another try · '+(n-base+1):'Question '+(n+1)+' of '+base;
- el('top').innerHTML='<small>Mixed review · Practice</small><h1>'+label+'</h1>';
+ setSafeDom(el('top'),'<small>Mixed review · Practice</small><h1>'+label+'</h1>');
  const act=(label,key,main=false)=>button(label,"respond('"+key+"')",main);
  if(done){
-  el('view').innerHTML='<section><h2 tabindex="-1">What helped you decide what to do?</h2>'+
+  setSafeDom(el('view'),'<section><h2 tabindex="-1">What helped you decide what to do?</h2>'+
    '<p>Choose a problem. Explain your first step to a partner. You can open a picture to help.</p>'+
    list.map((j,i)=>'<details class="reviewItem"><summary>'+ (i+1)+'. '+data[j].q+' · '+pairLabels[run.ratings[i]]+'</summary>'+pairProof(data[j])+'</details>').join('')+
-   button('Practice again','restart()',true)+'</section>';
+   button('Practice again','restart()',true)+'</section>');
   focusTitle();return;
  }
  if(phase==='pause'){
-  el('view').innerHTML='<article><h2 tabindex="-1">'+MathMix.spacer+'</h2>'+act('Ready for another problem','continue',true)+'</article>';
+  setSafeDom(el('view'),'<article><h2 tabindex="-1">'+MathMix.spacer+'</h2>'+act('Ready for another problem','continue',true)+'</article>');
   focusTitle();return;
  }
  const c=data[index],model=phase==='model',hint=phase==='hint',retry=phase==='retry';
@@ -53,8 +53,8 @@ function showTurn(){
   '<label for="response-number">Enter a whole number'+(c.proof.includes('%')?' before the percent sign':'')+'</label>'+
   row('<input id="response-number" inputmode="numeric" autocomplete="off" maxlength="6" aria-describedby="question live'+(hint?' hint':'')+'">',button('Check','tryNumber()',true))+
   '<div class="gap">'+row(phase==='ask'?act('Give me a hint','hint'):act('Show the model','model'),skip)+'</div>';
- el('view').innerHTML='<div class="grid pair-grid"><article class="pair-problem"><h2 class="pair-text" id="question" tabindex="-1">'+
-  c.q.replace('□','<span role="img" aria-label="missing number">□</span>')+'</h2>'+(model?pairProof(c):'')+'</article><aside>'+body+'</aside></div>';
+ setSafeDom(el('view'),'<div class="grid pair-grid"><article class="pair-problem"><h2 class="pair-text" id="question" tabindex="-1">'+
+  c.q.replace('□','<span role="img" aria-label="missing number">□</span>')+'</h2>'+(model?pairProof(c):'')+'</article><aside>'+body+'</aside></div>');
  const field=el('response-number');
  if(field){
   field.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();tryNumber()}};

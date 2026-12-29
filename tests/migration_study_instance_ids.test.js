@@ -126,7 +126,7 @@ describe('Study descriptions and navigation belong to their migration instance',
       expect(panel).not.toBeNull(); const select = panel.querySelector('select');
       const id = select.getAttribute('aria-describedby'), help = document.getElementById(id);
       expect(help).not.toBeNull(); expect(panel.contains(help)).toBe(true); helpIds.push(id);
-      expect(help.textContent).toContain('does not establish a biological cause');
+      expect(help.textContent).toContain('does not tell you the reason');
       for (const button of panel.querySelectorAll('button')) expect(button.getAttribute('aria-describedby')).toBe(id);
     }
     expect(new Set(helpIds).size).toBe(4);

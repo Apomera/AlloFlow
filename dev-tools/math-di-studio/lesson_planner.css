@@ -22,7 +22,7 @@
 .lesson-presets button{white-space:normal;line-height:1.2;min-height:42px}
 #lesson-pair .lesson-pair select{font-size:.97rem}
 #lesson-pair .lesson-pair label{margin-top:.65rem}
-#lesson-focus{padding:.6rem .8rem;background:#eaf4ec;border-left:3px solid #337768;border-radius:.25rem}
+#lesson-focus{padding:.6rem .8rem;background:#eaf4ec;border-inline-start:3px solid #337768;border-radius:.25rem}
 #lesson-model-card .lesson-model-pair{margin-top:.6rem;padding:.52rem .7rem;background:#214e45;border-radius:.5rem}
 #lesson-model-card .lesson-model-pair small{font-size:.85rem}
 #lesson-model-card .lesson-model-pair strong{margin:.15rem 0}
@@ -57,7 +57,7 @@
 .lesson-preview-tools{gap:.55rem;margin:.3rem 0 .5rem}
 #lesson-size{font-size:.96rem;font-weight:550;flex:1 1 145px}
 #lesson-preview #lesson-version{width:auto;font-size:.93rem;padding:.25rem .4rem}
-#lesson-variation,#lesson-fix{padding:.75rem;background:#fff1d5;color:#673a15;border-left:4px solid #a75010}
+#lesson-variation,#lesson-fix{padding:.75rem;background:#fff1d5;color:#673a15;border-inline-start:4px solid #a75010}
 #lesson-fix p,#lesson-preview #lesson-variation{color:#693615}
 #lesson-fix p{font-size:1rem;margin:.25rem 0}
 #lesson-shorten{margin-top:.5rem}
@@ -66,7 +66,7 @@
 #lesson-retain #lesson-changes{background:transparent;margin:0;padding:0;border:0;box-shadow:none;font-size:.93rem}
 #lesson-retain #lesson-delta{padding:.4rem 0 .5rem;min-height:38px}
 #lesson-retain :is(#lesson-removed,#lesson-effect,#lesson-wording){margin:.15rem 0 .55rem;font-size:.93rem}
-#lesson-retain #lesson-wording{padding:.45rem .65rem;border-left:3px solid #49826f;background:#f2f6f0;white-space:pre-line}
+#lesson-retain #lesson-wording{padding:.45rem .65rem;border-inline-start:3px solid #49826f;background:#f2f6f0;white-space:pre-line}
 #lesson-retain #lesson-removed{background:#fff2de;color:#703711;padding:.55rem .7rem;border-radius:.4rem}
 #lesson-cards .lesson-origin{font-weight:550;color:#464265;font-size:.86rem}
 #lesson-model-card{background:#153f38;color:white;padding:.85rem 1rem;border-radius:.72rem}
@@ -117,7 +117,7 @@
  #lesson-limits select{grid-column:1/-1}
  .lesson-presets button{padding:.35rem;font-size:.89rem}
  .lesson-foot button{line-height:1.15}
- #lesson-planner summary span:not(:empty){display:block;margin-left:1rem}
+ #lesson-planner summary span:not(:empty){display:block;margin-inline-start:1rem}
  #lesson-planner summary span:not(:empty)::before{content:none}
 }
 @media(max-height:500px){
@@ -128,3 +128,16 @@
  #lesson-planner [aria-pressed=true]{border:3px double CanvasText}
  #lesson-model-card,.lesson-role strong{border:1px solid CanvasText}
 }
+@media screen and (prefers-color-scheme:dark){
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(#lesson-in-use,.lesson-start,#lesson-focus,#lesson-retain #lesson-wording){background:#1b302d;color:#e6f2ee;border-color:#355650}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .lesson-start:hover{background:#24403c}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(#standard-settings #lesson-basic-note,#lesson-variation,#lesson-fix){background:#332814;color:#fde68a;border-color:#d97706}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) :is(#lesson-inputs select,#lesson-inputs input[type=number]){background:#162624;color:#e6f2ee;border-color:#4b726a}
+}
+@media screen{
+ :root[data-udl-warm="1"] :is(#lesson-in-use,.lesson-start,#lesson-focus,#lesson-retain #lesson-wording,#standard-settings #lesson-basic-note,#lesson-variation,#lesson-fix){background:#efe5ce;color:#2c2416;border-color:#c9b48e}
+ :root[data-udl-warm="1"] :is(#lesson-inputs select,#lesson-inputs input[type=number]){background:#fcf7ea;color:#2c2416}
+ :root[data-udl-hc="1"] :is(#lesson-in-use,.lesson-start,#lesson-focus,#lesson-retain #lesson-wording,#standard-settings #lesson-basic-note,#lesson-variation,#lesson-fix,#lesson-inputs select,#lesson-inputs input[type=number]){background:#000;color:#fff;border:2px solid #ff0}
+ :root[data-udl-hc="1"] .lesson-section h3 span{background:#ff0;color:#000}
+}
+@media (prefers-reduced-motion:reduce){#lesson-planner,#lesson-planner *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

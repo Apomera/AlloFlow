@@ -361,6 +361,18 @@ describe('Wave Simulator interactive UI, UDL controls, Probe, Missions & Ecosyst
     expect(celebrate).toHaveBeenCalled();
   });
 
+  it.each([[1, 1, 2], [3, 3, 12], [50, 2, 343]])(
+    'keeps the controls and trial log in sync at amplitude %d, frequency %d and speed %d',
+    (amplitude, frequency, waveSpeed) => {
+      const { host, wave } = mountWaveDom({ amplitude, frequency, waveSpeed });
+      for (const [key, value] of Object.entries({ amplitude, frequency, waveSpeed })) {
+        expect(host.querySelector('#wave-control-' + key).valueAsNumber).toBe(value);
+      }
+      React.act(() => { host.querySelector('[data-wave-log-trial]').click(); });
+      expect(wave().experimentLog[0]).toMatchObject({ amplitude, frequency, waveSpeed, wavelength: waveSpeed / frequency });
+    }
+  );
+
   it('logs wave trials, exports Data Studio scatter dataset, saves CER notebook & navigates Cross-Tool Bridges', () => {
     const setStemLabTool = vi.fn();
     const awardXP = vi.fn();

@@ -223,7 +223,17 @@ describe('Sprint 36: Mailbox Lite setup & update UI refinements', () => {
       });
       expect(host.querySelector('[data-mailbox-lite-update-notice="33"]')).toBeTruthy();
       expect(host.querySelector('[data-mailbox-lite-badge="true"]')?.textContent).toContain('Zero Drive scopes');
-      expect(host.textContent).toContain('Lite QR fragment carries the end-to-end encryption class key');
+      expect(host.textContent).toContain('The QR contains the class key');
+      expect(host.textContent).toContain('Saving your mailbox connection does not save the class key');
+      expect(host.textContent).toContain('Project Settings');
+      await act(async () => {
+        root.render(React.createElement(ClassMailboxSetupView, { ...baseProps, mbConfig: {
+          url: 'https://script.google.com/macros/s/test/exec', admin: 'lite1_' + 'b'.repeat(40), v: 36,
+        }, mbResumable: [{ c: 'TEST99', k: 'lh1_' + 'x'.repeat(43) }] }));
+      });
+      expect(host.textContent).toContain('original teacher browser and class key');
+      expect(host.querySelector('[data-help-key="class_mailbox_resume_session"]')).toBeNull();
+      expect(host.textContent).toContain('Close all sessions');
     } finally {
       await act(async () => { root.unmount(); });
       host.remove();
@@ -368,11 +378,12 @@ describe('Sprint 38: connectMailbox Lite recovery/mismatch & student #allo_mb=L1
     const url = 'https://script.google.com/a/macros/school.edu/s/AKfycbLite/exec';
     const cache = new Map(stored ? [['admin-key', stored], ['url-key', url]] : []);
     const localStorage = { getItem: (k) => cache.get(k) || null, setItem: (k, v) => cache.set(k, v) };
-    const win = { React: {}, AlloModules: {} };
+    const win = { React: {}, AlloModules: {}, crypto: webcrypto };
     vm.runInContext(artifact, vm.createContext({ window: win, localStorage, Date, console: { log() {}, warn() {}, error() {} } }));
     const actions = [];
     const deps = {
       mbUrlInput: url,
+      mbRemember: true,
       mbAdminInput: pasted,
       mbLive: null,
       ALLO_MB_ADMIN_KEY: 'admin-key',

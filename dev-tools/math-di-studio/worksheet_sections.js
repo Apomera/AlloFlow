@@ -99,7 +99,7 @@ const SheetSections=(()=>{
  function fit(plan,measure,view){
   const grid=rows(plan.cards,width(plan.s));
   const all={...plan,pages:[{start:0,model:plan.model,cards:plan.cards}]};
-  measure.innerHTML=view.pages(all)+view.pages(all,true);
+  setSafeDom(measure,view.pages(all)+view.pages(all,true));
   const [paper,key]=Array.from(measure.children,c=>dimensions(c.firstElementChild,grid));
   plan.pages=arrange(plan,grid,paper,key);
  }

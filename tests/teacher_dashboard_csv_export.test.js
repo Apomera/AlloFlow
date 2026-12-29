@@ -225,6 +225,7 @@ describe('Export CSV runs against real dashboard data', () => {
     try {
       const container = mountDashboard(roster);
       await act(async () => container.querySelector('[data-help-key="dashboard_export_research_btn"]').click());
+      await act(async () => container.querySelector('[data-report-pdf]').click());
       const row = [...doc.querySelectorAll('tr')].find(tr => tr.cells[0]?.textContent === 'teacher.research.measure_accuracy_pct');
       expect([...row.cells].slice(1, 3).map(cell => cell.textContent.trim())).toEqual(['3', '25.33']);
     } finally {
@@ -250,16 +251,20 @@ describe('Export CSV runs against real dashboard data', () => {
     try {
       const container = mountDashboard(roster);
       await act(async () => container.querySelector('[data-help-key="dashboard_export_research_btn"]').click());
+      await act(async () => container.querySelector('[data-report-private]').click());
+      await act(async () => container.querySelector('[data-report-pdf]').click());
+      await act(async () => container.querySelector('[data-report-close]').click());
       const cells = key => [...docs[0].querySelectorAll('tr')].filter(row => row.cells[0]?.textContent === key)
         .map(row => row.cells[1].textContent.trim());
       expect.soft(cells('class_analytics.total_sessions')).toEqual([total]);
-      expect.soft(cells('research.avg_sessions')).toEqual([avg]);
+      expect.soft(cells('Average sessions per file with a recorded count')).toEqual([avg]);
       expect.soft(cells('research.sessions_completed')).toEqual(expected);
       expect.soft(cells('research.quiz_responses')).toEqual(counts.map((_, i) => i ? '1' : '0'));
       await act(async () => container.querySelector('#teacher-dashboard-tab-insights').click());
-      const avgLabel = [...container.querySelectorAll('div')].find(node => node.textContent === 'dashboard.insights.avg_per_student');
+      const avgLabel = [...container.querySelectorAll('div')].find(node => node.textContent === 'Average sessions per file with a recorded count');
       if (avg !== 'N/A') expect.soft(avgLabel?.previousElementSibling?.textContent).toBe(avg);
       await act(async () => container.querySelector('[data-help-key="dashboard_export_pdf_btn"]').click());
+      await act(async () => container.querySelector('[data-report-pdf]').click());
       const totalLabel = [...docs[1].querySelectorAll('div')].find(node => node.textContent === 'class_analytics.total_sessions');
       expect(totalLabel?.nextElementSibling?.textContent).toBe(total);
     } finally {

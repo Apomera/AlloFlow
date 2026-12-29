@@ -255,7 +255,8 @@
       '@media screen {' +
       /* Wave 26B: Simplified Reading full Reading-Theme (tinted/dim), Dark & High-Contrast parity */
       '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-adapted-reader] [data-reading-card]{background-color:var(--allo-rt-bg,#fff1e6) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' +
-      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-adapted-reader] :where([data-reader-primary-tools],[data-reader-practice-panel],[data-reader-display-panel],[data-teacher-setup],[data-teacher-tools-panel],[data-role-card] details,[data-teacher-review-summary],[data-narration-tools],[data-adapted-word-help-teacher],[data-adapted-word-help-student-view],[data-reading-version-switch],[data-original-word-help-setup],[data-reading-language],[data-student-preview]>div,[data-reading-gloss],[data-word-pictures-prep-status],[data-relevel],[data-complexity-status],[data-level-stale="true"],[data-reader-purpose],[data-teacher-reading-review],[data-help-key="simplified_complexity_slider"],[data-cloze-word-card],[data-cloze-word-cards] label,[data-section-prompts],[data-adapted-word-help],[data-word-help-card],[data-simplified-dialog],[data-simplified-level-check="true"],[data-simplified-rigor-check="true"],[data-simplified-edit-box="true"],[data-a11y-overlay="nonmodal-status"]>div){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' +
+      /* Exact source offsets mark inline text. Keep its language and the surrounding page color. */
+      '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-adapted-reader] :where([data-reader-primary-tools],[data-reader-practice-panel],[data-reader-display-panel],[data-teacher-setup],[data-teacher-tools-panel],[data-role-card] details,[data-teacher-review-summary],[data-narration-tools],[data-adapted-word-help-teacher],[data-adapted-word-help-student-view],[data-reading-version-switch],[data-original-word-help-setup],[data-reading-language]:not([data-reading-offset-start]),[data-student-preview]>div,[data-reading-gloss],[data-word-pictures-prep-status],[data-relevel],[data-complexity-status],[data-level-stale="true"],[data-reader-purpose],[data-teacher-reading-review],[data-help-key="simplified_complexity_slider"],[data-cloze-word-card],[data-cloze-word-cards] label,[data-section-prompts],[data-adapted-word-help],[data-word-help-card],[data-simplified-dialog],[data-simplified-level-check="true"],[data-simplified-rigor-check="true"],[data-simplified-edit-box="true"],[data-a11y-overlay="nonmodal-status"]>div){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' +
       '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-adapted-reader] [data-reading-mode-status]{background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' +
       '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-adapted-reader] :where([data-role-card],[data-teacher-review-summary],[data-narration-tools],[data-adapted-word-help-teacher],[data-adapted-word-help-student-view],[data-original-word-help-setup],[data-help-key="simplified_complexity_slider"],[data-word-help-card],[data-simplified-dialog],[data-simplified-level-check="true"],[data-simplified-rigor-check="true"],[data-simplified-edit-box="true"]) :where(div,p,section,details,fieldset,figure,li,span,label,summary)[class*="bg-"]:not([data-rubric-bar-fill]):not([data-reading-word]):not([data-practice-active-dot]):not([data-display-spotlight-dot]):not([data-adapted-theme-preview]):not([class*="bg-red-500"]){background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' +
       '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-adapted-reader] :where(h1,h2,h3,h4,h5,p,span,strong,li,summary,label,legend,figcaption,a,div){color:var(--allo-rt-fg,#432714) !important;}' +
@@ -272,7 +273,7 @@
       '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-adapted-reader] [data-simplified-selection-menu="true"] [data-simplified-selection-pill="true"][data-simplified-selection-pill="true"]{background-color:var(--allo-rt-fg,#432714) !important;color:var(--allo-rt-bg,#fff1e6) !important;}' +
       '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adapted-reader][data-adapted-reader]{color-scheme:dark;--adapted-ink:#e2e8f0;--adapted-paper:#0f172a;--adapted-surface:#1e293b;--adapted-highlight:#454589;--adapted-focus:#fbbf24;--adapted-border:#475569;}' +
       '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adapted-reader][data-adapted-reader] [data-reading-card]{background-color:#0f172a !important;border-color:#64748b !important;border-left-color:#fbbf24 !important;color:#f1f5f9 !important;}' +
-      '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adapted-reader][data-adapted-reader] :where([data-reader-primary-tools],[data-reader-practice-panel],[data-reader-display-panel],[data-teacher-setup],[data-teacher-tools-panel],[data-role-card] details,[data-teacher-review-summary],[data-narration-tools],[data-adapted-word-help-teacher],[data-adapted-word-help-student-view],[data-reading-version-switch],[data-original-word-help-setup],[data-reading-language],[data-student-preview]>div,[data-reading-gloss],[data-word-pictures-prep-status],[data-relevel],[data-complexity-status],[data-level-stale="true"],[data-reader-purpose],[data-teacher-reading-review],[data-help-key="simplified_complexity_slider"],[data-cloze-word-card],[data-cloze-word-cards] label,[data-section-prompts],[data-adapted-word-help],[data-word-help-card],[data-simplified-dialog],[data-simplified-level-check="true"],[data-simplified-rigor-check="true"],[data-simplified-edit-box="true"]){background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}' +
+      '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adapted-reader][data-adapted-reader] :where([data-reader-primary-tools],[data-reader-practice-panel],[data-reader-display-panel],[data-teacher-setup],[data-teacher-tools-panel],[data-role-card] details,[data-teacher-review-summary],[data-narration-tools],[data-adapted-word-help-teacher],[data-adapted-word-help-student-view],[data-reading-version-switch],[data-original-word-help-setup],[data-reading-language]:not([data-reading-offset-start]),[data-student-preview]>div,[data-reading-gloss],[data-word-pictures-prep-status],[data-relevel],[data-complexity-status],[data-level-stale="true"],[data-reader-purpose],[data-teacher-reading-review],[data-help-key="simplified_complexity_slider"],[data-cloze-word-card],[data-cloze-word-cards] label,[data-section-prompts],[data-adapted-word-help],[data-word-help-card],[data-simplified-dialog],[data-simplified-level-check="true"],[data-simplified-rigor-check="true"],[data-simplified-edit-box="true"]){background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}' +
       '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adapted-reader][data-adapted-reader] [data-a11y-overlay="nonmodal-status"]>div{background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}' +
       '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adapted-reader][data-adapted-reader] [data-reading-mode-status]{background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}' +
       '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adapted-reader][data-adapted-reader] :where([data-role-card],[data-teacher-review-summary],[data-narration-tools],[data-adapted-word-help-teacher],[data-adapted-word-help-student-view],[data-original-word-help-setup],[data-help-key="simplified_complexity_slider"],[data-word-help-card],[data-simplified-dialog],[data-simplified-level-check="true"],[data-simplified-rigor-check="true"],[data-simplified-edit-box="true"]) :where(div,p,section,details,fieldset,figure,li,span,label,summary)[class*="bg-"]:not([data-rubric-bar-fill]):not([data-reading-word]):not([data-practice-active-dot]):not([data-display-spotlight-dot]):not([data-adapted-theme-preview]):not([class*="bg-red-500"]){background-color:#0f172a !important;border-color:#475569 !important;color:#f1f5f9 !important;}' +
@@ -305,7 +306,7 @@
       '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adapted-reader][data-adapted-reader] [data-simplified-selection-menu="true"] [data-simplified-selection-bar="true"]{background-color:#0f172a !important;border:1px solid #818cf8 !important;color:#f8fafc !important;}' +
       '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adapted-reader][data-adapted-reader] [data-simplified-selection-menu="true"] [data-simplified-selection-bar="true"] button{background-color:transparent !important;border:0 !important;color:#f8fafc !important;}' +
       '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adapted-reader][data-adapted-reader]{color-scheme:dark;--adapted-ink:#ffff00;--adapted-paper:#000000;--adapted-surface:#000000;--adapted-highlight:#4d4d00;--adapted-focus:#ffff00;--adapted-border:#ffff00;}' +
-      '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adapted-reader][data-adapted-reader] :where([data-reading-card],[data-reader-primary-tools],[data-reading-mode-status],[data-reader-practice-panel],[data-reader-display-panel],[data-teacher-setup],[data-teacher-tools-panel],[data-role-card] details,[data-teacher-review-summary],[data-narration-tools],[data-adapted-word-help-teacher],[data-adapted-word-help-student-view],[data-reading-version-switch],[data-original-word-help-setup],[data-reading-language],[data-student-preview]>div,[data-reading-gloss],[data-word-pictures-prep-status],[data-relevel],[data-complexity-status],[data-level-stale="true"],[data-reader-purpose],[data-teacher-reading-review],[data-help-key="simplified_complexity_slider"],[data-cloze-word-card],[data-cloze-word-cards] label,[data-section-prompts],[data-adapted-word-help],[data-word-help-card],[data-simplified-dialog],[data-simplified-level-check="true"],[data-simplified-rigor-check="true"],[data-simplified-edit-box="true"],[data-simplified-selection-bar="true"],[data-simplified-selection-pill="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' +
+      '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adapted-reader][data-adapted-reader] :where([data-reading-card],[data-reader-primary-tools],[data-reading-mode-status],[data-reader-practice-panel],[data-reader-display-panel],[data-teacher-setup],[data-teacher-tools-panel],[data-role-card] details,[data-teacher-review-summary],[data-narration-tools],[data-adapted-word-help-teacher],[data-adapted-word-help-student-view],[data-reading-version-switch],[data-original-word-help-setup],[data-reading-language]:not([data-reading-offset-start]),[data-student-preview]>div,[data-reading-gloss],[data-word-pictures-prep-status],[data-relevel],[data-complexity-status],[data-level-stale="true"],[data-reader-purpose],[data-teacher-reading-review],[data-help-key="simplified_complexity_slider"],[data-cloze-word-card],[data-cloze-word-cards] label,[data-section-prompts],[data-adapted-word-help],[data-word-help-card],[data-simplified-dialog],[data-simplified-level-check="true"],[data-simplified-rigor-check="true"],[data-simplified-edit-box="true"],[data-simplified-selection-bar="true"],[data-simplified-selection-pill="true"]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' +
       '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adapted-reader][data-adapted-reader] [data-a11y-overlay="nonmodal-status"]>div{background-color:#000000 !important;border:3px solid #00ff00 !important;color:#00ff00 !important;}' +
       '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adapted-reader][data-adapted-reader] :where([data-role-card],[data-teacher-review-summary],[data-narration-tools],[data-adapted-word-help-teacher],[data-adapted-word-help-student-view],[data-original-word-help-setup],[data-help-key="simplified_complexity_slider"],[data-word-help-card],[data-simplified-dialog],[data-simplified-level-check="true"],[data-simplified-rigor-check="true"],[data-simplified-edit-box="true"]) :where(div,p,section,details,fieldset,figure,li,span,label,summary)[class*="bg-"]:not([data-rubric-bar-fill]):not([data-reading-word]):not([data-practice-active-dot]):not([data-display-spotlight-dot]):not([data-adapted-theme-preview]):not([class*="bg-red-500"]){background-color:#000000 !important;border-color:#ffff00 !important;color:#ffff00 !important;}' +
       '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adapted-reader][data-adapted-reader] fieldset{border-color:#ffff00 !important;}' +
@@ -816,8 +817,9 @@
       rawMeasured = resource.localStats.score;
       measured = Number(rawMeasured);
     }
+    // Slider-only copies are relative to the analyzed passage.
     var targetGrade = complexity.requestedGrade || resource.targetGradeLevel ||
-      resourceConfig.grade || ambientGrade || '';
+      resourceConfig.grade || (Number.isInteger(resourceConfig.readingAdjustment?.level) ? '' : ambientGrade || '');
     var api = getInstructionalContextApi();
     var currentFingerprint = '';
     if (api && typeof api.fingerprintText === 'function' && typeof resource.data === 'string') {
@@ -2776,7 +2778,16 @@
       {renderCredits ? renderCredits(entries) : null}
     </section>;
     // Collapsed unless stale, so an optional tool does not crowd every adapted text.
-    const panel = teacher && <details data-adapted-word-help-teacher open={panelOpen} onToggle={event => setPanelOpen(event.currentTarget.open)} className="my-4 space-y-3 rounded-xl border border-indigo-200 bg-white p-3 text-sm text-slate-800">
+    const panel = teacher && <details data-adapted-word-help-teacher open={panelOpen} onToggle={event => setPanelOpen(event.currentTarget.open)} onKeyDown={event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      const openSelect = event.target?.closest?.('select');
+      if (openSelect) { try { if (openSelect.matches(':open')) return; } catch (_) {} }
+      event.preventDefault();
+      event.stopPropagation();
+      setPanelOpen(false);
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector('summary')?.focus();
+    }} className="my-4 space-y-3 rounded-xl border border-indigo-200 bg-white p-3 text-sm text-slate-800">
       <summary className="min-h-11 cursor-pointer rounded-lg px-2 py-2 font-bold text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600">{simplifiedText('simplified.word_help_word_help', 'Word help')}<span data-word-help-summary className="font-normal text-slate-700">{' · ' + (stale ? simplifiedText('simplified.word_help_summary_needs_review', 'Needs review after an edit') : !entries.length ? simplifiedText('simplified.word_help_summary_none', 'No supports yet') : (entries.length === 1 ? simplifiedText('simplified.word_help_summary_one', '1 support') : simplifiedText('simplified.word_help_summary_count', '{count} supports', { count: entries.length })) + ' · ' + (help.shown ? simplifiedText('simplified.word_help_summary_shown', 'Shown to students') : simplifiedText('simplified.word_help_summary_hidden', 'Hidden from students')))}</span></summary>
       <p className="leading-relaxed text-slate-600">{simplifiedText('simplified.word_help_optional_explanations_for_words_in_this', 'Optional explanations for words in this adapted text. Students see them as a list after the passage only when you show it. The original\'s word help is kept separately.')}</p>
       {stale && <div role="status" className="space-y-2 rounded-lg border border-amber-400 bg-amber-50 p-2 text-amber-900"><p>{simplifiedText('simplified.word_help_this_adapted_text_was_edited_after', 'This adapted text was edited after its word help was made, so that word help is hidden. Keep the explanations whose words are still in the text, start again with an empty list, or suggest word help for the current text.')}</p>{keepable > 0 && <p data-adapted-word-help-keepable>{simplifiedText('simplified.word_help_still_matching', '{kept} of {total} explanations are for words that are still in the text.', { kept: keepable, total: staleCount })}</p>}{onUpdate && <div className="flex flex-wrap gap-2">{keepable > 0 && <button type="button" data-adapted-word-help-rebase disabled={disabled || busy} onClick={() => run(() => onUpdate(item, { type: 'rebase' }), result => (focusNotice.current = true) && simplifiedText('simplified.word_help_kept_check_fit', 'Kept the explanations that still match ({count}). Students will not see them until you check each one and show word help again.', { count: result?.annotations?.length || 0 }))} className="min-h-11 rounded-lg bg-amber-800 px-3 font-semibold text-white disabled:opacity-50">{simplifiedText('simplified.word_help_keep_matching', 'Keep the {count} that still match', { count: keepable })}</button>}<button type="button" data-adapted-word-help-clear disabled={disabled || busy} onClick={() => run(() => onUpdate(item, { type: 'clear' }), () => (focusNotice.current = true) && simplifiedText('simplified.word_help_cleared', 'Word help cleared. Add explanations for the current adapted text.'))} className="min-h-11 rounded-lg border border-amber-700 px-3 disabled:opacity-50">{simplifiedText('simplified.word_help_start_again', 'Start again')}</button></div>}</div>}
@@ -2795,6 +2806,12 @@
       if (event.target !== event.currentTarget || event.currentTarget.open) return;
       clearSpot();
       if (onListClose) onListClose();
+    }} onKeyDown={event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !event.currentTarget.open || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector('summary')?.focus();
     }} className="mt-6 rounded-xl border border-slate-200 bg-white px-3 py-1"><summary className="min-h-11 cursor-pointer py-2 font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{simplifiedText('simplified.word_help_student_view', 'What students see: the word help list ({count})', { count: entries.length })}</summary>{list}</details> : list}{panel}</>;
   }
 
@@ -3074,6 +3091,138 @@
     </div>;
   }
 
+  // A companion sits outside the paragraph. It cannot change the passage
+  // text, sentence indices, selection offsets or the reader's playback plan.
+  function SaveReadingSentence({ card, evidence, label, text, lang }) {
+    if (!card) return null;
+    const full = !card.saved && evidence.full;
+    return <button type="button" data-evidence-save="" aria-pressed={card.saved} aria-disabled={full || undefined}
+      onClick={() => { if (!full) card.saved ? evidence.remove(card.id) : card.save(); }}>
+      <span>{full ? label('resource_nav.evidence_limit', 'Remove a note to make room for another.')
+        : card.saved ? label('resource_nav.evidence_saved', 'Saved to My evidence')
+        : label('resource_nav.evidence_save', 'Save sentence')}</span>
+      <bdi lang={lang}>{text}</bdi>
+    </button>;
+  }
+
+  function ReadingPicture({ evidence, labelText, collecting, matches, current, open, toggle, guided, guideAll, explore, showInText, speak, audio, stopWord, wordError, ui, lang, direction }) {
+    const summary = React.useRef(null);
+    const id = React.useId();
+    const [chosen, choose] = React.useState(null);
+    const [wordOpen, showWord] = React.useState(false);
+    const playing = matches.find(row => row.index === current);
+    const row = playing || matches.find(item => item.link.cue === chosen) || matches[0];
+    const { link, example, index, part } = row;
+    const { word, label, description, x, y, aspectRatio, url } = link;
+    const audioKey = 'lesson-term-' + id;
+    React.useEffect(() => {
+      if (playing) choose(playing.link.cue);
+    }, [playing?.link.cue]);
+    const title = ui('picture', 'Picture');
+    const close = () => {
+      stopWord(audioKey);
+      toggle(false);
+      summary.current?.focus({ preventScroll:true });
+      summary.current?.scrollIntoView({ block:'nearest', inline:'nearest' });
+    };
+    const picture = full => (
+      <span data-rp-scene={full ? 'large' : 'small'} style={{ aspectRatio:aspectRatio || undefined }}>
+        <img src={url} decoding="async" loading="lazy" alt={full ? link.alt || label : ''} />
+        <span aria-hidden="true" data-rp-point="" style={{ left:x + '%', top:y + '%' }} />
+      </span>
+    );
+    return <aside data-reading-ui="true" data-reading-picture="" data-rp-speaking={playing ? '' : undefined}
+      data-rp-original={showInText ? '' : undefined}
+      data-rp-sentence={index} data-rp-part={part} data-rp-selected={link.image.pointId} dir={direction} aria-label={title + ' · ' + label}
+      onKeyDown={event => {
+        if (event.key !== 'Escape' || !open) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (wordOpen && word) {
+          stopWord(audioKey);
+          showWord(false);
+          event.currentTarget.querySelector('[data-rp-term]')?.focus();
+        } else close();
+      }}>
+      <button type="button" ref={summary} data-rp-toggle="" aria-expanded={open} aria-controls={open ? id : undefined}
+        onClick={() => open ? close() : toggle(true)}>
+        {!open && picture(false)}
+        <span data-rp-caption=""><span>{title}</span><bdi lang={lang}>{label}</bdi></span>
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={open ? 'M4 13l6-6 6 6' : 'M4 7l6 6 6-6'} /></svg>
+      </button>
+      {open && <div id={id} data-rp-body="">
+        {matches.length > 1 && <div data-rp-options="" role="group" aria-label={ui('look_at', 'Look at')}>
+          {matches.map((option, optIdx) => <button type="button" key={option.link.cue} aria-pressed={row === option}
+            onKeyDown={event => {
+              if (event.isComposing || event.nativeEvent?.isComposing || matches.length < 2) return;
+              const rtl = typeof getComputedStyle === 'function' && getComputedStyle(event.currentTarget).direction === 'rtl';
+              const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+              const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+              let nextIdx = -1;
+              if (event.key === nextKey || event.key === 'ArrowDown') nextIdx = (optIdx + 1) % matches.length;
+              else if (event.key === prevKey || event.key === 'ArrowUp') nextIdx = (optIdx - 1 + matches.length) % matches.length;
+              else if (event.key === 'Home') nextIdx = 0;
+              else if (event.key === 'End') nextIdx = matches.length - 1;
+              if (nextIdx < 0) return;
+              event.preventDefault();
+              event.currentTarget.parentElement?.querySelectorAll('button')[nextIdx]?.focus();
+            }}
+            onClick={() => {
+              stopWord(audioKey);
+              choose(option.link.cue);
+              showWord(false);
+              if (playing && row !== option) speak(option.index);
+            }}><bdi lang={lang}>{option.link.label}</bdi></button>)}
+        </div>}
+        <div data-rp-layout="">
+          {picture(true)}
+          <div data-rp-text="">
+            <p lang={lang} dir="auto">{description}</p>
+            {showInText && <blockquote data-rp-excerpt="" lang={lang} dir="auto" className="mb-3 border-s-4 ps-3">{example}</blockquote>}
+            <div data-rp-options="">
+              <button type="button" data-rp-read="" onClick={() => speak(index)}>{ui('read_sentence', 'Read from here')}</button>
+              {showInText && <button type="button" data-rp-find="" onClick={() => showInText(index)}>{labelText('simplified.word_help_show_in_text', 'Show in text')}</button>}
+              {explore && <button type="button" data-rp-explore="" onClick={() => explore(link, index, part, !!showInText)}>{ui('full_picture', 'Explore picture')}</button>}
+            </div>
+          </div>
+        </div>
+        {word && <div data-rp-word="">
+          <button type="button" data-rp-term="" aria-expanded={wordOpen} aria-controls={wordOpen ? id + '-word' : undefined}
+            onClick={() => { if (wordOpen) stopWord(audioKey); showWord(!wordOpen); }}>
+            {ui('meaning', 'Word meaning')} <bdi lang={lang}>{word.term}</bdi>
+          </button>
+          {wordOpen && <div id={id + '-word'}>
+            <div data-rp-options="">
+              {word.url && <img src={word.url} alt={word.alt} lang={lang} decoding="async" loading="lazy" />}
+              {audio(audioKey, null, word.term, lang, ui('pronounce', 'Listen to the word'))}
+            </div>
+            {wordError(audioKey) && <span role="status">{ui('audio_problem', 'Audio unavailable. You can try again.')}</span>}
+            <p dir="auto" lang={lang}><strong>{word.term}</strong> · {word.definition}</p>
+            {!showInText && <blockquote dir="auto" lang={lang}>{example}</blockquote>}
+          </div>}
+        </div>}
+        {evidence && !collecting && <div data-evidence="" data-evidence-example="">
+          <SaveReadingSentence card={evidence.sentence(example, index, part, !!showInText)} evidence={evidence}
+            label={labelText} text={example} lang={lang} />
+          {showInText && evidence.Shelf && evidence.cards.length > 0 && (
+            <details data-evidence="" data-evidence-review="" onKeyDown={event => {
+              if (event.key !== 'Escape' || event.isComposing || event.nativeEvent?.isComposing || !event.currentTarget.open) return;
+              event.preventDefault(); event.stopPropagation();
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector('summary')?.focus({ preventScroll: true });
+            }}>
+              <summary>{labelText('resource_nav.evidence_title', 'My evidence')} · {evidence.cards.length}</summary>
+              <evidence.Shelf evidence={evidence} label={labelText} onEmpty={() => summary.current?.focus({ preventScroll: true })} />
+            </details>
+          )}
+        </div>}
+        {guideAll && <button type="button" data-rp-guide="" aria-pressed={guided} onClick={() => guideAll(!guided)}>
+          {ui('guide', 'Show all reading pictures')}
+        </button>}
+      </div>}
+    </aside>;
+  }
+
   function SimplifiedViewContent(props) {
     const liveReaderProps = React.useRef(props); liveReaderProps.current = props;
     const localDraftSessionRef = React.useRef(null);
@@ -3133,6 +3282,24 @@
     var readingContract = getInstructionalContextApi();
     var protectedOriginal = getSimplifiedInstructionalText(generatedContent).form === 'same-text-supported';
     var capturedSource = readingContract?.getSourceSnapshot?.(generatedContent) || null;
+    // An original can open while the source verifier is still queued.
+    // Keep the passage readable. Enable its linked pictures only after
+    // the existing verifier has compared it with the captured source.
+    const [, refreshSource] = React.useReducer(n => n + 1, 0);
+    React.useEffect(() => {
+      if (!protectedOriginal || readingContract || typeof window.__alloPromoteModule !== 'function') return;
+      let waiting = true;
+      const ready = () => {
+        if (!waiting || !getInstructionalContextApi()) return;
+        waiting = false;
+        window.removeEventListener('alloflow:module-registry-changed', ready);
+        refreshSource();
+      };
+      window.addEventListener('alloflow:module-registry-changed', ready);
+      try { window.__alloPromoteModule('InstructionalContext'); } catch (_) {}
+      ready();
+      return () => window.removeEventListener('alloflow:module-registry-changed', ready);
+    }, [protectedOriginal, readingContract]);
     var verifiedOriginal = !!readingContract?.isSupportedOriginal?.(generatedContent);
     var inputText = props.inputText;
     var gradeLevel = props.gradeLevel;
@@ -5166,7 +5333,8 @@
       var nearestDialog = e.target && typeof e.target.closest === 'function' ? e.target.closest('[role="dialog"]') : null;
       if (nearestDialog && nearestDialog !== container && nearestDialog.getAttribute('aria-modal') === 'true') return;
       if (e.key === 'Escape') {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('[data-allo-reading-settings]')) return;
+        try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
         e.preventDefault();
         e.stopPropagation();
         if (typeof onEscape === 'function') onEscape(e);
@@ -5270,7 +5438,7 @@
         var isRecordingSave = editAudioRecordingSaveKey === key;
         var isRemoving = removeAudioKey === key;
         var statusLabel = isMicRequest ? simplifiedAudioEditLabel + ': ' + simplifiedAudioRecordLabel : isRecording ? simplifiedAudioRecordLabel : isRecordingSave ? simplifiedAudioSaveLabel : isGenerating ? (isSaved ? simplifiedAudioRegenerateLabel : simplifiedAudioGenerateLabel) : isRemoving ? simplifiedAudioRemoveLabel : isSaving ? simplifiedAudioSaveLabel : captureIssue ? (captureIssue.status === 'limit' ? simplifiedAudioStorageLimitLabel : simplifiedAudioErrorLabel) : playbackIssue ? simplifiedAudioSavedLabel + ' · ' + simplifiedAudioErrorLabel : provenance.stale ? simplifiedAudioSavedLabel + ' · ' + simplifiedAudioSettingsChangedLabel : isSaved ? simplifiedAudioSavedLabel : simplifiedAudioMissingLabel;
-        var statusClass = isRecording ? 'bg-red-50 text-red-700 border-red-200' : isMicRequest || isRecordingSave || isGenerating || isRemoving || isSaving || isLoading ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : captureIssue ? (captureIssue.status === 'limit' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-red-50 text-red-700 border-red-200') : playbackIssue ? 'bg-red-50 text-red-700 border-red-200' : provenance.stale ? 'bg-amber-50 text-amber-800 border-amber-200' : isSaved ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+        var statusClass = isRecording ? 'bg-red-50 text-red-700 border-red-200' : isMicRequest || isRecordingSave || isGenerating || isRemoving || isSaving || isLoading ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : captureIssue ? (captureIssue.status === 'limit' ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-red-50 text-red-700 border-red-200') : playbackIssue ? 'bg-red-50 text-red-700 border-red-200' : provenance.stale ? 'bg-amber-50 text-amber-900 border-amber-200' : isSaved ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-900 border-amber-200';
         var controlsBlocked = isSaving || isGenerating || isRemoving || ttsPrepState.busy;
         var recordDisabled = !isRecording && (anyRecordingWork || !!regenAudioKey || !!removeAudioKey || isSaving || ttsPrepState.busy);
         var actionClass = 'min-h-11 inline-flex items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-45 disabled:cursor-not-allowed';
@@ -5286,11 +5454,16 @@
     );
     var instructionalFormLabel = protectedOriginal ? (verifiedOriginal ? 'Original with supports' : 'Saved source — preservation unverified') : instructionalTextProfile.form === 'original' ? 'Original text' : 'Adapted text';
     var studentRoleText = function (key, fallback) { var value = t(key); return value && value !== key ? value : fallback; };
+    var refersToOriginal = capturedSource || instructionalTextProfile.sourceArtifactId || instructionalTextProfile.primaryArtifactId;
     var instructionalStudentLabel = protectedOriginal
       ? studentRoleText('simplified.student_role_original', 'This is the original text.')
       : instructionalRole === 'primary'
         ? studentRoleText('simplified.student_role_main', 'This is your reading for this lesson.')
-        : studentRoleText('simplified.student_role_companion', 'This is an easier version to help you read the original.');
+        : refersToOriginal
+          ? studentRoleText('simplified.student_role_companion', 'This is an easier version to help you read the original.')
+          : instructionalRole === 'supplemental'
+            ? studentRoleText('simplified.adapted_reading', 'Adapted reading')
+            : studentRoleText('simplified.your_reading', 'Your reading');
     var instructionalRoleLabel = instructionalRole === 'primary' ? (instructionalTextProfile.form === 'adapted' && !replacementIsEducatorAuthorized ? 'Main reading — needs review' : 'Main reading') : instructionalRole === 'supplemental' ? 'Supporting reading' : 'Not designated';
     var instructionalRoleTone = instructionalRole === 'supplemental'
       ? 'bg-blue-50 text-blue-900 border-blue-200'
@@ -5344,6 +5517,14 @@
       try { if (!props.isStudentPreview) localStorage.setItem('alloflow_reading_width', String(width)); } catch (_) {}
     }
     var readingStartRef = React.useRef(null);
+    function skipReadingControls() {
+      var target = readingStartRef.current || readerSurfaceRef.current?.querySelector('[data-reading-comparison]');
+      if (!target) return;
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      // Native focus may center a long passage several paragraphs below its start.
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: 'start', inline: 'nearest', behavior: 'instant' });
+    }
     // Immersive Reader covers the passage, and its read-along sweep re-renders
     // this view every animation frame. The hidden passage is reused instead of
     // rebuilt (about 40 ms a frame for 300 sentences); it rebuilds on close.
@@ -5364,6 +5545,17 @@
       wasFocusViewRef.current = !!isZenMode;
     }, [isZenMode]);
     var [practiceOpen, setPracticeOpen] = React.useState(false);
+    var [lessonModesKey, setLessonModesKey] = React.useState(null);
+    // Store only a toolbar choice. This preference never contains lesson text.
+    const [readerShortcut, setReaderShortcut] = React.useState(function () {
+      try {
+        const choice = localStorage.getItem('alloflow_original_reading_shortcut');
+        return ['define', 'phonics', 'display'].includes(choice) ? choice : '';
+      } catch (_) { return ''; }
+    });
+    var lessonModesToggleRef = React.useRef(null);
+    var guideToggleRef = React.useRef(null);
+    var [guideState, setGuideState] = React.useState(null);
     var practiceToggleRef = React.useRef(null);
     function practiceActionClass(active) {
       return 'inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-start text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 ' + (active ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50');
@@ -5390,6 +5582,8 @@
     }, [!!selectionMenu]);
     // Session-only reading bookmarks are scoped to an exact artifact and source.
     var readerSurfaceRef = React.useRef(null);
+    const [pictureState, setPictureState] = React.useState(null);
+    const [evidenceSelection, setEvidenceSelection] = React.useState(null);
     var navigationRef = React.useRef({ positions: new Map(), companions: [], pending: null });
     var [comparisonPreferences, setComparisonPreferences] = React.useState({});
     // (2026-12-10) The language choice made in one comparison is the starting choice for the next text and visit.
@@ -5446,6 +5640,74 @@
       }
       return document.scrollingElement || document.documentElement;
     }
+    // Rotation or text enlargement can move scrolling between the pane and
+    // the page. Keep a live reading anchor only while the passage is in view.
+    var inTeacherLesson = !!(isTeacherMode && props.inLessonMapViewer && !isZenMode);
+    React.useLayoutEffect(function () {
+      if ((isTeacherMode && !inTeacherLesson) || props.isStudentPreview || isCompareMode || typeof ResizeObserver !== 'function') return;
+      var pane = readerSurfaceRef.current?.closest('#allo-resource');
+      if (!pane || (!isTeacherMode && !pane.closest('[data-activity-notices-inline]'))) return;
+      // Full-page student reading on a short screen scrolls the activity shell.
+      // The regular lesson scrolls the resource pane or, at large type, the page.
+      function scroller() {
+        if (window.getComputedStyle(pane).overflowY !== 'visible') return pane;
+        return pane.closest('[data-student-activity-shell]') || document;
+      }
+      var fullPage = () => !!readerSurfaceRef.current?.hasAttribute('data-reader-student-focus');
+      var rootSize = () => window.getComputedStyle(document.documentElement).fontSize;
+      var outer = scroller(), full = fullPage(), width = window.innerWidth, size = rootSize();
+      var anchor = null, pageStart = false;
+      function reflowed() {
+        return outer !== scroller() || full !== fullPage() || width !== window.innerWidth || size !== rootSize();
+      }
+      function mark() {
+        anchor = null;
+        var offset = outer === document ? window.scrollY : outer.scrollTop;
+        pageStart = outer !== pane && offset <= 0;
+        var passage = readingStartRef.current;
+        if (!passage || !offset) return;
+        var rect = passage.getBoundingClientRect();
+        var frame = outer === document ? null : outer.getBoundingClientRect();
+        var top = frame ? frame.top + (parseFloat(window.getComputedStyle(outer).scrollPaddingBlockStart) || 0) : 0;
+        if (!rect.width || rect.bottom <= top) return;
+        // A short passage may be fully visible even though it cannot scroll
+        // to the top. Rotation must still keep that focused text on screen.
+        if (rect.top > top + 48 && (isTeacherMode || document.activeElement !== passage || rect.top >= (frame?.bottom ?? window.innerHeight) - 16)) return;
+        if (rect.top >= top - 8) { anchor = passage; return; }
+        // Hit-test one line instead of walking every paragraph on each scroll.
+        var line = document.elementFromPoint(rect.left + rect.width / 2, top + 18);
+        if (passage.contains(line)) anchor = line.closest('[data-reading-sentence], [data-exact-sentence], [data-reading-paragraph]');
+      }
+      function onScroll(event) {
+        if (event.target === outer && !reflowed()) mark();
+      }
+      var observer = new ResizeObserver(function () {
+        if (reflowed()) {
+          var switchingMode = full !== fullPage();
+          outer = scroller();
+          full = fullPage();
+          width = window.innerWidth;
+          size = rootSize();
+          if (switchingMode && document.activeElement === focusViewButtonRef.current) {
+            focusViewButtonRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+          } else if (anchor?.isConnected && readingStartRef.current?.contains(anchor)) {
+            anchor.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
+          } else if (outer === pane && pageStart) {
+            // A browser can restore the pane's old offset after a reader has
+            // deliberately scrolled back to the lesson controls on the page.
+            pane.scrollTop = 0;
+          }
+        }
+        mark();
+      });
+      observer.observe(pane);
+      observer.observe(readerSurfaceRef.current);
+      document.addEventListener('scroll', onScroll, true);
+      return function () {
+        observer.disconnect();
+        document.removeEventListener('scroll', onScroll, true);
+      };
+    }, [inTeacherLesson, isTeacherMode, props.isStudentPreview, isCompareMode, navigationViewKey]);
     function rememberReadingPosition() {
       var surface = readerSurfaceRef.current;
       if (!surface) return;
@@ -5533,7 +5795,12 @@
       if (props.revisionData && props.revisionData.type !== 'explain' && typeof props.closeRevision === 'function') props.closeRevision();
       if (props.isCustomReviseOpen && typeof setIsCustomReviseOpen === 'function') setIsCustomReviseOpen(false);
     }, [isTeacherMode, props.isCompareMode, props.isEditingLeveledText, props.interactionMode, props.revisionData?.type, props.isCustomReviseOpen]);
-    var readingLanguage = generatedContent?.config?.language || generatedContent?.instructionalText?.complexity?.language || leveledTextLanguage || 'English';
+    // A target language selected in Quick tune does not translate the original.
+    // Only an exact, verified source can use the language of an authored guide.
+    var sourceGuide = props.inLessonMapViewer && protectedOriginal && verifiedOriginal
+      ? window.AlloModules?.LessonMapView?.readingGuideFor?.(simplifiedReadAloudText) : null;
+    var originalLocale = protectedOriginal && verifiedOriginal && (sourceGuide?.language || capturedSource?.language);
+    var readingLanguage = originalLocale || generatedContent?.config?.language || generatedContent?.instructionalText?.complexity?.language || leveledTextLanguage || 'English';
     // Teacher-prepared word help students can see on this adapted text.
     var learnerScope = JSON.stringify([props.readingLearnerKey, isTeacherMode, !!props.isStudentPreview]);
     var addTermScope = JSON.stringify([learnerScope, generatedContent?.id, generatedContent?._artifactInstanceId]);
@@ -5599,7 +5866,8 @@
     function renderReadingModeStatus() {
       var status = readingModeStatus();
       var active = pendingReadingTerm || status.label;
-      return <p role="status" aria-atomic="true" data-reading-mode-status={status.mode} className={'my-1 min-h-11 w-full max-w-full rounded-lg border-2 px-3 py-2 text-start text-sm ' + (active ? 'border-indigo-700 bg-indigo-50 text-indigo-950' : 'border-transparent text-slate-700')}>
+      var idleHint = hasReadingMenu && status.mode === 'read' && !active && !(shownWordHelpCount && hasPreparedWordHighlights());
+      return <p role="status" aria-atomic="true" data-reading-mode-status={status.mode} data-reader-idle-hint={idleHint || undefined} className={isZenMode && !isTeacherMode && protectedOriginal && status.mode === 'read' && !active && !props.isStudentPreview ? 'sr-only' : 'my-1 min-h-11 w-full max-w-full rounded-lg border-2 px-3 py-2 text-start text-sm ' + (active ? 'border-indigo-700 bg-indigo-50 text-indigo-950' : 'border-transparent text-slate-700')}>
         {pendingReadingTerm ? <span className="inline-flex items-center gap-2">{addTermSpinner()}{viewText('glossary.suggestion_adding_status', 'Adding {term} to the glossary…', { term: pendingReadingTerm.term })}</span>
           : <span>{status.label && <strong className={status.mode === 'define' ? 'sr-only' : 'font-bold'}>{status.label}{' · '}</strong>}{status.hint}</span>}
       </p>;
@@ -6278,9 +6546,26 @@
       var fieldsFor = window.AlloModules?.TextUtilityHelpers?.glossaryCardFields;
       var card = clozeWordCard && typeof fieldsFor === 'function' ? fieldsFor(clozeWordCard.item, clozeWordCard.language || readingLanguage) : null;
       var heading = card ? (clozeWordCard.word || card.term) : '';
+      var closeClozeWordCard = (fromEl) => {
+        var host = fromEl && fromEl.closest ? fromEl.closest('[data-cloze-word-cards]') : null;
+        var cardEl = fromEl && fromEl.closest ? fromEl.closest('[data-cloze-word-card]') : null;
+        var focusInside = !!(cardEl && typeof document !== 'undefined' && cardEl.contains(document.activeElement));
+        setClozeWordCard(null);
+        if (focusInside && host) {
+          var surface = readerSurfaceRef.current || host.closest('[data-adapted-reader]');
+          var nextBlank = surface?.querySelector('[data-cloze-blank]:not([data-cloze-solved="true"]) input:not([disabled]), [data-cloze-blank]:not([data-cloze-solved="true"]) button:not([disabled]), [data-cloze-blank]:not([data-cloze-solved="true"]) select:not([disabled])');
+          var fallback = nextBlank || host.querySelector('[data-cloze-word-cards-toggle]');
+          if (fallback && typeof fallback.focus === 'function') fallback.focus();
+        }
+      };
       return <div data-cloze-word-cards className="sticky bottom-3 z-10 mt-4 text-base font-normal">
         <label className="mb-2 inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-2 text-sm text-slate-700"><input type="checkbox" data-cloze-word-cards-toggle checked={showClozeWordCards} onChange={event => toggleClozeWordCards(event.target.checked)} />{viewText('simplified.cloze_word_cards_toggle', 'Show a word card after each correct answer')}</label>
-        {card && <div data-cloze-word-card role="status" aria-live="polite" className="mx-auto flex max-w-xl gap-4 rounded-2xl border-2 border-emerald-300 bg-white p-4 text-start text-slate-900 shadow-xl">
+        {card && <div data-cloze-word-card role="status" aria-live="polite" onKeyDown={event => {
+          if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeClozeWordCard(event.currentTarget);
+        }} className="mx-auto flex max-w-xl gap-4 rounded-2xl border-2 border-emerald-300 bg-white p-4 text-start text-slate-900 shadow-xl">
           {card.image ? <img src={card.image.src} alt={card.image.alt} className="h-28 w-28 shrink-0 rounded-lg border border-slate-200 bg-white object-contain" /> : card.emoji ? <span aria-hidden="true" className="text-5xl">{card.emoji}</span> : null}
           <div className="min-w-0 flex-1">
             <p className="m-0 text-xs font-bold uppercase tracking-wide text-emerald-800">{viewText('simplified.cloze_word_card_correct', 'Correct!')}</p>
@@ -6289,7 +6574,7 @@
             {card.translation && <p className="mt-1 mb-0 text-sm italic text-slate-700">{card.translation}</p>}
             <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" data-cloze-word-card-listen disabled={!!props.isStudentPreview} onClick={() => speakExactPassage([heading, card.definition].filter(Boolean).join('. '), 'cloze-card', readingLanguage)} className="min-h-11 rounded-lg border border-emerald-300 bg-white px-3 text-sm font-bold text-emerald-800 disabled:opacity-50"><span aria-hidden="true">🔊 </span>{viewText('simplified.cloze_word_card_listen', 'Listen')}</button>
-              <button type="button" data-cloze-word-card-close onClick={() => setClozeWordCard(null)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700">{viewText('common.close', 'Close')}</button>
+              <button type="button" data-cloze-word-card-close onClick={event => closeClozeWordCard(event.currentTarget)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700">{viewText('common.close', 'Close')}</button>
             </div>
           </div>
         </div>}
@@ -6351,9 +6636,29 @@
       var plain = simplifiedPlainInline(section.text.replace(/^\s{0,3}#{1,6}\s+.*$/gm, '')).trim();
       var sentences = (typeof splitTextToSentences === 'function' ? splitTextToSentences(plain) : [plain]).map(sentence => String(sentence).trim()).filter(Boolean);
       var field = 'mt-1 min-h-11 w-full min-w-0 rounded-lg border border-slate-400 bg-white px-2 font-normal';
-      var sentencePicker = (name, value) => <select value={value || ''} onChange={event => saveSectionResponse(section, name, event.target.value)} className={field}><option value="">{viewText('simplified.prompt_choose_sentence', 'Choose a sentence')}</option>{sentences.map((sentence, index) => <option key={index} value={sentence}>{sentence.length > 140 ? sentence.slice(0, 140) + '…' : sentence}</option>)}{value && !sentences.includes(value) ? <option value={value}>{value}</option> : null}</select>;
+      // Keep the prompt in the interface language and read the choices as passage text.
+      var passageTag = simplifiedLanguageTag(readingLanguage);
+      var passageDir = (typeof getContentDirection === 'function' && getContentDirection(readingLanguage)) || 'auto';
+      var sentencePicker = (name, value) => (
+        <select dir={value ? passageDir : undefined} value={value || ''} onChange={event => saveSectionResponse(section, name, event.target.value)} className={field}>
+          <option dir="auto" value="">{viewText('simplified.prompt_choose_sentence', 'Choose a sentence')}</option>
+          {sentences.map((sentence, index) => <option key={index} lang={passageTag} dir="auto" value={sentence}>{sentence.length > 140 ? sentence.slice(0, 140) + '…' : sentence}</option>)}
+          {value && !sentences.includes(value) ? <option lang={passageTag} dir="auto" value={value}>{value}</option> : null}
+        </select>
+      );
       var sectionCrisis = !props.isTeacherMode && Boolean(_simplifiedCheckCrisis(answers.mainIdea) || _simplifiedCheckCrisis(answers.confusingNote));
-      return <section id={readerId('simplified-section-prompts')} data-section-prompts aria-labelledby={readerId('simplified-section-prompts-title')} onFocusCapture={event => {
+      return <section id={readerId('simplified-section-prompts')} data-section-prompts aria-labelledby={readerId('simplified-section-prompts-title')} onKeyDown={event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+        var openSelect = event.target?.closest?.('select');
+        if (openSelect) {
+          try { if (openSelect.matches(':open')) return; } catch (_) {}
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        var toggle = event.currentTarget.closest('[data-section-prompts-area], [data-section-think]')?.querySelector('[data-section-prompts-toggle], [data-section-think-toggle]');
+        setPromptsOpen(false);
+        toggle?.focus();
+      }} onFocusCapture={event => {
         if (event.target.closest('[data-adapted-reader]') === readerSurfaceRef.current) promptFocusOwnerRef.current = event.target;
       }} onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget) && event.target.isConnected) promptFocusOwnerRef.current = null;
@@ -6361,12 +6666,12 @@
         <div className="flex flex-wrap items-center justify-between gap-2"><h3 id={readerId('simplified-section-prompts-title')} className="text-lg font-bold text-indigo-950">{viewText('simplified.prompt_title', 'Think about a section')}</h3><button type="button" onClick={event => { var toggle = event.currentTarget.closest('[data-section-prompts-area], [data-section-think]')?.querySelector('[data-section-prompts-toggle], [data-section-think-toggle]'); setPromptsOpen(false); toggle?.focus(); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm">{viewText('common.close', 'Close')}</button></div>
         {sectionCrisis && <div role="alert" data-simplified-crisis-banner="true" className="rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-sm font-semibold text-rose-900">{viewText('simplified.crisis_support', 'You matter, and help is available right now. Please talk with a trusted adult, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an emergency.')}</div>}
         {renderPlacePersistence()}
-        <label className="block font-semibold">{viewText('simplified.prompt_section', 'Section')}<select data-section-prompts-section value={section.index} onChange={changePromptSection} className={field}>{outlineSections.map(entry => <option key={entry.index} value={entry.index}>{(sectionAnswered(entry) ? '✓ ' : '') + entry.label}</option>)}</select></label>
+        <label className="block font-semibold">{viewText('simplified.prompt_section', 'Section')}<select data-section-prompts-section dir={passageDir} value={section.index} onChange={changePromptSection} className={field}>{outlineSections.map(entry => <option key={entry.index} lang={passageTag} dir="auto" value={entry.index}>{(sectionAnswered(entry) ? '✓ ' : '') + entry.label}</option>)}</select></label>
         <div className="flex flex-wrap gap-2"><button type="button" onClick={() => goToReadingParagraph(section.first)} className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 text-sm text-indigo-900">{viewText('simplified.prompt_go_to_section', 'Go to this section')}</button><button type="button" aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!plain || !!props.isStudentPreview} onClick={() => speakExactPassage(plain, 'section-' + section.first, readingLanguage)} className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 text-sm text-indigo-900 disabled:opacity-50">{isExactPassagePlaying('section-' + section.first) ? viewText('common.stop', 'Stop') : viewText('simplified.prompt_listen_section', 'Listen to this section')}</button></div>
-        <label className="block font-semibold">{viewText('simplified.prompt_main_idea', 'What is the main idea?')}<textarea data-section-prompt="mainIdea" rows={2} value={answers.mainIdea || ''} onChange={event => saveSectionResponse(section, 'mainIdea', event.target.value)} className={field + ' py-2'} /></label>
+        <label className="block font-semibold">{viewText('simplified.prompt_main_idea', 'What is the main idea?')}<textarea data-section-prompt="mainIdea" dir="auto" rows={2} value={answers.mainIdea || ''} onChange={event => saveSectionResponse(section, 'mainIdea', event.target.value)} className={field + ' py-2'} /></label>
         <label className="block font-semibold">{viewText('simplified.prompt_support', 'Which sentence supports it?')}{sentencePicker('support', answers.support)}</label>
         <label className="block font-semibold">{viewText('simplified.prompt_confusing', 'Mark a confusing part.')}{sentencePicker('confusing', answers.confusing)}</label>
-        {answers.confusing && <label className="block font-semibold">{viewText('simplified.prompt_confusing_note', 'What is confusing about it? (optional)')}<textarea data-section-prompt="confusingNote" rows={2} value={answers.confusingNote || ''} onChange={event => saveSectionResponse(section, 'confusingNote', event.target.value)} className={field + ' py-2'} /></label>}
+        {answers.confusing && <label className="block font-semibold">{viewText('simplified.prompt_confusing_note', 'What is confusing about it? (optional)')}<textarea data-section-prompt="confusingNote" dir="auto" rows={2} value={answers.confusingNote || ''} onChange={event => saveSectionResponse(section, 'confusingNote', event.target.value)} className={field + ' py-2'} /></label>}
       </section>;
     }
     function renderReadingPlaceControls() {
@@ -6385,7 +6690,18 @@
         {placeOffer && placeOffer.kind === 'revised' && <div data-reading-revised role="status" tabIndex={-1} className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-base text-amber-950"><p className="min-w-0 flex-1">{viewText('simplified.place_revised', 'This reading was changed since you last read it, so it starts at the beginning. Earlier bookmarks and answers belong to the old version.')}</p><button type="button" onClick={dismissRevisedReading} className="min-h-11 rounded-lg border border-amber-700 bg-white px-3">{viewText('simplified.place_ok', 'OK')}</button></div>}
         <p role="status" data-reading-place-notice className={placeNotice ? 'mb-3 text-sm text-indigo-900' : 'sr-only'}>{placeNotice}</p>
         {!promptsOpen && renderPlacePersistence(true)}
-        {outlineOpen && outlineSections.length >= 3 && <nav id={readerId('simplified-reading-outline')} data-reading-outline aria-label={viewText('simplified.outline_label', 'Sections of this reading')} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeReadingOutline(); } }} className="mb-4 space-y-3 rounded-xl border border-indigo-200 bg-white p-3 text-base">
+        {outlineOpen && outlineSections.length >= 3 && <nav id={readerId('simplified-reading-outline')} data-reading-outline aria-label={viewText('simplified.outline_label', 'Sections of this reading')} onKeyDown={event => {
+          if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+          if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeReadingOutline(); return; }
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+            var items = Array.from(event.currentTarget.querySelectorAll('ol button:not([disabled])'));
+            var idx = items.indexOf(event.target);
+            if (idx === -1 || items.length < 2) return;
+            var next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (idx + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+            event.preventDefault();
+            items[next]?.focus();
+          }
+        }} className="mb-4 space-y-3 rounded-xl border border-indigo-200 bg-white p-3 text-base">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-2"><h3 className="min-w-0 text-sm font-bold text-indigo-950">{viewText('simplified.outline_toggle', 'Sections & bookmark')}</h3><button type="button" data-reading-outline-close onClick={closeReadingOutline} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{viewText('common.close', 'Close')}</button></div>
           <ol className="space-y-1">{outlineSections.map(section => <li key={section.index}><button type="button" aria-current={current && current.index === section.index ? 'location' : undefined} onClick={() => goToReadingParagraph(section.first)} style={{ textAlign: 'start', overflowWrap: 'break-word', wordBreak: 'normal', hyphens: 'none' }} className={'flex min-h-11 w-full items-start gap-2 rounded-lg px-3 py-2 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (current && current.index === section.index ? 'bg-indigo-50 font-bold text-indigo-950' : 'text-slate-800')}><span className="min-w-0 flex-1">{section.label}</span>{sectionAnswered(section) ? <><span aria-hidden="true" className="shrink-0">✓</span><span className="sr-only">{' (' + viewText('simplified.prompt_answered', 'answered') + ')'}</span></> : null}</button></li>)}</ol>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2 border-t border-indigo-100 pt-3">
@@ -6598,11 +6914,15 @@
       for (var branch = modal; branch && branch !== document.body; branch = branch.parentElement) {
         Array.from(branch.parentElement?.children || []).forEach(function (node) {
           if (node === branch) return;
+          if (node.matches?.('[data-allo-reading-settings]') || node.querySelector?.('[data-allo-reading-settings]')) return;
           background.push([node, node.getAttribute('inert'), node.getAttribute('aria-hidden')]);
           node.setAttribute('inert', ''); node.setAttribute('aria-hidden', 'true');
         });
       }
-      var containFocus = function (event) { if (!modal.contains(event.target)) studentPreviewCloseRef.current?.focus(); };
+      var containFocus = function (event) {
+        if (event.target && typeof event.target.closest === 'function' && event.target.closest('[data-allo-reading-settings]')) return;
+        if (!modal.contains(event.target)) studentPreviewCloseRef.current?.focus();
+      };
       document.addEventListener('focusin', containFocus, true);
       studentPreviewCloseRef.current?.focus();
       // Let host engagement timers exclude this local preview without copying
@@ -6667,8 +6987,58 @@
       ].filter(Boolean);
       return rows;
     }
-    var teacherRoleNeedsAttention = !instructionalRole || instructionalRole === 'unspecified' || (!protectedOriginal && !capturedSource) || (instructionalRole === 'primary' && instructionalTextProfile.form === 'adapted' && !replacementIsEducatorAuthorized);
-    var teacherSetupOpen = teacherSetupState?.key === teacherSetupKey ? teacherSetupState.open : teacherRoleNeedsAttention || !!isEditingLeveledText || !!isTeacherToolbarExpanded;
+    // A Lesson Map preview keeps the warning in view without putting every
+    // editing tool before the passage. A pending replacement still needs review.
+    var lessonReadingPreview = !!(props.inLessonMapViewer && isTeacherMode && !props.isStudentPreview && !isZenMode && !protectedOriginal && !isCompareMode);
+    // Keep uncertain sources, comparisons and pending replacements in the full review flow.
+    var originalLesson = !!(props.inLessonMapViewer && isTeacherMode && !props.isStudentPreview && protectedOriginal && verifiedOriginal && !isCompareMode);
+    var originalLessonTitle = originalLesson && [generatedContent?.topic, sourceTopic, generatedContent?.title].find(value => typeof value === 'string' && value.trim() && value.trim() !== simplifiedReadAloudText.trim());
+    // Illustrated sources keep the version switch above the passage.
+    // Folding the reading modes leaves room for both the switch and the text.
+    var illustratedSource = protectedOriginal && verifiedOriginal &&
+      !!props.lessonReading?.links?.length && !generatedContent.config?.assessmentMode;
+    var studentReadingFocus = !!(isZenMode && typeof props.onFocusViewChange === 'function' &&
+      !isTeacherMode && !props.isStudentPreview && !props.isParentMode && !isCompareMode &&
+      (illustratedSource || (!protectedOriginal && !capturedSource)));
+    var hasReadingMenu = lessonReadingPreview || studentReadingFocus;
+    var lessonModesId = studentReadingFocus ? 'student|' + teacherSetupKey : teacherSetupKey;
+    var lessonModesOpen = lessonModesKey === lessonModesId;
+    var displayShortcutOpen = React.useRef(null);
+    React.useLayoutEffect(() => {
+      const request = displayShortcutOpen.current;
+      if (!originalLesson || !lessonModesOpen || !displayOpen || !request?.button.isConnected) {
+        displayShortcutOpen.current = null;
+      } else if (request.moveFocus) {
+        request.moveFocus = false;
+        readerSurfaceRef.current?.querySelector('[data-reader-display-panel] input, [data-reader-display-panel] select')?.focus();
+      }
+    }, [originalLesson, lessonModesOpen, displayOpen, teacherSetupKey, readerShortcut]);
+    function closeReaderDisplay() {
+      const request = displayShortcutOpen.current;
+      displayShortcutOpen.current = null;
+      setDisplayOpen(false);
+      if (request?.button.isConnected) {
+        if (!request.toolsWereOpen) setLessonModesKey(null);
+        request.button.focus();
+      } else displayToggleRef.current?.focus();
+    }
+    function closeLessonModes() {
+      displayShortcutOpen.current = null;
+      setPracticeOpen(false);
+      setLessonModesKey(null);
+      lessonModesToggleRef.current?.focus();
+    }
+    function handleLessonModeKey(event) {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || !lessonModesOpen || (!originalLesson && (practiceOpen || displayOpen))) return;
+      if (!lessonModesToggleRef.current?.getClientRects().length) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeLessonModes();
+    }
+    var needsReplacementReview = instructionalRole === 'primary' && instructionalTextProfile.form === 'adapted' && !replacementIsEducatorAuthorized;
+    var teacherRoleNeedsAttention = !instructionalRole || instructionalRole === 'unspecified' || (!protectedOriginal && !capturedSource) || needsReplacementReview;
+    var teacherSetupOpen = teacherSetupState?.key === teacherSetupKey ? teacherSetupState.open
+      : !!isEditingLeveledText || !!isTeacherToolbarExpanded || needsReplacementReview || (teacherRoleNeedsAttention && !lessonReadingPreview);
     React.useEffect(function () {
       if (isTeacherMode && (isEditingLeveledText || isTeacherToolbarExpanded)) openTeacherSetup();
     }, [teacherSetupKey, isTeacherMode, isEditingLeveledText, isTeacherToolbarExpanded]);
@@ -6688,15 +7058,23 @@
       setTeacherSetupState({ key: teacherSetupKey, open: false });
       teacherSetupToggleRef.current?.focus();
     }
-    function renderTeacherSetupToggle() {
+    function teacherSetupAttention() {
       var attention = teacherReviewRows().filter(row => row.tone === 'attention').map(row => row.label);
-      if (teacherRoleNeedsAttention) attention.unshift(viewText('simplified.teacher_setup_lesson_review', 'Review lesson use'));
+      if (teacherRoleNeedsAttention) {
+        attention.unshift(lessonReadingPreview && !teacherSetupOpen && !capturedSource
+          ? viewText('simplified.role_original_not_captured_check_the_matching', 'Original not captured. Check the matching source before sharing.')
+          : viewText('simplified.teacher_setup_lesson_review', 'Review lesson use'));
+      }
       if (ttsPrepState.busy) attention.push(viewText('simplified.compact_audio_preparing', 'Preparing sentence audio'));
       if (protectedOriginal && !isCompareMode && verifiedOriginal && autoSupportStatus === 'added') attention.push(viewText('simplified.review_help_needs_review', 'Word help needs review'));
       if (protectedOriginal && !isCompareMode && (glossBusy || autoSupportStatus === 'working')) attention.push(viewText('simplified.word_help_working', 'Working…'));
+      return attention;
+    }
+    function renderTeacherSetupToggle() {
+      var attention = teacherSetupAttention();
       return <button ref={teacherSetupToggleRef} type="button" data-teacher-setup-toggle aria-expanded={teacherSetupOpen} aria-controls={readerId('simplified-teacher-setup-panel')} onClick={() => teacherSetupOpen ? closeTeacherSetup() : openTeacherSetup()} className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
         <Settings size={18} aria-hidden="true" className="shrink-0 text-slate-600" />
-        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800">{viewText('simplified.teacher_setup', 'Teacher setup')}</span>{attention.length ? <span data-teacher-setup-attention role="status" className="mt-1 block text-xs font-semibold leading-5 text-amber-900">{attention.join(' · ')}</span> : <span className="block text-xs leading-5 text-slate-600">{viewText('simplified.teacher_setup_hint', 'Lesson use, review and narration')}</span>}</span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800">{props.isParentMode ? viewText('settings.reading_settings', 'Reading settings') : viewText('simplified.teacher_setup', 'Teacher setup')}</span>{attention.length ? <span data-teacher-setup-attention role="status" className="mt-1 block text-xs font-semibold leading-5 text-amber-900">{attention.join(' · ')}</span> : <span className="block text-xs leading-5 text-slate-600">{viewText('simplified.teacher_setup_hint', 'Lesson use, review and narration')}</span>}</span>
         {teacherSetupOpen ? <ChevronUp size={16} aria-hidden="true" className="shrink-0" /> : <ChevronDown size={16} aria-hidden="true" className="shrink-0" />}
       </button>;
     }
@@ -6743,6 +7121,14 @@
     // Precise adaptation choices, previewed before they change the text, with a
     // route back to the version before the change.
     var [adaptOptions, setAdaptOptions] = React.useState({ shorterSentences: false, explainVocabulary: false, keepTerms: '' });
+    // An accepted suggestion belongs to this passage. Keep manual toolbar
+    // preferences intact, including the teacher's default overwrite choice.
+    var suggestedCopy = Number.isInteger(adaptOptions.copyLevel);
+    if (suggestedCopy) {
+      complexityLevel = adaptOptions.copyLevel;
+      saveOriginalOnAdjust = true;
+    }
+    var copyPlan = suggestedCopy ? { copyLevel: complexityLevel } : {};
     var [adaptPreview, setAdaptPreview] = React.useState(null);
     var [adaptUndo, setAdaptUndo] = React.useState(null);
     var [adaptNoticeRecord, setAdaptNoticeRecord] = React.useState(null);
@@ -6770,6 +7156,10 @@
     var adaptRequestRef = React.useRef(0), adaptMountedRef = React.useRef(true), adaptPendingCommitRef = React.useRef(null);
     var [adaptBusy, setAdaptBusy] = React.useState(false), [adaptCommitRevision, setAdaptCommitRevision] = React.useState(0);
     var [adaptFocus, setAdaptFocus] = React.useState(null);
+    React.useLayoutEffect(() => {
+      setAdaptOptions(prev => prev.priorOptions || (prev.targetGrade || prev.keepVocabulary || prev.keepLength
+        ? { ...prev, targetGrade: '', keepVocabulary: false, keepLength: false } : prev));
+    }, [props.readingWorkspaceKey, generatedContent?.id]);
     var adaptationKeyFor = content => JSON.stringify([props.readingWorkspaceKey, content?.id, content?._artifactInstanceId, content?.data, content?.type, content?.instructionalText?.form,
       content?.config, content?.translationTarget, content?.translationPolicy, complexityLevel, saveOriginalOnAdjust, adaptOptions, props.translationMode, props.currentUiLanguage, leveledTextLanguage]);
     var adaptKey = adaptationKeyFor(generatedContent);
@@ -6825,8 +7215,12 @@
     var adaptTermError = !adaptTermInput.valid ? (adaptVocabulary?.feedback ? adaptVocabulary.feedback(adaptTermInput, t) : viewText('simplified.adapt_validation_unavailable', 'Essential-term validation is unavailable. Reload before previewing.'))
       : adaptTermCheck && !adaptTermCheck.valid ? adaptVocabulary.feedback(adaptTermCheck, t)
       : adaptReadiness && !adaptReadiness.valid ? adaptVocabulary.feedback(adaptReadiness, t) : '';
-    var currentAdaptOptions = () => ({ shorterSentences: adaptOptions.shorterSentences, explainVocabulary: adaptOptions.explainVocabulary, keepTerms: adaptTerms });
-    var adaptHasOptions = adaptOptions.shorterSentences || adaptOptions.explainVocabulary || adaptTerms.length > 0;
+    var currentAdaptOptions = () => ({
+      ...(adaptOptions.targetGrade ? { targetGrade: adaptOptions.targetGrade } : {}),
+      ...(adaptOptions.keepLength ? { keepLength: true } : {}),
+      ...(adaptOptions.keepVocabulary ? { keepVocabulary: true } : {}),
+      shorterSentences: adaptOptions.shorterSentences, explainVocabulary: adaptOptions.explainVocabulary, keepTerms: adaptTerms });
+    var adaptHasOptions = adaptOptions.targetGrade || adaptOptions.keepLength || adaptOptions.keepVocabulary || adaptOptions.shorterSentences || adaptOptions.explainVocabulary || adaptTerms.length > 0;
     var adaptUndoAvailable = !!adaptUndo && adaptUndo.workspace === props.readingWorkspaceKey
       && sameReadingCopy(generatedContent, adaptUndo.appliedItem)
       && (adaptUndo.keptOriginal ? !!findReadingCopy(props.history, adaptUndo.previousItem)
@@ -6848,7 +7242,7 @@
       const isCurrent = startAdaptRequest();
       setAdaptNotice(''); setAdaptPreview(null);
       try {
-        const result = await handleComplexityAdjustment({ preview: true, options: currentAdaptOptions(), isCurrent });
+        const result = await handleComplexityAdjustment({ ...copyPlan, preview: true, options: currentAdaptOptions(), isCurrent });
         if (!isCurrent()) return;
         if (result?.status !== 'preview') { adaptationFailure(result); return; }
         if (adaptTerms.length && (!result.vocabulary?.valid || result.vocabulary.version !== 1)) {
@@ -6888,7 +7282,7 @@
         });
       };
       try {
-        const result = await handleComplexityAdjustment({ apply: adaptPreview, options: currentAdaptOptions(), isCurrent, commit });
+        const result = await handleComplexityAdjustment({ ...copyPlan, apply: adaptPreview, options: currentAdaptOptions(), isCurrent, commit });
         if (!adaptMountedRef.current) return;
         if (result?.status === 'applied' && committed && adaptLiveRef.current.content?.id === result.newId && adaptLiveRef.current.content?.data === result.data) {
           setAdaptUndo({ workspace: props.readingWorkspaceKey, previousData, previousItem, keptOriginal: result.newId !== result.previousId, appliedData: result.data, appliedItem: adaptLiveRef.current.content });
@@ -6939,8 +7333,34 @@
         helpImpact = { kept: helpKept, total: generatedContent.adaptedReadingSupports.annotations.length };
       }
       return <div data-adaptation-controls aria-busy={isProcessing || adaptBusy} className="min-w-0 max-w-full space-y-3 text-start" style={{ overflowWrap: 'anywhere' }}>
+        {!protectedOriginal && !isEditingLeveledText && props.renderReadingOffer?.({
+          busy: isProcessing || adaptBusy, hasPreview: !!adaptPreview,
+          expand: () => { if (!isTeacherToolbarExpanded) handleToggleIsTeacherToolbarExpanded?.(); },
+          apply: next => {
+            setAdaptOptions(previous => ({ ...previous, priorOptions: previous.priorOptions || previous,
+              copyLevel: next.level, targetGrade: next.grade || '',
+              shorterSentences: next.shorterSentences ?? previous.shorterSentences,
+              explainVocabulary: next.explainVocabulary ?? previous.explainVocabulary,
+              keepLength: next.keepLength ?? previous.keepLength, keepVocabulary: next.keepVocabulary ?? previous.keepVocabulary }));
+          }
+        })}
+        {suggestedCopy && <div className="flex flex-wrap items-center gap-2 text-xs text-slate-700" data-reading-copy>
+          {viewText('simplified.adapt_apply_keeps', 'Applying saves this as a new version and keeps the current one.')}
+          <button type="button" className="min-h-11 px-2 font-semibold text-indigo-800 underline" disabled={adaptBusy || isProcessing}
+            onClick={() => setAdaptOptions(adaptOptions.priorOptions)}>
+            {viewText('resource_nav.adjust.restore_options','Restore my settings')}
+          </button>
+        </div>}
+        {adaptOptions.targetGrade && <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-indigo-900" data-reading-grade>
+          {viewText('simplified.target_level_label','Target level')} · {adaptOptions.targetGrade}
+          <button type="button" className="min-h-11 px-2 underline" onClick={() => setAdaptOptions(prev => ({ ...prev, targetGrade: '' }))}>
+            {viewText('analysis.use_slider','Use slider')}
+          </button>
+        </p>}
         <fieldset className="min-w-0 max-w-full rounded-lg border border-slate-200 p-2 sm:p-3"><legend className="max-w-full whitespace-normal px-1 text-xs font-bold uppercase tracking-wide text-indigo-700">{viewText('simplified.adapt_also', 'Also change')}</legend>
           {check('shorterSentences', viewText('simplified.adapt_shorter', 'Shorter sentences'))}
+          {check('keepLength', viewText('resource_nav.adjust.keep_length', 'Keep a similar length'))}
+          {check('keepVocabulary', viewText('resource_nav.adjust.preserve_terms', 'Keep subject vocabulary'))}
           {check('explainVocabulary', viewText('simplified.adapt_explain_vocab', 'Explain unfamiliar vocabulary'))}
           <label className="mt-1 block text-sm font-semibold text-slate-800">{viewText('simplified.adapt_keep_terms', 'Preserve these essential terms')}<span id={readerId('simplified-adapt-terms-hint')} className="block text-xs font-normal text-slate-600">{viewText('simplified.adapt_exact_terms_hint', 'Separate terms with commas or semicolons; quote a term containing either. Up to 30 distinct terms. Terms must already occur in the text. We check that each remains at least once, with exact spelling, case, and punctuation, in its source reading pane.')}</span><input ref={adaptTermsRef} type="text" data-adapt-keep-terms aria-describedby={[readerId('simplified-adapt-terms-hint'), readerId('simplified-adapt-terms-error'), readerId('simplified-adapt-terms-readiness')].join(' ')} aria-invalid={!!adaptTermError} value={adaptOptions.keepTerms} disabled={isProcessing || adaptBusy} onChange={event => setAdaptOptions(current => ({ ...current, keepTerms: event.target.value }))} className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-400 bg-white px-2 font-normal" /></label>
           <div id={readerId('simplified-adapt-terms-readiness')} data-adapt-term-readiness role="status" aria-live="polite" aria-atomic="true" className="space-y-1 text-xs text-slate-700">
@@ -7258,6 +7678,74 @@
     var originalActive = activeInPlaceListen(originalChoices);
     var originalListenKey = originalActive?.key || null;
     var originalNow = nowIn(originalActive, 'original');
+    // This guide is authored for an exact sample. Reuse the reader's sentence
+    // boundaries and offsets so narration, selection and word help keep working.
+    var readingGuide = originalLesson && !isZenMode && interactionMode === 'read' && !isFluencyMode && !isLineFocusMode && !activeGlosses.length
+      ? sourceGuide : null;
+    var guideRanges = readingGuide ? originalChoices[1]?.plan?.units.filter(Boolean) : null;
+    if (!guideRanges || readingGuide.sentencePoints.length !== guideRanges.length) readingGuide = null;
+    var guide = guideState?.lesson === teacherSetupKey ? guideState : { lesson: teacherSetupKey, guided: false, sentence: 0, point: 0, show: true };
+    var guided = !!(readingGuide && guide.guided);
+    var narratedIndex = readingGuide && originalNow ? guideRanges.findIndex(unit => unit.start === originalNow.start) : -1;
+    var guideIndex = narratedIndex >= 0 ? narratedIndex : guide.sentence;
+    var guidePoint = narratedIndex >= 0 ? readingGuide.sentencePoints[guideIndex] : guide.point;
+    var Diagram = readingGuide?.Diagram;
+    var guideId = readerId('lesson-diagram');
+    var guideWide = !!(readingGuide && guide.show);
+    var originalColumnStyle = originalLesson ? { maxWidth: guideWide ? 'min(100%, 68rem)' : readingMaxWidth(readingColumn), marginInline: 'auto' } : undefined;
+    function updateGuide(changes) {
+      setGuideState({ ...guide, sentence: guideIndex, point: guidePoint, ...changes });
+    }
+    function chooseGuideSentence(index, point = readingGuide.sentencePoints[index]) {
+      if (originalActive && typeof stopPlayback === 'function') stopPlayback();
+      updateGuide({ sentence: index, point });
+    }
+    function findDiagramSentence() {
+      focusExactSentence(guideRanges[guideIndex].start);
+    }
+    function focusExactSentence(start) {
+      var target = readingStartRef.current?.querySelector('[data-exact-sentence-stop][data-exact-sentence="' + start + '"]') || readingStartRef.current;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView?.({ block: 'center' });
+    }
+    function guideTerms(piece, language) {
+      var terms = readingGuide.points[guidePoint].terms;
+      var result = [], cursor = 0, lower = piece.toLowerCase();
+      while (cursor < piece.length) {
+        var start = piece.length, end = start;
+        terms.forEach(term => {
+          var index = lower.indexOf(term, cursor);
+          if (index >= 0 && index < start) { start = index; end = index + term.length; }
+        });
+        if (start === piece.length) break;
+        if (start > cursor) result.push(_simplifiedBionicText(piece.slice(cursor, start), language));
+        result.push(<mark key={start} data-lesson-term="">{_simplifiedBionicText(piece.slice(start, end), language)}</mark>);
+        cursor = end;
+      }
+      if (!result.length) return _simplifiedBionicText(piece, language);
+      if (cursor < piece.length) result.push(_simplifiedBionicText(piece.slice(cursor), language));
+      return result;
+    }
+    function renderGuideNavigation() {
+      if (!guided) return null;
+      var last = guideIndex === guideRanges.length - 1;
+      var count = readerText('lesson_map.sentence_number', 'Sentence {current} of {total}')
+        .replace('{current}', guideIndex + 1).replace('{total}', guideRanges.length);
+      var active = guideRanges[guideIndex];
+      return <div data-lesson-progress="">
+        <div>
+          <span role="status" aria-atomic="true" aria-live={originalActive ? 'off' : 'polite'}>{count}<span className="sr-only">{' ' + simplifiedReadAloudText.slice(active.start, active.end)}</span></span>
+          <button type="button" data-guide-previous="" aria-label={readerText('common.previous', 'Previous')} disabled={!guideIndex}
+            onClick={() => chooseGuideSentence(guideIndex - 1)}><svg width="18" height="18" aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3 6 9l6 6"/></svg></button>
+          <button type="button" data-guide-next="" onClick={() => {
+            if (!last) return chooseGuideSentence(guideIndex + 1);
+            updateGuide({ guided: false });
+            guideToggleRef.current?.focus();
+          }}>{last ? readerText('lesson_map.whole_passage', 'Full passage') : readerText('common.next', 'Next')}</button>
+        </div>
+        <div aria-hidden="true">{guideRanges.map((range, i) => <span key={range.start} data-filled={i <= guideIndex || undefined} />)}</div>
+      </div>;
+    }
     var listenToOriginal = key => listenInPlace(originalChoices.find(choice => choice.key === key), originalActive);
     var toggleOriginalListen = () => {
       if (originalActive) {
@@ -7365,7 +7853,15 @@
             {adaptedParts && <label data-compare-language-choice className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-2 font-medium">{viewText('simplified.compare_language_shown', 'Language shown')}<select value={comparisonLanguage} onChange={e => updateComparisonPreference('language', e.target.value)} className="min-h-11 min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"><option value="auto">{readerText('simplified.compare_auto', 'Match source language when known')}</option><option value="adapted">{readingLanguage}</option><option value="english">{simplifiedEnglishTranslationLabel}</option><option value="both">{readingLanguage + ' + ' + simplifiedEnglishTranslationLabel}</option></select></label>}
             <button type="button" data-compare-options-toggle aria-expanded={compareOptionsOpen} aria-controls={readerId('compare-options')} onClick={() => setCompareOptionsOpen(open => !open)} className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 font-medium text-indigo-900 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{viewText('simplified.compare_more_options', 'More options')}<ChevronDown size={16} aria-hidden="true" className={compareOptionsOpen ? 'rotate-180' : ''} /></button>
           </div>
-          <div id={readerId('compare-options')} data-compare-options hidden={!compareOptionsOpen} style={{ display: compareOptionsOpen ? undefined : 'none' }} className="border-t border-slate-200 pt-2 pb-1">
+          <div id={readerId('compare-options')} data-compare-options hidden={!compareOptionsOpen} style={{ display: compareOptionsOpen ? undefined : 'none' }} onKeyDown={event => {
+            if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || !compareOptionsOpen) return;
+            var openSelect = event.target?.closest?.('select');
+            if (openSelect) { try { if (openSelect.matches(':open')) return; } catch (_) {} }
+            event.preventDefault();
+            event.stopPropagation();
+            setCompareOptionsOpen(false);
+            event.currentTarget.parentElement?.querySelector('[data-compare-options-toggle]')?.focus();
+          }} className="border-t border-slate-200 pt-2 pb-1">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
               <label className="inline-flex min-h-11 items-center gap-2 font-medium"><input type="checkbox" aria-label={viewText('simplified.compare_link_passages', 'Link passages')} checked={linkPassages} onChange={event => { setLinkPassages(event.target.checked); setRelatedPassage(null); }} />{viewText('simplified.compare_link_passages', 'Link passages')}</label>
               <label data-compare-scroll-setting className="inline-flex min-h-11 items-center gap-2 font-medium"><input type="checkbox" data-compare-scroll-together checked={scrollTogether} onChange={event => updateScrollTogether(event.target.checked)} />{viewText('simplified.compare_scroll_matched', 'Scroll both texts in matched boxes')}</label>
@@ -7588,6 +8084,7 @@
         };
         // Read mode: pieces are cut at sentence edges and gloss ends, so a sentence's
         // first piece can be its control while the chips stay outside it.
+        var illustrated = pane === 'original' && !!readingGuide;
         var sentenceStops = 0;
         var renderSentencePieces = function (text, offset, now) {
           var end = offset + text.length, cuts = new Set([offset, end]);
@@ -7599,9 +8096,11 @@
           return points.slice(1).map(function (to, index) {
             var from = points[index], piece = text.slice(from - offset, to - offset);
             var glossaryPiece = glossaryPieces.find(segment => segment.start <= from && segment.end >= to);
-            var bionicPiece = _simplifiedBionicText(piece, language);
+            var bionicPiece = illustrated && guide.show ? guideTerms(piece, language) : _simplifiedBionicText(piece, language);
             var sentence = sentenceRanges.find(range => range.start <= from && from < range.end), body = glossaryPiece ? renderReaderGlossarySegment({ ...glossaryPiece, text: piece }, language, from) : bionicPiece;
-            if (sentence && piece.trim()) {
+            var shownPiece = !illustrated || !guided || (sentence && sentence.start === guideRanges[guideIndex].start);
+            var newParagraph = illustrated && !guided && sentence && from === sentence.start && readingGuide.paragraphStarts.some(n => guideRanges[n].start === from);
+            if (sentence && piece.trim() && shownPiece) {
               var read = event => { if (event.type === 'click' && window.getSelection?.().toString().trim()) return; event.stopPropagation(); listen.readFrom(sentence.start); };
               if (!startedSentences.has(sentence.start)) {
                 startedSentences.add(sentence.start);
@@ -7610,7 +8109,8 @@
               } else if (!glossaryPiece) body = <span data-exact-sentence={sentence.start} onClick={read} className="cursor-pointer">{bionicPiece}</span>;
             }
             var content = <>{body}{(annotations || []).filter(entry => entry.end > from && entry.end <= to).map(renderGlossChip)}</>;
-            return <React.Fragment key={from}>{now && sentence && now.start === sentence.start ? <mark data-reading-now="true" style={readingNowStyle}>{content}</mark> : content}</React.Fragment>;
+            var marked = now && sentence && now.start === sentence.start ? <mark data-reading-now="true" style={readingNowStyle}>{content}</mark> : content;
+            return <React.Fragment key={from}>{illustrated ? <span data-lesson-paragraph={newParagraph || undefined} hidden={!shownPiece}>{marked}</span> : marked}</React.Fragment>;
           });
         };
         // The sentence being read aloud is marked; its gloss chips stay inside it.
@@ -7659,11 +8159,34 @@
       if (props.onOpenReadingArtifact) props.onOpenReadingArtifact(item, compare);
       else { chooseReadingMode('read'); setGeneratedContent?.(previous => previous && readingSupportDraftKey(previous, false) === readingSupportDraftKey(item, false) ? previous : item); setIsCompareMode?.(!!compare); }
     }
-    var versionControls = <div data-reading-versions className="my-3 flex flex-wrap items-center gap-2" role="group" aria-label={viewText('simplified.reader_reading_versions', 'Reading versions')}><div data-reading-version-switch className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 empty:hidden">{props.onReadOriginal && <button type="button" disabled={!capturedSource && !protectedOriginal} aria-pressed={protectedOriginal && !isCompareMode} className={`min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:opacity-50 ${protectedOriginal && !isCompareMode ? 'bg-indigo-700 text-white border-indigo-700' : 'border-transparent bg-transparent'}`} data-reading-version="original" onClick={() => openOriginalReading(generatedContent, capturedSource?.text, false)}>{viewText('simplified.reader_original', 'Original')}</button>}{(companion || !protectedOriginal) && <><button type="button" aria-pressed={!protectedOriginal && !isCompareMode} className={`min-h-11 rounded-lg border px-3 text-sm font-semibold ${!protectedOriginal && !isCompareMode ? 'bg-indigo-700 text-white border-indigo-700' : 'border-transparent bg-transparent'}`} data-reading-version="adapted" onClick={() => switchReadingVersion(companion || generatedContent, false)}>{viewText('simplified.diff_adapted', 'Adapted')}</button><button type="button" aria-pressed={isCompareMode} disabled={!capturedSource} className={`min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:opacity-50 ${isCompareMode ? 'bg-indigo-700 text-white border-indigo-700' : 'border-transparent bg-transparent'}`} data-reading-version="both" onClick={() => switchReadingVersion(companion || generatedContent, true)}>{viewText('simplified.reader_both', 'Both')}</button></>}</div>{returnComparisonItem && <button type="button" className="min-h-11 rounded-lg border border-indigo-300 px-3" onClick={() => switchReadingVersion(returnComparisonItem, true)}>{viewText('simplified.reader_back_to_comparison', 'Back to comparison')}</button>}{protectedOriginal && isTeacherMode && props.onCreateAdaptedCompanion && <button type="button" disabled={isProcessing} onClick={() => props.onCreateAdaptedCompanion(generatedContent)} className="min-h-11 rounded-lg bg-indigo-700 px-3 text-white disabled:opacity-50">{viewText('simplified.reader_create_adapted_companion', 'Create adapted companion')}</button>}</div>;
+    function handleHorizontalGroupKey(event, selector) {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return;
+      var btns = Array.from(event.currentTarget.querySelectorAll(selector)).filter(btn => !btn.disabled && !btn.hidden && btn.getAttribute('aria-hidden') !== 'true' && !btn.closest('[hidden], [inert]'));
+      var idx = btns.indexOf(event.target);
+      if (idx === -1 || btns.length < 2) return;
+      var rtl = false;
+      try { rtl = getComputedStyle(event.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+      var next = idx;
+      if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = btns.length - 1;
+      else {
+        var delta = (event.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1);
+        next = (idx + delta + btns.length) % btns.length;
+      }
+      event.preventDefault();
+      btns[next]?.focus();
+    }
+    var versionControls = <div data-reading-versions className="my-3 flex flex-wrap items-center gap-2" role="group" aria-label={viewText('simplified.reader_reading_versions', 'Reading versions')}><div data-reading-version-switch onKeyDown={event => handleHorizontalGroupKey(event, 'button[data-reading-version]:not([disabled])')} className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 empty:hidden">{props.onReadOriginal && (!originalLesson || companion || returnComparisonItem) && <button type="button" disabled={!capturedSource && !protectedOriginal} aria-pressed={protectedOriginal && !isCompareMode} className={`min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:opacity-50 ${protectedOriginal && !isCompareMode ? 'bg-indigo-700 text-white border-indigo-700' : 'border-transparent bg-transparent'}`} data-reading-version="original" onClick={() => openOriginalReading(generatedContent, capturedSource?.text, false)}>{viewText('simplified.reader_original', 'Original')}</button>}{(companion || !protectedOriginal) && <><button type="button" aria-pressed={!protectedOriginal && !isCompareMode} className={`min-h-11 rounded-lg border px-3 text-sm font-semibold ${!protectedOriginal && !isCompareMode ? 'bg-indigo-700 text-white border-indigo-700' : 'border-transparent bg-transparent'}`} data-reading-version="adapted" onClick={() => switchReadingVersion(companion || generatedContent, false)}>{viewText('simplified.diff_adapted', 'Adapted')}</button><button type="button" aria-pressed={isCompareMode} disabled={!capturedSource} className={`min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:opacity-50 ${isCompareMode ? 'bg-indigo-700 text-white border-indigo-700' : 'border-transparent bg-transparent'}`} data-reading-version="both" onClick={() => switchReadingVersion(companion || generatedContent, true)}>{viewText('simplified.reader_both', 'Both')}</button></>}</div>{returnComparisonItem && <button type="button" className="min-h-11 rounded-lg border border-indigo-300 px-3" onClick={() => switchReadingVersion(returnComparisonItem, true)}>{viewText('simplified.reader_back_to_comparison', 'Back to comparison')}</button>}{protectedOriginal && isTeacherMode && props.onCreateAdaptedCompanion && <button type="button" disabled={isProcessing} onClick={() => props.onCreateAdaptedCompanion(generatedContent)} className="min-h-11 rounded-lg bg-indigo-700 px-3 text-white disabled:opacity-50">{viewText('simplified.reader_create_adapted_companion', 'Create adapted companion')}</button>}</div>;
     // The role note and the version switch sit at the top of the reading column.
     // A teacher's role note sits in the header line above the tools.
-    var readingColumnRole = isTeacherMode ? null : instructionalRoleControl;
-    var readingColumnHead = <div data-reading-column-head className="text-base font-normal leading-normal">{readingColumnRole}{versionControls}</div>;
+    // Without a specified role or linked source the passage already names itself.
+    var hasStudentContext = protectedOriginal || !studentReadingFocus || instructionalRole !== 'unspecified' || refersToOriginal;
+    var readingColumnRole = !isTeacherMode && hasStudentContext ? instructionalRoleControl : null;
+    // A standalone original has no alternate version. The student role note
+    // already identifies it, including after the student exits full-page reading.
+    var showVersionControls = isTeacherMode || !protectedOriginal || isCompareMode || companion || returnComparisonItem;
+    var readingColumnHead = <div data-reading-column-head className="text-base font-normal leading-normal">{readingColumnRole}{showVersionControls && versionControls}</div>;
     function renderOriginalWordHelpSetup() {
       if (!protectedOriginal || isCompareMode || isEditingLeveledText || (!props.onGenerateReadingSupports && !props.onUpdateReadingSupports && !autoSupportStatus)) return null;
       return <section data-original-word-help-setup aria-labelledby={readerId('original-word-help-setup-title')} className="mt-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-sm font-normal text-slate-800">
@@ -7673,12 +8196,141 @@
       </section>;
     }
     const readAlongAction = !isCompareMode && <button type="button" data-reader-listen-along title={readerText('simplified.follow_audio_help', 'Open full-screen Audio Read-Along with highlighted sentences and practice recording.')} aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview || isEditingLeveledText || !KaraokeReaderOverlay || !karaokeReaderSentences.length} onClick={event => openListenAlong(simplifiedReadAloudText, readingLanguage, event, protectedOriginal && activeGlosses.length ? listenPlanFor(simplifiedReadAloudText, activeGlosses, readingLanguage).text : null)} className="min-h-11 inline-flex max-w-full items-center justify-center gap-2 rounded-lg border border-indigo-300 bg-white px-3 py-2 font-semibold text-indigo-900 disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"><Volume2 size={16} aria-hidden="true" />{readerText('simplified.listen_highlighted', 'Audio Read-Along')}</button>;
-    function renderOriginalReading() {
-      return <div ref={clozeBodyRef} data-simplified-reading-body="true" className="text-lg font-medium font-sans" style={{ maxWidth: readingMaxWidth(readingColumn), marginInline: 'auto' }}>{readingColumnHead}<div data-original-reading-controls className="mb-3 space-y-2 text-sm font-normal">
-        <div className="flex flex-wrap items-center gap-2"><button type="button" data-reader-listen onClick={toggleOriginalListen} className="min-h-11 inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{originalListenKey ? <StopCircle size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}{originalListenKey === 'supports' ? viewText('simplified.original_stop_gloss_reading', 'Stop reading word help') : originalListenKey === 'plain' ? viewText('simplified.original_stop_original', 'Stop original') : activeGlosses.length && originalChoices[0]?.plan ? viewText('simplified.original_listen_with_glosses', 'Listen with word help') : viewText('simplified.original_listen_to_original', 'Listen to original')}</button>
+    var originalListenButton = protectedOriginal && !isCompareMode && <button type="button" data-reader-listen aria-label={readingGuide && !originalListenKey ? viewText('simplified.original_listen_to_original', 'Listen to original') : undefined} onClick={toggleOriginalListen} className="min-h-11 inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{originalListenKey ? <StopCircle size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}{originalListenKey === 'supports' ? viewText('simplified.original_stop_gloss_reading', 'Stop reading word help') : originalListenKey === 'plain' ? viewText('simplified.original_stop_original', 'Stop original') : activeGlosses.length && originalChoices[0]?.plan ? viewText('simplified.original_listen_with_glosses', 'Listen with word help') : readingGuide ? simplifiedPopupListenLabel : viewText('simplified.original_listen_to_original', 'Listen to original')}</button>;
+    function renderOriginalActions() {
+      return <div data-original-reading-controls className="mb-3 space-y-2 text-sm font-normal">
+        <div className="flex flex-wrap items-center gap-2">{!originalLesson && originalListenButton}
         {readAlongAction}{props.onReadReflect && <button type="button" data-original-read-reflect onClick={openReadingReflection} className="min-h-11 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-indigo-800">{readerText('simplified.read_reflect', 'Read & reflect')}</button>}{renderReadingPlaceControls()}</div>
         {checkedSupports?.annotations?.length > 0 && <div data-original-support-settings className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-2"><label className="flex min-h-11 min-w-0 flex-wrap items-center gap-2 text-slate-700">{viewText('simplified.word_help_word_help', 'Word help')}<select data-word-help-level aria-label={viewText('simplified.word_help_word_help', 'Word help')} value={wordHelpLevel} onChange={e => setWordHelpLevel(e.target.value)} className="min-h-11 min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"><option value="all">{viewText('simplified.compare_all_supports', 'All word help')}</option><option value="light">{viewText('simplified.compare_lighter', 'Lighter')}</option><option value="off">{viewText('simplified.word_help_off', 'Off (no word help)')}</option></select></label></div>}
-      </div><p role="status" data-gloss-status className={glossNotice ? 'my-3 rounded bg-indigo-50 p-3 text-base font-normal text-indigo-900' : 'sr-only'}>{glossNotice}</p><div data-original-place className="text-base font-normal">{renderReadingPlacePanels()}</div><div data-reading-passage="true" data-original-source="true" role="region" aria-label={viewText('simplified.original_original_reading', 'Original reading')} tabIndex={-1} ref={readingStartRef} style={{ whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordBreak: 'normal', hyphens: 'none' }} className="text-lg leading-relaxed">{renderExactPassage(simplifiedReadAloudText, 'original', readingLanguage, activeGlosses, generatedContent, null, true, sentenceListen(originalChoices, originalActive, originalNow, simplifiedReadAloudText, active => active?.key || (activeGlosses.length && originalChoices[0].plan ? 'supports' : 'plain')))}</div>{renderPictureCredits(activeGlosses)}<div data-original-prompts className="text-base font-normal">{renderSectionPromptsArea()}</div></div>;
+      </div>;
+    }
+    function readerShortcutOptions() {
+      return [
+        ['define', readerText('simplified.word_meaning', 'Word meaning')],
+        ['phonics', readerText('simplified.word_sounds', 'Word sounds')],
+        ['display', viewText('simplified.display_menu', 'Display')]
+      ];
+    }
+    function renderReadingShortcut() {
+      const choice = readerShortcutOptions().find(pair => pair[0] === readerShortcut);
+      if (!choice) return null;
+      if (readerShortcut === 'display') {
+        const expanded = lessonModesOpen && displayOpen;
+        return <button type="button" data-original-shortcut="display" aria-controls={readerId('simplified-display-panel')}
+          aria-expanded={expanded} onKeyDown={handleLessonModeKey} onClick={event => {
+            if (expanded) {
+              if (displayShortcutOpen.current) closeReaderDisplay();
+              else setDisplayOpen(false);
+              return;
+            }
+            displayShortcutOpen.current = { button: event.currentTarget, toolsWereOpen: lessonModesOpen, moveFocus: event.detail === 0 };
+            setLessonModesKey(teacherSetupKey);
+            setPracticeOpen(false);
+            setDisplayOpen(true);
+          }}>{choice[1]}</button>;
+      }
+      const active = interactionMode === readerShortcut && !isFluencyMode && !isEditingLeveledText;
+      return <button type="button" data-original-shortcut={readerShortcut} aria-pressed={active}
+        onClick={() => chooseReadingMode(active ? 'read' : readerShortcut)}>{choice[1]}</button>;
+    }
+    function renderOriginalLessonHeading() {
+      var title = originalLessonTitle;
+      var attention = teacherSetupAttention();
+      return <div data-original-lesson-heading style={originalColumnStyle}>
+        {title && <h3 dir="auto">{title}</h3>}
+        <div data-original-lesson-actions data-reader-has-guide={!!readingGuide || undefined}>
+          {originalListenButton}
+          {isZenMode && !lessonModesOpen && typeof props.onFocusViewChange === 'function' && <button type="button" data-original-exit-focus=""
+            className="border border-indigo-400 font-semibold" onClick={() => { props.onFocusViewChange(false); lessonModesToggleRef.current?.focus(); }}>
+            {readerText('simplified.exit_focus_view', 'Exit full-page')}
+          </button>}
+          {readingGuide && <button type="button" data-guide-toggle="" ref={guideToggleRef} aria-pressed={guided}
+            onClick={() => updateGuide({ guided: !guided })}>
+            {guided ? readerText('lesson_map.whole_passage', 'Full passage') : readerText('lesson_map.follow_sentence', 'Read along')}
+          </button>}
+          {readerShortcut && renderReadingShortcut()}
+          <button ref={lessonModesToggleRef} type="button" data-original-tools-toggle
+            aria-expanded={lessonModesOpen} aria-controls={readerId('original-reading-tools')}
+            onClick={() => lessonModesOpen ? closeLessonModes() : setLessonModesKey(teacherSetupKey)}
+            onKeyDown={handleLessonModeKey}
+            className="min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 font-semibold text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
+            {readerText('sidebar.tool_finder_group_all', 'All tools')}
+            {lessonModesOpen ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
+          </button>
+        </div>
+        {!!attention.length && <button type="button" data-original-review-link className="mt-2 min-h-11 w-full rounded-lg border border-amber-300 bg-amber-50 p-2 text-start text-sm font-semibold text-amber-950"
+          onClick={() => { openTeacherSetup(); teacherSetupToggleRef.current?.focus(); }}>
+          {attention.join(' · ')}
+        </button>}
+      </div>;
+    }
+    function readingCueText(text) {
+      return simplifiedPlainInline(text).replace(/^\s*(?:[-+*]|#{1,6}|\d+[.)]|>)\s+/, '').replace(/\s+/g,' ').trim();
+    }
+
+    function readingPictureControls(eligible) {
+      // Offer optional pictures only in the learner's ordinary reading mode.
+      // A switch to another profile, text or language must not carry them over.
+      const companions = props.lessonReading;
+      const ordinaryText = eligible && !isTeacherMode && !props.isParentMode && !props.isStudentPreview &&
+        !isLineFocusMode && !isFluencyMode && !isCompareMode && !isEditingLeveledText && interactionMode === 'read';
+      const linked = ordinaryText && Array.isArray(companions?.links) && companions.links.length;
+      const pictureScope = ordinaryText && JSON.stringify([generatedContent.id, generatedContent._artifactInstanceId, learnerScope, props.readingLearnerSession, readingLanguage]);
+      const pictures = linked && pictureState?.scope === pictureScope && pictureState.source === generatedContent.data ? pictureState : {};
+      const guidedPictures = !!pictures.all;
+      const stopPictureTerm = key => { if (helpAudioRef.current?.key === key) stopHelpAudio(); };
+      const updatePictures = (only, all) => {
+        if (helpAudioRef.current?.key?.startsWith('lesson-term-')) stopHelpAudio();
+        setPictureState({ scope:pictureScope, source:generatedContent.data, only, all });
+      };
+      return { ordinaryText, companions, linked, pictureScope, pictures, guidedPictures, stopPictureTerm, updatePictures };
+    }
+
+    // Keep coordinates in the source text. Narration may insert spoken
+    // glosses, so a playback index need not be a sentence number.
+    function renderOriginalPicture(listen) {
+      if (!verifiedOriginal || !props.lessonReading?.links?.length ||
+          simplifiedReadAloudText !== generatedContent.data || generatedContent.config?.assessmentMode) return null;
+      const controls = readingPictureControls(true);
+      if (!controls.linked) return null;
+      const { companions, pictures, updatePictures, pictureScope, stopPictureTerm } = controls;
+      const matches = [];
+      for (const { start, end } of listen.ranges) {
+        // Use the words the learner sees in the caption, but keep the raw
+        // source offset for highlighting, read-aloud and return navigation.
+        const example = readingCueText(simplifiedReadAloudText.slice(start, end));
+        for (const link of companions.links) {
+          if (example.includes(link.cue)) matches.push({ link, example, index:start, part:0 });
+        }
+      }
+      if (!matches.length) return null;
+      return <ReadingPicture key={pictureScope} evidence={controls.ordinaryText ? props.lessonEvidence : null}
+        matches={matches} current={listen.now?.start ?? -1}
+        open={pictures.only === 'source'} toggle={show => updatePictures(show ? 'source' : null, false)}
+        showInText={focusExactSentence} explore={companions.explore} labelText={viewText}
+        speak={start => { stopHelpAudio(); listen.readFrom(start); }}
+        audio={renderHelpAudioButton} stopWord={stopPictureTerm}
+        wordError={key => helpAudioState.key === key && helpAudioState.status === 'error'}
+        ui={(key, fallback) => viewText('resource_nav.reading_' + key, fallback)}
+        direction={getContentDirection(props.appLanguage || readingLanguage)} lang={simplifiedLanguageTag(readingLanguage)} />;
+    }
+
+    function renderOriginalReading() {
+      const listen = sentenceListen(originalChoices, originalActive, originalNow, simplifiedReadAloudText, active => active?.key || (activeGlosses.length && originalChoices[0].plan ? 'supports' : 'plain'));
+      return <div ref={clozeBodyRef} data-simplified-reading-body="true" className="w-full min-w-0 text-lg font-medium font-sans" style={originalColumnStyle || { maxWidth: readingMaxWidth(readingColumn), marginInline: 'auto' }}>{!originalLesson && <>{readingColumnHead}{renderOriginalActions()}</>}<p role="status" data-gloss-status className={glossNotice ? 'my-3 rounded bg-indigo-50 p-3 text-base font-normal text-indigo-900' : 'sr-only'}>{glossNotice}</p><div data-original-place className="text-base font-normal">{renderReadingPlacePanels()}</div>
+        <div data-lesson-spread={readingGuide ? (guideWide ? "illustrated" : "text") : undefined} style={!readingGuide ? { display: "contents" } : undefined}>
+          <div style={readingGuide ? { minWidth: 0, maxWidth: readingMaxWidth(readingColumn), marginInline: "auto", width: "100%" } : { display: "contents" }}>
+            {renderGuideNavigation()}
+            {renderOriginalPicture(listen)}
+            <div data-reading-passage="true" data-original-source="true" dir="auto" lang={originalLocale ? simplifiedLanguageTag(originalLocale) : undefined} data-lesson-guided={guided || undefined} role="region" aria-label={viewText('simplified.original_original_reading', 'Original reading')} tabIndex={-1} ref={readingStartRef} style={{ textAlign: 'start', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordBreak: 'normal', hyphens: 'none' }} className="text-lg leading-relaxed">{renderExactPassage(simplifiedReadAloudText, 'original', readingLanguage, activeGlosses, generatedContent, null, true, listen)}</div>
+          </div>
+          {Diagram && <div hidden={!guide.show} data-diagram-panel="">
+            <Diagram point={guidePoint} onPoint={n => chooseGuideSentence(readingGuide.points[n].sentence, n)} onFind={findDiagramSentence} t={t} id={guideId} />
+          </div>}
+        </div>
+        {renderPictureCredits(activeGlosses)}<div data-original-prompts className="text-base font-normal">{renderSectionPromptsArea()}</div>
+        {originalLesson && (companion || returnComparisonItem || props.onCreateAdaptedCompanion) && readingColumnHead}
+      </div>;
     }
 
     function renderSimplifiedReading() {
@@ -7691,6 +8343,61 @@
         : [{ key: 'mono', label: readingLanguage, paragraphs: simplifiedReadAloudText.split(/\n{2,}/) }];
       var isWordMode = ['define', 'phonics', 'add-glossary'].includes(interactionMode);
       var isSelectionMode = ['explain', 'revise'].includes(interactionMode);
+      const { ordinaryText, companions, linked, pictureScope, pictures, guidedPictures, stopPictureTerm, updatePictures } =
+        readingPictureControls(!parts && !protectedOriginal);
+      const evidence = ordinaryText && props.lessonEvidence;
+      const EvidenceShelf = evidence?.Shelf;
+      const collecting = !!(EvidenceShelf && evidenceSelection?.scope === pictureScope &&
+        evidenceSelection.source === generatedContent.data);
+      const collectId = readerId('reading-evidence');
+      const notesLabel = viewText('resource_nav.evidence_title', 'My evidence');
+      const evidenceDir = getContentDirection(props.appLanguage || readingLanguage);
+      const toggleEvidence = show => setEvidenceSelection(show ? { scope:pictureScope, source:generatedContent.data } : null);
+      function renderPicture(paragraphId, blocks) {
+        if (!linked && !collecting) return null;
+        const sentences = [];
+        const matches = [];
+        const partsSeen = new Map();
+        for (const block of blocks) {
+          for (let i = 0; i < block.sentences.length; i++) {
+            const index = block.indices ? block.indices[i] : block.start + i;
+            const part = partsSeen.get(index) || 0;
+            partsSeen.set(index, part + 1);
+            const example = readingCueText(block.sentences[i]);
+            if (!example) continue;
+            if (collecting && block.type !== 'heading' && block.type !== 'rule') {
+              const card = evidence.sentence(example, index, part);
+              if (card) sentences.push(<SaveReadingSentence key={card.id} card={card} evidence={evidence}
+                label={viewText} text={example} lang={simplifiedLanguageTag(readingLanguage)} />);
+            }
+            if (linked) for (const link of companions.links) {
+              if (example.includes(link.cue)) matches.push({ link, example, index, part });
+            }
+          }
+        }
+        const saveOptions = sentences.length ? (
+          <details data-reading-ui="true" data-evidence="" data-evidence-sentences="" dir={evidenceDir}
+            onKeyDown={e => {
+              if (e.key === 'Escape' && e.currentTarget.open) {
+                e.stopPropagation(); e.preventDefault(); e.currentTarget.open = false;
+                e.currentTarget.querySelector('summary')?.focus();
+              }
+            }}>
+            <summary>{viewText('resource_nav.evidence_choose', 'Choose a sentence')}</summary>
+            {sentences}
+          </details>
+        ) : null;
+        if (!matches.length) return saveOptions;
+        return <>{saveOptions}<ReadingPicture evidence={evidence} labelText={viewText} collecting={collecting} key={pictureScope + ':' + paragraphId}
+          matches={matches} current={isPlaying && playingContentId === 'simplified-main' ? playbackState.currentIdx : -1}
+          open={guidedPictures || pictures.only === paragraphId} toggle={show => updatePictures(show ? paragraphId : null, false)}
+          guided={guidedPictures} guideAll={companions.links.length > 1 ? show => updatePictures(paragraphId, show) : null}
+          explore={companions.explore} stopWord={stopPictureTerm} audio={renderHelpAudioButton}
+          wordError={key => helpAudioState.key === key && helpAudioState.status === 'error'}
+          speak={i => { stopHelpAudio(); handleSpeak(activeReadAloudText, 'simplified-main', i, true, activeReadAloudLanguage); }}
+          ui={(key, fallback) => viewText('resource_nav.reading_' + key, fallback)}
+          direction={getContentDirection(props.appLanguage || readingLanguage)} lang={simplifiedLanguageTag(readingLanguage)} /></>;
+      }
       var sentenceCursor = 0;
       var renderedSentenceIds = new Set();
       var rendered = languages.map(function (section) {
@@ -7825,20 +8532,31 @@
             });
             var style = { whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordBreak: 'normal', hyphens: 'none', lineHeight: 'inherit' };
             if (block.type === 'heading') { style.fontWeight = 750; style.fontSize = paragraphIndex === 0 && block === blocks[0] ? '1.55em' : block.level === 1 ? '1.4em' : block.level === 2 ? '1.25em' : '1.15em'; style.marginBlock = '0.9em 0.45em'; }
+            if ((lessonReadingPreview || studentReadingFocus) && paragraphIndex === 0 && block === blocks[0] && block.type === 'heading') {
+              style.fontSize = lessonReadingPreview ? '1.25em' : 'clamp(1.25em, 4vw, 1.55em)';
+              style.marginBlock = '0.4em 0.2em';
+              style.textWrap = 'balance';
+            }
             return <Tag key={key} style={style} className={block.type === 'quote' ? 'border-s-4 border-indigo-200 ps-4 my-3 italic' : block.type === 'p' ? 'my-1' : undefined}>{content}</Tag>;
           };
-          return <React.Fragment key={paragraphId}><div data-reading-paragraph={paragraphId} data-reading-focused={!!shouldFocus} data-reading-language={section.label} lang={simplifiedLanguageTag(section.label)} dir={getContentDirection(section.label)} {...lineFocusParagraphProps(paragraphId)} onMouseUp={isSelectionMode || interactionMode === 'define' ? handleTextMouseUp : undefined} style={{ marginBlockEnd: readingGap(0.9) }} className={`rounded-xl transition-opacity motion-reduce:transition-none ${isLineFocusMode ? shouldFocus ? 'opacity-100 bg-slate-800 p-4 text-white' : 'opacity-20 blur-[1px]' : section.key === 'tgt' ? 'text-slate-700' : 'text-slate-800'}`}>{simplifiedNestLists(blocks, renderBlock)}</div>{section.key === 'mono' && renderSectionThink(paragraphId)}</React.Fragment>;
+          return <React.Fragment key={paragraphId}><div data-reading-paragraph={paragraphId} data-reading-focused={!!shouldFocus} data-reading-language={section.label} lang={simplifiedLanguageTag(section.label)} dir={getContentDirection(section.label)} {...lineFocusParagraphProps(paragraphId)} onMouseUp={isSelectionMode || interactionMode === 'define' ? handleTextMouseUp : undefined} style={{ marginBlockEnd: readingGap(0.9) }} className={`rounded-xl transition-opacity motion-reduce:transition-none ${isLineFocusMode ? shouldFocus ? 'opacity-100 bg-slate-800 p-4 text-white' : 'opacity-20 blur-[1px]' : section.key === 'tgt' ? 'text-slate-700' : 'text-slate-800'}`}>{simplifiedNestLists(blocks, renderBlock)}</div>{renderPicture(paragraphId, blocks)}{section.key === 'mono' && renderSectionThink(paragraphId)}</React.Fragment>;
         });
       });
       var sourceDirection = getContentDirection(readingLanguage);
       return <div ref={clozeBodyRef} data-simplified-reading-body="true" className="w-full min-w-0 text-lg font-medium leading-relaxed font-sans" style={{ maxWidth: parts && isSideBySide && !effectiveHideTranslations ? '100%' : readingMaxWidth(readingColumn), marginInline: 'auto' }}><div data-reading-column-head className="text-base font-normal leading-normal">{readingColumnRole}</div>
         {/* The version switch shares the Listen row, so the passage starts one row sooner. */}
-        <div className="mb-4 mt-3 flex flex-wrap items-center gap-3 text-sm">{React.cloneElement(versionControls, { className: 'flex flex-wrap items-center gap-2' })}
+        <div data-reader-passage-actions className="mb-4 mt-3 flex flex-wrap items-center gap-3 text-sm">
+          {(capturedSource || protectedOriginal || returnComparisonItem || props.isParentMode || (isTeacherMode && (!lessonReadingPreview || teacherSetupOpen))) &&
+            React.cloneElement(versionControls, { className: 'flex flex-wrap items-center gap-2' })}
           {(props.isStudentPreview || typeof handleSpeak === 'function') && <button type="button" data-reader-listen aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview || !activeReadAloudText} onClick={() => { if (isPlaying && playingContentId === 'simplified-main' && typeof stopPlayback === 'function') stopPlayback(); else handleSpeak(interactionMode === 'cloze' ? maskClozeTerms(activeReadAloudText) : activeReadAloudText, 'simplified-main', 0, false, activeReadAloudLanguage); }} className="min-h-11 inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-3 py-2 font-bold text-white focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50">{isPlaying && playingContentId === 'simplified-main' ? <StopCircle size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}{isPlaying && playingContentId === 'simplified-main' ? readerText('common.stop_reading', 'Stop reading aloud') : readerText('simplified.listen_start', 'Listen')}</button>}
           
           
           {readAlongAction}{parts && !effectiveHideTranslations && <button type="button" data-reading-translation-columns aria-pressed={!!isSideBySide} title={readerText('simplified.tip_side_by_side_toggle', 'Toggle Side-by-Side Translation View')} onClick={toggleTranslationColumns} className={`min-h-11 rounded-lg border px-3 py-2 font-semibold focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${isSideBySide ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-indigo-200 bg-white text-indigo-800'}`}>{viewText('simplified.side_by_side_languages', '{first} + {second} side by side', { first: readingLanguage, second: readingTranslationLanguage })}</button>}{parts && !isEditingLeveledText && <button type="button" data-reading-translation-toggle={effectiveHideTranslations ? 'hidden' : 'shown'} onClick={() => setTranslationsHidden(v => !v)} className="no-print min-h-11 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 font-semibold text-indigo-800 hover:bg-indigo-50 focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"><Languages size={16} aria-hidden="true" />{effectiveHideTranslations ? readerText('quiz.show_translations', 'Show translations') : readerText('quiz.hide_translations', 'Hide translations')}</button>}{props.onReadReflect && <button type="button" onClick={openReadingReflection} className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-indigo-800">{readerText('simplified.read_reflect', 'Read & reflect')}</button>}
           {renderReadingPlaceControls()}
+          {EvidenceShelf && <button type="button" data-evidence-toggle="" aria-expanded={collecting}
+            aria-controls={collecting ? collectId : undefined} onClick={() => toggleEvidence(!collecting)}>
+            {notesLabel}{evidence.cards.length ? ' · ' + evidence.cards.length : ''}
+          </button>}
           {isLineFocusMode && typeof setIsLineFocusMode === 'function' && !props.isStudentPreview && (
             <button
               type="button"
@@ -7858,6 +8576,20 @@
           )}
         </div>
         {renderReadingPlacePanels()}
+        {collecting && <section data-evidence="" data-evidence-reader="" data-reading-ui="true" id={collectId}
+          aria-label={notesLabel} dir={evidenceDir} onKeyDown={e => {
+            if (e.key === 'Escape') {
+              e.stopPropagation(); e.preventDefault();
+              e.currentTarget.parentElement?.querySelector('[data-evidence-toggle]')?.focus();
+              toggleEvidence(false);
+            }
+          }}>
+          <h3>{notesLabel}</h3>
+          <p>{viewText('resource_nav.evidence_how', 'Use Choose a sentence under a paragraph to save a quote. Select it again to remove it.')}</p>
+          <EvidenceShelf evidence={evidence} label={viewText} onEmpty={() => {
+            readingStartRef.current?.parentElement?.querySelector('[data-evidence-toggle]')?.focus();
+          }} />
+        </section>}
 
         <div ref={readingStartRef} data-reading-passage="true" data-reading-language={readingLanguage} data-paragraph-focus={!!isLineFocusMode} onClickCapture={openStudentSource} onAuxClickCapture={openStudentSource} tabIndex={-1} role="region" aria-label={readerText('simplified.passage', 'Reading passage')} className={(isLineFocusMode ? 'bg-slate-950 rounded-xl p-4 ' : '') + 'rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'}>
           {parts && isSideBySide && !effectiveHideTranslations ? <>
@@ -7889,7 +8621,7 @@
       </div>;
     }
 
-    return <>{renderStudentPreview()}<div ref={readerSurfaceRef} data-adapted-reader={isTeacherMode ? "teacher" : "student"} className="space-y-6">{comparisonKaraoke && listenAlongIsCurrent && !isEditingLeveledText && !props.isStudentPreview && KaraokeReaderOverlay && <KaraokeReaderOverlay listeningPlace={comparisonKaraoke.listeningPlace} requestedVoice={selectedVoice} isOpen={true} isTeacher={isTeacherMode} playbackOnly={!!isCompareMode} readingTheme={effectiveImmersiveThemeKey} captureOn={!isCompareMode ? saveTtsAsPlayed : undefined} onCaptureChange={!isCompareMode ? setSaveTtsAsPlayedEnabled : undefined} onClose={closeListenAlong} text={comparisonKaraoke.text} sentenceList={comparisonKaraoke.sentences} sentenceBlocks={Array.isArray(comparisonKaraoke.entries) ? comparisonKaraoke.entries.map(e => e && e.block ? e.block : null) : undefined} sentenceLanguages={comparisonKaraoke.languages} language={simplifiedLanguageTag(comparisonKaraoke.language)} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} getAudioUrl={getComparisonKaraokeAudioUrl} />}<span className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-read-aloud-status>{activeReadAloudStatus}</span>{isImmersiveReaderActive && generatedContent?.immersiveData && <div ref={immersiveDialogRef} role="dialog" aria-modal="true" data-immersive-reader="true" data-allow-reading-ruler="true" data-immersive-theme-tone={effectiveImmersiveThemeKey === 'highContrast' ? 'high-contrast' : (effectiveImmersiveDark ? 'dark' : 'light')} aria-label={_simplifiedSafeT(t, 'immersive.title', 'Immersive Reader')} tabIndex={-1} onKeyDown={e => containSimplifiedModalFocus(e, immersiveDialogRef.current, handleCloseImmersiveReader)} className="fixed inset-0 z-[200] overflow-y-auto animate-in motion-reduce:animate-none fade-in zoom-in-95 duration-300 motion-reduce:animate-none motion-reduce:transition-none flex flex-col font-sans" style={{
+    return <>{renderStudentPreview()}<div ref={readerSurfaceRef} data-adapted-reader={isTeacherMode ? "teacher" : "student"} data-reader-student-focus={isZenMode && !isTeacherMode ? "" : undefined} data-reader-lesson-preview={lessonReadingPreview || undefined} data-reader-quick-tools={studentReadingFocus || undefined} data-original-lesson={originalLesson || undefined} className="space-y-6">{comparisonKaraoke && listenAlongIsCurrent && !isEditingLeveledText && !props.isStudentPreview && KaraokeReaderOverlay && <KaraokeReaderOverlay listeningPlace={comparisonKaraoke.listeningPlace} requestedVoice={selectedVoice} isOpen={true} isTeacher={isTeacherMode} playbackOnly={!!isCompareMode} readingTheme={effectiveImmersiveThemeKey} captureOn={!isCompareMode ? saveTtsAsPlayed : undefined} onCaptureChange={!isCompareMode ? setSaveTtsAsPlayedEnabled : undefined} onClose={closeListenAlong} text={comparisonKaraoke.text} sentenceList={comparisonKaraoke.sentences} sentenceBlocks={Array.isArray(comparisonKaraoke.entries) ? comparisonKaraoke.entries.map(e => e && e.block ? e.block : null) : undefined} sentenceLanguages={comparisonKaraoke.languages} language={simplifiedLanguageTag(comparisonKaraoke.language)} fontFamily={effectiveImmersiveSettings.fontFamily} wideText={effectiveImmersiveSettings.wideText} getAudioUrl={getComparisonKaraokeAudioUrl} />}<span className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-read-aloud-status>{activeReadAloudStatus}</span>{isImmersiveReaderActive && generatedContent?.immersiveData && <div ref={immersiveDialogRef} role="dialog" aria-modal="true" data-immersive-reader="true" data-allow-reading-ruler="true" data-immersive-theme-tone={effectiveImmersiveThemeKey === 'highContrast' ? 'high-contrast' : (effectiveImmersiveDark ? 'dark' : 'light')} aria-label={_simplifiedSafeT(t, 'immersive.title', 'Immersive Reader')} tabIndex={-1} onKeyDown={e => containSimplifiedModalFocus(e, immersiveDialogRef.current, handleCloseImmersiveReader)} className="fixed inset-0 z-[200] overflow-y-auto animate-in motion-reduce:animate-none fade-in zoom-in-95 duration-300 motion-reduce:animate-none motion-reduce:transition-none flex flex-col font-sans" style={{
         backgroundColor: effectiveImmersiveSettings.bgColor || '#ffffff',
         color: effectiveImmersiveSettings.fontColor || '#1e293b'
       }}><ImmersiveToolbar settings={effectiveImmersiveSettings} setSettings={setImmersiveSettings} readingTheme={effectiveImmersiveThemeKey} onClose={handleCloseImmersiveReader} onGeneratePOS={handleGeneratePOSData} isGeneratingPOS={isAnalyzingPos} posReady={!!generatedContent?.posEnriched} posOnDevice={!!syllableCore && syllableCore.languageCode(leveledTextLanguage) === 'en'} onGenerateSyllables={handleReaderSyllables} isGeneratingSyllables={isAnalyzingPos || isDeviceSyllablesLoading} syllablesReady={!!generatedContent?.posEnriched || !!activeSyllableLookup} syllablesOnDevice={syllablesWorkOnDevice} playbackRate={playbackRate} setPlaybackRate={setPlaybackRate} lineHeight={effectiveImmersiveSettings.lineHeight} setLineHeight={setLineHeight} letterSpacing={effectiveImmersiveSettings.letterSpacing} setLetterSpacing={setLetterSpacing} isFocusReaderActive={isFocusReaderActive} onToggleFocusReader={() => setIsFocusReaderActive(!isFocusReaderActive)} isChunkReaderActive={isChunkReaderActive} onToggleChunkReader={() => {
@@ -7935,13 +8667,45 @@
                   immersiveSettings={immersiveWordSettings} reduceMotion={reduceMotion}
                   ImmersiveWord={ImmersiveWord} onWordClick={handleImmersiveWordClick} supportsAfter={immersiveSupportsAfter} />;
               });
-            })()}</div></div></div>}{renderClozeWordCard()}{interactionMode === 'cloze' && clozeAllSolved && <div className="fixed inset-0 pointer-events-none z-[100] flex items-center justify-center" data-a11y-overlay="nonmodal-status" role="status" aria-live="polite" aria-atomic="true"><ConfettiExplosion /><div className="mt-40 bg-green-100 text-green-800 px-6 py-3 rounded-full font-bold border-4 border-white shadow-xl animate-in motion-reduce:animate-none zoom-in duration-500 motion-reduce:animate-none motion-reduce:transition-none flex items-center gap-2"><Trophy size={24} className="text-yellow-500 fill-current" aria-hidden="true" /> {simplifiedActivityCompleteLabel}</div></div>}<div data-reading-card className={`bg-orange-50 border-l-4 border-orange-400 shadow-sm rounded-r-lg relative ${isZenMode ? 'p-3 sm:p-4' : 'p-3 sm:p-6 lg:p-8'}`}><button type="button" data-reader-skip className="sr-only focus:not-sr-only focus:mb-2 focus:inline-block focus:rounded focus:bg-indigo-700 focus:px-3 focus:py-2 focus:font-bold focus:text-white" onClick={() => { var target = readingStartRef.current || readerSurfaceRef.current?.querySelector('[data-reading-comparison]'); if (!target) return; if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus(); }}>{readerText('simplified.skip_passage', 'Skip reading controls')}</button>{!isZenMode && <div data-reader-metadata className="flex items-center mb-3 flex-wrap gap-2">{(() => {
-            const displayGrade = generatedContent?.config?.grade || gradeLevel;
-            const displayLang = generatedContent?.config?.language || leveledTextLanguage;
+            })()}</div></div></div>}{renderClozeWordCard()}{interactionMode === 'cloze' && clozeAllSolved && <div className="fixed inset-0 pointer-events-none z-[100] flex items-center justify-center" data-a11y-overlay="nonmodal-status" role="status" aria-live="polite" aria-atomic="true"><ConfettiExplosion /><div className="mt-40 bg-green-100 text-green-800 px-6 py-3 rounded-full font-bold border-4 border-white shadow-xl animate-in motion-reduce:animate-none zoom-in duration-500 motion-reduce:animate-none motion-reduce:transition-none flex items-center gap-2"><Trophy size={24} className="text-yellow-500 fill-current" aria-hidden="true" /> {simplifiedActivityCompleteLabel}</div></div>}<div data-reading-card className={`bg-orange-50 border-l-4 border-orange-400 shadow-sm rounded-r-lg relative ${isZenMode ? 'p-3 sm:p-4' : 'p-3 sm:p-6 lg:p-8'}`}><button type="button" data-reader-skip className="sr-only focus:not-sr-only focus:mb-2 focus:inline-block focus:rounded focus:bg-indigo-700 focus:px-3 focus:py-2 focus:font-bold focus:text-white" onClick={skipReadingControls}>{readerText('simplified.skip_passage', 'Skip reading controls')}</button>{!isZenMode && <div data-reader-metadata style={originalColumnStyle} className="flex items-center mb-3 flex-wrap gap-2">{(() => {
+            const displayGrade = generatedContent?.config?.readingAdjustment
+              ? simplifiedComplexityDisplay.targetGrade : generatedContent?.config?.grade || gradeLevel;
+            const gradeSuffix = displayGrade ? ' · ' + _simplifiedSafeT(t, 'simplified.target_level_label', 'Target Level') + ': ' + displayGrade : '';
+            const displayLang = originalLocale || generatedContent?.config?.language || leveledTextLanguage;
             const displayInterests = generatedContent?.config?.interests || studentInterests || [];
             const displayStandards = generatedContent?.config?.standards || standardsInput;
-            return <div className="flex min-w-0 flex-wrap items-center gap-2"><h4 aria-level={3} className={isTeacherMode ? "break-words font-sans text-sm font-semibold text-slate-800" : "break-words font-sans text-xl font-bold text-slate-900"}>{isTeacherMode ? (protectedOriginal ? readerText('simplified.header_original', 'Original text') : readerText('simplified.header_adapted', 'Adapted text') + ' · ' + `${_simplifiedSafeT(t, 'simplified.target_level_label', 'Target Level')}: ${displayGrade}`) : generatedContent?.title || generatedContent?.topic || sourceTopic || readerText('simplified.your_reading', 'Your reading')}</h4>{isTeacherMode && !protectedOriginal && instructionalRole !== 'primary' && <span data-companion-summary className="text-sm text-slate-600">{viewText('simplified.companion_reading_hint', 'Use alongside the original.')}</span>}{displayLang !== 'English' && <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-bold border border-blue-200">{displayLang}</span>}{isTeacherMode && displayInterests.length > 0 && <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-bold border border-red-200 flex items-center gap-1"><Heart size={10} /> {_simplifiedSafeT(t, 'simplified.engagement_optimized', 'Engagement Optimized')}</span>}{isTeacherMode && typeof displayStandards === 'string' && displayStandards && <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold border border-green-200 flex items-center gap-1 cursor-help" title={`${_simplifiedSafeT(t, 'simplified.label_standard', 'Standard')}: ${displayStandards}`}><CheckCircle size={10} />{displayStandards.length > 20 ? displayStandards.substring(0, 20) + '...' : displayStandards}</span>}</div>;
-          })()}</div>}<div className={`flex items-center gap-2 ${isZenMode ? 'justify-center mb-4' : 'justify-center'}`}><div data-reader-toolbar-layout className="flex flex-col gap-1 items-center min-w-0 w-full"><div className="w-full min-w-0"><div role="group" aria-label={readerText('simplified.reading_actions', 'Reading tools')} data-reader-primary-tools className="flex flex-wrap justify-start w-full min-w-0 bg-white rounded-xl p-1.5 border border-slate-200 gap-2"><div data-reader-mode-buttons className="flex min-w-0 flex-wrap items-center gap-1">
+            const studentTitle = generatedContent?.title || generatedContent?.topic || sourceTopic || readerText('simplified.your_reading', 'Your reading');
+            const heading = !isTeacherMode && !protectedOriginal && !isCompareMode && typeof generatedContent?.data === 'string'
+              && generatedContent.data.match(/^\s*#{1,3}[ \t]+([^\r\n]+)/);
+            const hasPassageTitle = heading && heading[1].trim() === String(studentTitle).trim();
+            if (hasPassageTitle && displayLang === 'English') return null;
+            // The lesson header already names the original. Keep the full metadata
+            // when there is no topic, or when a language or teaching badge adds context.
+            if (originalLessonTitle && !isZenMode && displayLang === 'English' && !displayInterests.length && !displayStandards) return null;
+            return <div className="flex min-w-0 flex-wrap items-center gap-2">{!hasPassageTitle && <h4 aria-level={3} className={isTeacherMode ? "break-words font-sans text-sm font-semibold text-slate-800" : "break-words font-sans text-xl font-bold text-slate-900"}>{isTeacherMode ? (protectedOriginal ? readerText('simplified.header_original', 'Original text') : readerText('simplified.header_adapted', 'Adapted text') + gradeSuffix) : studentTitle}</h4>}{isTeacherMode && !protectedOriginal && instructionalRole !== 'primary' && <span data-companion-summary className="text-sm text-slate-600">{viewText('simplified.companion_reading_hint', 'Use alongside the original.')}</span>}{displayLang !== 'English' && <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-bold border border-blue-200">{displayLang}</span>}{isTeacherMode && displayInterests.length > 0 && <span className="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-bold border border-red-200 flex items-center gap-1"><Heart size={10} /> {_simplifiedSafeT(t, 'simplified.engagement_optimized', 'Engagement Optimized')}</span>}{isTeacherMode && typeof displayStandards === 'string' && displayStandards && <span className="bg-green-100 text-green-700 text-xs px-2 py-1 rounded-full font-bold border border-green-200 flex items-center gap-1 cursor-help" title={`${_simplifiedSafeT(t, 'simplified.label_standard', 'Standard')}: ${displayStandards}`}><CheckCircle size={10} />{displayStandards.length > 20 ? displayStandards.substring(0, 20) + '...' : displayStandards}</span>}</div>;
+          })()}</div>}
+          {originalLesson && renderOriginalLessonHeading()}
+          <div data-reader-tools-row className={`flex items-center gap-2 ${isZenMode ? 'justify-center mb-4' : 'justify-center'}`}><div data-reader-toolbar-layout data-reader-modes-folded={hasReadingMenu && !lessonModesOpen || undefined} className="flex flex-col gap-1 items-center min-w-0 w-full">
+            <div id={originalLesson ? readerId('original-reading-tools') : undefined} hidden={originalLesson && !lessonModesOpen}
+              style={{ display: originalLesson && !lessonModesOpen ? 'none' : 'contents' }}
+              onKeyDown={originalLesson ? handleLessonModeKey : undefined}>
+            <div className="w-full min-w-0"><div role="group" aria-label={readerText('simplified.reading_actions', 'Reading tools')} data-reader-primary-tools className="flex flex-wrap justify-start w-full min-w-0 bg-white rounded-xl p-1.5 border border-slate-200 gap-2">
+              {hasReadingMenu && <button ref={lessonModesToggleRef} type="button" data-reader-mode-toggle
+                aria-expanded={lessonModesOpen} aria-controls={readerId('simplified-reading-modes')}
+                onClick={() => lessonModesOpen ? closeLessonModes() : setLessonModesKey(lessonModesId)}
+                onKeyDown={handleLessonModeKey}
+                title={[readerText('simplified.word_meaning', 'Word meaning'), readerText('simplified.word_sounds', 'Word sounds'), readerText('simplified.practice_tools', 'Practice')].join(' · ')}
+                className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100">
+                {readerText('simplified.reading_actions', 'Reading tools')}
+                {lessonModesOpen ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
+              </button>}
+              <div id={readerId('simplified-reading-modes')} data-reader-mode-buttons
+                onFocus={hasReadingMenu && !lessonModesOpen ? () => setLessonModesKey(lessonModesId) : undefined}
+                onKeyDown={event => {
+                  handleHorizontalGroupKey(event, 'button:not([disabled])');
+                  if (!event.defaultPrevented && hasReadingMenu) handleLessonModeKey(event);
+                }}
+                className="flex min-w-0 flex-wrap items-center gap-1">
               {[
                 ['read', 'simplified.read_mode', 'Read', Volume2],
                 ['define', 'simplified.word_meaning', 'Word meaning', Search],
@@ -7955,16 +8719,16 @@
                 } else {
                   handleAnalyzePOS();
                 }
-              }} aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview || isAnalyzingPos || isEditingLeveledText} className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-fuchsia-300 bg-fuchsia-50 px-3 py-2 text-sm font-bold text-fuchsia-800 hover:bg-fuchsia-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed" title={t('simplified.tip_immersive_btn')}>{isAnalyzingPos ? <RefreshCw size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <BookOpen size={16} aria-hidden="true" />}<span data-reader-tool-label>{isAnalyzingPos ? t('simplified.loading_reader') : readerText('simplified.immersive_reader', 'Immersive Reader')}</span></button>{typeof props.onFocusViewChange === 'function' && <button ref={focusViewButtonRef} type="button" data-reader-focus-view data-help-key="simplified_full_page" aria-pressed={!!isZenMode} aria-describedby={readerId('simplified-focus-view-hint')} onClick={() => props.onFocusViewChange(!isZenMode)} className={`min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${isZenMode ? 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800' : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}>{isZenMode ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}<span data-reader-tool-label>{isZenMode ? readerText('simplified.exit_focus_view', 'Exit full-page') : readerText('simplified.focus_view', 'Full-page')}</span></button>}
+              }} aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview || isAnalyzingPos || isEditingLeveledText} className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-fuchsia-300 bg-fuchsia-50 px-3 py-2 text-sm font-bold text-fuchsia-800 hover:bg-fuchsia-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed" title={t('simplified.tip_immersive_btn')}>{isAnalyzingPos ? <RefreshCw size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <BookOpen size={16} aria-hidden="true" />}<span data-reader-tool-label>{isAnalyzingPos ? t('simplified.loading_reader') : readerText('simplified.immersive_reader', 'Immersive Reader')}</span></button>{typeof props.onFocusViewChange === 'function' && <button ref={focusViewButtonRef} type="button" data-reader-focus-view data-help-key="simplified_full_page" aria-pressed={!!isZenMode} aria-describedby={readerId('simplified-focus-view-hint')} onClick={() => props.onFocusViewChange(!isZenMode)} className={`min-h-11 inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${studentReadingFocus ? 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' : isZenMode ? 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800' : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}>{isZenMode ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}<span data-reader-tool-label>{isZenMode ? readerText('simplified.exit_focus_view', 'Exit full-page') : readerText('simplified.focus_view', 'Full-page')}</span></button>}
               <button ref={displayToggleRef} type="button" data-reader-display data-display-spotlight-active={isLineFocusMode ? 'true' : undefined} aria-expanded={displayOpen} aria-controls={readerId('simplified-display-panel')} title={isLineFocusMode ? `${viewText('simplified.display_menu', 'Display')} (${readerText('simplified.paragraph_spotlight', 'Paragraph spotlight')})` : undefined} onClick={() => setDisplayOpen(!displayOpen)} className={`min-h-11 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${displayOpen ? 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200/80' : isLineFocusMode ? 'bg-amber-100 text-amber-950 hover:bg-amber-200/80' : 'text-slate-700 hover:bg-slate-100'}`}><span aria-hidden="true" className="font-serif text-base leading-none">Aa</span><span data-reader-tool-label>{viewText('simplified.display_menu', 'Display')}</span>{isLineFocusMode && !displayOpen && <span data-display-spotlight-dot aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-amber-600 shrink-0" />}{displayOpen ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}</button>
             </div></div></div>
-            {renderReadingModeStatus()}
+            {(!originalLesson || lessonModesOpen) && renderReadingModeStatus()}
             <div id={readerId('simplified-practice-tools')} data-reader-practice-panel role="group" aria-label={readerText('simplified.practice_tools', 'Practice')} hidden={!practiceOpen} style={{ display: practiceOpen ? undefined : 'none' }} onKeyDown={event => { if (event.key !== 'Escape' || event.defaultPrevented) return; event.preventDefault(); event.stopPropagation(); setPracticeOpen(false); practiceToggleRef.current?.focus(); }} className="mt-2 grid w-full min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2 rounded-xl border border-indigo-100 bg-white/70 p-3">
               <button type="button" aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview} data-help-key="simplified_read_along" aria-pressed={!!isFluencyMode} onClick={() => chooseReadingMode('fluency')} className={practiceActionClass(!!isFluencyMode)}>{studentAiFeaturesHidden ? <Users size={18} className="shrink-0" aria-hidden="true" /> : <Mic size={18} className="shrink-0" aria-hidden="true" />}{studentAiFeaturesHidden ? readerText('simplified.partner_check', 'Partner check') : readerText('simplified.record_my_reading', 'Fluency check')}</button>
               {!isCompareMode && hasClozeTerms && <button type="button" aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview} data-help-key="simplified_cloze_mode" aria-pressed={interactionMode === 'cloze'} onClick={() => chooseReadingMode('cloze')} className={practiceActionClass(interactionMode === 'cloze')}><PenTool size={18} className="shrink-0" aria-hidden="true" />{readerText('simplified.practice_blanks', 'Fill in the blanks')}</button>}
               <button type="button" aria-describedby={props.isStudentPreview ? props.previewLimitId : undefined} disabled={!!props.isStudentPreview} data-help-key="simplified_scramble_game" onClick={handleSetIsSyntaxGameToTrue} className={practiceActionClass(false)}><Gamepad2 size={18} className="shrink-0" aria-hidden="true" />{readerText('simplified.practice_sentences', 'Sentence scramble')}</button>
             </div>
-            <div id={readerId('simplified-display-panel')} data-reader-display-panel role="group" aria-label={viewText('simplified.display_menu', 'Display')} hidden={!displayOpen} style={{ display: displayOpen ? undefined : 'none' }} onKeyDown={event => { if (event.key !== 'Escape') return; event.stopPropagation(); setDisplayOpen(false); displayToggleRef.current?.focus(); }} className="mt-2 w-full min-w-0 rounded-xl border border-indigo-100 bg-white/70 p-3 text-sm">
+            <div id={readerId('simplified-display-panel')} data-reader-display-panel role="group" aria-label={viewText('simplified.display_menu', 'Display')} hidden={!displayOpen} style={{ display: displayOpen ? undefined : 'none' }} onKeyDown={event => { if (event.key !== 'Escape') return; event.stopPropagation(); closeReaderDisplay(); }} className="mt-2 w-full min-w-0 rounded-xl border border-indigo-100 bg-white/70 p-3 text-sm">
               <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] items-start gap-x-5 gap-y-3">
                 {props.isStudentPreview ? <label className="flex min-w-0 flex-col gap-1.5 text-sm"><span className="font-semibold text-slate-700">{readerText('header.reading_theme_aria', 'Reading theme')}</span><span className="flex min-w-0 items-center gap-2"><span data-adapted-theme-preview aria-hidden="true" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-lg font-semibold" style={{ backgroundColor: 'var(--adapted-paper, #ffffff)', color: 'var(--adapted-ink, #172033)', borderColor: 'var(--adapted-border, #cbd5e1)' }}>Aa</span><select data-adapted-theme-picker value={readingTheme || 'default'} aria-describedby={readerId('simplified-theme-scope')} onChange={e => setReadingTheme(e.target.value)} aria-label={simplifiedReadingThemeLabel} className={`min-h-11 w-full min-w-0 flex-1 px-3 py-2 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${readingTheme === 'default' ? 'border-slate-200 bg-white text-slate-600' : 'border-indigo-300 bg-indigo-50 text-indigo-700'}`}><option value="default">{readerText('simplified.theme_follow_app', 'Use app theme')}</option><option value="warm">{_simplifiedSafeT(t, 'header.reading_theme_warm', 'Warm')}</option><option value="sepia">{_simplifiedSafeT(t, 'header.reading_theme_sepia', 'Sepia')}</option><option value="dark">{_simplifiedSafeT(t, 'header.reading_theme_dark', 'Dark')}</option><option value="dim">{readerText('header.reading_theme_dim', 'Dim')}</option><option value="highContrast">{_simplifiedSafeT(t, 'header.reading_theme_contrast', 'High Contrast')}</option><option value="blue">{_simplifiedSafeT(t, 'header.reading_theme_blue', 'Blue')}</option><option value="green">{_simplifiedSafeT(t, 'header.reading_theme_green', 'Green')}</option><option value="rose">{_simplifiedSafeT(t, 'header.reading_theme_rose', 'Rose')}</option><option value="dyslexia">{_simplifiedSafeT(t, 'header.reading_theme_easy_read', 'Easy Read')}</option></select></span><span id={readerId('simplified-theme-scope')} className="text-xs leading-relaxed text-slate-600">{readerText('simplified.theme_scope', 'Changes the reading area. Your app theme stays the same.')}</span></label> : <SimplifiedReadingSettingsButton t={t} label={readerText('reading_settings.title', 'Reading settings')} />}
                 <label className="flex min-w-0 flex-col gap-1.5 text-sm"><span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><span className="font-semibold text-slate-700">{readerText('simplified.reading_width', 'Reading width')}</span><span aria-hidden="true" className="text-slate-600">{readingWidthName}</span></span><input type="range" data-reading-width aria-label={readerText('simplified.reading_width', 'Reading width')} min={READING_WIDTH.min} max={READING_WIDTH.max} step={READING_WIDTH.step} value={readingColumn} aria-valuetext={readingColumn >= READING_WIDTH.full ? readingWidthName : readingWidthName + ', ' + viewText('simplified.reading_width_characters', 'about {count} characters per line', { count: readingColumn })} onChange={e => updateReadingColumn(e.target.value)} className="min-h-11 w-full min-w-0 accent-indigo-700" /></label>
@@ -8041,12 +8805,34 @@
                 </button>
               </div>
             </div>
+            {originalLesson && <label data-original-shortcut-picker="">
+              <span>{readerText('lesson_map.reader_shortcut', 'Pin a tool')}</span>
+              <select value={readerShortcut} onChange={event => {
+                const choice = event.target.value;
+                setReaderShortcut(choice);
+                try {
+                  if (choice) localStorage.setItem('alloflow_original_reading_shortcut', choice);
+                  else localStorage.removeItem('alloflow_original_reading_shortcut');
+                } catch (_) {}
+              }}>
+                <option value="">{readerText('common.none', 'None')}</option>
+                {readerShortcutOptions().map(([mode, label]) => <option key={mode} value={mode}>{label}</option>)}
+              </select>
+            </label>}
+            {originalLesson && renderOriginalActions()}
+            {readingGuide && <button type="button" data-diagram-toggle="" aria-expanded={guide.show} aria-controls={guideId}
+              onClick={() => updateGuide({ show: !guide.show })}>
+              {guide.show ? readerText('lesson_map.diagram_hide', 'Hide diagram') : readerText('lesson_map.diagram_show', 'Show diagram')}
+            </button>}
+            </div>
+            {originalLesson && !lessonModesOpen && ((interactionMode && interactionMode !== 'read') || pendingReadingTerm || isFluencyMode || isLineFocusMode) && renderReadingModeStatus()}
+            {originalLesson && renderOriginalReading()}
             {isSyllablePrepOpen && isTeacherMode && window.AlloModules?.SyllablePrepPanel && React.createElement(window.AlloModules.SyllablePrepPanel, { text: viewText, language: leveledTextLanguage, sourceText: simplifiedReadAloudText, savedPrep: generatedContent?.syllablePrep, aiFn: syllablePrepAi(), onSave: saveSyllablePrep, onClose: closeSyllablePrep, containFocus: containSimplifiedModalFocus })}{isTeacherMode && !props.isStudentPreview && <section data-teacher-setup hidden={isZenMode} style={{ display: isZenMode ? 'none' : undefined }} className="mt-2 w-full min-w-0 rounded-xl border border-slate-200 bg-white text-start">{renderTeacherSetupToggle()}<div id={readerId('simplified-teacher-setup-panel')} data-teacher-setup-panel hidden={!teacherSetupOpen} style={{ display: teacherSetupOpen ? undefined : 'none' }} onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); closeTeacherSetup(); } }} className="border-t border-slate-200 px-3 pb-3">{instructionalRoleControl}{!protectedOriginal && !isZenMode && <div data-reader-purpose className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3"><p className="text-sm leading-relaxed text-slate-600">{(() => {
               // Split once at the first colon, ASCII or full-width: the Chinese and
               // Japanese packs use "：", which left the goal bold with an empty body.
               const goal = String(_simplifiedSafeT(t, 'simplified.udl_goal', 'UDL Goal: Providing options for comprehension. This text reduces syntax complexity while maintaining the core concepts.')), at = goal.search(/[:：]/);
               return at < 0 ? goal : <><strong>{goal.slice(0, at + 1)}</strong> {goal.slice(at + 1).trim()}</>;
-            })()}</p></div>}{isTeacherMode && (teacherReadingModes.length > 0 || !isZenMode) && <div role="group" aria-labelledby={readerId('simplified-teacher-editing-label')} data-teacher-editing-tools className="mt-1 flex w-full min-w-0 flex-wrap items-center justify-start gap-2 border-b border-slate-200 pb-2"><span id={readerId('simplified-teacher-editing-label')} className="px-1 text-xs font-bold uppercase tracking-wide text-slate-600">{viewText('simplified.teacher_group_edit', 'Edit & adjust text')}</span>{teacherReadingModes.map(renderReadingModeButton)}{!props.isStudentPreview && window.AlloModules?.SyllablePrepPanel && <button type="button" ref={syllablePrepButtonRef} data-help-key="simplified_check_syllables" disabled={isEditingLeveledText} onClick={() => setIsSyllablePrepOpen(true)} className="flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm transition-all hover:border-indigo-200 hover:text-indigo-700 disabled:opacity-50">{viewText('syllable_prep.title', 'Check syllables')}{generatedContent?.syllablePrep ? ' (' + viewText('syllable_prep.saved_short', 'saved') + ')' : ''}</button>}{isTeacherMode && !isZenMode && <button type="button" data-help-key="simplified_teacher_tools" aria-expanded={!!isTeacherToolbarExpanded} aria-controls={readerId('simplified-teacher-tools-panel')} onClick={() => { teacherToolsJumpRef.current = !isTeacherToolbarExpanded; handleToggleIsTeacherToolbarExpanded?.(); }} className={`min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm border ${isTeacherToolbarExpanded ? 'bg-indigo-100 text-indigo-800 border-indigo-200' : 'bg-white text-slate-600 border-slate-200 hover:text-indigo-700 hover:border-indigo-200'}`} title={t('simplified.teacher_tools_tooltip')}><Settings size={14} /><span>{readerText('simplified.teacher_actions', 'Teacher tools')}</span>{isTeacherToolbarExpanded ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}</button>}{isTeacherMode && !protectedOriginal && !isZenMode && <button type="button" onClick={handleToggleIsEditingLeveledText} className={`min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm ${isEditingLeveledText ? 'bg-orange-700 text-white hover:bg-orange-800' : 'bg-white text-orange-700 border border-orange-200 hover:bg-orange-50'}`} data-help-key="simplified_edit">{isEditingLeveledText ? <CheckCircle2 size={14} /> : <Pencil size={14} />}{isEditingLeveledText ? _simplifiedSafeT(t, 'common.done_editing', 'Done Editing') : readerText('simplified.edit_text', 'Edit text')}</button>}{isTeacherMode && protectedOriginal && !isZenMode && renderOriginalRevisionNote()}</div>}{renderOriginalWordHelpSetup()}{renderTeacherReviewSummary()}{renderEditAudioSentenceTools()}{isTeacherMode && !isZenMode && <div ref={teacherToolsPanelRef} tabIndex={-1} role="group" aria-label={readerText('simplified.teacher_actions', 'Teacher tools')} id={readerId('simplified-teacher-tools-panel')} data-teacher-tools-panel="true" hidden={!isTeacherToolbarExpanded} style={{ display: isTeacherToolbarExpanded ? undefined : 'none' }} className="mt-2 w-full min-w-0 rounded-xl border border-indigo-200 bg-white px-1 py-2 sm:p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><div className="flex flex-wrap items-center justify-center gap-2"><button type="button" onClick={handleDuplicateResource} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" title={_simplifiedSafeT(t, 'simplified.tip_duplicate_btn', 'Create a copy of this version')} data-help-key="simplified_duplicate"><Copy size={14} /> {_simplifiedSafeT(t, 'common.duplicate', 'Duplicate')}</button><button type="button" onClick={handleCheckLevel} disabled={isCheckingLevel} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap" title={_simplifiedSafeT(t, 'simplified.tip_check_level_btn', 'Analyze text complexity')} data-help-key="simplified_check_level">{isCheckingLevel ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Search size={14} />}{isCheckingLevel ? _simplifiedSafeT(t, 'simplified.checking', 'Checking...') : _simplifiedSafeT(t, 'simplified.check_level', 'Check Level')}</button>{(() => { const hasRigorStandards = Boolean(generatedContent?.config?.standardsContext || generatedContent?.config?.standards || standardsInput); return <button type="button" onClick={handleCheckAlignment} disabled={isCheckingAlignment || !hasRigorStandards} className={`min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${!hasRigorStandards ? 'opacity-50 cursor-not-allowed bg-slate-100 text-slate-600 border-slate-300' : 'bg-white text-indigo-700 hover:bg-indigo-50 border-slate-300'}`} title={!hasRigorStandards ? _simplifiedSafeT(t, 'simplified.tip_rigor_disabled', 'Enter a standard in settings to use') : _simplifiedSafeT(t, 'simplified.tip_rigor_btn', 'Check alignment to standard')} data-help-key="simplified_rigor_report">{isCheckingAlignment ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <ShieldCheck size={14} />}{isCheckingAlignment ? _simplifiedSafeT(t, 'simplified.checking', 'Checking...') : _simplifiedSafeT(t, 'simplified.rigor_report', 'Rigor Report')}</button>; })()}<button type="button" onClick={() => copyToClipboard(generatedContent?.data)} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" title={_simplifiedSafeT(t, 'simplified.tip_copy_btn', 'Copy text to clipboard')} aria-label={_simplifiedSafeT(t, 'simplified.tip_copy_btn', 'Copy text to clipboard')} data-help-key="simplified_copy_text"><Copy size={14} /> {_simplifiedSafeT(t, 'common.copy_text', 'Copy Text')}</button><button type="button" onClick={() => { if (isSimplifiedAudioDownloading) { try { window.__alloCancelAudioDownload?.(); } catch (_) {} return; } handleDownloadAudio(generatedContent?.data, `leveled-text-${gradeLevel}`, 'dl-simplified-main'); }} title={isSimplifiedAudioDownloading ? simplifiedStopAudioDownloadLabel : _simplifiedSafeT(t, 'simplified.tip_download_audio', _simplifiedSafeT(t, 'common.download_audio', 'Download Audio'))} aria-label={isSimplifiedAudioDownloading ? simplifiedStopAudioDownloadLabel : _simplifiedSafeT(t, 'common.download_audio', 'Download Audio')} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" data-help-key="simplified_download_audio">{isSimplifiedAudioDownloading ? <StopCircle size={14} /> : <Download size={14} />}{isSimplifiedAudioDownloading ? (_simplifiedSafeT(t, 'common.stop', simplifiedAudioStopLabel)) : _simplifiedSafeT(t, 'common.download_audio', 'Download Audio')}</button><button type="button" onClick={function () { if (ttsPrepState.busy) { var request = ttsPrepRequestRef.current; if (request && request.controller) request.controller.abort(); window.__alloPrepareReadAloudCancel = true; return; } handlePrepareReadAloudAudio(); }} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" title={ttsPrepState.busy ? readerText('simplified.save_audio_stop', 'Stop saving audio') : readerText('simplified.save_audio_tip', 'Save read-aloud audio for every sentence, so it plays without waiting')} data-help-key="simplified_save_tts">{ttsPrepState.busy ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Volume2 size={14} />}{ttsPrepState.busy ? `${simplifiedAudioStopLabel || viewText('common.stop', 'Stop')} · ${ttsPrepState.done}/${ttsPrepState.total || '...'}` : readerText('simplified.save_audio', 'Save audio')}</button><button type="button" data-prep-key-word-pictures onClick={handlePrepareKeyWordPictures} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" title={wordPicPrepState.busy ? viewText('simplified.word_pics_stop', 'Stop preparing key word pictures') : viewText('simplified.word_pics_tip', 'Check offline symbols first and pre-generate pictures for uncovered key words so students see them without live AI')}>{wordPicPrepState.busy ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Sparkles size={14} />}{wordPicPrepState.busy ? `${viewText('common.stop', 'Stop')} · ${wordPicPrepState.done}/${wordPicPrepState.total || '...'}` : viewText('simplified.pregen_word_pictures', 'Pre-generate pictures for key words')}</button></div>{wordPicPrepNotice && <p role="status" aria-live="polite" data-word-pictures-prep-status className="mt-2 text-xs font-medium text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2">{wordPicPrepNotice}</p>}<details data-teacher-reading-review open className="my-4 min-w-0 rounded-xl border border-indigo-200 bg-white p-1 sm:p-3"><summary className="min-h-11 cursor-pointer py-2 text-sm font-bold text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600">{readerText('simplified.review_adjust', 'Review & adjust text')}</summary>{isTeacherMode && !protectedOriginal && !isCompareMode && !isZenMode && generatedContent && ['simplified', 'quiz', 'sentence-frames', 'glossary'].includes(generatedContent.type) && <div className="min-w-0 bg-white p-1 sm:p-4 rounded-lg border border-indigo-100 shadow-sm mb-6 sm:mx-1" data-help-key="simplified_complexity_slider"><label className="block text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2 text-center break-words">{generatedContent.type === 'quiz' ? _simplifiedSafeT(t, 'simplified.complexity_controls.adjust_difficulty', 'Adjust Difficulty') : generatedContent.type === 'sentence-frames' ? _simplifiedSafeT(t, 'simplified.complexity_controls.adjust_scaffolding', 'Adjust Scaffolding Support') : generatedContent.type === 'glossary' ? _simplifiedSafeT(t, 'simplified.complexity_controls.adjust_definition', 'Adjust Definition Complexity') : _simplifiedSafeT(t, 'simplified.complexity_controls.adjust_relative', 'Adjust Complexity (Relative)')}</label><div className="flex min-w-0 items-center gap-3"><span className="min-w-0 max-w-[5.5rem] shrink break-words text-xs font-bold text-slate-600 uppercase text-end">{generatedContent.type === 'quiz' ? _simplifiedSafeT(t, 'simplified.complexity_controls.easier', 'Easier') : generatedContent.type === 'sentence-frames' ? _simplifiedSafeT(t, 'simplified.complexity_controls.more_support', 'More Support') : _simplifiedSafeT(t, 'simplified.complexity_controls.simpler', 'Simpler')}</span><div className="relative flex-grow h-6 flex items-center"><div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-200 transform -translate-x-1/2" /><input aria-label={readerText('simplified.adjust_complexity', 'Adjust text complexity')} type="range" min="1" max="9" step="1" value={complexityLevel} onChange={e => setComplexityLevel(parseInt(e.target.value))} aria-valuetext={complexityLevel < 5 ? readerText('simplified.simpler_setting', 'Simpler') + ' ' + complexityLevel : complexityLevel > 5 ? readerText('simplified.complex_setting', 'More complex') + ' ' + complexityLevel : readerText('simplified.unchanged_setting', 'Current version')} disabled={isProcessing} aria-busy={isProcessing} className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600 z-10 relative" /></div><span className="min-w-0 max-w-[5.5rem] shrink break-words text-xs font-bold text-slate-600 uppercase">{generatedContent.type === 'quiz' ? _simplifiedSafeT(t, 'simplified.complexity_controls.harder', 'Harder') : generatedContent.type === 'sentence-frames' ? _simplifiedSafeT(t, 'simplified.complexity_controls.less_support', 'Less Support') : _simplifiedSafeT(t, 'simplified.complexity_controls.complex', 'Complex')}</span></div><div className="px-2 sm:px-16"><ComplexityGauge level={complexityLevel} /></div><div className="mt-3 text-center"><p className="text-xs text-slate-600 mb-2">{readerText('simplified.adjust_hint', 'Choose a change, then apply it. Review the new version before sharing.')}</p>{generatedContent.type === 'simplified' ? renderAdaptationControls() : <button type="button" data-apply-complexity onClick={handleComplexityAdjustment} disabled={isProcessing || Number(complexityLevel) === 5} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{isProcessing ? readerText('simplified.applying_change', 'Updating text…') : readerText('simplified.apply_complexity', 'Apply text change')}</button>}</div><div className="flex items-center justify-center mt-4 pt-3 border-t border-slate-100"><label className={`min-h-11 flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-full cursor-pointer select-none transition-all border ${saveOriginalOnAdjust ? 'bg-indigo-100 text-indigo-800 border-indigo-200 ring-2 ring-indigo-500 ring-offset-1 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-700'}`} title={_simplifiedSafeT(t, 'common.choose_overwrite_version', 'Keep the original copy when applying changes')} data-help-key="simplified_overwrite_toggle"><input type="checkbox" checked={saveOriginalOnAdjust} onChange={e => setSaveOriginalOnAdjust(e.target.checked)} className="h-4 w-4 accent-indigo-600" />{saveOriginalOnAdjust ? <CheckCircle2 size={16} /> : <Copy size={16} />}<span>{_simplifiedSafeT(t, 'common.keep_original', 'Keep Original (Save New Version)')}</span></label></div></div>}{/* Measured level (C1, 2026-08-16). The generator now computes Flesch-Kincaid
+            })()}</p></div>}{isTeacherMode && (teacherReadingModes.length > 0 || !isZenMode) && <div role="group" aria-labelledby={readerId('simplified-teacher-editing-label')} data-teacher-editing-tools className="mt-1 flex w-full min-w-0 flex-wrap items-center justify-start gap-2 border-b border-slate-200 pb-2"><span id={readerId('simplified-teacher-editing-label')} className="px-1 text-xs font-bold uppercase tracking-wide text-slate-600">{viewText('simplified.teacher_group_edit', 'Edit & adjust text')}</span>{teacherReadingModes.map(renderReadingModeButton)}{!props.isStudentPreview && window.AlloModules?.SyllablePrepPanel && <button type="button" ref={syllablePrepButtonRef} data-help-key="simplified_check_syllables" disabled={isEditingLeveledText} onClick={() => setIsSyllablePrepOpen(true)} className="flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm transition-all hover:border-indigo-200 hover:text-indigo-700 disabled:opacity-50">{viewText('syllable_prep.title', 'Check syllables')}{generatedContent?.syllablePrep ? ' (' + viewText('syllable_prep.saved_short', 'saved') + ')' : ''}</button>}{isTeacherMode && !isZenMode && <button type="button" data-help-key="simplified_teacher_tools" aria-expanded={!!isTeacherToolbarExpanded} aria-controls={readerId('simplified-teacher-tools-panel')} onClick={() => { teacherToolsJumpRef.current = !isTeacherToolbarExpanded; handleToggleIsTeacherToolbarExpanded?.(); }} className={`min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm border ${isTeacherToolbarExpanded ? 'bg-indigo-100 text-indigo-800 border-indigo-200' : 'bg-white text-slate-600 border-slate-200 hover:text-indigo-700 hover:border-indigo-200'}`} title={t('simplified.teacher_tools_tooltip')}><Settings size={14} /><span>{readerText('simplified.teacher_actions', 'Teacher tools')}</span>{isTeacherToolbarExpanded ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}</button>}{isTeacherMode && !protectedOriginal && !isZenMode && <button type="button" onClick={handleToggleIsEditingLeveledText} className={`min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm ${isEditingLeveledText ? 'bg-orange-700 text-white hover:bg-orange-800' : 'bg-white text-orange-700 border border-orange-200 hover:bg-orange-50'}`} data-help-key="simplified_edit">{isEditingLeveledText ? <CheckCircle2 size={14} /> : <Pencil size={14} />}{isEditingLeveledText ? _simplifiedSafeT(t, 'common.done_editing', 'Done Editing') : readerText('simplified.edit_text', 'Edit text')}</button>}{isTeacherMode && protectedOriginal && !isZenMode && renderOriginalRevisionNote()}</div>}{renderOriginalWordHelpSetup()}{renderTeacherReviewSummary()}{renderEditAudioSentenceTools()}{isTeacherMode && !isZenMode && <div ref={teacherToolsPanelRef} tabIndex={-1} role="group" aria-label={readerText('simplified.teacher_actions', 'Teacher tools')} id={readerId('simplified-teacher-tools-panel')} data-teacher-tools-panel="true" hidden={!isTeacherToolbarExpanded} style={{ display: isTeacherToolbarExpanded ? undefined : 'none' }} className="mt-2 w-full min-w-0 rounded-xl border border-indigo-200 bg-white px-1 py-2 sm:p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"><div className="flex flex-wrap items-center justify-center gap-2"><button type="button" onClick={handleDuplicateResource} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" title={_simplifiedSafeT(t, 'simplified.tip_duplicate_btn', 'Create a copy of this version')} data-help-key="simplified_duplicate"><Copy size={14} /> {_simplifiedSafeT(t, 'common.duplicate', 'Duplicate')}</button><button type="button" onClick={handleCheckLevel} disabled={isCheckingLevel} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap" title={_simplifiedSafeT(t, 'simplified.tip_check_level_btn', 'Analyze text complexity')} data-help-key="simplified_check_level">{isCheckingLevel ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Search size={14} />}{isCheckingLevel ? _simplifiedSafeT(t, 'simplified.checking', 'Checking...') : _simplifiedSafeT(t, 'simplified.check_level', 'Check Level')}</button>{(() => { const hasRigorStandards = Boolean(generatedContent?.config?.standardsContext || generatedContent?.config?.standards || standardsInput); return <button type="button" onClick={handleCheckAlignment} disabled={isCheckingAlignment || !hasRigorStandards} className={`min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold border transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap ${!hasRigorStandards ? 'opacity-50 cursor-not-allowed bg-slate-100 text-slate-600 border-slate-300' : 'bg-white text-indigo-700 hover:bg-indigo-50 border-slate-300'}`} title={!hasRigorStandards ? _simplifiedSafeT(t, 'simplified.tip_rigor_disabled', 'Enter a standard in settings to use') : _simplifiedSafeT(t, 'simplified.tip_rigor_btn', 'Check alignment to standard')} data-help-key="simplified_rigor_report">{isCheckingAlignment ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <ShieldCheck size={14} />}{isCheckingAlignment ? _simplifiedSafeT(t, 'simplified.checking', 'Checking...') : _simplifiedSafeT(t, 'simplified.rigor_report', 'Rigor Report')}</button>; })()}<button type="button" onClick={() => copyToClipboard(generatedContent?.data)} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" title={_simplifiedSafeT(t, 'simplified.tip_copy_btn', 'Copy text to clipboard')} aria-label={_simplifiedSafeT(t, 'simplified.tip_copy_btn', 'Copy text to clipboard')} data-help-key="simplified_copy_text"><Copy size={14} /> {_simplifiedSafeT(t, 'common.copy_text', 'Copy Text')}</button><button type="button" onClick={() => { if (isSimplifiedAudioDownloading) { try { window.__alloCancelAudioDownload?.(); } catch (_) {} return; } handleDownloadAudio(generatedContent?.data, `leveled-text-${gradeLevel}`, 'dl-simplified-main'); }} title={isSimplifiedAudioDownloading ? simplifiedStopAudioDownloadLabel : _simplifiedSafeT(t, 'simplified.tip_download_audio', _simplifiedSafeT(t, 'common.download_audio', 'Download Audio'))} aria-label={isSimplifiedAudioDownloading ? simplifiedStopAudioDownloadLabel : _simplifiedSafeT(t, 'common.download_audio', 'Download Audio')} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" data-help-key="simplified_download_audio">{isSimplifiedAudioDownloading ? <StopCircle size={14} /> : <Download size={14} />}{isSimplifiedAudioDownloading ? (_simplifiedSafeT(t, 'common.stop', simplifiedAudioStopLabel)) : _simplifiedSafeT(t, 'common.download_audio', 'Download Audio')}</button><button type="button" onClick={function () { if (ttsPrepState.busy) { var request = ttsPrepRequestRef.current; if (request && request.controller) request.controller.abort(); window.__alloPrepareReadAloudCancel = true; return; } handlePrepareReadAloudAudio(); }} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" title={ttsPrepState.busy ? readerText('simplified.save_audio_stop', 'Stop saving audio') : readerText('simplified.save_audio_tip', 'Save read-aloud audio for every sentence, so it plays without waiting')} data-help-key="simplified_save_tts">{ttsPrepState.busy ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Volume2 size={14} />}{ttsPrepState.busy ? `${simplifiedAudioStopLabel || viewText('common.stop', 'Stop')} · ${ttsPrepState.done}/${ttsPrepState.total || '...'}` : readerText('simplified.save_audio', 'Save audio')}</button><button type="button" data-prep-key-word-pictures onClick={handlePrepareKeyWordPictures} className="min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 border border-slate-400 transition-all shadow-md whitespace-nowrap" title={wordPicPrepState.busy ? viewText('simplified.word_pics_stop', 'Stop preparing key word pictures') : viewText('simplified.word_pics_tip', 'Check offline symbols first and pre-generate pictures for uncovered key words so students see them without live AI')}>{wordPicPrepState.busy ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Sparkles size={14} />}{wordPicPrepState.busy ? `${viewText('common.stop', 'Stop')} · ${wordPicPrepState.done}/${wordPicPrepState.total || '...'}` : viewText('simplified.pregen_word_pictures', 'Pre-generate pictures for key words')}</button></div>{wordPicPrepNotice && <p role="status" aria-live="polite" data-word-pictures-prep-status className="mt-2 text-xs font-medium text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2">{wordPicPrepNotice}</p>}<details data-teacher-reading-review open className="my-4 min-w-0 rounded-xl border border-indigo-200 bg-white p-1 sm:p-3"><summary className="min-h-11 cursor-pointer py-2 text-sm font-bold text-indigo-900 focus-visible:ring-2 focus-visible:ring-indigo-600">{readerText('simplified.review_adjust', 'Review & adjust text')}</summary>{isTeacherMode && !protectedOriginal && !isCompareMode && !isZenMode && generatedContent && ['simplified', 'quiz', 'sentence-frames', 'glossary'].includes(generatedContent.type) && <div className="min-w-0 bg-white p-1 sm:p-4 rounded-lg border border-indigo-100 shadow-sm mb-6 sm:mx-1" data-help-key="simplified_complexity_slider"><label className="block text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2 text-center break-words">{generatedContent.type === 'quiz' ? _simplifiedSafeT(t, 'simplified.complexity_controls.adjust_difficulty', 'Adjust Difficulty') : generatedContent.type === 'sentence-frames' ? _simplifiedSafeT(t, 'simplified.complexity_controls.adjust_scaffolding', 'Adjust Scaffolding Support') : generatedContent.type === 'glossary' ? _simplifiedSafeT(t, 'simplified.complexity_controls.adjust_definition', 'Adjust Definition Complexity') : _simplifiedSafeT(t, 'simplified.complexity_controls.adjust_relative', 'Adjust Complexity (Relative)')}</label><div className="flex min-w-0 items-center gap-3"><span className="min-w-0 max-w-[5.5rem] shrink break-words text-xs font-bold text-slate-600 uppercase text-end">{generatedContent.type === 'quiz' ? _simplifiedSafeT(t, 'simplified.complexity_controls.easier', 'Easier') : generatedContent.type === 'sentence-frames' ? _simplifiedSafeT(t, 'simplified.complexity_controls.more_support', 'More Support') : _simplifiedSafeT(t, 'simplified.complexity_controls.simpler', 'Simpler')}</span><div className="relative flex-grow h-6 flex items-center"><div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-200 transform -translate-x-1/2" /><input aria-label={readerText('simplified.adjust_complexity', 'Adjust text complexity')} type="range" min="1" max="9" step="1" value={complexityLevel} onChange={e => { const level = Number(e.target.value); if (suggestedCopy) setAdaptOptions(prev => ({ ...prev, targetGrade: '', copyLevel: level })); else setComplexityLevel(level); }} aria-valuetext={complexityLevel < 5 ? readerText('simplified.simpler_setting', 'Simpler') + ' ' + complexityLevel : complexityLevel > 5 ? readerText('simplified.complex_setting', 'More complex') + ' ' + complexityLevel : readerText('simplified.unchanged_setting', 'Current version')} disabled={isProcessing} aria-busy={isProcessing} className="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600 z-10 relative" /></div><span className="min-w-0 max-w-[5.5rem] shrink break-words text-xs font-bold text-slate-600 uppercase">{generatedContent.type === 'quiz' ? _simplifiedSafeT(t, 'simplified.complexity_controls.harder', 'Harder') : generatedContent.type === 'sentence-frames' ? _simplifiedSafeT(t, 'simplified.complexity_controls.less_support', 'Less Support') : _simplifiedSafeT(t, 'simplified.complexity_controls.complex', 'Complex')}</span></div><div className="px-2 sm:px-16"><ComplexityGauge level={complexityLevel} /></div><div className="mt-3 text-center"><p className="text-xs text-slate-600 mb-2">{readerText('simplified.adjust_hint', 'Choose a change, then apply it. Review the new version before sharing.')}</p>{generatedContent.type === 'simplified' ? renderAdaptationControls() : <button type="button" data-apply-complexity onClick={handleComplexityAdjustment} disabled={isProcessing || Number(complexityLevel) === 5} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{isProcessing ? readerText('simplified.applying_change', 'Updating text…') : readerText('simplified.apply_complexity', 'Apply text change')}</button>}</div><div className="flex items-center justify-center mt-4 pt-3 border-t border-slate-100"><label className={`min-h-11 flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-full cursor-pointer select-none transition-all border ${saveOriginalOnAdjust ? 'bg-indigo-100 text-indigo-800 border-indigo-200 ring-2 ring-indigo-500 ring-offset-1 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-700'}`} title={_simplifiedSafeT(t, 'common.choose_overwrite_version', 'Keep the original copy when applying changes')} data-help-key="simplified_overwrite_toggle"><input type="checkbox" checked={saveOriginalOnAdjust} disabled={suggestedCopy} onChange={e => setSaveOriginalOnAdjust(e.target.checked)} className="h-4 w-4 accent-indigo-600" />{saveOriginalOnAdjust ? <CheckCircle2 size={16} /> : <Copy size={16} />}<span>{_simplifiedSafeT(t, 'common.keep_original', 'Keep Original (Save New Version)')}</span></label></div></div>}{/* Measured level (C1, 2026-08-16). The generator now computes Flesch-Kincaid
              locally on the finished English passage and stores it on the item. It used
              to be computed only for the Analysis resource, so the one place a target
              grade actually matters reported nothing unless the teacher spent two model
@@ -8146,7 +8932,7 @@
               delete updated.alignmentCheck;
               setGeneratedContent(updated);
               if (typeof setHistory === 'function' && updated.id != null) setHistory(prev => Array.isArray(prev) ? prev.map(item => item && item.id === updated.id ? updated : item) : prev);
-            }} className="min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-800 p-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"><X size={14} aria-hidden="true" /></button></div></div>}</details></div>}</div></section>}{typeof props.onFocusViewChange === 'function' && <p id={readerId('simplified-focus-view-hint')} className={isZenMode ? 'mt-2 text-center text-xs text-slate-600' : 'sr-only'}>{isZenMode ? readerText('simplified.focus_view_active', 'Full-page reading is on. Press Esc or Exit full-page any time to bring back the header and sidebar.') : readerText('simplified.focus_view_hint', 'Hide the header and sidebar for distraction-free reading.')}</p>}</div></div><p role="status" aria-live="polite" aria-atomic="true" data-tts-prep-status className={ttsPrepNotice ? 'mt-2 text-sm text-indigo-900' : 'sr-only'}>{ttsPrepNotice}</p>{currentWordHelpCard && (() => {
+            }} className="min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-800 p-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"><X size={14} aria-hidden="true" /></button></div></div>}</details></div>}</div></section>}{typeof props.onFocusViewChange === 'function' && <p id={readerId('simplified-focus-view-hint')} className={isZenMode && isTeacherMode ? 'mt-2 text-center text-xs text-slate-600' : 'sr-only'}>{isZenMode ? readerText('simplified.focus_view_active', 'Full-page reading is on. Press Esc or Exit full-page any time to bring back the header and sidebar.') : readerText('simplified.focus_view_hint', 'Hide the header and sidebar for distraction-free reading.')}</p>}</div></div><p role="status" aria-live="polite" aria-atomic="true" data-tts-prep-status className={ttsPrepNotice ? 'mt-2 text-sm text-indigo-900' : 'sr-only'}>{ttsPrepNotice}</p>{currentWordHelpCard && (() => {
           var entry = wordHelpCard.entry, cardLanguage = wordHelpCard.language || readingLanguage, explanation = entry.definition || entry.explanation || entry.text || '';
           var cardDirection = typeof getContentDirection === 'function' ? getContentDirection(cardLanguage) : undefined;
           var cardButton = 'min-h-11 rounded-lg border border-indigo-300 bg-white px-3 text-sm font-semibold text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600';
@@ -8194,7 +8980,7 @@
               }} placeholder={t('text_tools.menu_placeholder')} className="text-xs bg-slate-700 border-none rounded-full px-3 py-1.5 focus:ring-1 focus:ring-indigo-400 outline-none text-white w-full min-w-0 placeholder:text-slate-300" /><button type="button" aria-label={t('common.continue')} onClick={() => handleReviseSelection('custom', customReviseInstruction)} className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 bg-indigo-700 hover:bg-indigo-800 rounded-full text-white transition-colors" disabled={!customReviseInstruction.trim()}><ArrowRight size={12} aria-hidden="true" /></button><button type="button" aria-label={t('common.close_revision_panel')} onClick={() => { handleSetIsCustomReviseOpenToFalse(); selectionDialogRef.current?.querySelector('[data-selection-close]')?.focus(); }} className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 text-slate-200 hover:text-white rounded-full transition-colors"><X size={12} aria-hidden="true" /></button></div> : <>{interactionMode === 'explain' && <button ref={selectionActionRef} type="button" aria-label={readerText('simplified.explain_mode', 'Explain')} onClick={() => handleReviseSelection('explain')} className="min-h-11 px-3 py-1.5 hover:bg-white/20 rounded-full text-xs font-bold transition-colors flex items-center gap-1"><HelpCircle size={12} className="text-teal-300" aria-hidden="true" /> {t('text_tools.explain')}</button>}{interactionMode === 'revise' && <><button type="button" onClick={() => handleReviseSelection('simplify')} className="min-h-11 px-3 py-1.5 hover:bg-white/20 rounded-full text-xs font-bold transition-colors flex items-center gap-1"><Sparkles size={12} className="text-yellow-300" aria-hidden="true" /> {t('text_tools.simplify')}</button><div className="w-px h-3 bg-slate-600" /><button type="button" onClick={() => handleReviseSelection('custom-input')} className="min-h-11 px-3 py-1.5 hover:bg-white/20 rounded-full text-xs font-bold transition-colors flex items-center gap-1"><PenTool size={12} className="text-indigo-300" aria-hidden="true" /> {t('text_tools.custom')}</button></>}{interactionMode === 'define' && <button type="button" onClick={handleDefineSelection} className="min-h-11 px-3 py-1.5 hover:bg-white/20 rounded-full text-xs font-bold transition-colors flex items-center gap-1"><Search size={12} className="text-yellow-300" aria-hidden="true" /> {t('text_tools.define')}</button>}{interactionMode === 'add-glossary' && renderSelectionAddTerm()}</>}</div><div className="w-2 h-2 bg-slate-800 rotate-45" /></div>}{selectionMenu && <div className={`fixed inset-0 ${_popupBackdropZ} bg-transparent`} onMouseDown={e => {
           setSelectionMenu(null);
           setIsCustomReviseOpen(false);
-        }} />}{revisionData && <div ref={revisionDialogRef} role="dialog" aria-modal="true" aria-labelledby={readerId("simplified-revision-title")} tabIndex={-1} data-simplified-dialog="revision" {...immersivePopupProps} onKeyDown={e => containSimplifiedModalFocus(e, revisionDialogRef.current, closeRevision)} className={`fixed ${_popupZ} bg-white p-4 rounded-xl shadow-2xl border border-indigo-200 w-80 max-h-[55vh] overflow-y-auto custom-scrollbar animate-in motion-reduce:animate-none zoom-in-95 duration-200 motion-reduce:animate-none motion-reduce:transition-none`} style={{ ...simplifiedPopupStyle(revisionData, 20, false, immersivePopupPx), ...immersivePopupFontStyle }}><SimplifiedPopupStatus message={revisionData.result ? viewText('common.ready', 'Ready') : viewText('simplified.revision.working', 'AI is working...')} /><div className="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2 border-b border-slate-100"><h5 id={readerId("simplified-revision-title")} className="min-w-0 break-words font-bold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-2">{revisionData.type === 'simplify' ? <Sparkles size={14} className="text-amber-700" /> : revisionData.type === 'custom' ? <PenTool size={14} className="text-indigo-700" /> : <HelpCircle size={14} className="text-teal-700" />}{revisionData.type === 'simplify' ? t('simplified.revision.header_simplify') : revisionData.type === 'custom' ? t('simplified.revision.header_custom') : t('simplified.revision.header_explain')}</h5><div className="flex items-center gap-1">{revisionData.result ? renderSimplifiedPopupSpeaker(SIMPLIFIED_REVISION_AUDIO_ID, revisionData.result) : null}<button ref={revisionCloseRef} type="button" onClick={closeRevision} className="min-h-11 min-w-11 text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-full p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" aria-label={t('common.close')}><X size={14} /></button></div></div>{revisionData.result ? <><div className="text-base text-slate-800 leading-relaxed font-medium bg-slate-50 p-3 rounded border border-slate-100 mb-3">{renderFormattedText(revisionData.result, false)}</div>{isTeacherMode && !protectedOriginal && (revisionData.type === 'simplify' || revisionData.type === 'custom') && <button type="button" onClick={applyTextRevision} className="min-h-11 w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"><RefreshCw size={12} /> {t('simplified.revision.replace_btn')}</button>}</> : <div className="flex flex-col items-center justify-center py-4 gap-2 text-slate-600"><RefreshCw size={20} className="animate-spin motion-reduce:animate-none text-indigo-700" /><span className="text-xs">{t('simplified.revision.working')}</span></div>}</div>}{revisionData && <div aria-hidden="true" className={`fixed inset-0 ${_popupBackdropZ} bg-black/5`} onClick={closeRevision} />}{isCompareMode || isEditingLeveledText ? <>{readingColumnRole}{versionControls}</> : null}{isCompareMode ? renderSimplifiedComparison() : isEditingLeveledText ? <div data-simplified-edit-box="true" className="w-full bg-white border border-orange-200 rounded-lg overflow-hidden shadow-sm"><div className="flex flex-wrap items-center gap-1 p-2 bg-orange-50 border-b border-orange-100"><button type="button" onClick={() => handleFormatText('bold')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={t('formatting.bold')} aria-label={t('formatting.bold')}><Bold size={16} strokeWidth={3} aria-hidden="true" /></button><button type="button" onClick={() => handleFormatText('italic')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={t('formatting.italic')} aria-label={t('formatting.italic')}><Italic size={16} aria-hidden="true" /></button><button type="button" onClick={() => handleFormatText('highlight')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={t('formatting.highlight')} aria-label={t('formatting.highlight')}><Highlighter size={16} aria-hidden="true" /></button><div className="w-px h-4 bg-orange-200 mx-1" /><button type="button" onClick={() => handleFormatText('h1')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors font-bold text-xs" title={t('formatting.h1')}>H1</button><button type="button" onClick={() => handleFormatText('h2')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors font-bold text-xs" title={t('formatting.h2')}>H2</button><button type="button" onClick={() => handleFormatText('h3')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors font-bold text-xs" title={_simplifiedSafeT(t, 'formatting.h3', 'Heading 3')}>H3</button><div className="w-px h-4 bg-orange-200 mx-1" /><button type="button" onClick={() => handleFormatText('list')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={t('formatting.list')} aria-label={t('formatting.list')}><List size={16} aria-hidden="true" /></button><button type="button" onClick={() => handleFormatText('numlist')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={_simplifiedSafeT(t, 'formatting.numlist', 'Numbered List')} aria-label={_simplifiedSafeT(t, 'formatting.numlist', 'Numbered List')}><ListOrdered size={16} aria-hidden="true" /></button>{(() => { const TableChartTools = window.AlloModules && window.AlloModules.ViewRenderers && window.AlloModules.ViewRenderers.TableChartTools; return TableChartTools ? <TableChartTools t={t} textareaRef={textEditorRef} getText={() => generatedContent?.data} onChange={handleSimplifiedTextChange} tone="orange" /> : null; })()}</div><textarea aria-label={_simplifiedSafeT(t, 'simplified.revision.placeholder_edit_text', 'Edit simplified text')} data-allo-textundo="simplified" ref={textEditorRef} value={generatedContent?.data} onChange={e => handleSimplifiedTextChange(e.target.value)} className="w-full min-h-[500px] bg-white p-4 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 text-lg text-slate-800 font-medium leading-relaxed resize-none font-sans" spellCheck="false" placeholder={t('simplified.revision.placeholder_edit_text')} /></div> : protectedOriginal ? renderOriginalReading() : <>{isImmersiveReaderActive && generatedContent?.immersiveData && hiddenPassageRef.current ? hiddenPassageRef.current : (hiddenPassageRef.current = renderSimplifiedReading())}<div className="text-lg font-medium font-sans" style={{ maxWidth: readingMaxWidth(readingColumn), marginInline: 'auto' }}><div className="text-base font-normal"><AdaptedWordHelp actionScope={learnerScope} supportView={adaptedSupportView} onOpen={(event, entry) => showPreparedWordHelp(event, entry, readingLanguage, null)} draftSession={supportDraftSession} key={readingSupportDraftKey(generatedContent, true)} item={generatedContent} teacher={isTeacherMode} onListClose={closeWordHelpList} originalSupports={checkedSupports} passageSelector="[data-reading-passage]" language={readingLanguage} quiet={interactionMode === 'cloze'} disabled={isProcessing} onUpdate={props.onUpdateReadingSupports} onGenerate={props.onGenerateReadingSupports} languageTag={simplifiedLanguageTag(readingLanguage)} direction={typeof getContentDirection === 'function' ? getContentDirection(readingLanguage) : undefined} onListen={props.isStudentPreview ? undefined : text => speakExactPassage(text, 'adapted-word-help', readingLanguage)} listening={isExactPassagePlaying('adapted-word-help')} renderCredits={renderPictureCredits} /></div></div></>}</div></div></>;
+        }} />}{revisionData && <div ref={revisionDialogRef} role="dialog" aria-modal="true" aria-labelledby={readerId("simplified-revision-title")} tabIndex={-1} data-simplified-dialog="revision" {...immersivePopupProps} onKeyDown={e => containSimplifiedModalFocus(e, revisionDialogRef.current, closeRevision)} className={`fixed ${_popupZ} bg-white p-4 rounded-xl shadow-2xl border border-indigo-200 w-80 max-h-[55vh] overflow-y-auto custom-scrollbar animate-in motion-reduce:animate-none zoom-in-95 duration-200 motion-reduce:animate-none motion-reduce:transition-none`} style={{ ...simplifiedPopupStyle(revisionData, 20, false, immersivePopupPx), ...immersivePopupFontStyle }}><SimplifiedPopupStatus message={revisionData.result ? viewText('common.ready', 'Ready') : viewText('simplified.revision.working', 'AI is working...')} /><div className="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2 border-b border-slate-100"><h5 id={readerId("simplified-revision-title")} className="min-w-0 break-words font-bold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-2">{revisionData.type === 'simplify' ? <Sparkles size={14} className="text-amber-700" /> : revisionData.type === 'custom' ? <PenTool size={14} className="text-indigo-700" /> : <HelpCircle size={14} className="text-teal-700" />}{revisionData.type === 'simplify' ? t('simplified.revision.header_simplify') : revisionData.type === 'custom' ? t('simplified.revision.header_custom') : t('simplified.revision.header_explain')}</h5><div className="flex items-center gap-1">{revisionData.result ? renderSimplifiedPopupSpeaker(SIMPLIFIED_REVISION_AUDIO_ID, revisionData.result) : null}<button ref={revisionCloseRef} type="button" onClick={closeRevision} className="min-h-11 min-w-11 text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-full p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2" aria-label={t('common.close')}><X size={14} /></button></div></div>{revisionData.result ? <><div className="text-base text-slate-800 leading-relaxed font-medium bg-slate-50 p-3 rounded border border-slate-100 mb-3">{renderFormattedText(revisionData.result, false)}</div>{isTeacherMode && !protectedOriginal && (revisionData.type === 'simplify' || revisionData.type === 'custom') && <button type="button" onClick={applyTextRevision} className="min-h-11 w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"><RefreshCw size={12} /> {t('simplified.revision.replace_btn')}</button>}</> : <div className="flex flex-col items-center justify-center py-4 gap-2 text-slate-600"><RefreshCw size={20} className="animate-spin motion-reduce:animate-none text-indigo-700" /><span className="text-xs">{t('simplified.revision.working')}</span></div>}</div>}{revisionData && <div aria-hidden="true" className={`fixed inset-0 ${_popupBackdropZ} bg-black/5`} onClick={closeRevision} />}{isCompareMode || isEditingLeveledText ? <>{readingColumnRole}{versionControls}</> : null}{isCompareMode ? renderSimplifiedComparison() : isEditingLeveledText ? <div data-simplified-edit-box="true" className="w-full bg-white border border-orange-200 rounded-lg overflow-hidden shadow-sm"><div className="flex flex-wrap items-center gap-1 p-2 bg-orange-50 border-b border-orange-100"><button type="button" onClick={() => handleFormatText('bold')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={t('formatting.bold')} aria-label={t('formatting.bold')}><Bold size={16} strokeWidth={3} aria-hidden="true" /></button><button type="button" onClick={() => handleFormatText('italic')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={t('formatting.italic')} aria-label={t('formatting.italic')}><Italic size={16} aria-hidden="true" /></button><button type="button" onClick={() => handleFormatText('highlight')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={t('formatting.highlight')} aria-label={t('formatting.highlight')}><Highlighter size={16} aria-hidden="true" /></button><div className="w-px h-4 bg-orange-200 mx-1" /><button type="button" onClick={() => handleFormatText('h1')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors font-bold text-xs" title={t('formatting.h1')}>H1</button><button type="button" onClick={() => handleFormatText('h2')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors font-bold text-xs" title={t('formatting.h2')}>H2</button><button type="button" onClick={() => handleFormatText('h3')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors font-bold text-xs" title={_simplifiedSafeT(t, 'formatting.h3', 'Heading 3')}>H3</button><div className="w-px h-4 bg-orange-200 mx-1" /><button type="button" onClick={() => handleFormatText('list')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={t('formatting.list')} aria-label={t('formatting.list')}><List size={16} aria-hidden="true" /></button><button type="button" onClick={() => handleFormatText('numlist')} className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded hover:bg-orange-200 text-orange-800 transition-colors" title={_simplifiedSafeT(t, 'formatting.numlist', 'Numbered List')} aria-label={_simplifiedSafeT(t, 'formatting.numlist', 'Numbered List')}><ListOrdered size={16} aria-hidden="true" /></button>{(() => { const TableChartTools = window.AlloModules && window.AlloModules.ViewRenderers && window.AlloModules.ViewRenderers.TableChartTools; return TableChartTools ? <TableChartTools t={t} textareaRef={textEditorRef} getText={() => generatedContent?.data} onChange={handleSimplifiedTextChange} tone="orange" /> : null; })()}</div><textarea aria-label={_simplifiedSafeT(t, 'simplified.revision.placeholder_edit_text', 'Edit simplified text')} data-allo-textundo="simplified" ref={textEditorRef} value={generatedContent?.data} onChange={e => handleSimplifiedTextChange(e.target.value)} className="w-full min-h-[500px] bg-white p-4 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 text-lg text-slate-800 font-medium leading-relaxed resize-none font-sans" spellCheck="false" placeholder={t('simplified.revision.placeholder_edit_text')} /></div> : protectedOriginal ? (originalLesson ? null : renderOriginalReading()) : <>{isImmersiveReaderActive && generatedContent?.immersiveData && hiddenPassageRef.current ? hiddenPassageRef.current : (hiddenPassageRef.current = renderSimplifiedReading())}<div className="text-lg font-medium font-sans" style={{ maxWidth: readingMaxWidth(readingColumn), marginInline: 'auto' }}><div className="text-base font-normal"><AdaptedWordHelp actionScope={learnerScope} supportView={adaptedSupportView} onOpen={(event, entry) => showPreparedWordHelp(event, entry, readingLanguage, null)} draftSession={supportDraftSession} key={readingSupportDraftKey(generatedContent, true)} item={generatedContent} teacher={isTeacherMode} onListClose={closeWordHelpList} originalSupports={checkedSupports} passageSelector="[data-reading-passage]" language={readingLanguage} quiet={interactionMode === 'cloze'} disabled={isProcessing} onUpdate={props.onUpdateReadingSupports} onGenerate={props.onGenerateReadingSupports} languageTag={simplifiedLanguageTag(readingLanguage)} direction={typeof getContentDirection === 'function' ? getContentDirection(readingLanguage) : undefined} onListen={props.isStudentPreview ? undefined : text => speakExactPassage(text, 'adapted-word-help', readingLanguage)} listening={isExactPassagePlaying('adapted-word-help')} renderCredits={renderPictureCredits} /></div></div></>}</div></div></>;
   }
   SimplifiedView.getReadingNavigationSections = getReadingNavigationSections;
   SimplifiedView.findRelatedOriginalPassage = findRelatedOriginalPassage;

@@ -94,6 +94,17 @@ async function throughQr(result, kp) {
 
 describe('every question is counted through the QR, whatever is left out to fit', () => {
   const kp = Q.generateKeyPair('payload');
+  it('identifies a writing summary even when the shortened response fits with all its timing data', async () => {
+    for (const n of [260, 261, 1400]) {
+      const r = practice(1, 0);
+      Object.assign(r.items[0], { activity: 'comp_reflect', itemId: 'comp_reflect-0', responses: ['e'.repeat(n)], practice: 'practice', correct: false, firstTry: false });
+      const { sealed, opened } = await throughQr(r, kp);
+      expect(sealed.writingShort).toBe(n > 260);
+      expect(opened.truncated).toBe(n > 260);
+      expect(!!opened.leftOut.writing).toBe(n > 260);
+      expect(opened.result.items[0].responses[0].length).toBe(260);
+    }
+  });
   const cases = [
     ['a short practice, nothing missed', () => practice(10, 0)],
     ['30 questions, 1 in 5 missed', () => practice(30, 5)],

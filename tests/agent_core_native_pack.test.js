@@ -31,6 +31,31 @@ describe('native AlloPack authoring coverage', () => {
     }
   });
 
+  it('flags nonstandard feedback timing in previews and preserves the original quiz on export', () => {
+    const draft = pack(examples.find(item => item.type === 'quiz')).value;
+    const quiz = draft.history[0].data;
+    const warnings = result => result.warnings.filter(issue => issue.code === 'quiz-feedback-timing-review');
+    delete quiz.deliverySettings;
+    expect(warnings(service.validatePack(draft, native))).toEqual([]);
+    for (const feedbackTiming of ['immediate', 'after-submit', 'teacher-release', 'teacher-graded']) {
+      quiz.deliverySettings = { feedbackTiming };
+      expect(warnings(service.validatePack(draft, native)), feedbackTiming).toEqual([]);
+    }
+    for (const feedbackTiming of ['after-submission', 'wait for grading', false, null]) {
+      quiz.deliverySettings = { feedbackTiming };
+      const preview = service.previewPack(draft, native);
+      expect(preview.ok).toBe(true);
+      expect(warnings(preview)).toMatchObject([{
+        path: 'pack.history[0].data.deliverySettings.feedbackTiming',
+        message: expect.stringContaining('after-submit'),
+      }]);
+      const saved = service.exportPack(draft, native);
+      expect(saved.ok).toBe(true);
+      expect(warnings(saved)).toEqual(warnings(preview));
+      expect(JSON.parse(saved.json).history[0].data.deliverySettings.feedbackTiming).toEqual(feedbackTiming);
+    }
+  });
+
   it('preserves old profile boundaries and rejects unknown types', () => {
     expect(service.getCapabilities('text').resourceTypes).toHaveLength(12);
     expect(service.getCapabilities('illustrated').resourceTypes).toHaveLength(15);
@@ -86,6 +111,29 @@ describe('native AlloPack authoring coverage', () => {
     const report = service.compose(request(history));
     expect(report.ok, JSON.stringify(report.errors)).toBe(true);
     expect(report.value.history.map(i => i.data)).toEqual(history.map(i => i.data));
+  });
+
+  it.each(['single', 'worksheet'])('preserves optional %s math hints separately from worked steps and bounds them', shape => {
+    const step = { explanation: 'Add one to two to get three.', hint: 'Start at two and count on.' };
+    const row = { answer: 3, steps: [step] };
+    const data = shape === 'single' ? { problem: '2 + 1', ...row } : { problems: [{ question: '2 + 1', ...row }] };
+    const item = { id: 'counting', type: 'math', title: 'Count on', data };
+    for (const hint of ['Start at two and count on.', 'x'.repeat(1000)]) {
+      step.hint = hint;
+      const result = pack(item);
+      expect(result.ok, JSON.stringify(result.errors)).toBe(true);
+      const restored = JSON.parse(service.exportPack(result.value, native).json);
+      expect(service.validatePack(restored, native).ok).toBe(true);
+      expect(restored.history[0].data).toEqual(data);
+    }
+    for (const hint of ['x'.repeat(1001), { text: 'Invalid' }, 42, null]) {
+      step.hint = hint;
+      const result = pack(item);
+      expect(result.ok).toBe(false);
+      expect(result.errors).toContainEqual(expect.objectContaining({
+        code: 'invalid-math-hint', path: expect.stringMatching(/\.steps\[0\]\.hint$/),
+      }));
+    }
   });
 
   it('attaches native single/timeline images without mutating the input', () => {

@@ -204,7 +204,10 @@ test('a touch drag cuts too, once the instrument may act', async () => {
     expect((await procedure(page)).inspected, 'a tap records the orientation').toBe(true);
 
     await reachPerform(page, 'inspect');
-    await clickByText(page, 'Scalpel');
+    // By now the first button that says "Scalpel" is "Prepare Scalpel", which opens the planner and
+    // leaves the probe in hand. Pick the tool up from the tray beside the specimen, as a student does.
+    await page.locator('#diss-tray-scalpel').tap();
+    await page.waitForTimeout(380);
     expect(await reachPerform(page, 'scalpel'), 'reach the scalpel step').toBe(true);
     // Now the canvas must claim the gesture, or the browser scrolls away the midline stroke.
     expect(await touchAction(), 'the canvas claims the gesture once the scalpel can act').toBe('none');

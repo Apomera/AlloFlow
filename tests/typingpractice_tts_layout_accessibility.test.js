@@ -9,8 +9,8 @@ const host = fs.readFileSync(path.join(root, 'desktop/web-app/public/stem_lab_mo
 
 describe('Typing Practice locale speech and profile controls', () => {
   it('forwards the active passage language for both preview and word-by-word speech', () => {
-    expect(source).toContain('ctx.callTTS(targetStr, null, 1.0, { force: true, language: activeTargetLanguage })');
-    expect(source).toContain('ctx.callTTS(result.lastCompletedWord, null, 1.1, { force: false, language: activeTargetLanguage })');
+    expect(source).toContain('ctx.callTTS(targetStr, null, 1.0, { force: true, language: activeTargetLanguage, preferLocalNeural: true, allowLocalNeuralLoad: true })');
+    expect(source).toContain('ctx.callTTS(result.lastCompletedWord, null, 1.0, { force: false, word: true, language: activeTargetLanguage, preferLocalNeural: true })');
     expect(source).toContain('activeTargetLanguage, typed');
     // The hub forwards a copy of opts minus `force` (language kept): round 23.
     expect(host).toContain('return callTTS(text, voice, speed, ttsOpts).then(function(url)');

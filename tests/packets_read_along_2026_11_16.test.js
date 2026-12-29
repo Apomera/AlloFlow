@@ -259,7 +259,7 @@ describe('the page says what it is, and shares the voice instead of copying it',
     expect(ENGINE).toContain("'packets_audio_kit.js'");
     expect(read('packets_audio_kit.js')).toContain("'lame.min.js'");
     const doc = new JSDOM(HTML).window.document;
-    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_read_along_builder.js', 'syllable_table_en.js', 'packets_voice_engine.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets_studio_helpers.js', 'packets-read-along.js']);
+    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_read_along_builder.js', 'syllable_table_en.js', 'packets_voice_engine.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets_studio_helpers.js', 'packets_teacher_drafts.js', 'packets-read-along.js']);
     // 2026-11-23: no count (it said sixteen and listed 17, and the reading supports load more): the files are named.
     expect(doc.querySelector('details.proof').textContent).toContain('This page loads its files from this site: the page itself, five stylesheets');
     expect(doc.querySelector('header .top-link').textContent).toBe('All Packets pages');
@@ -629,7 +629,8 @@ describe('the read-along page, run with a stand-in voice', () => {
       down.$('get-voice').click();
       await down.until(() => down.$('voice-problem').textContent !== '', 'the problem line');
       // 2026-11-23: the line also says what the teacher can do instead (tests/packets_read_along_fixes_2026_11_23.test.js).
-      expect(down.$('voice-problem').textContent).toMatch(/^The list of voice files did not arrive\. A school or office network may block the download \(it comes from huggingface\.co\)\. Nothing was changed, and your passage is still here\. You can try again, or try on another network\./);
+      expect(down.$('voice-problem').textContent).toMatch(/^The list of voice files did not arrive\. Check that this page and its local voice files are available on this site\. Nothing was changed, and your passage is still here\. You can try again, or try on another network\./);
+      expect(down.$('voice-problem').textContent).not.toContain('huggingface.co');
       expect(down.$('get-voice').disabled).toBe(false);
       expect(down.$('make-all').disabled).toBe(true);
     } finally { down.dom.window.close(); }
@@ -778,7 +779,9 @@ describe('a read-along file on the other Packets pages', () => {
     expect(open).toContain("kind === 'read' ? 'A read-along'");
     expect(open).toContain("if (about.pages) line.push(count(about.pages, 'page', 'pages') + ' to listen to.');");
     const results = read('packets-results.js');
-    expect(results).toContain("if (!tables.length) add(host, el('p', 'group-none', 'Nothing in these results is scored: they are practice that is never scored, such as a read-along. Choose One student to see what each student did.'));");
+    // Read-alongs have neither a scored table nor an exit ticket awaiting review.
+    expect(results).toContain('var hasTickets = addTicketReview(host, shown);');
+    expect(results).toContain("if (!tables.length && !hasTickets) add(host, el('p', 'group-none', 'Nothing in these results is scored: they are practice that is never scored, such as a read-along. Choose One student to see what each student did.'));");
     expect(results).toContain("lettersBook: 'book letters', lettersRounded: 'rounded letters'");
     // The file "Check a file" reads says it cannot connect, and nothing in it says otherwise.
     const parts = verify.readParts(html);

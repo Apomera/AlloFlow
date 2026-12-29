@@ -2154,16 +2154,18 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                 return (
                 <>
                     {isEditingOutline ? (
-                        <div className="flex flex-col gap-1 min-w-[120px]" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex flex-col gap-1 min-w-[120px]">
                             <input aria-label={t('common.enter_title')}
                                 value={title}
                                 onChange={(e) => handleOutlineChange(branchIndex, 'title', e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
                                 className="font-black text-center bg-transparent border-b border-dashed border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded px-1 w-full"
                             />
                             {isNonEnglish && (title_en !== undefined || leveledTextLanguage !== 'English') && (
                                 <input aria-label={t('common.common_placeholder_title_trans')}
                                     value={title_en || ''}
                                     onChange={(e) => handleOutlineChange(branchIndex, 'title', e.target.value, null, true)}
+                                    onClick={(e) => e.stopPropagation()}
                                     className="text-[0.6em] text-center opacity-80 font-normal uppercase tracking-normal bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 rounded px-1 w-full"
                                     placeholder={t('common.placeholder_title_trans')}
                                 />
@@ -9326,7 +9328,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                               </div>
                           </div>
                           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-slate-600">
-                              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="animate-pulse motion-reduce:animate-none">
+                              <svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="animate-pulse motion-reduce:animate-none rtl:rotate-180">
                                   <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
                               </svg>
                           </div>
@@ -9337,7 +9339,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                       <div className="absolute inset-0 pointer-events-none z-0 flex flex-col">
                           <div className="h-[20%] w-full bg-gradient-to-b from-red-50/70 to-transparent border-b-2 border-dashed border-red-200">
                               <div className="absolute top-3 left-4 text-red-600 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>{_alloW2T("renderers.ui.problem", "PROBLEM")}</div>
+                                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>{_alloW2T("renderers.ui.problem", "PROBLEM")}</div>
                           </div>
                           <div className="flex-grow w-full bg-gradient-to-b from-transparent via-green-50/30 to-transparent">
                               <div className="absolute top-[22%] left-4 text-green-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
@@ -9345,7 +9347,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                           </div>
                           <div className="h-[25%] w-full bg-gradient-to-t from-blue-50/60 to-transparent border-t-2 border-dashed border-blue-200">
                               <div className="absolute bottom-3 left-4 text-blue-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>{_alloW2T("renderers.ui.outcome", "OUTCOME")}</div>
+                                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>{_alloW2T("renderers.ui.outcome", "OUTCOME")}</div>
                           </div>
                       </div>
                   )}
@@ -9569,20 +9571,45 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                               {node.text}
                           </div>
                           {!isVenn && !isMapLocked && connectingSourceId === node.id && (
-                              <div role="group" aria-label={(t('concept_map.move_node_group') || 'Move concept') + ': ' + node.text} onClick={(e) => e.stopPropagation()} className={`absolute -bottom-9 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-white border border-indigo-300 rounded-lg shadow-md px-1 py-0.5 z-30 ${node.type === 'flow-decision' ? '-rotate-45' : ''}`}>
-                                  <button type="button" onClick={() => nudgeConceptNode(node, -25, 0)} aria-label={(t('concept_map.move_left') || 'Move left') + ': ' + node.text} className="min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600">←</button>
-                                  <button type="button" onClick={() => nudgeConceptNode(node, 0, -25)} aria-label={(t('concept_map.move_up') || 'Move up') + ': ' + node.text} className="min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600">↑</button>
-                                  <button type="button" onClick={() => nudgeConceptNode(node, 0, 25)} aria-label={(t('concept_map.move_down') || 'Move down') + ': ' + node.text} className="min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600">↓</button>
-                                  <button type="button" onClick={() => nudgeConceptNode(node, 25, 0)} aria-label={(t('concept_map.move_right') || 'Move right') + ': ' + node.text} className="min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600">→</button>
+                              <div
+                                  role="group"
+                                  data-concept-map-nudge-group={node.id}
+                                  aria-label={(t('concept_map.move_node_group') || 'Move concept') + ': ' + node.text}
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onKeyDown={(e) => {
+                                      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+                                      if (e.key === 'Escape') {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          const nodeBtn = e.currentTarget.parentElement?.querySelector?.('[data-concept-map-node]');
+                                          if (typeof setConnectingSourceId === 'function') setConnectingSourceId(null);
+                                          if (nodeBtn && typeof nodeBtn.focus === 'function') { try { nodeBtn.focus(); } catch (_) {} }
+                                          return;
+                                      }
+                                      if (e.key === 'Home' || e.key === 'End') {
+                                          const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+                                          if (btns.length >= 2) {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                              try { (e.key === 'Home' ? btns[0] : btns[btns.length - 1]).focus(); } catch (_) {}
+                                          }
+                                      }
+                                  }}
+                                  className={`absolute -bottom-9 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-white border border-indigo-300 rounded-lg shadow-md px-1 py-0.5 z-30 ${node.type === 'flow-decision' ? '-rotate-45' : ''}`}
+                              >
+                                  <button type="button" onClick={(e) => { e.stopPropagation(); nudgeConceptNode(node, -25, 0); }} aria-label={(t('concept_map.move_left') || 'Move left') + ': ' + node.text} className="min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600">←</button>
+                                  <button type="button" onClick={(e) => { e.stopPropagation(); nudgeConceptNode(node, 0, -25); }} aria-label={(t('concept_map.move_up') || 'Move up') + ': ' + node.text} className="min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600">↑</button>
+                                  <button type="button" onClick={(e) => { e.stopPropagation(); nudgeConceptNode(node, 0, 25); }} aria-label={(t('concept_map.move_down') || 'Move down') + ': ' + node.text} className="min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600">↓</button>
+                                  <button type="button" onClick={(e) => { e.stopPropagation(); nudgeConceptNode(node, 25, 0); }} aria-label={(t('concept_map.move_right') || 'Move right') + ': ' + node.text} className="min-w-6 min-h-6 rounded hover:bg-indigo-100 text-indigo-800 text-xs font-bold focus-visible:outline-2 focus-visible:outline-indigo-600">→</button>
                               </div>
                           )}
                           {!isChallengeActive && !isMapLocked && (
                               <button type="button" aria-label={(t('concept_map.tooltips.delete_node') || 'Delete concept') + ': ' + node.text}
                                   onClick={(e) => { e.stopPropagation(); deleteConceptNodeWithFocus(node.id); }}
-                                  className={`absolute -top-1 -right-1 min-w-6 min-h-6 bg-red-700 text-white rounded-full p-1 shadow-sm hover:bg-red-600 transition-colors z-20 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover:scale-110 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${node.type === 'flow-decision' ? '-rotate-45 -translate-y-2 translate-x-2' : ''}`}
+                                  className={`absolute -top-1 -right-1 min-w-6 min-h-6 bg-red-700 text-white rounded-full p-1 shadow-sm hover:bg-red-600 transition-colors motion-reduce:transition-none z-20 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover:scale-110 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${node.type === 'flow-decision' ? '-rotate-45 -translate-y-2 translate-x-2' : ''}`}
                                   title={t('concept_map.tooltips.delete_node')}
                               >
-                                  <X size={12} />
+                                  <X size={12} aria-hidden="true" />
                               </button>
                           )}
                       </div>

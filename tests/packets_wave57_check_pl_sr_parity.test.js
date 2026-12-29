@@ -141,7 +141,7 @@ function bootPage(htmlFile, extraScripts = [], opts = {}) {
       const src = (child.getAttribute('src') || '').replace(/^https?:\/\/[^/]+\//, '');
       // 2026-12-14: packets-print-cards.js joins the two. Since fa4ff5a8f9 a Practice bundle asks for it on demand
       // (ensurePrintCards) to write the teacher script; jsdom loads no script tag, so the bundle waited out 12 s.
-      if (src === 'packets_docx.js' || src === 'packets_zip.js' || src === 'packets-print-cards.js') {
+      if (src === 'packets_docx.js' || src === 'packets_zip.js' || src === 'packets-print-cards.js' || src === 'word_sounds_take_home_loader.js' || src === 'packets_check_directions.js') {
         setTimeout(() => {
           try {
             w.eval(read(src));
@@ -199,8 +199,9 @@ describe('Wave 57 Task 1: Math Check Station Mode & 4-File Classroom Bundle (.zi
     expect(d.getElementById('step-3').contains(stBox)).toBe(true);
     expect(stBox.checked).toBe(false);
 
-    // Proof body file count reflects 19 files / 14 scripts
-    expect(d.getElementById('file-count').textContent).toBe('nineteen');
+    // 2026-12-28 (Wave 9): 13 eager scripts and 18 files (file-writer, audio-directions & Word export lazy-load on demand).
+    expect(d.getElementById('file-count').textContent).toBe('eighteen');
+    expect(d.querySelectorAll('script[src]')).toHaveLength(13);
 
     // Choose Math Fluency -> Grade 2 -> Version B -> Step 3
     const mcRadio = d.querySelector('input[name="check"][value="math_computation"]');
@@ -391,9 +392,8 @@ describe('Wave 57 Task 3: Symbol Runner Station Mode & 6-Language Bilingual Brid
     expect(stCb.checked).toBe(false);
     expect(langHost).toBeTruthy();
     const langCodes = [...langHost.querySelectorAll('input[type="checkbox"]')].map((c) => c.value);
-    // 2026-12-01 Wave 69: unified 10-language bilingual bridge on Symbol Runner (added so, ht, sw, fa).
-    // 2026-12-09: Lingala (ln), then Kinyarwanda (rw), Kirundi (rn) and Pashto (ps) added as written packs.
-    expect(langCodes).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps']);
+    // 2026-12-28 (Wave 4): unified 22-language bilingual bridge across all makers including Symbol Runner.
+    expect(langCodes).toEqual(['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl']);
 
     // Enable Station Mode + Spanish + Arabic
     stCb.checked = true;

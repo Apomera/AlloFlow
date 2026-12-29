@@ -364,6 +364,70 @@ function _validateSafeLmsUrl(rawUrl) {
     pathname: parsed.pathname
   };
 }
+function _isColdSurfaceRtl(node) {
+  try {
+    if (node && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      if (window.getComputedStyle(node).direction === 'rtl') return true;
+    }
+    if (typeof document !== 'undefined') {
+      if (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl') return true;
+    }
+  } catch (_) {}
+  return false;
+}
+function _coldSurfaceArrowNav(e, itemSelector, orientation) {
+  if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+  const key = e.key;
+  const allowHorizontal = orientation !== 'vertical';
+  const allowVertical = orientation !== 'horizontal';
+  if (key !== 'Home' && key !== 'End' && !(allowHorizontal && (key === 'ArrowRight' || key === 'ArrowLeft')) && !(allowVertical && (key === 'ArrowDown' || key === 'ArrowUp'))) return;
+  const container = e.currentTarget;
+  const items = Array.from(container.querySelectorAll(itemSelector)).filter(el => {
+    if (el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
+    if (el.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+    return true;
+  });
+  if (items.length < 2) return;
+  const current = e.target?.closest?.(itemSelector);
+  const idx = items.indexOf(current);
+  if (idx < 0) return;
+  const rtl = _isColdSurfaceRtl(container);
+  const hNext = rtl ? 'ArrowLeft' : 'ArrowRight';
+  const hPrev = rtl ? 'ArrowRight' : 'ArrowLeft';
+  let nextIdx = idx;
+  if (allowHorizontal && key === hNext || allowVertical && key === 'ArrowDown') nextIdx = (idx + 1) % items.length;else if (allowHorizontal && key === hPrev || allowVertical && key === 'ArrowUp') nextIdx = (idx - 1 + items.length) % items.length;else if (key === 'Home') nextIdx = 0;else if (key === 'End') nextIdx = items.length - 1;else return;
+  e.preventDefault();
+  try {
+    items[nextIdx].focus();
+  } catch (_) {}
+}
+function _isColdNativeSelectOpen(el) {
+  if (!el || el.tagName !== 'SELECT') return false;
+  try {
+    return typeof el.matches === 'function' && el.matches(':open');
+  } catch (_) {
+    return false;
+  }
+}
+function _collapseColdSurfaceDetails(rootEl) {
+  if (!rootEl) return false;
+  const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+  if (_isColdNativeSelectOpen(activeEl)) return 'select';
+  const openList = Array.from(rootEl.querySelectorAll('details[open]'));
+  if (!openList.length) return false;
+  const targetDet = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || openList[openList.length - 1];
+  if (targetDet && rootEl.contains(targetDet)) {
+    targetDet.open = false;
+    const sum = targetDet.querySelector(':scope > summary') || targetDet.querySelector('summary');
+    if (sum && typeof sum.focus === 'function') {
+      try {
+        sum.focus();
+      } catch (_) {}
+    }
+    return true;
+  }
+  return false;
+}
 
 // Extracted from AlloFlowANTI.txt (ai-backend-settings).
 function AiBackendSettingsView(props) {
@@ -392,23 +456,33 @@ function AiBackendSettingsView(props) {
     };
   }, []);
   _useColdSurfaceDialogLock(resolvedModalRef, true);
+  const handleOverlayKeyDown = e => {
+    if (e.key !== 'Escape' || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    const nested = _collapseColdSurfaceDetails(resolvedModalRef.current);
+    if (nested === 'select') return;
+    if (nested === true) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    setShowAIBackendModal(false);
+  };
+  const handleOverlayMouseDown = e => {
+    backdropDownRef.current = e.target === e.currentTarget;
+  };
+  const handleOverlayClick = e => {
+    if (backdropDownRef.current && e.target === e.currentTarget) setShowAIBackendModal(false);
+    backdropDownRef.current = false;
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-cold-path-surface": "true",
     role: "presentation",
-    onKeyDown: e => {
-      if (e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
-        e.preventDefault();
-        setShowAIBackendModal(false);
-      }
-    },
     className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300",
-    onMouseDown: e => {
-      backdropDownRef.current = e.target === e.currentTarget;
-    },
-    onClick: e => {
-      if (backdropDownRef.current && e.target === e.currentTarget) setShowAIBackendModal(false);
-      backdropDownRef.current = false;
-    }
+    onKeyDown: handleOverlayKeyDown,
+    onMouseDown: handleOverlayMouseDown,
+    onClick: handleOverlayClick
   }, /*#__PURE__*/React.createElement("div", {
     ref: resolvedModalRef,
     "data-help-key": "ai_backend_settings_panel",
@@ -421,13 +495,13 @@ function AiBackendSettingsView(props) {
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setShowAIBackendModal(false),
-    className: "absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1 z-10",
+    className: "absolute top-4 end-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1 z-10",
     "aria-label": t('common.close') || "Close"
   }, /*#__PURE__*/React.createElement(X, {
     size: 20,
     "aria-hidden": "true"
   })), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-2 mb-5 text-violet-900 pr-12"
+    className: "flex items-center gap-2 mb-5 text-violet-900 pe-12"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-violet-100 p-2 rounded-full"
   }, /*#__PURE__*/React.createElement(Settings, {
@@ -595,7 +669,9 @@ function LmsAuditBannerView(props) {
     onClick: handleDismiss,
     className: "min-h-11 bg-black/25 hover:bg-black/35 px-3 py-2 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-emerald-800"
   }, t('lms.dismiss_button') || 'Dismiss')), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap gap-2"
+    className: "flex flex-wrap gap-2",
+    "data-lms-audit-list": "true",
+    onKeyDown: e => _coldSurfaceArrowNav(e, 'button[data-help-key="lms_audit_banner_fetch"]', 'both')
   }, safeLmsUrls.map((url, i) => {
     const validation = _validateSafeLmsUrl(url);
     let name = `Document ${i + 1}`;
@@ -972,9 +1048,18 @@ function ReadThisPagePanelView(props) {
     _readThisPageItemAt(idx);
   };
   const secondaryTextColor = theme === 'contrast' ? '#fbbf24' : '#cbd5e1';
+  const handleRtpPanelKeyDown = e => {
+    if (e.key !== 'Escape' || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (_isColdNativeSelectOpen(typeof document !== 'undefined' ? document.activeElement : null)) return;
+    if (typeof closeReadThisPage === 'function') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeReadThisPage();
+    }
+  };
   return /*#__PURE__*/React.createElement("div", {
     "data-cold-path-surface": "true",
-    className: "fixed top-16 right-4 z-[45] w-[min(360px,calc(100vw-2rem))] max-h-[calc(100vh-5rem)] flex flex-col rounded-2xl shadow-2xl border-s-4 border-purple-500 overflow-hidden animate-in motion-reduce:animate-none slide-in-from-right-5 duration-300",
+    className: "fixed top-16 end-4 z-[45] w-[min(360px,calc(100vw-2rem))] max-h-[calc(100vh-5rem)] flex flex-col rounded-2xl shadow-2xl border-s-4 border-purple-500 overflow-hidden animate-in motion-reduce:animate-none slide-in-from-right-5 duration-300",
     style: {
       background: theme === 'contrast' ? '#000' : '#0f172a',
       color: theme === 'contrast' ? '#fbbf24' : '#e2e8f0',
@@ -985,7 +1070,8 @@ function ReadThisPagePanelView(props) {
     tabIndex: -1,
     "aria-busy": rtpPlaybackState === 'reading' || readingSelection,
     role: "complementary",
-    "aria-label": t('read_this_page.panel_aria') || 'Read This Page panel'
+    "aria-label": t('read_this_page.panel_aria') || 'Read This Page panel',
+    onKeyDown: handleRtpPanelKeyDown
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between gap-2 p-3 border-b",
     style: {
@@ -998,7 +1084,11 @@ function ReadThisPagePanelView(props) {
     className: "text-purple-300",
     "aria-hidden": "true"
   }), /*#__PURE__*/React.createElement("span", null, t('read_this_page.title') || 'Read This Page')), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1 flex-wrap justify-end"
+    className: "flex items-center gap-1 flex-wrap justify-end",
+    role: "group",
+    "aria-label": t('read_this_page.title') || 'Read This Page',
+    "data-rtp-controls": "true",
+    onKeyDown: e => _coldSurfaceArrowNav(e, 'button', 'horizontal')
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     id: "rtp-read-all-btn",
@@ -1109,7 +1199,9 @@ function ReadThisPagePanelView(props) {
     className: "flex-1 overflow-y-auto p-2 space-y-1",
     style: {
       maxHeight: 'calc(100vh - 12rem)'
-    }
+    },
+    "data-rtp-list": "true",
+    onKeyDown: e => _coldSurfaceArrowNav(e, '[data-rtp-idx]', 'vertical')
   }, items.map((item, idx) => {
     const itemText = String(item?.text || '');
     const itemType = typeof item?.type === 'string' ? item.type : '';

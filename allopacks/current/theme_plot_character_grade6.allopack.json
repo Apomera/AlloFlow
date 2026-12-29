@@ -74,6 +74,52 @@
             "kind": "manual",
             "resourceRef": "tpc-challenge"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "tpc-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "tpc-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "tpc-visual-plot-character",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "tpc-visual-theme-summary",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "tpc-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "tpc-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "tpc-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "tpc-frames",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "tpc-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "tpc-challenge",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "tpc-faq",
+            "instruction": 9
+          }
         ]
       }
     },
@@ -221,6 +267,92 @@
                   "anchorX": 90,
                   "anchorY": 67
                 }
+              ],
+              "explore": {
+                "imageHash": "img-cif-88adb314",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "before-the-climb",
+                  "label": "Before the climb",
+                  "description": "The cottages mark the start of this story model. Readers meet the characters and their usual world here.",
+                  "x": 12,
+                  "y": 64,
+                  "explain": {
+                    "resourceRef": "tpc-frames",
+                    "itemKey": "frame-6886bfb89e"
+                  },
+                  "reading": {
+                    "resourceRef": "tpc-reading",
+                    "cue": "life before trouble hits",
+                    "glossaryRef": "tpc-glossary",
+                    "term": "Exposition"
+                  },
+                  "practice": {
+                    "question": "Which event would help establish the setting?",
+                    "first": "The family lives beside a mountain trail.",
+                    "second": "The hiker finally chooses a rescue route.",
+                    "correctIndex": 0,
+                    "hint": "Look for a clue about everyday life before trouble starts."
+                  }
+                },
+                {
+                  "id": "pressure-builds",
+                  "label": "Pressure builds",
+                  "description": "Each boulder suggests another obstacle. The obstacle could be outside a character or a difficult decision within.",
+                  "x": 42,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "tpc-quiz",
+                    "itemKey": "question-3894729840"
+                  },
+                  "explain": {
+                    "resourceRef": "tpc-frames",
+                    "itemKey": "frame-6886bfb89e"
+                  },
+                  "reading": {
+                    "resourceRef": "tpc-reading",
+                    "cue": "an inside clash",
+                    "glossaryRef": "tpc-glossary",
+                    "term": "Conflict"
+                  },
+                  "practice": {
+                    "question": "Which struggle takes place inside the hiker?",
+                    "first": "Waiting for a rockslide to clear",
+                    "second": "Deciding whether to admit a mistake",
+                    "correctIndex": 1,
+                    "hint": "Check which obstacle would remain even on a clear trail."
+                  }
+                },
+                {
+                  "id": "a-decisive-moment",
+                  "label": "A decisive moment",
+                  "description": "The peak represents a choice that turns the story in a new direction. The loudest event may be somewhere else.",
+                  "x": 62,
+                  "y": 31,
+                  "check": {
+                    "resourceRef": "tpc-quiz",
+                    "itemKey": "question-7da00a3a3b"
+                  },
+                  "explain": {
+                    "resourceRef": "tpc-frames",
+                    "itemKey": "frame-6a20eae92d"
+                  },
+                  "reading": {
+                    "resourceRef": "tpc-reading",
+                    "cue": "peak turning point",
+                    "glossaryRef": "tpc-glossary",
+                    "term": "Climax"
+                  },
+                  "practice": {
+                    "question": "Which detail makes a scene a likely climax?",
+                    "first": "A description names the tallest hill",
+                    "second": "A choice changes what happens next",
+                    "correctIndex": 1,
+                    "hint": "Look for a decision that shapes the outcome of the central problem."
+                  }
+                }
               ]
             },
             {
@@ -252,6 +384,68 @@
                   "position": "top-right",
                   "anchorX": 83,
                   "anchorY": 33
+                }
+              ],
+              "explore": {
+                "imageHash": "img-ljz-a24827c8",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "a-starting-clue",
+                  "label": "A starting clue",
+                  "description": "The girl holds her notebook close while standing alone. That gives us a detail to compare with the final scene.",
+                  "x": 18,
+                  "y": 54,
+                  "check": {
+                    "resourceRef": "tpc-quiz",
+                    "itemKey": "question-ac5e383fb8"
+                  },
+                  "explain": {
+                    "resourceRef": "tpc-frames",
+                    "itemKey": "frame-dabb07f30b"
+                  },
+                  "reading": {
+                    "resourceRef": "tpc-reading",
+                    "cue": "What does the character fear",
+                    "glossaryRef": "tpc-glossary",
+                    "term": "Dynamic Character"
+                  },
+                  "practice": {
+                    "question": "Which observation could a reader verify in the first scene?",
+                    "first": "She has never had a friend before.",
+                    "second": "She holds a book apart from the group.",
+                    "correctIndex": 1,
+                    "hint": "Separate what the drawing shows from a guess about her past."
+                  }
+                },
+                {
+                  "id": "look-for-a-shift",
+                  "label": "Look for a shift",
+                  "description": "Now the character shares a table with others. The middle scene suggests a possible turning point.",
+                  "x": 82,
+                  "y": 52,
+                  "check": {
+                    "resourceRef": "tpc-quiz",
+                    "itemKey": "question-ac5e383fb8"
+                  },
+                  "explain": {
+                    "resourceRef": "tpc-frames",
+                    "itemKey": "frame-dabb07f30b"
+                  },
+                  "reading": {
+                    "resourceRef": "tpc-reading",
+                    "cue": "What clear act",
+                    "glossaryRef": "tpc-glossary",
+                    "term": "Dynamic Character"
+                  },
+                  "practice": {
+                    "question": "What evidence best supports a change in how she joins others?",
+                    "first": "She helps gather pages and later shares books.",
+                    "second": "Her surroundings change from rain to sunshine.",
+                    "correctIndex": 0,
+                    "hint": "Compare her actions across scenes instead of the weather."
+                  }
                 }
               ]
             }
@@ -362,6 +556,40 @@
                   "anchorX": 75,
                   "anchorY": 63
                 }
+              ],
+              "explore": {
+                "imageHash": "img-a4v-7a3c00c5",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "grow-a-theme",
+                  "label": "Grow a theme",
+                  "description": "The closed box can stand for a topic. The branching tree represents a complete idea built from details.",
+                  "x": 75,
+                  "y": 40,
+                  "check": {
+                    "resourceRef": "tpc-quiz",
+                    "itemKey": "question-559461820a"
+                  },
+                  "explain": {
+                    "resourceRef": "tpc-frames",
+                    "itemKey": "frame-cdeedb0862"
+                  },
+                  "reading": {
+                    "resourceRef": "tpc-reading",
+                    "cue": "A theme is a full",
+                    "glossaryRef": "tpc-glossary",
+                    "term": "Theme"
+                  },
+                  "practice": {
+                    "question": "Which line develops the topic of trust into a theme?",
+                    "first": "Small acts of help can build trust.",
+                    "second": "A school story about friendship and trust.",
+                    "correctIndex": 0,
+                    "hint": "Look for a sentence that says something about how trust works."
+                  }
+                }
               ]
             },
             {
@@ -393,6 +621,68 @@
                   "position": "bottom-right",
                   "anchorX": 86,
                   "anchorY": 62
+                }
+              ],
+              "explore": {
+                "imageHash": "img-f33-bfeb31bf",
+                "aspectRatio": 1.4883720930232558
+              },
+              "explorePoints": [
+                {
+                  "id": "select-the-events",
+                  "label": "Select the events",
+                  "description": "The lens and level scale suggest looking closely at key events. Use your own words to connect them.",
+                  "x": 22,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "tpc-quiz",
+                    "itemKey": "question-db492b2adf"
+                  },
+                  "explain": {
+                    "resourceRef": "tpc-frames",
+                    "itemKey": "frame-c72d8aed4a"
+                  },
+                  "reading": {
+                    "resourceRef": "tpc-reading",
+                    "cue": "main plot steps",
+                    "glossaryRef": "tpc-glossary",
+                    "term": "Objective Summary"
+                  },
+                  "practice": {
+                    "question": "Which sentence reports an event without a rating?",
+                    "first": "The best scene is when she helps with papers.",
+                    "second": "The girl helps a classmate collect papers.",
+                    "correctIndex": 1,
+                    "hint": "Remove words that say how much the reviewer liked a scene."
+                  }
+                },
+                {
+                  "id": "save-reviews-for-later",
+                  "label": "Save reviews for later",
+                  "description": "The hearts and stars stand for the reader’s response. An objective summary leaves personal ratings out.",
+                  "x": 83,
+                  "y": 44,
+                  "check": {
+                    "resourceRef": "tpc-quiz",
+                    "itemKey": "question-db492b2adf"
+                  },
+                  "explain": {
+                    "resourceRef": "tpc-frames",
+                    "itemKey": "frame-c72d8aed4a"
+                  },
+                  "reading": {
+                    "resourceRef": "tpc-reading",
+                    "cue": "star ratings",
+                    "glossaryRef": "tpc-glossary",
+                    "term": "Objective Summary"
+                  },
+                  "practice": {
+                    "question": "What should you move from a summary into a review?",
+                    "first": "The ending was brilliant.",
+                    "second": "The friends sat together.",
+                    "correctIndex": 0,
+                    "hint": "Find the line another reader could disagree with just because of taste."
+                  }
                 }
               ]
             }
@@ -646,7 +936,8 @@
               "This warm music story earns five shiny stars from every reader"
             ],
             "correctAnswer": "Stepping up to help a rival can build trust and change both people",
-            "conceptLabel": "distinguishing theme from topic, plot, and review"
+            "conceptLabel": "distinguishing theme from topic, plot, and review",
+            "studyKey": "question-559461820a"
           },
           {
             "type": "mcq",
@@ -658,7 +949,8 @@
               "Facing the thief head-on on the stormy rooftop in Chapter 11"
             ],
             "correctAnswer": "Facing the thief head-on on the stormy rooftop in Chapter 11",
-            "conceptLabel": "identifying the climax turning point"
+            "conceptLabel": "identifying the climax turning point",
+            "studyKey": "question-7da00a3a3b"
           },
           {
             "type": "mcq",
@@ -670,7 +962,8 @@
               "An objective summary that cuts all personal ratings from the text"
             ],
             "correctAnswer": "A dynamic character who changes in a real way through plot events",
-            "conceptLabel": "dynamic vs static character change"
+            "conceptLabel": "dynamic vs static character change",
+            "studyKey": "question-ac5e383fb8"
           },
           {
             "type": "mcq",
@@ -682,7 +975,8 @@
               "You should read this book over summer break because the end made me cheer"
             ],
             "correctAnswer": "After a flood wrecks the bridge, Elena leads neighbors to ferry food across",
-            "conceptLabel": "objective summary free of personal opinion"
+            "conceptLabel": "objective summary free of personal opinion",
+            "studyKey": "question-db492b2adf"
           },
           {
             "type": "mcq",
@@ -694,7 +988,8 @@
               "A broken ferry boat leaves travelers stuck on a windy island overnight"
             ],
             "correctAnswer": "They must pick inside their own mind between loyalty to a friend and the truth",
-            "conceptLabel": "internal vs external conflict"
+            "conceptLabel": "internal vs external conflict",
+            "studyKey": "question-3894729840"
           },
           {
             "type": "mcq",
@@ -741,22 +1036,27 @@
         "mode": "list",
         "items": [
           {
-            "text": "In the exposition, the author establishes ____; the central conflict erupts when ____."
+            "text": "In the exposition, the author establishes ____; the central conflict erupts when ____.",
+            "studyKey": "frame-6886bfb89e"
           },
           {
-            "text": "The climax occurs when ____ chooses to ____, which shifts the story toward ____."
+            "text": "The climax occurs when ____ chooses to ____, which shifts the story toward ____.",
+            "studyKey": "frame-6a20eae92d"
           },
           {
-            "text": "At the beginning, ____ acts ____; however, after facing ____, they change by ____."
+            "text": "At the beginning, ____ acts ____; however, after facing ____, they change by ____.",
+            "studyKey": "frame-dabb07f30b"
           },
           {
-            "text": "Rather than simply exploring the topic of ____, the story develops the theme that ____."
+            "text": "Rather than simply exploring the topic of ____, the story develops the theme that ____.",
+            "studyKey": "frame-cdeedb0862"
           },
           {
             "text": "The author conveys this theme through the specific detail that ____, showing ____."
           },
           {
-            "text": "Objectively summarized, the story follows ____ as they confront ____ and ultimately ____."
+            "text": "Objectively summarized, the story follows ____ as they confront ____ and ultimately ____.",
+            "studyKey": "frame-c72d8aed4a"
           }
         ],
         "rubric": "| Criteria | 1 — Retell or Opinion | 3 — Partial Analysis | 5 — Evidence-Based Literary Analyst |\n|---|---|---|---|\n| Plot & Character Arc | Lists disconnected events | Identifies climax or change briefly | Connects plot episodes directly to how a dynamic character responds and grows |\n| Theme & Textual Proof | Gives a 1-word topic or includes character names | States theme with vague support | Crafts a universal theme sentence backed by 2+ exact story details |\n| Objective Summary | Mixes in personal ratings or opinions | Mostly neutral yet misses resolution | Concisely covers setup, conflict, climax, and resolution with zero bias |"

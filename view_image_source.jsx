@@ -214,6 +214,28 @@ function _ensureImageViewA11yCss() {
 }
 _ensureImageViewA11yCss();
 
+function _announceImageViewStatus(message) {
+  const text = typeof message === 'string' ? message.trim() : '';
+  if (!text) return;
+  try {
+    if (typeof document !== 'undefined' && document.body) {
+      let region = document.getElementById('allo-image-view-status');
+      if (!region) {
+        region = document.createElement('div');
+        region.id = 'allo-image-view-status';
+        region.setAttribute('role', 'status');
+        region.setAttribute('aria-live', 'polite');
+        region.setAttribute('aria-atomic', 'true');
+        region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
+        document.body.appendChild(region);
+      }
+      region.textContent = '';
+      region.textContent = text;
+    }
+    if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') window.announceToSR(text);
+  } catch (_) {}
+}
+
 function ImageView(props) {
   var t = typeof props.t === 'function' ? props.t : () => '';
   var imageEditDoor = _imageViewAiDoor('imageEdit', t);
@@ -284,6 +306,8 @@ function ImageView(props) {
   // upload, but keep their description and carry their credit (drawn into the
   // image too, since downloads copy only the picture).
   const [findOpen, setFindOpen] = React.useState(false);
+  const [viewLiveStatus, setViewLiveStatus] = React.useState('');
+  const announceViewStatus = (msg) => { setViewLiveStatus(msg); _announceImageViewStatus(msg); };
   // A populated single panel owns its picture, labels and caption just like a
   // larger plan. Prompt-only single plans still use the legacy top-level image.
   const visualPanels = generatedContent?.data?.visualPlan?.panels;
@@ -303,8 +327,15 @@ function ImageView(props) {
   }, []);
   // Choosing or closing removes the focused control; return focus to the Find button that opened the panel.
   const findOpenerRef = React.useRef(null), refocusFind = React.useRef(false);
-  const toggleFind = (event) => { findOpenerRef.current = event.currentTarget; setFindOpen(open => !open); };
-  const closeFind = () => { refocusFind.current = true; setFindOpen(false); };
+  const toggleFind = (event) => {
+    findOpenerRef.current = event.currentTarget;
+    setFindOpen(open => {
+      const next = !open;
+      announceViewStatus(next ? imageText('visuals.find_opened', 'Picture search opened.') : imageText('visuals.find_closed', 'Picture search closed.'));
+      return next;
+    });
+  };
+  const closeFind = () => { refocusFind.current = true; setFindOpen(false); announceViewStatus(imageText('visuals.find_closed', 'Picture search closed.')); };
   React.useEffect(() => {
     if (!findOpen && refocusFind.current) {
       refocusFind.current = false;
@@ -335,6 +366,7 @@ function ImageView(props) {
       }
       closeFind();
       if (typeof addToast === 'function') addToast(t('visuals.picture_added'), 'success');
+      announceViewStatus(imageText('visuals.picture_added', 'Picture added.'));
     } catch (_) {
       if (imageViewMountedRef.current && typeof addToast === 'function') addToast(t('visuals.picture_add_failed'), 'error');
     } finally {
@@ -368,6 +400,7 @@ function ImageView(props) {
       const imageUrl = event.target && event.target.result;
       if (typeof imageUrl !== 'string' || !/^data:image\/(?:png|jpe?g|gif|webp|avif);base64,/i.test(imageUrl)) return;
       updateImageResource(item => item.data && item.data.imageUrl === previousImageUrl ? replaceSingleImage(item, imageUrl) : item);
+      announceViewStatus(imageText('visuals.picture_uploaded', 'Replacement image uploaded.'));
     };
     reader.readAsDataURL(file);
   };
@@ -490,6 +523,7 @@ function ImageView(props) {
   };
   return (
                   <div data-image-view="true" className="space-y-3">
+                    <p role="status" aria-live="polite" aria-atomic="true" data-image-view-live="true" className="sr-only">{viewLiveStatus}</p>
                     {isTeacherMode && <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" ref={singleImageFileRef} className="hidden" aria-label={t('common.upload_replacement_image') || 'Upload replacement image'} onChange={uploadImage} />}
                     {isTeacherMode && <div data-image-udl-goal className="bg-purple-50 p-3 rounded-lg border border-purple-100 mb-3">
                         <p className="text-sm text-purple-800"><strong>{imageText('visuals.udl_goal_label', 'UDL Goal:')}</strong> {imageText('visuals.udl_goal_body', 'Providing options for perception. Images and diagrams clarify abstract concepts and vocabulary for visual learners.')}<span className="block mt-1 font-semibold">{imageText('visuals.language_target', 'Language Target:')} {leveledTextLanguage} {fillInTheBlank ? imageText('visuals.worksheet_mode', '(Worksheet Mode)') : ""}</span></p>
@@ -498,7 +532,11 @@ function ImageView(props) {
                         <div className="w-full max-w-2xl bg-slate-100 rounded-lg border border-slate-400 shadow-md p-2 mb-4 relative overflow-hidden">
                             {usesVisualPanelGrid ? (
                                 <VisualPanelGrid
-                                    key={(generatedContent?.id || "default") + (isTeacherMode ? ':teacher' : ':learner')}
+                                    key={(generatedContent?._artifactInstanceId || generatedContent?.id || "default") + (isTeacherMode ? ':teacher' : ':learner')}
+                                    studyPicture={!isTeacherMode}
+                                    lessonStudy={props.lessonStudy}
+                                    studyPlaybackId={playingContentId}
+                                    stopStudyPlayback={stopPlayback}
                                     visualPlan={generatedContent?.data?.visualPlan}
                                     onRefinePanel={isTeacherMode && !imageEditDoor?.disabled ? handleRefinePanel : undefined}
                                     onAnimatePanel={isTeacherMode && !imageEditDoor?.disabled ? handleAnimatePanel : undefined}
@@ -549,7 +587,7 @@ function ImageView(props) {
                                         type="button"
                                         aria-label={t('visuals.restore_ai_image') || 'Restore AI image'}
                                         title={t('visuals.restore_ai_image') || 'Restore AI image'}
-                                        onClick={() => updateImageResource(restoreSingleImage)}
+                                        onClick={() => { updateImageResource(restoreSingleImage); announceViewStatus(imageText('visuals.original_restored', 'Original image restored.')); }}
                                         className="min-h-11 flex items-center gap-1 bg-white/90 backdrop-blur-sm border border-amber-400 rounded-lg px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-50 transition-all motion-reduce:transition-none shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
                                       ><span aria-hidden="true">↩️</span> {t('visuals.restore_original') || 'Restore'}</button>
                                   </div>
@@ -583,7 +621,11 @@ function ImageView(props) {
                                         data-visual-description-toggle
                                         aria-expanded={showDescription}
                                         aria-controls={descPanelId}
-                                        onClick={() => setShowDescription(prev => !prev)}
+                                        onClick={() => setShowDescription(prev => {
+                                          const next = !prev;
+                                          announceViewStatus(next ? imageText('visuals.description_shown', 'Image description shown.') : imageText('visuals.description_hidden', 'Image description hidden.'));
+                                          return next;
+                                        })}
                                         className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-slate-400 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                       >
                                         <span aria-hidden="true">📝</span>
@@ -597,7 +639,7 @@ function ImageView(props) {
                                     {imageDescription}
                                   </div>
                                 )}
-                                {descriptionNeedsAttention && <div id={descriptionId} role="status" className="mt-3 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">
+                                {descriptionNeedsAttention && <div id={descriptionId} role="status" aria-live="polite" aria-atomic="true" className="mt-3 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950">
                                   <p>{isTeacherMode
                                     ? descriptionStale ? imageText('visuals.description_review_teacher', 'The picture changed. Review its description before sharing.') : imageText('visuals.description_missing_teacher', 'This picture needs a description so everyone can use it. Add one below, or mark it decorative if it carries no information.')
                                     : imageText('visuals.description_missing_learner', 'An image description is not available for this picture. Ask your teacher for a description or an accessible version.')}</p>
@@ -642,17 +684,24 @@ function ImageView(props) {
                                             }
                                         }
                                     };
-                                    const changeDescription = value => patch({ altText: value, altSource: 'author', altHash: currentUrl && typeof A?.hashImage === 'function' ? A.hashImage(currentUrl) : '' });
+                                    const changeDescription = value => {
+                                      patch({ altText: value, altSource: 'author', altHash: currentUrl && typeof A?.hashImage === 'function' ? A.hashImage(currentUrl) : '' });
+                                      announceViewStatus(imageText('a11y.alt.updated', 'Image description updated.'));
+                                    };
+                                    const changeDecorative = flag => {
+                                      patch({ decorative: flag });
+                                      announceViewStatus(flag ? imageText('a11y.alt.marked_decorative', 'Image marked as decorative.') : imageText('a11y.alt.marked_informative', 'Image marked as informative.'));
+                                    };
                                     if (!window.AlloModules?.ImageAltField) return <div className="mt-3 rounded-xl border border-slate-300 p-3">
                                       <label htmlFor={altFieldId} className="block text-sm font-bold">{imageText('a11y.alt.field_label', 'Image description')}</label>
                                       {!d.decorative && <textarea id={altFieldId} value={d.altText || ''} maxLength={800} rows={3} onChange={event => changeDescription(event.target.value)} className="mt-2 w-full rounded-lg border border-slate-400 p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600" />}
-                                      <label className="mt-2 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={d.decorative === true} onChange={event => patch({ decorative: event.target.checked })} className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600" />{imageText('a11y.alt.decorative_label', 'Decorative (screen readers skip it)')}</label>
+                                      <label className="mt-2 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={d.decorative === true} onChange={event => changeDecorative(event.target.checked)} className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600" />{imageText('a11y.alt.decorative_label', 'Decorative (screen readers skip it)')}</label>
                                     </div>;
                                     return React.createElement(window.AlloModules.ImageAltField, {
                                         id: altFieldId, t: t, value: d.altText || '',
                                         source: stale ? 'stale' : (d.altSource || (d.altText ? 'planning' : '')), decorative: d.decorative === true, busy: altBusy,
                                         onChange: changeDescription,
-                                        onDecorativeChange: (flag) => patch({ decorative: flag }),
+                                        onDecorativeChange: changeDecorative,
                                         onRegenerate: A && _imageViewFnUsable('vision', typeof window !== 'undefined' ? window.callGeminiVision : null) ? regenerate : undefined,
                                     });
                                 })()}
@@ -696,8 +745,8 @@ function ImageView(props) {
                                 idPrefix: 'visual-find-' + (generatedContent?.id || 'single'), language: leveledTextLanguage,
                                 sources: ['symbols', 'photos'], t: t, onChoose: chooseClassroomImage,
                               })
-                              : <p role="status" className="text-sm text-slate-700">{t('visuals.find_loading') || 'Picture search is still loading. Try again in a moment.'}</p>}
-                            {findBusy && <p role="status" className="mt-2 text-sm text-slate-700">{t('visuals.find_adding') || 'Adding the picture...'}</p>}
+                              : <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-slate-700">{t('visuals.find_loading') || 'Picture search is still loading. Try again in a moment.'}</p>}
+                            {findBusy && <p role="status" aria-live="polite" aria-atomic="true" className="mt-2 text-sm text-slate-700">{t('visuals.find_adding') || 'Adding the picture...'}</p>}
                             <button type="button" onClick={closeFind} className="mt-2 min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">{t('common.close') || 'Close'}</button>
                           </section>
                         )}

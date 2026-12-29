@@ -190,7 +190,7 @@ describe('student AI off: device voice is never switched off for learners', () =
     const stem = readFileSync('stem_lab/stem_lab_module.js', 'utf8');
     // Sliced from the mute helper (_stemGlobalMuted) through the device-voice function, which uses it.
     const s = indexOfOrThrow(stem, '      function _stemGlobalMuted() {', { file: 'stem_lab/stem_lab_module.js', label: '_stemGlobalMuted' });
-    const d = indexOfOrThrow(stem, '      function _stemStudentDeviceVoice(text, rate) {', { from: s, file: 'stem_lab/stem_lab_module.js', label: '_stemStudentDeviceVoice' });
+    const d = indexOfOrThrow(stem, '      function _stemStudentDeviceVoice(text, rate, lang) {', { from: s, file: 'stem_lab/stem_lab_module.js', label: '_stemStudentDeviceVoice' });
     const fnSrc = stem.slice(s, indexOfOrThrow(stem, '\n      }\n', { from: d, file: 'stem_lab/stem_lab_module.js', label: '_stemStudentDeviceVoice end' }) + 8);
     const spoken = [];
     const win = { speechSynthesis: { cancel() {}, speak(u) { spoken.push(u); } } };
@@ -205,7 +205,7 @@ describe('student AI off: device voice is never switched off for learners', () =
     win.__alloIsGlobalMuted = () => false;
     win._alloGlobalMute = true; // legacy flag
     expect(run(win)('Muted', 1)).toBe(false);
-    expect(stem).toContain("if (url) _stemPlayTTSUrl(url);\n                else _stemStudentDeviceVoice(text, speed);");
+    expect(stem).toContain("if (url) _stemPlayTTSUrl(url);\n                else _stemStudentDeviceVoice(text, speed, opts && typeof opts === 'object' ? opts.language : undefined);");
   });
   it('host AI usability answers the tts kind as cloud-voice availability', () => {
     const fnSrc = sliceBetween(anti, 'function _alloAiUsable(kind, fn) {', '\n}\n', { file: 'AlloFlowANTI.txt', label: '_alloAiUsable', includeEnd: true });

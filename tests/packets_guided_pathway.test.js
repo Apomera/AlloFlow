@@ -73,23 +73,22 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(cssSrc).not.toContain('AlloFlow Packets');
     for (const f of jsFiles) expect(read(f), f).not.toContain('AlloFlow Packets');
 
-    // Exact file count = 37 (1 html + 1 icon + 2 css + 33 scripts)
+    // Exact file count = 31 (1 html + 1 icon + 2 css + 27 scripts; optional export/bank scripts lazy-loaded)
     const icons = [...doc.querySelectorAll('link[rel="icon"]')];
     const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
     const scripts = [...doc.querySelectorAll('script[src]')];
-    expect(1 + icons.length + styles.length + scripts.length).toBe(37);
+    expect(1 + icons.length + styles.length + scripts.length).toBe(31);
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_oral.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_reading_tools.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_checks.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_passage.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_returns.js');
-    expect(scripts.map(s => s.getAttribute('src'))).toContain('packet_maze_builder.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_speech.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_zip.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_mailbox_lite_turnin.js');
     const proof = doc.querySelector('details.proof');
     expect(proof && !proof.hasAttribute('open')).toBe(true);
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('thirty-seven');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('thirty-one');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_word_models.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_recordings.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets-reading-download.js');

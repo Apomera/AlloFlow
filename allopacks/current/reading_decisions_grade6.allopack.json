@@ -744,7 +744,73 @@
               "alt": "Two proposal cards lead into a notebook. The final card keeps the lamp and book basket, with two blank notes beside it.",
               "altHash": "img-16rz-1d7a41c8",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "explore": {
+                "imageHash": "img-16rz-1d7a41c8",
+                "aspectRatio": 1.499267935578331
+              },
+              "explorePoints": [
+                {
+                  "id": "the-lamp-proposal",
+                  "label": "The lamp proposal",
+                  "description": "A lamp costs two tokens and a basket costs one. A lamp could help at one reading position.",
+                  "x": 15,
+                  "y": 27,
+                  "reading": {
+                    "resourceRef": "decision-unit-case-sheet",
+                    "cue": "does not reach every",
+                    "glossaryRef": "decision-unit-words",
+                    "term": "Evidence"
+                  },
+                  "practice": {
+                    "question": "Which case fact best supports considering the lamp?",
+                    "first": "Some students chose both preferences",
+                    "second": "Some seats receive too little light",
+                    "correctIndex": 1,
+                    "hint": "Connect the job of the lamp to the problem it could address."
+                  }
+                },
+                {
+                  "id": "an-alternative",
+                  "label": "An alternative",
+                  "description": "This partner offers a divider and basket instead. A useful reply takes that proposal seriously.",
+                  "x": 29,
+                  "y": 72,
+                  "reading": {
+                    "resourceRef": "decision-unit-lesson-2",
+                    "cue": "takes up the other person's idea",
+                    "glossaryRef": "decision-unit-words",
+                    "term": "Feedback"
+                  },
+                  "practice": {
+                    "question": "Which reply tests an assumption in the other proposal?",
+                    "first": "How could we check sound on both sides?",
+                    "second": "How could we choose a nicer lamp color?",
+                    "correctIndex": 0,
+                    "hint": "Start with a question about what the proposed divider would do."
+                  }
+                },
+                {
+                  "id": "keep-with-reasons",
+                  "label": "Keep with reasons",
+                  "description": "The notebook keeps the lamp and basket. A choice can stay the same even when a reason improves.",
+                  "x": 80,
+                  "y": 42,
+                  "reading": {
+                    "resourceRef": "decision-unit-lesson-4",
+                    "cue": "Your purchase choice",
+                    "glossaryRef": "decision-unit-words",
+                    "term": "Retain (keep) with reasons"
+                  },
+                  "practice": {
+                    "question": "What would show the group considered the other idea?",
+                    "first": "Explain the tradeoff and why the lamp still matters",
+                    "second": "Copy the original shopping list into the notebook",
+                    "correctIndex": 0,
+                    "hint": "Look for a response to the partner as well as a final decision."
+                  }
+                }
+              ]
             },
             {
               "id": "unit-visual-revise",
@@ -759,7 +825,73 @@
               "alt": "Two proposal cards lead into a notebook. The final card changes from the lamp and basket to the divider and basket, with two blank notes beside it.",
               "altHash": "img-16qf-92971050",
               "altSource": "vision",
-              "decorative": false
+              "decorative": false,
+              "explore": {
+                "imageHash": "img-16qf-92971050",
+                "aspectRatio": 1.499267935578331
+              },
+              "explorePoints": [
+                {
+                  "id": "record-a-starting-idea",
+                  "label": "Record a starting idea",
+                  "description": "The lamp and basket are one starting plan. Keeping this first idea makes later reasoning visible.",
+                  "x": 22,
+                  "y": 32,
+                  "reading": {
+                    "resourceRef": "decision-unit-lesson-1",
+                    "cue": "explain your starting idea",
+                    "glossaryRef": "decision-unit-words",
+                    "term": "Recommendation"
+                  },
+                  "practice": {
+                    "question": "Which record makes it easiest to see how the decision develops?",
+                    "first": "A final shopping list written after feedback",
+                    "second": "The proposal, cost and reasons at the start",
+                    "correctIndex": 1,
+                    "hint": "Think about what you would need for a before-and-after comparison."
+                  }
+                },
+                {
+                  "id": "what-changes",
+                  "label": "What changes?",
+                  "description": "The revised plan replaces the lamp with a divider. Both options still include the basket.",
+                  "x": 29,
+                  "y": 71,
+                  "reading": {
+                    "resourceRef": "decision-unit-lesson-3",
+                    "cue": "the other changes it",
+                    "glossaryRef": "decision-unit-words",
+                    "term": "Revise"
+                  },
+                  "practice": {
+                    "question": "How does this replacement change the token total?",
+                    "first": "It rises by three tokens",
+                    "second": "It rises by one token",
+                    "correctIndex": 1,
+                    "hint": "Take away the lamp’s cost as you add the divider’s cost."
+                  }
+                },
+                {
+                  "id": "leave-a-question-open",
+                  "label": "Leave a question open",
+                  "description": "The two lines leave room for a reason and a check. Marking two areas does not prove sound will be reduced.",
+                  "x": 81,
+                  "y": 69,
+                  "reading": {
+                    "resourceRef": "decision-unit-case-sheet",
+                    "cue": "would reduce that sound",
+                    "glossaryRef": "decision-unit-words",
+                    "term": "Remaining check"
+                  },
+                  "practice": {
+                    "question": "Which next check addresses the uncertain effect of the divider?",
+                    "first": "Compare sound with and without it in place",
+                    "second": "Add the cost of the divider and basket again",
+                    "correctIndex": 0,
+                    "hint": "Look for an observation that could change your mind about noise."
+                  }
+                }
+              ]
             }
           ]
         }

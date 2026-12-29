@@ -145,7 +145,9 @@ describe('Wave 96 Task 1: 17/17 Word Starter Glossaries & Vocabulary 1-Click Loa
     voc.d.getElementById('next-1').click();
     await until(() => !voc.d.getElementById('step-2').hidden, 4000, 'vocab step 2 visible');
     voc.d.getElementById('next-2').click();
-    await until(() => !voc.d.getElementById('summary').hidden, 5000, 'vocab step 3 built');
+    // Building and rebuilding the offline file both load the real local media.
+    const buildWait = 20_000;
+    await until(() => !voc.d.getElementById('summary').hidden, buildWait, 'vocab step 3 built');
 
     const loadBtn = voc.d.getElementById('voc-load-starter-glossary');
     const loadRow = voc.d.getElementById('voc-load-starter-glossary-row');
@@ -160,12 +162,12 @@ describe('Wave 96 Task 1: 17/17 Word Starter Glossaries & Vocabulary 1-Click Loa
     expect(glossVal).toContain('ar:');
 
     // Wait for rebuild and verify readiness chip + built HTML embed
-    await until(() => voc.blobs.length > prevBlobs, 5000, 'vocab html rebuilt with glossary');
+    await until(() => voc.blobs.length > prevBlobs, buildWait, 'vocab html rebuilt with glossary');
     const readiness = voc.d.querySelector('#step-3 [data-readiness-bar="1"]');
     expect(readiness && readiness.textContent).toContain('6 glossary terms');
     const html = await voc.blobs[voc.blobs.length - 1].text();
     expect(html).toContain('\u00f3rbita');
-  }, 20_000);
+  }, 60_000);
 
   it('loads a matching glossary for typed words without a selected starter', async () => {
     const voc2 = mountPage('packets-vocab.html', { useLocalFetch: true });

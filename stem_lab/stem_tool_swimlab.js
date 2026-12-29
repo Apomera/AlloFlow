@@ -86,6 +86,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
       // alphas and inks were written against.
       '.swimlab-menu-shell{width:min(100%,1080px);margin:0 auto;padding:8px;color:#e6f4ff;background:#0c2233;border-radius:16px;display:grid;gap:14px;}',
       '.swimlab-menu-shell *{box-sizing:border-box;}',
+      '[data-stem-tool-shell="swimLab"] :is(button,a,input,select,summary,[tabindex]):focus-visible{outline:3px solid #38bdf8;outline-offset:2px;}',
+      '@media (forced-colors:active){[data-stem-tool-shell="swimLab"] :is(button,a,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px;}}',
       '.swimlab-command{padding:20px;border:1px solid rgba(56,189,248,.42);border-radius:20px;background:radial-gradient(circle at 90% 10%,rgba(14,165,233,.24),transparent 34%),linear-gradient(135deg,rgba(7,89,133,.72),rgba(2,6,23,.98) 66%);box-shadow:0 18px 44px rgba(2,6,23,.28);}',
       '.swimlab-command-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}',
       '.swimlab-eyebrow{margin:0 0 7px;color:#bae6fd;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;}',
@@ -1356,6 +1358,26 @@ window.StemLab.registerTool('swimLab', {
             if (Object.keys(merge).length > 0) updMulti(merge);
           }
         } catch (e) { console.warn('[SwimLab] state hydration failed:', e && e.name || 'Error'); }
+      }, []);
+
+      // Keyboard Escape returns cleanly from any sub-module back to the SwimLab main menu.
+      var _swViewRef = useRef(view);
+      _swViewRef.current = view;
+      useEffect(function() {
+        var onKeyDown = function(e) {
+          if (e.key !== 'Escape' || e.metaKey || e.ctrlKey || e.altKey) return;
+          var tag = e.target && e.target.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (_swViewRef.current && _swViewRef.current !== 'menu') {
+            e.preventDefault();
+            upd('view', 'menu');
+            if (typeof ctx.announceToSR === 'function') ctx.announceToSR(__alloT('stem.swimlab.sr_back_to_menu', 'Back to menu'));
+          }
+        };
+        if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('keydown', onKeyDown);
+        return function() {
+          if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('keydown', onKeyDown);
+        };
       }, []);
 
       // Persist on change

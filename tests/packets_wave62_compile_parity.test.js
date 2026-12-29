@@ -18,7 +18,12 @@ const ZIP = require('../packets_zip.js');
 const VERIFY = require('../packets_verify_core.js');
 
 const STORE_KEY = 'alloflow-packets-compile:v1';
+const DRAFT_KEY = 'alloflow-packets-teacher-draft/1/compile';
 const UDL_KEY = 'alloflow-packets-packs-udl/1';
+const savedCompileState = (w) => {
+  const draftRaw = w.localStorage.getItem(DRAFT_KEY);
+  return draftRaw ? JSON.parse(draftRaw).lesson : JSON.parse(w.localStorage.getItem(STORE_KEY));
+};
 
 const opened = [];
 afterEach(() => {
@@ -263,7 +268,8 @@ describe('Wave 62 Static Invariants & Accessibility on packets-compile.html / pa
     expect(jSrc).toContain(UDL_KEY);
 
     const doc = new JSDOM(hSrc).window.document;
-    expect(doc.querySelectorAll('script')).toHaveLength(12);
+    // 2026-12-28: 13 scripts (+packets_teacher_drafts.js).
+    expect(doc.querySelectorAll('script')).toHaveLength(13);
 
     const checkOpts = doc.getElementById('check-opts');
     const raCb = doc.getElementById('f-check-read-aloud');
@@ -325,15 +331,16 @@ describe('Wave 62 Check-Mode Read Aloud Accommodation Toggle (#f-check-read-alou
       const offBundleHtml = new TextDecoder('utf-8').decode(offZip['01-Interactive-Packet.html']);
       expect(offBundleHtml).not.toMatch(/\bspeechSynthesis\b/);
 
-      // 2. Check #f-check-read-aloud -> persists in alloflow-packets-compile:v1
+      // 2. Check #f-check-read-aloud -> persists in browser teacher draft (or legacy STORE_KEY)
       p1.$('back-3').click();
       p1.setVal('f-check-read-aloud', true);
-      const savedRaw = p1.w.localStorage.getItem(STORE_KEY);
+      const savedKey = p1.w.localStorage.getItem(DRAFT_KEY) ? DRAFT_KEY : STORE_KEY;
+      const savedRaw = p1.w.localStorage.getItem(savedKey);
       expect(savedRaw).toBeTruthy();
-      expect(JSON.parse(savedRaw).allowReadAloudInCheck).toBe(true);
+      expect(savedCompileState(p1.w).allowReadAloudInCheck).toBe(true);
 
       // 3. Reload from saved storage -> stays checked, compiles Read Aloud accommodation ON in standalone + Classroom Bundle
-      const p2 = mountCompilePage({ preloadDocx: true, storage: { [STORE_KEY]: savedRaw } });
+      const p2 = mountCompilePage({ preloadDocx: true, storage: { [savedKey]: savedRaw } });
       expect(p2.$('f-check-read-aloud').checked).toBe(true);
       p2.$('next-1').click();
       expect(p2.$('f-check-read-aloud').checked).toBe(true);
@@ -396,7 +403,7 @@ describe('Wave 62 Worksheet Print Options (#f-ws-font, #f-ws-page-size, #f-ws-re
     expect(p.$('paper-comp-sheet').getAttribute('data-font')).toBe('opendyslexic');
     expect(p.$('paper-comp-sheet').getAttribute('data-page-size')).toBe('a4');
 
-    const saved = JSON.parse(p.w.localStorage.getItem(STORE_KEY));
+    const saved = savedCompileState(p.w);
     expect(saved.wsFont).toBe('opendyslexic');
     expect(saved.wsPageSize).toBe('a4');
 
@@ -450,7 +457,7 @@ describe('Wave 62 Worksheet Print Options (#f-ws-font, #f-ws-page-size, #f-ws-re
 
     // Check #f-ws-reflection -> persists, appears in DOM preview, printable HTML, .docx, and Classroom Bundle .zip
     p.setVal('f-ws-reflection', true);
-    expect(JSON.parse(p.w.localStorage.getItem(STORE_KEY)).wsReflection).toBe(true);
+    expect(savedCompileState(p.w).wsReflection).toBe(true);
     const previewRef = p.d.querySelector('#paper-comp-sheet .ws-self-reflect[data-self-reflection="true"]');
     const previewKey = p.d.querySelector('#paper-comp-sheet .paper-comp-key');
     expect(previewRef).toBeTruthy();

@@ -426,12 +426,18 @@ function WorkspacePaneTabs({
         aria-label={t('a11y.choose_workspace_view') || 'Choose a workspace view'}
         className="grid grid-cols-3 gap-1"
         onKeyDown={(e) => {
+          if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
           if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
           const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]'));
           const cur = tabs.indexOf(e.target);
           if (cur === -1 || tabs.length < 2) return;
+          let rtl = false;
+          try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
           e.preventDefault();
-          const next = e.key === 'ArrowRight' ? (cur + 1) % tabs.length : e.key === 'ArrowLeft' ? (cur - 1 + tabs.length) % tabs.length : e.key === 'Home' ? 0 : tabs.length - 1;
+          const next = e.key === 'Home' ? 0
+            : e.key === 'End' ? tabs.length - 1
+            : ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) ? (cur + 1) % tabs.length
+            : (cur - 1 + tabs.length) % tabs.length;
           tabs[next].focus();
           tabs[next].click();
         }}
@@ -447,7 +453,7 @@ function WorkspacePaneTabs({
             handleSetActiveSidebarTabToCreate();
             setWorkspacePane('create');
           }}
-          className={`min-h-[44px] rounded-xl px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${workspacePane === 'create' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
+          className={`min-h-[44px] rounded-xl px-3 py-2 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${workspacePane === 'create' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
         >
           {isTeacherMode ? (t('sidebar.create_tab') || 'Create') : (t('glossary.tools_toggle') || 'Tools')}
         </button>
@@ -459,13 +465,13 @@ function WorkspacePaneTabs({
           aria-selected={workspacePane === 'preview'}
           aria-controls="workspace-preview-pane"
           onClick={() => setWorkspacePane('preview')}
-          className={`relative min-h-[44px] rounded-xl px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${workspacePane === 'preview' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
+          className={`relative min-h-[44px] rounded-xl px-3 py-2 text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${workspacePane === 'preview' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
         >
           {t('blueprint.preview_step_short') || 'Preview'}
           {!!generatedContent && workspacePane !== 'preview' && (
             <>
               <span className="sr-only"> ({t('a11y.result_ready') || 'A result is ready'})</span>
-              <span aria-hidden="true" className="absolute right-2 top-2 flex h-2 w-2">
+              <span aria-hidden="true" className="absolute end-2 top-2 flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-indigo-300 opacity-70"></span>
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-600"></span>
               </span>

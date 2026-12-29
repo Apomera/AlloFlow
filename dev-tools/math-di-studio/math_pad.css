@@ -43,3 +43,13 @@
 @container(max-width:7rem){.pad-keys,.words .pad-keys{grid-template-columns:minmax(0,1fr)}}
 @media(forced-colors:active){.pad-caret{border-color:CanvasText}.pad-selection{color:HighlightText;background:Highlight}.pad-target{outline:2px double Highlight}}
 @media print{.pad-target{box-shadow:none}}
+@media screen and (prefers-color-scheme:dark){
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .math-pad{background:var(--page,#0b1b20);color:var(--ink,#fff)}
+ :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]) .pad-line{background:var(--paper,#132b31);color:var(--ink,#fff)}
+}
+@media screen{
+ :root[data-udl-warm="1"] .math-pad{background:var(--page,#f8f1e1);color:var(--ink,#2c2416)}
+ :root[data-udl-hc="1"] :is(.math-pad,.pad-line,.pad-keys button){background:#000;color:#fff;border:2px solid #ff0}
+ :root[data-udl-hc="1"] :is(.pad-launch[aria-expanded=true],.pad-selection){background:#ff0;color:#000}
+}
+@media (prefers-reduced-motion:reduce){.math-pad,.math-pad *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

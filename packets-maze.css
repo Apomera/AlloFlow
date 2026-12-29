@@ -10,7 +10,7 @@
 @media (min-width: 44rem) { .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 58rem) { .template-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-.template-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; width: 100%; padding: 0.7rem 0.85rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.template-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.3rem; width: 100%; padding: 0.7rem 0.85rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: start; cursor: pointer; font: inherit; }
 .template-card:hover { border-color: var(--accent); background: var(--accent-soft); }
 .template-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .template-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -39,7 +39,7 @@
 .maze-pill:hover { border-color: var(--accent-dark); }
 .maze-pill:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.maze-targets { display: grid; gap: 0.65rem; margin-top: 0.65rem; max-height: 26rem; overflow-y: auto; padding-right: 0.25rem; }
+.maze-targets { display: grid; gap: 0.65rem; margin-top: 0.65rem; max-height: 26rem; overflow-y: auto; padding-inline-end: 0.25rem; }
 .maze-target-row { padding: 0.7rem 0.85rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
 .maze-target-row.is-active { border-color: var(--accent); background: var(--accent-soft); }
 .maze-target-head { margin: 0 0 0.45rem; font-size: 0.92rem; color: var(--muted); }
@@ -94,7 +94,7 @@
 .ws-self-reflect-line { height: 24px; border-bottom: 1.5px solid var(--line-strong); }
 
 /* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.band-pill, .template-card, .check-opts, .maze-preview, .maze-target-row, .paper-maze-fold, .paper-maze-sheet, .paper-maze-bilingual, .ws-self-reflect) {
+:is(html[data-udl-warm="1"], html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.band-pill, .template-card, .check-opts, .maze-preview, .maze-target-row, .paper-maze-fold, .paper-maze-sheet, .paper-maze-bilingual, .ws-self-reflect) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
@@ -111,32 +111,32 @@
   border-color: var(--line-strong);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.band-pill, .template-grid, .template-card, .check-opts, .maze-preview, .maze-target-row, .paper-maze-fold, .paper-maze-sheet, .paper-maze-warmup, .paper-maze-tally, .paper-maze-bilingual, .ws-self-reflect) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.band-pill, .template-grid, .template-card, .check-opts, .maze-preview, .maze-target-row, .paper-maze-fold, .paper-maze-sheet, .paper-maze-warmup, .paper-maze-tally, .paper-maze-bilingual, .ws-self-reflect) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
   box-shadow: none;
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.band-pill[aria-pressed="true"], .maze-pill) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.band-pill[aria-pressed="true"], .maze-pill) {
   background: var(--accent);
   color: var(--on-accent);
   border: 2px solid var(--accent);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card[aria-pressed="true"], .maze-target-row.is-active) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card[aria-pressed="true"], .maze-target-row.is-active) {
   border: 3px solid var(--accent);
   background: var(--surface);
   color: var(--ink);
   box-shadow: none;
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card:hover, .band-pill:hover) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-card:hover, .band-pill:hover) {
   border-color: var(--accent);
   background: var(--bg);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-tag, .template-form-tag, .paper-maze-dir, .paper-maze-blank) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.template-tag, .template-form-tag, .paper-maze-dir, .paper-maze-blank) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--accent);

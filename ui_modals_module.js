@@ -1501,7 +1501,28 @@ const StudentQuizOverlay = React.memo(({
     "aria-labelledby": "student-quiz-title",
     "aria-describedby": "student-quiz-question",
     "data-allo-ui-modal": "student-quiz",
-    "data-help-key": "quiz_student_overlay"
+    "data-help-key": "quiz_student_overlay",
+    onKeyDown: e => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return;
+      if (e.key !== 'Escape') return;
+      try {
+        if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) {
+          e.stopPropagation();
+          return;
+        }
+      } catch (_) {}
+      const openDetails = e.target && typeof e.target.closest === 'function' ? e.target.closest('details[open]') : null;
+      if (openDetails && e.currentTarget.contains(openDetails)) {
+        e.preventDefault();
+        e.stopPropagation();
+        openDetails.open = false;
+        const sum = openDetails.querySelector(':scope > summary');
+        if (sum && typeof sum.focus === 'function') sum.focus({
+          preventScroll: true
+        });
+      }
+    }
   }, /*#__PURE__*/React.createElement("style", null, UI_MODAL_A11Y_STYLES), submitError && /*#__PURE__*/React.createElement("p", {
     id: "quiz-submit-error",
     role: "alert",
@@ -1509,7 +1530,7 @@ const StudentQuizOverlay = React.memo(({
   }, submitError), /*#__PURE__*/React.createElement("div", {
     ref: headerRef,
     style: botReserve ? {
-      paddingRight: botReserve
+      paddingInlineEnd: botReserve
     } : undefined,
     className: "p-4 flex flex-wrap gap-3 justify-between items-start bg-black/20 backdrop-blur-md border-b border-white/10 shrink-0"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2135,7 +2156,18 @@ const TeacherGate = React.memo(({
     "aria-labelledby": "teacher-gate-title",
     "aria-describedby": "teacher-gate-helper",
     "data-allo-ui-modal": "teacher-gate",
-    "data-help-key": "teacher_gate_modal"
+    "data-help-key": "teacher_gate_modal",
+    onKeyDown: e => {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) {
+        e.stopPropagation();
+        return;
+      }
+      if (e.key === 'Escape' && e.target && typeof e.target.matches === 'function') {
+        try {
+          if (e.target.matches('select:open')) e.stopPropagation();
+        } catch (_) {}
+      }
+    }
   }, /*#__PURE__*/React.createElement("style", null, UI_MODAL_A11Y_STYLES), /*#__PURE__*/React.createElement("div", {
     className: "my-auto max-h-[calc(100vh-2rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-sm w-full text-center border-4 border-indigo-100 relative transform transition-all animate-in zoom-in-95 motion-reduce:animate-none motion-reduce:transition-none"
   }, /*#__PURE__*/React.createElement("div", {
@@ -2215,6 +2247,27 @@ const TeacherGate = React.memo(({
     size: 20
   }))));
 });
+var _uimRovingHorizontal = function (event) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  var isRtl = typeof document !== 'undefined' && (document.documentElement && document.documentElement.dir === 'rtl' || event.currentTarget && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(event.currentTarget).direction === 'rtl');
+  var nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+  var prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+  if (event.key !== nextKey && event.key !== prevKey && event.key !== 'Home' && event.key !== 'End') return;
+  var items = Array.prototype.slice.call(event.currentTarget.querySelectorAll('button:not([disabled])'));
+  var idx = items.indexOf(document.activeElement);
+  if (items.length < 2 || idx === -1) return;
+  event.preventDefault();
+  if (event.key === 'Home') items[0].focus();else if (event.key === 'End') items[items.length - 1].focus();else items[(idx + (event.key === nextKey ? 1 : -1) + items.length) % items.length].focus();
+};
+var _uimRovingVertical = function (event) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return;
+  var items = Array.prototype.slice.call(event.currentTarget.querySelectorAll('button:not([disabled])'));
+  var idx = items.indexOf(document.activeElement);
+  if (items.length < 2 || idx === -1) return;
+  event.preventDefault();
+  if (event.key === 'Home') items[0].focus();else if (event.key === 'End') items[items.length - 1].focus();else items[(idx + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+};
 const RoleSelectionModal = React.memo(({
   onSelect,
   onGateRequired,
@@ -2405,11 +2458,13 @@ const RoleSelectionModal = React.memo(({
     id: "role-selection-description",
     className: "text-slate-600 mb-8 font-medium"
   }, roleCopy('roles.subtitle', 'How will you be using the app today?')), /*#__PURE__*/React.createElement("div", {
+    "data-role-selection-grid": "true",
+    onKeyDown: _uimRovingHorizontal,
     className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: event => handleRoleClick('student', event),
-    className: "flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none",
+    className: "flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-teal-400 hover:bg-teal-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 motion-reduce:transform-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none",
     "data-help-key": "role_student"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-teal-100 text-teal-700 p-4 rounded-full group-hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none group-hover:rotate-12",
@@ -2422,7 +2477,7 @@ const RoleSelectionModal = React.memo(({
   }, roleCopy('roles.student', 'Student')), roleDescription('roles.student_description', 'Join your class and learn with a private codename.'), lastTimeBadge('student')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: event => handleRoleClick('teacher', event),
-    className: "flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none",
+    className: "flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 motion-reduce:transform-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none",
     "data-help-key": "role_teacher"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-indigo-100 text-indigo-700 p-4 rounded-full group-hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none group-hover:-rotate-12",
@@ -2435,7 +2490,7 @@ const RoleSelectionModal = React.memo(({
   }, roleCopy('roles.teacher', 'Teacher')), roleDescription('roles.teacher_description', 'Build accessible lessons and adapt materials for your class.'), lastTimeBadge('teacher')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: event => handleRoleClick('parent', event),
-    className: "flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-orange-400 hover:bg-orange-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none",
+    className: "flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-orange-400 hover:bg-orange-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 motion-reduce:transform-none focus:ring-4 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none",
     "data-help-key": "role_parent"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-orange-100 text-orange-800 p-4 rounded-full group-hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none group-hover:rotate-12",
@@ -2448,7 +2503,7 @@ const RoleSelectionModal = React.memo(({
   }, roleCopy('roles.parent', 'Parent')), roleDescription('parent_mode.role_description', 'Support learning at home with family-friendly tools.'), lastTimeBadge('parent')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: event => handleRoleClick('independent', event),
-    className: "flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-cyan-400 hover:bg-cyan-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 focus:ring-4 focus:ring-cyan-500 focus:ring-offset-2 focus:outline-none",
+    className: "flex flex-col items-center h-full justify-start gap-3 p-6 rounded-xl border-2 border-slate-100 hover:border-cyan-400 hover:bg-cyan-50 transition-all motion-reduce:transition-none group shadow-sm hover:shadow-md active:scale-95 motion-reduce:transform-none focus:ring-4 focus:ring-cyan-500 focus:ring-offset-2 focus:outline-none",
     "data-help-key": "role_independent"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-cyan-100 text-cyan-800 p-4 rounded-full group-hover:scale-110 transition-transform motion-reduce:transition-none motion-reduce:transform-none group-hover:rotate-12",
@@ -2697,6 +2752,13 @@ const StudentEntryModal = React.memo(({
     "aria-describedby": "student-entry-description",
     "data-allo-ui-modal": "student-entry"
   }, /*#__PURE__*/React.createElement("style", null, UI_MODAL_A11Y_STYLES), /*#__PURE__*/React.createElement("div", {
+    onKeyDown: e => {
+      if (e.key === 'Escape' && e.target && typeof e.target.matches === 'function') {
+        try {
+          if (e.target.matches('select:open')) e.stopPropagation();
+        } catch (_) {}
+      }
+    },
     className: "my-auto max-h-[calc(100vh-2rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md w-full text-center border-4 border-indigo-100 transform transition-all animate-in zoom-in-95 duration-300 motion-reduce:animate-none motion-reduce:transition-none relative"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -2779,12 +2841,14 @@ const StudentEntryModal = React.memo(({
     size: 12,
     className: "text-green-600"
   }), " ", t('entry.warning') || 'Private codename — never enter your real name.'), /*#__PURE__*/React.createElement("div", {
+    "data-student-entry-actions": "true",
+    onKeyDown: _uimRovingVertical,
     className: "flex flex-col gap-3"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => handleConfirm('new'),
     disabled: !selectedAdj || !selectedAnimal,
-    className: "w-full min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "w-full min-h-11 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all motion-reduce:transition-none active:scale-95 motion-reduce:transform-none flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed",
     "data-help-key": "entry_start_new"
   }, /*#__PURE__*/React.createElement(Sparkles, {
     "aria-hidden": "true",
@@ -2794,7 +2858,7 @@ const StudentEntryModal = React.memo(({
     type: "button",
     onClick: () => handleConfirm('load'),
     disabled: !selectedAdj || !selectedAnimal,
-    className: "w-full min-h-11 bg-white border-2 border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 font-bold py-2.5 rounded-xl transition-all motion-reduce:transition-none active:scale-95 flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "w-full min-h-11 bg-white border-2 border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700 font-bold py-2.5 rounded-xl transition-all motion-reduce:transition-none active:scale-95 motion-reduce:transform-none flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed",
     "data-help-key": "entry_load_exist"
   }, /*#__PURE__*/React.createElement(Upload, {
     "aria-hidden": "true",
@@ -2830,7 +2894,18 @@ const StudentWelcomeModal = React.memo(({
     "aria-modal": "true",
     "aria-labelledby": "student-welcome-title",
     "aria-describedby": "student-welcome-description",
-    "data-allo-ui-modal": "student-welcome"
+    "data-allo-ui-modal": "student-welcome",
+    onKeyDown: e => {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) {
+        e.stopPropagation();
+        return;
+      }
+      if (e.key === 'Escape' && e.target && typeof e.target.matches === 'function') {
+        try {
+          if (e.target.matches('select:open')) e.stopPropagation();
+        } catch (_) {}
+      }
+    }
   }, /*#__PURE__*/React.createElement("style", null, UI_MODAL_A11Y_STYLES), /*#__PURE__*/React.createElement("div", {
     className: "my-auto max-h-[calc(100vh-2rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-md w-full text-center border-4 border-teal-100 transform transition-all animate-in zoom-in-95 duration-300 motion-reduce:animate-none motion-reduce:transition-none relative"
   }, /*#__PURE__*/React.createElement("button", {
@@ -2863,6 +2938,8 @@ const StudentWelcomeModal = React.memo(({
     id: "student-welcome-description",
     className: "text-slate-600 mb-8 font-medium"
   }, t('welcome.prompt') || 'Load a saved project file or jump right in.'), /*#__PURE__*/React.createElement("div", {
+    "data-student-welcome-actions": "true",
+    onKeyDown: _uimRovingVertical,
     className: "space-y-3"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -2879,7 +2956,7 @@ const StudentWelcomeModal = React.memo(({
   }), " ", t('welcome.load') || 'Load Saved Project'), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: safeOnClose,
-    className: "w-full min-h-11 p-3 rounded-xl text-slate-700 font-bold hover:bg-slate-100 transition-colors motion-reduce:transition-none active:scale-95",
+    className: "w-full min-h-11 p-3 rounded-xl text-slate-700 font-bold hover:bg-slate-100 transition-colors motion-reduce:transition-none active:scale-95 motion-reduce:transform-none",
     "data-help-key": "welcome_skip_btn"
   }, t('welcome.skip') || 'Start Fresh'))));
 });

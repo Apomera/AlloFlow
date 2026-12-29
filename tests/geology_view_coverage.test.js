@@ -15,7 +15,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const act = React.act;
 if (typeof act !== 'function') throw new Error('React.act unavailable; cannot mount the tool');
 
-const SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision'];
+const SCENES = ['crust', 'geode', 'deepEarth', 'subduction', 'ridge', 'hotspot', 'collision', 'formations'];
 const MODES = ['explore', 'investigate', 'assess'];
 
 let cfg;

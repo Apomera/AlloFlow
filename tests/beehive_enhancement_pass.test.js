@@ -662,7 +662,8 @@ describe('the sun sets at night instead of running backwards', () => {
   it('moves east to west by day, fades at the edges, and is gone at night', () => {
     expect(SRC_TEXT.includes('var _sunT_arc = _sunCycle < 1 ? _sunCycle : (2 - _sunCycle)')).toBe(false);
     expect(SRC_TEXT.includes('var _sunT_arc = _sunDown ? _sunCycle - 1 : _sunCycle;')).toBe(true);
-    expect(SRC_TEXT.includes('c.globalAlpha = (_stormNow ? 0.18 : 1) * _sunVis;')).toBe(true);
+    expect(SRC_TEXT.includes('var _sunVis = _sunDown ? 0 : Math.min(1, _sunCycle / 0.05, (1 - _sunCycle) / 0.05);')).toBe(true);
+    expect(SRC_TEXT.includes('a = e.sunVis * (e.storm ? 0.18 : 1);')).toBe(true);
     expect(SRC_TEXT.includes('if (season === 3 && !_sunDown && _sunT_arc > 0.15')).toBe(true);
   });
   it('daytime-only effects read the sun height, which is 0 all night', () => {
@@ -2014,8 +2015,9 @@ describe('phase 13 (candidate16): simulation graphics and visual pedagogy enhanc
       pollen: 6,
       brood: 5000,
     });
-    expect(fillHistory).toContain('#38bdf8');
-    expect(strokeHistory.some((s) => typeof s === 'string' && s.includes('rgba(186,230,253,'))).toBe(true);
+    // The jar at the door shows the syrup left; the summer fanners draw air in at the entrance.
+    expect(fillHistory).toContain('rgba(186,226,240,0.95)');
+    expect(strokeHistory.some((s) => typeof s === 'string' && s.includes('rgba(236,248,255,'))).toBe(true);
 
     fillHistory.length = 0;
     strokeHistory.length = 0;
@@ -2030,8 +2032,8 @@ describe('phase 13 (candidate16): simulation graphics and visual pedagogy enhanc
       pollen: 4,
       brood: 1200,
     });
-    expect(fillHistory).not.toContain('#38bdf8');
-    expect(strokeHistory.some((s) => typeof s === 'string' && s.includes('rgba(186,230,253,'))).toBe(false);
+    expect(fillHistory).not.toContain('rgba(186,226,240,0.95)');
+    expect(strokeHistory.some((s) => typeof s === 'string' && s.includes('rgba(236,248,255,'))).toBe(false);
   });
 
   it('differentiates nurse, builder, guard, and forager spatial zones plus guard interception arcs on the 2D Colony Network canvas', async () => {
@@ -2256,7 +2258,7 @@ describe('phase 14 (candidate17): complete inspector SVG schematics, 3D physiolo
     expect(afterGeos).toEqual(beforeGeos);
   });
 
-  it('draws nectar-flow richness rings during healthy bloom and robbing-defense interception arcs during summer dearth including paused redraws', async () => {
+  it('fills the meadow during healthy bloom, and thins it with robbing-defense interception arcs during summer dearth including paused redraws', async () => {
     await mountState({
       viewMode: 'beekeeper',
       beeView: 'scene',
@@ -2270,9 +2272,10 @@ describe('phase 14 (candidate17): complete inspector SVG schematics, 3D physiolo
       gardenBonus: 10,
       inDearth: false,
     });
-    expect(strokeHistory).toContain('rgba(253,224,71,0.52)'); // 1f75aef80a: ring alpha 0.46 -> 0.52
-    expect(fillHistory).toContain('#fffbeb'); // 1f75aef80a: droplet glint #fef08a -> #fffbeb
-    expect(strokeHistory).not.toContain('rgba(251,113,133,0.68)');
+    // Forage richness is the number of flowers in bloom, where it used to be a ring round each flower.
+    const inBloom = (inDearth) => window.__RR_TEST_EXPORTS__.beehive.bhSceneBloom({ habitat: 75, gardenBonus: 10, season: 1, inDearth });
+    expect(inBloom(true)).toBeLessThan(inBloom(false) * 0.5);
+    expect(strokeHistory).not.toContain('rgba(190,24,60,0.75)');
 
     fillHistory.length = 0;
     strokeHistory.length = 0;
@@ -2286,8 +2289,7 @@ describe('phase 14 (candidate17): complete inspector SVG schematics, 3D physiolo
       rafCallbacks.slice(rafBefore).forEach((cb) => cb());
       await Promise.resolve();
     });
-    expect(strokeHistory).toContain('rgba(251,113,133,0.68)');
-    expect(strokeHistory).not.toContain('rgba(253,224,71,0.52)');
+    expect(strokeHistory).toContain('rgba(190,24,60,0.75)');
   });
 });
 
@@ -2438,11 +2440,11 @@ describe('phase 15 (candidate18): shared-patch meadow genetics/guards, queen tra
       queenHealth: 0,
       queenTransition: { kind: 'requeen', daysRemaining: 3, pendingHealth: 100 },
     });
-    expect(fillHistory).toContain('rgba(226,232,240,0.68)');
-    expect(fillHistory).toContain('#92400e');
-    expect(fillHistory).toContain('#f8fafc');
-    expect(strokeHistory).toContain('#64748b');
-    expect(strokeHistory).not.toContain('#78350f');
+    // Introduction cage: wooden block, wire mesh and candy plug; no queen cells yet.
+    expect(fillHistory).toContain('#c99a5a');
+    expect(strokeHistory).toContain('rgba(230,236,240,0.65)');
+    expect(fillHistory).toContain('#fbfaf4');
+    expect(strokeHistory).not.toContain('#6d431a');
 
     fillHistory.length = 0;
     strokeHistory.length = 0;
@@ -2456,9 +2458,8 @@ describe('phase 15 (candidate18): shared-patch meadow genetics/guards, queen tra
       rafCallbacks.slice(rafBefore).forEach((cb) => cb());
       await Promise.resolve();
     });
-    expect(fillHistory).toContain('#ca8a04');
-    expect(strokeHistory).toContain('#78350f');
-    expect(fillHistory).not.toContain('rgba(226,232,240,0.68)');
+    expect(strokeHistory).toContain('#6d431a');
+    expect(strokeHistory).not.toContain('rgba(230,236,240,0.65)');
   });
 
   it('renders Colony Outlook metric sparklines with thresholds and supports click-to-inspect on the management timing chart', async () => {

@@ -22,6 +22,11 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
+function safeReviver(key, value) {
+  if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+  return value;
+}
+
 let ADVISORY_DISCLAIMER = 'Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.';
 try {
   const compliance = require('./remediation_compliance_exports.cjs');
@@ -162,7 +167,7 @@ function appendAuditLog(rootDir, event) {
   if (fs.existsSync(logPath)) {
     const rawLines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter(Boolean);
     if (rawLines.length > 0) {
-      const last = JSON.parse(rawLines[rawLines.length - 1]);
+      const last = JSON.parse(rawLines[rawLines.length - 1], safeReviver);
       seq = Number(last.seq || rawLines.length) + 1;
       prevEntrySha256 = String(last.entrySha256 || 'GENESIS');
     }
@@ -196,7 +201,7 @@ function verifyAuditLogChain(rootDir) {
   for (let i = 0; i < lines.length; i++) {
     let parsed;
     try {
-      parsed = JSON.parse(lines[i]);
+      parsed = JSON.parse(lines[i], safeReviver);
     } catch (_) {
       return { valid: false, count: lines.length, brokenAtSeq: i + 1, reason: 'invalid_json' };
     }
@@ -359,7 +364,7 @@ function stateFilePath(rootDir) {
 function loadState(rootDir) {
   const sp = stateFilePath(rootDir);
   if (!fs.existsSync(sp)) return createEmptyState();
-  const parsed = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  const parsed = JSON.parse(fs.readFileSync(sp, 'utf8'), safeReviver);
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
     throw new Error(`Invalid queue_state.json in ${rootDir}`);
   }
@@ -688,8 +693,9 @@ ${rowsHtml}
   var emptyRow = document.getElementById('empty-row');
   var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
   var rows = Array.prototype.slice.call(document.querySelectorAll('#queue-rows tr[data-q]'));
+  var safeReviver = ${safeReviver.toString()};
   var decisionsData = [];
-  try { decisionsData = JSON.parse(document.getElementById('queue-decisions-data').textContent || '[]'); } catch (_) {}
+  try { decisionsData = JSON.parse(document.getElementById('queue-decisions-data').textContent || '[]', safeReviver); } catch (_) {}
 
   function applyFilters() {
     var term = (search.value || '').toLowerCase().trim();

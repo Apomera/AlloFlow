@@ -19,11 +19,12 @@ const Generator=new Function('React','warnLog','debugLog','getWordSoundsString',
 const generatorHost=between(host,'<WordSoundsGenerator key=','onShowReview={(reviewedWords)');
 const callback=(name,text=generatorHost)=>between(text,name+'={','\n').replace(name+'={','').replace(/\}\s*$/,'');
 const closeDashboard=host.match(/const handleCloseDashboard = useCallback\(\(\) => setActiveView\('input'\), \[\]\);/)[0];
-const mountCondition=host.match(/\{\((activeView === 'word-sounds-generator' \|\| wsGeneratorMinimized)\) && \(/)[1];
+const mountCondition=host.match(/\{([^\n]*activeView === 'word-sounds-generator' \|\| wsGeneratorMinimized\)) && \(/)[1];
 // Full production generator and exact host lifecycle callbacks/retained mount.
 const Host=new Function('React','Generator',`
  const {useCallback}=React;
  return function Host({props,capture}){
+  const {isTeacherMode}=props, isWordSoundsMode=!!props.playerOpen;
   const [activeView,setActiveView]=React.useState('word-sounds-generator');
   const [wsGeneratorMinimized,setWsGeneratorMinimized]=React.useState(false);
   ${closeDashboard}
@@ -55,6 +56,31 @@ beforeEach(()=>{
   syllableReviewSession:{key:1,setupDraft:{sessionType:'assessment',probeStudent:'Learner A',probeActivitySel:'counting',includeGlossary:false}},onStartGame:vi.fn()};
 });
 afterEach(()=>{act(()=>root.unmount());container.remove();vi.unstubAllGlobals();});
+
+describe('prepared word sources',()=>{
+ it('keeps the prepared words until the teacher explicitly adds glossary terms',async()=>{
+  props.glossaryTerms=[{term:'cat'},{term:'sun'}];
+  props.syllableReviewSession={key:1};
+  await mount();
+  const check=()=>container.querySelector('[data-help-key="ws_gen_src_glossary"] input');
+  const selected=()=>[...props.syllableReviewSession.selection].sort();
+  expect(selected()).toEqual(['cat']);
+  expect(check().checked).toBe(false);
+  await click(check());
+  expect(selected()).toEqual(['cat','sun']);
+  await click(check());
+  expect(selected()).toEqual(['cat']);
+ });
+
+ it.each([true,false])('still uses the glossary for a new list or explicit draft (new=%s)',async fresh=>{
+  props.glossaryTerms=[{term:'sun'}];
+  props.syllableReviewSession=fresh?{key:1}:{key:1,setupDraft:{includeGlossary:true}};
+  if(fresh) props.preloadedWords=[];
+  await mount();
+  expect(props.syllableReviewSession.selection.has('sun')).toBe(true);
+  expect(props.syllableReviewSession.selection.has('cat')).toBe(!fresh);
+ });
+});
 
 describe('setup learner contract during preparation',()=>{
  it.each([
@@ -119,6 +145,16 @@ describe('setup learner contract during preparation',()=>{
 });
 
 describe('minimized setup ownership',()=>{
+ it.each(['student','player'])('removes the tile and cancels pending preparation before %s access',async target=>{
+  const pending=deferTts();await mount();await click(start());await click('[data-help-key="ws_gen_minimize"]');
+  expect(pending.signals[0].aborted).toBe(false);
+  if(target==='student') props.isTeacherMode=false;
+  else props.playerOpen=true;
+  await mount();
+  expect(container.children).toHaveLength(0);
+  expect(pending.signals[0].aborted).toBe(true);
+  await act(async()=>pending.release());expect(props.onStartGame).not.toHaveBeenCalled();
+ });
  it('removes the floating tile when its close control is used',async()=>{
   await mount();await click('[data-help-key="ws_gen_minimize"]');
   expect(state.wsGeneratorMinimized).toBe(true);expect(state.activeView).toBe('output');

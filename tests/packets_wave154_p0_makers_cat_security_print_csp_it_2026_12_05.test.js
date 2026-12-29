@@ -135,8 +135,8 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
   it('Workstream A1: Maze Classroom Bundle succeeds in Check & Practice modes, Examiner Directions use state.timeMin + silent Check + CBM-Maze formula, and Check bilingual intro uses CHECK_INTROS', async () => {
     // 1. All 10 languages in packets_station_bilingual.js expose distinct Check-mode intros
     const langs = Object.keys(SB.LANGUAGES);
-    // 2026-12-09: 14 with the Lingala, Kinyarwanda, Kirundi and Pashto written packs (ln rw rn ps), each with its own Check intro.
-    expect(langs.length).toBe(14);
+    // 2026-12-28 (Wave 4): all 22 non-English home languages promoted into SB.LANGUAGES, each with its own Check intro.
+    expect(langs.length).toBe(22);
     expect(SB.CHECK_INTROS).toBeTruthy();
     for (const lc of langs) {
       expect(typeof SB.CHECK_INTROS[lc]).toBe('string');

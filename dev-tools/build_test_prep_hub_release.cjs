@@ -405,7 +405,22 @@ if(plt7125624Pack.id!=='praxis-plt-grades-7-12-5624'||plt7125624Pack.items?.leng
 if(schoolLibrarian5312Pack.id!=='praxis-school-librarian-5312'||schoolLibrarian5312Pack.items?.length!==500)throw Error('School Librarian 5312 release pack invalid');
 // Keep the guided-review API for callers that register compact packs.
 const guidedCore = require('./test_prep_guided_expansion_core.cjs');
+// Keep this downloadable file lazy. The hub needs only its digest and the
+// three current pack identities to carry independent results into a copy.
+const pae = require('./build_pae_study.cjs').buildPaeStudy();
+const paePage = path.join(root, 'pae-study.html');
+const paePublic = path.join(root, 'desktop/web-app/public/pae-study.html');
+if ([paePage, paePublic].some(file => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== pae.html)) {
+  if (checkOnly) throw Error('PAE dashboard is stale. Rebuild with node dev-tools/build_pae_study.cjs and mirror pae-study.html.');
+  if (fs.existsSync(paePublic) && fs.readFileSync(paePublic, 'utf8') !== pae.html &&
+      (!fs.existsSync(paePage) || !fs.readFileSync(paePage).equals(fs.readFileSync(paePublic)))) {
+    throw Error('Review the differing PAE dashboard mirror before rebuilding.');
+  }
+  writeGeneratedFile(paePage, pae.html);
+  require('./mirror_deliverables.cjs').mirrorDeliverables(['pae-study.html']);
+}
 const prelude = 'const TEST_PREP_GUIDED_EXPANSION = (' + guidedCore.factorySource + ')();\n\n'
+  + 'const TEST_PREP_PAE_BUNDLE = ' + JSON.stringify({ sha256: pae.sha256, tracks: pae.tracks }) + ';\n\n'
   + 'const TEST_PREP_REFERENCE_CATALOG = ' + JSON.stringify(referenceCatalog) + ';\n\n'
   + 'const EPPP_INTEGRATED_2027_PREVIEW_PACK = ' + JSON.stringify(eppp2027PreviewPack) + ';\n\n';
 // Compile only the JSX source. Keeping the already-serialized data prelude
@@ -457,6 +472,7 @@ ${prelude}${compiled}
     buildBatchDiagnostic: testPrepBuildBatchDiagnostic,
     recordBatchAttempt: recordTestPrepBatchAttempt,
     buildProgressAnalytics: testPrepBuildProgressAnalytics,
+    paeStudySnapshot: testPrepPaeStudySnapshot,
     buildReviewSet: testPrepBuildReviewSet,
     buildTargetedSet: testPrepBuildTargetedSet,
     buildCustomQuiz: testPrepBuildCustomQuiz,

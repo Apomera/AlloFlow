@@ -88,7 +88,7 @@ function makeGsSandbox() {
       svc.createTextOutput = s => { const o = { _c: s, setMimeType: () => o, getContent: () => o._c }; return o; };
       return svc;
     })(),
-    DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => folder }), createFolder: () => folder },
+    mbRootFolder_: folder,
     Utilities: {
       getUuid: () => 'aaaaaaaa-bbbb-cccc-dddd-' + String(uuidCounter++).padStart(12, '0'),
       computeHmacSha256Signature: (value, key) => Array.from(Buffer.from((String(key) + '|' + String(value)).repeat(8)).subarray(0, 32)),
@@ -291,7 +291,12 @@ describe('host + Suite wiring pins', () => {
       openQrShareModal: share => opened.push(share),
     };
     const host = new Function('env', 'with(env){' + anti.slice(start, end) + ';return hostPackOnMailbox;}')(env);
-    expect(await host(null, { includeSharedActivity })).toBe('https://student.example.invalid/?allo_mbp=fixture');
+    const cached = { ...env.mbConfig, v: 36 };
+    expect(await host(null, { includeSharedActivity, mailboxConfig: cached })).toBeNull();
+    expect(uploaded).toHaveLength(0);
+    expect(env.mbPendingHostRequestRef.current?.options.preparedPack).toBeTruthy();
+    expect(env.setMbPanelOpen).toHaveBeenCalledWith(true);
+    expect(await host(null, { includeSharedActivity, mailboxConfig: { ...cached, driveVerified: true } })).toBe('https://student.example.invalid/?allo_mbp=fixture');
     expect(env.warnLog).not.toHaveBeenCalled();
     expect(uploaded).toHaveLength(1);
     expect(opened).toHaveLength(1);

@@ -1091,21 +1091,21 @@ function _alloE2T(key, fallback, params) {
         </summary>
         <div style={{ marginTop: '8px', overflowX: 'auto' }}>
           <table className="rhe-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', color: '#1e293b' }}>
-            <caption style={{ textAlign: 'left', fontSize: '12px', color: '#475569', marginBottom: '6px', fontStyle: 'italic' }}>
+            <caption style={{ textAlign: 'start', fontSize: '12px', color: '#475569', marginBottom: '6px', fontStyle: 'italic' }}>
               {_alloE2T("research_hub_ed.ui.process_matrix_caption", "Observable process evidence for educator judgment. No numeric scores or automatic ratings are assigned.")}
             </caption>
             <thead>
               <tr>
-                <th scope="col" style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '2px solid #cbd5e1' }}>{_alloE2T("research_hub_ed.ui.matrix_col_dimension", "Inquiry dimension")}</th>
-                <th scope="col" style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '2px solid #cbd5e1' }}>{_alloE2T("research_hub_ed.ui.matrix_col_observed", "Observed in portfolio")}</th>
-                <th scope="col" style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '2px solid #cbd5e1' }}>{_alloE2T("research_hub_ed.ui.matrix_col_lens", "Assessment lens")}</th>
+                <th scope="col" style={{ textAlign: 'start', padding: '6px 8px', borderBottom: '2px solid #cbd5e1' }}>{_alloE2T("research_hub_ed.ui.matrix_col_dimension", "Inquiry dimension")}</th>
+                <th scope="col" style={{ textAlign: 'start', padding: '6px 8px', borderBottom: '2px solid #cbd5e1' }}>{_alloE2T("research_hub_ed.ui.matrix_col_observed", "Observed in portfolio")}</th>
+                <th scope="col" style={{ textAlign: 'start', padding: '6px 8px', borderBottom: '2px solid #cbd5e1' }}>{_alloE2T("research_hub_ed.ui.matrix_col_lens", "Assessment lens")}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(function (r) {
                 return (
                   <tr key={r.dim}>
-                    <th scope="row" style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '1px solid #e2e8f0', fontWeight: 800 }}>{r.dim}</th>
+                    <th scope="row" style={{ textAlign: 'start', padding: '6px 8px', borderBottom: '1px solid #e2e8f0', fontWeight: 800 }}>{r.dim}</th>
                     <td style={{ padding: '6px 8px', borderBottom: '1px solid #e2e8f0' }}>{r.obs}</td>
                     <td style={{ padding: '6px 8px', borderBottom: '1px solid #e2e8f0', color: '#475569' }}>{r.look}</td>
                   </tr>
@@ -1130,7 +1130,7 @@ function _alloE2T(key, fallback, params) {
           <p style={{ margin: 0, fontSize: '12px', color: '#475569', lineHeight: 1.5 }}>
             {_alloE2T("research_hub_ed.ui.conference_udl_tip", "UDL conference options: invite the learner to respond orally, play back a saved voice note, point to a diagram or model version, or annotate in writing.")}
           </p>
-          <ol style={{ margin: 0, paddingLeft: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.55, display: 'grid', gap: '6px' }}>
+          <ol style={{ margin: 0, paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.55, display: 'grid', gap: '6px' }}>
             {prompts.map(function (item, idx) {
               return (
                 <li key={idx}>
@@ -1613,8 +1613,35 @@ function _alloE2T(key, fallback, params) {
     var showTrajectories = focusLens === 'all' || focusLens === 'trajectories';
     var showFlags = focusLens === 'all' || focusLens === 'flags';
 
+    var handleEducatorActionsKeyDown = function (e) {
+      if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+      var items = Array.from(e.currentTarget.querySelectorAll('a[href], button:not([disabled])')).filter(function (el) { return !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('[hidden], [inert]'); });
+      var cur = items.indexOf(e.target);
+      if (cur < 0 || items.length < 2) return;
+      var rtl = false;
+      try { rtl = getComputedStyle(e.currentTarget).direction === 'rtl'; } catch (_) { rtl = false; }
+      var next = cur;
+      if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = items.length - 1;
+      else if ((e.key === 'ArrowRight' && !rtl) || (e.key === 'ArrowLeft' && rtl)) next = (cur + 1) % items.length;
+      else next = (cur - 1 + items.length) % items.length;
+      e.preventDefault();
+      items[next] && items[next].focus();
+    };
     return (
-      <div data-research-hub-educator="true" data-help-key="research_hub_educator_dashboard" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div data-research-hub-educator="true" data-help-key="research_hub_educator_dashboard" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} onKeyDown={function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        try { if (e.target && typeof e.target.matches === 'function' && e.target.matches('select:open')) return; } catch (_) {}
+        var openDet = e.target && typeof e.target.closest === 'function' ? e.target.closest('details[open]') : null;
+        if (openDet && e.currentTarget.contains(openDet)) {
+          e.preventDefault();
+          e.stopPropagation();
+          openDet.open = false;
+          var sum = openDet.querySelector(':scope > summary');
+          if (sum && typeof sum.focus === 'function') sum.focus({ preventScroll: true });
+        }
+      }} style={{ display: 'flex', flexDirection: 'column', gap: '12px', textAlign: 'start' }}>
         <DashboardHeader journal={j} />
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <button type="button" onClick={onExit}
@@ -1626,7 +1653,7 @@ function _alloE2T(key, fallback, params) {
               fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
             {'\u{2190} '}{t('research_hub.educator_view_exit') || 'Return to student view'}
           </button>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+          <div data-educator-toolbar-actions="true" onKeyDown={handleEducatorActionsKeyDown} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#334155' }}>
               <span>{_alloE2T("research_hub_ed.ui.focus_lens", "Focus:")}</span>
               <select

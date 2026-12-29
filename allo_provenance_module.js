@@ -60,6 +60,32 @@
   }
   _ensureProvenanceA11yCss();
 
+  function _announceProvenanceStatus(message) {
+    var clean = _pvStr(message).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 240);
+    if (!clean) return '';
+    try {
+      if (GLOBAL && typeof GLOBAL.announceToSR === 'function') GLOBAL.announceToSR(clean);
+    } catch (_) {}
+    try {
+      if (typeof document !== 'undefined' && document && document.body && typeof document.createElement === 'function') {
+        var region = document.getElementById('allo-provenance-status');
+        if (!region) {
+          region = document.createElement('div');
+          region.id = 'allo-provenance-status';
+          region.setAttribute('role', 'status');
+          region.setAttribute('aria-live', 'polite');
+          region.setAttribute('aria-atomic', 'true');
+          region.setAttribute('data-allo-provenance-status', 'true');
+          region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+          document.body.appendChild(region);
+        }
+        region.textContent = '';
+        region.textContent = clean;
+      }
+    } catch (_) {}
+    return clean;
+  }
+
   function _pvStr(v) {
     if (v === null || v === undefined) return '';
     if (typeof v === 'string') return v;
@@ -941,11 +967,11 @@
         : model.reason === 'no-access-assertion' || model.reason === 'no-purpose'
           ? t('fade.no_access', 'A support history is only opened deliberately, with a stated purpose.')
           : t('fade.unavailable', 'No support history is available here.');
-      return h('p', { 'data-allo-provenance': 'true', role: 'status', style: { fontSize: '0.8rem', color: '#475569' } }, why);
+      return h('p', { 'data-allo-provenance': 'true', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { fontSize: '0.8rem', color: '#475569' } }, why);
     }
     var supports = Array.isArray(model.supports) ? model.supports : [];
     if (!supports.length) {
-      return h('p', { 'data-allo-provenance': 'true', role: 'status', style: { fontSize: '0.8rem', color: '#475569' } }, [
+      return h('p', { 'data-allo-provenance': 'true', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { fontSize: '0.8rem', color: '#475569' } }, [
         h('span', { key: 'a' }, t('fade.none_recorded', 'No supports were recorded in these sessions. ')),
         h('span', { key: 'b' }, model.coverage)
       ]);
@@ -1279,7 +1305,11 @@
         h('p', { className: 'text-xs mt-1 font-semibold' }, model.useOurSupports),
         h('button', {
           type: 'button',
-          onClick: function () { setOpen(!isOpen); },
+          onClick: function () {
+            var nextOpen = !isOpen;
+            setOpen(nextOpen);
+            _announceProvenanceStatus(nextOpen ? t('work_story.details_shown', 'Work Story details shown.') : t('work_story.details_hidden', 'Work Story details hidden.'));
+          },
           'aria-expanded': isOpen ? 'true' : 'false',
           className: 'mt-2 min-h-11 inline-flex items-center px-2 text-xs underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'
         }, isOpen ? t('work_story.hide', 'Hide the details') : t('work_story.show', 'See everything in it')),
@@ -1357,6 +1387,7 @@
         onClick: function () {
           if (id !== 'audio') stopSpeech();
           set(function (prev) { return Object.assign({}, prev, { mode: id, speaking: id === 'audio' ? prev.speaking : false, speechNotice: '' }); });
+          _announceProvenanceStatus(t('checkpoint.mode_changed', 'Response mode changed to ' + label));
         },
         'aria-pressed': s.mode === id ? 'true' : 'false',
         className: 'min-h-11 text-xs px-3 py-2 rounded border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (s.mode === id ? 'bg-indigo-100 border-indigo-400 text-indigo-950 font-semibold' : 'bg-white border-slate-300 text-slate-800')
@@ -1438,7 +1469,7 @@
                 'aria-pressed': s.speaking ? 'true' : 'false',
                 className: 'min-h-11 text-xs px-3 py-2 rounded border border-slate-300 bg-white text-slate-900 mb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-60'
               }, s.speaking ? t('checkpoint.listening', '🔴 Listening — click to stop') : (speechSupported ? t('checkpoint.speak_to_text', '🎤 Speak your answer (it becomes text you can edit)') : t('checkpoint.speech_unavailable', '🎤 Voice dictation unavailable in this browser'))) : null,
-              s.speechNotice ? h('p', { role: 'status', className: 'text-xs text-slate-700 mb-1' }, s.speechNotice) : null,
+              s.speechNotice ? h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', className: 'text-xs text-slate-700 mb-1' }, s.speechNotice) : null,
               h('textarea', {
                 value: s.text,
                 onChange: function (e) { var v = e.target.value; set(function (prev) { return Object.assign({}, prev, { text: v }); }); },
@@ -1453,12 +1484,12 @@
         // authorship — do not add one here.
         h('button', {
           type: 'button',
-          onClick: function () { stopSpeech(); onAnswer(s.mode === 'choice' ? s.choice : s.text, s.mode); },
+          onClick: function () { stopSpeech(); _announceProvenanceStatus(t('checkpoint.answer_submitted', 'Check-in answer submitted.')); onAnswer(s.mode === 'choice' ? s.choice : s.text, s.mode); },
           className: 'min-h-11 text-xs px-3 py-2 rounded bg-indigo-600 text-white font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-1'
         }, t('checkpoint.answer', 'Answer')),
-        h('button', { type: 'button', onClick: function () { stopSpeech(); onDefer(); }, className: 'min-h-11 text-xs px-3 py-2 rounded border border-slate-300 bg-white text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' },
+        h('button', { type: 'button', onClick: function () { stopSpeech(); _announceProvenanceStatus(t('checkpoint.deferred', 'Check-in deferred for later.')); onDefer(); }, className: 'min-h-11 text-xs px-3 py-2 rounded border border-slate-300 bg-white text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' },
           t('checkpoint.later', 'I’ll come back to this')),
-        h('button', { type: 'button', onClick: function () { stopSpeech(); onMisfit(); }, className: 'min-h-11 text-xs px-3 py-2 rounded border border-slate-300 bg-white text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' },
+        h('button', { type: 'button', onClick: function () { stopSpeech(); _announceProvenanceStatus(t('checkpoint.misfit_reported', 'Check-in marked as not fitting your work.')); onMisfit(); }, className: 'min-h-11 text-xs px-3 py-2 rounded border border-slate-300 bg-white text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' },
           t('checkpoint.misfit', 'This question doesn’t fit my work'))
       ),
       h('p', { className: 'text-xs mt-2 text-slate-700' },
@@ -1490,7 +1521,11 @@
       h('div', { style: { fontSize: '0.85rem', color: '#1e293b', marginTop: 4 } }, model.summaryLine),
       h('button', {
         type: 'button',
-        onClick: function () { setOpen(!isOpen); },
+        onClick: function () {
+          var nextOpen = !isOpen;
+          setOpen(nextOpen);
+          _announceProvenanceStatus(nextOpen ? 'Process audit details expanded.' : 'Process audit details collapsed.');
+        },
         'aria-expanded': isOpen ? 'true' : 'false',
         style: { marginTop: 6, fontSize: '0.78rem', textDecoration: 'underline', background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#475569' }
       }, isOpen ? 'Hide details' : 'See how this work came together'),
@@ -1536,6 +1571,7 @@
   if (typeof GLOBAL.AlloModules !== 'object') GLOBAL.AlloModules = null;
   GLOBAL.AlloModules = GLOBAL.AlloModules || {};
   var PROVENANCE_API = Object.freeze({
+    announceStatus: _announceProvenanceStatus,
     ProcessPanel: ProcessPanel,
     CheckpointPanel: CheckpointPanel,
     buildCheckpointChoices: buildCheckpointChoices,

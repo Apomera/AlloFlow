@@ -13,7 +13,7 @@ function walk(node, predicate, matches = []) {
 
 function challenge(seed, choice) {
   let state = {
-    tab: 'navigate', challengeActive: true, challengeEnergy: 50,
+    tab: 'journey', challengeActive: true, challengeEnergy: 50,
     challengeDistRemaining: 1000, challengeFlockSize: 50,
     challengeChoices: { scenario: 'A migration decision.', choices: [choice] }, ...seed
   };
@@ -54,7 +54,7 @@ describe('Migration challenge modeled outcomes', () => {
     expect(ui.state.challengeFlockSize).toBe(0);
     expect(ui.state.challengeComplete).toBe(true);
     expect(ui.state.challengeLog[0].flock).toBe(0);
-    expect(ui.draw()).toContain('Too many birds were lost.');
+    expect(ui.draw()).toContain('Too many geese were lost.');
     expect(ui.award).not.toHaveBeenCalled();
   });
 
@@ -63,7 +63,7 @@ describe('Migration challenge modeled outcomes', () => {
     ui.choose();
     expect(ui.state.challengeDistRemaining).toBe(0);
     expect(ui.state.challengeFlockSize).toBe(0);
-    expect(ui.draw()).toContain('Migration Failed');
+    expect(ui.draw()).toContain('The flock did not make it this time');
     expect(ui.draw()).not.toContain('Migration Complete!');
     expect(ui.award).not.toHaveBeenCalled();
   });

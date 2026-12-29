@@ -1,0 +1,28 @@
+name: Accessibility barrier
+description: Report something that was hard to read, understand, navigate or operate.
+title: "[Accessibility] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** A short description is enough. No diagnosis, recording or student information is needed. Use fictional examples and omit names, files, keys and private links.
+        For suspected data exposure, [report it privately](https://github.com/Apomera/AlloFlow/security/policy).
+  - type: input
+    id: task
+    attributes:
+      label: Which screen or file were you using, and what was your goal?
+      placeholder: I wanted to hear the headings in an exported lesson.
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: Where did you get stuck?
+      description: Describe the action, what you saw or heard, and what would have helped. Mention if you could continue.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: How were you using AlloFlow? (optional)
+      description: Include anything relevant, such as keyboard commands, zoom, theme, browser, device, file reader or assistive technology and version.

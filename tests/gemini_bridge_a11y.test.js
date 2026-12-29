@@ -23,10 +23,12 @@ describe('Gemini Bridge WCAG dialog behavior', () => {
 
   it('uses explicit non-submit types for every button', () => {
     const jsxButtons = source.match(/<button\b[\s\S]*?>/g) || [];
-    // 39 = 32 + Face-to-face, Retry send, View message, Clear confirm, Clear cancel, Undo, student Play message (2026-11-29).
-    expect(jsxButtons).toHaveLength(39);
+    // Includes Start typing, the device selector and the separate family Copy and Download buttons.
+    expect(jsxButtons).toHaveLength(43);
     for (const button of jsxButtons) expect(button).toContain('type="button"');
-    expect(source.match(/React\.createElement\('button', \{ type: 'button'/g)).toHaveLength(8);
+    const createdButtons = source.match(/React\.createElement\('button', \{[^}]+/g) || [];
+    expect(createdButtons).toHaveLength(7);
+    for (const button of createdButtons) expect(button).toContain("type: 'button'");
   });
 
   it('announces generation and names both microphone toggles', () => {

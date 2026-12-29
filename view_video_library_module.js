@@ -423,6 +423,30 @@ function VideoLibraryOverlay({ onClose, t }) {
       if (trapStack && trapStack[trapStack.length - 1] !== trap) return;
       if (e.key === "Escape") {
         if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === "SELECT") {
+          try {
+            if (typeof activeEl.matches === "function" && activeEl.matches(":open")) return;
+          } catch (_) {
+          }
+        }
+        const openDetails = Array.from(dialog.querySelectorAll("details[open]"));
+        if (openDetails.length > 0) {
+          const targetDet = activeEl && typeof activeEl.closest === "function" && activeEl.closest("details[open]") || openDetails[openDetails.length - 1];
+          if (targetDet && dialog.contains(targetDet)) {
+            targetDet.open = false;
+            const summary = targetDet.querySelector(":scope > summary") || targetDet.querySelector("summary");
+            if (summary && typeof summary.focus === "function") {
+              try {
+                summary.focus();
+              } catch (_) {
+              }
+            }
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+        }
         e.preventDefault();
         e.stopPropagation();
         if (typeof onCloseRef.current === "function") onCloseRef.current();
@@ -501,6 +525,37 @@ function VideoLibraryOverlay({ onClose, t }) {
     };
   }, []);
   const active = VIDEO_CATALOG.filter((v) => v.id === activeId)[0] || null;
+  const handleGroupArrowKeyDown = (e, itemSelector, orientation) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    const key = e.key;
+    const allowH = orientation !== "vertical";
+    const allowV = orientation !== "horizontal";
+    if (key !== "Home" && key !== "End" && !(allowH && (key === "ArrowRight" || key === "ArrowLeft")) && !(allowV && (key === "ArrowDown" || key === "ArrowUp"))) return;
+    const container = e.currentTarget;
+    const items = Array.from(container.querySelectorAll(itemSelector)).filter((el) => !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+    if (items.length < 2) return;
+    const current = e.target?.closest?.(itemSelector);
+    const idx = items.indexOf(current);
+    if (idx < 0) return;
+    let isRtl = false;
+    try {
+      isRtl = typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(container).direction === "rtl" || typeof document !== "undefined" && (document.documentElement?.dir === "rtl" || document.body?.dir === "rtl");
+    } catch (_) {
+    }
+    const hNext = isRtl ? "ArrowLeft" : "ArrowRight";
+    const hPrev = isRtl ? "ArrowRight" : "ArrowLeft";
+    let nextIdx = idx;
+    if (allowH && key === hNext || allowV && key === "ArrowDown") nextIdx = (idx + 1) % items.length;
+    else if (allowH && key === hPrev || allowV && key === "ArrowUp") nextIdx = (idx - 1 + items.length) % items.length;
+    else if (key === "Home") nextIdx = 0;
+    else if (key === "End") nextIdx = items.length - 1;
+    else return;
+    e.preventDefault();
+    try {
+      items[nextIdx].focus();
+    } catch (_) {
+    }
+  };
   const renderPlayer = (video) => {
     if (failed[video.id]) {
       return /* @__PURE__ */ React.createElement("div", { className: "rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" }, /* @__PURE__ */ React.createElement("p", { className: "flex items-center gap-2 font-bold" }, /* @__PURE__ */ React.createElement(AlertTriangle, { size: 16, "aria-hidden": "true" }), bt(tr("video_library.unavailable_title", "This video could not be loaded"))), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed" }, bt(tr("video_library.unavailable_body", "It may not have finished uploading, or this device is offline. Videos stream directly from AlloFlow and are not stored inside the app."))), /* @__PURE__ */ React.createElement(
@@ -537,43 +592,65 @@ function VideoLibraryOverlay({ onClose, t }) {
           label: tr("video_library.captions_track", "Captions")
         }
       )
-    ), /* @__PURE__ */ React.createElement("div", { "data-video-library-controls": "true", "data-help-key": "video_library_controls", className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tr("video_library.skip_controls_group", "Skip playback time") }, /* @__PURE__ */ React.createElement(
-      "button",
+    ), /* @__PURE__ */ React.createElement("div", { "data-video-library-controls": "true", "data-help-key": "video_library_controls", className: "mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2" }, /* @__PURE__ */ React.createElement(
+      "div",
       {
-        type: "button",
-        "data-video-library-rewind": "true",
-        onClick: () => jumpVideoSeconds(-10),
-        "aria-label": tr("video_library.rewind_10s_aria", "Rewind 10 seconds"),
-        className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
+        className: "flex flex-wrap items-center gap-1.5",
+        role: "group",
+        "data-video-library-skip-group": "true",
+        "aria-label": tr("video_library.skip_controls_group", "Skip playback time"),
+        onKeyDown: (e) => handleGroupArrowKeyDown(e, "button", "horizontal")
       },
-      "\u21BA 10s"
-    ), /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        type: "button",
-        "data-video-library-forward": "true",
-        onClick: () => jumpVideoSeconds(10),
-        "aria-label": tr("video_library.forward_10s_aria", "Skip forward 10 seconds"),
-        className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
-      },
-      "10s \u21BB"
-    )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5", role: "group", "aria-label": tr("video_library.playback_speed_group", "Playback speed") }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-slate-700" }, tr("video_library.speed_label", "Speed:")), [0.75, 1, 1.25, 1.5].map((rate) => {
-      const selected = playbackRate === rate;
-      return /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement(
         "button",
         {
-          key: rate,
           type: "button",
-          "data-video-library-speed": String(rate),
-          "aria-pressed": selected,
-          "aria-label": tr("video_library.speed_aria", "Playback speed {rate}x").replace("{rate}", String(rate)),
-          onClick: () => setPlaybackRate(rate),
-          className: "min-h-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (selected ? "border-indigo-700 bg-indigo-700 text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100")
+          "data-video-library-rewind": "true",
+          onClick: () => jumpVideoSeconds(-10),
+          "aria-label": tr("video_library.rewind_10s_aria", "Rewind 10 seconds"),
+          className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
         },
-        rate,
-        "\xD7"
-      );
-    }))), video.silent && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, bt(tr("video_library.silent_note", "This video has no narration or soundtrack, so there is nothing to caption. The full on-screen text is below."))));
+        "\u21BA 10s"
+      ),
+      /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-video-library-forward": "true",
+          onClick: () => jumpVideoSeconds(10),
+          "aria-label": tr("video_library.forward_10s_aria", "Skip forward 10 seconds"),
+          className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
+        },
+        "10s \u21BB"
+      )
+    ), /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        className: "flex flex-wrap items-center gap-1.5",
+        role: "group",
+        "data-video-library-speed-group": "true",
+        "aria-label": tr("video_library.playback_speed_group", "Playback speed"),
+        onKeyDown: (e) => handleGroupArrowKeyDown(e, "button", "horizontal")
+      },
+      /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-slate-700" }, tr("video_library.speed_label", "Speed:")),
+      [0.75, 1, 1.25, 1.5].map((rate) => {
+        const selected = playbackRate === rate;
+        return /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            key: rate,
+            type: "button",
+            "data-video-library-speed": String(rate),
+            "aria-pressed": selected,
+            "aria-label": tr("video_library.speed_aria", "Playback speed {rate}x").replace("{rate}", String(rate)),
+            onClick: () => setPlaybackRate(rate),
+            className: "min-h-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (selected ? "border-indigo-700 bg-indigo-700 text-white" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100")
+          },
+          rate,
+          "\xD7"
+        );
+      })
+    )), video.silent && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs text-slate-600" }, bt(tr("video_library.silent_note", "This video has no narration or soundtrack, so there is nothing to caption. The full on-screen text is below."))));
   };
   return /* @__PURE__ */ React.createElement(
     "div",
@@ -621,37 +698,54 @@ function VideoLibraryOverlay({ onClose, t }) {
         },
         /* @__PURE__ */ React.createElement(X, { size: 20, "aria-hidden": "true" })
       ))),
-      /* @__PURE__ */ React.createElement("div", { className: "custom-scrollbar flex-1 overflow-y-auto overscroll-contain p-5" }, /* @__PURE__ */ React.createElement("p", { className: "mb-4 text-xs leading-relaxed text-slate-600" }, bt(tr("video_library.intro", "Videos stream directly from AlloFlow with no third-party platform, no account, no cookies, and nothing recorded about what you watch."))), VIDEO_CATALOG.length > 1 && /* @__PURE__ */ React.createElement("div", { className: "mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2" }, VIDEO_CATALOG.map((video) => /* @__PURE__ */ React.createElement(
-        "button",
+      /* @__PURE__ */ React.createElement("div", { className: "custom-scrollbar flex-1 overflow-y-auto overscroll-contain p-5" }, /* @__PURE__ */ React.createElement("p", { className: "mb-4 text-xs leading-relaxed text-slate-600" }, bt(tr("video_library.intro", "Videos stream directly from AlloFlow with no third-party platform, no account, no cookies, and nothing recorded about what you watch."))), VIDEO_CATALOG.length > 1 && /* @__PURE__ */ React.createElement(
+        "div",
         {
-          key: video.id,
-          type: "button",
-          onClick: () => setActiveId(video.id),
-          "aria-pressed": activeId === video.id,
-          className: "min-h-11 rounded-lg border p-3 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (activeId === video.id ? "border-indigo-400 bg-indigo-50" : "border-slate-200 bg-white hover:border-indigo-300")
+          className: "mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2",
+          "data-video-library-catalog": "true",
+          onKeyDown: (e) => handleGroupArrowKeyDown(e, "button", "both")
         },
-        /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement(PlayCircle, { size: 15, className: "shrink-0 text-indigo-600", "aria-hidden": "true" }), tr("video_library.item_" + video.id.replace(/-/g, "_") + "_title", video.title)),
-        /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs text-slate-600" }, formatDuration(video.durationSec))
-      ))), active && /* @__PURE__ */ React.createElement("div", null, VIDEO_CATALOG.length > 1 && /* @__PURE__ */ React.createElement("h3", { className: "mb-1 text-sm font-bold text-slate-800" }, tr("video_library.item_" + active.id.replace(/-/g, "_") + "_title", active.title)), /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-xs text-slate-600" }, formatDuration(active.durationSec), active.blurb ? /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 ", bt(tr("video_library.item_" + active.id.replace(/-/g, "_") + "_blurb", active.blurb))) : ""), renderPlayer(active), active.transcript && active.transcript.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-help-key": "video_library_transcript", className: "mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer select-none py-2 text-sm font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600" }, tr("video_library.transcript", "Text version")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap items-center gap-2" }, hasSpeechBackend && /* @__PURE__ */ React.createElement(
-        "button",
+        VIDEO_CATALOG.map((video) => /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            key: video.id,
+            type: "button",
+            onClick: () => setActiveId(video.id),
+            "aria-pressed": activeId === video.id,
+            className: "min-h-11 rounded-lg border p-3 text-start transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (activeId === video.id ? "border-indigo-400 bg-indigo-50" : "border-slate-200 bg-white hover:border-indigo-300")
+          },
+          /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm font-bold text-slate-800" }, /* @__PURE__ */ React.createElement(PlayCircle, { size: 15, className: "shrink-0 text-indigo-600", "aria-hidden": "true" }), tr("video_library.item_" + video.id.replace(/-/g, "_") + "_title", video.title)),
+          /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs text-slate-600" }, formatDuration(video.durationSec))
+        ))
+      ), active && /* @__PURE__ */ React.createElement("div", null, VIDEO_CATALOG.length > 1 && /* @__PURE__ */ React.createElement("h3", { className: "mb-1 text-sm font-bold text-slate-800" }, tr("video_library.item_" + active.id.replace(/-/g, "_") + "_title", active.title)), /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-xs text-slate-600" }, formatDuration(active.durationSec), active.blurb ? /* @__PURE__ */ React.createElement(React.Fragment, null, " \xB7 ", bt(tr("video_library.item_" + active.id.replace(/-/g, "_") + "_blurb", active.blurb))) : ""), renderPlayer(active), active.transcript && active.transcript.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-help-key": "video_library_transcript", className: "mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 cursor-pointer select-none py-2 text-sm font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600" }, tr("video_library.transcript", "Text version")), /* @__PURE__ */ React.createElement(
+        "div",
         {
-          type: "button",
-          "data-video-library-listen": "true",
-          "aria-pressed": isSpeakingTranscript,
-          onClick: () => toggleListenTranscript(active.transcript),
-          className: "min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (isSpeakingTranscript ? "border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800" : "border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100")
+          className: "mt-2 flex flex-wrap items-center gap-2",
+          "data-video-library-transcript-actions": "true",
+          onKeyDown: (e) => handleGroupArrowKeyDown(e, "button", "horizontal")
         },
-        isSpeakingTranscript ? tr("video_library.stop_transcript", "\u23F9 Stop") : tr("video_library.listen_transcript", "\u{1F50A} Listen to text version")
-      ), /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          type: "button",
-          "data-video-library-copy": "true",
-          onClick: () => copyTranscriptText(active.transcript),
-          className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
-        },
-        transcriptCopied ? tr("video_library.copied_transcript", "\u2713 Copied") : tr("video_library.copy_transcript", "\u{1F4CB} Copy text")
-      )), /* @__PURE__ */ React.createElement("ol", { className: "mt-2 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-slate-600" }, active.transcript.map((line, i) => /* @__PURE__ */ React.createElement("li", { key: "tr-" + i }, bt(line)))))))
+        hasSpeechBackend && /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            "data-video-library-listen": "true",
+            "aria-pressed": isSpeakingTranscript,
+            onClick: () => toggleListenTranscript(active.transcript),
+            className: "min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 " + (isSpeakingTranscript ? "border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800" : "border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100")
+          },
+          isSpeakingTranscript ? tr("video_library.stop_transcript", "\u23F9 Stop") : tr("video_library.listen_transcript", "\u{1F50A} Listen to text version")
+        ),
+        /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            "data-video-library-copy": "true",
+            onClick: () => copyTranscriptText(active.transcript),
+            className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
+          },
+          transcriptCopied ? tr("video_library.copied_transcript", "\u2713 Copied") : tr("video_library.copy_transcript", "\u{1F4CB} Copy text")
+        )
+      ), /* @__PURE__ */ React.createElement("ol", { className: "mt-2 list-decimal space-y-1.5 ps-5 text-xs leading-relaxed text-slate-600" }, active.transcript.map((line, i) => /* @__PURE__ */ React.createElement("li", { key: "tr-" + i }, bt(line)))))))
     )
   );
 }

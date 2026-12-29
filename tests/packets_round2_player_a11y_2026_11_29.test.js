@@ -543,7 +543,7 @@ describe('5. Life Skills timetable and calendar: one tab stop each, moved in wit
   const tabStops = (root) => [...root.querySelectorAll('[tabindex="0"]')];
   const AXE_RULES = ['aria-allowed-attr', 'aria-required-children', 'aria-required-parent', 'aria-roles', 'aria-valid-attr', 'aria-valid-attr-value', 'td-headers-attr', 'th-has-data-cells', 'scope-attr-valid'];
   const axeOn = async (t, node) => {
-    t.win.eval(readFileSync(path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8'));
+    t.win.eval(readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'));
     const results = await t.win.axe.run(node, { runOnly: { type: 'rule', values: AXE_RULES } });
     // The rules did look at the grid (a run that checked nothing would also report no violations).
     expect(results.passes.map((p) => p.id)).toEqual(expect.arrayContaining(['aria-allowed-attr', 'aria-required-children']));

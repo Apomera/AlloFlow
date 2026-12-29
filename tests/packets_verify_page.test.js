@@ -874,8 +874,8 @@ describe('the pages as files', () => {
 
   it('say "AI" only to say that none runs here', () => {
     const allowed = { [PAGE]: ['This page runs without AI.', 'This page runs without AI.', 'Runs without AI.'], [GUIDE]: ['This page runs without AI.',
-      // 2026-11-16 (updated 2026-12-07 Wave 164; 2026-12-12 pilot-readiness audit): the guide names the TWO pages that use AI (packets-voice.html and packets-read-along.html), both voice engines (Kokoro English + Piper Read-Along non-English), and all CSP hosts (alloflow-cdn.pages.dev + huggingface.co, *.huggingface.co and *.hf.co).
-      "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro for English, about 88 MB, or Piper in Read-Along for Arabic, Chinese, French, German, Portuguese, Spanish, Swahili and Vietnamese) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device.",
+      // 2026-12-28 (Wave 4): discloses all 4 local bundled Heart Fast ONNX pages (zero HF calls on AAC & Vocab).
+      "Four pages of this site offer optional on-device computer-voice synthesis (AI): Make recordings with a computer voice (packets-voice.html), Make a read-along (packets-read-along.html), AAC Boards (packets-aac.html), and Vocabulary (packets-vocab.html) all include optional local bundled Heart Fast ONNX voice synthesis that runs 100% offline with zero Hugging Face or external calls (packets-aac.html and packets-vocab.html enforce strict zero-external-host connect-src 'self' blob: and 'wasm-unsafe-eval').",
       // 2026-12-07: one more sentence holds the word, and says there is none: Dynamic practice (Word Sounds) teaches from fixed text and recordings in the file.
       'Dynamic check in phonics and sound practice needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file.', // 2026-12-09: Dynamic check name (owner)
       'Runs without AI.'] };
@@ -935,7 +935,9 @@ describe('the pages as files', () => {
     for (const file of [CORE, SCRIPT, STYLES]) expect(read(file), file).not.toContain(NAME);
     // Only what packets.css lacks: the colors and the fonts are its own, used by name. Outside the print sheet no color is written out.
     const css = read(STYLES);
-    expect(css).not.toMatch(/:root|--[\w-]+\s*:/);
+    // 2026-12-28 (Wave 4): packets-verify.css defines 0 custom properties and 0 bare :root blocks; :root[data-udl-*] / :root:not([data-udl-*]) theme selectors consume packets.css tokens only.
+    expect(css).not.toMatch(/--[\w-]+\s*:/);
+    expect(css).not.toMatch(/:root\s*\{/);
     expect(css.match(/font-family:[^;]+;/g).every((rule) => rule === 'font-family: var(--mono);')).toBe(true);
     const screen = css.slice(0, css.indexOf('@media print'));
     expect(screen.match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();
@@ -1009,7 +1011,7 @@ describe('the guide for school IT', () => {
     // 2026-11-13 (teacher-journey pass) & 2026-11-27 (Item 2.5): the bridge of Open a practice file or check, said plainly,
     // and true of packets-open.js: a sandbox with scripts and downloads only (no allow-same-origin), and three kinds of message
     // (saved place, results file, and opt-in end-of-activity score summary).
-    expect(flow[2]).toBe("The student opens the file in a browser. The student's place, answers and the time on each item are kept in that browser's local storage, on that device. "
+    expect(flow[2]).toBe("The student opens the file in a browser. Most practice files keep the student's place, answers and time on that device in the browser's local storage. Reading starters and weekly practice in kit 3.2 use the open tab and a private pause file instead. "
       + 'On a phone or tablet the student opens it on Open a practice file or check (packets-open.html). There the file runs walled off in a sandboxed frame, on an origin of its own, '
       + 'so it cannot read anything else this site keeps. It passes that page only three things, by postMessage: its own progress, which the page keeps in the browser\'s storage '
       + 'for this site; its results file, which the page saves to the device; and, only if the student turned on "Keep my scores on this device", a short end-of-activity score summary under their code name. On phones and tablets that support the device share sheet, Open a practice file or check also offers '
@@ -1049,6 +1051,7 @@ describe('the guide for school IT', () => {
     }
     expect(F.mailbox.split('http').length - 1).toBeGreaterThan(1);
     // The name of the saved place, as the guide spells it, is the name a file uses.
+    expect(steps[6]).toContain('Reopen the activity in a new tab. It should start fresh.');
     expect(steps[6]).toContain('There is one key, named alloflow-take-home: then the packet id, a colon and the version.');
     const m = manifestOf(F.practice);
     expect(m.stores[0].key).toBe('alloflow-take-home:' + m.packet.id + ':' + m.packet.version);
@@ -1084,13 +1087,14 @@ describe('the guide for school IT', () => {
       + 'The start and finish times from the device clock, with its offset from UTC, '
       + 'and a random session number. A check also records the seconds the page was hidden, the try number, and whether the page was left for more than 3 seconds, reloaded, '
       + 'or had its clock set back. Listening choices inside a file (voice speed and spoken directions) stay on the device and are not written to the results file. Nothing else: no email address, no account, no details of the device or the browser, no location.');
-    expect(fact['Where it is stored']).toBe("In the browser's local storage on the student's device, and in any results file the student saves. "
+    expect(fact['Where it is stored']).toBe("Most practice files use local storage in the browser and any results file the student saves. The 3.2 reading kit keeps group plans, observations and active reading practice in the open tab. Save files to keep work. A Reading-pause JSON file contains a code, answers, time and help in plain text. A code helps match work to the reader. Anyone with access to the file can read it. "
       + 'In Shared-Device Station Mode, up to 15 encrypted QR codes are kept in tab memory only and are never written to browser storage; closing the tab clears the deck. '
       // 2026-12-13 (311a3ff572): and the opt-in offline launcher (packets-open-sw.js), which keeps the page's own files only.
       + 'On Open a practice file or check (packets-open.html), an optional device shelf (IndexedDB: alloflow-packets-shelf), an opt-in score log (local storage: alloflow-packets-progress/1), '
-      + 'and an opt-in offline launcher cache (packets-open-sw.js, caching only the 8 static shell files of packets-open.html and never student files) stay off unless turned on. '
+      + 'and an opt-in offline launcher cache (packets-open-sw.js, caching only the 9 static shell files of packets-open.html and never student files) stay off unless turned on. '
       + 'On Collect by sealed QR (packets-qr.html), scanned results stay in tab-scoped session storage (alloflow-packets-qr-collected/1) and are cleared when the tab closes or Clear list is pressed. '
-      + 'In the Offline Draw / Crop Picture Studio, drawn or cropped custom PNGs stay in local IndexedDB (alloflow-packets-my-words) only and are never uploaded.');
+      + 'In the Offline Draw / Crop Picture Studio, drawn or cropped custom PNGs stay in local IndexedDB (alloflow-packets-my-words) only and are never uploaded. '
+      + 'Across student pathway and launcher pages, optional Reading Comfort display preferences (including Slower voice at 0.85x) and unified 22-language (+ 4 RTL: Arabic, Farsi/Dari, Pashto, Urdu) selection stay off device storage until toggled, then save only in this browser under alloflow-packets-udl/1 (never sent anywhere, and erased immediately by pressing Reset).');
     expect(read('packets_station_bilingual.js')).toContain('STATION_MAX_QUEUE = 15');
     const loaderText = read('word_sounds_take_home_loader.js');
     for (const column of ["'session_id'", "'learner'", "'started_local'", "'finished_local'", "'responses'", "'tries'", "'time_ms'", "'supports'", "'flag'"]) expect(loaderText, column).toContain(column);
@@ -1193,8 +1197,8 @@ describe('the guide for school IT', () => {
       + 'It sends them the word searched for and asks them for the pictures it shows. '
       // 2026-11-12, deliberately: the vocabulary lookup page (packets-vocab-lookup.html, tests/packets_vocab_pictures.test.js).
       + 'One more page, Look up a word online (packets-vocab-lookup.html), can send one word that is not in the vocabulary word list to the Free Dictionary API (api.dictionaryapi.dev), after the teacher allows it and presses Look it up. '
-      // 2026-11-16 (updated 2026-12-07 Wave 164; 2026-12-12 pilot sync): disclose alloflow-cdn.pages.dev, Kokoro and Piper voices on Hugging Face, sandboxed Open-page mic boundary, and 14 core + 8 draft Word Sounds languages.
-      + "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro for English, about 88 MB, or Piper in Read-Along for Arabic, Chinese, French, German, Portuguese, Spanish, Swahili and Vietnamese) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device. "
+      // 2026-12-28 (Wave 4): discloses all 4 local Heart Fast ONNX pages + 2 HF-capable pages, packets_gram_audio_shards/, and unified 22-language + 4-RTL + Slower voice 0.85x.
+      + "Four pages of this site offer optional on-device computer-voice synthesis (AI): Make recordings with a computer voice (packets-voice.html), Make a read-along (packets-read-along.html), AAC Boards (packets-aac.html), and Vocabulary (packets-vocab.html) all include optional local bundled Heart Fast ONNX voice synthesis that runs 100% offline with zero Hugging Face or external calls (packets-aac.html and packets-vocab.html enforce strict zero-external-host connect-src 'self' blob: and 'wasm-unsafe-eval'). Only packets-voice.html and packets-read-along.html can also download larger voices when the teacher presses Get the voice: the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro for English, about 88 MB, or Piper in Read-Along for Arabic, Chinese, French, German, Portuguese, Spanish, Swahili and Vietnamese) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) to run on the device. "
       + 'They send no words: those hosts see only that the browser asked for the runtime and the voice. '
       // 2026-11-23: Send feedback (packets-feedback.html), the one more page that can reach an address, and what it sends.
       + "And one page, Send feedback (packets-feedback.html), sends a teacher's short feedback message to AlloFlow's feedback inbox (api.alloflow.dev), only when the teacher checks the box saying they have read it and presses Send. "
@@ -1203,12 +1207,19 @@ describe('the guide for school IT', () => {
       + 'The inbox refuses a message that still looks personal, stores no IP address, browser details or location, and deletes each message after 14 days. '
       + 'A read-along file that a teacher saves holds recordings and plays them: it runs no voice and reaches no site. '
       + 'If a teacher turns on optional Device Voice in a read-along file, it reads aloud only with a voice that runs on the device. '
-      + "If a teacher turns on optional Student Voice Practice in a read-along file (or optional Practice-mode Read-Back Mic in Grades 6–12 Comprehension), the student's microphone stays in browser memory only for local playback or on-device speech recognition and is never saved or sent; it asks for the microphone only when opened directly in a browser, not inside the sandboxed frame on Open a practice file or check (packets-open.html). "
+      + 'Optional Student Voice Practice in a read-along file and the practice-only Read-Back Mic in Grades 6–12 Comprehension can request microphone access when opened directly in a browser. '
+      + 'Open a practice file or check (packets-open.html) blocks this access in its preview. '
+      + 'A student clip stays in browser memory only, unless the student chooses Save my recording to download a local copy. '
+      + 'Guided Reading and the adult civics interview can also request microphone access for optional playback. '
+      + 'Guided Reading keeps voice out of ordinary results and sync. '
+      + 'Keep any separate voice download private. '
+      + 'The civics interview discards the clip when the student moves on and never grades speech. '
       + 'Standard practice files and checks (including scored Comprehension checks) never use the microphone. '
       // 2026-11-17: a check for the youngest students may carry a recording of its directions.
       + 'A check for the youngest students (Quantity Discrimination or Missing Number) holds a recording of its directions, made ahead of time with the same computer voice and stored on this site with the page; it plays only when the student presses Hear the directions, and the results say how often that was. '
       // 2026-12-23: pre-recorded offline narration banks for Grades 6-12 and K-12 Read-Aloud packs.
-      + 'Grades 6–12 Comprehension, Grammar, Morphology, Life Skills, Visual Math Manipulatives, STEM Labs, and Focus & UDL Toolkits likewise bundle or fetch pre-recorded narration clips generated ahead of time (static MP3/WAV files stored on this site, including packets_comp_audio_shards/, packets_gram_model_audio.js, packets_morph_context_audio.js, and packets_read_aloud_*.js) — the built student file embeds its needed clips directly as offline data: audio and runs entirely offline with no network calls when opened. '
+      + 'Grades 6–12 Comprehension, Grammar, Morphology, Life Skills, Visual Math Manipulatives, STEM Labs, and Focus & UDL Toolkits likewise bundle or fetch pre-recorded narration clips made ahead of time (static MP3/WAV files stored on this site, including packets_comp_audio_shards/, packets_pathway_book_audio/, packets_math_pathway_audio/, packets_gram_audio_shards/, packets_morph_context_audio.js, and packets_read_aloud_*.js) — the built student file embeds its needed clips directly as offline data: audio and runs entirely offline with no network calls when opened. '
+      + 'Guided Reading Pathway (packets-pathway.html), Story Trail (packets-story-trail.html) and Guided Math Pathway (packets-math-pathway.html), when included, allow optional Class Mailbox turn-in through script.google.com and script.googleusercontent.com. The District Progress Console (packets-district-console.html) allows those hosts for a district Google Apps Script service and permits local connections to localhost and 127.0.0.1 for a district hub. The first three pages can send work to the selected mailbox. The console can exchange progress records with the configured service. Check the receiving service and its storage before enabling a connection. The offline reading kit needs none of these connections. '
       + 'Every other page of this site reaches only this site. '
       // 2026-11-13 (teacher-journey pass): the device voice of a vocabulary file is only ever one that runs on the device.
       // 2026-11-23: it also plays the recordings stored in it (words, and meanings where this site has them).
@@ -1216,14 +1227,21 @@ describe('the guide for school IT', () => {
       + 'A vocabulary file plays the recordings stored in it (words, and meanings where this site has them, made ahead of time with the same computer voice) and otherwise reads aloud only with a voice that runs on the device: it does not use a voice that sends the text to a speech service. '
       + 'An AAC communication board file likewise plays only audio clips stored inside the file or a voice installed on the device, never calling a cloud voice service. '
       + 'Compile Activity (packets-compile.html) removes external web addresses, remote image links, email addresses, markup tags, and prompt metadata in the browser before writing the offline student file. '
-      + 'Optional 14-language offline home-language directions (plus 8 additional Word Sounds draft languages) are bundled static strings inside the file and call no translation API. '
+      + 'Optional 14-language offline home-language directions (plus 8 additional Word Sounds draft languages) are bundled static strings inside the file and call no translation API, alongside unified 22-language + 4-RTL (Arabic, Farsi/Dari, Pashto, Urdu) parity across Reading and Math pathways, the L1 Contrastive Phonology Lens, IEP Family Prep sheets, District Console caregiver notes, Secondary Literacy Profiles, and Reading Comfort (Slower voice 0.85x). '
       + 'Read Aloud across makers uses strictly on-device voices (localService === true) with no cloud-TTS fallback.');
     expect(read('word_sounds_take_home_loader.js')).toContain('localService === true');
     const reaches = (page) => (docOf(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
     // 2026-11-12: Open a practice file allows the class mailbox for the file it runs (and says so in the mailbox row); the page sends nothing.
     // 2026-12-13: packets-drive.html is the opt-in teacher helper that delivers saved files via the teacher's own Class Mailbox (script.google.com).
     const mailboxPages = ['packets-open.html', 'packets-class.html', 'packets-lesson.html', 'packets-drive.html'];
-    const connected = new Set([...mailboxPages, 'packets-pictures.html', 'packets-vocab-lookup.html',
+    mailboxPages.push('packets-pathway.html', 'packets-story-trail.html');
+    // The optional Guided Math page can be absent in a reading-only checkout.
+    if (pages.includes('packets-math-pathway.html')) mailboxPages.push('packets-math-pathway.html');
+    const district = 'packets-district-console.html';
+    expect(reaches(district)).toEqual(['http://localhost:*', 'http://127.0.0.1:*', 'https://script.google.com', 'https://script.googleusercontent.com']);
+    const reading = docOf('packets-reading-plan.html');
+    expect(reading.querySelector('meta[http-equiv="Content-Security-Policy"]').content.split('; ')).toEqual(expect.arrayContaining(["connect-src 'none'", "form-action 'none'"]));
+    const connected = new Set([...mailboxPages, district, 'packets-pictures.html', 'packets-vocab-lookup.html',
       'packets-voice.html', 'packets-read-along.html', 'packets-feedback.html']);
     for (const page of pages.filter(name => !connected.has(name))) expect(reaches(page), page).toEqual([]);
     // 2026-11-23: Send feedback reaches AlloFlow's feedback inbox, and nothing else.

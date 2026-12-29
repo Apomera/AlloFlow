@@ -53,11 +53,22 @@ body.is-running { overflow: hidden; }
 .run-said:empty { display: none; }
 .run-bar .btn { min-height: 2.75rem; }
 .run-bar .btn-primary { border-color: var(--bar-ink); }
-.run-close { margin-left: auto; }
+.run-close { margin-inline-start: auto; }
 .run-close.is-confirming { background: var(--accent); border-color: var(--bar-ink); color: var(--on-accent); }
 .run-bar :focus-visible { outline-color: var(--bar-ink); }
 .run-host { flex: 1 1 auto; display: flex; min-height: 0; }
 .run-frame { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: var(--surface); }
+.run-comfort { position: relative; }
+.run-comfort > summary { list-style: none; }
+.run-comfort-pop { position: absolute; inset-inline-end: 0; top: calc(100% + 0.35rem); z-index: 40; display: flex; flex-wrap: wrap; gap: 0.35rem; min-width: 15.5rem; max-width: min(22rem, 90vw); padding: 0.55rem; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 10px 26px rgb(0 0 0 / 0.18); }
+.run-comfort .udl-comfort-btn[aria-pressed="true"],
+.run-comfort .udl-comfort-btn[aria-pressed="true"]:not(:disabled):hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+:is(html[data-udl-warm="1"], html[data-udl-hc="1"]) .run-bar { background: var(--surface); color: var(--ink); border-bottom: 2px solid var(--line-strong); }
+:is(html[data-udl-warm="1"], html[data-udl-hc="1"]) .run-frame { background: var(--bg); }
+@media (forced-colors: active) {
+  .run-comfort-pop { border-color: CanvasText; }
+  .run-comfort .udl-comfort-btn[aria-pressed="true"] { outline: 2px solid Highlight; }
+}
 
 @media (min-width: 40rem) {
   .run-said { flex: 0 1 auto; order: 0; }
@@ -148,4 +159,10 @@ body.is-running { overflow: hidden; }
     outline: 3px solid Highlight;
     outline-offset: 2px;
   }
+}
+
+@media print {
+  header.top, footer.foot, .no-print, .proof, #drop-section, #drop-over, #run, .udl-comfort-bar { display: none !important; }
+  body { background: #fff; color: #000; color-scheme: light; }
+  .open-progress, .open-shelf { border-color: #000; box-shadow: none; break-inside: avoid; }
 }

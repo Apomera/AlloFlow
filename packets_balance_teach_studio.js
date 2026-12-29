@@ -16,6 +16,38 @@
   var RECHECK_GAP = 2;
   var MAX_EQUATIONS = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
 
   var PRESETS = [
     {
@@ -159,6 +191,7 @@
     var crossCount = Math.max(0, Number(o.crossCount) || 0);
     var addedCount = Math.max(0, Number(o.addedCount) || 0);
     var negative = !!o.negative;
+    var cvd = !!o.cvdPalette;
 
     if (count > 24 && !negative) {
       // Compact 10-bars + 1-chips for larger constants (up to 60)
@@ -168,9 +201,11 @@
       for (var t = 0; t < tens; t++) {
         parent.appendChild(svgEl(doc, 'rect', {
           x: cx, y: yBottom - 26, width: 32, height: 22, rx: 4,
-          fill: '#f59e0b', stroke: '#92400e', 'stroke-width': 1.4
+          fill: cvd ? OKABE_ITO.orange : '#f59e0b',
+          stroke: cvd ? '#7A4E00' : '#92400e',
+          'stroke-width': cvd ? 1.8 : 1.4
         }));
-        parent.appendChild(svgEl(doc, 'text', { x: cx + 16, y: yBottom - 11, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: '#451a03' }, '10'));
+        parent.appendChild(svgEl(doc, 'text', { x: cx + 16, y: yBottom - 11, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800, fill: cvd ? '#111111' : '#451a03' }, '10'));
         cx += 36;
       }
       for (var u = 0; u < ones; u++) {
@@ -178,11 +213,13 @@
         var uy = yBottom - 50;
         parent.appendChild(svgEl(doc, 'rect', {
           x: ux, y: uy, width: 14, height: 14, rx: 3,
-          fill: '#fbbf24', stroke: '#92400e', 'stroke-width': 1.2
+          fill: cvd ? '#F0E442' : '#fbbf24',
+          stroke: cvd ? '#7A4E00' : '#92400e',
+          'stroke-width': cvd ? 1.5 : 1.2
         }));
       }
       if (crossCount > 0) {
-        parent.appendChild(svgEl(doc, 'text', { x: x0, y: yBottom - 60, 'font-size': 12, 'font-weight': 800, fill: '#b91c1c' }, 'Cross out ' + crossCount + ' units (−' + crossCount + ')'));
+        parent.appendChild(svgEl(doc, 'text', { x: x0, y: yBottom - 60, 'font-size': 12, 'font-weight': 800, fill: cvd ? OKABE_ITO.vermillion : '#b91c1c' }, 'Cross out ' + crossCount + ' units (−' + crossCount + ')'));
       }
       return;
     }
@@ -194,19 +231,28 @@
       var x = x0 + col * 18;
       var y = yBottom - 18 - row * 18;
       var isAdded = addedCount > 0 && i >= (count - addedCount);
+      var chipFill = cvd
+        ? (negative ? '#FFF1E6' : (isAdded ? '#D6F5EB' : OKABE_ITO.orange))
+        : (negative ? '#fee2e2' : (isAdded ? '#d1fae5' : '#fbbf24'));
+      var chipStroke = cvd
+        ? (negative ? OKABE_ITO.vermillion : (isAdded ? OKABE_ITO.green : '#7A4E00'))
+        : (negative ? '#b91c1c' : (isAdded ? '#047857' : '#92400e'));
+      var chipText = cvd
+        ? (negative ? '#8C3B00' : (isAdded ? '#004D38' : '#111111'))
+        : (negative ? '#991b1b' : (isAdded ? '#065f46' : '#451a03'));
       parent.appendChild(svgEl(doc, 'rect', {
         x: x, y: y, width: 15, height: 15, rx: 3,
-        fill: negative ? '#fee2e2' : (isAdded ? '#d1fae5' : '#fbbf24'),
-        stroke: negative ? '#b91c1c' : (isAdded ? '#047857' : '#92400e'),
-        'stroke-width': isAdded ? 1.8 : 1.2,
-        'stroke-dasharray': negative ? '3 2' : ''
+        fill: chipFill,
+        stroke: chipStroke,
+        'stroke-width': isAdded ? (cvd ? 2.2 : 1.8) : (cvd ? 1.6 : 1.2),
+        'stroke-dasharray': negative ? '3 2' : (cvd && isAdded ? '4 1.5' : '')
       }));
       parent.appendChild(svgEl(doc, 'text', {
         x: x + 7.5, y: y + 11.5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800,
-        fill: negative ? '#991b1b' : (isAdded ? '#065f46' : '#451a03')
-      }, negative ? '−' : '1'));
+        fill: chipText
+      }, negative ? '−' : (cvd && isAdded ? '+' : '1')));
       if (crossCount > 0 && i >= (count - crossCount)) {
-        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 17, x2: x + 17, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.2 }));
+        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 17, x2: x + 17, y2: y - 2, stroke: cvd ? OKABE_ITO.vermillion : '#b91c1c', 'stroke-width': cvd ? 2.5 : 2.2 }));
       }
     }
   }
@@ -215,30 +261,33 @@
     var o = opts || {};
     var showInverse = stage === 'inverse';
     var revealAnswer = !!o.revealAnswer;
+    var cvd = isCvdActive(doc, o);
     var W = 640, H = 278;
 
-    var svg = svgEl(doc, 'svg', {
+    var svgAttrs = {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'bs-visual-svg',
       role: 'img',
       'aria-label': 'Balance scale diagram for ' + prob.displayEq + (showInverse ? ' showing equal inverse operations on both pans' : '')
-    });
+    };
+    if (cvd) svgAttrs['data-cvd-palette'] = 'okabe-ito';
+    var svg = svgEl(doc, 'svg', svgAttrs);
 
-    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: cvd ? OKABE_ITO.blue : '#cbd5e1', 'stroke-width': cvd ? 2 : 1.5 }));
 
     // Fulcrum & level beam
-    svg.appendChild(svgEl(doc, 'polygon', { points: '320,176 286,228 354,228', fill: '#124e45' }));
+    svg.appendChild(svgEl(doc, 'polygon', { points: '320,176 286,228 354,228', fill: cvd ? OKABE_ITO.blue : '#124e45' }));
     svg.appendChild(svgEl(doc, 'line', { x1: 68, y1: 176, x2: 572, y2: 176, stroke: '#0f172a', 'stroke-width': 6, 'stroke-linecap': 'round' }));
-    svg.appendChild(svgEl(doc, 'circle', { cx: 320, cy: 176, r: 16, fill: '#eef6f3', stroke: '#124e45', 'stroke-width': 2.5 }));
-    svg.appendChild(svgEl(doc, 'text', { x: 320, y: 182, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: '#124e45' }, '='));
+    svg.appendChild(svgEl(doc, 'circle', { cx: 320, cy: 176, r: 16, fill: cvd ? '#E6F4FA' : '#eef6f3', stroke: cvd ? OKABE_ITO.blue : '#124e45', 'stroke-width': 2.5 }));
+    svg.appendChild(svgEl(doc, 'text', { x: 320, y: 182, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: cvd ? '#004C7A' : '#124e45' }, '='));
 
-    // Left & Right pan plates
-    svg.appendChild(svgEl(doc, 'rect', { x: 46, y: 164, width: 244, height: 10, rx: 5, fill: '#334155' }));
-    svg.appendChild(svgEl(doc, 'rect', { x: 350, y: 164, width: 244, height: 10, rx: 5, fill: '#334155' }));
+    // Left & Right pan plates (distinct stroke pattern when CVD active so pans never rely on color alone)
+    svg.appendChild(svgEl(doc, 'rect', { x: 46, y: 164, width: 244, height: 10, rx: 5, fill: cvd ? '#004C7A' : '#334155', stroke: cvd ? OKABE_ITO.blue : 'none', 'stroke-width': cvd ? 1.5 : 0 }));
+    svg.appendChild(svgEl(doc, 'rect', { x: 350, y: 164, width: 244, height: 10, rx: 5, fill: cvd ? '#7A3200' : '#334155', stroke: cvd ? OKABE_ITO.vermillion : 'none', 'stroke-width': cvd ? 1.5 : 0, 'stroke-dasharray': cvd ? '6 2' : '' }));
 
     // Column labels
-    svg.appendChild(svgEl(doc, 'text', { x: 168, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#124e45' }, 'Left Pan'));
-    svg.appendChild(svgEl(doc, 'text', { x: 472, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#1d4ed8' }, 'Right Pan'));
+    svg.appendChild(svgEl(doc, 'text', { x: 168, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: cvd ? OKABE_ITO.blue : '#124e45' }, 'Left Pan'));
+    svg.appendChild(svgEl(doc, 'text', { x: 472, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: cvd ? OKABE_ITO.vermillion : '#1d4ed8' }, 'Right Pan'));
 
     // Action badge above each pan when showing inverse move
     if (showInverse) {
@@ -246,8 +295,14 @@
         ? ('− ' + prob.b + ' on BOTH pans')
         : (prob.b < 0 ? ('+ ' + (-prob.b) + ' on BOTH pans') : ('÷ ' + prob.a + ' equal groups'));
       [168, 472].forEach(function (bx) {
-        svg.appendChild(svgEl(doc, 'rect', { x: bx - 78, y: 34, width: 156, height: 22, rx: 11, fill: '#d1fae5', stroke: '#047857', 'stroke-width': 1.2 }));
-        svg.appendChild(svgEl(doc, 'text', { x: bx, y: 49, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: '#065f46' }, badge));
+        svg.appendChild(svgEl(doc, 'rect', {
+          x: bx - 78, y: 34, width: 156, height: 22, rx: 11,
+          fill: cvd ? '#E6F4FA' : '#d1fae5',
+          stroke: cvd ? OKABE_ITO.blue : '#047857',
+          'stroke-width': cvd ? 1.8 : 1.2,
+          'stroke-dasharray': cvd ? '4 2' : ''
+        }));
+        svg.appendChild(svgEl(doc, 'text', { x: bx, y: 49, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 800, fill: cvd ? '#004C7A' : '#065f46' }, badge));
       });
     }
 
@@ -259,30 +314,35 @@
       var row = Math.floor(i / 3);
       var tx = 58 + col * (xW + 6);
       var ty = 130 - row * 34;
-      svg.appendChild(svgEl(doc, 'rect', { x: tx, y: ty, width: xW, height: 28, rx: 6, fill: '#0f766e', stroke: '#115e59', 'stroke-width': 1.8 }));
+      svg.appendChild(svgEl(doc, 'rect', {
+        x: tx, y: ty, width: xW, height: 28, rx: 6,
+        fill: cvd ? OKABE_ITO.blue : '#0f766e',
+        stroke: cvd ? '#003B5C' : '#115e59',
+        'stroke-width': cvd ? 2.2 : 1.8
+      }));
       svg.appendChild(svgEl(doc, 'text', { x: tx + xW / 2, y: ty + 19, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: '#ffffff' }, 'x'));
     }
 
     // Constant b on Left Pan (placed to the right of x tiles)
     var bX0 = xCount >= 3 ? 192 : (58 + xCount * (xW + 6) + 10);
     if (prob.b > 0) {
-      drawUnitTokens(doc, svg, Math.min(bX0, 174), 162, prob.b, { crossCount: showInverse ? prob.b : 0 });
+      drawUnitTokens(doc, svg, Math.min(bX0, 174), 162, prob.b, { crossCount: showInverse ? prob.b : 0, cvdPalette: cvd });
     } else if (prob.b < 0) {
-      drawUnitTokens(doc, svg, Math.min(bX0, 174), 162, -prob.b, { negative: true, crossCount: showInverse ? (-prob.b) : 0 });
+      drawUnitTokens(doc, svg, Math.min(bX0, 174), 162, -prob.b, { negative: true, crossCount: showInverse ? (-prob.b) : 0, cvdPalette: cvd });
     }
 
     // Right Pan contents: c unit chips (or c + |b| if adding to both sides!)
     if (prob.b > 0) {
-      drawUnitTokens(doc, svg, 366, 162, prob.c, { crossCount: showInverse ? prob.b : 0 });
+      drawUnitTokens(doc, svg, 366, 162, prob.c, { crossCount: showInverse ? prob.b : 0, cvdPalette: cvd });
     } else if (prob.b < 0 && showInverse) {
-      drawUnitTokens(doc, svg, 366, 162, prob.c + (-prob.b), { addedCount: -prob.b });
+      drawUnitTokens(doc, svg, 366, 162, prob.c + (-prob.b), { addedCount: -prob.b, cvdPalette: cvd });
     } else {
-      drawUnitTokens(doc, svg, 366, 162, prob.c);
+      drawUnitTokens(doc, svg, 366, 162, prob.c, { cvdPalette: cvd });
     }
 
     // Division equal-groups callout when a > 1 and showInverse
     if (showInverse && prob.a > 1) {
-      svg.appendChild(svgEl(doc, 'text', { x: 472, y: 196, 'text-anchor': 'middle', 'font-size': 12.2, 'font-weight': 800, fill: '#1d4ed8' },
+      svg.appendChild(svgEl(doc, 'text', { x: 472, y: 196, 'text-anchor': 'middle', 'font-size': 12.2, 'font-weight': 800, fill: cvd ? OKABE_ITO.blue : '#1d4ed8' },
         prob.axStr + ' = ' + prob.afterAddSub + '  →  split into ' + prob.a + ' equal groups' + (revealAnswer ? (' (' + prob.x + ' each)') : '')));
     }
 
@@ -295,13 +355,13 @@
 
     svg.appendChild(svgEl(doc, 'rect', {
       x: 16, y: H - 36, width: W - 32, height: 26, rx: 7,
-      fill: revealAnswer ? '#d1fae5' : (showInverse ? '#e0f2fe' : '#fef3c7'),
-      stroke: revealAnswer ? '#047857' : (showInverse ? '#0284c7' : '#d97706'),
-      'stroke-width': 1.2
+      fill: cvd ? (revealAnswer ? '#D6F5EB' : (showInverse ? '#E6F4FA' : '#FFF6DC')) : (revealAnswer ? '#d1fae5' : (showInverse ? '#e0f2fe' : '#fef3c7')),
+      stroke: cvd ? (revealAnswer ? OKABE_ITO.green : (showInverse ? OKABE_ITO.blue : OKABE_ITO.orange)) : (revealAnswer ? '#047857' : (showInverse ? '#0284c7' : '#d97706')),
+      'stroke-width': cvd ? 1.8 : 1.2
     }));
     svg.appendChild(svgEl(doc, 'text', {
       x: W / 2, y: H - 19, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700,
-      fill: revealAnswer ? '#065f46' : (showInverse ? '#0c4a6e' : '#78350f')
+      fill: cvd ? (revealAnswer ? '#004D38' : (showInverse ? '#004C7A' : '#5C3B00')) : (revealAnswer ? '#065f46' : (showInverse ? '#0c4a6e' : '#78350f'))
     }, bannerText));
 
     return svg;
@@ -478,6 +538,7 @@
     var list = Array.isArray(equations) ? equations : [];
     var title = cleanStr(o.title || 'Balance-Scale Equations Worksheet', 100);
     var learners = parseLearnerCodes(o.learners).join(', ');
+    var useCvd = !!o.cvdPalette;
 
     var cards = list.map(function (eq, i) {
       return '<div class="card">' +
@@ -492,18 +553,31 @@
       return '<li><strong>' + (i + 1) + '. ' + escHtml(eq.displayEq) + ' → x = ' + eq.x + '</strong> — ' + escHtml(eq.stepsText) + ' (' + escHtml(eq.checkText) + ')</li>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' +
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+        ':root[data-cvd-palette="okabe-ito"] .card{border:2px solid #0072B2}' +
+        ':root[data-cvd-palette="okabe-ito"] th{background:#E6F4FA;border-color:#0072B2;color:#003B5C}' +
+        ':root[data-cvd-palette="okabe-ito"] .pan{border:2px dashed #D55E00;background:#FFFDF7}' +
+        ':root[data-cvd-palette="okabe-ito"] .key{border-top:2px dashed #009E73}'
+      : '';
+
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:20px auto;max-width:780px;line-height:1.45}' +
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.9rem;color:#333;margin:0 0 14px}' +
       '.card{border:1.5px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:14px;page-break-inside:avoid}' +
       '.prob{margin:0 0 8px}.eq{font-size:1.25rem;font-weight:800}.tag{font-size:.85rem;color:#333}' +
       'table{width:100%;border-collapse:collapse;margin-bottom:8px}th,td{border:1.5px solid #333;padding:6px;text-align:center}' +
       'th{background:#eef3f1}.eqc{width:2.5rem;font-weight:900;font-size:1.2rem}.pan{height:64px}.q{margin:0;font-size:.92rem}' +
       '.key{margin-top:24px;border-top:2px dashed #333;padding-top:12px;page-break-before:always}ol{padding-left:1.3rem}' +
-      '@media print{body{margin:10px}}</style>\n' +
+      ':focus-visible{outline:3px solid #124e45;outline-offset:2px}' +
+      cvdCss +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors: active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
+      '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Keep both pans balanced! Plug your value of x back in to verify.</p>\n' +
@@ -541,6 +615,64 @@
     var activeTitle = PRESETS[0].title;
     var waitTimer = null;
     var pendingGroupMarks = {};
+    var cvdPalette = isCvdActive(doc);
+
+    function ensureSrStatus() {
+      var node = $('bs-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'bs-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var text = msg == null ? '' : String(msg);
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = text;
+    }
+
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('bs-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+    }
+
+    function mountCvdToggle() {
+      if ($('bs-cvd-toggle')) return $('bs-cvd-toggle');
+      var host = ($('bs-board-toggle') && $('bs-board-toggle').parentNode) || $('bs-setup');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.id = 'bs-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        if (session && !session.done()) renderLive();
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+
+    ensureSrStatus();
+    mountCvdToggle();
 
     PRESETS.forEach(function (p) {
       var opt = doc.createElement('option');
@@ -625,7 +757,10 @@
     }
 
     presetSel.addEventListener('change', function () {
-      if (presetSel.value !== '__custom__') applyPreset(presetSel.value);
+      if (presetSel.value !== '__custom__') {
+        applyPreset(presetSel.value);
+        announce('Loaded preset: ' + activeTitle + '.');
+      }
     });
     $('bs-equations').addEventListener('input', function () {
       presetSel.value = '__custom__';
@@ -649,6 +784,7 @@
         $('bs-equations').value = res.lines.join('\n');
         $('bs-equations').dispatchEvent(new win.Event('input', { bubbles: true }));
         if ($('bs-gen-status')) $('bs-gen-status').textContent = 'Built: ' + res.summary;
+        announce('Built custom balance equations: ' + res.summary);
       };
       $('bs-gen-build').addEventListener('click', function () { bsGenSeed = 20261218; runBsGen(false); });
       $('bs-gen-next').addEventListener('click', function () { runBsGen(true); });
@@ -839,8 +975,10 @@
 
       $('bs-live').hidden = true;
       $('bs-done').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('bs-done'), { block: 'start' });
       var total = lastSummary.outcomes.length;
       $('bs-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' linear equation' : ' linear equations') + ' (' + activeTitle + '). Save the CSV for Add up results, print the balance-scale mat, or launch Google Form Builder.';
+      announce('Balance-scale lesson complete. Taught ' + total + (total === 1 ? ' equation.' : ' equations.'));
       var stats = $('bs-stats');
       stats.replaceChildren();
       [
@@ -890,15 +1028,18 @@
       $('bs-done').hidden = true;
       $('bs-live').hidden = false;
       renderLive();
+      scrollIntoViewRespectingMotion(win, $('bs-live'), { block: 'start' });
+      announce('Started live balance-scale lesson: ' + activeTitle + '.');
     });
 
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parseEquationLines($('bs-equations').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one equation first.'; return; }
-      var html = buildBalanceWorksheetHtml(entries, { title: activeTitle, learners: $('bs-learner').value });
+      var html = buildBalanceWorksheetHtml(entries, { title: activeTitle, learners: $('bs-learner').value, cvdPalette: cvdPalette });
       var name = 'Packets-balance-equations-mat-' + todayIso() + '.html';
       downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (printable balance-scale mat & substitution key).';
+      announce('Downloaded printable balance-scale worksheet ' + name + '.');
     }
     $('bs-print-sheet').addEventListener('click', function () { downloadSheet(null, $('bs-setup-status')); });
     $('bs-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('bs-done-status')); });
@@ -951,28 +1092,70 @@
       copyOrDownloadFormLines(doc, win, buildEquationFormLines(list), list.length, $('bs-done-status'));
     });
 
-    $('bs-toggle-inverse').addEventListener('click', function () { if (session) { session.toggleInverse(); renderLive(); } });
-    $('bs-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
-    $('bs-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
-    $('bs-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
-    $('bs-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('bs-toggle-inverse').addEventListener('click', function () {
+      if (!session) return;
+      var shown = session.toggleInverse();
+      renderLive();
+      announce(shown ? 'Showing inverse move on both pans.' : 'Showing starting balanced equation.');
+    });
+    $('bs-next-phase').addEventListener('click', function () {
+      if (!session) return;
+      var nextPh = session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Moved to ' + (nextPh === 'balance' ? 'Step 2: Act equally on both pans.' : (nextPh === 'check' ? 'Step 3: Solve for x and check.' : 'next step.')));
+    });
+    $('bs-reveal').addEventListener('click', function () {
+      if (!session) return;
+      session.reveal();
+      var cur = session.current();
+      renderLive();
+      announce(cur && cur.entry ? ('Revealed solution: x equals ' + cur.entry.x + '. ' + cur.entry.checkText) : 'Revealed solution.');
+    });
+    $('bs-got-it').addEventListener('click', function () {
+      if (!session) return;
+      session.mark(true);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Got it.');
+    });
+    $('bs-not-yet').addEventListener('click', function () {
+      if (!session) return;
+      session.mark(false);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Not yet. Review correction steps.');
+    });
     $('bs-save-group-turn').addEventListener('click', function () {
       if (!session) return;
-      session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+      session.markGroup(pendingGroupMarks);
+      resetGroupMarks();
+      renderLive();
+      announce('Recorded small-group marks.');
     });
-    $('bs-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('bs-fix-continue').addEventListener('click', function () {
+      if (!session) return;
+      session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Continuing to next equation.');
+    });
     if ($('bs-undo')) {
       $('bs-undo').addEventListener('click', function () {
-        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); }
       });
     }
     $('bs-finish-early').addEventListener('click', function () { if (session) finishSession(); });
     $('bs-cancel').addEventListener('click', function () {
       stopWaitTimer(); doc.body.classList.remove('bs-board-mode');
       $('bs-live').hidden = true; $('bs-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('bs-setup'), { block: 'start' });
+      announce('Returned to equation setup.');
     });
     $('bs-teach-again').addEventListener('click', function () {
       $('bs-done').hidden = true; $('bs-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('bs-setup'), { block: 'start' });
+      announce('Ready to choose another equation deck.');
     });
     if ($('bs-reteach-missed')) {
       $('bs-reteach-missed').addEventListener('click', function () {
@@ -991,44 +1174,94 @@
         $('bs-setup').hidden = true;
         $('bs-live').hidden = false;
         renderLive();
+        scrollIntoViewRespectingMotion(win, $('bs-live'), { block: 'start' });
+        announce('Started re-teach session for ' + missedEntries.length + ' missed equation(s).');
       });
     }
     CORE.mountShortcutToggle(doc, $('bs-board-toggle') && $('bs-board-toggle').parentNode, { toggleId: 'bs-board-toggle' });
     $('bs-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('bs-board-mode');
       $('bs-board-toggle').setAttribute('aria-pressed', String(on));
+      announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
     });
     if ($('bs-text-size')) {
       $('bs-text-size').addEventListener('click', function () {
         var on = doc.body.classList.toggle('bs-text-lg');
         $('bs-text-size').setAttribute('aria-pressed', String(on));
         $('bs-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
 
+    function navigateControlGroup(tgt, key) {
+      if (!tgt || typeof tgt.closest !== 'function') return false;
+      var group = tgt.closest('.bs-board-tools, .bs-controls, #bs-group-marks');
+      if (!group || typeof group.querySelectorAll !== 'function') return false;
+      var items = Array.prototype.filter.call(group.querySelectorAll('button, a[href]'), function (el) {
+        return el && !el.hidden && !el.disabled && !el.closest('[hidden]');
+      });
+      var idx = items.indexOf(tgt);
+      if (idx < 0 || items.length < 2) return false;
+      var nextIdx = idx;
+      if (key === 'arrowright') nextIdx = (idx + 1) % items.length;
+      else if (key === 'arrowleft') nextIdx = (idx - 1 + items.length) % items.length;
+      else if (key === 'home') nextIdx = 0;
+      else if (key === 'end') nextIdx = items.length - 1;
+      else return false;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+      return true;
+    }
+
     doc.addEventListener('keydown', function (ev) {
-      if ($('bs-live').hidden || !session) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var tgt = ev.target;
       var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
+
+      // Escape closes open disclosure panels/menus cleanly from any screen, and exits board mode when live
+      if (k === 'escape') {
+        if (!$('bs-live').hidden && doc.body.classList.contains('bs-board-mode')) {
+          ev.preventDefault();
+          CORE.wireBoardEscapeFocus(doc, { toggleId: 'bs-board-toggle' });
+          return;
+        }
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+          return;
+        }
+        return;
+      }
+
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+
+      // Smooth arrow/Home/End navigation across interactive control groups without trapping Tab focus
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        if (navigateControlGroup(tgt, k)) { ev.preventDefault(); return; }
+      }
+
+      if ($('bs-live').hidden || !session) return;
       var ph = session.phase();
-      if (k === 'escape' && doc.body.classList.contains('bs-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'bs-board-toggle' }); return; }
       if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'a' && $('bs-text-size')) { ev.preventDefault(); $('bs-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('bs-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'identify' || ph === 'balance' || ph === 'check')) { ev.preventDefault(); session.toggleInverse(); renderLive(); return; }
+      if (k === 'c' && $('bs-cvd-toggle')) { ev.preventDefault(); $('bs-cvd-toggle').click(); return; }
+      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); } return; }
+      if (k === 'v' && (ph === 'identify' || ph === 'balance' || ph === 'check')) { ev.preventDefault(); $('bs-toggle-inverse').click(); return; }
       if (k === ' ' || k === 'enter') {
         if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'identify' || ph === 'balance' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+        if (ph === 'identify' || ph === 'balance') { ev.preventDefault(); $('bs-next-phase').click(); }
+        else if (ph === 'fix') { ev.preventDefault(); $('bs-fix-continue').click(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
+        ev.preventDefault(); $('bs-reveal').click();
       } else if (k === 'g' && ph === 'check') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('bs-got-it').click();
       } else if (k === 'n' && ph === 'check') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('bs-not-yet').click();
       }
     });
 
@@ -1038,6 +1271,7 @@
       var name = 'Packets-balance-equations-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
       $('bs-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+      announce('Saved balance-scale results CSV ' + name + '.');
     });
     $('bs-open-results').addEventListener('click', function () {
       if (!lastSummary) return;

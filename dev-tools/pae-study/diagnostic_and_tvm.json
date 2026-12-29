@@ -1,0 +1,1171 @@
+{
+  "version": "1.0.0",
+  "title": "PAE Learning Lab Adaptive Diagnostic Pre/Post EFL Gain Engine, Maine DOE WIOA TVM Proxy-Hour Catalog & Instructor Cohort Pacing Presets",
+  "disclaimer": "Independent adult-education practice and instructor-verified distance-education tracking for Portland Adult Education learners. Unaffiliated with CASAS, HiSET, USCIS, Northstar Digital Literacy, Maine DOE, or MaineSTARS. Informal diagnostic scores and study plans support instruction only; official WIOA Title II NRS pre/post placement and Measurable Skill Gains (MSG) remain proctored CASAS eTests and MaineSTARS records.",
+  "diagnostic": {
+    "title": "PAE Adaptive 15-Item Diagnostic Pre/Post EFL Check",
+    "itemsPerForm": 15,
+    "itemsPerStrand": 3,
+    "strands": [
+      {
+        "id": "esol_reading",
+        "label": "Everyday Reading & Workplace Signs / Notices",
+        "alignment": "CASAS STEPS Reading",
+        "description": "Reading clinic hours, Portland transit notices, medication labels, leases, and employee policies."
+      },
+      {
+        "id": "esol_grammar",
+        "label": "Sentence Mechanics & Spoken-to-Written English",
+        "alignment": "CASAS STEPS & HiSET Writing Foundations",
+        "description": "Verb tense accuracy, connecting clauses, punctuation, subject-verb agreement, and formal workplace clarity."
+      },
+      {
+        "id": "abe_math",
+        "label": "Practical Number Sense, Fractions/Percents & Algebra/Geometry",
+        "alignment": "CASAS GOALS 2 Math & HiSET Mathematics",
+        "description": "Everyday budgeting, overtime pay, discounts and Maine sales tax, linear equations, and right-triangle geometry."
+      },
+      {
+        "id": "hiset_reasoning",
+        "label": "Evidence, Data/Graphs & Main Idea",
+        "alignment": "HiSET Reading, Science & Social Studies",
+        "description": "Interpreting data tables, identifying experimental variables, understanding U.S. civics principles, and evaluating passage evidence."
+      },
+      {
+        "id": "diglit_workforce",
+        "label": "Email Safety, Digital Portals & Maine Workplace Readiness",
+        "alignment": "Northstar Digital Literacy & NMRC Career Readiness",
+        "description": "Shared Chromebook security, phishing and fake-check scam detection, professional email etiquette, and online job applications."
+      }
+    ],
+    "formA": [
+      {
+        "id": "diag-a-01",
+        "strand": "esol_reading",
+        "tier": "foundational",
+        "eflTarget": 1,
+        "casasWeight": 3,
+        "prompt": "Read the Portland clinic sign: \"OPEN Monday–Friday, 8:00 a.m. to 5:00 p.m. CLOSED Saturday and Sunday.\" When is the clinic open?",
+        "choices": [
+          "Saturday at 10:00 a.m.",
+          "Wednesday at 2:00 p.m.",
+          "Sunday at 9:00 a.m.",
+          "Tuesday at 7:00 p.m."
+        ],
+        "answerIndex": 1,
+        "explanation": "Wednesday at 2:00 p.m. falls between Monday and Friday during the posted 8:00 a.m. to 5:00 p.m. hours."
+      },
+      {
+        "id": "diag-a-02",
+        "strand": "esol_reading",
+        "tier": "intermediate",
+        "eflTarget": 3,
+        "casasWeight": 5,
+        "prompt": "Read the Greater Portland Metro bus notice: \"Route 2 buses detour off Congress Street on Thursday from 9:00 a.m. to 1:00 p.m. for road work. Board at the temporary stop on Cumberland Avenue.\" What should a rider do at 11:00 a.m. on Thursday?",
+        "choices": [
+          "Wait at the usual Congress Street stop until 1:00 p.m.",
+          "Take Route 2 only on Friday morning.",
+          "Walk to the temporary stop on Cumberland Avenue to catch Route 2.",
+          "Pay double fare for the detour."
+        ],
+        "answerIndex": 2,
+        "explanation": "Because 11:00 a.m. on Thursday is inside the 9:00 a.m. to 1:00 p.m. detour window, riders should board at the temporary Cumberland Avenue stop."
+      },
+      {
+        "id": "diag-a-03",
+        "strand": "esol_reading",
+        "tier": "advanced",
+        "eflTarget": 5,
+        "casasWeight": 7,
+        "prompt": "Read the employee handbook excerpt: \"Full-time staff accrue 4 hours of paid sick leave per biweekly pay period, up to 40 hours per calendar year. Unused hours up to 40 carry over, and employees must notify their supervisor at least 2 hours before a missed shift whenever foreseeable.\" Which statement accurately follows this policy?",
+        "choices": [
+          "A full-time employee who gives 2 hours' notice can use accrued sick leave and carry over up to 40 unused hours next year.",
+          "All unused sick leave disappears on December 31 each year.",
+          "Employees earn 40 hours of paid sick leave every two weeks.",
+          "Employees do not need to notify a supervisor before missing a shift."
+        ],
+        "answerIndex": 0,
+        "explanation": "The policy explicitly states that employees accrue 4 hours per biweekly period up to 40 hours, unused hours up to 40 carry over, and 2 hours' advance notice is required when foreseeable."
+      },
+      {
+        "id": "diag-a-04",
+        "strand": "esol_grammar",
+        "tier": "foundational",
+        "eflTarget": 2,
+        "casasWeight": 3,
+        "prompt": "Choose the grammatically correct sentence for a workplace schedule message.",
+        "choices": [
+          "She work at the hospital every Mondays.",
+          "She working at the hospital every Monday.",
+          "She are work at the hospital every Monday.",
+          "She works at the hospital every Monday."
+        ],
+        "answerIndex": 3,
+        "explanation": "In the simple present tense, third-person singular subjects ('She') take '-s' ('works'), and 'every' is followed by the singular day ('Monday')."
+      },
+      {
+        "id": "diag-a-05",
+        "strand": "esol_grammar",
+        "tier": "intermediate",
+        "eflTarget": 4,
+        "casasWeight": 5,
+        "prompt": "Choose the sentence that correctly joins two related ideas about a winter schedule change.",
+        "choices": [
+          "The snowstorm closed the building, so our evening class met online.",
+          "The snowstorm closed the building, because our evening class met online.",
+          "The snowstorm closed the building so, our evening class met online.",
+          "Because the snowstorm closed the building, so our evening class met online."
+        ],
+        "answerIndex": 0,
+        "explanation": "A comma followed by the coordinating conjunction 'so' cleanly links a cause ('The snowstorm closed the building') to its result ('our evening class met online') without doubling conjunctions."
+      },
+      {
+        "id": "diag-a-06",
+        "strand": "esol_grammar",
+        "tier": "advanced",
+        "eflTarget": 6,
+        "casasWeight": 7,
+        "prompt": "Which sentence maintains correct subject-verb agreement and parallel structure for a formal cover letter?",
+        "choices": [
+          "Each of the applicants have experience in scheduling, billing, and to train new staff.",
+          "Each of the applicants has experience in scheduling, to bill, and training new staff.",
+          "Each of the applicants has experience in scheduling, billing, and training new staff.",
+          "Each of the applicants have experience in schedule, billing, and training new staff."
+        ],
+        "answerIndex": 2,
+        "explanation": "The indefinite pronoun 'Each' is singular and requires 'has', while the three-item list stays parallel using matching '-ing' gerunds ('scheduling, billing, and training')."
+      },
+      {
+        "id": "diag-a-07",
+        "strand": "abe_math",
+        "tier": "foundational",
+        "eflTarget": 2,
+        "casasWeight": 3,
+        "prompt": "A learner buys a monthly Portland Metro bus pass for $60 and two notebooks for $4 each. If the learner pays with a $100 bill, how much change should they receive?",
+        "choices": [
+          "$28",
+          "$32",
+          "$36",
+          "$68"
+        ],
+        "answerIndex": 1,
+        "explanation": "Two notebooks cost 2 × $4 = $8. Total spent is $60 + $8 = $68. Change from $100 is $100 − $68 = $32."
+      },
+      {
+        "id": "diag-a-08",
+        "strand": "abe_math",
+        "tier": "intermediate",
+        "eflTarget": 4,
+        "casasWeight": 5,
+        "prompt": "A Portland bakery employee earns $20.00 per hour for regular hours and 1.5 times regular pay for overtime hours over 40. In one week, the employee works 44 hours. What is the employee's gross pay before taxes?",
+        "choices": [
+          "$860.00",
+          "$880.00",
+          "$900.00",
+          "$920.00"
+        ],
+        "answerIndex": 3,
+        "explanation": "Regular pay is 40 × $20 = $800. Overtime rate is 1.5 × $20 = $30/hr for 4 overtime hours (4 × $30 = $120). Total gross pay is $800 + $120 = $920.00."
+      },
+      {
+        "id": "diag-a-09",
+        "strand": "abe_math",
+        "tier": "advanced",
+        "eflTarget": 6,
+        "casasWeight": 7,
+        "prompt": "A community garden builds a rectangular raised bed that is 12 feet long and 5 feet wide. A diagonal wood brace runs from one corner to the opposite corner. What is the length of the diagonal brace?",
+        "choices": [
+          "13 feet",
+          "17 feet",
+          "34 feet",
+          "60 feet"
+        ],
+        "answerIndex": 0,
+        "explanation": "By the Pythagorean theorem (a² + b² = c²), 12² + 5² = 144 + 25 = 169, and √169 = 13 feet."
+      },
+      {
+        "id": "diag-a-10",
+        "strand": "hiset_reasoning",
+        "tier": "foundational",
+        "eflTarget": 2,
+        "casasWeight": 3,
+        "prompt": "A table shows Learning Lab attendance over four weeks: Week 1 = 42 learners, Week 2 = 48 learners, Week 3 = 55 learners, Week 4 = 61 learners. Which statement best describes the trend?",
+        "choices": [
+          "Attendance dropped every week after Week 1.",
+          "Attendance stayed exactly the same all month.",
+          "Attendance increased steadily each week across the four-week period.",
+          "Week 2 had the highest attendance of the month."
+        ],
+        "answerIndex": 2,
+        "explanation": "Attendance rose every single week from 42 to 48 (+6), 55 (+7), and 61 (+6), showing a steady upward trend."
+      },
+      {
+        "id": "diag-a-11",
+        "strand": "hiset_reasoning",
+        "tier": "intermediate",
+        "eflTarget": 4,
+        "casasWeight": 5,
+        "prompt": "In a science investigation, students test whether salt lowers the freezing point of water. They place 200 mL of plain water in Cup A and 200 mL of water mixed with 15 grams of salt in Cup B, keeping both cups in the same freezer at −4°C. Cup A freezes solid while Cup B stays liquid. Which variable is the independent variable?",
+        "choices": [
+          "The freezer temperature of −4°C",
+          "Whether 15 grams of salt was added to the water",
+          "Whether the water froze solid",
+          "The 200 mL volume of water in each cup"
+        ],
+        "answerIndex": 1,
+        "explanation": "The independent variable is the single condition deliberately changed by the investigators—here, adding 15 grams of salt to Cup B. Temperature and water volume were controlled, and freezing state was the dependent outcome."
+      },
+      {
+        "id": "diag-a-12",
+        "strand": "hiset_reasoning",
+        "tier": "advanced",
+        "eflTarget": 6,
+        "casasWeight": 7,
+        "prompt": "Read the passage: \"Expanding evening childcare at adult education centers requires upfront municipal funding. However, a three-year Maine workforce study found that parents with access to evening childcare were twice as likely to complete a HiSET credential and increased their annual earnings within 18 months, boosting local tax revenue.\" What is the author's primary purpose in citing the Maine workforce study?",
+        "choices": [
+          "To prove that adult learners prefer online classes over in-person classes",
+          "To argue that municipalities should eliminate all evening programs",
+          "To show that HiSET exams take exactly three years to pass",
+          "To provide evidence that upfront childcare funding produces measurable educational and economic returns"
+        ],
+        "answerIndex": 3,
+        "explanation": "After acknowledging upfront municipal cost, the author introduces the study's completion, earnings, and tax-revenue findings to show the investment pays measurable dividends."
+      },
+      {
+        "id": "diag-a-13",
+        "strand": "diglit_workforce",
+        "tier": "foundational",
+        "eflTarget": 1,
+        "casasWeight": 3,
+        "prompt": "You are using a shared Chromebook at the Portland Adult Education Learning Lab. What is the safest thing to do when you finish checking your personal email?",
+        "choices": [
+          "Sign out of your account and close all browser tabs before leaving the Chromebook.",
+          "Leave your email tab open so it loads faster tomorrow.",
+          "Write your email password on a sticky note on the keyboard.",
+          "Click 'Remember password' on the shared computer."
+        ],
+        "answerIndex": 0,
+        "explanation": "Signing out and closing browser tabs protects your personal email, resumes, and accounts from the next person who uses the shared Chromebook."
+      },
+      {
+        "id": "diag-a-14",
+        "strand": "diglit_workforce",
+        "tier": "intermediate",
+        "eflTarget": 3,
+        "casasWeight": 5,
+        "prompt": "You receive a text message: \"MAINE BMV ALERT: Unpaid toll! Pay $38 in 1 hour at maine-bmv-fastpay.xyz or your license will be canceled.\" What should you do?",
+        "choices": [
+          "Click the link right away and enter your debit card number.",
+          "Reply to the text with your driver's license number to ask questions.",
+          "Delete and report the text as phishing; official Maine state agencies use maine.gov websites and do not demand instant payment via .xyz links.",
+          "Forward the link to friends so they can check their licenses too."
+        ],
+        "answerIndex": 2,
+        "explanation": "Urgent 1-hour threats paired with unofficial domains like .xyz are classic smishing/phishing scams. Official Maine agencies use maine.gov."
+      },
+      {
+        "id": "diag-a-15",
+        "strand": "diglit_workforce",
+        "tier": "advanced",
+        "eflTarget": 5,
+        "casasWeight": 7,
+        "prompt": "You are applying online for a hospital dietary aide job in Portland. The portal asks you to upload a resume and complete work history fields marked with a red asterisk (*). Which set of actions shows strong digital workplace readiness?",
+        "choices": [
+          "Skip the fields with red asterisks, upload a blurry phone photo of handwritten notes, and use an informal nickname email.",
+          "Complete every required (*) field accurately, export your formatted resume as a clearly named PDF (for example, Alex_Rivera_Resume.pdf), and save the confirmation number.",
+          "Paste your Social Security number into the public cover letter box so HR can verify you faster.",
+          "Submit the application five times in a row using different names."
+        ],
+        "answerIndex": 1,
+        "explanation": "Completing all required (*) fields, uploading a cleanly formatted and clearly named PDF resume, and recording your confirmation number are standard professional portal practices."
+      }
+    ],
+    "formB": [
+      {
+        "id": "diag-b-01",
+        "strand": "esol_reading",
+        "tier": "foundational",
+        "eflTarget": 1,
+        "casasWeight": 3,
+        "prompt": "Read the pharmacy label: \"Take 1 tablet by mouth every morning with food. Do not take more than 1 tablet in 24 hours.\" How should you take this medicine?",
+        "choices": [
+          "Take 2 tablets before bed without food.",
+          "Take 1 tablet every 4 hours all day.",
+          "Take 1 tablet in the morning with food, once per day.",
+          "Take 3 tablets on Monday only."
+        ],
+        "answerIndex": 2,
+        "explanation": "The label instructs 1 tablet every morning with food and a maximum of 1 tablet per 24-hour day."
+      },
+      {
+        "id": "diag-b-02",
+        "strand": "esol_reading",
+        "tier": "intermediate",
+        "eflTarget": 3,
+        "casasWeight": 5,
+        "prompt": "Read the Portland winter notice: \"Snow Emergency Parking Ban begins tonight at 10:00 p.m. and ends tomorrow at 6:00 a.m. Vehicles left on city streets will be towed. Residents may park free in designated yellow-zone lots starting at 5:00 p.m.\" When can a resident safely move their car into a designated free lot?",
+        "choices": [
+          "At 6:30 p.m. tonight, before the 10:00 p.m. parking ban starts.",
+          "Only after 11:00 p.m. tonight.",
+          "Never—all city lots are closed during snow emergencies.",
+          "Cars may stay on city streets until 6:00 a.m. without being towed."
+        ],
+        "answerIndex": 0,
+        "explanation": "Free yellow-zone lots open at 5:00 p.m. and the street ban begins at 10:00 p.m., so moving the car at 6:30 p.m. avoids towing."
+      },
+      {
+        "id": "diag-b-03",
+        "strand": "esol_reading",
+        "tier": "advanced",
+        "eflTarget": 5,
+        "casasWeight": 7,
+        "prompt": "Read the Maine rental lease clause: \"Rent is due on the 1st of each month. Under Maine law, a late fee may not be charged until rent is at least 15 days overdue, and the maximum late fee is 4% of one month's rent if written into the lease.\" If a tenant pays $1,200 rent on the 10th of the month, what applies under this clause?",
+        "choices": [
+          "The tenant owes a $48 late fee immediately on the 2nd.",
+          "The landlord may charge a 20% penalty on the 10th.",
+          "The lease is automatically canceled on the 10th.",
+          "No late fee may be charged because payment on the 10th is fewer than 15 days overdue."
+        ],
+        "answerIndex": 3,
+        "explanation": "Paying on the 10th is 9 days past the 1st, which is fewer than the 15 overdue days required before a late fee can be charged."
+      },
+      {
+        "id": "diag-b-04",
+        "strand": "esol_grammar",
+        "tier": "foundational",
+        "eflTarget": 2,
+        "casasWeight": 3,
+        "prompt": "Choose the grammatically correct sentence describing what happened yesterday.",
+        "choices": [
+          "Yesterday I go to the Portland library and study for two hours.",
+          "Yesterday I went to the Portland library and studied for two hours.",
+          "Yesterday I going to the Portland library and studying for two hours.",
+          "Yesterday I goed to the Portland library and studyed for two hours."
+        ],
+        "answerIndex": 1,
+        "explanation": "Completed past actions with 'Yesterday' require simple past tense verbs: irregular 'went' and correctly spelled 'studied'."
+      },
+      {
+        "id": "diag-b-05",
+        "strand": "esol_grammar",
+        "tier": "intermediate",
+        "eflTarget": 4,
+        "casasWeight": 5,
+        "prompt": "Choose the sentence that uses a contrast word and punctuation correctly.",
+        "choices": [
+          "Although the shift was busy, but the team finished every order on time.",
+          "Although the shift was busy the team, finished every order on time.",
+          "The shift was busy although, the team finished every order on time.",
+          "Although the shift was busy, the team finished every order on time."
+        ],
+        "answerIndex": 3,
+        "explanation": "An introductory dependent clause starting with 'Although' is followed by a comma and the independent clause—never add 'but' after 'Although'."
+      },
+      {
+        "id": "diag-b-06",
+        "strand": "esol_grammar",
+        "tier": "advanced",
+        "eflTarget": 6,
+        "casasWeight": 7,
+        "prompt": "Which sentence uses clear pronoun agreement and eliminates a dangling or misplaced modifier in a workplace report?",
+        "choices": [
+          "Walking through the lobby, the wet-floor sign was noticed by the custodian.",
+          "While walking through the lobby, the custodian noticed the missing wet-floor sign and replaced it.",
+          "Every nurse must sign their own badge log before they leave his station.",
+          "The supervisor spoke to the trainee about her mistake, who promised to review the checklist."
+        ],
+        "answerIndex": 1,
+        "explanation": "Placing 'the custodian' directly after 'While walking through the lobby' clarifies who was walking, and 'it' unambiguously refers to the missing sign."
+      },
+      {
+        "id": "diag-b-07",
+        "strand": "abe_math",
+        "tier": "foundational",
+        "eflTarget": 2,
+        "casasWeight": 3,
+        "prompt": "A CNA student buys three scrub tops at $18 each and one pair of work shoes for $42. What is the total cost before tax?",
+        "choices": [
+          "$96",
+          "$60",
+          "$78",
+          "$106"
+        ],
+        "answerIndex": 0,
+        "explanation": "Three scrub tops cost 3 × $18 = $54. Adding the $42 shoes gives $54 + $42 = $96."
+      },
+      {
+        "id": "diag-b-08",
+        "strand": "abe_math",
+        "tier": "intermediate",
+        "eflTarget": 4,
+        "casasWeight": 5,
+        "prompt": "A winter coat normally costs $120.00. A Portland store offers a 25% discount, and Maine sales tax is 5.5% on the discounted price. What is the final price of the coat?",
+        "choices": [
+          "$90.00",
+          "$92.50",
+          "$94.95",
+          "$96.60"
+        ],
+        "answerIndex": 2,
+        "explanation": "A 25% discount subtracts $30.00, leaving $90.00. Maine 5.5% sales tax on $90.00 is 0.055 × $90.00 = $4.95, for a final total of $94.95."
+      },
+      {
+        "id": "diag-b-09",
+        "strand": "abe_math",
+        "tier": "advanced",
+        "eflTarget": 6,
+        "casasWeight": 7,
+        "prompt": "A small delivery van uses the linear cost model C = 45 + 0.60m, where C is daily cost in dollars and m is miles driven. If the total daily cost was $129.00, how many miles was the van driven?",
+        "choices": [
+          "84 miles",
+          "115 miles",
+          "129 miles",
+          "140 miles"
+        ],
+        "answerIndex": 3,
+        "explanation": "Substitute C = 129: 129 = 45 + 0.60m. Subtract 45 to get 84 = 0.60m, then divide 84 ÷ 0.60 = 140 miles."
+      },
+      {
+        "id": "diag-b-10",
+        "strand": "hiset_reasoning",
+        "tier": "foundational",
+        "eflTarget": 2,
+        "casasWeight": 3,
+        "prompt": "A Maine school building's monthly electricity use was: January 4,800 kWh, April 3,200 kWh, July 2,600 kWh, and October 3,500 kWh. How many more kilowatt-hours did the building use in January than in July?",
+        "choices": [
+          "1,300 kWh",
+          "2,200 kWh",
+          "1,600 kWh",
+          "7,400 kWh"
+        ],
+        "answerIndex": 1,
+        "explanation": "Subtract July's usage from January's usage: 4,800 − 2,600 = 2,200 kWh."
+      },
+      {
+        "id": "diag-b-11",
+        "strand": "hiset_reasoning",
+        "tier": "intermediate",
+        "eflTarget": 4,
+        "casasWeight": 5,
+        "prompt": "In U.S. government, Congress passes a bill, the President vetoes it, and Congress overrides the veto with a two-thirds vote in both chambers. Which constitutional principle does this sequence directly illustrate?",
+        "choices": [
+          "Checks and balances among the branches of government",
+          "Direct democracy by local town meeting",
+          "Unchecked executive authority",
+          "Judicial review by state courts"
+        ],
+        "answerIndex": 0,
+        "explanation": "The presidential veto checks Congress, and Congress's two-thirds override checks the President—a core example of constitutional checks and balances."
+      },
+      {
+        "id": "diag-b-12",
+        "strand": "hiset_reasoning",
+        "tier": "advanced",
+        "eflTarget": 6,
+        "casasWeight": 7,
+        "prompt": "Read the passage: \"Critics claim that switching municipal buses to electric drivetrains is unreliable in Maine winters because cold temperatures temporarily reduce battery range by 15% to 25%. Transit engineers counter that route planners already account for winter range by scheduling midday top-up charges at the downtown hub, keeping 98% of winter trips on time while eliminating diesel exhaust along residential corridors.\" How do the transit engineers address the critics' concern?",
+        "choices": [
+          "They deny that cold weather ever affects battery range.",
+          "They recommend canceling bus service whenever temperatures drop below freezing.",
+          "They show that operational scheduling (midday hub charging) compensates for reduced winter range while maintaining high on-time reliability.",
+          "They argue that diesel exhaust has no impact on residential neighborhoods."
+        ],
+        "answerIndex": 2,
+        "explanation": "Rather than denying winter range loss, engineers explain that planned midday top-up charging offsets the reduction and preserves 98% on-time performance."
+      },
+      {
+        "id": "diag-b-13",
+        "strand": "diglit_workforce",
+        "tier": "foundational",
+        "eflTarget": 1,
+        "casasWeight": 3,
+        "prompt": "Which email subject line is clearest and most professional when sending your resume to a Portland clinic hiring manager?",
+        "choices": [
+          "(no subject)",
+          "hey read this fast!!!",
+          "stuff",
+          "Application for Medical Assistant Position — Jordan Patel"
+        ],
+        "answerIndex": 3,
+        "explanation": "Stating the exact job title and your name makes your application easy for hiring managers to recognize, trust, and file."
+      },
+      {
+        "id": "diag-b-14",
+        "strand": "diglit_workforce",
+        "tier": "intermediate",
+        "eflTarget": 3,
+        "casasWeight": 5,
+        "prompt": "An online recruiter emails you offering $42/hour for remote data entry with no interview, and says they will mail you a $2,400 check to deposit and wire $1,900 to their \"laptop supplier.\" What is the safest response?",
+        "choices": [
+          "Deposit the check right away and wire the $1,900 so you receive the laptop faster.",
+          "Do not deposit the check or send money—this is a fake-check job scam where the check will bounce and you will lose the wired funds.",
+          "Send them a photo of your bank card so they can pay the supplier directly.",
+          "Ask them to send two checks instead of one."
+        ],
+        "answerIndex": 1,
+        "explanation": "Legitimate employers never ask new hires to deposit checks and wire money to a vendor; when the counterfeit check bounces, the bank deducts the full amount from your account."
+      },
+      {
+        "id": "diag-b-15",
+        "strand": "diglit_workforce",
+        "tier": "advanced",
+        "eflTarget": 5,
+        "casasWeight": 7,
+        "prompt": "You are sharing a draft cover letter in Google Docs with your PAE career coach so they can suggest edits without overwriting your original text, and you want to strengthen your email security. Which pair of practices is best?",
+        "choices": [
+          "Set sharing to 'Anyone on the internet can Edit' and use 'portland123' as your email password.",
+          "Set sharing to 'Restricted' without adding your coach's email and reuse your bank PIN.",
+          "Set sharing to 'Commenter' for your coach and protect your email with a unique 12+ character passphrase plus two-factor authentication (2FA).",
+          "Email your password to your coach so they can sign in as you."
+        ],
+        "answerIndex": 2,
+        "explanation": "Commenter access allows feedback without accidental overwrites, and a unique 12+ character passphrase paired with 2FA strongly protects personal email accounts."
+      }
+    ],
+    "eflScale": {
+      "scaleFloor": 180,
+      "scaleCeiling": 255,
+      "pointsPerRawItem": 5,
+      "maxWeightedScore": 75,
+      "weightedFormulaNote": "Unweighted estimate: 180 + (rawScore × 5). Weighted estimate: 180 + sum(casasWeight of correct items), also spanning 180–255.",
+      "msgRule": {
+        "eflAdvanceRequired": true,
+        "scalePointGainThreshold": 5,
+        "operator": "OR",
+        "formula": "postEfl > preEfl || (postScale - preScale) >= 5",
+        "label": "Estimated Learning Lab Measurable Skill Gain (MSG) Indicator",
+        "description": "Learner meets the informal Learning Lab MSG benchmark when Post-Test EFL exceeds Pre-Test EFL OR estimated CASAS scale score increases by at least +5 points. Official WIOA Title II NRS MSG requires proctored CASAS eTests and MaineSTARS reporting."
+      },
+      "eflBands": [
+        {
+          "nrsEfl": 1,
+          "eflLabel": "NRS EFL 1 — Beginning Literacy",
+          "rawMin": 0,
+          "rawMax": 2,
+          "casasRange": "180–194",
+          "hisetReadinessTier": "Foundation Ramp (Pre-Literate / EFL 1)"
+        },
+        {
+          "nrsEfl": 2,
+          "eflLabel": "NRS EFL 2 — Low Beginning",
+          "rawMin": 3,
+          "rawMax": 4,
+          "casasRange": "195–204",
+          "hisetReadinessTier": "Early ABE / ESOL Building"
+        },
+        {
+          "nrsEfl": 3,
+          "eflLabel": "NRS EFL 3 — High Beginning",
+          "rawMin": 5,
+          "rawMax": 6,
+          "casasRange": "205–214",
+          "hisetReadinessTier": "Developing Literacy & Numeracy"
+        },
+        {
+          "nrsEfl": 4,
+          "eflLabel": "NRS EFL 4 — Low Intermediate",
+          "rawMin": 7,
+          "rawMax": 9,
+          "casasRange": "215–229",
+          "hisetReadinessTier": "Pre-HiSET Bridge"
+        },
+        {
+          "nrsEfl": 5,
+          "eflLabel": "NRS EFL 5 — High Intermediate",
+          "rawMin": 10,
+          "rawMax": 12,
+          "casasRange": "230–244",
+          "hisetReadinessTier": "HiSET Core Practice"
+        },
+        {
+          "nrsEfl": 6,
+          "eflLabel": "NRS EFL 6 — Advanced / Adult Secondary",
+          "rawMin": 13,
+          "rawMax": 15,
+          "casasRange": "245–255",
+          "hisetReadinessTier": "HiSET & College-Transitions Ready"
+        }
+      ],
+      "rawScoreTable": [
+        {
+          "rawScore": 0,
+          "estimatedCasasScale": 180,
+          "casasBand": "180–184",
+          "nrsEfl": 1,
+          "eflLabel": "NRS EFL 1 — Beginning Literacy",
+          "hisetReadinessTier": "Foundation Ramp (Pre-Literate / EFL 1)"
+        },
+        {
+          "rawScore": 1,
+          "estimatedCasasScale": 185,
+          "casasBand": "185–189",
+          "nrsEfl": 1,
+          "eflLabel": "NRS EFL 1 — Beginning Literacy",
+          "hisetReadinessTier": "Foundation Ramp (Pre-Literate / EFL 1)"
+        },
+        {
+          "rawScore": 2,
+          "estimatedCasasScale": 190,
+          "casasBand": "190–194",
+          "nrsEfl": 1,
+          "eflLabel": "NRS EFL 1 — Beginning Literacy",
+          "hisetReadinessTier": "Foundation Ramp (EFL 1)"
+        },
+        {
+          "rawScore": 3,
+          "estimatedCasasScale": 195,
+          "casasBand": "195–199",
+          "nrsEfl": 2,
+          "eflLabel": "NRS EFL 2 — Low Beginning",
+          "hisetReadinessTier": "Early ABE / ESOL Building"
+        },
+        {
+          "rawScore": 4,
+          "estimatedCasasScale": 200,
+          "casasBand": "200–204",
+          "nrsEfl": 2,
+          "eflLabel": "NRS EFL 2 — Low Beginning",
+          "hisetReadinessTier": "Early ABE / ESOL Building"
+        },
+        {
+          "rawScore": 5,
+          "estimatedCasasScale": 205,
+          "casasBand": "205–209",
+          "nrsEfl": 3,
+          "eflLabel": "NRS EFL 3 — High Beginning",
+          "hisetReadinessTier": "Developing Literacy & Numeracy"
+        },
+        {
+          "rawScore": 6,
+          "estimatedCasasScale": 210,
+          "casasBand": "210–214",
+          "nrsEfl": 3,
+          "eflLabel": "NRS EFL 3 — High Beginning",
+          "hisetReadinessTier": "Developing Literacy & Numeracy"
+        },
+        {
+          "rawScore": 7,
+          "estimatedCasasScale": 215,
+          "casasBand": "215–219",
+          "nrsEfl": 4,
+          "eflLabel": "NRS EFL 4 — Low Intermediate",
+          "hisetReadinessTier": "Pre-HiSET Bridge"
+        },
+        {
+          "rawScore": 8,
+          "estimatedCasasScale": 220,
+          "casasBand": "220–224",
+          "nrsEfl": 4,
+          "eflLabel": "NRS EFL 4 — Low Intermediate",
+          "hisetReadinessTier": "Pre-HiSET Bridge"
+        },
+        {
+          "rawScore": 9,
+          "estimatedCasasScale": 225,
+          "casasBand": "225–229",
+          "nrsEfl": 4,
+          "eflLabel": "NRS EFL 4 — Low Intermediate",
+          "hisetReadinessTier": "Pre-HiSET Bridge"
+        },
+        {
+          "rawScore": 10,
+          "estimatedCasasScale": 230,
+          "casasBand": "230–234",
+          "nrsEfl": 5,
+          "eflLabel": "NRS EFL 5 — High Intermediate",
+          "hisetReadinessTier": "HiSET Core Practice"
+        },
+        {
+          "rawScore": 11,
+          "estimatedCasasScale": 235,
+          "casasBand": "235–239",
+          "nrsEfl": 5,
+          "eflLabel": "NRS EFL 5 — High Intermediate",
+          "hisetReadinessTier": "HiSET Core Practice"
+        },
+        {
+          "rawScore": 12,
+          "estimatedCasasScale": 240,
+          "casasBand": "240–244",
+          "nrsEfl": 5,
+          "eflLabel": "NRS EFL 5 — High Intermediate",
+          "hisetReadinessTier": "HiSET Near-Ready"
+        },
+        {
+          "rawScore": 13,
+          "estimatedCasasScale": 245,
+          "casasBand": "245–249",
+          "nrsEfl": 6,
+          "eflLabel": "NRS EFL 6 — Advanced / Adult Secondary",
+          "hisetReadinessTier": "HiSET Practice-Exam Ready"
+        },
+        {
+          "rawScore": 14,
+          "estimatedCasasScale": 250,
+          "casasBand": "250–254",
+          "nrsEfl": 6,
+          "eflLabel": "NRS EFL 6 — Advanced / Adult Secondary",
+          "hisetReadinessTier": "HiSET Ready to Schedule Official Exam"
+        },
+        {
+          "rawScore": 15,
+          "estimatedCasasScale": 255,
+          "casasBand": "255+",
+          "nrsEfl": 6,
+          "eflLabel": "NRS EFL 6 — Advanced / Adult Secondary",
+          "hisetReadinessTier": "HiSET & College-Transitions Ready"
+        }
+      ]
+    },
+    "studyPlanMap": {
+      "esol_reading": {
+        "strandId": "esol_reading",
+        "triggerBelowCorrect": 2,
+        "priorityTitle": "Everyday Reading, Signs & Portland Documents",
+        "recommendedTabs": ["tab-esol", "tab-casas"],
+        "recommendedPacks": ["casas-nrs-efl-foundation-pilot"],
+        "recommendedDomains": ["casas-basic-comm", "casas-community-health"],
+        "recommendedUnitIds": ["tvm-prelit-phonics", "tvm-esol-l1-l2", "tvm-casas-docs-l2-l3"],
+        "recommendedWeeklyHours": 2.5,
+        "actionSteps": [
+          "Open ESOL Practice and complete 3 listening-and-reading modules matched to your starting EFL level.",
+          "Open CASAS Docs and practice 4 authentic Portland documents (clinic labels, Metro notices, and bills) with slow audio.",
+          "Review CASAS Basic Communication and Community Health items on the Dashboard until reaching 80% accuracy."
+        ]
+      },
+      "esol_grammar": {
+        "strandId": "esol_grammar",
+        "triggerBelowCorrect": 2,
+        "priorityTitle": "Sentence Mechanics, Speaking & Workplace Writing",
+        "recommendedTabs": ["tab-esol", "tab-hiset"],
+        "recommendedPacks": ["casas-nrs-efl-foundation-pilot", "hiset-complete-foundation-pilot"],
+        "recommendedDomains": ["casas-basic-comm", "hiset-writing"],
+        "recommendedUnitIds": ["tvm-esol-l3-l5", "tvm-esol-roleplays", "tvm-hiset-writing"],
+        "recommendedWeeklyHours": 2.0,
+        "actionSteps": [
+          "Complete 2 multi-turn Portland ESOL Role-Plays and 4 voice shadowing drills to lock in natural verb tenses.",
+          "Practice HiSET Language Arts — Writing items on the Dashboard focusing on clauses, commas, and agreement.",
+          "Draft one short paragraph in the HiSET Essay Workshop using the Transition Word Bank."
+        ]
+      },
+      "abe_math": {
+        "strandId": "abe_math",
+        "triggerBelowCorrect": 2,
+        "priorityTitle": "Practical Numeracy, Percents, Algebra & Workplace Math",
+        "recommendedTabs": ["tab-hiset", "tab-career", "tab-dashboard"],
+        "recommendedPacks": ["casas-nrs-efl-foundation-pilot", "hiset-complete-foundation-pilot"],
+        "recommendedDomains": ["casas-goals-math", "hiset-math"],
+        "recommendedUnitIds": ["tvm-hiset-math", "tvm-cna-clinical-math", "tvm-casas-docs-l4-l6"],
+        "recommendedWeeklyHours": 2.5,
+        "actionSteps": [
+          "Start with CASAS GOALS 2 Applied Numeracy and CNA Clinical & Paycheck Math Drills for worked step-by-step solutions.",
+          "Open HiSET Prep and run a Timed Mathematics subtest using the built-in HiSET Formula Sheet and Calculator.",
+          "Review every missed math item explanation before repeating a 5-question Dashboard set."
+        ]
+      },
+      "hiset_reasoning": {
+        "strandId": "hiset_reasoning",
+        "triggerBelowCorrect": 2,
+        "priorityTitle": "Evidence, Data Interpretation & HiSET Core Reasoning",
+        "recommendedTabs": ["tab-hiset", "tab-dashboard"],
+        "recommendedPacks": ["hiset-complete-foundation-pilot"],
+        "recommendedDomains": ["hiset-reading", "hiset-science", "hiset-social-studies"],
+        "recommendedUnitIds": ["tvm-hiset-reading", "tvm-hiset-science", "tvm-hiset-social-studies", "tvm-hiset-essays"],
+        "recommendedWeeklyHours": 3.0,
+        "actionSteps": [
+          "Practice 5-question sets in HiSET Reading, Science, and Social Studies on the Dashboard.",
+          "Complete one Timed HiSET Simulated Exam using Flag-for-Review and Choice Strike-Through to build test stamina.",
+          "Write one paired-passage essay draft in the HiSET Writing Workshop and run the 6-point rubric check."
+        ]
+      },
+      "diglit_workforce": {
+        "strandId": "diglit_workforce",
+        "triggerBelowCorrect": 2,
+        "priorityTitle": "Email Safety, Online Portals & Maine Workforce Readiness",
+        "recommendedTabs": ["tab-diglit", "tab-career"],
+        "recommendedPacks": ["casas-nrs-efl-foundation-pilot"],
+        "recommendedDomains": ["casas-employment"],
+        "recommendedUnitIds": ["tvm-northstar-core", "tvm-diglit-sandboxes", "tvm-nmrc-interview"],
+        "recommendedWeeklyHours": 2.0,
+        "actionSteps": [
+          "Open Digital Skills and complete Chromebook Basics, Email & Attachments, and Internet & Scam Safety.",
+          "Practice all 3 Interactive Digital Literacy Sandboxes (Phishing Inbox, Safe Job Application Portal, and File Organizer).",
+          "Open Career & Jobs and prepare 3 Maine sector answers in the NMRC Job Interview STAR Builder."
+        ]
+      }
+    }
+  },
+  "tvmCatalog": {
+    "modelName": "Maine DOE WIOA Title II Distance Education — Teacher Verification Model (TVM) & Learner Mastery Model",
+    "defaultMasteryThresholdPct": 80,
+    "complianceNote": "WIOA Title II / NRS Teacher Verification Model (TVM) & Learner Mastery Model reference table. Each PAE Learning Lab unit carries fixed instructor-verified proxy hours awarded when a learner demonstrates >=80% mastery on embedded checks or submits a completed offline artifact (printable scorecard, essay draft, STAR interview sheet, or signed coach packet). Official WIOA Title II NRS pre/post placement and Measurable Skill Gains (MSG) remain proctored CASAS eTests and MaineSTARS entries governed by current Maine DOE Adult Education Distance Education Policy.",
+    "units": [
+      {
+        "unitId": "tvm-diagnostic-check",
+        "title": "PAE Adaptive 15-Item Diagnostic Pre/Post Self-Check & Study Plan",
+        "category": "Diagnostic & Pacing",
+        "tabTarget": "tab-dashboard",
+        "sectionTarget": "dashboard",
+        "tvmProxyHours": 0.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed 15-item Form A or Form B diagnostic + printed Personalized Study Plan reviewed with coach",
+        "maineStarsCode": "DE-DIAG-CHECK"
+      },
+      {
+        "unitId": "tvm-prelit-phonics",
+        "title": "Pre-Literate / SLIFE Phonics Ramp (26 Alphabet, 30 Survival Sight Words & 18 Signs)",
+        "category": "Pre-Literate & ESOL",
+        "tabTarget": "tab-esol",
+        "sectionTarget": "esol-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed >=80% on 12 audio-match drills + oral alphabet/sign check with tutor",
+        "maineStarsCode": "DE-ESOL-PRELIT"
+      },
+      {
+        "unitId": "tvm-esol-l1-l2",
+        "title": "ESOL Levels 1–2 Foundations (6 Listening & Voice Shadowing Modules)",
+        "category": "Pre-Literate & ESOL",
+        "tabTarget": "tab-esol",
+        "sectionTarget": "esol-lab",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed 6 Level 1–2 modules at >=80% comprehension + shadowing checklist verified",
+        "maineStarsCode": "DE-ESOL-L1L2"
+      },
+      {
+        "unitId": "tvm-esol-l3-l5",
+        "title": "ESOL Levels 3–5 Intermediate to Advanced (9 Listening & Shadowing Modules)",
+        "category": "Pre-Literate & ESOL",
+        "tabTarget": "tab-esol",
+        "sectionTarget": "esol-lab",
+        "tvmProxyHours": 2.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed 9 Level 3–5 modules at >=80% comprehension + exported WIOA study log",
+        "maineStarsCode": "DE-ESOL-L3L5"
+      },
+      {
+        "unitId": "tvm-esol-workforce",
+        "title": "Workforce English Pathways (10 Maine Sector Modules + 12-Language Phrasebook)",
+        "category": "Pre-Literate & ESOL",
+        "tabTarget": "tab-esol",
+        "sectionTarget": "phrasebook-lab",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed >=6 Workforce English modules at >=80% + printed bilingual pocket phrase card",
+        "maineStarsCode": "DE-ESOL-WF"
+      },
+      {
+        "unitId": "tvm-esol-roleplays",
+        "title": "Portland ESOL Role-Plays (6 Multi-Turn Scenarios & 12 Pronunciation Drills)",
+        "category": "Pre-Literate & ESOL",
+        "tabTarget": "tab-esol",
+        "sectionTarget": "roleplay-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed 6 Portland role-play scenarios + >=10 of 12 voice shadowing drills verified by coach",
+        "maineStarsCode": "DE-ESOL-SPEAK"
+      },
+      {
+        "unitId": "tvm-casas-docs-l2-l3",
+        "title": "CASAS Authentic Portland Documents: EFL 2–3 (6 Everyday Docs · 18 Reading/Listening Qs)",
+        "category": "CASAS Everyday Docs",
+        "tabTarget": "tab-casas",
+        "sectionTarget": "casas-docs-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed EFL 2–3 Portland documents at >=80% accuracy on reading and voicemail listening items",
+        "maineStarsCode": "DE-CASAS-DOC1"
+      },
+      {
+        "unitId": "tvm-casas-docs-l4-l6",
+        "title": "CASAS Authentic Portland Documents: EFL 4–6 (6 Paystub, Lease & Safety Docs · 18 Qs)",
+        "category": "CASAS Everyday Docs",
+        "tabTarget": "tab-casas",
+        "sectionTarget": "casas-docs-lab",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed EFL 4–6 workplace and housing documents at >=80% accuracy + coach check",
+        "maineStarsCode": "DE-CASAS-DOC2"
+      },
+      {
+        "unitId": "tvm-casas-core-bank",
+        "title": "CASAS STEPS & GOALS 2 Practice Bank (5 NRS Domains · 100 Verified Items)",
+        "category": "CASAS Everyday Docs",
+        "tabTarget": "tab-dashboard",
+        "sectionTarget": "dashboard",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed >=25 items across CASAS domains at >=80% mastery + printed scorecard",
+        "maineStarsCode": "DE-CASAS-BANK"
+      },
+      {
+        "unitId": "tvm-northstar-core",
+        "title": "Northstar Essential Computer & OS Skills (Chromebook, Windows, Mac OS & Internet Safety)",
+        "category": "Northstar Digital Literacy",
+        "tabTarget": "tab-diglit",
+        "sectionTarget": "diglit-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed 4 Northstar core computer/OS modules at >=80% mastery + hands-on checklist",
+        "maineStarsCode": "DE-DIGLIT-CORE"
+      },
+      {
+        "unitId": "tvm-northstar-office",
+        "title": "Northstar Essential Software Skills (Email, Word/Docs, Excel/Sheets & PowerPoint/Slides)",
+        "category": "Northstar Digital Literacy",
+        "tabTarget": "tab-diglit",
+        "sectionTarget": "diglit-lab",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed 5 Northstar email & productivity modules at >=80% mastery + formatted PDF artifact",
+        "maineStarsCode": "DE-DIGLIT-OFF"
+      },
+      {
+        "unitId": "tvm-northstar-life",
+        "title": "Northstar Daily Life Digital Skills (Job Portals, Telehealth, Info Literacy, Social Media & K–12)",
+        "category": "Northstar Digital Literacy",
+        "tabTarget": "tab-diglit",
+        "sectionTarget": "diglit-lab",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed 5 Northstar daily-life modules at >=80% mastery + signed coach verification",
+        "maineStarsCode": "DE-DIGLIT-LIFE"
+      },
+      {
+        "unitId": "tvm-diglit-sandboxes",
+        "title": "Interactive Digital Literacy Sandboxes (Phishing Inbox, Job Portal/Passphrase & File Sorter)",
+        "category": "Northstar Digital Literacy",
+        "tabTarget": "tab-diglit",
+        "sectionTarget": "diglit-sandboxes-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Scored >=80% on 8-email phishing inbox, 6-rule mock job portal, and 12-file organizer",
+        "maineStarsCode": "DE-DIGLIT-LAB"
+      },
+      {
+        "unitId": "tvm-hiset-reading",
+        "title": "HiSET Language Arts — Reading (Comprehension, Evidence & Timed Subtest)",
+        "category": "HiSET Diploma Prep",
+        "tabTarget": "tab-hiset",
+        "sectionTarget": "hiset-exam-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed HiSET Reading practice & timed simulated subtest at >=80% + Coach Readiness Report",
+        "maineStarsCode": "DE-HISET-RLA-R"
+      },
+      {
+        "unitId": "tvm-hiset-writing",
+        "title": "HiSET Language Arts — Writing Mechanics & Editing (Grammar & Timed Subtest)",
+        "category": "HiSET Diploma Prep",
+        "tabTarget": "tab-hiset",
+        "sectionTarget": "hiset-exam-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed HiSET Writing editing items & timed simulated subtest at >=80% + Coach Report",
+        "maineStarsCode": "DE-HISET-RLA-W"
+      },
+      {
+        "unitId": "tvm-hiset-essays",
+        "title": "HiSET Paired-Passage Evidence-Based Essay Workshop (6 Maine Prompts & 6-Point Rubric)",
+        "category": "HiSET Diploma Prep",
+        "tabTarget": "tab-hiset",
+        "sectionTarget": "hiset-writing-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Submitted printable zero-script 300+ word essay draft meeting >=5 of 6 rubric criteria",
+        "maineStarsCode": "DE-HISET-ESSAY"
+      },
+      {
+        "unitId": "tvm-hiset-math",
+        "title": "HiSET Mathematics (Number Sense, Algebra, Geometry, Data & Formula-Sheet Exam)",
+        "category": "HiSET Diploma Prep",
+        "tabTarget": "tab-hiset",
+        "sectionTarget": "hiset-exam-lab",
+        "tvmProxyHours": 2.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed HiSET Math subtest with formula sheet at >=80% + missed-item review packet",
+        "maineStarsCode": "DE-HISET-MATH"
+      },
+      {
+        "unitId": "tvm-hiset-science",
+        "title": "HiSET Science (Experimental Design, Data Tables, Life/Physical/Earth Science)",
+        "category": "HiSET Diploma Prep",
+        "tabTarget": "tab-hiset",
+        "sectionTarget": "hiset-exam-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed HiSET Science practice & timed subtest at >=80% + printable Coach Report",
+        "maineStarsCode": "DE-HISET-SCI"
+      },
+      {
+        "unitId": "tvm-hiset-social-studies",
+        "title": "HiSET Social Studies (U.S. History, Civics, Economics & Primary-Source Analysis)",
+        "category": "HiSET Diploma Prep",
+        "tabTarget": "tab-hiset",
+        "sectionTarget": "hiset-exam-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed HiSET Social Studies practice & timed subtest at >=80% + printable Coach Report",
+        "maineStarsCode": "DE-HISET-SS"
+      },
+      {
+        "unitId": "tvm-uscis-civics",
+        "title": "USCIS Citizenship Oral Civics Suite (100 Civics Topics + 65/20 Core Filter)",
+        "category": "USCIS Citizenship (IELCE)",
+        "tabTarget": "tab-uscis",
+        "sectionTarget": "uscis-suite",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed 20-question oral mock interview at >=80% self-rated/coach-verified accuracy",
+        "maineStarsCode": "DE-ELCIV-CIV"
+      },
+      {
+        "unitId": "tvm-uscis-english-n400",
+        "title": "USCIS English Reading (24), Writing Dictation (24) & Zero-PII N-400 Interview Practice (18)",
+        "category": "USCIS Citizenship (IELCE)",
+        "tabTarget": "tab-uscis",
+        "sectionTarget": "uscis-suite",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Matched >=20 of 24 writing dictation sentences exactly + practiced 24 reading & 18 N-400 terms",
+        "maineStarsCode": "DE-ELCIV-N400"
+      },
+      {
+        "unitId": "tvm-maine-cna",
+        "title": "Maine DHHS CNA Registry Prep (100 Clinical, Infection Control & Med-Term Items)",
+        "category": "Maine Workforce & College",
+        "tabTarget": "tab-career",
+        "sectionTarget": "cred-lab",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed >=40 Maine CNA items across all 5 domains at >=80% + printed scorecard",
+        "maineStarsCode": "DE-IET-CNA"
+      },
+      {
+        "unitId": "tvm-cna-clinical-math",
+        "title": "CNA Clinical & Paycheck Math Drills (18 Step-by-Step I&O, Conversions & Overtime Drills)",
+        "category": "Maine Workforce & College",
+        "tabTarget": "tab-career",
+        "sectionTarget": "clinical-math-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed >=15 of 18 clinical & paycheck math drills correctly (>=80%) with coach review",
+        "maineStarsCode": "DE-IET-CMATH"
+      },
+      {
+        "unitId": "tvm-maine-cdl",
+        "title": "Maine Driver / CDL Class B & Road Signs Studio (100 BMV/Air-Brake Items + 18 SVG Signs)",
+        "category": "Maine Workforce & College",
+        "tabTarget": "tab-career",
+        "sectionTarget": "road-signs-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed 18-sign quiz and >=25 Driver/CDL-B practice items at >=80% accuracy",
+        "maineStarsCode": "DE-IET-CDL"
+      },
+      {
+        "unitId": "tvm-accuplacer",
+        "title": "ACCUPLACER College Transitions Prep (100 Reading, Writing, Arithmetic, QAS & AAF Items)",
+        "category": "Maine Workforce & College",
+        "tabTarget": "tab-career",
+        "sectionTarget": "cred-lab",
+        "tvmProxyHours": 2.0,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed >=30 Next-Generation ACCUPLACER items across target domains at >=80% accuracy",
+        "maineStarsCode": "DE-COLL-ACCU"
+      },
+      {
+        "unitId": "tvm-nmrc-interview",
+        "title": "New Mainers Resource Center (NMRC) Job Interview & STAR Method Portfolio (24 Questions)",
+        "category": "Maine Workforce & College",
+        "tabTarget": "tab-career",
+        "sectionTarget": "nmrc-interview-lab",
+        "tvmProxyHours": 1.5,
+        "masteryThresholdPct": 80,
+        "verificationEvidence": "Completed STAR drafts for >=4 Maine hiring-sector questions + downloaded Printable Prep Sheet",
+        "maineStarsCode": "DE-WF-NMRC"
+      }
+    ]
+  },
+  "cohortPlaylists": [
+    {
+      "id": "waitlist-esol-beg",
+      "title": "Waitlisted ESOL Beginner (Pre-Literate & EFL 1–2 — 4 hrs/wk)",
+      "audience": "Waitlisted ESOL learners, emergent/SLIFE readers, and CASAS EFL 1–2 beginners",
+      "weeklyHours": 4,
+      "unitIds": [
+        "tvm-diagnostic-check",
+        "tvm-prelit-phonics",
+        "tvm-esol-l1-l2"
+      ],
+      "coachNote": "Share code PAE-ESOL1 at orientation. Have learners switch the top-right Language selector to their home language, finish the Pre-Literate Phonics audio ramp first, and export their WIOA CSV on Friday for MaineSTARS TVM sign-off.",
+      "shareCode": "PAE-ESOL1"
+    },
+    {
+      "id": "interm-esol-workplace",
+      "title": "Intermediate ESOL & Portland Workplace (EFL 3–4 — 5 hrs/wk)",
+      "audience": "CASAS EFL 3–4 ESOL learners building Portland workplace speaking and everyday reading skills",
+      "weeklyHours": 5,
+      "unitIds": [
+        "tvm-esol-workforce",
+        "tvm-esol-roleplays",
+        "tvm-casas-docs-l2-l3"
+      ],
+      "coachNote": "Share code PAE-ESOL3. Assign 2 Workforce English lessons, 2 Portland Role-Plays with private voice shadowing, and 2 CASAS Everyday Documents per week; verify >=80% mastery during the 10-minute Friday lab check-in.",
+      "shareCode": "PAE-ESOL3"
+    },
+    {
+      "id": "hiset-math-data-sprint",
+      "title": "HiSET Math & Data Sprint (6 hrs/wk)",
+      "audience": "ABE/ASE learners preparing for HiSET Mathematics, CASAS GOALS Math, and practical workplace numeracy",
+      "weeklyHours": 6,
+      "unitIds": [
+        "tvm-hiset-math",
+        "tvm-cna-clinical-math",
+        "tvm-casas-docs-l4-l6"
+      ],
+      "coachNote": "Share code PAE-MATH6. Pair 18 worked Clinical/Paycheck Math drills with the Timed HiSET Math Simulated Exam (Formula Sheet + Calculator open) and EFL 4–6 paystub/budget documents. Collect the Printable Coach Readiness Report at >=80%.",
+      "shareCode": "PAE-MATH6"
+    },
+    {
+      "id": "hiset-rla-sci-ss-prep",
+      "title": "HiSET Reading, Writing & Science/SS Prep (6 hrs/wk)",
+      "audience": "ASE diploma candidates preparing for HiSET Reading, Evidence-Based Essay, Science, and Social Studies",
+      "weeklyHours": 6,
+      "unitIds": [
+        "tvm-hiset-reading",
+        "tvm-hiset-essays",
+        "tvm-hiset-science",
+        "tvm-hiset-social-studies"
+      ],
+      "coachNote": "Share code PAE-HISET6. Rotate one timed subtest per session plus one 45-minute paired-passage essay draft per week. Collect the zero-script printable essay draft and Coach Readiness Report to schedule official HiSET testing.",
+      "shareCode": "PAE-HISET6"
+    },
+    {
+      "id": "uscis-citizenship-6wk",
+      "title": "USCIS Citizenship 6-Week Bootcamp (4 hrs/wk)",
+      "audience": "Naturalization candidates (including 65/20 special-consideration learners) preparing for the 4-part USCIS interview",
+      "weeklyHours": 4,
+      "unitIds": [
+        "tvm-uscis-civics",
+        "tvm-uscis-english-n400"
+      ],
+      "coachNote": "Share code PAE-USCIS4. Toggle the 65/20 filter when applicable. Have learners run one 20-question oral mock civics round, 4 reading flashcards, 4 exact-match writing dictations, and 3 zero-PII N-400 terms each week.",
+      "shareCode": "PAE-USCIS4"
+    },
+    {
+      "id": "maine-workforce-cna-cdl-northstar",
+      "title": "Maine Workforce: CNA / Driver-CDL / Northstar Digital (5 hrs/wk)",
+      "audience": "IELCE and Maine career-pathway learners pursuing CNA, Driver/CDL-B, and Northstar Digital certificates",
+      "weeklyHours": 5,
+      "unitIds": [
+        "tvm-maine-cna",
+        "tvm-maine-cdl",
+        "tvm-northstar-core"
+      ],
+      "coachNote": "Share code PAE-WORK5. Learners pair their target Maine credential bank (CNA Registry or Driver/CDL-B + 18 SVG Road Signs) with Northstar Essential Computer Skills and export one combined WIOA CSV for coach rollup.",
+      "shareCode": "PAE-WORK5"
+    }
+  ]
+}

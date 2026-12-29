@@ -50,7 +50,7 @@ function createWordSoundsCore(options = {}) {
   // Shared, lazy pronunciation data: keep the full dictionary out of each of
   // the three embedded core copies and out of lessons saved for students.
   const root = typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : {};
-  const scriptUrl = typeof document !== 'undefined' ? document.currentScript?.src || document.baseURI : '';
+  const scriptUrl = typeof document !== 'undefined' ? document.currentScript?.alloAssetUrl || document.currentScript?.src || document.baseURI : '';
   const pronunciationData = () => options.pronunciations || root.AlloModules?.WordSoundsPronunciations;
   const loadSyllablePronunciations = async () => {
     if (pronunciationData()?.lookup) return true;
@@ -3042,34 +3042,59 @@ var wsActivityExampleText = function (id) {
         { id: 'cheer_tryagain', label: 'Try-again (gentle)', hint: 'Encouragement after a miss', keys: ['fb_try_again_listen', 'fb_almost'] },
     ];
     const PHONEME_PACK_INSTRS = [
-        { id: 'how_many_sounds', label: 'How many sounds? (Counting)', keys: ['how_many_sounds'] },
-        { id: 'listen_to_sounds', label: 'Listen & blend (Blending)', keys: ['listen_to_sounds'] },
-        { id: 'break_the_word', label: 'Break it down (Segmentation)', keys: ['break_the_word'] },
-        { id: 'which_word_rhymes', label: 'Which word rhymes? (Rhyme Time)', keys: ['which_word_rhymes'] },
-        { id: 'trace_the_letter', label: 'Trace the letter', keys: ['trace_the_letter'] },
-        { id: 'match_sounds_to_letters', label: 'Match sounds to letters (Mapping)', keys: ['match_sounds_to_letters'] },
-        { id: 'spell_the_word', label: 'Spell the word', keys: ['spell_the_word'] },
-        { id: 'sort_the_sounds', label: 'Sort the sounds (Sound Sort)', keys: ['sort_the_sounds'] },
-        { id: 'find_word_family', label: 'Find the word family', keys: ['find_word_family'] },
-        { id: 'unscramble_the_word', label: 'Unscramble the word', keys: ['unscramble_the_word'] },
-        { id: 'find_missing_letter', label: 'Find the missing letter', keys: ['find_missing_letter'] },
+        { id: 'how_many_sounds', label: 'How many sounds? (Counting)', keys: ['inst_counting', 'counting', 'how_many_sounds'] },
+        { id: 'listen_to_sounds', label: 'Listen & blend (Blending)', keys: ['inst_blending', 'blending', 'listen_to_sounds'] },
+        { id: 'break_the_word', label: 'Break it down (Segmentation)', keys: ['inst_segmentation', 'segmentation', 'break_the_word'] },
+        { id: 'which_word_rhymes', label: 'Which word rhymes? (Rhyme Time)', keys: ['inst_rhyming', 'which_word_rhymes'] },
+        { id: 'trace_the_letter', label: 'Trace the letter', keys: ['trace_letter', 'inst_letter_tracing', 'trace_the_letter'] },
+        { id: 'match_sounds_to_letters', label: 'Match sounds to letters (Mapping)', keys: ['mapping', 'match_sounds_to_letters'] },
+        { id: 'spell_the_word', label: 'Spell the word', keys: ['inst_spelling_bee', 'inst_orthography', 'spell_the_word'] },
+        { id: 'sort_the_sounds', label: 'Sort the sounds (Sound Sort)', keys: ['inst_sound_sort', 'sort_the_sounds'] },
+        { id: 'find_word_family', label: 'Find the word family', keys: ['inst_word_families', 'find_word_family'] },
+        { id: 'unscramble_the_word', label: 'Unscramble the word', keys: ['inst_word_scramble', 'unscramble', 'unscramble_the_word'] },
+        { id: 'find_missing_letter', label: 'Find the missing letter', keys: ['inst_missing_letter', 'find_missing_letter'] },
     ];
     const INSTR_SLOT_KEYS = (function () { const m = {}; PHONEME_PACK_CHEERS.concat(PHONEME_PACK_INSTRS).forEach((s) => { m[s.id] = s.keys; }); return m; })();
-    function applyInstrToBank(instr) {
+    // Key the active teacher prompts by the names the player actually uses.
+    // The split audio bank discards its caches as each category arrives. A
+    // previously applied teacher prompt must survive that refresh even after
+    // setup unmounts. Retain only those clips, never the pack or a student voice.
+    let releaseTeacherPrompts = null;
+    function applyInstrToBank(instr, kind) {
         try {
-            if (!window.__ALLO_INSTRUCTION_AUDIO) return 0;
-            instr = instr || {};
-            // Authoritative (same as the phoneme bank): a cleared cheer/instruction
-            // slot reverts its keys to the default, only when a default exists.
-            let n = 0;
+            if (releaseTeacherPrompts) { releaseTeacherPrompts(); releaseTeacherPrompts = null; }
+            const overrides = Object.create(null);
+            const bank = window.__ALLO_INSTRUCTION_AUDIO;
+            const teacher = kind !== 'student-voice';
             Object.keys(INSTR_SLOT_KEYS).forEach((slot) => {
-                const clip = instr[slot];
-                INSTR_SLOT_KEYS[slot].forEach((k) => {
-                    if (clip) { window.__ALLO_INSTRUCTION_AUDIO[k] = clip; n++; }
-                    else { try { const d = (typeof window.getAudio === 'function') ? window.getAudio('instructions', k) : null; window.__ALLO_INSTRUCTION_AUDIO[k] = (d || null); } catch (e) {} }
+                const clip = instr && instr[slot];
+                INSTR_SLOT_KEYS[slot].forEach((key) => {
+                    if (teacher && clip) overrides[key] = clip;
+                    if (!bank) return;
+                    // Switching or clearing a slot restores the application's
+                    // recording. Student recordings stay in their own review.
+                    bank[key] = overrides[key] || (typeof window.getAudio === 'function' && window.getAudio('instructions', key)) || null;
                 });
             });
-            return n;
+            const keys = Object.keys(overrides);
+            if (!keys.length || !window.addEventListener) return keys.length;
+            const restore = () => {
+                const current = window.__ALLO_INSTRUCTION_AUDIO;
+                if (current) keys.forEach(key => { current[key] = overrides[key]; });
+            };
+            const onReady = () => {
+                if (!window.__ALLO_INSTRUCTION_AUDIO) return;
+                window.removeEventListener('alloflow:module-registry-changed', onReady);
+                window.addEventListener('audio_bank_loaded', restore);
+                restore();
+            };
+            if (bank) onReady();
+            else window.addEventListener('alloflow:module-registry-changed', onReady);
+            releaseTeacherPrompts = () => {
+                window.removeEventListener('alloflow:module-registry-changed', onReady);
+                window.removeEventListener('audio_bank_loaded', restore);
+            };
+            return keys.length;
         } catch (e) { return 0; }
     }
     function instrReferenceClip(slot) {
@@ -3445,7 +3470,7 @@ var wsActivityExampleText = function (id) {
             // Apply the selected pack to the live bank now, so switching a pack
             // immediately changes the voice (instead of only on Save).
             const target = lib.packs.find((p) => p.id === id);
-            if (target) { applyPhonemeVoicePackToBank(target.clips); applyInstrToBank(target.instr); }
+            if (target) { applyPhonemeVoicePackToBank(target.clips); applyInstrToBank(target.instr, target.kind); }
             setChecks({}); setSelfChecks({}); setView('record'); setAiCheckOn(false);
             setStatus(target ? T('word_sounds.voice_pack_msg_switched', 'Switched to "{name}". This voice is active now.', { name: (target.name || 'pack') }) : '');
         };
@@ -3458,7 +3483,7 @@ var wsActivityExampleText = function (id) {
             const nextPacks = restNow.length ? restNow : [nextActiveNow];
             setLib({ activeId: nextActiveNow.id, packs: nextPacks });
             applyPhonemeVoicePackToBank(nextActiveNow.clips || {});
-            applyInstrToBank(nextActiveNow.instr || {});
+            applyInstrToBank(nextActiveNow.instr || {}, nextActiveNow.kind);
             setChecks({}); setSelfChecks({}); setStatus('');
         };
         const deletePack = () => {
@@ -3746,7 +3771,7 @@ var wsActivityExampleText = function (id) {
             const applied = applyPhonemeVoicePackToBank(pack.clips);
             // Always re-apply: a slot the user CLEARED must revert to the default
             // (or null → TTS), not stay overridden from a previous Save.
-            const appliedInstr = applyInstrToBank(pack.instr || {}) > 0;
+            const appliedInstr = applyInstrToBank(pack.instr || {}, pack.kind) > 0;
             const ok = persist();
             const extra = appliedInstr ? T('word_sounds.voice_pack_msg_save_extra', ' + your cheers/instructions') : '';
             setStatus(ok
@@ -6090,7 +6115,9 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
             'word_scramble':  'afterCompletion',
             'missing_letter': 'afterCompletion'
         };
-        const [includeGlossary, setIncludeGlossary] = useSetupState('includeGlossary', () => true);
+        // The saved list already describes the teacher's selection. Other
+        // glossary terms are available to add, including on a reopened lesson.
+        const [includeGlossary, setIncludeGlossary] = useSetupState('includeGlossary', () => preloadedWords.length === 0);
         const [includeCustom, setIncludeCustom] = useSetupState('includeCustom', () => false);
         const [includeAI, setIncludeAI] = useSetupState('includeAI', () => false);
         // Ready-made lists the teacher added (ids from WS_CORE.readyMadeListGroups). A draft from before the picker
@@ -6294,7 +6321,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                         : _lib.packs.find((p) => p && p.kind !== 'student-voice');
                     if (_teacherPack) {
                         if (_teacherPack.clips && Object.keys(_teacherPack.clips).length) applyPhonemeVoicePackToBank(_teacherPack.clips);
-                        if (_teacherPack.instr && Object.keys(_teacherPack.instr).length) applyInstrToBank(_teacherPack.instr);
+                        if (_teacherPack.instr && Object.keys(_teacherPack.instr).length) applyInstrToBank(_teacherPack.instr, _teacherPack.kind);
                     }
                 } catch (e) {}
             };

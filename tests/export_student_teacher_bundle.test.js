@@ -20,6 +20,18 @@ afterEach(() => {
 });
 
 describe('student and teacher HTML export bundle', () => {
+  it('stops an empty split before download but preserves image-only lessons', async () => {
+    const html = '<html><head><title>Water cycle</title></head><body>' +
+      '<main> &nbsp; </main><style>body { color: black }</style><script>var a = 1;</script>' +
+      '<div class="teacher-view">Answer key</div></body></html>';
+    const send = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    await expect(handlersApi.downloadSeparatedStudentTeacher({ htmlContent: html })).rejects.toThrow(/student copy would be empty/);
+    expect(send).not.toHaveBeenCalled();
+    const image = separateStudentTeacherHtml(html.replace('<main>', '<main><img src="diagram.png" alt="Water cycle">'));
+    expect(image.studentHtml).toContain('diagram.png');
+    expect(image.studentHtml).not.toContain('Answer key');
+  });
+
   it('removes the complete teacher appendix from the student copy and marks the teacher copy', () => {
     const source = '<!DOCTYPE html><html><head><title>Energy lesson</title></head><body>' +
       '<main><h1>Energy lesson</h1><p>Student reading</p><div class="page-break"></div>' +
@@ -73,7 +85,7 @@ describe('student and teacher HTML export bundle', () => {
     const fakeWindow = {
       document: {
         fonts: { ready: Promise.resolve() }, images: [],
-        write: (value) => writes.push(String(value)), close: () => {},
+        doctype: {}, replaceChild: root => writes.push(root.outerHTML),
       },
       focus: () => {},
       print: vi.fn(),
@@ -269,7 +281,8 @@ describe('student and teacher HTML export bundle', () => {
     expect(projectLink?.download).toBe('Energy lesson-project.json');
     expect(createUrl).toHaveBeenCalledTimes(2);
     expect(revokeUrl).not.toHaveBeenCalled();
-    expect(toasts.some(([message]) => /Project backup is ready/i.test(message))).toBe(true);
+    expect(toasts).toContainEqual(['Download requested. The private project backup is available separately.', 'success']);
+    expect(toasts.some(([message]) => /HTML downloaded/i.test(message))).toBe(false);
 
     vi.advanceTimersByTime(4000);
     expect(revokeUrl).toHaveBeenCalledWith('blob:generic-1');
@@ -441,6 +454,7 @@ describe('student and teacher HTML export bundle', () => {
     expect(handlers).toContain('studentSafeAudio: _separateTeacherStudent');
     expect(handlers).toContain('if (_alloShouldSeparateStudentTeacher(exportConfig))');
     expect(handlers).toContain('if (_assessmentStudentOnly)');
-    expect(handlers).toContain('Assessment HTML downloaded without answer-bearing project data.');
+    expect(handlers).toContain('Assessment HTML download requested. It contains no answer-bearing project data.');
+    expect(handlers).not.toContain('Assessment HTML downloaded without answer-bearing project data.');
   });
 });

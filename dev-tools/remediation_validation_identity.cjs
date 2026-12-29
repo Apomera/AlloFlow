@@ -27,6 +27,7 @@ function snapshotInputs(root, inputs) {
     const absolute = path.resolve(root, relative);
     const key = path.relative(root, absolute).replace(/\\/g, '/');
     if (!key || key === '..' || key.startsWith('../') || path.isAbsolute(key)) throw new Error('Validation input must be inside the workspace: ' + relative);
+    if (Object.hasOwn(hashes, key)) return; // A directory and its individual members can both be selected.
     let stat;
     try {
       // Explicit file selections must enforce the same no-link policy as tree
@@ -55,6 +56,15 @@ function snapshotInputs(root, inputs) {
   return Object.fromEntries(Object.entries(hashes).sort(([a], [b]) => a.localeCompare(b)));
 }
 
+// Re-evaluate the build map at both captures. New split handlers, runtime
+// assets and optional files must participate in exactly the runs that use them.
+function withBundleSources(selection) {
+  const root = path.resolve(__dirname, '..');
+  const sources = require('../desktop/mcp/build_mcpb.cjs').getBundleSourceFiles();
+  const paths = Object.values(sources).map(file => path.relative(root, file).replace(/\\/g, '/'));
+  return { ...selection, identityInputs: [...new Set([...selection.identityInputs, ...paths.sort()])] };
+}
+
 function captureIdentity(root, inputs) {
   const version = name => JSON.parse(fs.readFileSync(path.join(root, 'node_modules', name, 'package.json'), 'utf8')).version;
   const git = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', shell: false, timeout: 10000, windowsHide: true });
@@ -78,4 +88,4 @@ function compareIdentity(before, after) {
     gitHeadVerified: !!(before.gitHead && after.gitHead),
   };
 }
-module.exports = { snapshotInputs, captureIdentity, compareIdentity, isTransientTempFile };
+module.exports = { snapshotInputs, captureIdentity, compareIdentity, isTransientTempFile, withBundleSources };

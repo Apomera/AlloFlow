@@ -86,9 +86,13 @@ describe('Brain Atlas compact workspace', () => {
   });
 
   it('switches specialty diagrams between readable scrolling and a fitted overview', () => {
-    const s = setup({ view: 'visualPathway', canvasZoom: 1.5 });
+    const s = setup({ view: 'neuron', canvasZoom: 1.5 });
     const stage = () => s.nodes().find(el => el.props?.className === 'brainatlas-canvas-stage');
     const fit = () => s.get('data-brainatlas-fit-diagram');
+    // Pictures drawn as scenes start fitted; the button enlarges them for reading and back.
+    expect(stage().props['data-brainatlas-fit']).toBe('overview');
+    fit().props.onClick();
+    expect(s.store.toolData.brainAtlas.diagramFitToScreen).toBe(false);
     expect(stage().props['data-brainatlas-fit']).toBe('readable');
     expect(stage().props['data-brainatlas-scrollable']).toBe('true');
     expect(stage().props.tabIndex).toBe(0);
@@ -97,8 +101,6 @@ describe('Brain Atlas compact workspace', () => {
     expect(s.store.toolData.brainAtlas.canvasZoom).toBe(1);
     expect(stage().props['data-brainatlas-fit']).toBe('overview');
     expect(stage().props['data-brainatlas-scrollable']).toBe('false');
-    fit().props.onClick();
-    expect(stage().props['data-brainatlas-fit']).toBe('readable');
   });
 
   it('keeps anatomy and camera controls available while exploration tools are collapsed', () => {

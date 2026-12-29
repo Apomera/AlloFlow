@@ -15,7 +15,7 @@
   .paper-teacher { break-before: page; page-break-before: always; break-after: auto; page-break-after: auto; }
 
   /* The learner sheet */
-  .paper-page { height: 8mm; margin: 0; font-size: 10pt; text-align: right; }
+  .paper-page { height: 8mm; margin: 0; font-size: 10pt; text-align: end; }
   .paper-title { margin: 0 0 4mm; font-size: 18pt; line-height: 1.2; }
   .paper-who { display: flex; gap: 8mm; align-items: flex-end; height: 10mm; margin: 0 0 5mm; font-size: 13pt; }
   .paper-field { display: flex; flex: 2 1 0; gap: 2mm; align-items: flex-end; white-space: nowrap; }
@@ -24,7 +24,7 @@
   .paper-how { margin: 0; font-size: 14pt; line-height: 1.35; }
   .paper-time { margin: 1mm 0 5mm; font-size: 14pt; font-weight: 700; }
   .paper-sub { height: 7mm; margin: 0 0 1mm; font-size: 12pt; line-height: 1.3; }
-  .paper-turn { height: 8mm; margin: 0; padding-top: 2mm; font-size: 12pt; font-weight: 700; text-align: right; }
+  .paper-turn { height: 8mm; margin: 0; padding-top: 2mm; font-size: 12pt; font-weight: 700; text-align: end; }
   .paper-page:empty, .paper-turn:empty, .paper-key-note:empty { display: none; }
 
   .paper-items { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; }
@@ -49,14 +49,14 @@
 
   /* A stacked problem: the numbers right-aligned, the sign on the left, a line, then room for the answer. */
   .ps { display: inline-grid; grid-template-columns: auto auto; margin-top: 1mm; font-size: 22pt; line-height: 1.15; }
-  .ps-a { grid-column: 2; text-align: right; }
-  .ps-op { grid-column: 1; padding-right: 2.5mm; border-bottom: 0.6mm solid #000000; }
-  .ps-b { grid-column: 2; text-align: right; border-bottom: 0.6mm solid #000000; }
+  .ps-a { grid-column: 2; text-align: end; }
+  .ps-op { grid-column: 1; padding-inline-end: 2.5mm; border-bottom: 0.6mm solid #000000; }
+  .ps-b { grid-column: 2; text-align: end; border-bottom: 0.6mm solid #000000; }
 
   /* A division in its bracket, with room above the bar for the answer. */
   .pdv { display: inline-flex; align-items: flex-start; margin-top: 11mm; font-size: 22pt; line-height: 1.15; }
   .pdv-by { padding: 0.8mm 1.5mm 0 0; }
-  .pdv-in { padding: 0.8mm 1mm 0 2mm; border-top: 0.6mm solid #000000; border-left: 0.6mm solid #000000; border-top-left-radius: 3mm; }
+  .pdv-in { padding: 0.8mm 1mm 0 2mm; border-top: 0.6mm solid #000000; border-inline-start: 0.6mm solid #000000; border-start-start-radius: 3mm; }
 
   /* A line: "__ + 8 = 14" as written, with a line to write on for the blank. */
   .pl { font-size: 20pt; line-height: 1.2; white-space: nowrap; }
@@ -74,7 +74,7 @@
   .paper-teacher h2, .paper-teacher h3, .paper-sub { break-after: avoid; page-break-after: avoid; }
   .paper-teacher .paper-sub { height: auto; margin: 4mm 0 1.5mm; }
   .paper-keep { margin: 0 0 2mm; font-weight: 700; }
-  .paper-steps { margin: 0; padding-left: 6mm; list-style: disc; }
+  .paper-steps { margin: 0; padding-inline-start: 6mm; list-style: disc; }
   ol.paper-steps { list-style: decimal; }
   .paper-steps li { margin: 0 0 1mm; }
   .paper-tally { display: flex; flex-wrap: wrap; gap: 3mm 8mm; margin: 3mm 0 0; }
@@ -130,13 +130,20 @@
 }
 
 /* Screen-preview reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) #paper:not([hidden]) {
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-udl-warm="1"]):not([data-udl-hc="1"]):not([data-theme="light"]) #paper:not([hidden]) {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+}
+:is(html[data-udl-warm="1"], html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) #paper:not([hidden]) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) #paper:not([hidden]) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) #paper:not([hidden]) {
   background: var(--surface);
   color: var(--ink);
   border: 2px solid var(--line-strong);
@@ -156,6 +163,11 @@
   }
 }
 
+#paper :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--accent, #3730a3);
+  outline-offset: 2px;
+}
+
 @media (forced-colors: active) {
   #paper,
   #paper .paper-sheet,
@@ -163,5 +175,9 @@
   #paper .pp {
     border-color: CanvasText;
     color: CanvasText;
+  }
+  #paper :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
   }
 }

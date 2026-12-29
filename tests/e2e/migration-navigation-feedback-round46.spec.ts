@@ -98,9 +98,9 @@ async function expectLiveStatus(status: Locator) {
 
 test('horizontal activity tabs keep focus and accessible relationships in their own tool', async ({ page }) => {
   await openScene(page); await addOther(page); const before = await data(page), other = otherShell(page);
-  const flight = other.locator('[data-migration-tab="flight3d"]'), formation = other.locator('[data-migration-tab="vformation"]');
+  const flight = other.locator('[data-migration-tab="flight3d"]'), wings = other.locator('[data-migration-tab="aero"]');
   await flight.focus(); await page.keyboard.press('ArrowRight');
-  await expect(formation).toBeFocused(); await expect(formation).toHaveAttribute('aria-selected', 'true');
+  await expect(wings).toBeFocused(); await expect(wings).toHaveAttribute('aria-selected', 'true');
   await expect(shell(page).locator('[data-migration-tab="flight3d"]')).toHaveAttribute('aria-selected', 'true');
   const relationships = await other.evaluate(node => {
     const tabs = [...node.querySelectorAll('[role="tab"]')], panel = node.querySelector('[role="tabpanel"]')!;
@@ -111,12 +111,12 @@ test('horizontal activity tabs keep focus and accessible relationships in their 
       tabStops: tabs.filter(tab => (tab as HTMLElement).tabIndex === 0).length };
   });
   expect(relationships).toEqual({ allIdsUnique: true, ownPanel: true, ownLabel: true, tabStops: 1 });
-  await page.keyboard.press('ArrowDown'); await expect(formation).toBeFocused();
-  await page.keyboard.press('Control+ArrowRight'); await expect(formation).toBeFocused();
-  await expect(formation).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('End'); await expect(other.locator('[data-migration-tab="inquiry"]')).toBeFocused();
-  await page.keyboard.press('Home'); await expect(flight).toBeFocused();
-  await page.keyboard.press('ArrowLeft'); await expect(other.locator('[data-migration-tab="inquiry"]')).toBeFocused();
+  await page.keyboard.press('ArrowDown'); await expect(wings).toBeFocused();
+  await page.keyboard.press('Control+ArrowRight'); await expect(wings).toBeFocused();
+  await expect(wings).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('End'); await expect(other.locator('[data-migration-tab="journey"]')).toBeFocused();
+  await page.keyboard.press('Home'); await expect(other.locator('[data-migration-tab="why"]')).toBeFocused();
+  await page.keyboard.press('ArrowLeft'); await expect(other.locator('[data-migration-tab="journey"]')).toBeFocused();
   expect(work(await data(page))).toEqual(work(before));
   await removeOther(page); const audit = await scan(page);
   writeFileSync(join(report, 'activity-tab-navigation-proof.json'), JSON.stringify({ hash, before, final: await data(page), relationships, audit }, null, 2));
@@ -154,7 +154,7 @@ test('investigation confirmations repeat locally without changing focus or unrel
   await openScene(page); const before = await data(page), status = shell(page).locator('[data-learning-feedback="investigation"]');
   const baseline = page.locator('[data-experiment-action="baseline"]'), record = page.locator('[data-experiment-action="record"]');
   await expectLiveStatus(status); await expect(status).toBeEmpty();
-  await activate(page, baseline); await expect(baseline).toBeFocused(); await expect(status).toContainText('Baseline captured.');
+  await activate(page, baseline); await expect(baseline).toBeFocused(); await expect(status).toContainText('Baseline saved.');
   await rememberFeedback(page, status); await activate(page, baseline); await expectRepeatedFeedback(status);
   await activate(page, record); await expect(record).toBeFocused(); await expect(status).toContainText('Trial recorded.');
   await rememberFeedback(page, status); await activate(page, record); await expectRepeatedFeedback(status);
@@ -165,7 +165,7 @@ test('investigation confirmations repeat locally without changing focus or unrel
   expect(recorded.inquiry).toEqual(before.inquiry); expect(recorded.flightChallenges).toEqual(before.flightChallenges);
   expect(recorded.flightStudyObservations).toEqual(before.flightStudyObservations);
   const restore = page.locator('[data-experiment-action="restore"]');
-  await activate(page, restore); await expect(restore).toBeFocused(); await expect(status).toContainText('Baseline flight controls restored.');
+  await activate(page, restore); await expect(restore).toBeFocused(); await expect(status).toContainText('You are back at your baseline.');
   const beforeReset = await data(page), reset = page.locator('[data-experiment-action="reset"]'); await activate(page, reset);
   await expect(page.locator('[data-experiment-action="reset-cancel"]')).toBeFocused(); expect(await data(page)).toEqual(beforeReset);
   await activate(page, page.locator('[data-experiment-action="reset-confirm"]'));
@@ -180,7 +180,7 @@ test('challenge save confirmations repeat without a host announcer and stay read
   await openDetails(page, challenge); const status = challenge.locator('[data-learning-feedback="challenge"]');
   await expectLiveStatus(status); await expect(status).toBeEmpty();
   const load = challenge.locator('[data-flight-challenge-action="load"]'), check = challenge.locator('[data-flight-challenge-action="check"]');
-  await activate(page, load); await expect(load).toBeFocused(); await expect(status).toContainText('Starting flight loaded.');
+  await activate(page, load); await expect(load).toBeFocused(); await expect(status).toContainText('The challenge is set up.');
   await rememberFeedback(page, status); await activate(page, load); await expectRepeatedFeedback(status);
   await activate(page, check); await expect(check).toBeFocused(); await expect(status).toContainText('Attempt saved.');
   await rememberFeedback(page, status); await activate(page, check); await expectRepeatedFeedback(status);

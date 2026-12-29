@@ -44,6 +44,45 @@ function DbqPanel(props) {
   };
   const pfx = idPrefix || (isEmbedded ? "lm-" : "");
   const [localModeTick, setLocalModeTick] = React.useState(0);
+  const [activityStatusMsg, setActivityStatusMsg] = React.useState("");
+  if (typeof document !== "undefined" && document.head && !document.getElementById("allo-sidebar-activities-a11y-css")) {
+    try {
+      const saSt = document.createElement("style");
+      saSt.id = "allo-sidebar-activities-a11y-css";
+      saSt.textContent = [
+        "[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #6d28d9!important;outline-offset:2px!important}",
+        "@media (prefers-reduced-motion: reduce){[data-sidebar-activities-panel],[data-sidebar-activities-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}",
+        '@media (forced-colors: active){[data-sidebar-activities-panel]{color:CanvasText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-activities-panel] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;forced-color-adjust:none!important}}'
+      ].join("\n");
+      document.head.appendChild(saSt);
+    } catch (_) {
+    }
+  }
+  const announceActivityUpdate = (msg) => {
+    const clean = String(msg || "").trim();
+    if (!clean) return;
+    setActivityStatusMsg(clean);
+    if (typeof document !== "undefined" && document.body) {
+      let region = document.getElementById("allo-sidebar-activities-status");
+      if (!region) {
+        region = document.createElement("div");
+        region.id = "allo-sidebar-activities-status";
+        region.setAttribute("role", "status");
+        region.setAttribute("aria-live", "polite");
+        region.setAttribute("aria-atomic", "true");
+        region.className = "sr-only";
+        region.style.cssText = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0";
+        document.body.appendChild(region);
+      }
+      region.textContent = clean;
+    }
+    if (typeof window !== "undefined" && typeof window.announceToSR === "function") {
+      try {
+        window.announceToSR(clean);
+      } catch (_) {
+      }
+    }
+  };
   if (!isEmbedded && (!expandedTools || !expandedTools.includes("dbq"))) return null;
   const activeDbqMode = dbqMode || typeof window !== "undefined" && window._dbqMode || "standard";
   const selectDbqMode = (mode) => {
@@ -51,6 +90,7 @@ function DbqPanel(props) {
     if (typeof setDbqMode === "function") setDbqMode(mode);
     if (typeof setExpandedTools === "function") setExpandedTools((prev) => Array.isArray(prev) ? [...prev] : prev);
     setLocalModeTick((n) => n + 1);
+    announceActivityUpdate("DBQ analysis mode selected: " + mode);
   };
   const appendCustomDoc = (snippet) => {
     const docArea = document.getElementById(pfx + "dbq-custom-docs");
@@ -60,7 +100,7 @@ function DbqPanel(props) {
     if (typeof setDbqCustomDocs === "function") setDbqCustomDocs(nextVal);
     if (docArea) docArea.value = nextVal;
   };
-  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200", "data-dbq-mode-tick": localModeTick || void 0 }, /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-rose-50 space-y-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, t("dbq.desc") || "Generate a complete Document-Based Question activity from your source text \u2014 with primary sources, HAPP framework, sourcing questions, corroboration analysis, synthesis essay prompt, and rubric."), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-sidebar-activities-panel": "true", className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200", "data-dbq-mode-tick": localModeTick || void 0 }, /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only", "data-sidebar-activities-live": "dbq" }, activityStatusMsg), /* @__PURE__ */ React.createElement("div", { className: "p-3 border-b border-slate-100 bg-rose-50 space-y-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600" }, t("dbq.desc") || "Generate a complete Document-Based Question activity from your source text \u2014 with primary sources, HAPP framework, sourcing questions, corroboration analysis, synthesis essay prompt, and rubric."), /* @__PURE__ */ React.createElement(
     ResourceCustomInstructions,
     {
       helpKey: "dbq_custom_instructions",
@@ -340,8 +380,21 @@ function TimelinePanel(props) {
     embedMode = ""
   } = props;
   const isEmbedded = embedMode === "lesson-map";
+  if (typeof document !== "undefined" && document.head && !document.getElementById("allo-sidebar-activities-a11y-css")) {
+    try {
+      const saSt = document.createElement("style");
+      saSt.id = "allo-sidebar-activities-a11y-css";
+      saSt.textContent = [
+        "[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #6d28d9!important;outline-offset:2px!important}",
+        "@media (prefers-reduced-motion: reduce){[data-sidebar-activities-panel],[data-sidebar-activities-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}",
+        '@media (forced-colors: active){[data-sidebar-activities-panel]{color:CanvasText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-activities-panel] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;forced-color-adjust:none!important}}'
+      ].join("\n");
+      document.head.appendChild(saSt);
+    } catch (_) {
+    }
+  }
   if (!isEmbedded && (!expandedTools || !expandedTools.includes("timeline"))) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("timeline.topic"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-600" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-sidebar-activities-panel": "true", className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("timeline.topic"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-600" }, t("common.optional"))), /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.enter_timeline_topic"),
@@ -463,7 +516,7 @@ function ConceptSortPanel(props) {
     }
   };
   if (!isEmbedded && (!expandedTools || !expandedTools.includes("concept-sort"))) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("concept_sort.categories"), " ", t("concept_sort.max_categories"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-600" }, t("common.optional"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-2" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-sidebar-activities-panel": "true", className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("concept_sort.categories"), " ", t("concept_sort.max_categories"), " ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-600" }, t("common.optional"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.enter_concept_input"),
@@ -585,10 +638,49 @@ function BrainstormPanel(props) {
   }, [isEmbedded]);
   const [localDiscussionProtocol, setLocalDiscussionProtocol] = React.useState("think-pair-share");
   const [localJigsawGroupSize, setLocalJigsawGroupSize] = React.useState(4);
+  const [brainstormStatusMsg, setBrainstormStatusMsg] = React.useState("");
   const discussionProtocol = typeof hostSetDiscussionProtocol === "function" ? hostDiscussionProtocol || "think-pair-share" : localDiscussionProtocol;
   const setDiscussionProtocol = typeof hostSetDiscussionProtocol === "function" ? hostSetDiscussionProtocol : setLocalDiscussionProtocol;
   const jigsawGroupSize = typeof hostSetJigsawGroupSize === "function" ? Number(hostJigsawGroupSize) || 4 : localJigsawGroupSize;
   const setJigsawGroupSize = typeof hostSetJigsawGroupSize === "function" ? hostSetJigsawGroupSize : setLocalJigsawGroupSize;
+  if (typeof document !== "undefined" && document.head && !document.getElementById("allo-sidebar-activities-a11y-css")) {
+    try {
+      const saSt = document.createElement("style");
+      saSt.id = "allo-sidebar-activities-a11y-css";
+      saSt.textContent = [
+        "[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #6d28d9!important;outline-offset:2px!important}",
+        "@media (prefers-reduced-motion: reduce){[data-sidebar-activities-panel],[data-sidebar-activities-panel] *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}",
+        '@media (forced-colors: active){[data-sidebar-activities-panel]{color:CanvasText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary){border:1px solid ButtonText!important;color:ButtonText!important}[data-sidebar-activities-panel] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-sidebar-activities-panel] button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;forced-color-adjust:none!important}}'
+      ].join("\n");
+      document.head.appendChild(saSt);
+    } catch (_) {
+    }
+  }
+  const announceBrainstormStatus = (msg) => {
+    const clean = String(msg || "").trim();
+    if (!clean) return;
+    setBrainstormStatusMsg(clean);
+    if (typeof document !== "undefined" && document.body) {
+      let region = document.getElementById("allo-sidebar-activities-status");
+      if (!region) {
+        region = document.createElement("div");
+        region.id = "allo-sidebar-activities-status";
+        region.setAttribute("role", "status");
+        region.setAttribute("aria-live", "polite");
+        region.setAttribute("aria-atomic", "true");
+        region.className = "sr-only";
+        region.style.cssText = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0";
+        document.body.appendChild(region);
+      }
+      region.textContent = clean;
+    }
+    if (typeof window !== "undefined" && typeof window.announceToSR === "function") {
+      try {
+        window.announceToSR(clean);
+      } catch (_) {
+      }
+    }
+  };
   if (!isEmbedded && (!expandedTools || !expandedTools.includes("brainstorm"))) return null;
   const ACTIVITY_MODES = ["ideas", "discussion", "jigsaw", "simulation"];
   const modeLabel = (id) => t("brainstorm.mode_" + id) || { ideas: "Idea Starters", discussion: "Discussion Kit", jigsaw: "Jigsaw", simulation: "Simulation" }[id];
@@ -601,13 +693,16 @@ function BrainstormPanel(props) {
   const PROTOCOLS = ["think-pair-share", "socratic-seminar", "fishbowl", "gallery-walk"];
   const protocolLabel = (id) => t("brainstorm.protocol_" + id.replace(/-/g, "_")) || { "think-pair-share": "Think-Pair-Share", "socratic-seminar": "Socratic Seminar", "fishbowl": "Fishbowl", "gallery-walk": "Gallery Walk" }[id];
   const generateLabel = activityMode === "discussion" ? t("brainstorm.generate_discussion") || "Generate Discussion Kit" : activityMode === "jigsaw" ? t("brainstorm.generate_jigsaw") || "Generate Jigsaw Activity" : t("brainstorm.generate");
-  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-3", "data-help-key": "brainstorm_mode_picker", role: "group", "aria-label": t("brainstorm.mode_picker_label") || "Activity type" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-1.5" }, ACTIVITY_MODES.map((id) => /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-sidebar-activities-panel": "true", className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only", "data-sidebar-activities-live": "brainstorm" }, brainstormStatusMsg), /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-3", "data-help-key": "brainstorm_mode_picker", role: "group", "aria-label": t("brainstorm.mode_picker_label") || "Activity type" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-1.5" }, ACTIVITY_MODES.map((id) => /* @__PURE__ */ React.createElement(
     "button",
     {
       key: id,
       type: "button",
       "aria-pressed": activityMode === id,
-      onClick: () => setActivityMode(id),
+      onClick: () => {
+        setActivityMode(id);
+        announceBrainstormStatus("Activity mode selected: " + modeLabel(id));
+      },
       className: `min-h-9 px-2 py-1.5 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ${activityMode === id ? "bg-violet-600 border-violet-600 text-white shadow-sm" : "bg-white border-slate-300 text-slate-700 hover:bg-violet-50"}`
     },
     modeLabel(id)

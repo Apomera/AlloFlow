@@ -2065,7 +2065,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                   <div key={formItem.id} data-survey-item={formItem.id} className={`rounded-lg border px-2 py-2 ${surveyInvalidId === formItem.id ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200'}`}>
                     <p className="text-xs font-bold text-slate-800">
                       {formItem.text}
-                      {formItem.required && <><span className="ml-1 text-rose-600" title={tr("shared_activity.ui.required", "Required")} aria-hidden="true">*</span><span className="sr-only"> {tr("shared_activity.ui.required_2", "(required)")}</span></>}
+                      {formItem.required && <><span className="ms-1 text-rose-600" title={tr("shared_activity.ui.required", "Required")} aria-hidden="true">*</span><span className="sr-only"> {tr("shared_activity.ui.required_2", "(required)")}</span></>}
                     </p>
                     {formItem.type === 'likert' && (
                       <div className="mt-2">
@@ -2225,7 +2225,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                     </p>
                   )}
                   {resultItem.type === 'freetext' && Array.isArray(resultItem.texts) && (
-                    <ul className="mt-1 list-disc pl-4 text-xs text-slate-700">
+                    <ul className="mt-1 list-disc ps-4 text-xs text-slate-700">
                       {resultItem.texts.map((answerText, at) => <li key={at}>{answerText}</li>)}
                     </ul>
                   )}
@@ -2306,7 +2306,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                     <div key={slot.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-2 py-1.5">
                       <span className={`text-xs font-bold ${gone ? 'text-slate-600 line-through' : 'text-slate-800'}`}>
                         {slot.label}
-                        <span className="ml-2 text-xs font-black uppercase tracking-wide">
+                        <span className="ms-2 text-xs font-black uppercase tracking-wide">
                           {gone ? tr("shared_activity.ui.full", "Full") : tr("shared_activity.ui.slots_left_of", "{v1} of {v2} left", { v1: slot.remaining, v2: slot.capacity })}
                         </span>
                       </span>
@@ -2387,9 +2387,9 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                 <span className="text-slate-600">{term.length}/60</span>
               </div>
               {!summary?.closed && (
-                <details className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">
-                  <summary className="cursor-pointer font-bold text-sky-900">{tr("shared_activity.ui.word_cloud_starters_heading", "Need a starter idea?")}</summary>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-slate-700">
+                <details data-sa-wc-starters="true" onKeyDown={e => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector(':scope > summary')?.focus({ preventScroll: true }); }} className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">
+                  <summary className="min-h-11 content-center cursor-pointer font-bold text-sky-900">{tr("shared_activity.ui.word_cloud_starters_heading", "Need a starter idea?")}</summary>
+                  <ul className="mt-1 list-disc space-y-0.5 ps-4 text-xs text-slate-700">
                     <li>{tr("shared_activity.ui.word_cloud_starter_key", "Name one key concept or vocabulary term that stood out.")}</li>
                     <li>{tr("shared_activity.ui.word_cloud_starter_connection", "Share a cause-and-effect pair or a connection to something you know.")}</li>
                     <li>{tr("shared_activity.ui.word_cloud_starter_wonder", "Capture one lingering question or curiosity in 2–4 words.")}</li>
@@ -2473,8 +2473,8 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
               <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-700">{tr("shared_activity.ui.hidden", "Hidden")} {hiddenCount}</span>
             </div>
             {wordCloudDigest && (
-              <details className="mt-2 rounded-lg border border-sky-200 bg-sky-50/60 px-2.5 py-2 text-xs text-slate-800">
-                <summary className="cursor-pointer font-black text-sky-950">
+              <details data-sa-wc-digest="true" onKeyDown={e => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector(':scope > summary')?.focus({ preventScroll: true }); }} className="mt-2 rounded-lg border border-sky-200 bg-sky-50/60 px-2.5 py-2 text-xs text-slate-800">
+                <summary className="min-h-11 content-center cursor-pointer font-black text-sky-950">
                   {tr("shared_activity.ui.word_cloud_synthesis_heading", "Class synthesis digest ({v1} unique ideas)", { v1: wordCloudDigest.uniqueCount })}
                 </summary>
                 <p className="mt-1 font-bold text-slate-800">
@@ -2551,7 +2551,7 @@ function ReceivedReadingDelivery({ resources, currentResourceId, enabled, assetS
         : summary.contentsStatus !== 'ready'
             ? 'bg-slate-100 text-slate-700'
             : 'bg-emerald-100 text-emerald-900';
-    return <details data-shared-activity="true" data-received-reading-delivery className="no-print mx-3 my-2 rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800" style={{ overflowWrap: 'anywhere' }}>
+    return <details data-shared-activity="true" data-received-reading-delivery onKeyDown={e => { if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector(':scope > summary')?.focus({ preventScroll: true }); }} className="no-print mx-3 my-2 rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800 text-start" style={{ overflowWrap: 'anywhere' }}>
         <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 font-semibold">
             <span>{text('received_reading', 'What arrived with this reading')}</span>
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${badgeClass}`}>{badgeLabel}</span>

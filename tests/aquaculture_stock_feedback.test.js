@@ -4,7 +4,7 @@ import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helper
 const { act } = React;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const storageKey = 'aquacultureLab.state.v1';
-const expectedVersion = '2026.10-stock-feedback';
+const expectedVersion = '2026.12-gas-nitrogen';
 const referenceWater = { temperature: 14, salinity: 30, oxygen: 10, pH: 8, ammonia: .04, exchange: 82 };
 const scenario = (patch = {}) => ({ environmentId: 'longline', organisms: { oyster: 2 }, water: { ...referenceWater }, disturbanceId: 'none', ...patch });
 const speciesAt = (run, month, id) => run.timeline[month].species.find(item => item.id === id);
@@ -186,7 +186,7 @@ describe('Aquaculture species growth, stock feedback, and evidence compatibility
 
   it('applies oxygen retention to sensitive scallops without giving the same loss to viable mussels', async () => {
     await mount();
-    const water = { ...referenceWater, temperature: 13, oxygen: 5.5 };
+    const water = { ...referenceWater, temperature: 13, oxygen: 5 };
     const mixed = helpers.simulateEcosystemYear(scenario({ water, organisms: { scallop: 1, mussel: 1 } }));
     const musselOnly = helpers.simulateEcosystemYear(scenario({ water, organisms: { mussel: 1 } }));
     const scallop = speciesAt(mixed, 0, 'scallop'), mussel = speciesAt(mixed, 0, 'mussel');

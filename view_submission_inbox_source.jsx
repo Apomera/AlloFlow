@@ -2855,7 +2855,34 @@ function siAdventureReflectionItems(payload) {
     var d = item && typeof item === 'object' && item.type === 'adventure' && item.data && typeof item.data === 'object' && !Array.isArray(item.data) ? item.data : null;
     if (!d || d.kind !== 'offline-reflection' || !Array.isArray(d.reflections)) return;
     var entries = d.reflections.slice(0, 60).map(function (e) {
-      return e && typeof e === 'object' ? { ending: siResponseText(e.ending, 300), text: siResponseText(e.text, 1000) } : null;
+      if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+      var row = { ending: siResponseText(e.ending, 300), text: siResponseText(e.text, 1000) };
+      if (typeof e.firstText === 'string') row.firstText = siResponseText(e.firstText, 1000);
+      var episode = e.episode;
+      if (episode && typeof episode === 'object' && !Array.isArray(episode)) {
+        row.shared = episode.shared === true;
+        if (row.shared) row.ending = '';
+        if (!row.shared && episode.decision && typeof episode.decision.label === 'string') {
+          row.decision = siResponseText(episode.decision.label, 300);
+          row.consequence = siResponseText(episode.decision.next, 500);
+        }
+        var citation = episode.citation;
+        if (citation && Number.isSafeInteger(citation.paragraph) && citation.paragraph > 0 &&
+            citation.paragraph <= 28000 && typeof citation.quote === 'string') {
+          row.citation = { paragraph: citation.paragraph, quote: siResponseText(citation.quote, 300) };
+        }
+      }
+      var c = e.comparison;
+      if (!episode && row.firstText && c && ['chosen', 'alternate', 'next', 'otherNext', 'quote'].every(function (k) {
+        return typeof c[k] === 'string' && c[k].trim();
+      })) {
+        row.comparison = {
+          chosen: siResponseText(c.chosen, 200), alternate: siResponseText(c.alternate, 200),
+          next: siResponseText(c.next, 300), otherNext: siResponseText(c.otherNext, 300),
+          quote: siResponseText(c.quote, 300), source: siResponseText(c.source, 16)
+        };
+      }
+      return row;
     }).filter(function (e) { return e && e.text; });
     if (entries.length) out.push({ title: siResponseText(d.storyTitle || item.title, 120) || _alloS2T("submission_inbox.ui.adventure", "Adventure"), entries: entries });
   });
@@ -4460,8 +4487,8 @@ function siBuildGradebookSummary(entries, groupByStudent) {
       .map(g => g.score);
     averages.set(entry, scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null);
     if (groupByStudent) {
-      const key = (entry.nickname || 'unknown').toLowerCase();
-      if (!byStudent.has(key)) byStudent.set(key, { nickname: entry.nickname, className: entry.className, entries: [] });
+      const key = siGradebookLearnerKey(entry) || 'unmatched:' + byStudent.size;
+      if (!byStudent.has(key)) byStudent.set(key, { key, nickname: entry.nickname, className: entry.className, entries: [] });
       byStudent.get(key).entries.push(entry);
     }
   });
@@ -4471,7 +4498,52 @@ function siBuildGradebookSummary(entries, groupByStudent) {
     student.avgOfAvgs = avgs.length ? Math.round(avgs.reduce((a, b) => a + b, 0) / avgs.length) : null;
     student.lastGraded = student.entries.map(entry => entry.gradedAt).filter(Boolean).sort().pop();
   });
+  // Distinct roster identities can still share a display name. Number only
+  // the matching groups in this view. Never render or persist an ID here.
+  const labels = new Map();
+  const normalize = value => String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  students.forEach(student => {
+    const label = JSON.stringify([normalize(student.className), normalize(student.nickname)]);
+    if (!labels.has(label)) labels.set(label, []);
+    labels.get(label).push(student);
+  });
+  for (const group of labels.values()) {
+    if (group.length < 2) continue;
+    group.forEach((student, i) => { student.sharedLabel = { n: i + 1, total: group.length }; });
+  }
   return { averages, students };
+}
+
+// A nickname can be reused across classes. Prefer a resolved learner ID,
+// and never match two unnamed submissions on a placeholder alone.
+function siGradebookLearnerKey(entry) {
+  if (!entry) return '';
+  const identity = entry.identity || {};
+  const className = String(entry.className || '').trim();
+  const classId = String(identity.classId || entry.classId || '').trim();
+  const learnerId = String(identity.learnerId || entry.learnerId || entry.studentId || '').trim();
+  const nickname = String(entry.nickname || entry.studentName || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!learnerId && (!nickname || nickname === '?' || nickname === 'unknown')) return '';
+  return JSON.stringify([className, classId, learnerId ? 'id' : 'nick', learnerId || nickname]);
+}
+
+// Keep the original key for existing saves. A reused class label or a
+// delimiter in an assignment title can produce the same legacy string.
+function siGradebookWriteKey(existing, primary, entry) {
+  const identity = record => {
+    const ids = record.identity || {};
+    return JSON.stringify([
+      record.className || '', record.nickname || '', record.docTitle || '', record.submittedAt || '',
+      ids.classId || record.classId || '', ids.learnerId || record.learnerId || record.studentId || '',
+      ids.assignmentId || record.assignmentId || ''
+    ]);
+  };
+  const match = identity(entry);
+  const scoped = 'submission:' + match;
+  if (!existing[scoped] && (!existing[primary] || identity(existing[primary]) === match)) return primary;
+  let key = scoped;
+  while (existing[key] && identity(existing[key]) !== match) key += '#';
+  return key;
 }
 
 function siBuildGradebookSummaryHtml(entries, opts) {
@@ -4507,7 +4579,7 @@ function siBuildGradebookSummaryHtml(entries, opts) {
   }).length;
 
   const tableHead = groupBy === 'student'
-    ? '<tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Submissions</th><th scope="col">Avg of Avgs</th><th scope="col">Support Check</th><th scope="col">Last Graded</th></tr>'
+    ? '<tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Submissions</th><th scope="col">Average score</th><th scope="col">Support Check</th><th scope="col">Last Graded</th></tr>'
     : '<tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Assignment</th><th scope="col">Avg Score</th><th scope="col">Items Scored</th><th scope="col">Review State</th><th scope="col">Graded</th></tr>';
 
   const tableRows = safeEntries.length === 0
@@ -4523,7 +4595,8 @@ function siBuildGradebookSummaryHtml(entries, opts) {
           : (typeof avg === 'number' ? '<span class="pill" style="background:#dcfce7;color:#166534;">On track</span>' : '—');
         const dateText = s.lastGraded ? String(s.lastGraded).slice(0, 10) : '—';
         return '<tr>'
-          + '<td><strong>' + escHtml(s.nickname || 'Unknown') + '</strong></td>'
+          + '<td><strong>' + escHtml(s.nickname || 'Unknown') + '</strong>'
+          + (s.sharedLabel ? '<br><small>Same name, group ' + s.sharedLabel.n + ' of ' + s.sharedLabel.total + '</small>' : '') + '</td>'
           + '<td>' + escHtml(s.className || '—') + '</td>'
           + '<td>' + escHtml(String(s.entries.length)) + '</td>'
           + '<td>' + avgCell + '</td>'
@@ -4630,14 +4703,7 @@ function siBuildLmsGradebookCsv(entries, preset) {
       avg: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : '',
     };
   };
-  const getStudentKey = (e) => {
-    if (!e || typeof e !== 'object') return '';
-    const ident = e.identity && typeof e.identity === 'object' ? e.identity : {};
-    const sid = String(ident.learnerId || e.learnerId || e.studentId || '').trim();
-    if (sid) return 'id:' + sid.toLowerCase();
-    const nick = String(e.nickname || e.studentName || '').trim().replace(/\s+/g, ' ').toLowerCase();
-    return nick ? 'nick:' + nick : '';
-  };
+  const getStudentKey = siGradebookLearnerKey;
   const getStudentDisplay = (e) => String((e && (e.nickname || e.studentName)) || '').trim();
   const getClassName = (e) => String((e && e.className) || '').trim();
   const getDocTitle = (e) => String((e && e.docTitle) || '').trim();
@@ -4652,7 +4718,7 @@ function siBuildLmsGradebookCsv(entries, preset) {
     const sk = getStudentKey(entry);
     const dt = getDocTitle(entry);
     if (!sk || !dt) return;
-    const attemptKey = sk + '\u0000' + getClassName(entry).toLowerCase() + '\u0000' + dt.toLowerCase();
+    const attemptKey = JSON.stringify([sk, dt.toLowerCase()]);
     const ts = getEntryTime(entry);
     const prev = chosenByAttempt.get(attemptKey);
     if (!prev) {
@@ -4668,7 +4734,7 @@ function siBuildLmsGradebookCsv(entries, preset) {
     const sk = getStudentKey(entry);
     const dt = getDocTitle(entry);
     if (!sk || !dt) return true;
-    const attemptKey = sk + '\u0000' + getClassName(entry).toLowerCase() + '\u0000' + dt.toLowerCase();
+    const attemptKey = JSON.stringify([sk, dt.toLowerCase()]);
     const chosen = chosenByAttempt.get(attemptKey);
     return chosen && chosen.idx === idx;
   });
@@ -4684,7 +4750,7 @@ function siBuildLmsGradebookCsv(entries, preset) {
       for (const entry of dedupedList) {
         const sk = getStudentKey(entry);
         const cn = getClassName(entry);
-        const bucketKey = sk ? (sk + '\u0000' + cn.toLowerCase()) : ('__anon_' + studentBuckets.length);
+        const bucketKey = sk ? sk : ('__anon_' + studentBuckets.length);
         let bucket = byStudentSection.get(bucketKey);
         if (!bucket) {
           const disp = getStudentDisplay(entry);
@@ -4788,12 +4854,22 @@ function siCreateSessionAutosave() {
     if (!state) return;
     try {
       const { globalRubric, anchors } = state;
-      if ((globalRubric.rubric || '').trim() || (globalRubric.context || '').trim() || anchors.length > 0) {
-        localStorage.setItem('alloflow_inbox_session', JSON.stringify({ globalRubric, anchors, savedAt: new Date().toISOString() }));
-      } else {
-        localStorage.removeItem('alloflow_inbox_session');
+      const guard = state.storage;
+      if (guard && (!guard.readable || localStorage.getItem('alloflow_inbox_session') !== guard.raw)) {
+        state.failed?.();
+        return false;
       }
-    } catch (e) { /* private mode / quota */ }
+      const next = ((globalRubric.rubric || '').trim() || (globalRubric.context || '').trim() || anchors.length > 0)
+        ? JSON.stringify({ globalRubric, anchors, savedAt: new Date().toISOString() }) : null;
+      if (next !== null) localStorage.setItem('alloflow_inbox_session', next);
+      else localStorage.removeItem('alloflow_inbox_session');
+      if (guard) guard.raw = next;
+      state.saved?.();
+      return true;
+    } catch (e) {
+      state.failed?.();
+      return false;
+    }
   };
   const schedule = (state) => {
     pending = state;
@@ -4907,7 +4983,7 @@ function SubmissionInbox(props) { if (props && typeof props.t === 'function') _a
   return props.isOpen ? React.createElement(SubmissionInboxOpen, props) : null;
 }
 
-function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAlloSheet, onOpenInStudio, onSafetyFlag, history, gradeLevel, standardsInput, inputText }) { if (typeof t === 'function') _alloS2PropT = t; 
+function SubmissionInboxOpen({ isOpen, initialPanel, initialRubricText, onClose, rosterKey, t, addToast, onOpenAlloSheet, onOpenInStudio, onSafetyFlag, history, gradeLevel, standardsInput, inputText }) { if (typeof t === 'function') _alloS2PropT = t;
 
   // ── UI localization state (drives tr() above) ──
   var _llCtx = React.useContext(LANG_CTX);
@@ -4997,13 +5073,16 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     gradeLevel: typeof gradeLevel === 'string' ? gradeLevel : '',
     standards: typeof standardsInput === 'string' ? standardsInput : ''
   }));
-  const [globalRubricOpen, setGlobalRubricOpen] = useState(false);
+  const [incomingRubric, setIncomingRubric] = useState(() => initialPanel === 'rubric' &&
+    typeof initialRubricText === 'string' && initialRubricText.length <= 24000 ? initialRubricText.trim() : '');
+  const [entryPanel, setEntryPanel] = useState(() => initialPanel === 'gradebook' || initialPanel === 'rubric' ? initialPanel : 'inbox');
+  const [globalRubricOpen, setGlobalRubricOpen] = useState(entryPanel === 'rubric');
   const [notesAiGrading, setNotesAiGrading] = useState(() => siNotesAiGradingOn());
   const [bulkGrading, setBulkGrading] = useState(false);
   const [bulkProgress, setBulkProgress] = useState({ current: 0, total: 0 });
   const [queueSearch, setQueueSearch] = useState('');
   const [queueStatusFilter, setQueueStatusFilter] = useState('all');
-  const [gradebookClassFilter, setGradebookClassFilter] = useState('all');
+  const [gradebookClassFilter, setGradebookClassFilter] = useState('');
   const [gradebookSearch, setGradebookSearch] = useState('');
   const bulkCancelRef = useRef(false);
   React.useEffect(() => () => { bulkCancelRef.current = true; }, []);
@@ -5014,7 +5093,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   // Reads from localStorage 'alloflow_offline_grades' written by
   // saveRowToGradebook. Refresh tick bumps when we save so the panel
   // re-reads without needing a full remount.
-  const [gradebookOpen, setGradebookOpen] = useState(false);
+  const [gradebookOpen, setGradebookOpen] = useState(entryPanel === 'gradebook');
   const [gradebookRefresh, setGradebookRefresh] = useState(0);
   const [showAlloSheetReview, setShowAlloSheetReview] = useState(false);
   const [alloSheetSourceSnapshot, setAlloSheetSourceSnapshot] = useState(null);
@@ -5034,6 +5113,13 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   // sessionLoadedRef prevents the first auto-save from overwriting state
   // before the restore effect has run.
   const sessionLoadedRef = useRef(false);
+  const sessionRestoringRef = useRef(false);
+  const sessionStorageRef = useRef({ raw: null, readable: false });
+  const [sessionProblem, setSessionProblem] = useState(false);
+  const sessionFailure = () => {
+    setSessionProblem(true);
+    addToast && addToast(_alloS2T('educator_hub.class_save_failed', 'The saved rubric changed or storage is unavailable. Keep a copy before closing. No saved data was replaced.'), 'error');
+  };
   const sessionAutosaveRef = useRef(null);
   if (!sessionAutosaveRef.current) sessionAutosaveRef.current = siCreateSessionAutosave();
   // Skip the initial empty render, including StrictMode effect replay, until
@@ -5048,17 +5134,42 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const [presetsMenuOpen, setPresetsMenuOpen] = useState(false);
   const [presetNameInput, setPresetNameInput] = useState('');
   const presetsLoadedRef = useRef(false);
-  const gradebookEntries = React.useMemo(() => {
+  const presetStorageRef = useRef({ raw: null, readable: false });
+  const [presetProblem, setPresetProblem] = useState(false);
+  const validPreset = p => siAlloSheetPlainObject(p) && typeof p.name === 'string' && p.name.trim() &&
+    ['rubric', 'context', 'gradeLevel', 'standards', 'lastUsed'].every(k => p[k] == null || typeof p[k] === 'string') &&
+    (p.anchors == null || (Array.isArray(p.anchors) && p.anchors.every(siAlloSheetPlainObject)));
+  const readSavedGradebook = () => {
+    const text = localStorage.getItem('alloflow_offline_grades');
+    if (text == null) return {};
     try {
-      const raw = siSafeJsonParse(localStorage.getItem('alloflow_offline_grades') || '{}');
-      return Object.entries(raw).map(([key, entry]) => ({ key: key, ...entry }));
-    } catch (e) { return []; }
-  }, [gradebookRefresh, isOpen]);
+      const saved = siSafeJsonParse(text);
+      if (siAlloSheetPlainObject(saved) && Object.values(saved).every(entry =>
+        siAlloSheetPlainObject(entry) && (entry.grades == null || siAlloSheetPlainObject(entry.grades)) &&
+        ['nickname', 'className', 'docTitle', 'gradedAt', 'submittedAt'].every(key => entry[key] == null || typeof entry[key] === 'string' || typeof entry[key] === 'number')
+      )) return saved;
+    } catch (_) { /* Preserve unreadable data even when a new grade is saved. */ }
+    throw Error(_alloS2T('educator_hub.book_unavailable', 'Could not read the saved gradebook. Existing data has been left in place.'));
+  };
+  const gradebookSnapshot = React.useMemo(() => {
+    if (entryPanel === 'rubric') return {};
+    try { return readSavedGradebook(); } catch (_) { return null; }
+  }, [gradebookRefresh, isOpen, entryPanel]);
+  const gradebookEntries = React.useMemo(() => Object.entries(gradebookSnapshot || {}).map(([key, entry]) => ({
+    ...entry, key, nickname: String(entry.nickname || entry.studentName || ''), className: String(entry.className || ''), docTitle: String(entry.docTitle || '')
+  })), [gradebookSnapshot]);
+  React.useEffect(() => {
+    const refresh = e => { if (e.key === 'alloflow_offline_grades' || e.key == null) setGradebookRefresh(t => t + 1); };
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, []);
   const keyInputRef = useRef(null);
   const subInputRef = useRef(null);
   const presetImportRef = useRef(null);
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
+  const gradebookButtonRef = useRef(null);
+  const rubricButtonRef = useRef(null);
   const anchorDialogRef = useRef(null);
   const anchorCancelRef = useRef(null);
   const confirmationDialogRef = useRef(null);
@@ -5071,7 +5182,9 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
 
   const containDialogFocus = (event, container) => {
     if (event.key === 'Escape') {
-      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+      try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
       event.preventDefault();
       onClose();
       return;
@@ -5099,9 +5212,13 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   React.useEffect(() => {
     if (!isOpen) return undefined;
     const previouslyFocused = document.activeElement;
-    const timer = setTimeout(() => closeButtonRef.current?.focus(), 0);
+    const timer = setTimeout(() => {
+      const section = entryPanel === 'gradebook' ? gradebookButtonRef.current : entryPanel === 'rubric' ? rubricButtonRef.current : null;
+      (section || closeButtonRef.current)?.focus();
+      section?.closest('[data-si-start]')?.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+    }, 0);
     return () => { clearTimeout(timer); if (previouslyFocused && typeof previouslyFocused.focus === 'function') previouslyFocused.focus(); };
-  }, [isOpen]);
+  }, [isOpen, entryPanel]);
 
   React.useEffect(() => {
     if (!pendingAnchor) return undefined;
@@ -5150,14 +5267,20 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   // are intentionally NOT persisted — those are per-batch and shouldn't
   // surprise the teacher by sticking around.
   React.useEffect(() => {
-    if (!isOpen || sessionLoadedRef.current) return;
+    if (!isOpen || entryPanel === 'gradebook' || sessionLoadedRef.current) return;
     sessionLoadedRef.current = true;
     try {
       const raw = localStorage.getItem('alloflow_inbox_session');
-      if (!raw) return;
+      if (raw == null) { sessionStorageRef.current = { raw, readable: true }; return; }
       const saved = siSafeJsonParse(raw);
-      if (saved && typeof saved === 'object') {
+      if (!siAlloSheetPlainObject(saved) ||
+          (saved.globalRubric != null && (!siAlloSheetPlainObject(saved.globalRubric) ||
+            ['rubric', 'context', 'gradeLevel', 'standards'].some(k => saved.globalRubric[k] != null && typeof saved.globalRubric[k] !== 'string'))) ||
+          (saved.anchors != null && (!Array.isArray(saved.anchors) || !saved.anchors.every(siAlloSheetPlainObject)))) throw Error();
+      sessionStorageRef.current = { raw, readable: true };
+      if (saved) {
         if (saved.globalRubric && (saved.globalRubric.rubric || saved.globalRubric.context || saved.globalRubric.gradeLevel || saved.globalRubric.standards)) {
+          sessionRestoringRef.current = true;
           setGlobalRubric({
             rubric: saved.globalRubric.rubric || '',
             context: saved.globalRubric.context || '',
@@ -5167,12 +5290,13 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
           setGlobalRubricOpen(true);
         }
         if (Array.isArray(saved.anchors) && saved.anchors.length > 0) {
+          sessionRestoringRef.current = true;
           setAnchors(saved.anchors);
         }
         if (saved.savedAt) setSavedSessionMeta({ savedAt: saved.savedAt });
       }
-    } catch (e) { /* ignore corrupt storage */ }
-  }, [isOpen]);
+    } catch (e) { setSessionProblem(true); }
+  }, [isOpen, entryPanel]);
 
   React.useEffect(() => {
     const autosave = sessionAutosaveRef.current;
@@ -5192,8 +5316,12 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     if (!sessionLoadedRef.current) return;
     const previous = sessionAutosaveStateRef.current;
     if (previous.globalRubric === globalRubric && previous.anchors === anchors) return;
-    const state = { globalRubric, anchors };
+    const state = { globalRubric, anchors, storage: sessionStorageRef.current, failed: sessionFailure, saved: () => setSessionProblem(false) };
     sessionAutosaveStateRef.current = state;
+    if (sessionRestoringRef.current) {
+      sessionRestoringRef.current = false;
+      return;
+    }
     sessionAutosaveRef.current.schedule(state);
     // An update arriving after the tab becomes hidden should also be durable.
     if (document.visibilityState === 'hidden') sessionAutosaveRef.current.flush();
@@ -5201,23 +5329,33 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
 
   // Load saved presets once when the modal first opens.
   React.useEffect(() => {
-    if (!isOpen || presetsLoadedRef.current) return;
+    if (!isOpen || entryPanel === 'gradebook' || presetsLoadedRef.current) return;
     presetsLoadedRef.current = true;
     try {
       const raw = localStorage.getItem('alloflow_rubric_presets');
-      if (!raw) return;
-      const parsed = siSafeJsonParse(raw);
-      if (parsed && typeof parsed === 'object') setRubricPresets(parsed);
-    } catch (e) { /* ignore corrupt storage */ }
-  }, [isOpen]);
+      const parsed = raw == null ? {} : siSafeJsonParse(raw);
+      if (!siAlloSheetPlainObject(parsed) || !Object.values(parsed).every(validPreset)) throw Error();
+      presetStorageRef.current = { raw, readable: true };
+      if (raw != null) setRubricPresets(parsed);
+    } catch (e) { setPresetProblem(true); }
+  }, [isOpen, entryPanel]);
 
-  const writePresets = (next) => {
+  const writePresets = next => {
     try {
-      localStorage.setItem('alloflow_rubric_presets', JSON.stringify(next));
-    } catch (e) { /* private mode / quota */ }
-    setRubricPresets(next);
+      const storage = presetStorageRef.current;
+      if (!storage.readable || localStorage.getItem('alloflow_rubric_presets') !== storage.raw) throw Error();
+      const text = JSON.stringify(next);
+      localStorage.setItem('alloflow_rubric_presets', text);
+      storage.raw = text;
+      setPresetProblem(false);
+      setRubricPresets(next);
+      return true;
+    } catch (e) {
+      setPresetProblem(true);
+      return false;
+    }
   };
-  const savePreset = () => {
+  const savePreset = async () => {
     const name = (presetNameInput || '').trim();
     if (!name) {
       addToast && addToast(tr('Give the preset a short name (e.g. "Reading response Ch.3").'), 'warn');
@@ -5227,9 +5365,16 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       addToast && addToast(tr('Nothing to save yet — add a rubric or anchors first.'), 'warn');
       return;
     }
-    const key = String(name || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '') || ('preset_' + Date.now());
+    const slug = String(name || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '') || ('preset_' + Date.now());
+    const key = ['constructor', 'prototype', '__proto__'].includes(slug) ? 'preset_' + slug : slug;
     const now = new Date().toISOString();
     const existing = rubricPresets[key];
+    if (existing && !(await requestConfirmation({
+      title: tr('Overwrite existing presets?'),
+      message: existing.name,
+      confirmLabel: tr('Overwrite existing'),
+      cancelLabel: _alloS2T('educator_hub.keep_preset', 'Keep saved preset')
+    }))) return;
     const preset = {
       name: name,
       rubric: globalRubric.rubric || '',
@@ -5245,13 +5390,13 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       lastUsed: now,
     };
     const next = { ...rubricPresets, [key]: preset };
-    writePresets(next);
+    if (!writePresets(next)) return;
     setPresetNameInput('');
     addToast && addToast(existing ? _alloS2T("submission_inbox.ui.updated_preset", "Updated preset \"") + name + '".' : _alloS2T("submission_inbox.ui.saved_preset", "Saved preset \"") + name + '".', 'success');
   };
-  const loadPreset = (key) => {
+  const loadPreset = async (key) => {
     const p = rubricPresets[key];
-    if (!p) return;
+    if (!p || (hasClassWork() && !(await confirmClassReplacement()))) return;
     setGlobalRubric({
       rubric: p.rubric || '',
       context: p.context || '',
@@ -5269,16 +5414,22 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     const name = rubricPresets[key].name;
     const next = { ...rubricPresets };
     delete next[key];
-    writePresets(next);
+    if (!writePresets(next)) return;
     addToast && addToast(_alloS2T("submission_inbox.ui.deleted_preset", "Deleted preset \"") + name + '".', 'info');
   };
   // Export ALL presets as a JSON file teachers can share or back up.
-  const exportPresets = () => {
+  const exportPresets = async () => {
     const presetCount = Object.keys(rubricPresets).length;
     if (presetCount === 0) {
       addToast && addToast(tr('No presets to export yet.'), 'warn');
       return;
     }
+    if (Object.values(rubricPresets).some(p => p.anchors?.length) && !(await requestConfirmation({
+      title: _alloS2T('educator_hub.export_examples', 'Export presets with calibration examples?'),
+      message: _alloS2T('educator_hub.export_examples_note', 'This file includes every preset and its examples, which may contain student work. Keep it private. For a rubric without examples, use Rubrics in Educator Tools.'),
+      confirmLabel: _alloS2T('educator_hub.export_all_presets', 'Export all presets'),
+      cancelLabel: _alloS2T('educator_hub.cancel_export', 'Cancel export')
+    }))) return;
     const payload = {
       kind: 'alloflow-rubric-presets',
       schemaVersion: 1,
@@ -5301,6 +5452,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const importPresets = async (e) => {
     const file = e.target?.files?.[0];
     if (!file) return;
+    e.target.value = '';
     const MAX_PRESETS_BYTES = 5 * 1024 * 1024;
     const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
     try {
@@ -5314,7 +5466,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         return;
       }
       const parsed = JSON.parse(text, safeJsonReviver);
-      if (!parsed || parsed.kind !== 'alloflow-rubric-presets' || !parsed.presets || typeof parsed.presets !== 'object' || Array.isArray(parsed.presets)) {
+      if (!parsed || parsed.kind !== 'alloflow-rubric-presets' || !parsed.presets || typeof parsed.presets !== 'object' || Array.isArray(parsed.presets) ||
+          (parsed.schemaVersion != null && parsed.schemaVersion !== 1) || !Object.keys(parsed.presets).length || !Object.values(parsed.presets).every(validPreset)) {
         addToast && addToast(tr('Not a valid AlloFlow presets file.'), 'error');
         return;
       }
@@ -5348,7 +5501,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
           added++;
         }
       });
-      writePresets(next);
+      if (!writePresets(next)) return;
       addToast && addToast(
         added + ' added' +
         (overwritten > 0 ? ', ' + overwritten + ' overwritten' : '') +
@@ -5358,12 +5511,48 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     } catch (err) {
       addToast && addToast((_alloS2T("submission_inbox.ui.could_not_import", "Could not import:") + " ") + err.message, 'error');
     }
-    if (e.target) e.target.value = '';
   };
 
-  const clearSavedSession = () => {
+  const confirmClassReplacement = () => requestConfirmation({
+    title: _alloS2T('educator_hub.replace_class', 'Replace the current class rubric?'),
+    message: _alloS2T('educator_hub.replace_class_detail', 'This replaces the active rubric, assignment context and calibration examples on this device. Save a preset first if you need them. Saved presets will stay available.'),
+    confirmLabel: _alloS2T('educator_hub.replace_continue', 'Replace class rubric'),
+    cancelLabel: _alloS2T('educator_hub.keep_class', 'Keep current rubric')
+  });
+  const hasClassWork = () => !!(globalRubric.rubric.trim() || globalRubric.context.trim() || anchors.length);
+  const applyIncomingRubric = async () => {
+    if (!incomingRubric || (hasClassWork() && !(await confirmClassReplacement()))) return;
+    const state = {
+      globalRubric: { ...globalRubric, rubric: incomingRubric, context: '' },
+      anchors: [], storage: sessionStorageRef.current, failed: sessionFailure
+    };
+    // Save before changing the active view. A conflict or quota failure preserves both drafts.
+    sessionAutosaveRef.current.schedule(state);
+    if (!sessionAutosaveRef.current.flush()) return;
+    sessionAutosaveStateRef.current = state;
+    setGlobalRubric(state.globalRubric);
+    setAnchors(state.anchors);
+    setSessionProblem(false);
+    setIncomingRubric('');
+    setSavedSessionMeta(null);
+    addToast && addToast(_alloS2T('educator_hub.class_applied', 'Class rubric saved. Check the grade level and standards before grading.'), 'success');
+    setTimeout(() => dialogRef.current?.querySelector('#submission-inbox-class-rubric')?.focus(), 0);
+  };
+  const clearSavedSession = async () => {
+    if (!(await requestConfirmation({
+      title: _alloS2T('educator_hub.class_clear_title', 'Clear the class rubric and examples?'),
+      message: _alloS2T('educator_hub.class_clear_note', 'This clears the active rubric, context and examples on this device. Saved presets stay available.'),
+      confirmLabel: tr('Clear saved session'), cancelLabel: _alloS2T('educator_hub.keep_class', 'Keep current rubric')
+    }))) return;
     sessionAutosaveRef.current.cancel();
-    try { localStorage.removeItem('alloflow_inbox_session'); } catch (e) {}
+    try {
+      const storage = sessionStorageRef.current;
+      if (!storage.readable || localStorage.getItem('alloflow_inbox_session') !== storage.raw) return sessionFailure();
+      localStorage.removeItem('alloflow_inbox_session');
+      storage.raw = null;
+      setSessionProblem(false);
+      sessionRestoringRef.current = true;
+    } catch (_) { return sessionFailure(); }
     setGlobalRubric({
       rubric: '',
       context: '',
@@ -5810,23 +5999,21 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     const m = rosterMatch(nickname);
     return (m.kind === 'exact' || m.kind === 'fuzzy') ? 'known' : 'unknown';
   };
-  // Re-grade detection (Phase 3 v2.5, May 12 2026): when a decrypted row's
-  // nickname+docTitle already has an entry in the gradebook, surface a
-  // badge so the teacher knows this submission was already graded
-  // (typically a student resubmitting). The gradebook key encodes
-  // timestamp, so distinct submissions stay separate — this just informs
-  // the teacher.
+  // A re-submission hint and its prior score must refer to the same learner and class.
+  const gradebookClassName = (classKeyMeta && classKeyMeta.className) || (rosterKey && rosterKey.className) || '';
   const previousGradesFor = React.useMemo(() => {
-    const byKey = {};
-    gradebookEntries.forEach(e => {
-      const k = (e.nickname || '').toLowerCase() + '|' + (e.docTitle || '').toLowerCase();
-      if (!byKey[k]) byKey[k] = [];
-      byKey[k].push(e);
-    });
-    return (nickname, docTitle) => {
-      if (!nickname || !docTitle) return [];
-      return byKey[(nickname || '').toLowerCase() + '|' + (docTitle || '').toLowerCase()] || [];
+    const byKey = new Map();
+    const priorKey = entry => {
+      const student = siGradebookLearnerKey(entry);
+      return student && entry.docTitle ? JSON.stringify([student, String(entry.docTitle).trim().toLowerCase()]) : '';
     };
+    gradebookEntries.forEach(e => {
+      const key = priorKey(e);
+      if (!key) return;
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(e);
+    });
+    return entry => byKey.get(priorKey(entry)) || [];
   }, [gradebookEntries]);
 
   const counts = queue.reduce((acc, r) => {
@@ -6237,19 +6424,17 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     if (!row || row.status !== 'decrypted' || !row.payload) return { ok: false, reason: tr('not decrypted') };
     const rowGrades = grades[idx] || {};
     if (Object.keys(rowGrades).length === 0) return { ok: false, reason: tr('no grades') };
-    let existing = {};
-    try {
-      const parsed = siSafeJsonParse(localStorage.getItem('alloflow_offline_grades') || '{}');
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) existing = parsed;
-    } catch (_) { existing = {}; }
+    const existing = readSavedGradebook();
     const nickname = row.payload.nickname || 'unknown';
     const docTitle = row.payload.docTitle || 'untitled';
-    const className = (classKeyMeta && classKeyMeta.className) || (rosterKey && rosterKey.className) || '';
+    const className = gradebookClassName;
     const legacyKey = nickname + '|' + docTitle + '|' + (row.payload.timestamp || '');
     const submissionKey = className ? (className + '|' + legacyKey) : legacyKey;
-    const priorRecord = siAlloSheetPlainObject(existing[submissionKey])
-      ? existing[submissionKey]
-      : (siAlloSheetPlainObject(existing[legacyKey]) && (!existing[legacyKey].className || existing[legacyKey].className === className) ? existing[legacyKey] : {});
+    const identity = savedIdentityForRow(idx, row);
+    const storageKey = siGradebookWriteKey(existing, submissionKey, {
+      nickname, docTitle, className, submittedAt: row.payload.timestamp, identity
+    });
+    const priorRecord = existing[storageKey] || {};
     const reviewSnapshot = reviewedRows[idx];
     const reviewCurrent = isRowReviewCurrent(idx);
     const savedGrades = Object.create(null);
@@ -6257,7 +6442,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       const grade = siAlloSheetPlainObject(rowGrades[key]) ? rowGrades[key] : {};
       savedGrades[key] = { ...grade, origin: siGradeOrigin(grade.origin), reviewState: reviewCurrent ? 'reviewed' : 'pending' };
     });
-    existing[submissionKey] = {
+    existing[storageKey] = {
       schemaVersion: 2,
       recordId: siStableIdentityValue(priorRecord.recordId) || siLocalRecordId('GBR'),
       nickname: nickname,
@@ -6267,7 +6452,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       gradedAt: new Date().toISOString(),
       ...(siAlloSheetDueDate(row.payload.dueDate) ? { dueDate: siAlloSheetDueDate(row.payload.dueDate) } : {}),
       source: 'offline-html',
-      identity: savedIdentityForRow(idx, row),
+      identity,
       responses: siResponsesWithRoleSwaps(row.payload, rowGrades, history),
       grades: savedGrades,
       review: {
@@ -6283,7 +6468,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       rubric: ((rubrics[idx] && rubrics[idx].rubric) || globalRubric.rubric || '').trim(),
     };
     localStorage.setItem('alloflow_offline_grades', JSON.stringify(existing));
-    return { ok: true, key: submissionKey, nickname };
+    return { ok: true, key: storageKey, nickname };
   };
   const saveRowToGradebook = (idx) => {
     const rowGrades = grades[idx] || {};
@@ -6455,32 +6640,41 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       fail > 0 ? 'warn' : 'success'
     );
   };
-  // Delete a gradebook entry by storage key.
-  const deleteGradebookEntry = (storageKey) => {
+  // Re-read on confirmation so an older view cannot remove a newer grade.
+  const deleteGradebookEntry = async entry => {
+    const details = [entry.nickname, entry.className, entry.docTitle].filter(Boolean).join(' · ');
+    const accepted = await requestConfirmation({
+      title: _alloS2T('educator_hub.book_remove', 'Remove this saved grade?'),
+      message: (details ? details + ' — ' : '') + _alloS2T('educator_hub.book_local_only', 'This removes the saved entry from this device. It cannot be undone.'),
+      confirmLabel: _alloS2T('educator_hub.book_confirm', 'Remove grade'),
+      cancelLabel: _alloS2T('educator_hub.book_keep', 'Keep grade')
+    });
+    if (!accepted) return;
     try {
-      let existing = {};
-    try {
-      const parsed = siSafeJsonParse(localStorage.getItem('alloflow_offline_grades') || '{}');
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) existing = parsed;
-    } catch (_) { existing = {}; }
-      delete existing[storageKey];
-      localStorage.setItem('alloflow_offline_grades', JSON.stringify(existing));
+      const existing = readSavedGradebook();
+      if (JSON.stringify(existing[entry.key]) !== JSON.stringify(gradebookSnapshot[entry.key])) {
+        addToast && addToast(_alloS2T('educator_hub.book_updated', 'This grade changed. Review the updated entry before removing it.'), 'warn');
+      } else {
+        delete existing[entry.key];
+        localStorage.setItem('alloflow_offline_grades', JSON.stringify(existing));
+        addToast && addToast(tr('Removed from gradebook.'), 'info');
+      }
       setGradebookRefresh(t => t + 1);
-      addToast && addToast(tr('Removed from gradebook.'), 'info');
+      setTimeout(() => gradebookButtonRef.current?.focus(), 0);
     } catch (e) {
       addToast && addToast((_alloS2T("submission_inbox.ui.could_not_delete", "Could not delete:") + " ") + e.message, 'error');
     }
   };
   // CSV export: one row per (submission × response) for spreadsheet pivots.
   const exportGradebookCsv = () => {
-    if (gradebookEntries.length === 0) {
+    if (filteredGradebookEntries.length === 0) {
       addToast && addToast(tr('Gradebook is empty.'), 'warn');
       return;
     }
     const esc = siCsvCell;
     const headers = ['Nickname', 'Class', 'Document', 'SubmittedAt', 'GradedAt', 'Source', 'ResponseKey', 'StudentResponse', 'Score', 'Status', 'AIFeedback', 'ReviewState', 'Rubric'];
     const rows = [headers.map(esc).join(',')];
-    for (const entry of gradebookEntries) {
+    for (const entry of filteredGradebookEntries) {
       const respKeys = Object.keys(entry.grades || {});
       if (respKeys.length === 0) {
         rows.push([entry.nickname, entry.className, entry.docTitle, entry.submittedAt, entry.gradedAt, entry.source, '', '', '', '', '', entry.review?.state || 'legacy-unreviewed', entry.rubric].map(esc).join(','));
@@ -6514,7 +6708,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   const filteredGradebookEntries = React.useMemo(() => {
     const qText = String(gradebookSearch || '').trim().toLowerCase();
     return gradebookEntries.filter(e => {
-      if (gradebookClassFilter !== 'all' && String((e && e.className) || '').trim() !== gradebookClassFilter) return false;
+      if (gradebookClassFilter !== '' && String((e && e.className) || '').trim() !== gradebookClassFilter) return false;
       if (!qText) return true;
       const hay = [e && e.nickname, e && e.docTitle, e && e.className, e && e.source]
         .map(v => String(v || '').toLowerCase())
@@ -6533,7 +6727,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     const dateStr = new Date().toISOString().slice(0, 10);
-    const classSlug = gradebookClassFilter !== 'all'
+    const classSlug = gradebookClassFilter !== ''
       ? ('_' + gradebookClassFilter.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32))
       : '';
     a.href = url;
@@ -6553,7 +6747,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       return;
     }
     const html = siBuildGradebookSummaryHtml(filteredGradebookEntries, {
-      classFilter: gradebookClassFilter !== 'all' ? gradebookClassFilter : '',
+      classFilter: gradebookClassFilter !== '' ? gradebookClassFilter : '',
       searchQuery: String(gradebookSearch || '').trim(),
       groupBy: gradebookGroupBy,
     });
@@ -6561,7 +6755,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     const dateStr = new Date().toISOString().slice(0, 10);
-    const classSlug = gradebookClassFilter !== 'all'
+    const classSlug = gradebookClassFilter !== ''
       ? ('_' + gradebookClassFilter.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32))
       : '';
     a.href = url;
@@ -6684,7 +6878,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
   ]);
 
   const openAlloSheetReview = (event) => {
-    if (gradebookEntries.length === 0) {
+    if (filteredGradebookEntries.length === 0) {
       addToast && addToast(tr('Gradebook is empty.'), 'warn');
       return;
     }
@@ -6693,7 +6887,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       return;
     }
     try {
-      const snapshot = siPrepareAlloSheetSavedSource({ gradebookEntries: gradebookEntries });
+      const snapshot = siPrepareAlloSheetSavedSource({ gradebookEntries: filteredGradebookEntries });
       const asOf = new Date().toISOString();
       const review = siSubmissionInboxAlloSheetOptions(snapshot, {
         dateRange: '90d',
@@ -6875,6 +7069,8 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         event.stopPropagation();
         if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         if (event.key === 'Escape') {
+          if (typeof document !== 'undefined' && document.querySelector('[data-allo-reading-settings]')) return;
+          try { if (event.target && typeof event.target.matches === 'function' && event.target.matches('select:open')) return; } catch (_) {}
           event.preventDefault();
           if (!alloSheetBusyRef.current) closeAlloSheetReview();
           return;
@@ -7378,6 +7574,26 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
     },
       /*#__PURE__*/React.createElement('style', null,
         '[data-si-dialog] :is(button,a,input,select,textarea,summary){touch-action:manipulation}' +
+        '[data-si-dialog]>div:first-of-type{flex-shrink:0;max-height:32vh;overflow:auto}[data-si-dialog]>div:nth-of-type(2){min-height:0}[data-si-dialog]>div:nth-of-type(3){flex-shrink:0;max-height:28vh;overflow:auto}' +
+        '[data-si-start] input::placeholder{color:#566478;opacity:1}[data-si-start] td button[aria-expanded]{min-height:44px}[data-si-start] td:nth-child(3) span{white-space:nowrap}' +
+        '[data-si-book] button[aria-expanded]:hover{background:#dcfce7!important;border-color:#15803d!important}' +
+        '@media(max-width:720px){' +
+          '[data-si-book],[data-si-book] tbody{display:block;min-width:0!important;width:100%}' +
+          '[data-si-book] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}' +
+          '[data-si-book] tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px;padding:10px;border-color:#cbd5e1!important}' +
+          '[data-si-book] tbody td{display:block;min-width:0;padding:0!important;text-align:start!important;overflow-wrap:anywhere}' +
+          '[data-si-book] tbody td:first-child{grid-area:1/1}' +
+          '[data-si-book] tbody td:nth-child(2){grid-area:2/1/3/-1}' +
+          '[data-si-book] tbody td:nth-child(3){grid-area:1/2;justify-self:end;text-align:end!important}' +
+          '[data-si-book] tbody td:nth-child(4){grid-area:3/1;color:#475569!important}' +
+          '[data-si-book] tbody td:nth-child(5){grid-area:3/2;justify-self:end}' +
+          '[data-si-book] tbody td[colspan="2"],[data-si-book] tbody td:only-child{grid-column:1/-1}' +
+          '[data-si-book] [data-si-when]::before{content:attr(data-si-when) " "}' +
+          '[data-si-book] [data-si-average]::before{content:attr(data-si-average);display:block;font-size:.72rem;color:#475569;margin-bottom:2px}' +
+        '}' +
+        '@media(max-width:540px),(max-height:510px){[data-si-dialog]{max-height:96dvh!important}[data-si-dialog]>div:nth-of-type(3){gap:4px!important;flex-wrap:nowrap!important}[data-si-dialog]>div:nth-of-type(3) button{font-size:0.82rem!important;padding:6px 9px!important}[data-si-dialog] [data-si-start] :is(td,th){padding:6px!important}}' +
+        '[data-si-start]{scroll-margin-block-start:10px;overflow-wrap:anywhere}[data-si-start] :is(input,select,textarea,button){max-width:100%;min-width:0;white-space:normal}[data-si-start] button:disabled{opacity:.55;cursor:not-allowed!important}[data-si-start] [role=region]{overscroll-behavior-inline:contain}' +
+        '@media(max-width:540px){[data-si-dialog] [data-si-start]{padding:10px!important}[data-si-start] [role=group]{max-width:100%;flex-wrap:wrap}[data-si-dialog]>div{padding:10px!important}[data-si-dialog]>div:first-of-type{max-height:32vh;overflow:auto;flex-shrink:0;align-items:flex-start!important}}' +
         '[data-si-dialog] :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:2px solid #4338ca;outline-offset:2px}' +
         '@media (forced-colors: active){[data-si-dialog] :is(button,a,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:2px solid Highlight;outline-offset:2px}}' +
         '@media (prefers-reduced-motion:reduce){[data-si-dialog],[data-si-dialog] *,[data-si-dialog] *::before,[data-si-dialog] *::after{transition-duration:0.01ms !important;animation-duration:0.01ms !important;animation-iteration-count:1 !important;scroll-behavior:auto !important}}'
@@ -7386,16 +7602,16 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
       /*#__PURE__*/React.createElement('div', { style: { padding: '18px 22px', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 } },
         /*#__PURE__*/React.createElement('div', null,
           /*#__PURE__*/React.createElement('h2', { id: 'submission-inbox-title', style: { margin: 0, fontSize: '1.2rem', fontWeight: 900, color: '#1e293b', display: 'flex', alignItems: 'center', gap: 8 } },
-            tr('📥 Import student submissions')
+            entryPanel === 'gradebook' ? _alloS2T('educator_hub.saved_grades', 'Saved grades') : entryPanel === 'rubric' ? _alloS2T('educator_hub.class_rubric', 'Class rubric') : tr('📥 Import student submissions')
           ),
           /*#__PURE__*/React.createElement('p', { id: 'submission-inbox-description', style: { margin: '4px 0 0 0', fontSize: '0.85rem', color: '#475569' } },
-            tr('Add student submission files or collect them from Class Mailbox. Load a class key only if decrypting .alloflow.html files.')
+            entryPanel === 'gradebook' ? _alloS2T('educator_hub.book_scope', 'Find saved work by class, learner or assignment.') : entryPanel === 'rubric' ? _alloS2T('educator_hub.class_scope', 'Class rubric changes are saved in this browser. Check the preset before grading.') : tr('Add student submission files or collect them from Class Mailbox. Load a class key only if decrypting .alloflow.html files.')
           )
         ),
         /*#__PURE__*/React.createElement('button', {
           ref: closeButtonRef, type: 'button', onClick: onClose,
           style: { minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '6px 10px', border: 'none', background: 'transparent', color: '#334155', cursor: 'pointer', fontSize: '1.4rem', lineHeight: 1, borderRadius: 8 },
-          'aria-label': tr('Close')
+          'aria-label': _alloS2T('common.close', tr('Close'))
         }, /*#__PURE__*/React.createElement('span', { 'aria-hidden': 'true' }, '×'))
       ),
 
@@ -7415,7 +7631,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
           )
         ),
         // Primary action: student submission files + Class Mailbox pickup
-        /*#__PURE__*/React.createElement('div', { style: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '14px 16px', marginBottom: 14 } },
+        entryPanel === 'inbox' && /*#__PURE__*/React.createElement('div', { style: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '14px 16px', marginBottom: 14 } },
           /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' } },
             /*#__PURE__*/React.createElement('div', null,
               /*#__PURE__*/React.createElement('div', { style: { fontWeight: 700, color: '#166534', marginBottom: 2 } }, tr('Student submission files')),
@@ -7479,7 +7695,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         ),
 
         // Optional class key — collapsed unless needed for encrypted .alloflow.html files or already loaded
-        /*#__PURE__*/React.createElement('details', {
+        entryPanel === 'inbox' && /*#__PURE__*/React.createElement('details', {
           open: (privateJwk || (counts.pending || 0) > 0) ? true : undefined,
           style: { background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 10, padding: '10px 16px', marginBottom: 14 }
         },
@@ -7514,13 +7730,12 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
           })
         ),
 
-        // Class rubric panel — shown whenever ≥1 row is decrypted. Optional
-        // global rubric that fills in the per-row rubric when grading.
-        (counts.decrypted || 0) > 0 && /*#__PURE__*/React.createElement('div', { style: { background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 10, padding: globalRubricOpen ? '14px 16px' : '8px 14px', marginBottom: 14 } },
+        // Allow teachers to prepare a class preset before importing submissions.
+        (entryPanel === 'rubric' || (counts.decrypted || 0) > 0) && /*#__PURE__*/React.createElement('div', { 'data-si-start': 'rubric', style: { background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 10, padding: globalRubricOpen ? '14px 16px' : '8px 14px', marginBottom: 14 } },
           /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' } },
             /*#__PURE__*/React.createElement('button', {
               type: 'button',
-              onClick: () => setGlobalRubricOpen(!globalRubricOpen),
+              ref: rubricButtonRef, onClick: () => setGlobalRubricOpen(!globalRubricOpen),
               'aria-expanded': globalRubricOpen,
               'aria-controls': 'submission-inbox-class-rubric-panel',
               style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 0', fontWeight: 700, color: '#3730a3', fontSize: '0.9rem' }
@@ -7530,7 +7745,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               /*#__PURE__*/React.createElement('span', { 'aria-hidden': 'true', style: { fontSize: '0.75rem', fontWeight: 600, color: '#4338ca' } }, globalRubricOpen ? '▾' : '▸')
             ),
             /*#__PURE__*/React.createElement('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
-              /*#__PURE__*/React.createElement('button', {
+              (counts.decrypted || 0) > 0 && /*#__PURE__*/React.createElement('button', {
                 type: 'button',
                 onClick: () => { if (!bulkGrading) gradeAllDecrypted(); },
                 disabled: !bulkGrading && (!aiTextAvailable || (counts.decrypted || 0) === 0 || !(globalRubric.rubric || '').trim()),
@@ -7596,6 +7811,32 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
             )
           ),
           globalRubricOpen && /*#__PURE__*/React.createElement('div', { id: 'submission-inbox-class-rubric-panel', style: { marginTop: 12, paddingTop: 12, borderTop: '1px solid #c7d2fe' } },
+            sessionProblem && /*#__PURE__*/React.createElement('p', { role: 'alert', style: { color: '#991b1b' } },
+              _alloS2T('educator_hub.class_save_failed', 'The saved rubric changed or storage is unavailable. Keep a copy before closing. No saved data was replaced.')
+            ),
+            incomingRubric && /*#__PURE__*/React.createElement('section', {
+              'data-si-preview': 'true', 'aria-labelledby': 'si-preview-title',
+              style: { background: 'white', color: '#1e293b', borderRadius: 8, padding: 14, marginBottom: 16, border: '1px solid #6366f1' }
+            },
+              /*#__PURE__*/React.createElement('h3', { id: 'si-preview-title', style: { fontSize: '1rem', fontWeight: 800 } }, _alloS2T('educator_hub.class_preview', 'Preview from Rubrics')),
+              /*#__PURE__*/React.createElement('p', { style: { fontSize: '0.88rem', marginBlock: 8 } },
+                _alloS2T('educator_hub.preview_scope', 'Only the rubric text is here. Nothing has changed yet. Using it saves the class rubric on this device. No grades will be assigned.')
+              ),
+              /*#__PURE__*/React.createElement('div', { dir: 'auto', tabIndex: 0, style: { whiteSpace: 'pre-wrap', overflow: 'auto', maxHeight: '32vh', fontSize: '0.95rem', marginBlock: 10 } }, incomingRubric),
+              /*#__PURE__*/React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+                /*#__PURE__*/React.createElement('button', {
+                  type: 'button', 'data-si-use-preview': 'true', onClick: applyIncomingRubric,
+                  style: { minHeight: 44, background: '#4338ca', color: 'white', padding: '8px 12px', fontWeight: 700, borderRadius: 8, cursor: 'pointer' }
+                }, _alloS2T('educator_hub.use_preview', 'Use for this class')),
+                /*#__PURE__*/React.createElement('button', {
+                  type: 'button', onClick: () => { setIncomingRubric(''); rubricButtonRef.current?.focus(); },
+                  style: { minHeight: 44, background: '#f1f5f9', color: '#334155', padding: '8px 12px', fontWeight: 700, borderRadius: 8, cursor: 'pointer' }
+                }, _alloS2T('educator_hub.discard_preview', 'Discard preview'))
+              )
+            ),
+            anchors.length > 0 && /*#__PURE__*/React.createElement('p', { role: 'status', style: { marginBottom: 8, fontSize: '0.88rem', color: '#713f12' } },
+              _alloS2T('educator_hub.anchor_warning', 'Scoring examples in this rubric ({n}) may include student work. Keep saved presets private.', { n: anchors.length })
+            ),
             /*#__PURE__*/React.createElement('label', { htmlFor: 'submission-inbox-class-rubric', style: { display: 'block', fontSize: '0.78rem', color: '#3730a3', fontWeight: 600, marginBottom: 4 } }, tr('Rubric for this batch — what does full credit look like?')),
             /*#__PURE__*/React.createElement('textarea', {
               id: 'submission-inbox-class-rubric',
@@ -7641,9 +7882,12 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
             /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.78rem', color: '#475569' } },
               tr('This rubric is used by "Grade entire queue" and as the default for each per-submission Grade button. Per-submission rubrics still override the global one when set.')
             ),
-            /*#__PURE__*/React.createElement('label', { 'data-si-notes-ai-grading': 'true', style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, minHeight: 44, fontSize: '0.82rem', color: '#3730a3', fontWeight: 600, cursor: 'pointer' } },
+            entryPanel === 'inbox' && /*#__PURE__*/React.createElement('label', { 'data-si-notes-ai-grading': 'true', style: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, minHeight: 44, fontSize: '0.82rem', color: '#3730a3', fontWeight: 600, cursor: 'pointer' } },
               /*#__PURE__*/React.createElement('input', { type: 'checkbox', checked: notesAiGrading, onChange: e => { const on = !!e.target.checked; siSetNotesAiGrading(on); setNotesAiGrading(on); }, style: { width: 20, height: 20, flexShrink: 0 } }),
               _alloS2T('submission_inbox.ui.notes_ai_grading', 'Include typed study notes in AI grading (off: you review notes yourself)')
+            ),
+            presetProblem && /*#__PURE__*/React.createElement('p', { role: 'alert', style: { color: '#991b1b' } },
+              _alloS2T('educator_hub.presets_failed', 'The preset library changed or is unavailable. No presets were overwritten. Keep a copy of your rubric and reopen Inbox.')
             ),
             // Named preset library — save/load named rubric+anchor sets across sessions
             /*#__PURE__*/React.createElement('div', { style: { marginTop: 12, paddingTop: 10, borderTop: '1px dashed #c7d2fe' } },
@@ -7737,7 +7981,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                 tr('Presets save the rubric + context + every calibration anchor as a named set. Pick a name like "Reading response", "Math word problem", "Lab report" so you can load the right calibration when the same assignment comes back.')
               )
             ),
-            (savedSessionMeta || (globalRubric.rubric || '').trim() || anchors.length > 0) && /*#__PURE__*/React.createElement('div', { style: { marginTop: 10, paddingTop: 10, borderTop: '1px dashed #c7d2fe', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: '0.78rem', color: '#3730a3' } },
+            !sessionProblem && (savedSessionMeta || (globalRubric.rubric || '').trim() || anchors.length > 0) && /*#__PURE__*/React.createElement('div', { style: { marginTop: 10, paddingTop: 10, borderTop: '1px dashed #c7d2fe', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: '0.78rem', color: '#3730a3' } },
               /*#__PURE__*/React.createElement('span', null,
                 savedSessionMeta
                   ? _alloS2T("submission_inbox.ui.restored_from_saved_session", "💾 Restored from saved session (") + new Date(savedSessionMeta.savedAt).toLocaleString() + _alloS2T("submission_inbox.ui.auto_saves_on_every_change", "). Auto-saves on every change.")
@@ -7754,89 +7998,64 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
 
         // Gradebook viewer panel — always visible, shows accumulated saved grades
         // across all inbox sessions. Reads from localStorage 'alloflow_offline_grades'.
-        /*#__PURE__*/React.createElement('div', { style: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: gradebookOpen ? '14px 16px' : '8px 14px', marginBottom: 14 } },
+        entryPanel !== 'rubric' && /*#__PURE__*/React.createElement('div', { 'data-si-start': 'gradebook', style: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: gradebookOpen ? '14px 16px' : '8px 14px', marginBottom: 14 } },
           /*#__PURE__*/React.createElement('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' } },
             /*#__PURE__*/React.createElement('button', {
               type: 'button',
-              onClick: () => setGradebookOpen(!gradebookOpen),
+              ref: gradebookButtonRef, onClick: () => setGradebookOpen(!gradebookOpen),
               'aria-expanded': gradebookOpen,
               'aria-controls': 'submission-inbox-gradebook-panel',
               style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 0', fontWeight: 700, color: '#166534', fontSize: '0.9rem' }
             },
-              tr('📊 Gradebook'),
-              /*#__PURE__*/React.createElement('span', { style: { display: 'inline-block', padding: '1px 8px', borderRadius: 999, border: '1px solid currentColor', color: 'inherit', fontSize: '0.7rem', fontWeight: 700 } }, gradebookEntries.length + ' saved'),
+              '📊 ' + _alloS2T('educator_hub.book_title', 'Gradebook'),
+              /*#__PURE__*/React.createElement('span', { style: { display: 'inline-block', padding: '1px 8px', borderRadius: 999, border: '1px solid currentColor', color: 'inherit', fontSize: '0.7rem', fontWeight: 700 } }, !gradebookSnapshot ? '—' : _alloS2T('educator_hub.book_saved_count', '{n} saved', { n: gradebookEntries.length })),
               /*#__PURE__*/React.createElement('span', { 'aria-hidden': 'true', style: { fontSize: '0.75rem', fontWeight: 600, color: '#15803d' } }, gradebookOpen ? '▾' : '▸')
             ),
             gradebookEntries.length > 0 && /*#__PURE__*/React.createElement('div', { style: { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '100%' } },
-              /*#__PURE__*/React.createElement('div', { role: 'group', 'aria-label': tr('Group gradebook by'), style: { display: 'inline-flex', background: 'white', border: '1px solid #86efac', borderRadius: 6, padding: 2, fontSize: '0.76rem', fontWeight: 600 } },
+              /*#__PURE__*/React.createElement('div', { role: 'group', 'aria-label': _alloS2T('educator_hub.book_group', 'Group gradebook by'), style: { display: 'inline-flex', background: 'white', border: '1px solid #86efac', borderRadius: 6, padding: 2, fontSize: '0.76rem', fontWeight: 600 } },
                 /*#__PURE__*/React.createElement('button', {
                   type: 'button', onClick: () => setGradebookGroupBy('submission'),
                   'aria-pressed': gradebookGroupBy === 'submission',
                   style: { minHeight: 44, padding: '6px 12px', background: gradebookGroupBy === 'submission' ? '#15803d' : 'transparent', color: gradebookGroupBy === 'submission' ? 'white' : '#166534', border: 'none', borderRadius: 4, cursor: 'pointer', fontWeight: 700 }
-                }, tr('Submissions')),
+                }, _alloS2T('educator_hub.book_submissions', 'Submissions')),
                 /*#__PURE__*/React.createElement('button', {
                   type: 'button', onClick: () => setGradebookGroupBy('student'),
                   'aria-pressed': gradebookGroupBy === 'student',
                   style: { minHeight: 44, padding: '6px 12px', background: gradebookGroupBy === 'student' ? '#15803d' : 'transparent', color: gradebookGroupBy === 'student' ? 'white' : '#166534', border: 'none', borderRadius: 4, cursor: 'pointer', fontWeight: 700 }
-                }, tr('By student'))
+                }, _alloS2T('educator_hub.book_students', 'By student'))
               ),
               typeof onOpenAlloSheet === 'function' && /*#__PURE__*/React.createElement('button', {
-                type: 'button', onClick: openAlloSheetReview,
+                type: 'button', disabled: !filteredGradebookEntries.length, onClick: openAlloSheetReview,
                 'aria-haspopup': 'dialog',
-                title: tr('Review privacy-bounded saved-grade summaries before opening AlloSheet'),
+                title: _alloS2T('educator_hub.book_sheet_help', 'Review privacy-bounded saved-grade summaries before opening AlloSheet'),
                 style: { minHeight: 44, padding: '6px 12px', background: '#4338ca', color: 'white', border: '1px solid #3730a3', borderRadius: 6, fontWeight: 700, cursor: 'pointer', fontSize: '0.8rem' }
-              }, tr('Open in AlloSheet')),
-              /*#__PURE__*/React.createElement('button', {
-                type: 'button', onClick: exportGradebookCsv,
-                title: tr('Download all saved grades as a CSV spreadsheet'),
-                style: { minHeight: 44, padding: '6px 12px', background: 'white', color: '#166534', border: '1px solid #86efac', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }
-              }, tr('⬇ Export CSV')),
+              }, _alloS2T('educator_hub.book_open_sheet', 'Open in AlloSheet')),
               gradebookClasses.length > 0 && /*#__PURE__*/React.createElement('select', {
-                'aria-label': tr('Filter gradebook by class'),
+                'aria-label': _alloS2T('educator_hub.book_filter', 'Filter gradebook by class'),
                 'data-si-gradebook-class-filter': 'true',
                 value: gradebookClassFilter,
                 onChange: (e) => setGradebookClassFilter(e.target.value),
                 style: { minHeight: 44, padding: '6px 10px', background: 'white', color: '#166534', border: '1px solid #86efac', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }
               },
-                /*#__PURE__*/React.createElement('option', { value: 'all' }, tr('All classes')),
+                /*#__PURE__*/React.createElement('option', { value: '' }, _alloS2T('educator_hub.book_all', 'All classes')),
                 ...gradebookClasses.map(cls => /*#__PURE__*/React.createElement('option', { key: cls, value: cls }, cls))
               ),
-              /*#__PURE__*/React.createElement('select', {
-                'aria-label': tr('Summary CSV LMS format'),
-                'data-lms-csv-preset': lmsCsvPreset,
-                value: lmsCsvPreset,
-                onChange: (e) => setLmsCsvPreset(e.target.value),
-                style: { minHeight: 44, padding: '6px 10px', background: 'white', color: '#166534', border: '1px solid #86efac', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }
-              },
-                /*#__PURE__*/React.createElement('option', { value: 'alloflow' }, tr('AlloFlow')),
-                /*#__PURE__*/React.createElement('option', { value: 'canvas' }, tr('Canvas')),
-                /*#__PURE__*/React.createElement('option', { value: 'google-classroom' }, tr('Google Classroom')),
-                /*#__PURE__*/React.createElement('option', { value: 'schoology' }, tr('Schoology'))
-              ),
-              /*#__PURE__*/React.createElement('button', {
-                type: 'button', onClick: exportGradebookSummaryCsv,
-                title: tr('Download a 1-row-per-student LMS summary CSV with item score columns'),
-                style: { minHeight: 44, padding: '6px 12px', background: 'white', color: '#166534', border: '1px solid #86efac', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }
-              }, tr('⬇ Summary CSV')),
-              /*#__PURE__*/React.createElement('button', {
-                type: 'button', onClick: exportGradebookSummaryHtml,
-                'data-si-export-gradebook-html': 'true',
-                title: tr('Download a printable offline HTML gradebook summary'),
-                style: { minHeight: 44, padding: '6px 12px', background: 'white', color: '#166534', border: '1px solid #86efac', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }
-              }, tr('📄 Summary HTML'))
             )
           ),
           gradebookOpen && /*#__PURE__*/React.createElement('div', { id: 'submission-inbox-gradebook-panel', style: { marginTop: 12, paddingTop: 12, borderTop: '1px solid #bbf7d0' } },
+            !gradebookSnapshot ? /*#__PURE__*/React.createElement('div', { role: 'alert', style: { color: '#991b1b' } },
+              _alloS2T('educator_hub.book_unavailable', 'Could not read the saved gradebook. Existing data has been left in place.')
+            ) :
             gradebookEntries.length === 0
               ? /*#__PURE__*/React.createElement('div', { role: 'status', 'aria-live': 'polite', style: { fontSize: '0.85rem', color: '#166534', fontStyle: 'italic' } },
-                  tr('No saved grades yet. Grade some submissions and click "💾 Save all graded" or the per-row "Save to gradebook" button to populate this list.')
+                  _alloS2T('educator_hub.book_empty', 'No saved grades yet. Grade some submissions and click "💾 Save all graded" or the per-row "Save to gradebook" button to populate this list.')
                 )
               : /*#__PURE__*/React.createElement('div', null,
                   /*#__PURE__*/React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 10 } },
                     /*#__PURE__*/React.createElement('input', {
                       type: 'search',
                       'data-si-gradebook-search': 'true',
-                      'aria-label': tr('Search saved gradebook by student or assignment'),
+                      'aria-label': _alloS2T('educator_hub.book_search', 'Search saved gradebook by student or assignment'),
                       value: gradebookSearch,
                       onChange: e => setGradebookSearch(e.target.value),
                       onKeyDown: e => {
@@ -7844,45 +8063,103 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                         if (e.key === 'Escape' && gradebookSearch) {
                           e.preventDefault();
                           e.stopPropagation();
+                          if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
                           setGradebookSearch('');
                         }
                       },
-                      placeholder: tr('Search student or assignment…'),
+                      placeholder: _alloS2T('educator_hub.book_hint', 'Search student or assignment…'),
                       style: { flex: '1 1 200px', minHeight: 44, padding: '8px 12px', border: '1px solid #86efac', borderRadius: 8, fontSize: '0.84rem', background: 'white' }
                     }),
-                    (Boolean(String(gradebookSearch || '').trim()) || gradebookClassFilter !== 'all') && /*#__PURE__*/React.createElement('button', {
+                    (Boolean(String(gradebookSearch || '').trim()) || gradebookClassFilter !== '') && /*#__PURE__*/React.createElement('button', {
                       type: 'button',
                       'data-si-gradebook-reset-filters': 'true',
-                      onClick: () => { setGradebookSearch(''); setGradebookClassFilter('all'); },
+                      onClick: e => {
+                        const inputEl = e.currentTarget.parentElement?.querySelector('[data-si-gradebook-search="true"]');
+                        setGradebookSearch('');
+                        setGradebookClassFilter('');
+                        try { inputEl && typeof inputEl.focus === 'function' && inputEl.focus(); } catch (_) {}
+                      },
                       style: { minHeight: 44, padding: '8px 12px', border: '1px solid #86efac', borderRadius: 8, background: 'white', color: '#166534', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }
-                    }, tr('Reset filters'))
+                    }, _alloS2T('educator_hub.book_reset', 'Reset filters'))
                   ),
-                  (Boolean(String(gradebookSearch || '').trim()) || gradebookClassFilter !== 'all') && /*#__PURE__*/React.createElement('div', {
+                  (Boolean(String(gradebookSearch || '').trim()) || gradebookClassFilter !== '') && /*#__PURE__*/React.createElement('div', {
                     role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
                     'data-si-gradebook-filter-count': 'true',
                     style: { marginBottom: 8, fontSize: '0.78rem', fontWeight: 600, color: '#166534' }
-                  }, (_alloS2T("submission_inbox.ui.showing", "Showing") + " ") + filteredGradebookEntries.length + ' of ' + gradebookEntries.length + ' saved grades'),
+                    }, _alloS2T('educator_hub.book_count', 'Showing {shown} of {total} saved grades', { shown: filteredGradebookEntries.length, total: gradebookEntries.length })),
+                    /*#__PURE__*/React.createElement('details', {
+                      'data-si-exports': 'true',
+                      onKeyDown: e => {
+                        if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                        const openSelect = e.target && typeof e.target.closest === 'function' ? e.target.closest('select') : null;
+                        if (openSelect) { try { if (openSelect.matches(':open')) return; } catch (_) {} }
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+                        e.currentTarget.open = false;
+                        e.currentTarget.querySelector('summary')?.focus();
+                      },
+                      style: { marginBottom: 8 }
+                    },
+                      /*#__PURE__*/React.createElement('summary', {
+                        style: { color: '#166534', cursor: 'pointer', minHeight: 44, padding: '10px 0', fontWeight: 700, fontSize: '0.9rem' }
+                      }, _alloS2T('educator_hub.book_download', 'Download grades or print a summary')),
+                      /*#__PURE__*/React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingBottom: 10 } },
+                        /*#__PURE__*/React.createElement('div', { style: { flexBasis: '100%', color: '#334155', fontSize: '0.84rem', lineHeight: 1.5 } },
+                          _alloS2T('educator_hub.book_privacy', 'Exports follow your filters. Detailed CSV includes student responses and feedback. Summary CSV uses the latest work per assignment. Open Summary HTML to print. Keep these files private.')
+                        ),
+                        /*#__PURE__*/React.createElement('button', {
+                          type: 'button', disabled: !filteredGradebookEntries.length, onClick: exportGradebookCsv,
+                          title: _alloS2T('educator_hub.book_detail', 'Download visible grades, student responses and feedback'),
+                          style: { minHeight: 44, padding: '6px 12px', background: 'white', color: '#166534', border: '1px solid #86efac', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }
+                        }, _alloS2T('educator_hub.book_csv', 'Detailed CSV')),
+                        /*#__PURE__*/React.createElement('select', {
+                          'aria-label': _alloS2T('educator_hub.book_format', 'Summary CSV LMS format'),
+                          'data-lms-csv-preset': lmsCsvPreset,
+                          value: lmsCsvPreset,
+                          onChange: (e) => setLmsCsvPreset(e.target.value),
+                          style: { minHeight: 44, padding: '6px 10px', background: 'white', color: '#166534', border: '1px solid #86efac', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }
+                        },
+                          /*#__PURE__*/React.createElement('option', { value: 'alloflow' }, tr('AlloFlow')),
+                          /*#__PURE__*/React.createElement('option', { value: 'canvas' }, tr('Canvas')),
+                          /*#__PURE__*/React.createElement('option', { value: 'google-classroom' }, tr('Google Classroom')),
+                          /*#__PURE__*/React.createElement('option', { value: 'schoology' }, tr('Schoology'))
+                        ),
+                        /*#__PURE__*/React.createElement('button', {
+                          type: 'button', disabled: !filteredGradebookEntries.length, onClick: exportGradebookSummaryCsv,
+                          title: _alloS2T('educator_hub.book_latest', 'Latest submission per learner, class and assignment in the selected format'),
+                          style: { minHeight: 44, padding: '6px 12px', background: 'white', color: '#166534', border: '1px solid #86efac', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }
+                        }, _alloS2T('educator_hub.book_score_csv', '⬇ Summary CSV')),
+                        /*#__PURE__*/React.createElement('button', {
+                          type: 'button', disabled: !filteredGradebookEntries.length, onClick: exportGradebookSummaryHtml,
+                          'data-si-export-gradebook-html': 'true',
+                          title: _alloS2T('educator_hub.book_html_help', 'Download a printable offline HTML gradebook summary'),
+                          style: { minHeight: 44, padding: '6px 12px', background: 'white', color: '#166534', border: '1px solid #86efac', borderRadius: 6, fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }
+                        }, _alloS2T('educator_hub.book_summary_html', '📄 Summary HTML'))
+                      )
+                    ),
                   /*#__PURE__*/React.createElement('div', {
                     role: 'region',
-                    'aria-label': tr('Saved gradebook table'),
+                    'aria-label': _alloS2T('educator_hub.book_table', 'Saved gradebook table'),
                     tabIndex: 0,
                     style: { border: '1px solid #bbf7d0', borderRadius: 8, overflowX: 'auto', overflowY: 'hidden', maxWidth: '100%', background: 'white' }
                   },
-                    /*#__PURE__*/React.createElement('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' } },
-                      /*#__PURE__*/React.createElement('thead', null,
-                        /*#__PURE__*/React.createElement('tr', { style: { background: '#f0fdf4', borderBottom: '1px solid #bbf7d0' } },
-                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? _alloS2T("submission_inbox.ui.student", "Student") : _alloS2T("submission_inbox.ui.nickname", "Nickname")),
-                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? _alloS2T("submission_inbox.ui.submissions", "Submissions") : _alloS2T("submission_inbox.ui.document", "Document")),
-                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? tr('Avg of avgs') : _alloS2T("submission_inbox.ui.avg", "Avg")),
-                          /*#__PURE__*/React.createElement('th', { scope: 'col', style: { textAlign: 'left', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? tr('Last graded') : _alloS2T("submission_inbox.ui.graded", "Graded")),
-                          /*#__PURE__*/React.createElement('th', { scope: 'col', 'aria-label': tr('Actions'), style: { textAlign: 'right', padding: '8px 12px' } }, '')
+                    // Keep table roles when the same rows use a compact grid on narrow screens.
+                    /*#__PURE__*/React.createElement('table', { 'data-si-book': '', role: 'table', style: { width: '100%', minWidth: 570, borderCollapse: 'collapse', fontSize: '0.84rem' } },
+                      /*#__PURE__*/React.createElement('thead', { role: 'rowgroup' },
+                        /*#__PURE__*/React.createElement('tr', { role: 'row', style: { background: '#f0fdf4', borderBottom: '1px solid #bbf7d0' } },
+                          /*#__PURE__*/React.createElement('th', { role: 'columnheader', scope: 'col', style: { textAlign: 'start', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? _alloS2T("submission_inbox.ui.student", "Student") : _alloS2T("submission_inbox.ui.nickname", "Nickname")),
+                          /*#__PURE__*/React.createElement('th', { role: 'columnheader', scope: 'col', style: { textAlign: 'start', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? _alloS2T("submission_inbox.ui.submissions", "Submissions") : _alloS2T("submission_inbox.ui.document", "Document")),
+                          /*#__PURE__*/React.createElement('th', { role: 'columnheader', scope: 'col', style: { textAlign: 'start', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? _alloS2T('educator_hub.book_average', 'Average') : _alloS2T("submission_inbox.ui.avg", "Avg")),
+                          /*#__PURE__*/React.createElement('th', { role: 'columnheader', scope: 'col', style: { textAlign: 'start', padding: '8px 12px', fontWeight: 700, color: '#166534', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.05em' } }, gradebookGroupBy === 'student' ? _alloS2T('educator_hub.book_last', 'Last graded') : _alloS2T("submission_inbox.ui.graded", "Graded")),
+                          /*#__PURE__*/React.createElement('th', { role: 'columnheader', scope: 'col', 'aria-label': tr('Actions'), style: { textAlign: 'end', padding: '8px 12px' } }, '')
                         )
                       ),
-                      /*#__PURE__*/React.createElement('tbody', null,
+                      /*#__PURE__*/React.createElement('tbody', { role: 'rowgroup' },
                         filteredGradebookEntries.length === 0
-                          ? /*#__PURE__*/React.createElement('tr', null,
-                              /*#__PURE__*/React.createElement('td', { colSpan: 5, style: { padding: '16px 12px', textAlign: 'center', color: '#475569', fontSize: '0.84rem' } },
-                                tr('No saved grades match the current filter.')
+                          ? /*#__PURE__*/React.createElement('tr', { role: 'row' },
+                              /*#__PURE__*/React.createElement('td', { role: 'cell', colSpan: 5, style: { padding: '16px 12px', textAlign: 'center', color: '#475569', fontSize: '0.84rem' } },
+                                _alloS2T('educator_hub.book_no_results', 'No saved grades match the current filter.')
                               )
                             )
                           : gradebookGroupBy === 'student'
@@ -7890,63 +8167,65 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                               return gradebookSummary.students.map((s, i) => {
                                 const { avgOfAvgs, lastGraded } = s;
                                 const sc = typeof avgOfAvgs === 'number' ? scoreColor(avgOfAvgs) : { bg: '#f1f5f9', color: '#475569' };
-                                const studentKey = s.nickname + '|' + (s.className || '');
+                                const studentKey = s.key;
                                 const isExpanded = expandedStudent === studentKey;
-                                return /*#__PURE__*/React.createElement(React.Fragment, { key: i },
-                                  /*#__PURE__*/React.createElement('tr', { style: { borderBottom: '1px solid #f1f5f9' } },
-                                    /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px', fontWeight: 700, color: '#1e293b' } },
+                                const learnerName = s.nickname || _alloS2T('educator_hub.book_unknown', 'Unnamed learner');
+                                const qualifier = s.sharedLabel && _alloS2T('educator_hub.book_same_name', 'Same name, group {n} of {total}', s.sharedLabel);
+                                const action = isExpanded ? _alloS2T('educator_hub.book_collapse', 'Hide work') : _alloS2T('educator_hub.book_expand', 'Show work');
+                                return /*#__PURE__*/React.createElement(React.Fragment, { key: studentKey },
+                                  /*#__PURE__*/React.createElement('tr', { role: 'row', style: { borderBottom: '1px solid #f1f5f9' } },
+                                    /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '8px 12px', fontWeight: 700, color: '#1e293b' } },
                                       /*#__PURE__*/React.createElement('button', {
                                         type: 'button',
                                         onClick: () => setExpandedStudent(isExpanded ? null : studentKey),
                                         'aria-expanded': isExpanded,
-                                        style: { display: 'inline-flex', alignItems: 'flex-start', gap: 6, maxWidth: '100%', padding: 0, border: 'none', background: 'transparent', color: '#1e293b', font: 'inherit', fontWeight: 700, textAlign: 'left', cursor: 'pointer' }
+                                        'aria-label': [learnerName, s.className, qualifier, action].filter(Boolean).join(' \u00b7 '), title: action,
+                                        style: { display: 'inline-flex', alignItems: 'flex-start', gap: 6, maxWidth: '100%', minHeight: 44, padding: '5px 9px', border: '1px solid #86ba9a', borderRadius: 7, background: isExpanded ? '#dcfce7' : '#f0fdf4', color: '#14532d', font: 'inherit', fontWeight: 700, textAlign: 'start', cursor: 'pointer' }
                                       },
                                         /*#__PURE__*/React.createElement('span', { 'aria-hidden': 'true', style: { display: 'inline-block', fontSize: '0.7rem', color: '#475569', flexShrink: 0 } }, isExpanded ? '▾' : '▸'),
                                         /*#__PURE__*/React.createElement('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } },
-                                          /*#__PURE__*/React.createElement('span', { style: { display: 'block' } }, s.nickname),
-                                          s.className && /*#__PURE__*/React.createElement('span', { style: { display: 'block', fontSize: '0.72rem', color: '#475569', fontWeight: 400 } }, s.className)
+                                          /*#__PURE__*/React.createElement('span', { style: { display: 'block' } }, learnerName),
+                                          s.className && /*#__PURE__*/React.createElement('span', { style: { display: 'block', fontSize: '0.72rem', color: '#475569', fontWeight: 400 } }, s.className),
+                                          qualifier && /*#__PURE__*/React.createElement('span', { style: { display: 'block', fontSize: '0.72rem', color: '#384354', fontWeight: 600 } }, qualifier)
                                         )
                                       )
                                     ),
-                                    /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px', color: '#475569' } },
-                                      s.entries.length + ' submission' + (s.entries.length === 1 ? '' : 's')
+                                    /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '8px 12px', color: '#475569' } },
+                                      s.entries.length === 1 ? _alloS2T('educator_hub.book_one', '1 submission') : _alloS2T('educator_hub.book_many', '{n} submissions', { n: s.entries.length })
                                     ),
-                                    /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px' } },
+                                    /*#__PURE__*/React.createElement('td', { role: 'cell', 'data-si-average': _alloS2T('educator_hub.book_average', 'Average'), style: { padding: '8px 12px' } },
                                       avgOfAvgs !== null
                                         ? /*#__PURE__*/React.createElement('span', { style: { display: 'inline-block', padding: '2px 8px', borderRadius: 999, background: sc.bg, color: sc.color, fontWeight: 700, fontSize: '0.78rem' } }, avgOfAvgs + '/100')
                                         : /*#__PURE__*/React.createElement('span', { style: { color: '#475569', fontSize: '0.8rem' } }, '—')
                                     ),
-                                    /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px', fontSize: '0.78rem', color: '#64748b' } },
+                                    /*#__PURE__*/React.createElement('td', { role: 'cell', colSpan: 2, 'data-si-when': _alloS2T('educator_hub.book_last', 'Last graded'), style: { padding: '8px 12px', fontSize: '0.78rem', color: '#64748b' } },
                                       lastGraded ? new Date(lastGraded).toLocaleDateString() : '—'
-                                    ),
-                                    /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px', textAlign: 'right', fontSize: '0.72rem', color: '#475569' } },
-                                      isExpanded ? tr('use the learner button to collapse') : tr('use the learner button for detail')
                                     )
                                   ),
                                   isExpanded && s.entries.map((entry, j) => {
                                     const eAvg = gradebookAvg(entry);
                                     const eSc = typeof eAvg === 'number' ? scoreColor(eAvg) : { bg: '#f1f5f9', color: '#475569' };
                                     const respCount = Object.keys(entry.grades || {}).length;
-                                    return /*#__PURE__*/React.createElement('tr', { key: 'e' + j, style: { borderBottom: '1px solid #f1f5f9', background: '#fafaf9' } },
-                                      /*#__PURE__*/React.createElement('td', { style: { padding: '6px 12px 6px 36px', fontSize: '0.78rem', color: '#475569', fontWeight: 400 } }, (_alloS2T("submission_inbox.ui.entry", "↳ entry") + " ") + (j + 1)),
-                                      /*#__PURE__*/React.createElement('td', { style: { padding: '6px 12px', color: '#475569', fontSize: '0.82rem' } },
+                                    return /*#__PURE__*/React.createElement('tr', { role: 'row', key: 'e' + j, style: { borderBottom: '1px solid #f1f5f9', background: '#fafaf9' } },
+                                      /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '6px 12px 6px 36px', fontSize: '0.78rem', color: '#475569', fontWeight: 400 } }, (_alloS2T("submission_inbox.ui.entry", "↳ entry") + " ") + (j + 1)),
+                                      /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '6px 12px', color: '#475569', fontSize: '0.82rem' } },
                                         entry.docTitle,
-                                        /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.7rem', color: '#475569' } }, respCount + ' response' + (respCount === 1 ? '' : 's'))
+                                        /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.7rem', color: '#475569' } }, respCount === 1 ? _alloS2T('educator_hub.book_response', '1 response') : _alloS2T('educator_hub.book_responses', '{n} responses', { n: respCount }))
                                       ),
-                                      /*#__PURE__*/React.createElement('td', { style: { padding: '6px 12px' } },
+                                      /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '6px 12px' } },
                                         eAvg !== null
                                           ? /*#__PURE__*/React.createElement('span', { style: { display: 'inline-block', padding: '1px 7px', borderRadius: 999, background: eSc.bg, color: eSc.color, fontWeight: 700, fontSize: '0.72rem' } }, eAvg + '/100')
                                           : /*#__PURE__*/React.createElement('span', { style: { color: '#475569', fontSize: '0.8rem' } }, '—')
                                       ),
-                                      /*#__PURE__*/React.createElement('td', { style: { padding: '6px 12px', fontSize: '0.72rem', color: '#64748b' } },
+                                      /*#__PURE__*/React.createElement('td', { role: 'cell', 'data-si-when': _alloS2T('submission_inbox.ui.graded', 'Graded'), style: { padding: '6px 12px', fontSize: '0.72rem', color: '#475569' } },
                                         entry.gradedAt ? new Date(entry.gradedAt).toLocaleDateString() : '—'
                                       ),
-                                      /*#__PURE__*/React.createElement('td', { style: { padding: '6px 12px', textAlign: 'right' } },
+                                      /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '6px 12px', textAlign: 'end' } },
                                         /*#__PURE__*/React.createElement('button', {
-                                          type: 'button', onClick: (e) => { e.stopPropagation(); deleteGradebookEntry(entry.key); },
-                                          'aria-label': tr('Remove from local gradebook') + ': ' + (entry.nickname || '') + (entry.docTitle ? ' — ' + entry.docTitle : ''),
-                                          title: tr('Remove from local gradebook'),
-                                          style: { padding: '2px 8px', background: 'transparent', color: '#475569', border: '1px solid #e2e8f0', borderRadius: 6, fontSize: '0.7rem', cursor: 'pointer' }
+                                          type: 'button', onClick: (e) => { e.stopPropagation(); deleteGradebookEntry(entry); },
+                                          'aria-label': _alloS2T('educator_hub.book_delete', 'Remove from local gradebook') + ': ' + (entry.nickname || '') + (entry.className ? ' \u00b7 ' + entry.className : '') + (entry.docTitle ? ' — ' + entry.docTitle : ''),
+                                          title: _alloS2T('educator_hub.book_delete', 'Remove from local gradebook'),
+                                          style: { minWidth: 44, minHeight: 44, padding: '2px 8px', background: 'transparent', color: '#475569', border: '1px solid #e2e8f0', borderRadius: 6, fontSize: '0.7rem', cursor: 'pointer' }
                                         }, '✗')
                                       )
                                     );
@@ -7958,29 +8237,29 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                               const avg = gradebookAvg(entry);
                               const sc = typeof avg === 'number' ? scoreColor(avg) : { bg: '#f1f5f9', color: '#475569' };
                               const respCount = Object.keys(entry.grades || {}).length;
-                              return /*#__PURE__*/React.createElement('tr', { key: i, style: { borderBottom: '1px solid #f1f5f9' } },
-                                /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px', fontWeight: 700, color: '#1e293b' } },
-                                  entry.nickname,
+                              return /*#__PURE__*/React.createElement('tr', { role: 'row', key: entry.key, style: { borderBottom: '1px solid #f1f5f9' } },
+                                /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '8px 12px', fontWeight: 700, color: '#1e293b' } },
+                                  entry.nickname || _alloS2T('educator_hub.book_unknown', 'Unnamed learner'),
                                   entry.className && /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.72rem', color: '#475569', fontWeight: 400 } }, entry.className)
                                 ),
-                                /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px', color: '#475569' } },
+                                /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '8px 12px', color: '#475569' } },
                                   entry.docTitle,
-                                  /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.72rem', color: '#475569' } }, respCount + ' response' + (respCount === 1 ? '' : 's'))
+                                  /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.72rem', color: '#475569' } }, respCount === 1 ? _alloS2T('educator_hub.book_response', '1 response') : _alloS2T('educator_hub.book_responses', '{n} responses', { n: respCount }))
                                 ),
-                                /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px' } },
+                                /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '8px 12px' } },
                                   avg !== null
                                     ? /*#__PURE__*/React.createElement('span', { style: { display: 'inline-block', padding: '2px 8px', borderRadius: 999, background: sc.bg, color: sc.color, fontWeight: 700, fontSize: '0.78rem' } }, avg + '/100')
                                     : /*#__PURE__*/React.createElement('span', { style: { color: '#475569', fontSize: '0.8rem' } }, '—')
                                 ),
-                                /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px', fontSize: '0.78rem', color: '#64748b' } },
+                                /*#__PURE__*/React.createElement('td', { role: 'cell', 'data-si-when': _alloS2T('submission_inbox.ui.graded', 'Graded'), style: { padding: '8px 12px', fontSize: '0.78rem', color: '#475569' } },
                                   entry.gradedAt ? new Date(entry.gradedAt).toLocaleDateString() : '—'
                                 ),
-                                /*#__PURE__*/React.createElement('td', { style: { padding: '8px 12px', textAlign: 'right' } },
+                                /*#__PURE__*/React.createElement('td', { role: 'cell', style: { padding: '8px 12px', textAlign: 'end' } },
                                   /*#__PURE__*/React.createElement('button', {
-                                    type: 'button', onClick: () => deleteGradebookEntry(entry.key),
-                                    'aria-label': tr('Remove from local gradebook') + ': ' + (entry.nickname || '') + (entry.docTitle ? ' — ' + entry.docTitle : ''),
-                                    title: tr('Remove from local gradebook'),
-                                    style: { padding: '4px 10px', background: 'transparent', color: '#475569', border: '1px solid #e2e8f0', borderRadius: 6, fontSize: '0.74rem', cursor: 'pointer' }
+                                    type: 'button', onClick: () => deleteGradebookEntry(entry),
+                                    'aria-label': _alloS2T('educator_hub.book_delete', 'Remove from local gradebook') + ': ' + (entry.nickname || '') + (entry.className ? ' \u00b7 ' + entry.className : '') + (entry.docTitle ? ' — ' + entry.docTitle : ''),
+                                    title: _alloS2T('educator_hub.book_delete', 'Remove from local gradebook'),
+                                    style: { minWidth: 44, minHeight: 44, padding: '4px 10px', background: 'transparent', color: '#475569', border: '1px solid #e2e8f0', borderRadius: 6, fontSize: '0.74rem', cursor: 'pointer' }
                                   }, '✗')
                                 )
                               );
@@ -7989,7 +8268,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                     )
                   ),
                   /*#__PURE__*/React.createElement('div', { style: { marginTop: 8, fontSize: '0.78rem', color: '#166534' } },
-                    tr('Saved locally in your browser. Export CSV to push to Sheets / your grade system. AlloFlow does not upload these grades anywhere.')
+                  gradebookGroupBy === 'student' ? _alloS2T('educator_hub.book_mean', 'Each scored submission counts once in the average. Select a learner to see the individual scores.') : _alloS2T('educator_hub.book_local', 'Grades are saved in this browser. Downloads are separate copies.')
                   )
                 )
           )
@@ -8092,7 +8371,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
         ),
 
         // Queue table / By-Question view
-        queue.length === 0
+        entryPanel !== 'inbox' ? null : queue.length === 0
           ? /*#__PURE__*/React.createElement('div', { role: 'status', 'aria-live': 'polite', style: { padding: '40px 20px', textAlign: 'center', color: '#475569', fontSize: '0.95rem', border: '2px dashed #e2e8f0', borderRadius: 12 } },
               tr('No submissions loaded yet. Load your class key, then add files.')
             )
@@ -8266,7 +8545,15 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                     if (e.key === 'Escape' && queueSearch) {
                       e.preventDefault();
                       e.stopPropagation();
+                      if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
                       setQueueSearch('');
+                    } else if (e.key === 'ArrowDown') {
+                      const container = e.currentTarget.parentElement?.parentElement;
+                      const firstBtn = container?.querySelector('table tbody button:not([disabled])');
+                      if (firstBtn) {
+                        e.preventDefault();
+                        firstBtn.focus();
+                      }
                     }
                   },
                   placeholder: tr('Search student or document…'),
@@ -8290,7 +8577,12 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                 queueFiltered && /*#__PURE__*/React.createElement('button', {
                   type: 'button',
                   'data-si-queue-reset-filters': 'true',
-                  onClick: () => { setQueueSearch(''); setQueueStatusFilter('all'); },
+                  onClick: e => {
+                    const inputEl = e.currentTarget.parentElement?.querySelector('[data-si-queue-search="true"]');
+                    setQueueSearch('');
+                    setQueueStatusFilter('all');
+                    try { inputEl && typeof inputEl.focus === 'function' && inputEl.focus(); } catch (_) {}
+                  },
                   style: { minHeight: 44, padding: '8px 12px', border: '1px solid #cbd5e1', borderRadius: 8, background: '#f8fafc', color: '#334155', fontSize: '0.82rem', fontWeight: 700, cursor: 'pointer' }
                 }, tr('Reset filters'))
               ),
@@ -8363,7 +8655,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                         statusBadge(row.status),
                         row.status === 'error' && /*#__PURE__*/React.createElement('div', { role: 'alert', style: { marginTop: 4, fontSize: '0.75rem', color: '#991b1b' } }, row.error),
                         row.status === 'decrypted' && row.payload && (() => {
-                          const prior = previousGradesFor(row.payload.nickname, row.payload.docTitle);
+                          const prior = previousGradesFor({ nickname: row.payload.nickname, docTitle: row.payload.docTitle, className: gradebookClassName, identity: savedIdentityForRow(idx, row) });
                           // Filter out matches whose timestamp is the same as this submission
                           // (that's just our own save, not a re-submit).
                           const others = prior.filter(p => p.submittedAt !== row.payload.timestamp);
@@ -8742,7 +9034,24 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                     r.entries.map(function (e, j) {
                                       return /*#__PURE__*/React.createElement('div', { key: 'entry-' + j, 'data-adventure-reflection': '', style: { marginTop: 6, paddingTop: j ? 6 : 0, borderTop: j ? '1px solid #eef2ff' : 'none', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } },
                                         e.ending && /*#__PURE__*/React.createElement('blockquote', { style: { margin: '0 0 2px 0', padding: '2px 8px', borderLeft: '3px solid #a5b4fc', color: '#475569', fontStyle: 'italic' } }, tr('Ending') + ': ' + e.ending),
-                                        /*#__PURE__*/React.createElement('div', null, e.text)
+                                        e.firstText && React.createElement('div', { 'data-adventure-first': '', style: { marginTop: 6 } },
+                                          React.createElement('strong', null, tr('First thought')), React.createElement('div', { dir: 'auto' }, e.firstText)),
+                                        e.shared && React.createElement('strong', { 'data-adventure-individual': '' }, tr('Individual reflection on a class adventure')),
+                                        e.decision && React.createElement('div', { style: { margin: '6px 0' } },
+                                          React.createElement('strong', null, tr('Decision revisited') + ' · ' + e.decision),
+                                          e.consequence && React.createElement('div', { dir: 'auto' }, e.consequence)),
+                                        e.citation && React.createElement('blockquote', { 'data-adventure-reading-detail': '', dir: 'auto', style: { margin: '6px 0', padding: '4px 8px', borderLeft: '3px solid #0f766e' } },
+                                          '¶' + e.citation.paragraph + ' · ' + e.citation.quote),
+                                        e.comparison && React.createElement('div', { 'data-adventure-comparison': '', style: { marginTop: 8, padding: 8, borderRadius: 6, background: '#f1f5f9' } },
+                                          React.createElement('strong', null, tr('Choice made') + ' · ' + e.comparison.chosen),
+                                          React.createElement('div', { dir: 'auto', style: { marginBottom: 6 } }, e.comparison.next),
+                                          React.createElement('strong', null, tr('Alternative considered') + ' · ' + e.comparison.alternate),
+                                          React.createElement('div', { dir: 'auto', style: { marginBottom: 6 } }, e.comparison.otherNext),
+                                          React.createElement('strong', null, e.comparison.source === 'alternate' ? tr('Detail from the alternative')
+                                            : e.comparison.source === 'chosen' ? tr('Detail from the chosen path') : tr('Story detail')),
+                                          React.createElement('blockquote', { dir: 'auto', style: { margin: 0 } }, e.comparison.quote)),
+                                        e.firstText && React.createElement('strong', { style: { display: 'block', marginTop: 6 } }, tr('Revision')),
+                                        /*#__PURE__*/React.createElement('div', { dir: 'auto' }, e.text)
                                       );
                                     })
                                   );
@@ -8887,6 +9196,11 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
 
       // Footer
       /*#__PURE__*/React.createElement('div', { style: { padding: '14px 22px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' } },
+        entryPanel !== 'inbox' ? /*#__PURE__*/React.createElement('button', {
+          type: 'button', 'data-si-open-inbox': 'true',
+          onClick: () => { setGradebookOpen(false); setEntryPanel('inbox'); },
+          style: { minHeight: 44, padding: '8px 14px', background: '#4338ca', border: 0, color: 'white', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }
+        }, _alloS2T('educator_hub.open_inbox', 'Open Submission Inbox')) :
         /*#__PURE__*/React.createElement('div', { style: { fontSize: '0.8rem', color: '#475569' } },
           (counts.decrypted || 0) > 0
             ? tr('Click "View" on a row to grade it with an AI rubric and save the result to your local gradebook.')
@@ -8896,7 +9210,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
           /*#__PURE__*/React.createElement('button', {
             type: 'button', onClick: onClose,
             style: { minHeight: 44, padding: '8px 18px', background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', borderRadius: 8, fontWeight: 600, cursor: 'pointer', fontSize: '0.9rem' }
-          }, tr('Close'))
+          }, _alloS2T('common.close', tr('Close')))
         )
       ),
 

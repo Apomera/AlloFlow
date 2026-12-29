@@ -61,6 +61,34 @@ function _ensureTextUtilityA11yCss() {
 }
 _ensureTextUtilityA11yCss();
 
+function _announceTextUtilityStatus(message) {
+  const clean = String(message == null ? '' : message).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 240);
+  if (!clean) return '';
+  try {
+    if (typeof window !== 'undefined' && typeof window.announceToSR === 'function') {
+      window.announceToSR(clean);
+    }
+  } catch (_) {}
+  try {
+    if (typeof document !== 'undefined' && document && document.body && typeof document.createElement === 'function') {
+      let region = document.getElementById('allo-text-utility-status');
+      if (!region) {
+        region = document.createElement('div');
+        region.id = 'allo-text-utility-status';
+        region.setAttribute('role', 'status');
+        region.setAttribute('aria-live', 'polite');
+        region.setAttribute('aria-atomic', 'true');
+        region.setAttribute('data-allo-text-utility-status', 'true');
+        region.style.cssText = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+        document.body.appendChild(region);
+      }
+      region.textContent = '';
+      region.textContent = clean;
+    }
+  } catch (_) {}
+  return clean;
+}
+
 let _glossaryTipSeq = 0;
 const _cleanGlossaryTooltipMd = raw => String(raw || '')
   .replace(/\*\*([^*\n]+)\*\*/g, '$1')
@@ -122,6 +150,7 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
   const [tip, setTip] = React.useState(null);
   const termRef = React.useRef(null), tipRef = React.useRef(null), hideTimer = React.useRef(null);
   const tipIdRef = React.useRef(null);
+  const dismissedHover = React.useRef(false);
   if (!tipIdRef.current) tipIdRef.current = `allo-glossary-tip-${++_glossaryTipSeq}`;
   const getViewportBox = () => {
     const vp = typeof window !== 'undefined' ? window.visualViewport : null;
@@ -168,6 +197,9 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
       scaledPx,
       anchorRect: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width }
     });
+    if (!tip && safeItem.term) {
+      _announceTextUtilityStatus(tooltipDef ? (safeItem.term + ': ' + tooltipDef) : safeItem.term);
+    }
   };
   const hide = () => { if (hideTimer.current) clearTimeout(hideTimer.current); setTip(null); };
   const leave = () => { hideTimer.current = setTimeout(hide, 120); };
@@ -241,13 +273,18 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
       // Other readers retain their sentence tap behavior. The reading view
       // places its sentence control beside this term and reserves taps for help.
       onClick={event => { if (readerInteractions) event.stopPropagation(); show(event); }}
-      onMouseEnter={show}
-      onMouseLeave={leave}
+      // Returning to a passage scrolls new words under a stationary pointer.
+      // Wait for intent so a definition cannot cover the restored sentence.
+      onMouseEnter={readerInteractions ? undefined : show}
+      onPointerMove={readerInteractions ? event => {
+        if (!tip && !dismissedHover.current && !event.buttons && event.pointerType !== 'touch') show(event);
+      } : undefined}
+      onMouseLeave={() => { dismissedHover.current = false; leave(); }}
       onFocus={event => { show(event); readerProps.onFocus?.(event); }}
       onBlur={hide}
       onKeyDown={event => {
         if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
-        if (event.key === 'Escape' && !event.ctrlKey && !event.metaKey && !event.altKey) { event.stopPropagation(); hide(); }
+        if (event.key === 'Escape' && !event.ctrlKey && !event.metaKey && !event.altKey) { dismissedHover.current = true; event.stopPropagation(); hide(); }
         else if (readerInteractions && !event.ctrlKey && !event.altKey && !event.metaKey && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.stopPropagation(); show(event); }
         else readerProps.onKeyDown?.(event);
       }}
@@ -375,8 +412,8 @@ const _glossaryPattern = terms => {
     // The boundary is part of the pattern, so a longer term rejected at a position
     // ("water cycle" in "water cycles") still lets a shorter one match there.
     const branches = [];
-    if (boundaried.length) branches.push(`(?<![\\p{L}\\p{N}])(?:${boundaried.join('|')})(?![\\p{L}\\p{N}])`);
-    if (substringy.length) branches.push(`(?:${substringy.join('|')})`);
+    if (boundaried.length) branches.push(`(?<![\\p{L}\\p{N}\\p{M}])(?:${boundaried.join('|')})(?![\\p{L}\\p{N}\\p{M}])`);
+    if (substringy.length) branches.push(`(?:${substringy.join('|')})(?!\\p{M})`);
     return new RegExp(branches.join('|'), 'giu');
   } catch (_) {
     // Lookbehind is unavailable on some older engines: fall back to the ASCII boundary.
@@ -445,14 +482,18 @@ const highlightGlossaryTerms = (text, glossary, isCloze = false, isDarkBg = fals
                   // the glossary's canonical term is in its saved base language. Accept either, or
                   // dragging the correct chip is rejected: the bank showed
                   // "célula" and the blank was still checking against "cell".
-                  const _translated = (() => {
-                    const tr = item.translations && item.translations[leveledTextLanguage];
-                    if (!tr) return '';
-                    return _glossaryTranslationParts(tr).term.trim();
-                  })();
+                  const translation = _glossaryTranslationParts(item.translations?.[leveledTextLanguage]);
+                  const _translated = translation.term.trim();
+                  // Describe only the *visible* neighbors. Other missing terms
+                  // never enter the input's accessible name or description.
+                  const blank = typeof t === 'function' ? t('simplified.cloze_blank_spoken') : '';
+                  const label = blank && blank !== 'simplified.cloze_blank_spoken' ? blank : 'blank';
+                  const context = [parts[i - 1].slice(-72), label, parts[i + 1].slice(0, 72)].join('').trim();
                   return (
                       <ClozeInput
-                          key={i}
+                          key={uniqueId}
+                          sentenceContext={context}
+                          meaning={translation.definition || _cleanGlossaryTooltipMd(item.def || item.definition || '')}
                           targetWord={item.term}
                           acceptedAnswers={Array.from(new Set([item.term, item.sourceTerm, _translated, part].filter(Boolean)))}
                           displayWord={_translated || item.term}
@@ -476,6 +517,7 @@ const highlightGlossaryTerms = (text, glossary, isCloze = false, isDarkBg = fals
                                       });
                                   }
                                   if (typeof playSound === 'function') playSound('correct');
+                                  _announceTextUtilityStatus('Correct! ' + (part || item.term) + ' solved.');
                                   const newTotalScore = nextSize * 20;
                                   if (typeof handleScoreUpdate === 'function') handleScoreUpdate(newTotalScore, "Cloze Activity", generatedContent?.id);
                               }
@@ -634,7 +676,7 @@ const repairGeneratedText = async (originalText, issue, targetLength, context, p
               }
               safeDebug(`[CitationIntegrity] ${originalCitationSequence.length} citation occurrence(s) preserved exactly through repair`);
           }
-
+          _announceTextUtilityStatus(issue === 'too_short' ? 'Text expanded to match target length.' : 'Text condensed to match target length.');
           return result;
       } catch (e) {
           safeWarn("Text Repair Failed:", e);
@@ -748,6 +790,7 @@ const generateHelpfulHint = async (type, text, shouldSpeak = false, deps) => {
           const hint = typeof rawHint === 'string' ? rawHint.trim() : '';
           if (!hint) return;
           if (typeof setHelpfulHint === 'function') setHelpfulHint(hint);
+          _announceTextUtilityStatus('Teaching tip ready: ' + hint);
           if (typeof setHintHistory === 'function') {
               setHintHistory(prev => [
                   { id: Date.now(), text: hint, tool: toolName, timestamp: new Date() },
@@ -799,7 +842,9 @@ const generateWordSearch = (targetLang, deps, activityData) => {
         })
         .filter(item => item && item.cells.length >= item.minLength && item.cells.length <= 15);
       if (candidates.length === 0) {
-          safeToast(safeT('glossary.word_search_notifications.no_terms'), "error");
+          const noTermsMsg = safeT('glossary.word_search_notifications.no_terms');
+          safeToast(noTermsMsg, "error");
+          _announceTextUtilityStatus(noTermsMsg && noTermsMsg !== 'glossary.word_search_notifications.no_terms' ? noTermsMsg : 'No glossary terms available for word search.');
           return;
       }
       const size = 15;
@@ -878,12 +923,15 @@ const generateWordSearch = (targetLang, deps, activityData) => {
       const updatedContent = { ...generatedContent, gameData: newGameData };
       if (typeof setGeneratedContent === 'function') setGeneratedContent(updatedContent);
       if (typeof setHistory === 'function') setHistory(prev => Array.isArray(prev) ? prev.map(item => item && item.id === generatedContent.id ? updatedContent : item) : prev);
-      safeToast(safeT('glossary.word_search_notifications.generated', { lang: targetLang }), "success");
+      const generatedMsg = safeT('glossary.word_search_notifications.generated', { lang: targetLang });
+      safeToast(generatedMsg, "success");
+      _announceTextUtilityStatus(generatedMsg && generatedMsg !== 'glossary.word_search_notifications.generated' ? generatedMsg : ('Word search generated in ' + targetLang + ' with ' + placedWords.length + ' terms.'));
 };
 
 if (typeof window !== 'undefined') {
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.TextUtilityHelpers = {
+    announceStatus: _announceTextUtilityStatus,
     GlossaryTermSpan,
     glossaryCardFields,
     glossaryTextSegments,

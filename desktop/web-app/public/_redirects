@@ -259,3 +259,9 @@
 /p/weathering-erosion-grade4 /app/?lesson=weathering_erosion_grade4 302
 /p/word-families-grade1 /app/?lesson=word_families_grade1 302
 # __ALLO_PACK_LINKS_END__
+# Portland Public Schools (PPS) toolkit vanity redirects
+/pps /app/pps-launch.html 302
+/pps-tour /app/pps-launch.html?tour=1 302
+/pae /pae-study.html 302
+/ada /ada-title2-workbench.html 302
+/k3 /allopedia-k3.html 302

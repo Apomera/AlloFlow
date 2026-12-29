@@ -99,6 +99,10 @@ function _ensureClozeBlankThemeCss() {
   const style = document.createElement('style');
   style.id = 'allo-cloze-blank-theme-css';
   style.textContent = [
+    '[data-cloze-blank="true"] :where([data-cloze-feedback], [data-cloze-hint], [data-cloze-check]) { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }',
+    '@media (max-width: 600px) { [data-cloze-blank="true"] input { font-size: max(1rem,16px); } }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"],[data-reading-theme="slate"]) [data-cloze-blank="true"] [data-cloze-feedback] { background: #302512 !important; color: #fef3c7 !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"],[data-reading-theme="high-contrast"]) [data-cloze-blank="true"] :is([data-cloze-feedback],button) { background: #000 !important; color: #ff0 !important; border: 2px solid #ff0 !important; }',
     '[data-cloze-blank="true"] input::placeholder { color: #64748b; opacity: 1; }',
     // Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim, dark, highContrast)
     '[data-reading-theme]:where(:not([data-reading-theme=""]):not([data-reading-theme="default"])) [data-cloze-blank="true"] input { background-color: var(--allo-rt-surface-raised, #ffffff) !important; color: var(--allo-rt-fg, #0f172a) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
@@ -129,7 +133,7 @@ function _ensureClozeBlankThemeCss() {
   document.head.appendChild(style);
 }
 
-const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswers, displayWord, passageWord }) => {
+const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswers, displayWord, passageWord, meaning, sentenceContext }) => {
   const { t } = useContext(LanguageContext);
   useEffect(() => { _ensureClozeBlankThemeCss(); }, []);
   // The word that belongs in THIS blank is the one the blank replaced, which is
@@ -152,11 +156,27 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
           errorTimerRef.current = null;
       }
   };
+  const inputRef = React.useRef(null);
+  const composing = React.useRef(false);
+  const accepted = React.useRef(!!isSolved);
+  const [feedback, setFeedback] = useState('');
+  const helpId = React.useId();
+  React.useLayoutEffect(() => {
+      // The bank floats above the reading. A wrapped hint can now be
+      // underneath it even though the input itself was visible.
+      if (feedback && inputRef.current) inputRef.current.dispatchEvent(new CustomEvent('allo:cloze-feedback', { bubbles: true }));
+  }, [feedback]);
+  const tx = (key, fallback, params) => {
+    const msg = t(key, params);
+    return typeof msg === 'string' && msg.trim() && msg !== key ? msg : fallback;
+  };
   useEffect(() => () => clearErrorTimer(), []);
   useEffect(() => {
+      clearErrorTimer();
+      composing.current = false;
+      accepted.current = !!isSolved;
+      setFeedback('');
       if (isSolved) {
-          // On a fresh mount of an already-solved blank (reload, remount) there
-          // is no learner input to preserve, so the passage word stands in.
           setVal(entered || _passage);
           setStatus('success');
       } else {
@@ -164,106 +184,142 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
           setEntered('');
           setStatus('neutral');
       }
-  }, [isSolved, _passage, entered]);
-  // The old normalizer was `replace(/[^a-z0-9]/g, '')`, which deletes every
-  // character outside ASCII. For Russian, Arabic, Chinese, Thai — any
-  // non-Latin script — BOTH the answer and the target collapsed to '', so
-  // '' === '' marked EVERY answer correct: typing "печень" (liver) or even
-  // "совершенно неправильно" scored as "мозг" (brain). Cloze was not
-  // assessing anything in those languages, it was rubber-stamping.
-  // Accented Latin was merely lossy ("élève" -> "lve").
-  //
-  // Now: fold diacritics (so a student typing "eleve" for "élève" is still
-  // right — fair leniency), then strip punctuation/space while KEEPING
-  // letters and digits of every script.
-  const normalize = (str) => {
-    if (!str) return '';
-    let s = String(str).toLowerCase().trim();
-    try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (_) { /* older engine */ }
-    try { s = s.replace(/[^\p{L}\p{N}]/gu, ''); } catch (_) { s = s.replace(/[^a-z0-9]/g, ''); }
-    return s;
+  }, [isSolved, _passage, targetWord]);
+
+  // Keep the existing accent leniency for Latin vocabulary. Marks in other
+  // scripts can be vowels, tone signs or voicing (か and が are different).
+  const normalize = raw => {
+      if (raw == null) return '';
+      let text = String(raw).trim().toLowerCase();
+      try { text = text.normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC'); } catch (_) {}
+      // Preserve decimal points, signs, fractions, units and operators.
+      // A space between digits must never make "1 2" into "12".
+      if (/[\p{N}\p{Sm}#%‰°/⁄]/u.test(text)) {
+          return text.replace(/\u2212/g, '-').replace(/⁄/g, '/')
+              .replace(/\s*([+\-*/=<>%])\s*/gu, '$1').replace(/\s+/gu, ' ');
+      }
+      return text.replace(/[^\p{L}\p{N}\p{M}]/gu, '');
   };
-  // Never let an empty normalization stand in for a match. If stripping
-  // erased either side (a script this engine cannot classify), compare the
-  // raw strings instead — falling through to '' === '' is exactly the bug
-  // above, and a silent false "correct" is worse than a rejected answer.
   const answerMatches = (input, target) => {
-    const a = normalize(input);
-    const b = normalize(target);
-    if (a && b) return a === b;
-    const raw = (s) => String(s || '').toLowerCase().trim();
-    return raw(target).length > 0 && raw(input) === raw(target);
+      const a = normalize(input);
+      const b = normalize(target);
+      if (a && b) return a === b;
+      // Punctuation alone must not become a match for every empty answer.
+      const raw = value => String(value ?? '').toLowerCase().trim();
+      return raw(target).length > 0 && raw(input) === raw(target);
   };
-  // Every spelling that counts: the glossary's own term plus, when the passage
-  // is translated, the term in the passage's language. A student is right
-  // whichever one they drag or type.
+
   const acceptedList = (Array.isArray(acceptedAnswers) ? acceptedAnswers : [])
     .concat([targetWord, _passage])
     .filter(Boolean);
   const isAcceptedAnswer = (value) => acceptedList.some((ans) => answerMatches(value, ans));
-  // Shared by drop and by tap-to-place. Returns true when the word fits.
-  const placeWord = (raw) => {
-    const droppedText = String(raw || '').trim();
-    if (isAcceptedAnswer(droppedText)) {
-        clearErrorTimer();
-        setVal(droppedText);
-        setEntered(droppedText);
-        setStatus('success');
-        if (onCorrect) onCorrect(targetWord);
-        return true;
-    }
-    clearErrorTimer();
-    setStatus('error');
-    errorTimerRef.current = setTimeout(() => {
-        errorTimerRef.current = null;
-        setStatus(prev => (prev === 'error' ? 'neutral' : prev));
-    }, 800);
-    return false;
-  };
-  const handleDrop = (e) => {
-    e.preventDefault();
-    if (status === 'success') return;
-    placeWord(e.dataTransfer.getData("text/plain"));
-  };
-  // Tap path (WCAG 2.5.7): the word bank (view_cloze_interaction_panel) holds
-  // the picked chip in window.__alloClozeBankPick and announces changes with
-  // 'allo-cloze-bank-pick'. Tapping this blank places it; a fit clears the pick.
+  // Keep one submission path across keyboard, drag, chip and IME commit.
+  // A second event in the same React batch must not pay for a blank twice.
   const [bankPick, setBankPick] = useState(() => (typeof window !== 'undefined' && window.__alloClozeBankPick) || null);
   useEffect(() => {
       const onPick = (e) => setBankPick((e && e.detail) || null);
       window.addEventListener('allo-cloze-bank-pick', onPick);
       return () => window.removeEventListener('allo-cloze-bank-pick', onPick);
   }, []);
+  const clearPick = () => {
+      if (!bankPick && !window.__alloClozeBankPick) return;
+      window.__alloClozeBankPick = null;
+      try { window.dispatchEvent(new CustomEvent('allo-cloze-bank-pick', { detail: null })); } catch (_) {}
+  };
+  const checkAnswer = (raw, explicit) => {
+      if (accepted.current || composing.current) return;
+      clearErrorTimer();
+      const answer = String(raw || '').trim();
+      if (answer && isAcceptedAnswer(answer)) {
+          accepted.current = true;
+          clearPick();
+          setVal(answer);
+          setEntered(answer);
+          setFeedback('');
+          setStatus('success');
+          if (onCorrect) onCorrect(targetWord);
+          return;
+      }
+      if (explicit && answer) {
+          setFeedback('retry');
+          setStatus('error');
+          // Only the brief highlight fades. The guidance remains until the
+          // learner edits the response or deliberately dismisses it.
+          errorTimerRef.current = setTimeout(() => {
+              errorTimerRef.current = null;
+              setStatus(prev => (prev === 'error' ? 'neutral' : prev));
+          }, 800);
+      } else {
+          setFeedback('');
+          setStatus('neutral');
+      }
+  };
+  const handleDrop = e => {
+      e.preventDefault();
+      if (accepted.current) return;
+      const text = e.dataTransfer?.getData('text/plain');
+      if (text) checkAnswer(text, true);
+      else setStatus('neutral');
+  };
   const placeBankPick = () => {
       const word = window.__alloClozeBankPick || bankPick;
-      if (!word || status === 'success') return false;
-      if (placeWord(word)) {
-          window.__alloClozeBankPick = null;
-          try { window.dispatchEvent(new CustomEvent('allo-cloze-bank-pick', { detail: null })); } catch (_) {}
-      }
+      if (!word || accepted.current) return false;
+      checkAnswer(word, true);
       return true;
   };
   const armed = !!bankPick && status === 'neutral';
-  const handleDragOver = (e) => {
-      if (status !== 'success') {
+  const handleDragOver = e => {
+      if (!accepted.current) {
           e.preventDefault();
-          if(status !== 'active') setStatus('active');
+          if (status !== 'active') setStatus('active');
       }
   };
   const handleDragLeave = () => {
       if (status === 'active') setStatus('neutral');
   };
-  const handleChange = (e) => {
-      if (status === 'success') return;
-      const newVal = e.target.value;
-      setVal(newVal);
-      if (isAcceptedAnswer(newVal)) {
-          clearErrorTimer();
-          setEntered(newVal);
-          setStatus('success');
-          if (onCorrect) onCorrect(targetWord);
-      }
+  const handleChange = e => {
+      if (accepted.current) return;
+      clearPick();
+      const next = e.target.value;
+      setVal(next);
+      if (!composing.current && !e.nativeEvent?.isComposing) checkAnswer(next, false);
   };
+  const onKey = e => {
+      if (composing.current || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape' && (feedback || bankPick)) {
+          e.preventDefault(); e.stopPropagation();
+          clearPick(); clearErrorTimer(); setStatus(accepted.current ? 'success' : 'neutral'); setFeedback('');
+          return;
+      }
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (accepted.current) {
+          const reader = inputRef.current?.closest('[data-simplified-reading-body]');
+          const blanks = Array.from(reader?.querySelectorAll('[data-cloze-blank] input') || []);
+          const index = blanks.indexOf(inputRef.current);
+          const next = [...blanks.slice(index + 1), ...blanks.slice(0, index)].find(el => !el.readOnly && !el.disabled);
+          if (next) { next.focus(); next.scrollIntoView?.({ block: 'center', inline: 'nearest' }); }
+      } else if (!placeBankPick()) checkAnswer(val, true);
+  };
+  const clueText = () => {
+      // Use the teacher's public definition only on request. Mask its
+      // headword, including the other accepted language and passage form.
+      let text = typeof meaning === 'string' ? meaning.trim() : '';
+      const words = acceptedList.map(x => String(x).trim()).filter(Boolean).sort((a,b) => b.length - a.length);
+      for (const term of words) {
+          text = text.replace(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu'), '…');
+      }
+      if (text && /[\p{L}\p{N}]/u.test(text) && !isAcceptedAnswer(text)) {
+          return tx('games.fill_blank.hint_meaning', 'Meaning') + ' · ' + text;
+      }
+      const word = String(_passage || '').trim();
+      const first = word.match(/^\p{L}\p{M}*/u)?.[0];
+      if (first && word.length > first.length && !isAcceptedAnswer(first)) {
+          return tx('games.fill_blank.hint_start', 'Starts with {letter}', { letter: first }).replace('{letter}', first);
+      }
+      return tx('games.fill_blank.hint_context', 'Which word fits the sentence? Try one from the word bank.');
+  };
+
   // Size to the longest word the blank will hold, so a translated term does
   // not overflow a box measured against the English one.
   const width = Math.max(80, Math.max(String(targetWord || '').length, String(_passage || '').length) * 12) + 'px';
@@ -280,6 +336,7 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
   return (
       <span
         className="inline-block mx-1 relative align-middle"
+        style={{ display: status !== 'success' && !!val.trim() ? 'inline' : undefined, maxWidth: 'calc(100% - 0.5rem)', overflowWrap: 'anywhere' }}
         data-cloze-blank="true"
         data-cloze-solved={status === 'success' ? 'true' : 'false'}
         data-cloze-status={status}
@@ -287,14 +344,20 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
-        onClick={placeBankPick}
+        onClick={e => { if (!e.target.closest?.('button, [data-cloze-feedback]')) placeBankPick(); }}
       >
           <input
+              ref={inputRef}
               type="text"
               dir="auto"
               value={val}
               onChange={handleChange}
-              onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && placeBankPick()) e.preventDefault(); }}
+              onCompositionStart={() => { composing.current = true; }}
+              onCompositionEnd={e => {
+                  composing.current = false;
+                  if (!accepted.current) { clearPick(); setVal(e.currentTarget.value); checkAnswer(e.currentTarget.value, false); }
+              }}
+              onKeyDown={onKey}
               readOnly={status === 'success'}
               className={`
                   min-h-11 text-center border-b-2 px-1 py-0.5 text-sm font-bold transition-all motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-600 focus:ring-2 focus-visible:ring-2 focus:ring-indigo-400 rounded-t
@@ -303,27 +366,53 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
                     (status === 'active' || armed) ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200' :
                     'border-indigo-300 bg-white focus:border-indigo-500 focus:bg-indigo-50 focus:ring-2 focus:ring-indigo-200'}
               `}
-              style={{ width }}
+              style={{ width, maxWidth: 'calc(100% - 0.5rem)', verticalAlign: 'middle' }}
               placeholder="?"
               autoComplete="off"
               aria-label={t('games.fill_blank.input_label') || 'Fill in the blank'}
-              aria-invalid={status === 'error'}
+              aria-description={sentenceContext || undefined}
+              aria-describedby={feedback ? helpId + ' ' + helpId + '-message' : helpId}
+              aria-invalid={status === 'error' || !!feedback}
           />
+          {status !== 'success' && !!val.trim() && !feedback && (
+              <button type="button" data-cloze-check="true"
+                onClick={() => { checkAnswer(val, true); inputRef.current?.focus(); }}
+                className="ms-1 min-h-11 min-w-11 rounded-lg bg-indigo-700 px-2 text-xs font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                  {tx('common.check', 'Check')}
+              </button>
+          )}
+          {feedback && (
+              <span data-cloze-feedback="true" dir="auto" className="block mt-1 rounded-lg border border-amber-400 bg-amber-50 p-2 text-sm font-medium leading-normal text-amber-950 whitespace-normal">
+                  <span role="status" id={helpId + '-message'} aria-live="polite">
+                      {feedback === 'clue' ? clueText() : tx('games.fill_blank.feedback', 'Try again. Read the words around the blank.')}
+                  </span>
+                  {feedback !== 'clue' && (
+                      <button type="button" data-cloze-hint="true"
+                        onClick={() => { setFeedback('clue'); inputRef.current?.focus(); }}
+                        className="ms-1 min-h-11 min-w-11 px-2 rounded-lg border border-indigo-500 bg-white text-indigo-800 font-bold underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                          {tx('games.fill_blank.hint_button', 'Show a clue')}
+                      </button>
+                  )}
+              </span>
+          )}
           {status === 'success' && (
               <span data-cloze-check-badge="true" aria-hidden="true" data-mc-end-neg="2" className="absolute -top-2 -end-2 text-green-700 bg-white rounded-full shadow-sm animate-in motion-reduce:animate-none zoom-in duration-300"><CheckCircle2 size={16} className="fill-green-100"/></span>
           )}
           {showPassageForm && (
               <span
                 data-cloze-passage-form="true"
-                className="ms-1 align-middle text-xs font-semibold text-green-700 whitespace-nowrap"
+                className="ms-1 align-middle text-xs font-semibold text-green-700 whitespace-normal"
                 title={t('games.fill_blank.passage_form', { word: _passageForm }) || `In the passage: ${_passageForm}`}
               >
                   ({_passageForm})
               </span>
           )}
+          <span id={helpId} hidden>
+              {sentenceContext ? sentenceContext + ' ' : ''}
+              {status !== 'success' ? tx('games.fill_blank.enter_tip', 'Press Enter to check your answer.') : ''}
+          </span>
           <span role="status" aria-live="polite" className="sr-only">
-              {status === 'error' ? (t('games.fill_blank.incorrect') || 'Incorrect answer. Try again.')
-                : status === 'success' ? [
+              {status === 'success' ? [
                     (t('games.fill_blank.correct') || 'Correct answer.'),
                     showPassageForm ? (t('games.fill_blank.passage_form', { word: _passageForm }) || `In the passage: ${_passageForm}`) : ''
                   ].filter(Boolean).join(' ')

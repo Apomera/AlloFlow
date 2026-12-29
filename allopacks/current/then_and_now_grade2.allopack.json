@@ -104,6 +104,44 @@
             "label": "I used a historical source or an optional interview to compare one change and one thing that continued",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "tw-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "tw-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "tw-timeline",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "tw-anchor",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "tw-sort",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "tw-quiz",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "tw-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "tw-faq",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "tw-challenge",
+            "instruction": 9
+          }
         ]
       },
       "meta": "2nd Grade • 4 goals • compare sources about then and now"
@@ -138,7 +176,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: illustration-story. Bright simple flat educational storybook illustration for seven-year-olds, large clean shapes, few details, warm coral mustard teal and cream palette, clear readable subject. WIDE landscape split gently vertically into two views of EXACTLY SAME street: matching three building outlines, same corner and central tree, tree taller in right view. Left: horse-drawn cart, shopfront with plain striped awning, two children rolling a hoop. Right: car, same shopfront modernized, two children riding scooters. Same bright full-color palette, equal brightness and friendly everyday mood in BOTH halves. Past is happy and colorful, no sepia. No signs with letters, no numbers, no brand logos. Natural attached arms holding scooter bars or hoop stick. No words, letters, numerals, labels, captions, watermarks or logos. All hands and limbs anatomically coherent; no extra fingers or arms.",
               "caption": "The same street changes, and children still play.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-2ven-cf795d4c",
+                "aspectRatio": 2
+              },
+              "explorePoints": [
+                {
+                  "id": "travel-on-this-street",
+                  "label": "Travel on this street",
+                  "description": "A horse pulls a cart in the first picture. Look for the car in the next one.",
+                  "x": 13,
+                  "y": 60,
+                  "check": {
+                    "resourceRef": "tw-quiz",
+                    "itemKey": "question-2f3bc6bd47"
+                  },
+                  "reading": {
+                    "resourceRef": "tw-reading",
+                    "cue": "Travel changed too",
+                    "glossaryRef": "tw-glossary",
+                    "term": "Change"
+                  },
+                  "practice": {
+                    "question": "What changed in this pair of pictures?",
+                    "first": "How people travel",
+                    "second": "The shape of the street",
+                    "correctIndex": 0,
+                    "hint": "Find what moves along the road on each side."
+                  }
+                },
+                {
+                  "id": "play-in-both-pictures",
+                  "label": "Play in both pictures",
+                  "description": "Look for the hoop and the scooters. Both groups of children are playing.",
+                  "x": 79,
+                  "y": 75,
+                  "check": {
+                    "resourceRef": "tw-quiz",
+                    "itemKey": "question-f1e7926656"
+                  },
+                  "reading": {
+                    "resourceRef": "tw-reading",
+                    "cue": "Kids still play",
+                    "glossaryRef": "tw-glossary",
+                    "term": "Same"
+                  },
+                  "practice": {
+                    "question": "What stayed much the same?",
+                    "first": "Children use the same toy.",
+                    "second": "Children play outside.",
+                    "correctIndex": 1,
+                    "hint": "Look at what both groups are doing even though the toys differ."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -527,7 +619,62 @@
               "altSource": "vision",
               "altHash": "img-2or-7f04e24a",
               "decorative": false,
-              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response."
+              "caption": "Conceptual reference only. Create and explain your own reminder; this illustration does not fill in your response.",
+              "type": "image",
+              "explore": {
+                "imageHash": "img-2or-7f04e24a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "a-letter",
+                  "label": "A letter",
+                  "description": "People sent letters long ago. A person can still mail a letter today.",
+                  "x": 20,
+                  "y": 53,
+                  "check": {
+                    "resourceRef": "tw-quiz",
+                    "itemKey": "question-2f3bc6bd47"
+                  },
+                  "reading": {
+                    "resourceRef": "tw-reading",
+                    "cue": "still send letters",
+                    "glossaryRef": "tw-glossary",
+                    "term": "Present"
+                  },
+                  "practice": {
+                    "question": "What does the letter beside the two phones suggest?",
+                    "first": "Older tools can still be useful.",
+                    "second": "People stopped using older tools.",
+                    "correctIndex": 0,
+                    "hint": "Ask whether a new phone stops someone from mailing a letter."
+                  }
+                },
+                {
+                  "id": "a-phone-on-the-wall",
+                  "label": "A phone on the wall",
+                  "description": "The phone in the middle has a cord. It carried voices before people used pocket smartphones.",
+                  "x": 57,
+                  "y": 46,
+                  "check": {
+                    "resourceRef": "tw-quiz",
+                    "itemKey": "question-7854c77046"
+                  },
+                  "reading": {
+                    "resourceRef": "tw-reading",
+                    "cue": "voices down a wire",
+                    "glossaryRef": "tw-glossary",
+                    "term": "Invent"
+                  },
+                  "practice": {
+                    "question": "Which picture shows an older way to make a call?",
+                    "first": "The phone with a cord",
+                    "second": "The phone with a flat screen",
+                    "correctIndex": 0,
+                    "hint": "Trace the curly wire on the middle phone."
+                  }
+                }
+              ]
             },
             {
               "id": "tw-memory-visual-reference-2",
@@ -565,7 +712,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: illustration-story. Make one NEW wide landscape educational illustration for seven-year-olds: a plain flight of EXACTLY FIVE broad stairs rising from lower left to upper right, side view, each tread holding EXACTLY ONE small model of an invention. Use the five supplied images ONLY as object-design references, in the same order. Do not reproduce their separate backgrounds. On step 1 at far left and lowest: the early wooden telephone apparatus from reference 1, with horizontal wooden base, vertical wooden board with black round speaking opening, two pale coils and dark horseshoe magnet; no hand crank, handset, separate receiver or wall telephone. On step 2: the open THREE-WHEELED motor carriage from reference 2, with one front wheel and two large rear wheels, bench seat and tiller; no steering wheel. On step 3: a small scale model of the 1903 Wright Flyer from reference 3, with two large main wings, a visibly smaller double elevator well ahead of the main wings on booms, and twin rudders behind; use the distinctive airplane SHAPE in the reference. No pilot, no people, no front propeller, no conventional airplane nose or fuselage, no wheels. On step 4: the plain wood-rimmed dark screen from reference 4 with EXACTLY ONE straight white horizontal line. On step 5 at far right and highest: the flat phone from reference 5 with a grid of blank colored squares, standing alone WITHOUT any hand. Objects are scaled to each occupy one broad tread, spaced apart and fully visible, one small object per step, none overlapping another object or the next riser. Exactly five steps and five objects total. Stair risers in alternating soft teal, coral, mustard tones. Plain cream backdrop, generous margins around entire staircase. Bright simple flat friendly children's storybook drawing, coherent clean shapes, consistent outline, same full color and brightness on every step. No gradients, no photographic texture. No words, letters, numbers, labels, captions, arrows, logos, watermarks, people or detached body parts.",
               "caption": "The steps put selected inventions in time order. They do not mean that one caused the next or that an older way disappeared.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-15e7-ef85908d",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "read-the-first-step",
+                  "label": "Read the first step",
+                  "description": "Read this timeline from the low step on the left to the high step on the right.",
+                  "x": 15,
+                  "y": 72,
+                  "check": {
+                    "resourceRef": "tw-quiz",
+                    "itemKey": "question-dc947189a1"
+                  },
+                  "reading": {
+                    "resourceRef": "tw-reading",
+                    "cue": "timeline puts",
+                    "glossaryRef": "tw-glossary",
+                    "term": "Timeline"
+                  },
+                  "practice": {
+                    "question": "Which object comes first on these steps?",
+                    "first": "The airplane",
+                    "second": "The wooden phone",
+                    "correctIndex": 1,
+                    "hint": "Start with the step closest to the floor."
+                  }
+                },
+                {
+                  "id": "read-the-last-steps",
+                  "label": "Read the last steps",
+                  "description": "The television and smartphone come near the end of this pictured order.",
+                  "x": 81,
+                  "y": 38,
+                  "check": {
+                    "resourceRef": "tw-quiz",
+                    "itemKey": "question-dc947189a1"
+                  },
+                  "reading": {
+                    "resourceRef": "tw-reading",
+                    "cue": "what came first",
+                    "glossaryRef": "tw-glossary",
+                    "term": "Order"
+                  },
+                  "practice": {
+                    "question": "What comes just before the pocket phone here?",
+                    "first": "The wooden phone",
+                    "second": "The television",
+                    "correctIndex": 1,
+                    "hint": "Go back one step from the top."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -691,7 +892,8 @@
               "Where things happened"
             ],
             "correctAnswer": "What order things happened in",
-            "conceptLabel": "order of events"
+            "conceptLabel": "order of events",
+            "studyKey": "question-dc947189a1"
           },
           {
             "type": "mcq",
@@ -703,7 +905,8 @@
               "Neither one is older"
             ],
             "correctAnswer": "The telephone",
-            "conceptLabel": "order of events"
+            "conceptLabel": "order of events",
+            "studyKey": "question-7854c77046"
           },
           {
             "type": "mcq",
@@ -715,7 +918,8 @@
               "Tools only change inside very big cities"
             ],
             "correctAnswer": "Some changes are slow and others are quick",
-            "conceptLabel": "change can happen at different speeds"
+            "conceptLabel": "change can happen at different speeds",
+            "studyKey": "question-2f3bc6bd47"
           },
           {
             "type": "mcq",
@@ -727,7 +931,8 @@
               "Kids playing together"
             ],
             "correctAnswer": "Kids playing together",
-            "conceptLabel": "what stayed the same"
+            "conceptLabel": "what stayed the same",
+            "studyKey": "question-f1e7926656"
           },
           {
             "type": "mcq",
@@ -739,7 +944,8 @@
               "A rule at school"
             ],
             "correctAnswer": "An old photo",
-            "conceptLabel": "how we know"
+            "conceptLabel": "how we know",
+            "studyKey": "question-e5621d741f"
           },
           {
             "type": "shortAnswer",
@@ -819,7 +1025,61 @@
               "decorative": false,
               "imagenPrompt": "Use case: illustration-story. Bright simple flat educational storybook illustration for seven-year-olds, large clean shapes, few details, warm coral mustard teal and cream palette, clear readable subject. WIDE landscape top-down view of an open plain cardboard shoebox with lid set aside. Inside exactly three objects: one photograph showing a family together (picture without writing), an old wooden-handled hand tool, and a folded blue cloth. Beside the box a small EMPTY plain wooden chair, seen from the same overhead perspective. Cream floor, no extra decoration, no people. No words, letters, numerals, labels, captions, watermarks or logos. All hands and limbs anatomically coherent; no extra fingers or arms.",
               "caption": "Photos, tools and people's memories are clues about the past.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-15ev-56e092b4",
+                "aspectRatio": 1.5
+              },
+              "explorePoints": [
+                {
+                  "id": "a-photograph",
+                  "label": "A photograph",
+                  "description": "A picture can show how people dressed at one time. Look for details you can check.",
+                  "x": 24,
+                  "y": 55,
+                  "check": {
+                    "resourceRef": "tw-quiz",
+                    "itemKey": "question-e5621d741f"
+                  },
+                  "reading": {
+                    "resourceRef": "tw-reading",
+                    "cue": "old photos",
+                    "glossaryRef": "tw-glossary",
+                    "term": "Clue"
+                  },
+                  "practice": {
+                    "question": "What might this photo help you see?",
+                    "first": "The sound of their voices",
+                    "second": "The clothes people wore",
+                    "correctIndex": 1,
+                    "hint": "Ask which clue you can find with your eyes."
+                  }
+                },
+                {
+                  "id": "someone-remembers",
+                  "label": "Someone remembers",
+                  "description": "The chair reminds us that people can share memories. We can compare a memory with another clue.",
+                  "x": 79,
+                  "y": 48,
+                  "check": {
+                    "resourceRef": "tw-quiz",
+                    "itemKey": "question-e5621d741f"
+                  },
+                  "reading": {
+                    "resourceRef": "tw-reading",
+                    "cue": "compare memories",
+                    "glossaryRef": "tw-glossary",
+                    "term": "Memory"
+                  },
+                  "practice": {
+                    "question": "What can help check a story about an old tool?",
+                    "first": "A picture of that tool in use",
+                    "second": "A guess about a new toy",
+                    "correctIndex": 0,
+                    "hint": "Look for a clue about the very same object."
+                  }
+                }
+              ]
             },
             {
               "id": "tw-img-interview",

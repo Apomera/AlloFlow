@@ -16,9 +16,9 @@ function storySignal(){
 function boardProposal(){
  const c=pack.cards[slideIndex];
  revealStory(0);
- el('story-reveal').innerHTML='<p class="story-question">Do the label and number fit?</p>'+
+ setSafeDom(el('story-reveal'),'<p class="story-question">Do the label and number fit?</p>'+
   '<div class="story-proposal"><small>Proposed answer</small><b>'+proposed(c)+'</b></div>'+
-  '<p>'+verdicts.join(' · ')+'</p>';
+  '<p>'+verdicts.join(' · ')+'</p>');
  level=2;
  el('show-step').textContent='Show solution';
 }
@@ -27,17 +27,17 @@ function revealStory(value){
  const c=pack.cards[slideIndex];
  el('signal').textContent='Think quietly';
  el('signal').classList.remove('show');
- el('story-reveal').innerHTML=level?storyProof(c,level):
-  '<p class="story-question">What is the question asking?</p><p>Explain your thinking in any way you choose.</p>';
+ setSafeDom(el('story-reveal'),level?storyProof(c,level):
+  '<p class="story-question">What is the question asking?</p><p>Explain your thinking in any way you choose.</p>');
  el('show-step').textContent=['Show diagram','Show relationship','Show solution','Hide solution'][level];
 }
 function boardStory(i){
  if(!Number.isInteger(i)||i<0||i>3)return;
  slideIndex=i;
  const c=pack.cards[i];
- el('top').innerHTML='<div class="tools"><div><small>Story lab · '+(i+1)+' of 4</small><h1 id="slide-name" tabindex="-1">'+storyPhases[i]+'</h1></div>'+
-   '<div class="row">'+button('Short break','storyBreak()')+button('Start again','boardStory(0)')+'</div></div>';
- el('view').innerHTML='<div class="grid story-grid"><article class="story-card">'+storyText(c)+
+ setSafeDom(el('top'),'<div class="tools"><div><small>Story lab · '+(i+1)+' of 4</small><h1 id="slide-name" tabindex="-1">'+storyPhases[i]+'</h1></div>'+
+   '<div class="row">'+button('Short break','storyBreak()')+button('Start again','boardStory(0)')+'</div></div>');
+ setSafeDom(el('view'),'<div class="grid story-grid"><article class="story-card">'+storyText(c)+
   '<div id="signal" class="response" role="status"></div></article>'+
   '<aside id="story-reveal" aria-live="polite"></aside></div>'+
   '<div class="row board-tools">'+(i?button('Back','boardStory(slideIndex-1)'):'')+
@@ -45,16 +45,16 @@ function boardStory(i){
   '<button id="show-step" onclick="revealStory((level+1)%4)" aria-controls="story-reveal"></button>'+
   button('Check a proposal','boardProposal()')+
   button('Try again','boardStory(slideIndex)')+
-  (i<3?button('Next',i===2?'storyBreak(3)':'boardStory(slideIndex+1)'):'')+'</div>';
+  (i<3?button('Next',i===2?'storyBreak(3)':'boardStory(slideIndex+1)'):'')+'</div>');
  revealStory(0);
  el('slide-name').focus();
 }
 function storyBreak(destination=slideIndex){
- el('top').innerHTML='<h1 id="slide-name" tabindex="-1">Short break</h1>';
- el('view').innerHTML='<article><h2>'+storyGap+'</h2>'+button('Ready to continue','boardStory('+destination+')',true)+'</article>';
+ setSafeDom(el('top'),'<h1 id="slide-name" tabindex="-1">Short break</h1>');
+ setSafeDom(el('view'),'<article><h2>'+storyGap+'</h2>'+button('Ready to continue','boardStory('+destination+')',true)+'</article>');
  el('slide-name').focus();
 }
-el('actions').innerHTML='<button id="blank" onclick="blankBoard()">Blank screen</button>';
+setSafeDom(el('actions'),'<button id="blank" onclick="blankBoard()">Blank screen</button>');
 el('foot').textContent='Point, write, speak or use AAC. Use the arrows to move through the stories. Esc blanks or restores the screen.';
 boardStory(/^[0-3]$/.test(start)?Number(start):0);
 if(start==='pause')storyBreak(3);

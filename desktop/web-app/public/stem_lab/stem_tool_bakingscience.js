@@ -75,6 +75,31 @@
     document.head.appendChild(st);
   })();
 
+  // ── Scoped :focus-visible & forced-colors accessibility CSS (WCAG 2.4.7 / 2.4.11) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById('allo-baking-focus-a11y-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-baking-focus-a11y-css';
+    var scopes = ['[data-baking-theme]', '[data-stem-tool-shell="bakingScience"]'];
+    var focusSel = scopes.map(function(s) {
+      return s + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + s + ':focus-visible';
+    }).join(', ');
+    var activeSel = scopes.map(function(s) {
+      return s + ' :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"])';
+    }).join(', ');
+    st.textContent = [
+      focusSel + ' { outline: 3px solid #d97706 !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(217,119,6,0.22) !important; }',
+      '.theme-contrast [data-baking-theme] :focus-visible, [data-baking-theme="contrast"] :focus-visible, .theme-contrast [data-stem-tool-shell="bakingScience"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '@media (forced-colors: active) {',
+      '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+      '  ' + activeSel + ' { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; }',
+      '  ' + activeSel + ' * { color: HighlightText !important; forced-color-adjust: none !important; }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
   // WCAG 4.1.3: Status live region for dynamic content announcements
   (function() {
     if (typeof document === 'undefined' || !document.body) return;
@@ -4447,7 +4472,49 @@
                       style: isContrast
                         ? { background: '#000000', color: '#00ff00', borderColor: '#00ff00' }
                         : { background: 'rgba(16,185,129,0.2)', color: '#a7f3d0', borderColor: 'rgba(52,211,153,0.4)' }
-                    }, tr('baking.mastery_pill', 'Lab Mastery {p}%', { p: masteryPct }))
+                    }, tr('baking.mastery_pill', 'Lab Mastery {p}%', { p: masteryPct })),
+                    h('button', {
+                      type: 'button',
+                      'data-baking-export': 'notebook',
+                      onClick: function() {
+                        var esc = function(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+                        var rows = [
+                          ['CO2 Leavening Trials', ext.leaveningRuns || 0],
+                          ['Emulsion Challenges Solved', ext.emulsionsSolved || 0],
+                          ['Baker\'s Percentage Recipes Scaled', ext.recipesScaled || 0],
+                          ['Oven Curve Events Observed', (ext.ovenEventsFound || []).length],
+                          ['Bake Failure Diagnoses Solved', ext.diagnosesCorrect || 0],
+                          ['Gluten Network Matches', ext.glutenMatches || 0],
+                          ['Thermal Browning Perfections', ext.browningPerfections || 0]
+                        ].map(function(r) { return '<tr><td>' + esc(r[0]) + '</td><td><strong>' + esc(r[1]) + '</strong></td></tr>'; }).join('');
+                        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+                          '<meta name="referrer" content="no-referrer"><title>Baking Lab Evidence Notebook</title>' +
+                          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#1c1917;}h1{color:#9a3412;margin:0 0 6px;}table{width:100%;border-collapse:collapse;margin:14px 0;}th,td{border:1px solid #d6d3d1;padding:8px 10px;text-align:left;}th{background:#fef3c7;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}</style></head><body>' +
+                          '<h1>AlloFlow Baking Science Lab Notebook</h1><p>Overall Lab Mastery: <strong>' + masteryPct + '%</strong> (' + totalBenchActions + ' bench experiments completed) · Zero-PII offline copy.</p>' +
+                          '<table><thead><tr><th>Culinary Chemistry Station</th><th>Completed</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+                          '<div class="box"><strong>Student Evidence Reflection:</strong><p>1. Which chemical or physical reaction changed the crumb or crust most strongly?<br>________________________________________________________________________</p>' +
+                          '<p>2. What variable would you test next while holding all other ingredients constant?<br>________________________________________________________________________</p></div></body></html>';
+                        try {
+                          if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof document !== 'undefined') {
+                            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                            var u = URL.createObjectURL(blob);
+                            var a = document.createElement('a');
+                            a.href = u;
+                            a.download = 'baking-lab-notebook.html';
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            setTimeout(function() { try { URL.revokeObjectURL(u); } catch (_) {} }, 1200);
+                            announceToSR && announceToSR(tr('baking.export_sr', 'Downloaded printable Baking Lab notebook (.html).'));
+                          }
+                        } catch (_) {}
+                      },
+                      className: 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.6875rem] font-bold border cursor-pointer',
+                      style: isContrast
+                        ? { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }
+                        : { background: 'rgba(255,255,255,0.14)', color: '#fef3c7', borderColor: 'rgba(253,230,138,0.4)' }
+                    }, '\u2B07 ' + tr('baking.export_notebook_btn', 'Export Lab Notebook (.html)'))
                   ),
                   h('h2', { className: 'text-2xl sm:text-3xl font-black leading-tight', style: { color: isContrast ? '#ffff00' : '#ffffff' } },
                     tr('baking.title', 'Baking Lab') + ' \u2014 ' + tr('baking.kitchen_bench_title', 'Start with a visible reaction')

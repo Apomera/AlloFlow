@@ -21,8 +21,9 @@ function bootPathway(hash = '') {
     'packets_pathway_minibooks.js',
     'packets_pathway_soundwall.js',
     'packets_pathway_generators.js',
-    'packets_pathway_engine.js',
+    'packets_pathway_returns.js', 'packets_pathway_oral.js', 'packets_pathway_engine.js', 'packets_pathway_reading_tools.js',
     'packets_district_sync.js',
+    'packets_pathway_speech.js',
     'packet_pathway_builder.js',
     'packets-pathway.js',
   ];
@@ -121,7 +122,9 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
         activeMs: mins * 60000,
         items: [
           { word: 'ship', sound: 'step_' + step + '_digraph', correct: true, attempts: 1 },
-          { activity: 'pathway_oral_wcpm', word: 'passage', correct: true, wcpm },
+          { activity: 'pathway_oral_wcpm', word: 'passage', scored: false, practice: true, wcpm, recordedAt: ts,
+            oral_use: 'first', oral_rule: 'oral-reading/2', oral_confirmed: true, oral_timing: 'watch', untimed: false,
+            passage_words: 100, words_read: wcpm, oral_errors: 0, self_corrections: 0, oral_seconds: 60, accuracy_pct: 100 },
         ],
       });
     }
@@ -152,7 +155,7 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
     dom.window.document.getElementById('pw-toggle-autoread').click();
     await new Promise((r) => setTimeout(r, 20));
     expect(spoken.length).toBeGreaterThan(0);
-    expect(spoken[0].voice).toBe('heart_fast');
+    expect(spoken[0].voice).toBe('af_heart_fast');
   });
 
   it('enforces write-only, student-scoped, revocable QR sync tokens in DistrictHubServer', async () => {
@@ -318,6 +321,10 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
 
     Object.defineProperty(doc, 'visibilityState', { value: 'hidden', configurable: true });
     doc.dispatchEvent(new dom.window.Event('visibilitychange'));
+    expect(dom.window.localStorage.getItem('alloflow-district-sync-queue/1') || '').not.toContain('RiverFox4');
+    // The short-vowel question uses balanced positions, so select by word.
+    [...doc.querySelectorAll('#pw-stage-host [data-pw-choice]')].find(el => el.textContent === 'hop').click();
+    doc.dispatchEvent(new dom.window.Event('visibilitychange'));
     const qRaw = dom.window.localStorage.getItem('alloflow-district-sync-queue/1') || '';
     expect(qRaw).toContain('RiverFox4');
   });
@@ -447,10 +454,13 @@ describe('Lexia-plus V3 UX: Zen Mode, Lantern celebration, warm-up & 6-week tren
     expect(packetHtml).not.toContain('<script');
 
     const pwDom = bootPathway('#student=RiverFox4&step=3&hub=https%3A%2F%2Fhub.district.edu&syncToken=st_secret123');
+    [...pwDom.window.document.querySelectorAll('#pw-stage-host [data-pw-choice]')].find(el => el.textContent === 'hop').click();
     Object.defineProperty(pwDom.window.document, 'visibilityState', { value: 'hidden', configurable: true });
     pwDom.window.document.dispatchEvent(new pwDom.window.Event('visibilitychange'));
     pwDom.window.document.getElementById('pw-weekly-goal').dispatchEvent(new pwDom.window.Event('change'));
-    expect(pwDom.window.document.getElementById('pw-usage-text').textContent).toContain('queued for Wi-Fi');
+    expect(pwDom.window.document.getElementById('pw-usage-text').textContent).toContain('awaiting confirmation');
+    expect(pwDom.window.document.getElementById('pw-hub-status').textContent).toContain('hub.district.edu');
+    expect(pwDom.window.document.getElementById('pw-hub-status').textContent).not.toContain('st_secret');
     expect(pwDom.window.document.getElementById('pw-retry-sync')).toBeTruthy();
 
     dom.window.document.getElementById('dc-note-lang').value = 'es';

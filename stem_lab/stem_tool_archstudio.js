@@ -3983,6 +3983,34 @@ function __alloAST(k, fb) {
   });
   try { window.__ArchStudioPure = ARCH_STUDIO_PURE; } catch (e) {}
 
+  function ArchStudioSheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#1e293b', color: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#fffbeb', color: '#92400e', border: '1px solid #d97706', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-archstudio-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 12px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-archstudio-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   // ── REGISTER TOOL ──
   // ══════════════════════════════════════════════════════════════
   window.StemLab.registerTool('archStudio', {
@@ -9614,7 +9642,74 @@ function __alloAST(k, fb) {
             )
           )
         );
-      })()
+      })(),
+      el(ArchStudioSheetExportBar, {
+        React: React,
+        isDark: !!ctx.isDark && !ctx.isContrast,
+        isContrast: !!ctx.isContrast,
+        onExport: function () {
+          var esc = function (s) {
+            return String(s == null ? '' : s)
+              .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+          };
+          var projName = (typeof d.projectName === 'string' && d.projectName.trim()) ? d.projectName.trim() : 'Untitled Structural Study';
+          var matsCount = (d.materialsUsed && typeof d.materialsUsed === 'object') ? Object.keys(d.materialsUsed).length : 0;
+          var stylesCount = (d.stylesUsed && typeof d.stylesUsed === 'object') ? Object.keys(d.stylesUsed).length : 0;
+          var coachSnapshot = null;
+          try {
+            if (!crisisEval.isCrisis && typeof _archComputeOfflineCoach === 'function') {
+              coachSnapshot = _archComputeOfflineCoach(blocks, analysis, {});
+            }
+          } catch (_) { coachSnapshot = null; }
+          var telemetry = coachSnapshot
+            ? ('CoM offset ' + coachSnapshot.offCentreRatio + ' \u00B7 Top-half mass ' + coachSnapshot.topHeavyPct + '% \u00B7 Slenderness H/B ' + coachSnapshot.slenderness)
+            : 'Ready for structural inspection';
+          var metaRows = [
+            ['Project Title', projName],
+            ['Blocks Placed', String(blocks.length)],
+            ['Active Tool / Shape / Material', String(mode) + ' \u00B7 ' + String(activeShape) + ' \u00B7 ' + String(activeMaterial)],
+            ['Architectural Mode', String(styleMode) + (blueprintView ? ' (Blueprint View)' : ' (3D Studio)')],
+            ['Materials & Styles Explored', String(matsCount) + ' materials \u00B7 ' + String(stylesCount) + ' styles'],
+            ['Structural Telemetry', telemetry]
+          ].map(function (r) {
+            return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+          }).join('');
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+            '<meta name="referrer" content="no-referrer"><title>Architecture Studio Lab Sheet</title>' +
+            '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#92400e;margin:0 0 6px;}h2{color:#b45309;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fffbeb;}.box{border:1.5px solid #d97706;border-radius:8px;padding:12px;background:#fffbeb;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+            '<h1>AlloFlow Architecture Studio Lab Sheet</h1>' +
+            '<p>Zero-PII printable offline structural engineering sheet \u00B7 Center of mass, cantilever overhang, load paths, and slenderness.</p>' +
+            '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+            '<table><tbody>' + metaRows + '</tbody></table>' +
+            '<h2>Structural Stability Reference</h2><table><thead><tr><th>Principle</th><th>Design Check</th></tr></thead><tbody>' +
+            '<tr><td><strong>Center of Mass (CoM)</strong></td><td>Keep cumulative center of mass inside the supported footprint to prevent tipping.</td></tr>' +
+            '<tr><td><strong>Harmonic Cantilever</strong></td><td>Max unglued overhang for N uniform blocks = (L/2) \u00D7 \u03A3(1/k) (1.042 L at N = 4).</td></tr>' +
+            '<tr><td><strong>Slenderness Ratio (H/B)</strong></td><td>Taller, narrower towers experience greater overturning torque; widen the base or reduce top mass.</td></tr>' +
+            '</tbody></table>' +
+            '<div class="box"><strong>Student Structural Reflection</strong>' +
+            '<p>1. How did your block placement and material density affect your structure\'s center of mass?<br>________________________________________________________________________</p>' +
+            '<p>2. What single design change would improve your build\'s stability or span efficiency?<br>________________________________________________________________________</p></div>' +
+            '</main></body></html>';
+          try {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'alloflow-archstudio-lab-sheet.html';
+            a.rel = 'noopener noreferrer';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+            var srMsg = __alloT('stem.archstudio.sr_sheet_exported', 'Exported printable zero-PII Architecture Studio Lab Sheet (.html).');
+            if (typeof announceToSR === 'function') announceToSR(srMsg);
+            if (typeof addToast === 'function') addToast(__alloT('stem.archstudio.toast_sheet_exported', 'Architecture Studio Lab Sheet (.html) downloaded'), 'success');
+          } catch (_) {}
+        },
+        ariaLabel: __alloT('stem.archstudio.export_lab_sheet_aria', 'Export printable zero-PII Architecture Studio Lab Sheet HTML'),
+        label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.archstudio.export_lab_sheet', 'Lab Sheet (.html)')
+      })
     );
   }});
 })();

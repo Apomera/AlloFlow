@@ -209,7 +209,11 @@ describe('Wave 2 Improvements — Lazy Read-Aloud, Sound Teach v2.5, Present Car
     expect(resJs).toContain('showResultsRecoveryCode');
 
     expect(openJs).toContain('refreshOfflineCacheReadout');
-    expect(openJs).toContain("alloflow-packets-open-shell-v1");
+    const cache = read('packets-open-sw.js').match(/var CACHE_NAME = '(alloflow-packets-open-shell-v\d+)'/);
+    expect(cache).toBeTruthy();
+    expect(openJs).toContain("var shellCache = '" + cache[1] + "'");
+    expect(openJs).toContain('window.caches.open(shellCache)');
+    expect(openJs).toContain('window.caches.delete(shellCache)');
   });
 
   it('6. Keeps all 17 Wave-2 browser deliverables SHA-256 identical across root and all 3 desktop/ mirrors', () => {

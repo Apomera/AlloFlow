@@ -21,9 +21,9 @@ describe('EchoTrainer inline challenge accessibility', () => {
     // accessible name, and tabIndex 0 — and that none has regressed to
     // role="dialog", which traps focus in a card that is not a modal.
     const cards = [
-      ['tutorial', /'aria-label':\s*tFmt\('stem\.echotrainer\.aria_tutorial_step'/],
-      ['distance challenge', /'aria-label':\s*t\('stem\.echotrainer\.distance_estimation_challenge'/],
-      ['material quiz', /'aria-label':\s*t\('stem\.echotrainer\.material_identification_quiz'/],
+      ['tutorial', /'aria-label':\s*__alloFmtT\('stem\.echotrainer\.aria_tutorial_step'/],
+      ['distance challenge', /'aria-label':\s*__alloT\('stem\.echotrainer\.distance_estimation_challenge'/],
+      ['material quiz', /'aria-label':\s*__alloT\('stem\.echotrainer\.material_identification_quiz'/],
     ];
 
     for (const [label, labelPattern] of cards) {

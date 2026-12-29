@@ -210,6 +210,8 @@ describe('2. every wrong response is logged', () => {
 });
 
 describe('3. session recap', () => {
+  const stat = name => recap().querySelector('[data-ws-session-stat="' + name + '"]')?.firstElementChild.textContent;
+
   it('keys results by activity and word', () => {
     const recapOf = window.__alloWordSoundsRecap;
     const result = recapOf([
@@ -227,6 +229,94 @@ describe('3. session recap', () => {
       {word: 'hat', missedIn: [], attempts: 1},
     ]);
     expect(result.missed).toEqual([{activity: 'blending', word: 'dog'}]);
+  });
+
+  it('keeps practice separate from scored items, including legacy and nested tracing evidence', () => {
+    const rows = [
+      { word: 'lamp', correct: false, attempts: 2, activity: 'counting' },
+      { word: 'LAMP', correct: true, activity: 'counting', record: { practiceOnly: true } },
+      { word: 'map', correct: true, activity: 'letter_tracing' },
+      { word: 'lamp', correct: true, activity: 'isolation' },
+    ];
+    const result = window.__alloWordSoundsRecap(rows);
+    expect(result.score).toEqual({ correct: 1, total: 2, practiceOnly: 2 });
+    expect(result.missed).toEqual([{ activity: 'counting', word: 'lamp' }]);
+    expect(result.corrected).toEqual([]);
+    expect(result.words).toEqual([
+      { word: 'lamp', missedIn: ['counting'], attempts: 2 },
+      { word: 'map', missedIn: [], attempts: 1, practiceOnly: true },
+    ]);
+  });
+
+  it.each([
+    { context: 'a tracing-only session', hadMiss: false, live: false },
+    { context: 'a session with a prior miss', hadMiss: true, live: false },
+    { context: 'the live header before and after a missed answer', hadMiss: false, live: true },
+  ])('reports tracing as unscored practice in $context', async ({ hadMiss, live }) => {
+    const copied = [];
+    Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: { writeText: async text => copied.push(text) } });
+    // Simulate the canvas finishing just the stroke. Run the real activity,
+    // score, history, reward, recap and clipboard code around that callback.
+    const create = React.createElement;
+    let finish;
+    const spy = vi.spyOn(React, 'createElement').mockImplementation((type, props, ...children) => {
+      if (props?.letter && props.canRespond && props.feedbackAudioRef && typeof props.onComplete === 'function') {
+        finish = props.onComplete;
+        return create('span', null, props.letter);
+      }
+      return create(type, props, ...children);
+    });
+    try {
+      await mount({ activity: hadMiss ? 'counting' : 'letter_tracing', wordSoundsSessionGoal: live ? 5 : 1,
+        isParentMode: true, sessionConfig: { tracingCases: 'capital' } });
+      if (hadMiss) {
+        await count(2); await count(5); await tick(3100);
+        await act(async () => current.setActivity('letter_tracing')); await tick(180);
+      }
+      expect(finish).toBeTypeOf('function');
+      await act(async () => finish(true, 80));
+      await tick(9000);
+      expect(current.history.at(-1)).toMatchObject({ activity: 'letter_tracing', practiceOnly: true });
+      if (live) {
+        const stats = () => container.querySelector('[data-ws-live-stats]').textContent;
+        expect(stats()).toContain('Practice only · 1');
+        expect(stats()).not.toMatch(/%|1\/1/);
+        await act(async () => current.setActivity('counting')); await tick(450);
+        await count(2); await count(5); await tick(3100);
+        expect(stats()).toContain('0/1');
+        expect(stats()).not.toMatch(/50%|100%/);
+        return;
+      }
+      expect(recap()).toBeTruthy();
+      expect(stat('items')).toBe(hadMiss ? '2' : '1');
+      await click(button('Copy Summary'));
+      await tick(50);
+      expect(copied).toHaveLength(1);
+      expect(copied[0]).not.toContain('✓ cat');
+      if (hadMiss) {
+        expect(stat('correct')).toBe('0/1');
+        expect(stat('accuracy')).toBe('0%');
+        expect(stat('practice-only')).toBe('1');
+        expect(recap().querySelector('[data-ws-practice-missed]')).toBeTruthy();
+        expect(copied[0]).toContain('Score: 0/1 (0%)');
+        expect(copied[0]).toContain('Practice only · 1');
+        expect(copied[0]).not.toContain('Pick a letter you traced.');
+        expect(copied[0]).toContain('✗ cat (missed in Sound Counting)');
+      } else {
+        expect(stat('correct')).toBeUndefined();
+        expect(stat('accuracy')).toBeUndefined();
+        expect(recap().querySelector('[data-ws-unscored]').textContent).toContain('no score');
+        expect(recap().querySelector('[data-ws-recap-practice]').textContent).toContain('Practice only · cat');
+        expect(recap().querySelector('[data-ws-practice-missed]')).toBeNull();
+        expect(copied[0]).toContain('Practice only · cat');
+        expect(copied[0]).toContain('Pick a letter you traced.');
+        expect(recap().querySelector('[data-ws-practice-next="letter_tracing"]')).toBeTruthy();
+        expect(recap().querySelector('[data-ws-corrected]')).toBeNull();
+        expect(copied[0]).not.toMatch(/Score:|%|First try/);
+      }
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('shows a word missed in one activity as missed, and replays it in that activity', async () => {
@@ -252,6 +342,12 @@ describe('3. session recap', () => {
     await tick(50);
     expect(copied).toHaveLength(1);
     expect(copied[0]).toContain('Activities: Sound Counting, Find Sounds');
+    expect(stat('items')).toBe('2');
+    expect(stat('correct')).toBe('1/2');
+    expect(stat('accuracy')).toBe('50%');
+    expect(recap().textContent).toContain('Your child practiced one word');
+    expect(copied[0]).toContain('Items practiced · 2');
+    expect(copied[0]).toContain('Score: 1/2 (50%)');
     expect(copied[0]).toContain('✗ cat (missed in Sound Counting)');
     // Replay: back in Sound Counting with "cat", then the recap again.
     await click(recap().querySelector('[data-ws-practice-missed]'));

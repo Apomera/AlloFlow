@@ -111,12 +111,12 @@ function planner(l,p){
 }
 function printPlan(){
  const rows=planRows();
- el('paper').innerHTML='<small>Teacher copy · Record '+profile.series.slice(0,6)+'</small><h1>Teaching plan · '+ev.day()+'</h1>'+
+ setSafeDom(el('paper'),'<small>Teacher copy · Record '+profile.series.slice(0,6)+'</small><h1>Teaching plan · '+ev.day()+'</h1>'+
   (rows.length?rows:[{l:data[current],p:progress[current],task:ev.plan(data[current],progress[current],data)}]).map(({l,p,task})=>
    '<section class="paper-item"><h2>'+l.title+' · Series '+p.formSet+' · '+task.title+'</h2><p>'+task.note+(task.due?' Suggested day · '+task.due:'')+'</p>'+
    '<p>Check · '+score(p.check)+' &nbsp; Review · '+score(p.review)+'</p>'+
    '<p>Strategy · '+outcomeLabel(p.demo)+' &nbsp; Story · '+outcomeLabel(p.transfer)+' &nbsp; Later · '+outcomeLabel(p.later)+'</p>'+
    (p.rounds.length?'<p>Latest practice · '+l.paths[p.rounds.at(-1).path].title+' · '+roundAdvice(p.rounds.at(-1))+'</p>':'')+
-   (task.kind==='later'?'<p>'+l.later.question+' ('+l.later.answer+')</p>':'')+'</section>').join('')+storyOverview(true)+mixOverview(true);
+   (task.kind==='later'?'<p>'+l.later.question+' ('+l.later.answer+')</p>':'')+'</section>').join('')+storyOverview(true)+mixOverview(true));
  window.print();
 }

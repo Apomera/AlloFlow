@@ -116,7 +116,12 @@ function mirrorDeliverables(paths, { rootDir = ROOT, dryRun = false } = {}) {
   });
 
   const results = [];
-  for (const { abs, rel } of validated) {
+  // The host loader and older desktop shells use both locations (see build.js).
+  // Limit the flat alias to this one known source. Both destinations still pass
+  // the normal symlink and byte-equality checks.
+  const outputs = validated.flatMap(entry => entry.rel === 'stem_lab/stem_lab_module.js'
+    ? [entry, { abs: entry.abs, rel: 'stem_lab_module.js' }] : [entry]);
+  for (const { abs, rel } of outputs) {
     const srcBytes = fs.readFileSync(abs);
     const srcHash = sha256Buffer(srcBytes);
     for (const mirrorDir of MIRROR_DIRS) {

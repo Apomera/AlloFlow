@@ -51,7 +51,14 @@ describe('Phase 28 Track 1 — Student Analytics & BehaviorLens hardening', () =
     expect(_saSafeSurveyImageSrc('data:image/png;base64,' + 'A'.repeat(750000))).toBe('');
 
     expect(saSrc).toContain('function _saOwnArr(obj, key)');
-    expect(saSrc).toContain('Math.min(520, Math.max(1,');
+    const aimline = new Function('return (' + saSrc.match(/function saGoalAimline\([\s\S]*?\n  \}/)[0] + ')')();
+    const project = weeks => aimline({
+      start: { day: 0 }, end: { day: weeks * 7 * 86400000 }, baseline: 0, target: 50,
+    }, [], { rule: 'four_point', warnAt: 4 });
+    // Bound allocation even for very long plans. Keep the actual target date.
+    expect(project(10000).aimlinePoints.length).toBeLessThanOrEqual(521);
+    expect(project(10000).aimlinePoints.at(-1)).toEqual({ week: 10000, expected: 50 });
+    expect(project(0.5).aimlinePoints).toEqual([{ week: 0, expected: 0 }, { week: 0.5, expected: 50 }]);
     expect(saSrc).toContain("k === '__proto__' || k === 'constructor' || k === 'prototype'");
     expect(saSrc).toContain('saEscapeReportText');
   });

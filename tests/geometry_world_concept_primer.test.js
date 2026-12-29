@@ -73,6 +73,7 @@ describe('Contextual Geometry World concept primer', () => {
     expect(conceptModel({ title: 'Planet volumes', objectives: ['Measure a real shape'] }).concept).toBe('volume');
     expect(conceptModel({ title: 'Scalene triangles', objectives: ['Compare area'] }).concept).toBe('area');
     expect(conceptModel({ title: 'Arena', objectives: ['Compare angles and symmetry'] }).concept).toBe('geometry');
+    expect(conceptModel({ title: 'Kites', objectives: ['Sort angles by size'] }).concept).toBe('angles');
   });
 
   it('keeps mixed exploration worlds broad enough for their full learning routes', () => {

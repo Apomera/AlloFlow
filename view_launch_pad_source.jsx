@@ -51,6 +51,15 @@ function LaunchPadView(props) {
   var reportLoadStatus = _reportLoad[0];
   var setReportLoadStatus = _reportLoad[1];
   var launchPadRef = React.useRef(null);
+  var pendingSkipMicFocusRef = React.useRef(false);
+  React.useEffect(function() {
+    if (!micBannerDismissed || !pendingSkipMicFocusRef.current) return;
+    pendingSkipMicFocusRef.current = false;
+    var disclosure = launchPadRef.current && launchPadRef.current.querySelector('.lp-voice-disclosure');
+    if (!disclosure) return;
+    var nextTarget = disclosure.querySelector('.lp-setup-panel button:not([disabled]), :scope > summary');
+    if (nextTarget && typeof nextTarget.focus === 'function') { try { nextTarget.focus(); } catch (_) {} }
+  }, [micBannerDismissed]);
   var mountedRef = React.useRef(true);
   var timersRef = React.useRef(new Set());
   var activeVoiceUnsubRef = React.useRef(null);
@@ -1213,7 +1222,29 @@ function LaunchPadView(props) {
             }
           `}</style>
           {/* ── Compact Language Switcher (top-right) ── */}
-          <div className="lp-utility-bar" role="group" aria-label={copy('launch_pad.utilities_label', 'Launch Pad settings')}>
+          <div className="lp-utility-bar" role="group" aria-label={copy('launch_pad.utilities_label', 'Launch Pad settings')} onKeyDown={function(event) {
+            if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            var key = event.key;
+            if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+            var bar = event.currentTarget;
+            if (!bar) return;
+            var items = Array.prototype.slice.call(bar.querySelectorAll('button:not([disabled])')).filter(function(el) {
+              return !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.closest('#launch-pad-language-list');
+            });
+            if (items.length < 2) return;
+            var idx = items.indexOf(document.activeElement);
+            if (idx === -1) return;
+            var isRtl = (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(bar).direction === 'rtl')
+              || (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl');
+            var nextIdx = idx;
+            if (key === 'Home') nextIdx = 0;
+            else if (key === 'End') nextIdx = items.length - 1;
+            else if (key === 'ArrowRight') nextIdx = isRtl ? (idx - 1 + items.length) % items.length : (idx + 1) % items.length;
+            else if (key === 'ArrowLeft') nextIdx = isRtl ? (idx + 1) % items.length : (idx - 1 + items.length) % items.length;
+            event.preventDefault();
+            event.stopPropagation();
+            try { items[nextIdx].focus(); } catch (_) {}
+          }}>
           {readingSettingsReady && (
             <button
               type="button"
@@ -1452,8 +1483,16 @@ function LaunchPadView(props) {
               </div>
               {studentOpen && (
                 <div id="launch-pad-student-panel" data-help-key="launch_pad_student_join" className="lp-student-panel" onKeyDown={function(event) {
-                  if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.keyCode === 229)) return;
-                  if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeStudentPanel(); }
+                  if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || (event.nativeEvent && event.nativeEvent.keyCode === 229) || event.ctrlKey || event.metaKey || event.altKey) return;
+                  if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (document.activeElement === classCodeRef.current && String(classCode || '').length > 0) {
+                      setClassCode('');
+                      return;
+                    }
+                    closeStudentPanel();
+                  }
                 }}>
                   <div className="lp-student-options">
                     <form className="lp-student-option" onSubmit={function(event) {
@@ -1498,15 +1537,24 @@ function LaunchPadView(props) {
           </section>
           )}
           <nav className="lp-extra-links" aria-label={copy('launch_pad.more_ways_label', 'More ways to start')}>
-            <a className="lp-extra-link" href="https://alloflow.dev/packets.html" target="_blank" rel="noopener noreferrer">{copy('launch_pad.packets_link_offline', 'Quick practice files (works offline)')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+            <a className="lp-extra-link" href="https://alloflow.dev/packets.html" target="_blank" rel="noopener noreferrer">{copy('launch_pad.packets_link_offline', 'Quick practice files (works offline)')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginInlineStart: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
             {typeof onOpenCommunityCatalog === 'function' ? (
               <button type="button" className="lp-extra-link" data-launch-pad-catalog="true" onClick={function(event) { runLaunchTransition(function() { onOpenCommunityCatalog(); }, event); }}>{copy('launch_pad.library_link', 'Ready-made lessons')}</button>
             ) : (
-              <a className="lp-extra-link" href="https://alloflow.dev/packs" target="_blank" rel="noopener noreferrer">{copy('launch_pad.library_link', 'Ready-made lessons')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginLeft: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
+              <a className="lp-extra-link" href="https://alloflow.dev/packs" target="_blank" rel="noopener noreferrer">{copy('launch_pad.library_link', 'Ready-made lessons')}<svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ marginInlineStart: '4px', display: 'inline', verticalAlign: '-1px', opacity: 0.75 }}><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg></a>
             )}
           </nav>
           <section className="lp-voice-setup" data-help-key="launch_pad_voice_setup" aria-labelledby="launch-pad-offline-voice-title">
-            <details className="lp-voice-disclosure">
+            <details className="lp-voice-disclosure" onKeyDown={function(event) {
+              if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+              if (event.currentTarget && event.currentTarget.open) {
+                event.preventDefault();
+                event.stopPropagation();
+                event.currentTarget.open = false;
+                var summary = event.currentTarget.querySelector(':scope > summary');
+                if (summary && typeof summary.focus === 'function') { try { summary.focus(); } catch (_) {} }
+              }
+            }}>
             <summary id="launch-pad-offline-voice-title">
               <span className="lp-voice-summary-copy"><LaunchPadIcon name="Settings2" size={16} />{copy('launch_pad.voice_device_title', 'Voice & device setup')}</span>
               <span className="lp-voice-summary-meta">{voiceAccessActive ? copy('launch_pad.voice_access_active_short', 'Voice active') : copy('launch_pad.optional_label', 'Optional')}</span>
@@ -1554,7 +1602,10 @@ function LaunchPadView(props) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setMicBannerDismissed(true)}
+                      onClick={function() {
+                        pendingSkipMicFocusRef.current = true;
+                        setMicBannerDismissed(true);
+                      }}
                       aria-label={copy("launch_pad.ui.skip_voice_access_setup", "Skip Voice Access setup")}
                       style={{
                         padding: '10px 24px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.2)',

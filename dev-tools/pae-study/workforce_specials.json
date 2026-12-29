@@ -1,0 +1,675 @@
+{
+  "title": "PAE Workforce & Diploma Specials",
+  "version": "3.0",
+  "summary": "Maine BMV Driver's License & CDL-B Road Sign visual flashcards paired with Healthcare / CNA Clinical Math and workplace paycheck drills.",
+  "roadSigns": [
+    {
+      "id": "sign-stop",
+      "name": "STOP",
+      "category": "Regulatory",
+      "shape": "octagon",
+      "bgColor": "#C8102E",
+      "fgColor": "#FFFFFF",
+      "borderColor": "#FFFFFF",
+      "symbolCode": "stop",
+      "labelText": "STOP",
+      "maineRule": "Come to a complete stop behind the white stop line or crosswalk before entering the intersection. Yield to all pedestrians and cross traffic that have the right-of-way before proceeding.",
+      "quiz": {
+        "prompt": "You approach a red octagonal STOP sign with a painted white stop line and crosswalk. What does Maine law require?",
+        "choices": [
+          "Slow to 5 mph and roll through if no cars are close",
+          "Come to a complete stop behind the stop line or crosswalk and yield to pedestrians and cross traffic",
+          "Stop only if another vehicle is already in the intersection",
+          "Honk once and enter the intersection immediately"
+        ],
+        "answer": 1,
+        "explanation": "A STOP sign always requires a full wheel-stop behind the stop line or crosswalk, followed by yielding to pedestrians and vehicles with the right-of-way."
+      }
+    },
+    {
+      "id": "sign-yield",
+      "name": "YIELD",
+      "category": "Regulatory",
+      "shape": "triangle",
+      "bgColor": "#FFFFFF",
+      "fgColor": "#C8102E",
+      "borderColor": "#C8102E",
+      "symbolCode": "yield",
+      "labelText": "YIELD",
+      "maineRule": "Slow down as you approach the intersection or ramp and be ready to stop completely. Let all pedestrians, cyclists, and vehicles on the main road pass before you enter.",
+      "quiz": {
+        "prompt": "What is the unique shape and required driver action for a YIELD sign?",
+        "choices": [
+          "Downward-pointing triangle; slow down, give right-of-way to traffic and pedestrians, and stop if needed",
+          "Circle; speed up to enter traffic ahead of oncoming vehicles",
+          "Octagon; stop for at least ten full seconds",
+          "Pentagon; turn on hazard lights before merging"
+        ],
+        "answer": 0,
+        "explanation": "Only the YIELD sign uses an inverted (downward-pointing) triangle. You must slow down and yield right-of-way, stopping completely if traffic or pedestrians are present."
+      }
+    },
+    {
+      "id": "sign-do-not-enter",
+      "name": "DO NOT ENTER",
+      "category": "Regulatory",
+      "shape": "rect-v",
+      "bgColor": "#C8102E",
+      "fgColor": "#FFFFFF",
+      "borderColor": "#FFFFFF",
+      "symbolCode": "do-not-enter",
+      "labelText": "DO NOT ENTER",
+      "maineRule": "Do not drive past this sign—it marks a one-way roadway or freeway exit ramp where traffic is coming directly toward you. Entering risks a head-on collision.",
+      "quiz": {
+        "prompt": "You see a red-and-white square DO NOT ENTER sign at the end of a highway ramp. What does it mean?",
+        "choices": [
+          "Only local delivery trucks may enter",
+          "Traffic is coming toward you on a one-way roadway or exit ramp; do not enter",
+          "Road construction ahead; expect 10-minute delays",
+          "Parking is prohibited after 6:00 PM"
+        ],
+        "answer": 1,
+        "explanation": "DO NOT ENTER marks the wrong end of a one-way street or highway exit ramp. Never drive past it."
+      }
+    },
+    {
+      "id": "sign-wrong-way",
+      "name": "WRONG WAY",
+      "category": "Regulatory",
+      "shape": "rect-h",
+      "bgColor": "#C8102E",
+      "fgColor": "#FFFFFF",
+      "borderColor": "#FFFFFF",
+      "symbolCode": "wrong-way",
+      "labelText": "WRONG WAY",
+      "maineRule": "You are traveling against traffic on a one-way road or highway ramp. Safely pull off onto the shoulder immediately, stop, and turn around only when clear.",
+      "quiz": {
+        "prompt": "If you accidentally turn onto a ramp and see a red horizontal WRONG WAY sign, what should you do first?",
+        "choices": [
+          "Continue driving quickly to the next exit",
+          "Flash your high beams so oncoming traffic moves aside",
+          "Slow down safely, pull off to the side, stop, and turn around only when traffic is completely clear",
+          "Drive in the center lane until you see a detour sign"
+        ],
+        "answer": 2,
+        "explanation": "WRONG WAY means oncoming traffic is headed straight at you. Safely pull onto the shoulder, stop, and carefully turn around when safe."
+      }
+    },
+    {
+      "id": "sign-one-way",
+      "name": "ONE WAY",
+      "category": "Regulatory",
+      "shape": "rect-h",
+      "bgColor": "#111827",
+      "fgColor": "#FFFFFF",
+      "borderColor": "#FFFFFF",
+      "symbolCode": "one-way",
+      "labelText": "ONE WAY",
+      "maineRule": "All vehicle traffic on this street must travel only in the direction shown by the white arrow. Look carefully for pedestrians and cyclists before turning onto a one-way downtown Portland street.",
+      "quiz": {
+        "prompt": "A black horizontal sign with a white arrow reads ONE WAY pointing right. Which movement is legal?",
+        "choices": [
+          "Driving in either direction if the road is empty",
+          "Driving only in the direction the arrow points (to the right)",
+          "Turning left into the far-right lane",
+          "Reversing down the street to reach a parking spot"
+        ],
+        "answer": 1,
+        "explanation": "ONE WAY signs legally restrict all vehicle travel to the exact direction of the arrow."
+      }
+    },
+    {
+      "id": "sign-no-left",
+      "name": "NO LEFT TURN",
+      "category": "Regulatory",
+      "shape": "rect-v",
+      "bgColor": "#FFFFFF",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "no-left",
+      "labelText": "NO LEFT TURN",
+      "maineRule": "A red circle with a diagonal slash over a left-turn arrow prohibits making a left turn at that intersection. Continue straight or turn right and use an alternate legal route.",
+      "quiz": {
+        "prompt": "On a regulatory sign, what does a red circle with a diagonal red slash over a black left-arrow symbol mean?",
+        "choices": [
+          "Left turns are permitted on a green arrow only",
+          "Left turns are allowed for buses and CDL-B vehicles",
+          "Left turns are prohibited at this intersection",
+          "Sharp left curve 500 feet ahead"
+        ],
+        "answer": 2,
+        "explanation": "A red circle with a red diagonal slash always means 'NO'—the shown maneuver (left turn) is strictly prohibited."
+      }
+    },
+    {
+      "id": "sign-school",
+      "name": "SCHOOL ZONE",
+      "category": "School & Pedestrian",
+      "shape": "pentagon",
+      "bgColor": "#D9F93B",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "school",
+      "labelText": "SCHOOL ZONE",
+      "maineRule": "The five-sided fluorescent yellow-green pentagon marks a school zone or school crossing. In Maine, the school zone speed limit is 15 mph during recess, when children are going to or from school, or when flashing beacons are active.",
+      "quiz": {
+        "prompt": "What is Maine's standard school zone speed limit when children are present or school zone lights are flashing?",
+        "choices": [
+          "25 mph",
+          "30 mph",
+          "20 mph",
+          "15 mph"
+        ],
+        "answer": 3,
+        "explanation": "Maine law sets the school zone speed limit at 15 mph when children are going to or from school, during recess, or when school zone beacons are flashing."
+      }
+    },
+    {
+      "id": "sign-pedestrian",
+      "name": "PEDESTRIAN CROSSING",
+      "category": "School & Pedestrian",
+      "shape": "diamond",
+      "bgColor": "#FACC15",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "pedestrian",
+      "labelText": "PEDESTRIAN CROSSING",
+      "maineRule": "Watch carefully for people crossing the street ahead. Under Maine law, drivers must yield the right-of-way and stop when a pedestrian has entered a marked crosswalk, and never pass a vehicle stopped for a pedestrian.",
+      "quiz": {
+        "prompt": "A vehicle in the lane next to you stops at a marked pedestrian crosswalk ahead. What must you do under Maine law?",
+        "choices": [
+          "Pass the stopped vehicle slowly in your lane",
+          "Stop and yield—never pass a vehicle stopped for a pedestrian in a crosswalk",
+          "Sound your horn so the pedestrian waits on the curb",
+          "Speed up to clear the crosswalk first"
+        ],
+        "answer": 1,
+        "explanation": "Maine law forbids passing a vehicle that has stopped for a pedestrian at a crosswalk because the stopped car blocks your view of the person crossing."
+      }
+    },
+    {
+      "id": "sign-railroad",
+      "name": "RAILROAD CROSSING",
+      "category": "Warning",
+      "shape": "circle",
+      "bgColor": "#FACC15",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "railroad",
+      "labelText": "R X R",
+      "maineRule": "The round yellow sign warns of a railroad crossing ahead—slow down, look both ways, and listen for trains. CDL-B school bus and passenger bus drivers must stop 15 to 50 feet before the nearest rail, open the door/window to listen, and never shift gears on the tracks.",
+      "quiz": {
+        "prompt": "Which sign shape is used exclusively for advance railroad crossing warnings, and what must a CDL-B bus driver do at tracks?",
+        "choices": [
+          "Diamond; honk twice and cross at full speed",
+          "Round circle; stop 15 to 50 feet before the tracks, look and listen, and never shift gears while crossing",
+          "Octagon; stop directly on the first rail to see better",
+          "Horizontal rectangle; turn off headlights before crossing"
+        ],
+        "answer": 1,
+        "explanation": "The round yellow 'R X R' sign exclusively warns of a railroad crossing ahead. CDL-B bus drivers must stop 15–50 feet from the nearest track and avoid shifting while crossing."
+      }
+    },
+    {
+      "id": "sign-moose",
+      "name": "MOOSE CROSSING",
+      "category": "Warning",
+      "shape": "diamond",
+      "bgColor": "#FACC15",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "moose",
+      "labelText": "MOOSE CROSSING",
+      "maineRule": "Alerts drivers to frequent moose crossings on Maine highways, especially from May through October and at dawn or dusk. Reduce speed, scan both road shoulders, and remember a moose's dark coat and tall legs make it hard to spot in headlights.",
+      "quiz": {
+        "prompt": "When driving through a posted Maine MOOSE CROSSING area at dusk, what is the safest defensive driving practice?",
+        "choices": [
+          "Reduce speed, scan the road edges carefully, and use high beams when no oncoming traffic is present",
+          "Drive slightly faster to pass through the forest zone sooner",
+          "Turn off headlights so moose are not startled",
+          "Tailgate a larger truck to stay in its slipstream"
+        ],
+        "answer": 0,
+        "explanation": "Moose are most active at dawn and dusk and are very tall and dark. Lowering speed and scanning shoulders gives you critical stopping time."
+      }
+    },
+    {
+      "id": "sign-slippery",
+      "name": "SLIPPERY WHEN WET",
+      "category": "Warning",
+      "shape": "diamond",
+      "bgColor": "#FACC15",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "slippery",
+      "labelText": "SLIPPERY WHEN WET",
+      "maineRule": "Warns that pavement becomes slick during rain, sleet, snow, or black ice. Slow down gradually, increase following distance, and avoid sudden braking or sharp steering movements.",
+      "quiz": {
+        "prompt": "When you see a yellow diamond SLIPPERY WHEN WET sign during light Maine rain, how should you adjust your driving?",
+        "choices": [
+          "Turn on cruise control to keep a steady speed",
+          "Brake hard to test how slick the pavement is",
+          "Ease off the accelerator, increase following distance, and steer smoothly without sudden braking",
+          "Move closely behind the vehicle ahead to follow its tire tracks"
+        ],
+        "answer": 2,
+        "explanation": "Slick pavement increases stopping distance dramatically. Turn off cruise control, slow down smoothly, and leave extra following space."
+      }
+    },
+    {
+      "id": "sign-merge",
+      "name": "MERGE",
+      "category": "Warning",
+      "shape": "diamond",
+      "bgColor": "#FACC15",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "merge",
+      "labelText": "MERGE",
+      "maineRule": "Warns that another lane of traffic is entering from the right ahead. If you are on the highway, adjust speed or move left safely to leave a gap; if you are entering from a ramp, match highway speed and yield to mainline traffic.",
+      "quiz": {
+        "prompt": "You are driving on I-295 in Portland and see a yellow MERGE sign showing traffic entering from the right. What is the best practice?",
+        "choices": [
+          "Accelerate to block vehicles from entering your lane",
+          "Stop completely in the travel lane to let ramp traffic enter",
+          "Check mirrors and adjust speed smoothly or change left if clear to allow safe merging",
+          "Sound your horn until entering drivers stop on the ramp"
+        ],
+        "answer": 2,
+        "explanation": "Courteous, predictable speed adjustment or a safe lane change helps entering traffic merge smoothly without sudden braking."
+      }
+    },
+    {
+      "id": "sign-divided",
+      "name": "DIVIDED HIGHWAY",
+      "category": "Warning",
+      "shape": "diamond",
+      "bgColor": "#FACC15",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "divided",
+      "labelText": "DIVIDED HIGHWAY",
+      "maineRule": "Warns that the road ahead separates into two one-way roadways divided by a physical median or island. Keep to the right of the divider as you enter the divided section.",
+      "quiz": {
+        "prompt": "A yellow diamond sign shows two arrows splitting around a median bump at the top. What does it warn you about?",
+        "choices": [
+          "A divided highway begins ahead; keep to the right of the center median",
+          "Two-way traffic ends and all lanes become a dead end",
+          "The road narrows to a single-lane bridge",
+          "A detour requires turning left across the median"
+        ],
+        "answer": 0,
+        "explanation": "When the divider island appears at the top of the symbol, a divided highway is beginning—stay to the right of the median."
+      }
+    },
+    {
+      "id": "sign-speed-35",
+      "name": "SPEED LIMIT 35",
+      "category": "Regulatory",
+      "shape": "rect-v",
+      "bgColor": "#FFFFFF",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "speed-35",
+      "labelText": "SPEED LIMIT 35",
+      "maineRule": "States the maximum legal speed (35 mph) allowed under ideal dry road and weather conditions. Under Maine's Basic Speed Law, you must drive slower than 35 mph whenever snow, fog, heavy traffic, or darkness makes conditions less than ideal.",
+      "quiz": {
+        "prompt": "It is snowing heavily on a Portland road posted SPEED LIMIT 35. What does Maine's Basic Speed Law require?",
+        "choices": [
+          "You may always drive 35 mph regardless of snow",
+          "You must drive at a slower speed that is safe and prudent for the slippery snow conditions",
+          "You may drive 40 mph to avoid sliding downhill",
+          "Speed limits do not apply during winter storms"
+        ],
+        "answer": 1,
+        "explanation": "A posted speed limit is the maximum legal speed for ideal conditions only. In snow, rain, or fog, you must slow down to a safe speed."
+      }
+    },
+    {
+      "id": "sign-work-zone",
+      "name": "WORK ZONE AHEAD",
+      "category": "Work Zone",
+      "shape": "diamond",
+      "bgColor": "#F97316",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "work-zone",
+      "labelText": "WORK ZONE AHEAD",
+      "maineRule": "Orange diamond signs warn of highway construction, utility crews, or maintenance work ahead. Slow down, obey flaggers immediately, watch for sudden lane shifts, and remember Maine doubles speeding fines in posted work zones.",
+      "quiz": {
+        "prompt": "What does an orange diamond sign indicate, and what penalty applies to speeding in a posted Maine work zone?",
+        "choices": [
+          "Scenic overlook ahead; standard fine applies",
+          "School bus stop ahead; warning ticket only",
+          "Construction or maintenance work zone ahead; speeding fines are doubled in Maine",
+          "Rest area exit ahead; no speed change required"
+        ],
+        "answer": 2,
+        "explanation": "Orange signs exclusively mark temporary work zones and construction. Maine doubles fines for speeding in posted work zones to protect road workers."
+      }
+    },
+    {
+      "id": "sign-no-passing",
+      "name": "NO PASSING ZONE",
+      "category": "Warning",
+      "shape": "pennant",
+      "bgColor": "#FACC15",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "no-passing",
+      "labelText": "NO PASSING ZONE",
+      "maineRule": "This yellow pennant-shaped sign is posted on the LEFT side of a two-lane road to mark the beginning of a no-passing zone. Do not start passing another vehicle, and complete any pass before reaching the solid yellow center line.",
+      "quiz": {
+        "prompt": "Where is the yellow pennant-shaped NO PASSING ZONE sign placed, and what does it mean?",
+        "choices": [
+          "On the right shoulder; passing is allowed only for motorcycles",
+          "On the left side of the road; marks the start of a zone where passing is unsafe and prohibited",
+          "Overhead at traffic lights; signals a left-turn-only lane",
+          "On highway exits; warns of a toll booth ahead"
+        ],
+        "answer": 1,
+        "explanation": "The yellow pennant sits on the left side of the road so a driver preparing to pass can see it clearly before crossing the center line."
+      }
+    },
+    {
+      "id": "sign-curve-right",
+      "name": "SHARP RIGHT CURVE",
+      "category": "Warning",
+      "shape": "diamond",
+      "bgColor": "#FACC15",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "curve-right",
+      "labelText": "SHARP RIGHT CURVE",
+      "maineRule": "Warns of a sharp curve to the right ahead where visibility is limited. Slow down BEFORE entering the curve—especially crucial for CDL-B buses and trucks with a high center of gravity to prevent rollovers.",
+      "quiz": {
+        "prompt": "When approaching a SHARP RIGHT CURVE sign—especially in a tall CDL-B bus or box truck—when should you reduce speed?",
+        "choices": [
+          "Brake hard halfway through the curve",
+          "Slow down BEFORE entering the curve, then maintain steady control through the turn",
+          "Coast in neutral through the sharpest part of the curve",
+          "Accelerate slightly before the curve to improve steering"
+        ],
+        "answer": 1,
+        "explanation": "Reducing speed before entering a sharp curve prevents skidding and reduces rollover risk for high-center-of-gravity commercial vehicles."
+      }
+    },
+    {
+      "id": "sign-roundabout",
+      "name": "ROUNDABOUT AHEAD",
+      "category": "Warning",
+      "shape": "diamond",
+      "bgColor": "#FACC15",
+      "fgColor": "#111827",
+      "borderColor": "#111827",
+      "symbolCode": "roundabout",
+      "labelText": "ROUNDABOUT AHEAD",
+      "maineRule": "Warns of a circular intersection ahead where traffic travels counterclockwise around a central island. Slow down, yield to pedestrians at the crosswalk and all vehicles already inside the circle, and signal right before exiting.",
+      "quiz": {
+        "prompt": "As you approach a Maine roundabout, who has the right-of-way and which direction does traffic circulate?",
+        "choices": [
+          "Entering drivers have right-of-way; traffic moves clockwise",
+          "Vehicles already circulating inside the roundabout have right-of-way; traffic moves counterclockwise",
+          "Larger commercial vehicles always go first regardless of position",
+          "Drivers stop inside the circle to let new cars enter"
+        ],
+        "answer": 1,
+        "explanation": "Traffic inside a U.S. roundabout always travels counterclockwise and holds the right-of-way. Yield at the entrance, never stop inside the circle, and signal right when exiting."
+      }
+    }
+  ],
+  "clinicalMath": [
+    {
+      "id": "cm-time-1",
+      "topic": "Military Time",
+      "scenario": "A resident's afternoon vital signs are scheduled for 3:45 PM on the care chart.",
+      "prompt": "How should you record 3:45 PM in 24-hour military time?",
+      "choices": ["0345", "1345", "1545", "1645"],
+      "answer": 2,
+      "workedSteps": [
+        "For PM hours from 1:00 PM to 11:59 PM, add 12 to the hour.",
+        "3 + 12 = 15, and keep the minutes (45) unchanged.",
+        "Write four digits with no colon or AM/PM: 1545."
+      ],
+      "workplaceTip": "Hospitals and nursing homes use 24-hour time so morning and evening medication or vital-sign entries are never confused."
+    },
+    {
+      "id": "cm-time-2",
+      "topic": "Military Time",
+      "scenario": "During the overnight shift, you document a resident repositioning check at 0030.",
+      "prompt": "What standard 12-hour clock time is 0030?",
+      "choices": ["12:30 AM", "12:30 PM", "10:30 PM", "2:30 AM"],
+      "answer": 0,
+      "workedSteps": [
+        "In 24-hour time, the midnight hour (12:00 AM to 12:59 AM) starts with 00.",
+        "The last two digits (30) represent 30 minutes past midnight.",
+        "Therefore, 0030 equals 12:30 AM."
+      ],
+      "workplaceTip": "Remember: 0000–0059 is the midnight AM hour, while 1200–1259 is the noon PM hour."
+    },
+    {
+      "id": "cm-time-3",
+      "topic": "Military Time",
+      "scenario": "You assist a resident with evening meal intake at 7:15 PM.",
+      "prompt": "Which military time entry matches 7:15 PM?",
+      "choices": ["0715", "1715", "1815", "1915"],
+      "answer": 3,
+      "workedSteps": [
+        "Because the time is PM (after 12:59 PM), add 12 to the hour 7.",
+        "7 + 12 = 19, and keep the 15 minutes.",
+        "Record the four-digit time as 1915."
+      ],
+      "workplaceTip": "Double-check 7 PM (1900) vs. 5 PM (1700)—that is one of the most common documentation mix-ups for new CNAs."
+    },
+    {
+      "id": "cm-time-4",
+      "topic": "Military Time",
+      "scenario": "A nurse asks you to take a bedtime blood pressure reading at 2215.",
+      "prompt": "What standard 12-hour time corresponds to 2215?",
+      "choices": ["8:15 PM", "10:15 PM", "11:15 PM", "10:15 AM"],
+      "answer": 1,
+      "workedSteps": [
+        "Because 22 is greater than 12, subtract 12 from the hour to convert to PM.",
+        "22 - 12 = 10, keeping the 15 minutes.",
+        "Therefore, 2215 is 10:15 PM."
+      ],
+      "workplaceTip": "Quick mental shortcut for hours 13–23: subtract 2 from the second digit (22 → 2 - 2 = 0, so 10 PM)."
+    },
+    {
+      "id": "cm-io-1",
+      "topic": "Intake & Output (mL / oz)",
+      "scenario": "At breakfast, a resident on strict Intake & Output (I&O) drinks one 8 oz cup of water and 4 oz of apple juice.",
+      "prompt": "Using 1 fl oz = 30 mL, what is the resident's total fluid intake in milliliters (mL)?",
+      "choices": ["240 mL", "300 mL", "360 mL", "420 mL"],
+      "answer": 2,
+      "workedSteps": [
+        "Add the fluid ounces first: 8 oz + 4 oz = 12 oz.",
+        "Multiply ounces by 30 mL per ounce: 12 × 30 = 360 mL.",
+        "Document 360 mL on the resident's I&O intake log."
+      ],
+      "workplaceTip": "Memorize 1 oz = 30 mL and 1 standard 8 oz cup = 240 mL—these appear on almost every Maine CNA skills and written exam."
+    },
+    {
+      "id": "cm-io-2",
+      "topic": "Intake & Output (mL / oz)",
+      "scenario": "For lunch, a resident consumes 6 oz of hot tea, half of an 8 oz milk carton, and a 120 mL bowl of clear broth.",
+      "prompt": "What is the resident's total lunch liquid intake in mL? (1 fl oz = 30 mL)",
+      "choices": ["360 mL", "420 mL", "480 mL", "540 mL"],
+      "answer": 1,
+      "workedSteps": [
+        "Convert tea to mL: 6 oz × 30 mL = 180 mL.",
+        "Half of an 8 oz milk carton is 4 oz: 4 oz × 30 mL = 120 mL.",
+        "Add the broth already in mL: 180 + 120 + 120 = 420 mL."
+      ],
+      "workplaceTip": "Count foods that turn liquid at room temperature—such as broth, gelatin, popsicles, and ice cream—as fluid intake."
+    },
+    {
+      "id": "cm-io-3",
+      "topic": "Intake & Output (mL / oz)",
+      "scenario": "During your day shift, you measure a resident's urine output in a graduated container three times: 250 mL at 0900, 325 mL at 1300, and 175 mL at 1630.",
+      "prompt": "What is the total urine output for the shift?",
+      "choices": ["650 mL", "700 mL", "750 mL", "825 mL"],
+      "answer": 2,
+      "workedSteps": [
+        "Add the first two measurements: 250 mL + 325 mL = 575 mL.",
+        "Add the third measurement: 575 mL + 175 mL = 750 mL.",
+        "Report the total shift output as 750 mL."
+      ],
+      "workplaceTip": "Always place the graduated cylinder on a flat surface and read the measurement at eye level before emptying."
+    },
+    {
+      "id": "cm-io-4",
+      "topic": "Intake & Output (mL / oz)",
+      "scenario": "Over an 8-hour shift, a patient has a total liquid intake of 1,200 mL and a total measured urine output of 950 mL.",
+      "prompt": "What is the patient's net fluid balance (Intake minus Output)?",
+      "choices": ["+250 mL", "-250 mL", "+350 mL", "+150 mL"],
+      "answer": 0,
+      "workedSteps": [
+        "Use the formula: Fluid Balance = Total Intake − Total Output.",
+        "Subtract: 1,200 mL − 950 mL = +250 mL.",
+        "A positive balance means intake exceeded output by 250 mL."
+      ],
+      "workplaceTip": "Report unusually low urine output or large sudden imbalances to the charge nurse right away."
+    },
+    {
+      "id": "cm-metric-1",
+      "topic": "Weight & Temperature",
+      "scenario": "A new clinic patient weighs 154 lb on a standing scale, and the electronic health record requires kilograms.",
+      "prompt": "Using 1 kg = 2.2 lb, what is 154 lb in kilograms (kg)?",
+      "choices": ["65 kg", "70 kg", "77 kg", "84 kg"],
+      "answer": 1,
+      "workedSteps": [
+        "To convert pounds (lb) to kilograms (kg), divide by 2.2.",
+        "154 ÷ 2.2 = 70.",
+        "Record the patient's weight as 70 kg."
+      ],
+      "workplaceTip": "Sanity check: a person's weight in kilograms is always less than half of their weight in pounds."
+    },
+    {
+      "id": "cm-metric-2",
+      "topic": "Weight & Temperature",
+      "scenario": "A resident's medical chart lists a weight of 65 kg, and the family asks how much that is in pounds.",
+      "prompt": "Using 1 kg = 2.2 lb, what is 65 kg in pounds (lb)?",
+      "choices": ["130 lb", "138 lb", "143 lb", "152 lb"],
+      "answer": 2,
+      "workedSteps": [
+        "To convert kilograms (kg) to pounds (lb), multiply by 2.2.",
+        "Break it down: (65 × 2) + (65 × 0.2) = 130 + 13 = 143.",
+        "Therefore, 65 kg equals 143 lb."
+      ],
+      "workplaceTip": "Always double-check whether the scale is set to lb or kg before recording—mixing units can cause serious medication dosing errors."
+    },
+    {
+      "id": "cm-metric-3",
+      "topic": "Weight & Temperature",
+      "scenario": "A digital hospital thermometer reads 38.0 °C during evening rounds.",
+      "prompt": "Convert 38.0 °C to degrees Fahrenheit using °F = (°C × 1.8) + 32.",
+      "choices": ["99.2 °F", "100.4 °F", "101.6 °F", "98.6 °F"],
+      "answer": 1,
+      "workedSteps": [
+        "Multiply Celsius by 1.8: 38.0 × 1.8 = 68.4.",
+        "Add 32: 68.4 + 32 = 100.4.",
+        "38.0 °C equals 100.4 °F (a common clinical fever threshold)."
+      ],
+      "workplaceTip": "In many healthcare facilities, 38.0 °C (100.4 °F) or higher is an immediate trigger to notify the supervising nurse."
+    },
+    {
+      "id": "cm-metric-4",
+      "topic": "Weight & Temperature",
+      "scenario": "A resident's oral temperature reads 98.6 °F on a standard thermometer, and the chart uses Celsius.",
+      "prompt": "Convert 98.6 °F to degrees Celsius using °C = (°F − 32) ÷ 1.8.",
+      "choices": ["36.0 °C", "36.5 °C", "37.0 °C", "37.8 °C"],
+      "answer": 2,
+      "workedSteps": [
+        "Subtract 32 from Fahrenheit: 98.6 − 32 = 66.6.",
+        "Divide by 1.8: 66.6 ÷ 1.8 = 37.0.",
+        "Therefore, 98.6 °F equals 37.0 °C."
+      ],
+      "workplaceTip": "Memorize two anchor points: 37.0 °C = 98.6 °F (average normal) and 38.0 °C = 100.4 °F (fever alert)."
+    },
+    {
+      "id": "cm-vitals-1",
+      "topic": "Vital Signs",
+      "scenario": "You check a resident's radial pulse for 30 seconds. The rhythm feels completely regular, and you count 38 beats.",
+      "prompt": "What is the resident's pulse rate in beats per minute (bpm)?",
+      "choices": ["68 bpm", "72 bpm", "76 bpm", "82 bpm"],
+      "answer": 2,
+      "workedSteps": [
+        "Because 30 seconds is half of one full minute, multiply the count by 2.",
+        "38 beats × 2 = 76 beats per minute (bpm).",
+        "76 bpm falls comfortably within the normal adult resting range of 60–100 bpm."
+      ],
+      "workplaceTip": "If a pulse ever feels irregular, unusually fast, or unusually slow, always count for one full 60 seconds and inform the nurse."
+    },
+    {
+      "id": "cm-vitals-2",
+      "topic": "Vital Signs",
+      "scenario": "While keeping your fingers gently on the resident's wrist after checking the pulse, you observe 9 full, regular breaths in 30 seconds.",
+      "prompt": "What is the resident's respiration rate in breaths per minute?",
+      "choices": ["14 breaths/min", "18 breaths/min", "22 breaths/min", "27 breaths/min"],
+      "answer": 1,
+      "workedSteps": [
+        "Multiply the 30-second breath count by 2 to get a full 60-second rate.",
+        "9 breaths × 2 = 18 breaths per minute.",
+        "18 breaths/min is within the normal adult resting range of 12–20 breaths/min."
+      ],
+      "workplaceTip": "Do not announce when you start counting respirations—patients naturally change their breathing when they know you are watching."
+    },
+    {
+      "id": "cm-vitals-3",
+      "topic": "Vital Signs",
+      "scenario": "During a quick routine check of a strong, regular radial pulse, you count 21 beats in 15 seconds.",
+      "prompt": "What is the calculated pulse rate in beats per minute (bpm)?",
+      "choices": ["63 bpm", "74 bpm", "84 bpm", "92 bpm"],
+      "answer": 2,
+      "workedSteps": [
+        "There are four 15-second intervals in 60 seconds (60 ÷ 15 = 4).",
+        "Multiply the 15-second count by 4: 21 × 4 = 84 bpm.",
+        "Note: On Maine CNA certification exams, always count a full 60 seconds when required by your evaluator."
+      ],
+      "workplaceTip": "Never use your thumb to take a resident's pulse because your thumb has its own noticeable pulse."
+    },
+    {
+      "id": "cm-pay-1",
+      "topic": "Shift Hours & Paycheck",
+      "scenario": "You clock in for a day shift at 0700, take a 30-minute unpaid lunch break, and clock out at 1530.",
+      "prompt": "How many paid hours did you work on this shift?",
+      "choices": ["7.5 hours", "8.0 hours", "8.5 hours", "9.0 hours"],
+      "answer": 1,
+      "workedSteps": [
+        "Find total time from 0700 (7:00 AM) to 1530 (3:30 PM): 15.5 − 7.0 = 8.5 hours.",
+        "Subtract the 30-minute (0.5 hour) unpaid lunch break: 8.5 − 0.5 = 8.0 hours.",
+        "You earned 8.0 paid hours for the shift."
+      ],
+      "workplaceTip": "Check your weekly timecard before payroll closes to verify every clock-in, clock-out, and lunch punch is accurate."
+    },
+    {
+      "id": "cm-pay-2",
+      "topic": "Shift Hours & Paycheck",
+      "scenario": "A CNA earns $20.00 per hour and works 46 hours in one workweek (40 regular hours plus 6 overtime hours paid at 1.5× the regular rate).",
+      "prompt": "What is the CNA's gross pay before taxes for that week?",
+      "choices": ["$920.00", "$950.00", "$980.00", "$1,040.00"],
+      "answer": 2,
+      "workedSteps": [
+        "Calculate regular pay: 40 hours × $20.00 = $800.00.",
+        "Find the 1.5× overtime hourly rate: $20.00 × 1.5 = $30.00/hour.",
+        "Calculate overtime pay (6 × $30.00 = $180.00) and add: $800.00 + $180.00 = $980.00."
+      ],
+      "workplaceTip": "Under Maine and federal wage rules, non-exempt hourly workers earn at least 1.5× regular pay for hours worked over 40 in a workweek."
+    },
+    {
+      "id": "cm-pay-3",
+      "topic": "Shift Hours & Paycheck",
+      "scenario": "A healthcare worker's base pay is $22.00/hour, plus a $2.00/hour evening shift differential. They work 36 evening hours this week.",
+      "prompt": "What is the worker's gross weekly pay before taxes?",
+      "choices": ["$792.00", "$828.00", "$864.00", "$888.00"],
+      "answer": 2,
+      "workedSteps": [
+        "Add the evening differential to base pay: $22.00 + $2.00 = $24.00/hour.",
+        "Multiply the effective hourly rate by hours worked: 36 × $24.00.",
+        "36 × 20 = 720 and 36 × 4 = 144; 720 + 144 = $864.00."
+      ],
+      "workplaceTip": "Always check your pay stub to confirm evening, night, or weekend shift differentials were applied to all eligible hours."
+    }
+  ]
+}

@@ -165,7 +165,7 @@ describe('Phase 3 — Lazy-Loading, Opt-In Offline Launcher SW & Optional Passph
     const lsHtml = read('packets-life-skills.html');
     const scHtml = read('packets-sound-check.html');
     expect(lsHtml).not.toContain('<script src="packets_read_aloud_life_skills.js"');
-    expect(lsHtml).toContain('about 2.6 MB');
+    expect(lsHtml).toContain('about 2.8 MB');
     expect(scHtml).not.toContain('<script src="packets_sound_check_audio.js"');
 
     const buildSite = read('dev-tools/build_packets_site.cjs');
@@ -177,7 +177,9 @@ describe('Phase 3 — Lazy-Loading, Opt-In Offline Launcher SW & Optional Passph
 
   it('scopes packets-open-sw.js strictly to the 8 shell files and exposes an explicit opt-in button on packets-open.html', () => {
     const swSrc = read('packets-open-sw.js');
-    expect(swSrc).toContain("alloflow-packets-open-shell-v2");
+    const version = swSrc.match(/var CACHE_NAME = '(alloflow-packets-open-shell-v\d+)'/);
+    expect(version).toBeTruthy();
+    expect(read('packets-open.js')).toContain("var shellCache = '" + version[1] + "'");
     expect(swSrc).toContain('if (u.search) return \'\'');
     expect(swSrc).toContain('CLEAR_OPEN_CACHE');
 

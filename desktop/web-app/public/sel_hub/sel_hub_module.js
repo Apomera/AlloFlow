@@ -17,6 +17,44 @@
     return (typeof v === 'string' && v && v !== key) ? v : fallback;
   };
   var _selHasOwn = Object.prototype.hasOwnProperty;
+  function AdvisoryPanel(props) {
+    var React = window.React || require('react');
+    var h = React.createElement;
+    var expanded = React.useState(false), host = React.useRef(null);
+    var currentTool = React.useRef(props.openTool);
+    currentTool.current = props.openTool;
+    React.useEffect(function () {
+      if (!expanded[0] || !host.current) return;
+      var slot = host.current, cleanup, styles;
+      function show() {
+        var scope = window.AlloSelScopeSequence30Wk;
+        if (cleanup || !scope || !scope.mount) return;
+        styles = document.createElement('style');
+        styles.textContent = scope.styles;
+        document.head.appendChild(styles);
+        cleanup = scope.mount(slot, function (id, label) { currentTool.current(id, label); });
+      }
+      window.addEventListener('alloflow:advisory-ready', show);
+      show();
+      if (!cleanup && window.__alloLazyAdvisory) window.__alloLazyAdvisory();
+      var timeout = window.setTimeout(function () {
+        if (!cleanup) slot.textContent = 'Advisory materials did not load. Close and reopen to try again, or use the Focus & Calm-Down Tools page in Packets.';
+      }, 12000);
+      return function () {
+        window.clearTimeout(timeout);
+        window.removeEventListener('alloflow:advisory-ready', show);
+        if (cleanup) cleanup();
+        if (styles) styles.remove();
+      };
+    }, [expanded[0]]);
+    return h('div', { 'data-sel-scope-30wk': 'true', style: { marginBottom: 14 } },
+      h('button', { type: 'button', 'data-sel-scope-toggle': 'true', 'aria-expanded': expanded[0],
+        'aria-controls': 'sel-scope-30wk-body', onClick: function () { expanded[1](!expanded[0]); },
+        style: { width: '100%', minHeight: 48, textAlign: 'start', color: props.theme.text, background: props.theme.bgSoft,
+          border: '1px solid ' + props.theme.border, fontWeight: 700, padding: 12, borderRadius: 8, cursor: 'pointer' }
+      }, (expanded[0] ? '− ' : '+ ') + 'Advisory slides and guides · 30 weeks / 12 weeks of regulation practice'),
+      h('div', { id: 'sel-scope-30wk-body', ref: host, hidden: !expanded[0] }, expanded[0] ? 'Getting advisory materials…' : null));
+  }
   var _selIsSafeKey = function (k) { return typeof k === 'string' && k.length > 0 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype'; };
   var _selJsonReviver = function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; };
   var _selFallbackAudioCtx = null;
@@ -6637,7 +6675,8 @@
               h('summary', {
                 'data-sel-fold-summary': 'top', style: _selFoldSummaryStyle(true, false)
               }, h('span', { 'aria-hidden': 'true', style: { marginRight: 6 } }, '🎓'), __alloT('simplified.teacher_actions', 'Teacher tools')),
-              h('div', { style: { padding: '10px 12px 0', borderTop: '1px solid ' + _t.border } }, launch, stations)
+              h('div', { style: { padding: '10px 12px 0', borderTop: '1px solid ' + _t.border } },
+                launch, h(AdvisoryPanel, { theme: _t, openTool: openSelToolById }), stations)
             );
           })(
           selTeacherView && !activePathway && !activeStation && h('details', {

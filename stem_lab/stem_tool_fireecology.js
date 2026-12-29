@@ -4126,6 +4126,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     window.__fireEcologyPure = _fireEcologyEngine;
   }
 
+  function FireEcologyPrintSheetBtn(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    return R.createElement('button', {
+      type: 'button',
+      'data-print-sheet': '1',
+      'data-fireecology-export': 'sheet',
+      className: p.className,
+      onClick: p.onExport,
+      'aria-label': p.ariaLabel,
+      title: p.ariaLabel,
+      style: p.style
+    }, p.label);
+  }
+
   window.StemLab.registerTool('fireEcology', {
     icon: '\uD83D\uDD25',
     label: 'Fire Ecology & Indigenous Stewardship',
@@ -10440,6 +10459,55 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { className: 'fireecology-metric-label' }, metric.label),
                   h('span', { className: 'fireecology-metric-value', title: metric.value }, metric.value)
                 );
+              }),
+              h(FireEcologyPrintSheetBtn, {
+                React: React,
+                className: 'fireecology-sim-action',
+                ariaLabel: __alloT('stem.fireecology.export_lab_sheet_aria', 'Export printable zero-PII Fire Ecology Lab Sheet HTML'),
+                label: '\uD83D\uDDA8\uFE0F ' + __alloT('stem.fireecology.export_lab_sheet', 'Lab Sheet (.html)'),
+                style: { minHeight: 44, padding: '8px 12px', borderRadius: 10, fontWeight: 800, fontSize: 12, cursor: 'pointer', alignSelf: 'center' },
+                onExport: function() {
+                  var esc = function(s) {
+                    return String(s == null ? '' : s)
+                      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                  };
+                  var metaRows = [
+                    ['Active Activity', String((activeTabItem && activeTabItem.label) || tab || 'Overview')],
+                    ['Learning Band', String(learningBand)],
+                    ['Field Notes Explored', String(fieldNotes) + ' entries (' + String(Object.keys(nationsViewed).length) + ' nations, ' + String(Object.keys(ecosystemsViewed).length) + ' ecosystems, ' + String(Object.keys(casesViewed).length) + ' cases)'],
+                    ['Badges Earned', String(Object.keys(badges).length) + ' / ' + String(BADGES.length)],
+                    ['Burn-Window Bench Conditions', 'Temp ' + String(benchUi.bwTemp) + '\u00B0F \u00B7 RH ' + String(benchUi.bwRh) + '% \u00B7 Wind ' + String(benchUi.bwWind) + ' mph \u00B7 Fuel Moisture ' + String(benchUi.bwFuel) + '%'],
+                    ['Watershed Recovery Bench', 'Severity ' + String(benchUi.wsSev) + '% \u00B7 Slope ' + String(benchUi.wsSlope) + '\u00B0 \u00B7 Storm ' + String(benchUi.wsStorm) + ' mm/hr']
+                  ].map(function(r) {
+                    return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+                  }).join('');
+                  var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+                    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+                    '<meta name="referrer" content="no-referrer"><title>Fire Ecology Lab Sheet</title>' +
+                    '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#c2410c;margin:0 0 6px;}h2{color:#9a3412;margin:18px 0 6px;font-size:16px;}.hdr{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;font-size:13px;font-weight:600;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fff7ed;width:36%;}.box{border:1.5px solid #ea580c;border-radius:8px;padding:12px;background:#fff7ed;margin-top:14px;}.note{font-size:12px;color:#334155;margin-top:12px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+                    '<h1>AlloFlow Fire Ecology &amp; Indigenous Stewardship — Printable Lab Sheet</h1>' +
+                    '<p>Zero-PII offline printable ecology worksheet \u00B7 Cultural burning, fire regimes, burn-window conditions, and watershed resilience.</p>' +
+                    '<div class="hdr"><span>Student: ________________________</span><span>Date: ______________</span><span>Class / Period: ____________</span></div>' +
+                    '<table><tbody>' + metaRows + '</tbody></table>' +
+                    '<div class="box"><strong>Student Ecological Stewardship Reflection</strong>' +
+                    '<p>1. How do low-severity Indigenous cultural burns differ from decades of total fire suppression in shaping fuel loads and biodiversity?<br>________________________________________________________________________<br>________________________________________________________________________</p>' +
+                    '<p>2. Using your burn-window and watershed bench readings, explain one factor that keeps prescribed fire safe and ecologically beneficial:<br>________________________________________________________________________<br>________________________________________________________________________</p></div>' +
+                    '<p class="note">Zero-PII printable worksheet. Offline strict-CSP HTML (no scripts, no external links, no student personal data).</p></body></html>';
+                  try {
+                    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'alloflow-fireecology-lab-sheet.html';
+                    a.rel = 'noopener noreferrer';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+                    if (typeof announceToSR === 'function') announceToSR(__alloT('stem.fireecology.sr_sheet_exported', 'Exported printable zero-PII Fire Ecology Lab Sheet (.html).'));
+                    if (typeof addToast === 'function') addToast(__alloT('stem.fireecology.toast_sheet_exported', 'Fire Ecology Lab Sheet (.html) downloaded'), 'success');
+                  } catch (_) {}
+                }
               })
             )
           ),

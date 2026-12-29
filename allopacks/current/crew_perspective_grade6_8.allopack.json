@@ -97,6 +97,45 @@
             "label": "I asked one question before deciding what someone meant this week, and I can say what I found out",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "cp-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "cp-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "cp-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "cp-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "cp-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "cp-frames",
+            "instruction": 7,
+            "revisitBefore": "cp-directions"
+          },
+          {
+            "resourceRef": "cp-memory",
+            "instruction": 8
+          },
+          {
+            "resourceRef": "cp-challenge",
+            "instruction": 9
+          },
+          {
+            "resourceRef": "cp-faq",
+            "instruction": 10
+          }
         ]
       },
       "meta": "6th-8th Grade • Crew slot • 3 goals"
@@ -142,6 +181,68 @@
                   "position": "bottom-right",
                   "anchorX": 52,
                   "anchorY": 65
+                }
+              ],
+              "explore": {
+                "imageHash": "img-1bib-db54fca7",
+                "aspectRatio": 1.7751479289940828
+              },
+              "explorePoints": [
+                {
+                  "id": "evidence-on-the-screen",
+                  "label": "Evidence on the screen",
+                  "description": "Dev posted a photo of his model. The screen gives him a way to count reactions, but each person's reasons are missing.",
+                  "x": 50,
+                  "y": 62,
+                  "check": {
+                    "resourceRef": "cp-quiz",
+                    "itemKey": "question-c63f22d4a7"
+                  },
+                  "explain": {
+                    "resourceRef": "cp-frames",
+                    "itemKey": "frame-d032b181c1"
+                  },
+                  "reading": {
+                    "resourceRef": "cp-reading",
+                    "cue": "Three people react",
+                    "glossaryRef": "cp-glossary",
+                    "term": "Fact"
+                  },
+                  "practice": {
+                    "question": "Which statement could be checked by looking at the post?",
+                    "first": "Everyone liked the model equally.",
+                    "second": "The post got three reactions.",
+                    "correctIndex": 1,
+                    "hint": "Try to point to a visible detail for each statement. Can you point to a person's opinion?"
+                  }
+                },
+                {
+                  "id": "a-missing-reaction",
+                  "label": "A missing reaction",
+                  "description": "A blank spot can feel important when a friend usually replies. Dev fills the gap with a guess about his work.",
+                  "x": 54,
+                  "y": 87,
+                  "check": {
+                    "resourceRef": "cp-quiz",
+                    "itemKey": "question-4d66147e77"
+                  },
+                  "explain": {
+                    "resourceRef": "cp-frames",
+                    "itemKey": "frame-95f285e966"
+                  },
+                  "reading": {
+                    "resourceRef": "cp-reading",
+                    "cue": "Priya thinks his model is bad",
+                    "glossaryRef": "cp-glossary",
+                    "term": "Assume"
+                  },
+                  "practice": {
+                    "question": "Which thought did Dev add to the facts?",
+                    "first": "“Priya thinks my model is bad.”",
+                    "second": "“Priya has not reacted.”",
+                    "correctIndex": 0,
+                    "hint": "Read the two statements again. Which one claims to know what someone else thinks?"
+                  }
                 }
               ]
             }
@@ -380,6 +481,68 @@
                   "anchorX": 77,
                   "anchorY": 65
                 }
+              ],
+              "explore": {
+                "imageHash": "img-1e3f-b47f2426",
+                "aspectRatio": 2
+              },
+              "explorePoints": [
+                {
+                  "id": "devs-explanation",
+                  "label": "Dev's explanation",
+                  "description": "The thought cloud represents the meaning Dev gave the silence. The picture lets us compare it with a second scene.",
+                  "x": 35,
+                  "y": 17,
+                  "check": {
+                    "resourceRef": "cp-quiz",
+                    "itemKey": "question-2dcf41288f"
+                  },
+                  "explain": {
+                    "resourceRef": "cp-frames",
+                    "itemKey": "frame-95f285e966"
+                  },
+                  "reading": {
+                    "resourceRef": "cp-reading",
+                    "cue": "deciding why someone did something",
+                    "glossaryRef": "cp-glossary",
+                    "term": "Attribution"
+                  },
+                  "practice": {
+                    "question": "Why might it be unfair to call Priya rude from this one moment?",
+                    "first": "Dev hasn't checked her circumstances.",
+                    "second": "A missing reaction always means agreement.",
+                    "correctIndex": 0,
+                    "hint": "Imagine a reason for being offline that has nothing to do with the post."
+                  }
+                },
+                {
+                  "id": "priyas-side",
+                  "label": "Priya's side",
+                  "description": "Notice the phone on the other side of the picture. Priya could not respond that evening, even if she liked the model.",
+                  "x": 80,
+                  "y": 81,
+                  "check": {
+                    "resourceRef": "cp-quiz",
+                    "itemKey": "question-4d66147e77"
+                  },
+                  "explain": {
+                    "resourceRef": "cp-frames",
+                    "itemKey": "frame-bda0b96b9e"
+                  },
+                  "reading": {
+                    "resourceRef": "cp-reading",
+                    "cue": "Her phone had been taken away",
+                    "glossaryRef": "cp-glossary",
+                    "term": "Viewpoint swap"
+                  },
+                  "practice": {
+                    "question": "When retelling this from Priya's viewpoint, which detail matters most?",
+                    "first": "Dev was sure he knew her opinion.",
+                    "second": "She had lost access to her phone.",
+                    "correctIndex": 1,
+                    "hint": "Use what Priya knew about her evening. Did she even have a chance to react?"
+                  }
+                }
               ]
             }
           ]
@@ -531,7 +694,8 @@
               "A question you ask a person to find out what they meant"
             ],
             "correctAnswer": "The explanation your brain writes, fast, for what someone did",
-            "conceptLabel": "story is a guess"
+            "conceptLabel": "story is a guess",
+            "studyKey": "question-c63f22d4a7"
           },
           {
             "type": "mcq",
@@ -543,7 +707,8 @@
               "Priya had been cold to him at lunch the day before"
             ],
             "correctAnswer": "He decided her silence meant she thought his model was bad",
-            "conceptLabel": "a story felt like a fact"
+            "conceptLabel": "a story felt like a fact",
+            "studyKey": "question-4d66147e77"
           },
           {
             "type": "mcq",
@@ -555,7 +720,8 @@
               "Group chats that move too fast for anyone to keep up"
             ],
             "correctAnswer": "Explaining others by who they are and ourselves by the situation",
-            "conceptLabel": "the attribution gap"
+            "conceptLabel": "the attribution gap",
+            "studyKey": "question-2dcf41288f"
           },
           {
             "type": "mcq",
@@ -567,7 +733,8 @@
               "Hold it loosely and ask one question"
             ],
             "correctAnswer": "Hold it loosely and ask one question",
-            "conceptLabel": "ask before you decide"
+            "conceptLabel": "ask before you decide",
+            "studyKey": "question-0752c6399e"
           },
           {
             "type": "mcq",
@@ -579,7 +746,8 @@
               "It proves your story was right, so you should trust your stories next time"
             ],
             "correctAnswer": "Now you know, and a real problem can be fixed; a made-up one cannot",
-            "conceptLabel": "a real problem can be fixed"
+            "conceptLabel": "a real problem can be fixed",
+            "studyKey": "question-512f0cba9b"
           },
           {
             "type": "shortAnswer",
@@ -605,22 +773,27 @@
         "mode": "list",
         "items": [
           {
-            "text": "The observation or evidence I can check is: ____. What remains uncertain is: ____."
+            "text": "The observation or evidence I can check is: ____. What remains uncertain is: ____.",
+            "studyKey": "frame-d032b181c1"
           },
           {
-            "text": "The story I told myself was: ____."
+            "text": "The story I told myself was: ____.",
+            "studyKey": "frame-95f285e966"
           },
           {
-            "text": "A different story that is not about me: ____."
+            "text": "A different story that is not about me: ____.",
+            "studyKey": "frame-bda0b96b9e"
           },
           {
             "text": "What I actually know for sure: ____. What I filled in: ____."
           },
           {
-            "text": "One open question I could ask: ____?"
+            "text": "One open question I could ask: ____?",
+            "studyKey": "frame-c7e14c7658"
           },
           {
-            "text": "If the answer is that they really were upset, I will ____."
+            "text": "If the answer is that they really were upset, I will ____.",
+            "studyKey": "frame-ea1a656804"
           }
         ],
         "rubric": "| Criteria | 1 - Starting | 3 - Getting There | 5 - Crew Ready |\n|---|---|---|---|\n| Fact and story separated | The story is written as if it were the fact | Fact and story are on different lines | Fact, story, and the filled-in parts are all named |\n| A second story | No other explanation offered | One other explanation, still about me | One explanation that is about the other person's situation |\n| The question | Yes or no question, or an accusation | An open question | An open question a friend could answer without feeling accused |\n"
@@ -697,6 +870,68 @@
                   "position": "top-right",
                   "anchorX": 63,
                   "anchorY": 52
+                }
+              ],
+              "explore": {
+                "imageHash": "img-158v-d0de2f53",
+                "aspectRatio": 2
+              },
+              "explorePoints": [
+                {
+                  "id": "ask-before-deciding",
+                  "label": "Ask before deciding",
+                  "description": "The hallway gives Dev a chance to check his story. He can ask a question that leaves room for an unexpected answer.",
+                  "x": 39,
+                  "y": 70,
+                  "check": {
+                    "resourceRef": "cp-quiz",
+                    "itemKey": "question-0752c6399e"
+                  },
+                  "explain": {
+                    "resourceRef": "cp-frames",
+                    "itemKey": "frame-c7e14c7658"
+                  },
+                  "reading": {
+                    "resourceRef": "cp-reading",
+                    "cue": "ask one open question",
+                    "glossaryRef": "cp-glossary",
+                    "term": "Open question"
+                  },
+                  "practice": {
+                    "question": "Which question invites Priya's account?",
+                    "first": "“Why did you hate my model?”",
+                    "second": "“How did your evening go?”",
+                    "correctIndex": 1,
+                    "hint": "Check the question for an assumption the other person never confirmed."
+                  }
+                },
+                {
+                  "id": "listen-to-the-answer",
+                  "label": "Listen to the answer",
+                  "description": "Imagine a different ending in which Priya really was upset. Dev could listen and discuss what happened.",
+                  "x": 71,
+                  "y": 40,
+                  "check": {
+                    "resourceRef": "cp-quiz",
+                    "itemKey": "question-512f0cba9b"
+                  },
+                  "explain": {
+                    "resourceRef": "cp-frames",
+                    "itemKey": "frame-ea1a656804"
+                  },
+                  "reading": {
+                    "resourceRef": "cp-reading",
+                    "cue": "Now you know, and you can do something",
+                    "glossaryRef": "cp-glossary",
+                    "term": "Cooperate"
+                  },
+                  "practice": {
+                    "question": "How could Dev use that answer?",
+                    "first": "Ask what bothered her and listen.",
+                    "second": "Assume he now knows every reason.",
+                    "correctIndex": 0,
+                    "hint": "Confirming one feeling gives you a starting point for a conversation."
+                  }
                 }
               ]
             }

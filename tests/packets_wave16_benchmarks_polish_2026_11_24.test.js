@@ -260,11 +260,35 @@ describe('Wave 16 — Grade-Free Student Starter Titles & Teacher Scope-and-Sequ
       expect(levels[i] - levels[i - 1], `Heading jump ${levels[i - 1]} -> ${levels[i]}`).toBeLessThanOrEqual(1);
     }
 
-    const pwBtn = d.querySelector('[data-apply-pathway="3-5"]');
-    expect(pwBtn).toBeTruthy();
-    pwBtn.click();
-    expect(d.getElementById('f-grade').value).toBe('3-5');
-    expect(d.getElementById('pack-action-status').textContent).toContain('grade-label free');
+    const results = d.getElementById('packs-count');
+    const back = d.getElementById('btn-back-pathways');
+    const scope = d.getElementById('scope-pathways');
+    const visits = [];
+    results.scrollIntoView = () => visits.push(results);
+    expect(back.hidden).toBe(true);
+    for (const band of ['3-5', 'K-2', '6-8', '9-12', '9-12']) {
+      const pwBtn = d.querySelector('[data-apply-pathway="' + band + '"]');
+      expect(pwBtn.getAttribute('aria-controls')).toContain('packs-grid');
+      scope.open = true;
+      pwBtn.focus();
+      pwBtn.click();
+      expect(d.getElementById('f-grade').value).toBe(band);
+      expect(d.activeElement).toBe(results);
+      expect(visits.pop()).toBe(results);
+      const visible = d.querySelectorAll('#packs-grid .pack-card').length;
+      expect(visible).toBeGreaterThan(0);
+      expect(results.textContent).toContain('Showing ' + visible + ' of ');
+      expect(results.textContent).toContain('grades ' + band.replace('-', '\u2013'));
+      expect(d.getElementById('pack-action-status').textContent).toContain('grade-label free');
+      expect(back.hidden).toBe(false);
+      scope.open = false;
+      back.click();
+      expect(scope.open).toBe(true);
+      expect(d.activeElement).toBe(pwBtn);
+    }
+    d.getElementById('btn-clear-filters').click();
+    expect(results.textContent).not.toContain('for grades');
+    expect(d.getElementById('f-grade').value).toBe('All');
     w.close();
   });
 });

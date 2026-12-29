@@ -210,7 +210,11 @@ describe('Sprint 41: Mode B2 Domain Portal v5 & Drive Hub Form B / Word DOCX par
     expect(formReq.title).toBe('Unit 5 Check (Form B)');
     expect(formReq.items).toHaveLength(2);
     expect(formReq.items[0].options).not.toEqual(['1/3', '2/4', '3/4', '1/5']);
-    expect(formReq.items[0].correct).toBe('2/4');
-    expect(formReq.items[1].correct).toBe('54');
+    for (const [index, correct] of ['2/4', '54'].entries()) {
+      const item = formReq.items[index];
+      expect(item.answer).toEqual([item.options.indexOf(correct)]);
+      expect(item.options[item.answer[0]]).toBe(correct);
+      expect(item.points).toBe(1);
+    }
   });
 });

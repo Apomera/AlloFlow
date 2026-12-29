@@ -29,6 +29,8 @@ async function mount(page: Page, seed: Record<string, unknown> = {}) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await harness.mount(page, { migration: { tab: 'flight3d', flightCamera: 'study', flightPaused: true, ...seed } },
     'document.querySelector(".migration-flight-stage")?.getAttribute("data-flight-ready")==="true"');
+  // The notebook and the challenges sit in one closed fold under the scene.
+  await page.locator('[data-flight-lab]').evaluateAll(folds => folds.forEach(fold => { (fold as HTMLDetailsElement).open = true; }));
   expect(await harness.glScene(page)).toMatchObject({ hasScene: true });
   await page.evaluate(() => {
     const record = (window as any).__glCanvas()?.rec;
@@ -195,7 +197,7 @@ async function completeEvidenceReview(page: Page) {
   const explanation = root.getByRole('textbox', { name: 'My explanation: what numbers or route changes support my claim?', exact: true });
   await prediction.fill('A tailwind should improve forward progress while Monarch airspeed stays fixed in this model.');
   await root.locator('[data-flight-challenge-action="load"]').click();
-  const wind = page.getByRole('slider', { name: /Along-route wind in meters per second/ });
+  const wind = page.getByRole('slider', { name: /Wind along the route/ });
   await wind.fill('0');
   await root.locator('[data-flight-challenge-action="check"]').click();
   await expect(step('prediction')).toHaveAttribute('data-recorded', 'true');
@@ -220,8 +222,8 @@ async function completeEvidenceReview(page: Page) {
   await expect(comparisons.locator('[data-flight-challenge-review]')).toHaveCount(2);
   const matching = comparisons.locator('[data-flight-challenge-review="2"]');
   await expect(matching).toHaveAttribute('data-latest-model-match', 'true');
-  await expect(matching).toContainText('Latest model match');
-  await expect(matching).toContainText('Wind: -15 → +4 m/s');
+  await expect(matching).toContainText('Latest success');
+  await expect(matching).toContainText('34 mph in its face → 9 mph from behind');
   await expect(matching).toContainText('Explanation recorded');
   await expect(matching).toContainText('ungraded');
   return root;
@@ -281,13 +283,16 @@ test('Migration numbered anatomy markers follow the chosen bird and rapid steps 
 test('Migration playback tab order, recorded evidence progress, motion preferences and context-loss feedback remain usable', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await mount(page);
-  await page.getByRole('link', { name: /Start a flight investigation/ }).focus();
+  await page.getByRole('link', { name: /Test it like a scientist/ }).focus();
+  // Wind is what the question asks about, so it comes first, right under the speed arrows.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('slider', { name: /Wind along the route/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('combobox', { name: '3D migration focus species', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Resume flight', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Toggle fullscreen for the 3D migration flight deck', exact: true })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('combobox', { name: '3D migration focus species', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Resume flight', exact: true }).click();
   await expect(page.locator("[data-migration-id=\"migration-flight-stage\"]")).toHaveAttribute('data-motion-reduced', 'true');
   await expect(page.locator('[data-flight-motion-note]')).toBeVisible();
@@ -320,7 +325,8 @@ for (const dark of [false, true]) test.describe(`Migration phone ${dark ? 'dark'
     const clearance = await studyHudClearance(page);
     await writeFile(join(report, `${name}-study-clearance.json`), JSON.stringify(clearance, null, 2));
     expect(clearance.markers).toHaveLength(4);
-    expect(clearance.hud.map(panel => panel.name)).toEqual(expect.arrayContaining(['Study view', 'Airflow', 'Species badge', 'Route card']));
+    // The study strip names the animal in this view, so no species badge is drawn over the scene.
+    expect(clearance.hud.map(panel => panel.name)).toEqual(expect.arrayContaining(['Study view', 'Airflow', 'Route card']));
     expect(clearance.markerOverlaps).toEqual([]);
     expect(clearance.vertexCount).toBeGreaterThan(100);
     expect(clearance.routeOverlapVertices).toEqual([]);

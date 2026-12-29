@@ -13,7 +13,7 @@
 .v-line .v-text { margin: 0; overflow-wrap: anywhere; }
 .v-line .v-tag { font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .v-right .v-text { font-weight: 600; color: var(--ink); }
-.v-word { font-weight: 700; color: var(--ink); margin-right: 0.35rem; }
+.v-word { font-weight: 700; color: var(--ink); margin-inline-end: 0.35rem; }
 .v-wrong { margin: 0.25rem 0 0; padding: 0; list-style: none; }
 .v-wrong .v-text { color: var(--ink); }
 .v-tools { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
@@ -87,7 +87,7 @@
 .choice.is-off { opacity: 0.75; }
 .choice.is-off input { cursor: not-allowed; }
 /* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.v-edit input, .v-edit textarea, .v-mark-not) {
+:is(html[data-udl-warm="1"], html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.v-edit input, .v-edit textarea, .v-mark-not) {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
@@ -99,23 +99,23 @@
   border-color: var(--accent);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.v-mark, .v-mark-not, .v-edit input, .v-edit textarea) {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.v-mark, .v-mark-not, .v-edit input, .v-edit textarea) {
   background: var(--surface);
   color: var(--ink);
   border: 2px solid var(--line-strong);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .v-mark {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .v-mark {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .v-warn {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .v-warn {
   border-inline-start-color: var(--accent);
   color: var(--ink);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .choice.is-off {
+:is(html[data-udl-hc="1"], html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .choice.is-off {
   opacity: 1;
 }
 
@@ -142,10 +142,27 @@ main.vocab-simple-view #paper-more,
 main.vocab-simple-view #station-bilingual-fold,
 main.vocab-simple-view .v-labels { display: none; }
 
+.v-tools .btn:focus-visible,
+.v-edit input:focus-visible,
+.v-edit textarea:focus-visible,
+.v-meanings > summary:focus-visible,
+.v-labels > summary:focus-visible,
+.v-change:focus-visible,
+.v-pick-wrong:focus-visible,
+.v-add-wrong:focus-visible {
+  outline: 3px solid var(--accent, #3730a3);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v-pics, .v-pics *, .v-tools, .v-tools * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+@media print {
+  header.top, footer, .no-print, .v-tools, .actions, details.proof { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .sheet, .card, .v-pics figure { background: #fff !important; color: #000 !important; border-color: #000 !important; break-inside: avoid; }
 }

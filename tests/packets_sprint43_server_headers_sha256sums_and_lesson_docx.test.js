@@ -43,7 +43,7 @@ function extractDocxXml(bytes) {
 }
 
 describe('Sprint 43: Server header microphone parity, SHA256SUMS.txt district checksums & Lesson Block Word DOCX exports', () => {
-  it('grants microphone=(self) on packets-make.html & packets-read-along.html across Nginx, Apache, IIS & Cloudflare configs', () => {
+  it('scopes local recording to the reader, word maker, guided pathway and civics routes across server configs', () => {
     const modeB = DistrictSetup.buildDistrictConfig({ mode: 'apps-script', name: 'Oakridge USD', domain: 'oakridge.edu' });
     const modeA = DistrictSetup.buildDistrictConfig({ mode: 'offline', name: 'Oakridge USD' });
 
@@ -51,26 +51,45 @@ describe('Sprint 43: Server header microphone parity, SHA256SUMS.txt district ch
     expect(nginx.content).toContain('location = /packets-qr.html');
     expect(nginx.content).toContain('location = /packets-make.html');
     expect(nginx.content).toContain('location = /packets-read-along.html');
-    expect(nginx.content.match(/microphone=\(self\)/g)).toHaveLength(2);
-    // Nginx does not inherit add_header into location blocks: verify DENY appears in base + all 3 location blocks
-    expect(nginx.content.match(/X-Frame-Options "DENY"/g)).toHaveLength(4);
+    expect(nginx.content.match(/microphone=\(self\)/g)).toHaveLength(12);
+    // Base and both URL forms of each of the seven exceptions need full security headers.
+    expect(nginx.content.match(/X-Frame-Options "DENY"/g)).toHaveLength(15);
 
     const apacheB = DistrictSetup.formatServerHeadersConfig('apache', modeB);
-    expect(apacheB.content).toContain('^packets-(make|voice|read-along)(\\.html)?$');
     const apacheA = DistrictSetup.formatServerHeadersConfig('apache', modeA);
-    expect(apacheA.content).toContain('^packets-(make|read-along)(\\.html)?$');
-    expect(apacheA.content).not.toContain('voice');
+    for (const config of [apacheA, apacheB]) {
+      expect(config.content).toContain('^(packets-make|packets-read-along|packets-pathway|packets-literacy-cbm|packets-story-trail|pae-study)(\\.html)?$');
+      expect(config.content).not.toMatch(/voice|allopedia-k3/);
+    }
 
     const iis = DistrictSetup.formatServerHeadersConfig('iis', modeB);
     expect(iis.content).toContain('<location path="packets-qr.html">');
     expect(iis.content).toContain('<location path="packets-make.html">');
     expect(iis.content).toContain('<location path="packets-read-along.html">');
-    expect(iis.content.match(/microphone=\(self\)/g)).toHaveLength(2);
+    expect(iis.content.match(/microphone=\(self\)/g)).toHaveLength(12);
 
     const cf = DistrictSetup.formatServerHeadersConfig('cloudflare', modeB);
     expect(cf.content).toContain('/packets-qr.html');
     expect(cf.content).toContain('/packets-make.html');
     expect(cf.content).toContain('/packets-read-along.html');
+    const xml = new JSDOM(iis.content, { contentType: 'application/xml' });
+    openWindows.push(xml.window);
+    const expected = require('../dev-tools/build_packets_site.cjs').ALLOW;
+    for (const [page, permissions] of Object.entries(expected)) {
+      const policy = permissions.microphone ? 'camera=(), microphone=(self), geolocation=()' : 'camera=(self), microphone=(), geolocation=()';
+      for (const route of [page, page.replace(/\.html$/, '')]) {
+        const block = nginx.content.split('location = /' + route + ' {')[1].split('}')[0];
+        expect(block).toContain('X-Frame-Options "DENY"');
+        expect(block).toContain('Permissions-Policy "' + policy + '"');
+        const selector = 'location[path="' + route + '"] add[name="Permissions-Policy"]';
+        expect(xml.window.document.querySelector(selector).getAttribute('value')).toBe(policy);
+        expect(cf.content).toContain('/' + route + '\n  ! Permissions-Policy\n  Permissions-Policy: ' + policy);
+      }
+    }
+    for (const config of [cf, nginx, iis, apacheA, apacheB]) {
+      expect(config.content).toContain('camera=(), microphone=(), geolocation=()');
+      expect(config.content).not.toContain('camera=(self), microphone=(self)');
+    }
   });
 
   it('writes a verifiable POSIX SHA256SUMS.txt outside site/ in turnkey build_district_release.cjs', () => {

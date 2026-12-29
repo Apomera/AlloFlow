@@ -14,7 +14,7 @@ The code that writes and reads these files:
 | File | What it does |
 |---|---|
 | `word_sounds_take_home_loader.js` | Writes every student file (`buildHtml`). Holds the student file's player, which writes both results files (`packetCsv`, and the result object in `takeHomeShell`). Reads a results JSON file in the app (`parseResult`). |
-| `word_sounds_packet_builder.js`, `packet_math_practice_builder.js`, `packet_check_builder.js`, `packet_vocab_builder.js`, `packet_symbol_runner_builder.js`, `packet_read_along_builder.js`, `packet_choice_builder.js`, `packet_maze_builder.js`, `packet_manipulative_builder.js`, `packet_stem_lab_builder.js`, `packet_life_skills_builder.js`, `packet_aac_builder.js`, `packet_sel_builder.js`, `packet_playlist_builder.js`, `packet_morphology_builder.js`, `packet_grammar_builder.js`, `packet_comprehension_builder.js`, `packet_hs_placement_builder.js` | Make the lesson for one kind of file, call `buildHtml`, and may add fields to the manifest afterward. |
+| `word_sounds_packet_builder.js`, `packet_sound_check_builder.js`, `packet_cat_builder.js`, `packet_math_practice_builder.js`, `packet_check_builder.js`, `packet_vocab_builder.js`, `packet_symbol_runner_builder.js`, `packet_read_along_builder.js`, `packet_choice_builder.js`, `packet_maze_builder.js`, `packet_manipulative_builder.js`, `packet_stem_lab_builder.js`, `packet_life_skills_builder.js`, `packet_aac_builder.js`, `packet_sel_builder.js`, `packet_playlist_builder.js`, `packet_morphology_builder.js`, `packet_grammar_builder.js`, `packet_comprehension_builder.js`, `packet_hs_placement_builder.js`, `packets_main_app_compiler.js` | Make the lesson for one kind of file, call `buildHtml` (or the shared loader helpers), and may add fields to the manifest afterward. |
 | `packets_results_reader.js` | Reads results files and the one-file bundle for the Add up results page (`packets-results.html`). Writes the bundle and the summary CSV. |
 | `packets-results.js` | The Add up results page. Saves the bundle and keeps it in the browser when the teacher turns that on. |
 | `packets_verify_core.js` | The checks behind Look inside a file (`packets-verify.html`). |
@@ -146,7 +146,7 @@ A practice file made inside the AlloFlow app by a teacher who set up a class mai
 | `submissionDate` | The finish time (UTC). |
 | `takeHomeResult` | The results JSON (2.2). |
 
-The address and the key travel inside the file, so anyone who has the file can post to that mailbox. Files made by the six builders of the Packets maker pages have `submit: null`: they have no mailbox.
+The address and the key travel inside the file, so anyone who has the file can post to that mailbox. Files made by the twenty-one builders of the Packets maker pages have `submit: null`: they have no mailbox.
 
 ### 1.6 What Look inside a file checks
 

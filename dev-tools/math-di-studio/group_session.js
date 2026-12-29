@@ -59,7 +59,7 @@ function gatherView(s,path){
 }
 function markSeat(i,value){
  groups.rate(session,i,value);countMarks();
- el('paper').innerHTML=groupGuide(session);
+ setSafeDom(el('paper'),groupGuide(session));
 }
 function countMarks(){
  const rows=groups.rowAt(session),count=rows.filter(([f])=>f).length;
@@ -100,9 +100,9 @@ function editPanel(s,i){
 }
 function reviseNote(i,j,value){
  groups.revise(session,i,j,value);
- el('edit-'+i).closest('aside').innerHTML=seatPlan(session,i);
+ setSafeDom(el('edit-'+i).closest('aside'),seatPlan(session,i));
  el('edit-'+i).open=true;el('note-'+i+'-'+j).focus();
- el('paper').innerHTML=groupGuide(session);
+ setSafeDom(el('paper'),groupGuide(session));
  el('live').textContent=seatName(i)+' updated. '+plans[groups.advice(session,i)][0]+'. Save group to keep this change.';
 }
 function seatPlan(s,i){
@@ -122,11 +122,11 @@ function finishView(s){
 function drawGroup(){
  const s=session,path=skill.paths[s.path];
  header();say('');
- el('top').innerHTML='<div class="tools"><div><small>'+(s.demo?'Fictional sample · ':'')+'Private group · '+s.seats+' seats · Set '+(s.path+1)+'</small>'+
+ setSafeDom(el('top'),'<div class="tools"><div><small>'+(s.demo?'Fictional sample · ':'')+'Private group · '+s.seats+' seats · Set '+(s.path+1)+'</small>'+
   '<h1 tabindex="-1">'+skill.title+'</h1></div>'+row(button('Print guide','printGroup(false)'),button('Print exit slips','printGroup(true)'))+'</div>'+
-  '<div class="trail pair-trail">'+[...stages,'Next steps'].map((name,i)=>'<span '+(i===s.step?'class="now" aria-current="step"':'')+'>'+(i+1)+' · '+name+'</span>').join('')+'</div>';
- el('view').innerHTML=s.phase==='teach'?teachTogether(s,path):s.phase==='gather'?gatherView(s,path):s.phase==='done'?finishView(s):followSeat(s,path);
+  '<div class="trail pair-trail">'+[...stages,'Next steps'].map((name,i)=>'<span '+(i===s.step?'class="now" aria-current="step"':'')+'>'+(i+1)+' · '+name+'</span>').join('')+'</div>');
+ setSafeDom(el('view'),s.phase==='teach'?teachTogether(s,path):s.phase==='gather'?gatherView(s,path):s.phase==='done'?finishView(s):followSeat(s,path));
  if(s.phase==='gather')countMarks();
- el('paper').innerHTML=groupGuide(s);
+ setSafeDom(el('paper'),groupGuide(s));
  el('top').querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0);
 }

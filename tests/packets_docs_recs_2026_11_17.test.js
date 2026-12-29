@@ -180,8 +180,9 @@ describe('the IT guide, 2026-11-17', () => {
     const mentions = sentences(doc.body.textContent).filter((s) => /microphone/i.test(s));
     expect(mentions).toEqual([
       'The microphone is used only when the teacher presses Record.',
-      "If a teacher turns on optional Student Voice Practice in a read-along file, the student's microphone stays in browser memory only for local playback and is never saved or sent; it asks for the microphone only when opened directly in a browser, not inside the sandboxed frame on Open a practice file or check (packets-open.html).",
-      'Standard practice files and checks never use the microphone.',
+      'Optional Student Voice Practice in a read-along file and the practice-only Read-Back Mic in Grades 6–12 Comprehension can request microphone access when opened directly in a browser.',
+      'Guided Reading and the adult civics interview can also request microphone access for optional playback.',
+      'Standard practice files and checks (including scored Comprehension checks) never use the microphone.',
     ]);
     for (const s of sentences(doc.body.textContent).filter((line) => /Symbol Runner/.test(line))) expect(s).not.toMatch(/microphone|speech|voice|listen/i);
   });

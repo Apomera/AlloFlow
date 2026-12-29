@@ -142,7 +142,7 @@ describe('skip count: no credit for a hop that was shown before the prediction',
 describe('quick questions: no credit by elimination', () => {
   const rounding = { type: 'rounding', roundingValue: 47, roundingBase: 10, answer: 50, question: 'Round 47 to the nearest 10.' };
   const identify = { type: 'identify', _arrowValue: 7, answer: 7, question: 'What number does the arrow point to?' };
-  const answer = async (v) => { await type(document.querySelector('input[type="number"]'), String(v)); await click(btn('Check Answer')); };
+  const answer = async (v) => { await type(document.querySelector('input[aria-label="Challenge answer"]'), String(v)); await click(btn('Check Answer')); };
   it('rounding: the other multiple after a wrong one earns nothing', async () => {
     await mount({ tab: 'challenges', challengeMode: 'quick', range: { min: 30, max: 70 }, challenge: rounding });
     await answer(40); await answer(50);

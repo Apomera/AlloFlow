@@ -111,28 +111,35 @@ describe('Aquaculture Ecosystem Builder', () => {
 
   it('completes the boat mission through the guided 2D equivalent', async () => {
     await act(async () => { findButton(host, 'Boat mission').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
-    expect(host.textContent).toContain('Complete the same field decisions without WebGL');
-    await act(async () => { findButton(host, 'Start guided 2D mission').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
-    for (const label of ['Depart the landing', 'Keep red nun to starboard', 'Follow the marked channel']) {
+    expect(host.textContent).toContain('The same trip in 2D, step by step');
+    await act(async () => { findButton(host, 'Start the 2D trip').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
+    for (const label of ['Depart the landing', 'on your right (starboard)', 'Follow the marked channel']) {
       await act(async () => { findButton(host, label).dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
     }
     for (let count = 1; count <= 5; count += 1) {
-      await act(async () => { findButton(host, `Deploy seeded dropper ${count} of 5`).dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
+      await act(async () => { findButton(host, `Hang seeded dropper ${count} of 5`).dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
     }
     await act(async () => { findButton(host, 'Take surface sample').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
     await act(async () => { findButton(host, 'Take crop-depth sample').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
     const pairedRecord = host.querySelector('.aq-guided-sample-comparison');
     expect(pairedRecord).toBeTruthy();
-    expect(pairedRecord.textContent).toContain('Paired depth record');
-    expect(pairedRecord.textContent).toContain('0.40 mg/L lower');
+    expect(pairedRecord.textContent).toContain('Your two samples');
     expect(pairedRecord.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(pairedRecord.textContent).not.toContain('0.40 mg/L lower');
+    expect(host.querySelector('input[value="repeat-baseline"]')).toBeNull();
+    await act(async () => { host.querySelector('.aq-guided-marks input[value="none"]').click(); await Promise.resolve(); });
+    await act(async () => { findButton(host, 'Check what I marked').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
+    expect(host.textContent).toContain('You read the table correctly.');
+    expect(host.querySelector('.aq-guided-sample-comparison').textContent).toContain('0.40 mg/L lower');
     const verificationChoice = host.querySelector('input[value="repeat-baseline"]');
     expect(verificationChoice).toBeTruthy();
-    expect(findButton(host, 'Return and secure the vessel')).toBeUndefined();
+    expect(findButton(host, 'Return to the landing')).toBeUndefined();
     await act(async () => { verificationChoice.dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
-    await act(async () => { findButton(host, 'Check verification response').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
-    expect(host.textContent).toContain('Verification plan recorded');
-    await act(async () => { findButton(host, 'Return and secure the vessel').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
+    await act(async () => { findButton(host, 'Check my answer').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
+    expect(host.textContent).toContain('Your plan is saved');
+    await act(async () => { findButton(host, 'Return to the landing').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
+    expect(host.querySelector('#aq-guided-reflection')).toBeNull();
+    await act(async () => { findButton(host, 'on your left (port)').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
     const reflection = host.querySelector('#aq-guided-reflection');
     await act(async () => { setTextareaValue(reflection, 'I kept the red nun to starboard, stayed in the channel, compared surface and crop-depth samples, and returned safely.'); await Promise.resolve(); });
     await act(async () => { findButton(host, 'Save mission evidence').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
@@ -170,19 +177,19 @@ describe('Aquaculture Ecosystem Builder', () => {
     let figure = briefing.querySelector('.aq-field-condition-figure');
     let key = figure.querySelector('.aq-field-current-key');
     expect(figure.querySelector('svg title').textContent).toBe('After-rain freshet sampling and current diagram');
-    expect(figure.querySelector('svg desc').textContent).toContain('Down-river and outward toward the landing');
+    expect(figure.querySelector('svg desc').textContent).toContain('It flows down the river toward the landing');
     expect(figure.querySelector('.aq-field-runoff-clue').textContent).toContain('RAIN RUNOFF SURFACE LAYER');
-    expect(key.textContent).toContain('Opposes inbound travel to the lease');
-    expect(key.textContent).toContain('Rain runoff can freshen the surface');
+    expect(key.textContent).toContain('It slows you on the way to the lease');
+    expect(key.textContent).toContain('Rain makes the top layer less salty');
 
     await act(async () => { findButton(briefing, 'Warm slack tide').dispatchEvent(new MouseEvent('click', { bubbles: true })); await Promise.resolve(); });
     figure = briefing.querySelector('.aq-field-condition-figure');
     key = figure.querySelector('.aq-field-current-key');
     expect(figure.querySelector('svg title').textContent).toBe('Warm slack tide sampling and current diagram');
-    expect(figure.querySelector('svg desc').textContent).toContain('Near-slack with a slight outward residual set');
+    expect(figure.querySelector('svg desc').textContent).toContain('The water hardly moves, and drifts a little toward the sea');
     expect(figure.querySelector('.aq-field-heat-clue').textContent).toContain('WARM HAZE');
-    expect(key.textContent).toContain('Offers little assistance in either direction');
-    expect(key.textContent).toContain('Warm haze and weak flushing');
+    expect(key.textContent).toContain('It hardly helps or slows the boat');
+    expect(key.textContent).toContain('On a warm day with almost no current');
 
     const results = await axe.run(figure, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },

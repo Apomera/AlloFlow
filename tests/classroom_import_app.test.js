@@ -521,4 +521,33 @@ describe('linked Classroom sync in the helper', () => {
         expect(serviceExtras.convertLinkedSnapshot).not.toHaveBeenCalled();
         expect(h.service.convertSnapshot).toHaveBeenCalled();
     });
+
+    it('removes a failed Google GSI script element on error so loading a district config can retry cleanly', async () => {
+        const h = harness();
+        expect(h.googleScript).toBeTruthy();
+        h.googleScript.dispatchEvent(new h.w.Event('error'));
+        expect(h.$('import-status').textContent).toContain('could not load');
+        expect(h.w.document.querySelector('script[src="https://accounts.google.com/gsi/client"]')).toBeNull();
+
+        const fileInput = h.$('district-config-file');
+        const cfgJson = JSON.stringify({
+            kind: 'alloflow-classroom-oauth-config/1',
+            enabled: true,
+            reviewedDeployment: true,
+            clientId: '123456789-retry.apps.googleusercontent.com',
+            allowedOrigins: [h.w.location.origin]
+        });
+        Object.defineProperty(fileInput, 'files', {
+            configurable: true,
+            value: [{ name: 'district-oauth-config.json', size: cfgJson.length, text: async () => cfgJson }]
+        });
+        fileInput.dispatchEvent(new h.w.Event('change'));
+        await flush();
+
+        const retriedScript = h.w.document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+        expect(retriedScript).toBeTruthy();
+        expect(retriedScript).not.toBe(h.googleScript);
+        retriedScript.dispatchEvent(new h.w.Event('load'));
+        expect(h.$('connect-classroom').disabled).toBe(false);
+    });
 });

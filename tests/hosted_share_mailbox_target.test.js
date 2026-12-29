@@ -52,11 +52,18 @@ function refreshHarness(shares, mbConfig) {
   const refresh = new Function(...Object.keys(deps), section('  const refreshAssignmentCenter = useCallback(async () => {', '  useEffect(() => {') + '\nreturn refreshAssignmentCenter;')(...Object.values(deps));
   return { refresh, call, get status() { return status; }, get refreshing() { return refreshing; } };
 }
-function exportTarget(shares) {
-  // Deliberately no mbConfig binding: a portable return target must come from
-  // the saved URL even after the current mailbox is forgotten or changed.
-  return new Function('recentQrShares', '_alloResolveHostedShareMailbox',
-    section('    const _hostedSubmitShare', '    const cfgBase') + '\nreturn _mailboxSubmitTarget;')(shares, helpers().resolve);
+const resources = [{ id: 'first', type: 'quiz' }, { id: 'second', type: 'glossary' }];
+const classA = { classId: 'class-A', submissionKey: { classId: 'class-A', publicJwk: { kty: 'AKP', alg: 'X-Wing', pub: 'Q'.repeat(1622) } } };
+const connected = { url: BOX_A, admin: ADMIN_A, v: 36, driveVerified: true };
+const routingSource = section('const alloSafeRosterLearnerId =', 'const alloSanitizeRosterIdentityHistory =')
+  + section('const alloStableAssignmentId =', '// Live Adventure is a small presentation-state channel');
+const { bind, match, assignment } = new Function('_alloCleanMailboxUrl', '_alloResolveHostedShareMailbox',
+  routingSource + '\nreturn { bind: _alloMailboxReturnBinding, match: _alloMatchExportMailbox, assignment: alloStableAssignmentId };')(helpers().clean, helpers().resolve);
+function hosted(changes = {}) {
+  return savedShare({ returnBinding: { ...bind(resources, classA), packId: PACK_A }, ...changes });
+}
+function exportTarget(shares, overrides = {}) {
+  return match(resources, classA.classId, assignment(resources), { rosterKey: classA, recentQrShares: shares, connection: connected, ...overrides });
 }
 
 describe('saved hosted-share mailbox capability', () => {
@@ -206,22 +213,128 @@ describe('actual teacher-panel target memo', () => {
   });
 });
 
-describe('actual portable export target', () => {
-  it('uses the saved link endpoint and pack capability without requiring a current mailbox', () => {
-    const share = savedShare();
-    expect(exportTarget([share])).toEqual({ url: BOX_A, id: PACK_A, k: KEY_A, expiresAt: share.expiresAt });
+describe('portable homework return routing', () => {
+  it('exports only the exact active share and no teacher credentials', () => {
+    const share = hosted(), next = { createdAt: '2098-01-01T00:00:00Z' };
+    const unrelated = hosted({ ...next, returnBinding: { ...share.returnBinding, classId: 'class-B' } });
+    const anotherBox = hosted({ ...next, url: link({ u: BOX_B, id: PACK_B, k: KEY_B }), packId: PACK_B, packSecret: KEY_B,
+      returnBinding: { ...share.returnBinding, packId: PACK_B } });
+    const otherTask = hosted({ ...next, returnBinding: { ...bind(resources.slice(1), classA), packId: PACK_A } });
+    expect(exportTarget([unrelated, anotherBox, otherTask])).toBeNull();
+    expect(exportTarget([unrelated, anotherBox, otherTask, share])).toEqual({ url: BOX_A, id: PACK_A, k: KEY_A, expiresAt: share.expiresAt });
   });
 
-  it('ignores a newer malformed target and selects the newest valid saved capability', () => {
-    const valid = savedShare();
-    const invalid = savedShare({ url: 'https://student.example.invalid/?allo_mbp=broken', createdAt: '2098-01-01T00:00:00Z' });
-    expect(exportTarget([valid, invalid])).toEqual({ url: BOX_A, id: PACK_A, k: KEY_A, expiresAt: valid.expiresAt });
-  });
-
-  it('does not export mismatched URL metadata, revoked, or expired capabilities', () => {
-    for (const share of [savedShare({ packSecret: KEY_B }), savedShare({ revokedAt: '2026-09-20T00:00:00Z' }), savedShare({ expiresAt: '2000-01-01T00:00:00Z' })]) {
-      expect(exportTarget([share])).toBeNull();
+  it('requires a verified Full mailbox even when a saved link is valid', () => {
+    for (const connection of [null, { ...connected, url: BOX_B }, { ...connected, admin: '' }, { ...connected, driveVerified: false },
+        { ...connected, admin: 'lite1_test' }, { url: BOX_A, admin: ADMIN_A }]) {
+      expect(exportTarget([hosted()], { connection })).toBeNull();
     }
+  });
+
+  it('keeps the encrypted file route when two current packs match', () => {
+    const first = hosted(), second = hosted({ url: link({ u: BOX_A, id: PACK_B, k: KEY_B }), packId: PACK_B, packSecret: KEY_B,
+      returnBinding: { ...first.returnBinding, packId: PACK_B } });
+    expect(exportTarget([first, second])).toBeNull();
+    expect(exportTarget([first, { ...second, revokedAt: '2026-04-01' }])).toMatchObject({ id: PACK_A });
+  });
+
+  it('rejects legacy, expired, revoked, malformed and inconsistent records', () => {
+    const saved = hosted().returnBinding;
+    for (const record of [savedShare(), null, hosted({ packSecret: KEY_B }), hosted({ packSecret: undefined }), hosted({ revokedAt: '2026-09-20T00:00:00Z' }),
+      hosted({ expiresAt: '2000-01-01T00:00:00Z' }), hosted({ expiresAt: '' }), hosted({ expiresAt: 'unknown' }), hosted({ url: 'invalid' }),
+      hosted({ returnBinding: { ...saved, packId: PACK_B } }), hosted({ returnBinding: { ...saved, resourceIds: ['second', 'first'] } })]) {
+      expect(exportTarget([record])).toBeNull();
+    }
+  });
+
+  it('checks actual class, public key, assignment and ordered list even if an old ID is supplied', () => {
+    const rotated = { ...classA, submissionKey: { ...classA.submissionKey, publicJwk: { ...classA.submissionKey.publicJwk, pub: 'R'.repeat(1622) } } };
+    const changed = { ...classA, classId: 'class-B' };
+    const context = { rosterKey: classA, recentQrShares: [hosted()], connection: connected };
+    for (const rosterKey of [null, changed, rotated, { classId: 'class-A' }]) expect(exportTarget([hosted()], { rosterKey })).toBeNull();
+    for (const items of [[], [{}], [resources[0], resources[0]], [...resources].reverse(), resources.slice(1)]) {
+      expect(match(items, classA.classId, assignment(resources), context)).toBeNull();
+    }
+    expect(match(resources, 'class-B', assignment(resources), context)).toBeNull();
+    expect(match(resources, classA.classId, 'unrelated', context)).toBeNull();
+  });
+
+  it('checks the compiled document and a deferred Builder export against the current tab', () => {
+    loadAlloModule('doc_pipeline_module.js');
+    loadAlloModule('export_handlers_module.js');
+    const pipeline = window.AlloModules.createDocPipeline({
+      callGemini: async () => '{}', callGeminiVision: async () => '{}', callImagen: async () => null,
+      addToast: () => {}, t: k => k, isRtlLang: () => false, updateExportPreview: () => {}, getDefaultTitle: () => 'Practice', state: {},
+    });
+    const live = { current: null };
+    const lesson = resources.map((x, i) => ({ id: x.id, type: 'simplified', title: 'Practice ' + i, data: 'Schoolwork' }));
+    const render = (overrides = {}) => {
+      const env = {
+        React: { useRef: () => live }, mbConfig: connected, isTeacherMode: true, isIndependentMode: false, isParentMode: false, mbBusy: false,
+        rosterKey: classA, recentQrShares: [hosted()], getBuilderExportableHistory: () => lesson,
+        sourceTopic: 'Practice', generatedContent: null, exportPreviewSource: 'history', _builderDraftRestoreRef: { current: true },
+        exportPreviewMode: 'html', exportConfig: {}, studentResponses: {}, activeResponseId: null, stickers: [], stickersMapRef: { current: {} },
+        _alloCleanMailboxUrl: helpers().clean, _alloResolveHostedShareMailbox: helpers().resolve,
+        generateFullPackHTML: (...args) => pipeline.generateFullPackHTML(...args), ...overrides,
+      };
+      return new Function(...Object.keys(env), routingSource +
+        section('  const _exportReturnRef =', '  const getSlidesPreviewHTML =') +
+        '\nreturn { getExportPreviewHTML, verifyBuilderReturn };')(...Object.values(env));
+    };
+    const job = render();
+    const html = job.getExportPreviewHTML();
+    const original = new DOMParser().parseFromString(html, 'text/html').documentElement;
+    expect(html).not.toContain(ADMIN_A);
+    const target = original.querySelector('#alloflow-mailbox-target');
+    expect(JSON.parse(target.textContent)).toEqual(exportTarget([hosted()]));
+    expect(job.verifyBuilderReturn(original)).toBe(true);
+    expect(original.contains(target)).toBe(true);
+
+    for (const next of [{ mbConfig: null }, { mbConfig: { ...connected, url: BOX_B } }, { recentQrShares: [] },
+      { recentQrShares: [hosted({ revokedAt: '2026-01-02' })] }, { isTeacherMode: false }]) {
+      render(next);
+      const copy = original.cloneNode(true);
+      expect(job.verifyBuilderReturn(copy)).toBe(true);
+      expect(copy.querySelector('#alloflow-mailbox-target')).toBeNull();
+      expect(copy.querySelector('#alloflow-class-public-key')).not.toBeNull();
+      expect(copy.querySelector('#alloflow-save-submission-btn')).not.toBeNull();
+    }
+    render({ getBuilderExportableHistory: () => lesson.slice(1) });
+    expect(() => job.verifyBuilderReturn(original.cloneNode(true))).toThrow();
+    render({ rosterKey: { classId: 'class-B', submissionKey: { ...classA.submissionKey, classId: 'class-B' } } });
+    expect(() => job.verifyBuilderReturn(original.cloneNode(true))).toThrow();
+    render();
+    expect(job.verifyBuilderReturn(original)).toBe(true);
+  });
+
+  it('binds the actual prepared pack before setup and keeps the association outside uploads and URLs', async () => {
+    loadAlloModule('shared_activity_module.js');
+    const opened = [], uploaded = [];
+    const env = {
+      useCallback: fn => fn, t: () => '', clearPendingMailboxShare: vi.fn(), mbHostRequestGenerationRef: { current: 1 },
+      mbPendingHostRequestRef: { current: null }, setPendingMailboxShare: vi.fn(), addToast: vi.fn(), warnLog: vi.fn(),
+      setMbBusy: vi.fn(), copyToClipboard: vi.fn(), openQrShareModal: x => opened.push(x), mbConfig: connected,
+      _alloSharedActivityModule: () => window.AlloModules.SharedActivity, _alloMailboxCall: async (_url, message) => uploaded.push(message),
+      _alloRandomToken: () => KEY_A, _alloSplitPackChunks: encoded => [encoded], _buildAlloMailboxEntryUrl: (_name, payload) => link(payload),
+      _alloSerializeResourceForStudentPack: item => item.hidden ? null : { id: item.id, type: item.type },
+      resolveAssignmentResources: () => [resources[0], { id: 'excluded', hidden: true }, resources[1]],
+      stripUndefined: x => x, studentAiPolicyForShare: 'off', studentProjectSettings: {}, homeworkExpiryDays: 7,
+      sharedAssignmentActivity: null, sourceTopic: 'Quiz', generatedContent: null, generateUUID: () => PACK_A.slice(3),
+      _alloEncodeAlloPack: async text => text, rosterKey: classA, _alloMailboxReturnBinding: bind,
+    };
+    const build = section('  const buildAssignmentPackEncoded = useCallback(', '  // Latest-ref to the mailbox-host callback');
+    const publish = section('  const hostPackOnMailbox = useCallback(', '  useEffect(() => { hostPackOnMailboxRef.current');
+    const make = () => new Function(...Object.keys(env), build + publish + '\nreturn { buildAssignmentPackEncoded, hostPackOnMailbox };')(...Object.values(env));
+    const preparedPack = await make().buildAssignmentPackEncoded();
+    env.rosterKey = null;
+    await make().hostPackOnMailbox(null, { preparedPack });
+    expect(uploaded).toHaveLength(1);
+    expect(JSON.parse(uploaded[0].data).resources.map(x => x.id)).toEqual(['first', 'second']);
+    expect(opened).toHaveLength(1);
+    expect(JSON.stringify(uploaded)).not.toMatch(/returnBinding|class-A|publicKey|QQQQQ/);
+    expect(helpers().read('allo_mbp', opened[0].url)).not.toHaveProperty('returnBinding');
+    expect(opened[0].returnBinding).toEqual({ ...bind(resources, classA), packId: PACK_A });
+    expect(exportTarget(opened)).toMatchObject({ url: BOX_A, id: PACK_A, k: KEY_A });
   });
 });
 

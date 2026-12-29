@@ -17,6 +17,38 @@
   var RECHECK_GAP = 2;
   var MAX_PROBLEMS = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var OKABE_ITO = {
+    blue: '#0072B2',
+    orange: '#E69F00',
+    vermillion: '#D55E00',
+    green: '#009E73',
+    sky: '#56B4E9',
+    purple: '#CC79A7'
+  };
+
+  function isCvdActive(doc, opts) {
+    if (opts && typeof opts.cvdPalette === 'boolean') return opts.cvdPalette;
+    return !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-cvd-palette') === 'okabe-ito');
+  }
+
+  function prefersReducedMotion(win) {
+    try {
+      return !!(win && typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(win, node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion(win) ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
 
   var PRESETS = [
     {
@@ -234,6 +266,7 @@
     var o = opts || {};
     var showJumps = stage === 'jumps';
     var revealAnswer = !!o.revealAnswer;
+    var cvd = isCvdActive(doc, o);
     var W = 640, H = 248;
 
     var minV = Math.min(prob.start100, prob.end100, prob.isInteger ? 0 : prob.start100);
@@ -248,18 +281,21 @@
       return lx1 + ((v100 - lo) / (hi - lo)) * (lx2 - lx1);
     }
 
-    var svg = svgEl(doc, 'svg', {
+    var svgAttrs = {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'nl-visual-svg',
       role: 'img',
       'aria-label': 'Open number line for ' + prob.expr + (showJumps ? ' showing directional jump arcs' : '')
-    });
+    };
+    if (cvd) svgAttrs['data-cvd-palette'] = 'okabe-ito';
+    var svg = svgEl(doc, 'svg', svgAttrs);
 
-    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: cvd ? OKABE_ITO.blue : '#cbd5e1', 'stroke-width': cvd ? 2 : 1.5 }));
 
     // Direction cue badge at top
     var dirTxt = prob.op === 'add' ? 'Adding → move RIGHT along the number line' : 'Subtracting ← move LEFT along the number line';
-    if (!o.independent) svg.appendChild(svgEl(doc, 'text', { x: W / 2, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: prob.op === 'add' ? '#047857' : '#b91c1c' }, dirTxt));
+    var dirColor = cvd ? (prob.op === 'add' ? OKABE_ITO.blue : OKABE_ITO.vermillion) : (prob.op === 'add' ? '#047857' : '#b91c1c');
+    if (!o.independent) svg.appendChild(svgEl(doc, 'text', { x: W / 2, y: 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: dirColor }, dirTxt));
 
     // Main horizontal axis with left/right arrowheads
     svg.appendChild(svgEl(doc, 'line', { x1: lx1 - 12, y1: ly, x2: lx2 + 12, y2: ly, stroke: '#0f172a', 'stroke-width': 3 }));
@@ -269,20 +305,20 @@
     // Highlight Zero benchmark whenever 0 lies on the line!
     if (!o.independent && lo < 0 && hi > 0) {
       var zx = xOf(0);
-      svg.appendChild(svgEl(doc, 'line', { x1: zx.toFixed(1), y1: ly - 64, x2: zx.toFixed(1), y2: ly + 14, stroke: '#d97706', 'stroke-width': 2.2, 'stroke-dasharray': '5 3' }));
-      svg.appendChild(svgEl(doc, 'rect', { x: (zx - 14).toFixed(1), y: ly + 18, width: 28, height: 22, rx: 6, fill: '#fef3c7', stroke: '#d97706', 'stroke-width': 1.2 }));
-      svg.appendChild(svgEl(doc, 'text', { x: zx.toFixed(1), y: ly + 33, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 900, fill: '#78350f' }, '0'));
+      svg.appendChild(svgEl(doc, 'line', { x1: zx.toFixed(1), y1: ly - 64, x2: zx.toFixed(1), y2: ly + 14, stroke: cvd ? OKABE_ITO.orange : '#d97706', 'stroke-width': cvd ? 2.6 : 2.2, 'stroke-dasharray': '5 3' }));
+      svg.appendChild(svgEl(doc, 'rect', { x: (zx - 14).toFixed(1), y: ly + 18, width: 28, height: 22, rx: 6, fill: cvd ? '#FFF4D6' : '#fef3c7', stroke: cvd ? OKABE_ITO.orange : '#d97706', 'stroke-width': cvd ? 1.8 : 1.2 }));
+      svg.appendChild(svgEl(doc, 'text', { x: zx.toFixed(1), y: ly + 33, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 900, fill: cvd ? '#111111' : '#78350f' }, '0'));
     }
 
     // Start marker
     var sx = o.independent ? W / 2 : xOf(prob.start100);
-    svg.appendChild(svgEl(doc, 'circle', { cx: sx.toFixed(1), cy: ly, r: 6.5, fill: '#124e45', stroke: '#ffffff', 'stroke-width': 2 }));
-    svg.appendChild(svgEl(doc, 'text', { x: sx.toFixed(1), y: ly + 26, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 900, fill: '#124e45' }, fmt100(prob.start100)));
+    svg.appendChild(svgEl(doc, 'circle', { cx: sx.toFixed(1), cy: ly, r: 6.5, fill: cvd ? OKABE_ITO.blue : '#124e45', stroke: '#ffffff', 'stroke-width': 2 }));
+    svg.appendChild(svgEl(doc, 'text', { x: sx.toFixed(1), y: ly + 26, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 900, fill: cvd ? OKABE_ITO.blue : '#124e45' }, fmt100(prob.start100)));
     svg.appendChild(svgEl(doc, 'text', { x: sx.toFixed(1), y: ly + 42, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#475569' }, 'Start'));
 
     if (o.independent) return svg;
     if (showJumps && prob.jumps.length) {
-      var arcColor = prob.op === 'add' ? '#047857' : '#b91c1c';
+      var arcColor = dirColor;
       prob.jumps.forEach(function (j, idx) {
         var xA = xOf(j.from100);
         var xB = xOf(j.to100);
@@ -291,7 +327,12 @@
         var arcH = Math.max(38, Math.min(72, spanPx * 0.32 + 28));
         var ctrlY = ly - arcH;
         var d = 'M ' + xA.toFixed(1) + ' ' + (ly - 4) + ' Q ' + mid.toFixed(1) + ' ' + ctrlY.toFixed(1) + ' ' + xB.toFixed(1) + ' ' + (ly - 4);
-        svg.appendChild(svgEl(doc, 'path', { d: d, fill: 'none', stroke: arcColor, 'stroke-width': 3 }));
+        var pathAttrs = { d: d, fill: 'none', stroke: arcColor, 'stroke-width': cvd ? 3.4 : 3 };
+        if (cvd) {
+          if (prob.op === 'sub') pathAttrs['stroke-dasharray'] = '7 3';
+          else if (idx % 2 === 1) pathAttrs['stroke-dasharray'] = '10 2.5';
+        }
+        svg.appendChild(svgEl(doc, 'path', pathAttrs));
 
         // Jump delta pill at peak
         var labelY = ly - arcH * 0.56 - 10;
@@ -299,7 +340,16 @@
 
         // Landing dot & label
         var isLast = idx === prob.jumps.length - 1;
-        svg.appendChild(svgEl(doc, 'circle', { cx: xB.toFixed(1), cy: ly, r: isLast ? 6.5 : 5, fill: isLast ? (revealAnswer ? '#047857' : '#1d4ed8') : arcColor }));
+        var dotFill = cvd
+          ? (isLast ? (revealAnswer ? OKABE_ITO.green : OKABE_ITO.purple) : arcColor)
+          : (isLast ? (revealAnswer ? '#047857' : '#1d4ed8') : arcColor);
+        var dotAttrs = { cx: xB.toFixed(1), cy: ly, r: isLast ? 6.5 : 5, fill: dotFill };
+        if (cvd && isLast) {
+          dotAttrs.stroke = '#0f172a';
+          dotAttrs['stroke-width'] = 2;
+          if (!revealAnswer) dotAttrs['stroke-dasharray'] = '3 1.5';
+        }
+        svg.appendChild(svgEl(doc, 'circle', dotAttrs));
         if (!(j.to100 === 0 && lo < 0 && hi > 0)) {
           var tickText = (isLast && !revealAnswer) ? '?' : fmt100(j.to100);
           svg.appendChild(svgEl(doc, 'text', { x: xB.toFixed(1), y: ly + 26, 'text-anchor': 'middle', 'font-size': isLast ? 15 : 13.5, 'font-weight': 900, fill: isLast ? '#0f172a' : '#334155' }, tickText));
@@ -316,15 +366,24 @@
         ? ('Follow the jump arcs (' + prob.jumps.map(function (j) { return j.label; }).join(', ') + ') to find the landing point ?')
         : ('Starting at ' + fmt100(prob.start100) + '  |  Press V to animate landmark jumps'));
 
-    svg.appendChild(svgEl(doc, 'rect', {
+    var bFill = cvd
+      ? (revealAnswer ? '#D6F5EB' : (showJumps ? '#E6F4FA' : '#FFF4D6'))
+      : (revealAnswer ? '#d1fae5' : (showJumps ? '#e0f2fe' : '#fef3c7'));
+    var bStroke = cvd
+      ? (revealAnswer ? OKABE_ITO.green : (showJumps ? OKABE_ITO.blue : OKABE_ITO.orange))
+      : (revealAnswer ? '#047857' : (showJumps ? '#0284c7' : '#d97706'));
+    var bText = cvd
+      ? (revealAnswer ? '#004D38' : (showJumps ? '#003B5C' : '#5C3800'))
+      : (revealAnswer ? '#065f46' : (showJumps ? '#0c4a6e' : '#78350f'));
+    var bannerAttrs = {
       x: 16, y: H - 36, width: W - 32, height: 26, rx: 7,
-      fill: revealAnswer ? '#d1fae5' : (showJumps ? '#e0f2fe' : '#fef3c7'),
-      stroke: revealAnswer ? '#047857' : (showJumps ? '#0284c7' : '#d97706'),
-      'stroke-width': 1.2
-    }));
+      fill: bFill, stroke: bStroke, 'stroke-width': cvd ? 1.8 : 1.2
+    };
+    if (cvd && !revealAnswer) bannerAttrs['stroke-dasharray'] = '5 2';
+    svg.appendChild(svgEl(doc, 'rect', bannerAttrs));
     svg.appendChild(svgEl(doc, 'text', {
       x: W / 2, y: H - 19, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700,
-      fill: revealAnswer ? '#065f46' : (showJumps ? '#0c4a6e' : '#78350f')
+      fill: bText
     }, bannerText));
 
     return svg;
@@ -511,6 +570,7 @@
     var list = Array.isArray(problems) ? problems : [];
     var title = cleanStr(o.title || 'Open Number Line Worksheet', 100);
     var learners = parseLearnerCodes(o.learners).join(', ');
+    var useCvd = !!o.cvdPalette;
 
     var cards = list.map(function (p, i) {
       return '<div class="card">' +
@@ -524,17 +584,30 @@
       return '<li><strong>' + (i + 1) + '. ' + escHtml(p.equation) + '</strong> — ' + escHtml(p.jumpsText) + '</li>';
     }).join('\n');
 
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    var cvdCss = useCvd
+      ? ':root[data-cvd-palette="okabe-ito"]{--cvd-blue:#0072B2;--cvd-orange:#E69F00;--cvd-vermillion:#D55E00;--cvd-green:#009E73;--cvd-sky:#56B4E9;--cvd-purple:#CC79A7}' +
+        ':root[data-cvd-palette="okabe-ito"] :focus-visible{outline:3px solid #0072B2;outline-offset:2px}' +
+        ':root[data-cvd-palette="okabe-ito"] .card{border:2px solid #0072B2}' +
+        ':root[data-cvd-palette="okabe-ito"] .rule{border-bottom:2.5px dashed #D55E00}' +
+        ':root[data-cvd-palette="okabe-ito"] .arrow{color:#0072B2}' +
+        ':root[data-cvd-palette="okabe-ito"] .key{border-top:2px dashed #009E73}'
+      : '';
+
+    return '<!doctype html>\n<html lang="en"' + (useCvd ? ' data-cvd-palette="okabe-ito"' : '') + '>\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
       '<title>' + escHtml(title) + '</title>\n' +
-      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      '<style>:root{color-scheme:light}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;background:#fff;margin:20px auto;max-width:780px;line-height:1.45}' +
       'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.9rem;color:#333;margin:0 0 14px}' +
       '.card{border:1.5px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:14px;page-break-inside:avoid}' +
       '.prob{margin:0 0 8px}.eq{font-size:1.25rem;font-weight:800}.tag{font-size:.85rem;color:#333}' +
       '.line-box{display:flex;align-items:flex-end;gap:4px;height:66px;margin:4px 0 8px}.rule{flex:1;border-bottom:2.2px solid #111;margin-bottom:6px}.arrow{font-weight:900;font-size:1.15rem}' +
       '.q{margin:0;font-size:.9rem;color:#333}.key{margin-top:24px;border-top:2px dashed #333;padding-top:12px;page-break-before:always}ol{padding-left:1.3rem}' +
-      '@media print{body{margin:10px}}</style>\n' +
+      ':focus-visible{outline:3px solid #124e45;outline-offset:2px}' +
+      cvdCss +
+      '@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (forced-colors:active){body,table,th,td,article,section,div{background:Canvas;color:CanvasText;border-color:CanvasText}}' +
+      '@media print{body{margin:10px;color:#000;background:#fff}th,td,article,section,div{border-color:#000;background:#fff;color:#000}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
       '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Adding moves right (&rarr;); subtracting moves left (&larr;).</p>\n' +
@@ -573,6 +646,64 @@
     var activeTitle = PRESETS[0].title;
     var waitTimer = null;
     var pendingGroupMarks = {};
+    var cvdPalette = isCvdActive(doc);
+
+    function ensureSrStatus() {
+      var node = $('nl-sr-status');
+      if (!node && doc && doc.body) {
+        node = doc.createElement('div');
+        node.id = 'nl-sr-status';
+        node.className = 'sr-only';
+        node.setAttribute('role', 'status');
+        node.setAttribute('aria-live', 'polite');
+        node.setAttribute('aria-atomic', 'true');
+        doc.body.appendChild(node);
+      }
+      return node;
+    }
+
+    function announce(msg) {
+      var text = msg == null ? '' : String(msg);
+      var sr = ensureSrStatus();
+      if (sr) sr.textContent = text;
+    }
+
+    function applyCvdPalette(on) {
+      cvdPalette = !!on;
+      if (doc && doc.documentElement) {
+        if (cvdPalette) doc.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+        else doc.documentElement.removeAttribute('data-cvd-palette');
+      }
+      var btn = $('nl-cvd-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+        btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      }
+    }
+
+    function mountCvdToggle() {
+      if ($('nl-cvd-toggle')) return $('nl-cvd-toggle');
+      var host = ($('nl-board-toggle') && $('nl-board-toggle').parentNode) || $('nl-setup');
+      if (!host) return null;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.id = 'nl-cvd-toggle';
+      btn.setAttribute('data-cvd-toggle', '1');
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On (C)' : 'Colorblind palette (C)';
+      btn.addEventListener('click', function () {
+        applyCvdPalette(!cvdPalette);
+        if (session && !session.done()) renderLive();
+        announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+      });
+      host.appendChild(btn);
+      applyCvdPalette(cvdPalette);
+      return btn;
+    }
+
+    ensureSrStatus();
+    mountCvdToggle();
 
     PRESETS.forEach(function (p) {
       var opt = doc.createElement('option');
@@ -657,7 +788,10 @@
     }
 
     presetSel.addEventListener('change', function () {
-      if (presetSel.value !== '__custom__') applyPreset(presetSel.value);
+      if (presetSel.value !== '__custom__') {
+        applyPreset(presetSel.value);
+        announce('Loaded preset: ' + activeTitle + '.');
+      }
     });
     $('nl-problems').addEventListener('input', function () {
       presetSel.value = '__custom__';
@@ -683,6 +817,7 @@
         $('nl-problems').value = res.lines.join('\n');
         $('nl-problems').dispatchEvent(new win.Event('input', { bubbles: true }));
         if ($('nl-gen-status')) $('nl-gen-status').textContent = 'Built: ' + res.summary;
+        announce('Built custom number-line problems: ' + res.summary);
       };
       $('nl-gen-build').addEventListener('click', function () { nlGenSeed = 20261218; runNlGen(false); });
       $('nl-gen-next').addEventListener('click', function () { runNlGen(true); });
@@ -873,8 +1008,10 @@
 
       $('nl-live').hidden = true;
       $('nl-done').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('nl-done'), { block: 'start' });
       var total = lastSummary.outcomes.length;
       $('nl-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' number-line problem' : ' number-line problems') + ' (' + activeTitle + '). Save the CSV for Add up results, print the open number-line worksheet, or launch Google Form Builder.';
+      announce('Open number-line lesson complete. Taught ' + total + (total === 1 ? ' problem.' : ' problems.'));
       var stats = $('nl-stats');
       stats.replaceChildren();
       [
@@ -924,15 +1061,18 @@
       $('nl-done').hidden = true;
       $('nl-live').hidden = false;
       renderLive();
+      scrollIntoViewRespectingMotion(win, $('nl-live'), { block: 'start' });
+      announce('Started live open number-line lesson: ' + activeTitle + '.');
     });
 
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parseNumberLineLines($('nl-problems').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
-      var html = buildNumberLineWorksheetHtml(entries, { title: activeTitle, learners: $('nl-learner').value });
+      var html = buildNumberLineWorksheetHtml(entries, { title: activeTitle, learners: $('nl-learner').value, cvdPalette: cvdPalette });
       var name = 'Packets-open-number-line-worksheet-' + todayIso() + '.html';
       downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (printable open number-line worksheet & key).';
+      announce('Downloaded printable open number-line worksheet ' + name + '.');
     }
     $('nl-print-sheet').addEventListener('click', function () { downloadSheet(null, $('nl-setup-status')); });
     $('nl-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('nl-done-status')); });
@@ -985,28 +1125,70 @@
       copyOrDownloadFormLines(doc, win, buildNumberLineFormLines(list), list.length, $('nl-done-status'));
     });
 
-    $('nl-toggle-jumps').addEventListener('click', function () { if (session) { session.toggleJumps(); renderLive(); } });
-    $('nl-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
-    $('nl-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
-    $('nl-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
-    $('nl-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('nl-toggle-jumps').addEventListener('click', function () {
+      if (!session) return;
+      var shown = session.toggleJumps();
+      renderLive();
+      announce(shown ? 'Showing landmark jump arcs.' : 'Hiding jump arcs.');
+    });
+    $('nl-next-phase').addEventListener('click', function () {
+      if (!session) return;
+      var nextPh = session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Moved to ' + (nextPh === 'jumps' ? 'Step 2: Trace landmark jump arcs.' : (nextPh === 'check' ? 'Step 3: Sketch jumps and land.' : 'next step.')));
+    });
+    $('nl-reveal').addEventListener('click', function () {
+      if (!session) return;
+      session.reveal();
+      var cur = session.current();
+      renderLive();
+      announce(cur && cur.entry ? ('Revealed landing point: ' + cur.entry.equation + '.') : 'Revealed landing point.');
+    });
+    $('nl-got-it').addEventListener('click', function () {
+      if (!session) return;
+      session.mark(true);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Got it.');
+    });
+    $('nl-not-yet').addEventListener('click', function () {
+      if (!session) return;
+      session.mark(false);
+      resetGroupMarks();
+      renderLive();
+      announce('Marked Not yet. Review jump arcs.');
+    });
     $('nl-save-group-turn').addEventListener('click', function () {
       if (!session) return;
-      session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+      session.markGroup(pendingGroupMarks);
+      resetGroupMarks();
+      renderLive();
+      announce('Recorded small-group marks.');
     });
-    $('nl-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('nl-fix-continue').addEventListener('click', function () {
+      if (!session) return;
+      session.advancePhase();
+      resetGroupMarks();
+      renderLive();
+      announce('Continuing to next problem.');
+    });
     if ($('nl-undo')) {
       $('nl-undo').addEventListener('click', function () {
-        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); }
       });
     }
     $('nl-finish-early').addEventListener('click', function () { if (session) finishSession(); });
     $('nl-cancel').addEventListener('click', function () {
       stopWaitTimer(); doc.body.classList.remove('nl-board-mode');
       $('nl-live').hidden = true; $('nl-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('nl-setup'), { block: 'start' });
+      announce('Returned to number-line setup.');
     });
     $('nl-teach-again').addEventListener('click', function () {
       $('nl-done').hidden = true; $('nl-setup').hidden = false;
+      scrollIntoViewRespectingMotion(win, $('nl-setup'), { block: 'start' });
+      announce('Ready to choose another number-line deck.');
     });
     if ($('nl-reteach-missed')) {
       $('nl-reteach-missed').addEventListener('click', function () {
@@ -1025,44 +1207,88 @@
         $('nl-setup').hidden = true;
         $('nl-live').hidden = false;
         renderLive();
+        scrollIntoViewRespectingMotion(win, $('nl-live'), { block: 'start' });
+        announce('Started re-teach session for ' + missedEntries.length + ' missed problem(s).');
       });
     }
     CORE.mountShortcutToggle(doc, $('nl-board-toggle') && $('nl-board-toggle').parentNode, { toggleId: 'nl-board-toggle' });
     $('nl-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('nl-board-mode');
       $('nl-board-toggle').setAttribute('aria-pressed', String(on));
+      announce(on ? 'Board mode turned on.' : 'Board mode turned off.');
     });
     if ($('nl-text-size')) {
       $('nl-text-size').addEventListener('click', function () {
         var on = doc.body.classList.toggle('nl-text-lg');
         $('nl-text-size').setAttribute('aria-pressed', String(on));
         $('nl-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+        announce(on ? 'Larger text turned on.' : 'Normal text restored.');
       });
     }
 
+    function navigateControlGroup(tgt, key) {
+      if (!tgt || typeof tgt.closest !== 'function') return false;
+      var group = tgt.closest('.nl-board-tools, .nl-controls, #nl-group-marks');
+      if (!group || typeof group.querySelectorAll !== 'function') return false;
+      var items = Array.prototype.filter.call(group.querySelectorAll('button, a[href]'), function (el) {
+        return el && !el.hidden && !el.disabled && !el.closest('[hidden]');
+      });
+      var idx = items.indexOf(tgt);
+      if (idx < 0 || items.length < 2) return false;
+      var nextIdx = idx;
+      if (key === 'arrowright') nextIdx = (idx + 1) % items.length;
+      else if (key === 'arrowleft') nextIdx = (idx - 1 + items.length) % items.length;
+      else if (key === 'home') nextIdx = 0;
+      else if (key === 'end') nextIdx = items.length - 1;
+      else return false;
+      if (items[nextIdx] && typeof items[nextIdx].focus === 'function') items[nextIdx].focus();
+      return true;
+    }
+
     doc.addEventListener('keydown', function (ev) {
-      if ($('nl-live').hidden || !session) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var tgt = ev.target;
       var tag = tgt && tgt.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
-      var ph = session.phase();
+
       if (k === 'escape' && doc.body.classList.contains('nl-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'nl-board-toggle' }); return; }
+      if (k === 'escape') {
+        var openDetails = (tgt && typeof tgt.closest === 'function' && tgt.closest('details[open]')) || doc.querySelector('details[open]');
+        if (openDetails) {
+          ev.preventDefault();
+          openDetails.open = false;
+          var sumEl = openDetails.querySelector('summary');
+          if (sumEl && typeof sumEl.focus === 'function') { try { sumEl.focus(); } catch (_) {} }
+          announce('Closed panel.');
+          return;
+        }
+        return;
+      }
+
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+
+      if (k === 'arrowright' || k === 'arrowleft' || k === 'home' || k === 'end') {
+        if (navigateControlGroup(tgt, k)) { ev.preventDefault(); return; }
+      }
+
+      if ($('nl-live').hidden || !session) return;
+      var ph = session.phase();
       if (CORE.isSingleKeyDisabled(doc)) return;
       if (k === 'a' && $('nl-text-size')) { ev.preventDefault(); $('nl-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('nl-board-toggle').click(); return; }
-      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
-      if (k === 'v' && (ph === 'predict' || ph === 'jumps' || ph === 'check')) { ev.preventDefault(); session.toggleJumps(); renderLive(); return; }
+      if (k === 'c' && $('nl-cvd-toggle')) { ev.preventDefault(); $('nl-cvd-toggle').click(); return; }
+      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); } return; }
+      if (k === 'v' && (ph === 'predict' || ph === 'jumps' || ph === 'check')) { ev.preventDefault(); $('nl-toggle-jumps').click(); return; }
       if (k === ' ' || k === 'enter') {
         if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
-        if (ph === 'predict' || ph === 'jumps' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+        if (ph === 'predict' || ph === 'jumps') { ev.preventDefault(); $('nl-next-phase').click(); }
+        else if (ph === 'fix') { ev.preventDefault(); $('nl-fix-continue').click(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
-        ev.preventDefault(); session.reveal(); renderLive();
+        ev.preventDefault(); $('nl-reveal').click();
       } else if (k === 'g' && ph === 'check') {
-        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('nl-got-it').click();
       } else if (k === 'n' && ph === 'check') {
-        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+        ev.preventDefault(); $('nl-not-yet').click();
       }
     });
 
@@ -1072,6 +1298,7 @@
       var name = 'Packets-open-number-line-' + todayIso() + '.csv';
       downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
       $('nl-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+      announce('Saved number-line results CSV ' + name + '.');
     });
     $('nl-open-results').addEventListener('click', function () {
       if (!lastSummary) return;

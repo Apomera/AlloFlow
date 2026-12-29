@@ -3164,6 +3164,34 @@
         h('span', { key: 'hint', 'aria-hidden': 'true', style: { opacity: 0.75 } }, props.orbitHintText)));
   }
 
+  function ArcCitySheetExportBar(p) {
+    var R = p.React;
+    var st = R.useState(false);
+    var mounted = st[0];
+    var setMounted = st[1];
+    R.useEffect(function () { setMounted(true); }, []);
+    if (!mounted) return null;
+    var btnStyle = p.isContrast
+      ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+      : (p.isDark
+        ? { background: '#3b0764', color: '#fae8ff', border: '1px solid #e879f9', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }
+        : { background: '#fdf4ff', color: '#86198f', border: '1px solid #c026d3', borderRadius: 10, minHeight: 44, padding: '8px 14px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 });
+    return R.createElement('div', {
+      'data-arccity-sheet-bar': '1',
+      style: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, padding: '8px 4px', marginTop: 8, flexWrap: 'wrap' }
+    },
+      R.createElement('button', {
+        type: 'button',
+        'data-print-sheet': '1',
+        'data-arccity-export': 'sheet',
+        onClick: p.onExport,
+        'aria-label': p.ariaLabel,
+        title: p.ariaLabel,
+        style: btnStyle
+      }, p.label)
+    );
+  }
+
   // ══════════════════════════════════════════════════════════════════════
   // Registration + render
   // ══════════════════════════════════════════════════════════════════════
@@ -5296,6 +5324,66 @@
           }
         }
 
+        var exportArcCitySheetHtml = function () {
+          var esc = function (s) {
+            return String(s == null ? '' : s)
+              .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+          };
+          var lvlKeys = Object.keys(byLevel || {});
+          var solvedCount = lvlKeys.filter(function (k) { return byLevel[k] && byLevel[k].solved; }).length;
+          var indepCount = lvlKeys.filter(function (k) { return byLevel[k] && byLevel[k].solved && byLevel[k].independent; }).length;
+          var badgeCount = Array.isArray(S.badges) ? S.badges.length : 0;
+          var lvlId = (level && level.id) ? String(level.id) : String(S.levelId || 'L1');
+          var lvlTitle = (level && level.title) ? String(level.title) : '';
+          var lvlFamily = (level && level.family) ? String(level.family) : 'linear';
+          var targetStr = (level && level.node && typeof level.node.x === 'number' && typeof level.node.y === 'number')
+            ? '(' + level.node.x + ', ' + level.node.y + ')'
+            : 'Match target function curve';
+          var metaRows = [
+            ['Active View', String(view || 'play')],
+            ['Active Level', lvlTitle ? (lvlId + ' \u2014 ' + lvlTitle) : lvlId],
+            ['Function Family', lvlFamily],
+            ['Scaffolding Tier', String(tier || 'practice')],
+            ['Target Node', targetStr],
+            ['Progress Telemetry', String(solvedCount) + ' solved (' + String(indepCount) + ' independent) \u00B7 ' + String(badgeCount) + ' badges']
+          ].map(function (r) {
+            return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+          }).join('');
+          var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">' +
+            '<meta name="referrer" content="no-referrer"><title>Arc City Function Graphing Lab Sheet</title>' +
+            '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#86198f;margin:0 0 6px;}h2{color:#a21caf;margin:18px 0 6px;font-size:16px;}.idbar{display:flex;flex-wrap:wrap;gap:14px;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;margin:12px 0;font-size:13px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#fdf4ff;}.box{border:1.5px solid #c026d3;border-radius:8px;padding:12px;background:#fdf4ff;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,.idbar,th,td{border-color:CanvasText;}}</style></head><body><main>' +
+            '<h1>AlloFlow Arc City: Function Graphing Lab Sheet</h1>' +
+            '<p>Zero-PII printable offline algebra &amp; graphing lab sheet \u00B7 Function families, parameter transformations, and trajectory clearance.</p>' +
+            '<div class="idbar"><span><strong>Name:</strong> ________________________</span><span><strong>Date:</strong> ______________</span><span><strong>Class:</strong> ______________</span></div>' +
+            '<table><tbody>' + metaRows + '</tbody></table>' +
+            '<h2>Function Family Reference</h2><table><thead><tr><th>Family</th><th>Standard Form &amp; Role of Parameters</th></tr></thead><tbody>' +
+            '<tr><td><strong>Linear</strong></td><td>y = m x + b (m controls slope/rate of change; b shifts the y-intercept)</td></tr>' +
+            '<tr><td><strong>Quadratic</strong></td><td>y = a(x \u2212 h)\u00B2 + k (a sets width &amp; concavity; (h, k) is the vertex)</td></tr>' +
+            '<tr><td><strong>Absolute Value</strong></td><td>y = a|x \u2212 h| + k (V-shaped bounce with vertex at (h, k))</td></tr>' +
+            '<tr><td><strong>Periodic / Growth</strong></td><td>Sine y = a sin(b(x \u2212 c)) + k; Exponential y = a e^(bx) + k; Log y = a ln(x + c) + k</td></tr>' +
+            '</tbody></table>' +
+            '<div class="box"><strong>Student Algebraic Reasoning Reflection</strong>' +
+            '<p>1. Record the equation you tested on this Arc City level and explain how changing one parameter moved the curve:<br>________________________________________________________________________</p>' +
+            '<p>2. How did you verify that your curve clears every gate/wall while reaching the target node?<br>________________________________________________________________________</p></div>' +
+            '</main></body></html>';
+          try {
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'alloflow-arccity-lab-sheet.html';
+            a.rel = 'noopener noreferrer';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+            var srMsg = t('arccity.sr_sheet_exported', 'Exported printable zero-PII Arc City Lab Sheet (.html).');
+            if (typeof ctx.announceToSR === 'function') ctx.announceToSR(srMsg);
+            if (typeof ctx.addToast === 'function') ctx.addToast(t('arccity.toast_sheet_exported', 'Arc City Lab Sheet (.html) downloaded'), 'success');
+          } catch (_) {}
+        };
+
         return h('div', {
           id: 'allo-arccity-root', className: 'arc-city-root' + (calm ? ' arc-calm' : ''),
           onKeyDown: (view === 'play' && controls) ? onRootKey : null,
@@ -5307,7 +5395,14 @@
           // var(--allo-stem-canvas) so the value is verifiable in the harness;
           // the literals match app_styles' canvas token per theme.
           style: { padding: 16, maxWidth: view === 'play' ? 1180 : 760, margin: '0 auto', color: INK, background: THEME === 'contrast' ? '#000000' : (THEME === 'dark' ? '#0f172a' : 'transparent'), borderRadius: 14 }
-        }, header, viewToggle, h('div', { id: 'arccity-panel-' + view, role: 'tabpanel', 'aria-labelledby': 'arccity-tab-' + view }, body));
+        }, header, viewToggle, h('div', { id: 'arccity-panel-' + view, role: 'tabpanel', 'aria-labelledby': 'arccity-tab-' + view }, body), h(ArcCitySheetExportBar, {
+          React: React,
+          isDark: THEME === 'dark',
+          isContrast: THEME === 'contrast',
+          onExport: exportArcCitySheetHtml,
+          ariaLabel: t('arccity.export_lab_sheet_aria', 'Export printable zero-PII Arc City Lab Sheet HTML'),
+          label: '\uD83D\uDDA8\uFE0F ' + t('arccity.export_lab_sheet', 'Lab Sheet (.html)')
+        }));
 
       } catch (e) {
         var _errTheme = arcTheme();

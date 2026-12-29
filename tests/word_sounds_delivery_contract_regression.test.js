@@ -23,6 +23,10 @@ const ownership = between(host, 'const wordSoundsSetupReviewEpoch =', 'const set
 const setters = between(host, 'const setWsActivitySequence =', 'const setWordSoundsFamilies =');
 const lifecycle = between(host, 'const prepareWordSoundsSession =', '// Pull in the lazily-registered Word Sounds player.');
 const hydration = between(host, 'const hydrateWordSoundsFromSync =', '// Hydration safety net.');
+// Loading the first word list also runs this host effect. Test it with
+// the actual saved and live launch paths, including the retained setup tile.
+const openSetup = between(host, 'const prevWsPreloadedWordsLengthRef =', 'const [connectingSourceId,');
+const setupMount = host.match(/\{([^\n]*activeView === 'word-sounds-generator' \|\| wsGeneratorMinimized\)) && \(/)[1];
 const restoreView = new Function('window', between(misc, 'function handleRestoreView(', 'const detectClimaxArchetype =') + '\nreturn handleRestoreView;')(window);
 const serialize = new Function('warnLog', between(host, 'const serializeItems = (items, stripImages) => {', 'const publishMediaReceipt =') + '\nreturn serializeItems;')(() => {});
 const core = new Function(read('word_sounds_core.js')+'\nreturn createWordSoundsCore();')();
@@ -38,7 +42,7 @@ const clip = marker => { const bytes=Buffer.alloc(68);bytes.write('RIFF');bytes.
 const Host = new Function('React', 'logic', 'restoreView', `
  const {useRef,useEffect}=React;
  const {wsReducer,WS_INITIAL_STATE,getWordSoundsResourceSessionContract,resolveWordSoundsTtsSpeed}=logic;
- return function Host({initialResource,initiallyOpen=false,teacher=false,capture}) {
+ return function Host({initialResource,initiallyOpen=false,teacher=false,minimized=false,view='word-sounds',capture}) {
   const [generatedContent,setGeneratedContent]=React.useState(initialResource);
   const [state,wsDispatch]=React.useReducer(wsReducer,{
     ...WS_INITIAL_STATE,wsPreloadedWords:initialResource.data||[],wsActivitySequence:initialResource.lessonPlanSequence||[],
@@ -53,17 +57,21 @@ const Host = new Function('React', 'logic', 'restoreView', `
   const [isProbeMode,setIsProbeMode]=React.useState(true),[probeActivity,setProbeActivity]=React.useState('isolation');
   const [probeGrade,setProbeGradeLevel]=React.useState('8'),[probeForm,setMathProbeForm]=React.useState('OLD');
   const [probeTarget,setProbeTargetStudent]=React.useState('previous-learner');
-  const [autoReview,setWordSoundsAutoReview]=React.useState(true),[activeView,setActiveView]=React.useState('word-sounds');
+  const [autoReview,setWordSoundsAutoReview]=React.useState(true),[activeView,setActiveView]=React.useState(view);
+  const [wsGeneratorMinimized,setWsGeneratorMinimized]=React.useState(minimized);
+  const debugLog=()=>{};
   const setWordSoundsActivity=v=>wsDispatch({type:'WS_SET',field:'wordSoundsActivity',value:v});
   const warnLog=(...args)=>{throw Error(args.join(' '));};
   ${ownership}
   ${setters}
   ${lifecycle}
   ${hydration}
+  ${openSetup}
+  const setupVisible=!!(${setupMount});
   const live=target=>{setGeneratedContent({...target});setActiveView(target.type);hydrateWordSoundsFromSync(target);};
   const deps={isTeacherMode,isWide:true,history:[],t:key=>key,debugLog:()=>{},setGeneratedContent,setActiveView,
     setIsMapLocked:()=>{},setDirectionsProgress:()=>{},setProbeTargetStudent,hydrateWordSoundsFromSync};
-  capture({state,generatedContent,isProbeMode,probeActivity,probeGrade,probeForm,probeTarget,autoReview,activeView,live,
+  capture({state,generatedContent,setupVisible,wsGeneratorMinimized,isProbeMode,probeActivity,probeGrade,probeForm,probeTarget,autoReview,activeView,live,
     reopen:target=>restoreView(target,{suppressLiveFollow:true},deps),
     prepare:prepareWordSoundsSession,close:()=>setIsWordSoundsMode(false)});
   return React.createElement('output',null,state.wordSoundsSessionConfig?.resourceId||'closed');
@@ -89,6 +97,60 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe('Word Sounds delivered-resource session boundary', () => {
+  it.each(['saved','live'])('opens only the student activity on the first %s delivery', async path => {
+    await mount({initialResource:{type:'directions'},view:'directions'});
+    const lesson=practice();
+    lesson.lessonPlanSequence=['counting','isolation'];
+    if(path==='saved') await act(async()=>state.reopen(lesson));
+    else await deliver(lesson);
+    expect(state.activeView).toBe('word-sounds');
+    expect(state.setupVisible).toBe(false);
+    expect(state.state.isWordSoundsMode).toBe(true);
+    expect(state.autoReview).toBe(false);
+    expect(state.state.wsActivitySequence).toEqual(lesson.lessonPlanSequence);
+    expect(state.state.wsPreloadedWords.map(row=>row.targetWord)).toEqual(['cat','dog','sun','hat']);
+  });
+
+  it('does not open setup over an already loaded student lesson or a subsequent form',async()=>{
+    await mount({initialResource:practice()});
+    for (const lesson of [practice('again'),form()]) {
+      await act(async()=>state.reopen(lesson));
+      expect(state.activeView).toBe('word-sounds');
+      expect(state.setupVisible).toBe(false);
+      expect(state.state.isWordSoundsMode).toBe(true);
+      expect(state.autoReview).toBe(false);
+    }
+  });
+
+  it.each([true,false])('removes a teacher setup on handoff to a student (minimized=%s)',async minimized=>{
+    const props={initialResource:practice(),minimized,view:minimized?'output':'word-sounds-generator'};
+    await mount({...props,teacher:true});
+    expect(state.setupVisible).toBe(true);
+    await mount({...props,teacher:false});
+    expect(state.setupVisible).toBe(false);
+    expect(state.wsGeneratorMinimized).toBe(false);
+    expect(state.activeView).not.toBe('word-sounds-generator');
+    await act(async()=>state.reopen(practice()));
+    expect(state.activeView).toBe('word-sounds');
+    expect(state.state.isWordSoundsMode).toBe(true);
+    expect(state.setupVisible).toBe(false);
+  });
+
+  it('keeps a saved teacher form in the player and a regular teacher lesson in setup',async()=>{
+    await mount({teacher:true,initialResource:{data:[]},view:'input',minimized:true});
+    const saved=form();
+    delete saved.isProbeMode; // Older forms may carry the flag only in sessionConfig.
+    await act(async()=>state.reopen(saved));
+    expect(state.state.isWordSoundsMode).toBe(true);
+    expect(state.activeView).toBe('word-sounds');
+    expect(state.autoReview).toBe(false);
+    expect(state.setupVisible).toBe(false);
+    expect(state.wsGeneratorMinimized).toBe(false);
+    await act(async()=>state.reopen(practice()));
+    expect(state.state.isWordSoundsMode).toBe(false);
+    expect(state.setupVisible).toBe(true);
+  });
+
   it.each([false,true])('replaces the previous assessment contract when player open=%s', async initiallyOpen => {
     await mount({ initiallyOpen });
     await act(async () => { state.prepare({resourceId:'stale-pending',fixedForm:true,language:'French'}); state.live(practice()); });

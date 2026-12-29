@@ -7,6 +7,151 @@ const LESSON_MAP_SAMPLE_PASSAGE = "Photosynthesis is the process that plants, al
 
 const LESSON_MAP_SAMPLE_TERMS = ['photosynthesis', 'chlorophyll', 'sunlight', 'energy', 'glucose', 'oxygen', 'algae', 'bacteria'];
 
+// The lesson preview and the interactive diagram share the same local artwork.
+function LmPlantArt({ active }) {
+  const id = 'lm-plant-' + React.useId().replace(/[^a-z0-9_-]/gi, '');
+  return <svg data-lm-plant="" aria-hidden="true" focusable="false" viewBox="0 0 400 348" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id={id + '-air'} x2="0" y2="1"><stop stopColor="var(--af-sky)"/><stop offset="1" stopColor="var(--af-air)"/></linearGradient>
+      <linearGradient id={id + '-land'} x2="0.16" y2="1"><stop stopColor="var(--af-soil2)"/><stop offset="1" stopColor="var(--af-soil)"/></linearGradient>
+      <linearGradient id={id + '-leaf'} x2="1" y2="0.36"><stop stopColor="var(--af-leaf-bright)"/><stop offset="1" stopColor="var(--af-leaf)"/></linearGradient>
+      <g id={id + '-l'}>
+        <path d="M0 0C-16-55-69-58-118-56C-92-15-65 15 0 0Z" fill={'url(#' + id + '-leaf)'}/>
+        <path d="M0 0Q-47-32-118-56C-92-15-65 15 0 0Z" fill="var(--af-leaf-dark)" opacity=".72"/>
+        <g fill="none" stroke="var(--af-vein)" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M1 1Q-46-30-109-52" strokeWidth="2.6"/>
+          <path d="M-27-16L-37-36M-27-16L-52-12M-50-27L-60-44M-50-27L-74-26M-74-38L-81-47" strokeWidth="1.5" opacity=".82"/>
+        </g>
+      </g>
+      <g id={id + '-waterdrop'}><path d="M0-9C-2-5-6-1-6 3A6 6 0 0 0 6 3C6-1 2-5 0-9Z" fill="var(--af-drop)"/><path d="M-3 2q0 3 3 3" stroke="var(--af-cloud)" strokeWidth="1.7" strokeLinecap="round" fill="none"/></g>
+    </defs>
+    <path fill={'url(#' + id + '-air)'} d="M0 0h400v260H0z"/>
+    <path fill="var(--af-cloud)" d="M122 37q0-12 14-11a19 19 0 0 1 35-4q22-4 23 15Zm196 75q3-13 17-13a25 25 0 0 1 47-4q14-2 18 7v10Z"/>
+    <g transform="translate(62 55)">
+      <circle r="40" fill="var(--af-sun)" opacity=".21"/>
+      <circle r="25" fill="var(--af-sun)" stroke="var(--af-sun-edge)" strokeWidth="1.4"/>
+      <path d="M0-35V-43M0 35v8M-35 0h-8M35 0h8M-25-25l-6-6M25-25l6-6M-25 25l-6 6M25 25l6 6" stroke="var(--af-sun-edge)" strokeWidth="3.5" strokeLinecap="round"/>
+    </g>
+    <path d="M0 200Q48 169 90 190T225 206Q282 168 320 191T400 184V260H0Z" fill="var(--af-far)"/>
+    <path d="M0 221Q33 204 92 215T225 228Q298 194 400 222V260H0Z" fill="var(--af-land)"/>
+    <path d="M0 241Q110 233 204 242T400 238V348H0Z" fill={'url(#' + id + '-land)'}/>
+    <path d="M0 277Q66 262 147 288T303 286Q368 266 400 274V348H0Z" fill="var(--af-soil)" opacity=".6"/>
+    <path d="M0 320Q62 343 130 327T239 336Q305 343 400 305V348H0Z" fill="var(--af-clay)" opacity=".36"/>
+    <path d="M0 240Q106 233 200 241T400 238" stroke="var(--af-leaf-dark)" strokeWidth="9" fill="none"/>
+    <path d="M0 237Q106 230 200 238T400 235M40 234l-8-11m9 10 5-14m25 14 7-11m251 17-5-15m5 15 10-16m35 13 6-12" stroke="var(--af-leaf-bright)" strokeWidth="4" strokeLinecap="round" fill="none"/>
+    <g fill="var(--af-clay)" opacity=".61">
+      <ellipse cx="39" cy="264" rx="8" ry="4"/><ellipse cx="148" cy="303" rx="6" ry="3"/><ellipse cx="331" cy="282" rx="9" ry="4"/><ellipse cx="350" cy="330" rx="8" ry="3"/>
+      <circle cx="101" cy="276" r="3.7"/><circle cx="295" cy="262" r="3"/><circle cx="383" cy="290" r="4"/><circle cx="279" cy="323" r="3.2"/><circle cx="161" cy="264" r="3.2"/><circle cx="73" cy="256" r="2.6"/>
+    </g>
+    <g stroke="var(--af-root)" strokeLinecap="round" fill="none">
+      <path d="M198 241C200 265 181 276 189 298S186 318 181 334M197 247Q184 260 142 269T98 292M196 249Q219 263 235 268T279 301" strokeWidth="5"/>
+      <path d="M193 270q-17 8-27 37m5-16-22-3m-14-17q3 14-10 25m20-29-24-9m69 41 19 27m-7-12 16-3m18-43q-7 29 16 46m-14-15-11 17m29-27q17-6 41-2m-12-1 13 14m-48-26 14-15" strokeWidth="2.6"/>
+    </g>
+    <g fill="none" strokeLinecap="round">
+      <path d="M198 242C187 188 216 144 197 88" stroke="var(--af-stem)" strokeWidth="10"/>
+      <path d="M198 242C187 188 216 144 197 88" stroke="var(--af-leaf)" strokeWidth="4"/>
+      <path d="M196 211q-7-19-41-28m46-14q20-26 47-38m-43 10q-10-19-31-27m25-8q10-14 26-20m-25 125q18-20 37-20" stroke="var(--af-stem)" strokeWidth="5"/>
+    </g>
+    <use href={'#' + id + '-l'} transform="translate(159 184) rotate(-4) scale(.88)"/>
+    <use href={'#' + id + '-l'} transform="translate(175 114) rotate(12) scale(.65)"/>
+    <use href={'#' + id + '-l'} transform="translate(245 133) scale(-.86 .86) rotate(-6)"/>
+    <use href={'#' + id + '-l'} transform="translate(235 192) scale(-.54 .54) rotate(3)"/>
+    <use href={'#' + id + '-l'} transform="translate(197 93) rotate(47) scale(.48)"/>
+    <use href={'#' + id + '-l'} transform="translate(222 88) scale(-.53 .53) rotate(15)"/>
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <g data-plant-flow="light" strokeWidth={active === 'light' ? 4.5 : 2} opacity={!active || active === 'light' ? 1 : .45} stroke="var(--af-sun-edge)"><path d="M102 58q23 5 40 20m-13 1 13-1-4-13"/></g>
+      <g data-plant-flow="air" strokeWidth={active === 'air' ? 4.5 : 2} opacity={!active || active === 'air' ? 1 : .45} stroke="var(--af-mark)" strokeDasharray="5 5"><path d="M348 68q-29-8-47 21m-2-14 2 14 13-4"/></g>
+      <g data-plant-flow="oxygen" strokeWidth={active === 'oxygen' ? 4.5 : 2} opacity={!active || active === 'oxygen' ? 1 : .45} stroke="var(--af-mark)" strokeDasharray="5 5"><path d="M283 142q31-6 44 22m-12-6 12 6 4-14"/></g>
+      <g data-plant-flow="water" strokeWidth={active === 'water' ? 4.5 : 2} opacity={!active || active === 'water' ? 1 : .45} stroke="var(--af-drop)" strokeDasharray="5 5"><path d="M88 298q35 11 57-20m-14 2 14-2-1 13M321 302q-28 14-47-3m14-2-14 2 5 11"/></g>
+    </g>
+    <use href={'#' + id + '-waterdrop'} transform="translate(63 276)"/>
+    <use href={'#' + id + '-waterdrop'} transform="translate(82 284) scale(.68)"/>
+    <use href={'#' + id + '-waterdrop'} transform="translate(336 303) scale(.91)"/>
+    <use href={'#' + id + '-waterdrop'} transform="translate(355 293) scale(.66)"/>
+  </svg>;
+}
+
+// Only attach authored diagrams to their exact passage. A topic, title or partial
+// match is not enough to infer anything about a teacher's own source.
+const LM_PLANT_POINTS = [
+  { key: 'light', label: 'Sunlight', terms: ['sunlight', 'chlorophyll'], sentence: 0,
+    title: 'Leaves capture light', detail: 'Chlorophyll gives leaves their green color and captures the energy that helps the plant make sugar.' },
+  { key: 'air', label: 'Carbon dioxide', terms: ['carbon dioxide', 'stomata'], sentence: 2,
+    title: 'Carbon dioxide goes in', detail: 'Tiny openings called stomata let carbon dioxide enter the leaf. The plant uses carbon from this gas to build sugar.' },
+  { key: 'water', label: 'Water', terms: ['water', 'roots'], sentence: 2,
+    title: 'Roots take up water', detail: 'Water travels up the stem to the leaves. The plant needs it to make sugar.' },
+  { key: 'oxygen', label: 'Oxygen', terms: ['oxygen'], sentence: 4,
+    title: 'Oxygen goes out', detail: 'As the plant makes sugar, it releases oxygen through tiny openings in the leaves.' },
+];
+
+function LmPlantDiagram({ point, onPoint, onFind, t, id }) {
+  const current = LM_PLANT_POINTS[point];
+  const tx = (key, fallback) => _lmTx(t, 'lesson_map.' + key, fallback);
+  return (
+    <figure id={id} data-lesson-diagram="" tabIndex={-1} aria-label={tx('plant_diagram', 'Plant diagram')}>
+      <div data-plant-illustration="">
+        <div role="img" aria-label={tx('plant_alt', 'Sunlight reaches the leaves. Carbon dioxide enters a leaf. Roots absorb water from the soil. Oxygen goes out into the air.')}>
+          <LmPlantArt active={current.key} />
+        </div>
+        <div data-plant-labels="">
+          {LM_PLANT_POINTS.map((entry, n) => (
+            <button key={entry.key} type="button" data-plant-point={entry.key} aria-pressed={entry === current}
+              aria-controls={id + '-caption'} onClick={() => onPoint(n)}>
+              <span aria-hidden="true">{entry === current ? '✓ ' : ''}</span>
+              {tx('plant_' + entry.key, entry.label)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <figcaption>
+        <div id={id + '-caption'} aria-live="polite" aria-atomic="true">
+          <strong>{tx('plant_' + current.key + '_heading', current.title)}</strong>
+          <p>{tx('plant_' + current.key + '_detail', current.detail)}</p>
+        </div>
+        <button type="button" data-plant-find="" onClick={onFind}>{tx('diagram_go', 'Find it in the reading')}</button>
+      </figcaption>
+    </figure>
+  );
+}
+
+const LM_PLANT_GUIDE = {
+  language: 'English',
+  Diagram: LmPlantDiagram,
+  points: LM_PLANT_POINTS,
+  sentencePoints: [0, 0, 1, 2, 3, 3],
+  paragraphStarts: [2, 3, 4],
+};
+
+function lmHasPathIcon(id) {
+  return ['simplified', 'glossary', 'quiz', 'adventure', 'sentence-frames', 'faq', 'lesson-plan'].includes(id);
+}
+
+function LmPathIcon({ name, size = 22 }) {
+  const paths = {
+    map: 'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
+    mic: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6',
+    lesson: 'M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14',
+    grab: 'M10 3 4 13h7l-1 8 10-12h-8l2-6z',
+    packets: 'M5 3h10l4 4v13H5zM14 3v5h5M8 12h8m-8 4h5',
+    chevron: 'm6 9 6 6 6-6',
+    chat: 'M21 13a7 7 0 0 1-7 7H4l1-4a8 8 0 0 1-2-5V9a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6zM8 10h8m-8 4h4',
+    'sliders': 'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h5m4 0h9M8 4h4v4H8zM13 10h4v4h-4zM8 16h4v4H8z',
+    'check': 'm5 12 4 4L19 6',
+    'glossary': 'M3 19V5h6l2 3h10v11H3zM7 12h10m-10 3h7',
+    'quiz': 'M20 11v9H4V4h11M8 11l4 4L21 5',
+    'adventure': 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M16 8l-2 6-6 2 2-6 6-2z',
+    'sentence-frames': 'M4 16 16 4l4 4L8 20l-5 1zM13 7l4 4M12 20h9',
+    'faq': 'M8 8a4 4 0 1 1 6 3.5c-2 1.1-2 1.3-2 3M12 18v.2M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20',
+    'lesson-plan': 'M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8m-8 4h6',
+    folder: 'M3 19V5h7l2 3h9v11z',
+    print: 'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+    eye: 'M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12ZM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
+  };
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="inline-block shrink-0"><path d={paths[name]} /></svg>;
+}
+
+
+
 function _lmRoleStarters(roleKey) {
   if (roleKey === 'family') {
     return [
@@ -3618,6 +3763,15 @@ function _lmCountTerms(raw) {
   return _lmParseWordListTerms(raw).length;
 }
 
+function _lmTermCountLabel(tx, count, cleaned = false) {
+  if (cleaned) return count === 1
+    ? tx('lesson_map.term_cleaned', '{count} unique term after cleanup', { count })
+    : tx('lesson_map.terms_cleaned', '{count} unique terms after cleanup', { count });
+  return count === 1
+    ? tx('lesson_map.term_detected', '{count} term', { count })
+    : tx('lesson_map.terms_detected', '{count} terms', { count });
+}
+
 function _lmParseWordListTerms(raw) {
   const s = String(raw || '').trim();
   if (!s) return [];
@@ -3796,7 +3950,17 @@ function _lmResourcePreviewSnippet(item) {
   if (!item || typeof item !== 'object') return '';
   const d = item.data;
   if (typeof d === 'string') {
-    const clean = d.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    // The row already shows the title. Start its excerpt with the passage
+    // when a Markdown heading repeats it, keeping distinct headings readable.
+    let excerpt = d.trim();
+    const heading = excerpt.match(/^#{1,6}[ \t]+([^\r\n]+)/);
+    if (heading) {
+      const normalize = value => String(value || '').replace(/\s+/g, ' ').trim();
+      excerpt = normalize(heading[1]) === normalize(item.title)
+        ? excerpt.slice(heading[0].length)
+        : excerpt.slice(heading[0].length - heading[1].length);
+    }
+    const clean = excerpt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     return clean.length > 110 ? clean.slice(0, 107).trimEnd() + '…' : clean;
   }
   if (Array.isArray(d)) {
@@ -4217,9 +4381,11 @@ function _lmFlowConnector(active) {
   );
 }
 
-function LmSelect({ value, onChange, className = '', children, ...rest }) {
+function LmSelect({ value, onChange, className = '', children, wrapLabel = false, ...rest }) {
+  const choice = wrapLabel && React.Children.toArray(children).find(option => option.props?.value === value);
   return (
-    <div className="relative mt-1">
+    <div data-lm-wrapped-select={choice ? '' : undefined} className="relative mt-1">
+      {choice && <span aria-hidden="true" className="lm-input flex min-h-11 w-full items-center rounded-xl border border-slate-300 bg-white py-2 ps-3 pe-8 font-semibold text-slate-900"><bdi dir="auto">{choice.props.children}</bdi></span>}
       <select
         value={value}
         onChange={onChange}
@@ -4246,8 +4412,12 @@ function LmSelect({ value, onChange, className = '', children, ...rest }) {
 }
 
 function LmMiniSelect({ value, onChange, className = '', wrapperClassName = 'flex-1 min-w-0', children, ...rest }) {
+  // Keep the native picker. Its visible label can break across lines at large type sizes.
+  const choice = rest['data-lesson-map-subtype'] === 'simplified' &&
+    React.Children.toArray(children).find(option => option.props?.value === value);
   return (
-    <div className={`relative ${wrapperClassName}`}>
+    <div data-lm-wrapped-select={choice ? '' : undefined} className={`relative ${wrapperClassName}`}>
+      {choice && <span aria-hidden="true" className="lm-input flex min-h-11 w-full items-center rounded-lg border border-slate-300 bg-white py-1 ps-2.5 pe-8 text-sm font-semibold text-slate-800">{choice.props.children}</span>}
       <select
         value={value}
         onChange={onChange}
@@ -5407,8 +5577,8 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
               onClick={onToggleOpen}
               className={`lm-soft-btn relative inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold transition-colors ${isOpen ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : (hasActiveExtra || emphasizeCustomize) ? 'border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-900'}`}
             >
-              <span aria-hidden="true">{isOpen ? '✓' : '⚙'}</span>
-              <span>{isOpen ? tx('lesson_map.done', 'Done') : tx('lesson_map.customize_short', 'Customize')}</span>
+              <LmPathIcon name={isOpen ? 'check' : 'sliders'} size={16} />
+              <span>{isOpen ? tx('lesson_map.done', 'Done') : tx('lesson_map.customize_short', tx('guided.customize_short', 'Customize'))}</span>
               <span aria-hidden="true">{isOpen ? '▴' : '▾'}</span>
               {!isOpen && hasActiveExtra && <span aria-hidden="true" className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-indigo-600 ring-2 ring-white" />}
             </button>
@@ -5776,19 +5946,62 @@ function _ensureLessonMapCss() {
     [data-lesson-map="true"] :where(button,a,summary,input,select,textarea){touch-action:manipulation;max-width:100%}
     [data-lesson-map="true"] .lm-actions{min-width:0;max-width:100%}
     [data-lesson-map="true"] .lm-ready-banner>div{min-width:min(200px,100%)}
+    [data-lesson-map="true"] :is(.lm-material-title,.lm-material-size){display:flex;align-items:baseline;flex-wrap:wrap;gap:.15rem .5rem;max-width:100%;line-height:1.4}
+    [data-lesson-map="true"] .lm-material-title:empty{display:none}
+    [data-lesson-map="true"] .lm-material-title{margin-block-end:.2rem}
+    [data-lesson-map="true"] .lm-material-title bdi{font-size:.9375rem;font-weight:800;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+    [data-lesson-map="true"] .lm-material-title .lm-pill{display:inline-block;margin-inline:0;min-width:0;max-width:100%;white-space:normal;text-wrap:balance}
+    [data-lesson-map="true"] .lm-material-size>*{min-width:0;overflow-wrap:anywhere}
+    [data-lesson-map="true"] [data-lesson-map-shelf-open] svg{flex:none;color:inherit;margin-inline-end:.125rem}
+    [data-lesson-map="true"] :is([data-lesson-map-shelf-deliver],[data-lesson-map-finished-example-step3],[data-lesson-map-finished-example-step1]) svg{vertical-align:middle}
     [data-lesson-map="true"] .lm-ready-banner .lm-actions>span{max-width:100%;flex-wrap:wrap}
     [data-lesson-map="true"] .lm-actions button{white-space:normal}
+    [data-lesson-teacher-guide]{container:lesson-guide / inline-size}
+    [data-lesson-teacher-guide] button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+    .lm-guide-tasks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5rem;margin-block:.25rem}
+    .lm-guide-tasks button{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.625rem .375rem}
+    .lm-guide-tasks button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px currentColor}
+    .lm-guide-tasks button:is([data-lesson-guide-task="review"],[data-lesson-guide-task="plan"])>span:first-child{color:#166534;background:#dcfce7}
+    @container lesson-guide (max-width: 36rem){
+      .lm-guide-tasks{grid-template-columns:1fr;gap:.375rem}
+      .lm-guide-tasks button{flex-direction:row;justify-content:flex-start;text-align:start;padding:.25rem .625rem;gap:.75rem}
+    }
+    [data-lesson-map-tools-slot]:empty{display:none}
+    [data-lesson-map-tools-slot],[data-lesson-map-tools-slot]>div{min-width:0;max-width:100%}
+    [data-lesson-map-tools-slot] button.alloflow-student-tools-launcher{
+      min-width:44px;min-height:44px;height:auto;max-width:100%;justify-content:center;gap:.375rem;
+      padding:.5rem .75rem;border:1px solid #a5b4fc;border-radius:.75rem;box-shadow:none;background:#eef2ff;color:#3730a3
+    }
+    [data-lesson-map-tools-slot] button.alloflow-student-tools-launcher:hover{background:#e0e7ff}
+    [data-lesson-map-tools-slot] button svg{flex:none}
+    [data-lesson-map-tools-slot] button span{font-size:.75rem;line-height:1.35;overflow-wrap:anywhere}
+    [data-lesson-map-tools-slot] [data-active-tools-count]{flex:none;color:#fff;background:#4338ca}
     [data-lesson-map="true"] [data-lesson-map-finder-pick]{flex-wrap:wrap;gap:.25rem .5rem;scroll-margin-block:.75rem}
     [data-lesson-map="true"] [data-lesson-map-finder-pick] span{white-space:normal;max-width:100%}
     [data-lesson-map="true"] [data-lesson-map-tool-finder-input]::-webkit-search-cancel-button{appearance:none}
     [data-lesson-map="true"] [data-lesson-map-tool-finder-input]{scroll-margin-top:1rem}
     [data-lesson-map="true"] [data-lesson-map-step]{scroll-margin-top:.75rem}
+    [data-lesson-map="true"] [data-lesson-map-step="4"] :is(h3,button){overflow-wrap:anywhere}
+    [data-lesson-map="true"] [data-lesson-map-step="4"] button{scroll-margin-block:.625rem 5rem}
+    [data-lesson-map="true"] :is([data-lesson-map-step4-student-link],[data-lesson-map-step4-live]):focus{outline:3px solid currentColor;outline-offset:2px}
     [data-lesson-map="true"] :is([data-lesson-map-built-drawer],[data-lesson-map-activity-filter]){scroll-margin-top:1rem}
     [data-lesson-map="true"] :is([data-lesson-map-box],[data-lesson-map-drawer-item],[data-lesson-map-card-controls]){min-width:0}
     [data-lesson-map="true"] :is([data-lesson-map-box],[data-lesson-map-drawer-item])>div{min-width:0;max-width:100%}
     [data-lesson-map="true"] [data-lesson-map-box]>div:first-child>div:first-child{flex-wrap:wrap}
     [data-lesson-map="true"] [data-lesson-map-card-controls]>div:first-child>div:has(>select){flex-basis:10rem}
-    [data-lesson-map="true"] [data-lesson-map-options-toggle]{white-space:normal}
+    [data-lesson-map="true"] [data-lesson-map-options-toggle]{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+    [data-lesson-map="true"] [data-lm-wrapped-select]>span{height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+    [data-lesson-map="true"] [data-lm-wrapped-select]>select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+    [data-lesson-map="true"] [data-lm-wrapped-select]:focus-within>span{outline:3px solid var(--allo-rt-focus,#4338ca);outline-offset:2px}
+    @media (forced-colors:active){[data-lesson-map="true"] [data-lm-wrapped-select]:focus-within>span{outline-color:Highlight}}
+    [data-lesson-map-next-cue]:dir(rtl) span,[data-lesson-map-back]:dir(rtl) [data-lm-back-arrow]{display:inline-block;transform:scaleX(-1)}
+    [data-lesson-map-rail]:dir(rtl) [data-lesson-map-rail-prev]{border-inline-end-width:0;border-inline-start-width:1px;border-radius:0 .75rem .75rem 0}
+    [data-lesson-map-rail]:dir(rtl) [data-lesson-map-rail-next]{border-radius:.75rem 0 0 .75rem}
+    [data-lesson-map="true"] [data-lesson-map-next-cue]{font-size:.75rem;line-height:1.4}
+    [data-lesson-map="true"] :is([data-lesson-map-card-read-original],[data-lesson-map-read-original]) svg{vertical-align:middle;margin-inline-end:.25rem}
+    [data-allo-anno-host] [data-lesson-map="true"] [data-lesson-map-read-original],
+    [data-allo-anno-host] [data-lesson-map="true"] [data-lesson-map-card-read-original]{font-size:.875rem;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+    [data-lesson-map="true"] .lm-ready-banner > div:first-child{min-width:min(12rem,100%);overflow-wrap:anywhere}
     [data-lesson-map="true"] .lm-build-modes{max-width:100%;flex-wrap:wrap;gap:.125rem}
     [data-lesson-map="true"] .lm-build-modes button{flex:1 1 auto;justify-content:center;padding-inline:.625rem;line-height:1.35;overflow-wrap:break-word;white-space:normal}
     [data-lesson-map="true"] .lm-filter-field{min-width:min(12rem,100%)}
@@ -5813,6 +6026,19 @@ function _ensureLessonMapCss() {
     [data-lesson-map="true"] .lm-shelf-options>button:last-child:nth-child(odd),[data-lesson-map="true"] [data-lesson-map-grow-lesson]{grid-column:1/-1}
     [data-lesson-map="true"] .lm-shelf-items>button>span.truncate{max-width:100%;white-space:normal}
     [data-lesson-map="true"] .lm-shelf-actions button{justify-content:center}
+    [data-lesson-map="true"] [data-lesson-map-shelf-share]{grid-column:1/-1}
+    [data-lesson-map-ready] .lm-map-header{padding:.75rem 1rem}
+    [data-lesson-map-ready] .lm-map-header .lm-actions{gap:.375rem}
+    [data-lesson-map-ready] .lm-map-header .lm-actions button{white-space:normal}
+    [data-lesson-map-ready] .lm-shelf-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+    [data-lesson-map-ready] .lm-shelf-items>button{border-radius:.75rem;padding:.625rem;justify-content:center;font-size:.875rem;overflow-wrap:anywhere}
+    [data-lesson-map-ready] .lm-shelf-items>[data-lesson-map-read-original],
+    [data-lesson-map-ready] .lm-shelf-items>[data-lesson-map-shelf-open="quiz"]{grid-column:1/-1}
+    [data-lesson-map="true"][data-lesson-map-ready] .lm-shelf-items>button[data-lesson-map-shelf-open="quiz"]{display:inline-flex;border-width:2px}
+    [data-lesson-map-ready] .lm-shelf-actions [data-lesson-map-shelf-options]{display:block;grid-column:1/-1}
+    [data-lesson-map-ready] .lm-shelf-actions [data-lesson-map-shelf-options][aria-expanded="false"]+.lm-shelf-options{display:none}
+    [data-lesson-map-ready] [data-lesson-planning][hidden],[data-lesson-map-ready] [data-lesson-map-connected][hidden]{display:none!important}
+    [data-lesson-map="true"] [data-lesson-map-draft-resume]{white-space:normal;overflow-wrap:anywhere;text-align:start}
     [data-lesson-map="true"] :is([data-lesson-map-built-drawer],[data-lesson-map-step="3"]) :is(button,input,select){scroll-margin-block:.625rem}
     [data-lesson-map="true"] :is(h3,h4):focus-visible{outline:2px solid #6366f1;outline-offset:3px;border-radius:.25rem}
     [data-lesson-map="true"] [data-lesson-map-to-activities]:dir(rtl) span{display:inline-block;transform:scaleX(-1)}
@@ -5826,6 +6052,26 @@ function _ensureLessonMapCss() {
     [data-lesson-map="true"] details[open]>summary .lm-prompt-arrow{transform:rotate(180deg)}
     [data-lesson-map="true"] [data-lesson-map-finder-clear]{width:44px;height:44px;inset-inline-end:0}
     [data-lesson-map="true"] [data-lesson-map-branch] {min-width:0}
+    [data-lesson-map="true"] .lm-path-icon{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:.625rem;background:#f1f5f9;color:#334155}
+    [data-lesson-map="true"] [data-lesson-start]{background:#f5f6ff;border-color:#6366f1}
+    [data-lesson-map="true"] [data-lesson-start]:hover{border-color:#4338ca;background:#eef2ff}
+    [data-lesson-map="true"] [data-lesson-start] .lm-path-icon{background:#4338ca;color:#fff}
+    [data-lesson-map="true"] [data-lesson-start] .lm-heading{font-size:1.0625rem;line-height:1.3;color:#312e81}
+    [data-lesson-map="true"] [data-lesson-map-start] .lm-muted{font-size:.875rem;line-height:1.5}
+    [data-lesson-map="true"] [data-lesson-thumb]{display:inline-block;width:3.625rem;max-width:24%;flex-shrink:0;border-radius:.625rem;overflow:hidden;vertical-align:middle}
+    [data-lesson-map="true"] [data-lesson-map-starter="photosynthesis"]{display:inline-flex;align-items:center;gap:.5rem;padding-inline-start:.25rem}
+    [data-lesson-map="true"] [data-lesson-map-starter] [data-lesson-thumb]{width:2.375rem;border-radius:2rem}
+    [data-lesson-map="true"] [data-lesson-map-finished-example]{display:flex;align-items:center;gap:.625rem;min-width:0;flex:1;text-align:start;color:#134e4a;background:#fff;border:1px solid #a2c8c5;padding:.5rem;line-height:1.4;font-size:.8125rem;font-weight:500;overflow-wrap:anywhere}
+    [data-lesson-map="true"] [data-lesson-map-finished-example]:hover{background:#f0fdfa}
+    [data-lesson-map="true"] [data-lesson-map-finished-example] strong{display:block;font-size:.9375rem;font-weight:750}
+    [data-lesson-map="true"] [data-lesson-map-choose-more] summary{width:100%;height:100%;justify-content:center;padding-inline:.5rem;line-height:1.4;overflow-wrap:anywhere}
+    [data-lesson-map="true"] [data-lesson-map-choose-more][open] summary{height:auto}
+    [data-lesson-map="true"] [data-lesson-map-choose-more][open] summary svg{transform:rotate(180deg)}
+    .theme-dark [data-lesson-map="true"] .lm-card[data-lesson-start]{background:#1e1b4b!important;border-color:#a5b4fc!important}
+    .theme-dark [data-lesson-map="true"] [data-lesson-map-finished-example]{background:#122832;border-color:#507682;color:#ccfbf1}
+    .theme-contrast [data-lesson-map="true"] :is([data-lesson-map-finished-example],.lm-path-icon){background:#000;color:#ff0;border:1px solid currentColor}
+    .theme-contrast [data-lesson-map="true"] [data-lesson-start] .lm-path-icon{color:#000;background:#ff0}
+    @media(max-width:380px){[data-lesson-map="true"] .lm-choose-actions:has([data-lesson-map-finished-example]){grid-template-columns:minmax(0,1fr)}}
     [data-lesson-map="true"] [data-lesson-map-branch] > div{max-width:100%}
     [data-lesson-map="true"] [data-lesson-map-branch] .flex{flex-wrap:wrap}
     [data-lesson-map="true"] [data-lesson-map-grab-form], [data-lesson-map="true"] [data-lesson-map-grab-instant]{scroll-margin-top:.75rem}
@@ -5837,6 +6083,7 @@ function _ensureLessonMapCss() {
       [data-lesson-map="true"] .lm-shelf-actions{flex-basis:100%;padding-block-start:.5rem;border-block-start:1px solid #94a3b855}
       [data-lesson-map="true"] .lm-shelf-actions button{padding-inline:.375rem}
       [data-lesson-map="true"] .lm-shelf-actions :is([data-lesson-map-shelf-options],[data-lesson-map-grow-lesson]){display:block;grid-column:1/-1}
+      [data-lesson-map="true"] [data-lesson-map-shelf-share]:has(+ [data-lesson-map-shelf-options]),[data-lesson-map="true"] [data-lesson-map-shelf-share]+[data-lesson-map-shelf-options]{grid-column:auto}
       [data-lesson-map="true"] [data-lesson-map-shelf-options][aria-expanded="false"]+.lm-shelf-options{display:none}
       [data-lesson-map="true"] .lm-history-actions{width:100%}
       [data-lesson-map="true"] .lm-history-actions button{flex:1 1 auto}
@@ -5844,6 +6091,21 @@ function _ensureLessonMapCss() {
       [data-lesson-map="true"] [data-lesson-map-built-drawer]{padding:.625rem}
       [data-lesson-map="true"] [data-lesson-map-drawer-item]{padding:.5rem}
       [data-lesson-map="true"] [data-lesson-map-step="2"]:has([data-lesson-map-more-tune][aria-expanded="false"]) :is([data-lesson-map-grade-chips],[data-lesson-map-lang-chips]){display:none}
+      /* Pair the step action with its heading when the loaded lesson is compact.
+         Allow taller labels and wrap the actual grade/language choices as needed. */
+      [data-lesson-map="true"] .lm-tune-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr));gap:.625rem}
+      [data-lesson-map="true"] .lm-tune-fields>div{min-width:0}
+      [data-lesson-map="true"] .lm-tune-fields label{overflow-wrap:anywhere}
+      [data-lesson-map="true"] .lm-tune-fields [data-lm-wrapped-select]>span{padding-inline-start:.625rem;font-size:1rem;text-align:start}
+      [data-lesson-map="true"] [data-lesson-map-step="1"]:has(.lm-ready-banner)>div:first-child,
+      [data-lesson-map="true"] [data-lesson-map-step="2"]>div:first-child{display:flex;flex-wrap:wrap;gap:.5rem}
+      [data-lesson-map="true"] :is([data-lesson-map-step="1"]:has(.lm-ready-banner),[data-lesson-map-step="2"])>div:first-child>div:first-child{flex:1 1 9.75rem;min-width:0}
+      [data-lesson-map="true"] :is([data-lesson-map-step="1"]:has(.lm-ready-banner),[data-lesson-map-step="2"])>div:first-child>:last-child{flex:1 1 6.5rem}
+      [data-lesson-map="true"] :is([data-lesson-map-step="1"],[data-lesson-map-step="2"]) h3{line-height:1.3;overflow-wrap:anywhere;min-width:0}
+      [data-lesson-map="true"] .lm-source-actions button,
+      [data-lesson-map="true"] [data-lesson-map-more-tune]{white-space:normal;overflow-wrap:anywhere;line-height:1.35;padding-inline:.375rem;justify-content:center;text-wrap:balance}
+      [data-lesson-map="true"] [data-lesson-map-more-tune]{flex-wrap:wrap;justify-self:end;max-width:100%;min-width:0}
+      [data-lesson-map="true"] .lm-tune-next [data-lesson-map-to-activities]{font-size:.875rem;line-height:1.35}
       [data-lesson-map="true"] .lm-tune-next button,[data-lesson-map="true"] [data-lesson-map-more-activities-toggle]{width:100%;justify-content:center}
       [data-lesson-map="true"] .lm-build-modes{width:100%}
       [data-lesson-map="true"] [data-lesson-map-box]{padding:.75rem}
@@ -5862,8 +6124,10 @@ function _ensureLessonMapCss() {
       [data-lesson-map="true"] .lm-map-header,[data-lesson-map="true"] :is([data-lesson-map-step],[data-lesson-map-grab],[data-lesson-map-packets]){padding:.75rem}
       [data-lesson-map="true"] .lm-map-header .lm-actions {flex:1 1 auto}
       [data-lesson-map="true"] .lm-map-header .lm-actions button{flex:1 1 auto}
+      [data-lesson-map-tools-slot]{flex:1 1 auto}
       [data-lesson-map="true"] .lm-map-header .lm-intro,[data-lesson-map="true"] .lm-start-prompt{display:none}
-      [data-lesson-map="true"] .lm-choose-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto}
+      [data-lesson-map="true"] [data-lesson-planning]>div:has(>.lm-start-prompt){display:none}
+      [data-lesson-map="true"] .lm-choose-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(5.5rem,28%);align-items:stretch}
       [data-lesson-map="true"] .lm-choose-actions:has(details[open]){grid-template-columns:minmax(0,1fr)}
       [data-lesson-map="true"] [data-lesson-map-tool-finder],[data-lesson-map="true"] [data-lesson-map-finder-pick]{scroll-margin-bottom:6rem}
       [data-lesson-map="true"] [data-lesson-map-start="full"]{gap:.5rem}
@@ -5873,18 +6137,18 @@ function _ensureLessonMapCss() {
       [data-lesson-map="true"] [data-lesson-map-start="full"] button>div:first-child p{grid-column:1/-1;margin:0}
       [data-lesson-map="true"] [data-lesson-map-start="full"] button>div:first-child span[aria-hidden]{font-size:1.125rem;line-height:1.3}
       [data-lesson-map="true"] [data-lesson-map-start="full"] button>div:first-child span+span{display:none}
-      [data-lesson-map="true"] [data-lesson-map-start="full"] button[aria-pressed="false"]>div:last-child:not(:has(.rounded-full)){display:none}
+      [data-lesson-map="true"] [data-lesson-map-start="full"] button[aria-pressed="false"]>div:last-child:not(:has(.rounded-full,[data-lesson-map-draft-resume])){display:none}
       [data-lesson-map="true"] :is([data-lesson-map-allobot] input,[data-lesson-map-tool-finder-input],[data-lesson-map-paste-textarea],#lesson-map-grab-input){font-size:1rem}
       [data-lesson-map="true"] [data-lesson-map-allobot] .lm-bot-field{min-width:min(220px,100%)}
       [data-lesson-map="true"] [data-lesson-map-start="compact"] button{flex-wrap:wrap}
     }
     @media (min-width:640px) and (max-width:768px){[data-lesson-map="true"] .lm-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
-    /* Put routine confirmations in the margin below the visible map. Warnings keep their controls. */
+    /* The non-inline shell needs a margin below the map for routine confirmations. */
     @media screen and (max-width:1099px) {
       body:has(#allo-resource>div:not([aria-hidden="true"])>[data-lesson-map]):has([data-toast-region]:empty+[data-save-chip="confirmed"]) {
         --lm-save-space:calc(max(1.875rem,30px) + env(safe-area-inset-bottom,0px));
       }
-      body:has([data-toast-region]:empty+[data-save-chip="confirmed"]) #main-content:has(#allo-resource>div:not([aria-hidden="true"])>[data-lesson-map]){padding-bottom:var(--lm-save-space)}
+      body:has([data-toast-region]:empty+[data-save-chip="confirmed"]) :not([data-activity-notices-inline])>#main-content:has(#allo-resource>div:not([aria-hidden="true"])>[data-lesson-map]){padding-bottom:var(--lm-save-space)}
       body:has(#allo-resource>div:not([aria-hidden="true"])>[data-lesson-map]) [data-allo-notices]:has(>[data-toast-region]:empty+[data-save-chip="confirmed"]){
         bottom:env(safe-area-inset-bottom,0px);inset-inline:.75rem
       }
@@ -5898,6 +6162,7 @@ function _ensureLessonMapCss() {
     }
     [data-lesson-map="true"] summary::-webkit-details-marker{display:none}
     [data-lesson-map="true"] .text-\\[9px\\],[data-lesson-map="true"] .text-\\[10px\\],[data-lesson-map="true"] .text-\\[11px\\],[data-lesson-map-rail="true"] .text-\\[9px\\],[data-lesson-map-rail="true"] .text-\\[10px\\],[data-lesson-map-rail="true"] .text-\\[11px\\]{font-size:0.75rem;line-height:1rem}
+    [data-allo-anno-host] :is([data-lesson-map="true"],[data-lesson-map-rail="true"]) :is(.text-\\[9px\\],.text-\\[10px\\],.text-\\[11px\\]):not(svg,svg *){font-size:.75rem;line-height:1.4}
     [data-lesson-map="true"] [data-lesson-map-one-row="true"]{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
     [data-lesson-map="true"] [data-lesson-map-one-row="true"]>*{flex:0 0 auto;white-space:nowrap}
     @media (max-width:640px){[data-lesson-map="true"] [data-lesson-map-phone-row="true"]{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}[data-lesson-map="true"] [data-lesson-map-phone-row="true"]>*{flex:0 0 auto;white-space:nowrap}}
@@ -5916,6 +6181,8 @@ function _ensureLessonMapCss() {
     .theme-dark [data-lesson-map="true"] .lm-input option{background-color:#0f172a;color:#f8fafc}
     .theme-dark [data-lesson-map="true"] .lm-input::placeholder{color:#94a3b8!important}
     .theme-dark [data-lesson-map="true"] .lm-heading{color:#f8fafc!important}
+    .theme-dark [data-lesson-map-tools-slot] button.alloflow-student-tools-launcher{background:#312e81;color:#eef2ff}
+    .theme-contrast [data-lesson-map-tools-slot] [data-active-tools-count]{background:#ff0;color:#000}
     .theme-dark [data-lesson-map="true"] .lm-accent{color:#c7d2fe!important}
     .theme-dark [data-lesson-map="true"] .lm-muted{color:#cbd5e1!important}
     .theme-dark [data-lesson-map="true"] .lm-soft-btn{background-color:#1e293b!important;border-color:#475569!important;color:#e2e8f0!important}
@@ -5970,8 +6237,95 @@ function _ensureLessonMapCss() {
     .theme-contrast [data-lesson-map="true"] [data-lesson-map-to-activities] *{color:#000!important}
     .theme-contrast [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]){background-color:transparent!important;border-color:transparent!important;color:#ffff00!important}
     .theme-contrast [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]):hover{background-color:#ffff00!important;color:#000!important}
+    [data-lesson-map-rail] :is([data-lesson-map-rail-prev],[data-lesson-map-rail-next],[data-lesson-map-rail-versions-toggle]){min-inline-size:44px;justify-content:center}
+    [data-lesson-map-rail] [role="menu"]{max-height:min(23rem,50vh);max-height:min(23rem,50dvh);overflow-y:auto;scroll-padding-block:.375rem}
+    /* On short screens the host already reserves a header and a footer. */
+    @media (max-height:480px){[data-lesson-map-rail][role="navigation"]{position:relative}}
+    @media (max-width:639px){
+      [data-lesson-map-rail]{position:relative;gap:.375rem;padding:.375rem;flex-wrap:wrap}
+      [data-lesson-map-rail] :is(.lm-rail-navigation,.lm-rail-actions){display:contents}
+      [data-lesson-map-rail] :is([data-lesson-map-back],[data-lesson-map-rail-expand]){flex:1 0 calc(100% - 6rem);min-width:0;justify-content:center;padding-inline:.375rem;overflow-wrap:anywhere}
+      [data-lesson-map-rail] .lm-rail-picker-wrap{position:static;flex:1 0 calc(100% - 8rem);min-width:0}
+      /* The resource title is already in the app bar. Keep the picker for real choices. */
+      [data-lesson-map-rail]:has([data-rail-single]) [data-lesson-map-back]{flex:1 1 min(6.75rem,43%)}
+      [data-lesson-map-rail]:has([data-rail-single]) [data-lesson-map-rail-more]{white-space:normal;text-wrap:balance;overflow-wrap:anywhere;padding-inline:.25rem}
+      [data-lesson-map-rail]:has([data-rail-single]){gap:4px;padding:4px}
+      [data-lesson-map-rail] [data-rail-single]{display:none}
+      [data-lesson-map-rail] [data-lesson-map-rail-picker]{min-width:0;flex:1 1 auto;max-width:100%;padding-inline:.375rem;justify-content:center}
+      [data-lesson-map-rail] [data-lesson-map-rail-picker] .truncate{white-space:normal;overflow-wrap:anywhere}
+      [data-lesson-map-rail] .lm-rail-actions>div{position:static;max-width:100%}
+      [data-lesson-map-rail] [data-lesson-map-rail-more]{padding-inline:.375rem}
+      [data-lesson-map-rail] [role="menu"]{inset-inline:0;width:100%}
+    }
     /* While an Assess game is open the rail scrolls away with the page instead of covering the game. */
     body:has([data-assess-game],[data-concept-quest-solo="true"]) [data-lesson-map-rail="true"]{position:static}
+    /* This title is a sibling of the scroller. Preserve a usable activity
+       viewport when a translated label or enlarged toolbar wraps. */
+    @media screen {
+      #workspace-preview-pane > [data-lesson-map-bar]{
+        display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:.375rem .625rem;
+        padding:.375rem .625rem;max-block-size:clamp(3.75rem,42%,18rem);overflow:auto;overscroll-behavior:contain
+      }
+      #workspace-preview-pane [data-lesson-map-bar] > [data-lesson-map-rail]{
+        position:relative;inset:auto;min-width:0;max-width:100%;flex-wrap:wrap;gap:.25rem;margin:0;padding:0;border:0;
+        background:transparent;box-shadow:none;backdrop-filter:none
+      }
+      #workspace-preview-pane [data-lesson-map-bar] > [data-lesson-map-rail]:not([data-lesson-map-rail-collapsed],[data-lesson-map-side]){
+        flex:1 0 100%;padding-block-end:.375rem;border-block-end:1px solid #cbd5e1;border-radius:0
+      }
+      #workspace-preview-pane [data-lesson-map-bar] > [data-lesson-map-title]{
+        flex:1 1 12rem;display:flex;flex-wrap:wrap;min-width:0;max-width:100%;gap:.375rem .75rem;overflow:visible
+      }
+      #workspace-preview-pane [data-lesson-map-bar] #alloflow-resource-heading{
+        flex:1 1 auto;min-width:0;max-width:100%;overflow:visible;white-space:normal;overflow-wrap:anywhere;line-height:1.25!important
+      }
+      #workspace-preview-pane [data-lesson-map-bar] #alloflow-resource-heading>svg{flex:none}
+      #workspace-preview-pane [data-lesson-map-bar] :is([data-lesson-map-title]>div,.lm-rail-navigation,.lm-rail-actions){min-width:0;max-width:100%;flex-wrap:wrap}
+      #workspace-preview-pane [data-lesson-map-bar="title"]:not([data-lesson-full-page]) [data-lesson-map-title]>div:has(>[data-annotate-toggle]){display:flex;margin-inline-start:0}
+      #workspace-preview-pane [data-lesson-map-bar] [data-lesson-map-title]>div:has(>[data-annotate-toggle])>button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+      #workspace-preview-pane [data-lesson-map-bar] > :last-child:not([data-lesson-map-rail]){flex-wrap:wrap;margin-inline-start:auto;min-width:0;max-width:100%}
+      #workspace-preview-pane [data-lesson-map-bar] :is([data-output-documents-toggle],[data-lesson-map-rail] button){min-height:44px;min-width:44px;max-width:100%;line-height:1.25!important;white-space:normal;overflow-wrap:anywhere}
+      #workspace-preview-pane [data-lesson-map-bar] [data-lesson-map-rail-expand]{flex:1 1 auto;justify-content:center}
+      #workspace-preview-pane [data-lesson-map-bar] [data-lesson-map-rail-progress]{font-size:.75rem!important}
+      #workspace-preview-pane [data-lesson-map-bar] :is(.lm-rail-picker-wrap,.lm-rail-actions>div){position:static;max-inline-size:100%;min-width:0}
+      #workspace-preview-pane [data-lesson-map-bar] [role="menu"]{inset-inline:0;max-inline-size:100%;width:100%;max-height:min(18rem,32dvh);overscroll-behavior:contain}
+      #workspace-preview-pane [data-lesson-map-bar] [role="menuitem"] .truncate{white-space:normal;overflow-wrap:anywhere}
+      [data-lesson-map-bar="map-only"]>:not([data-lesson-map-rail]){display:none!important}
+      [data-lesson-map-bar="map-only"]:has([data-lesson-map-side]){min-height:44px}
+      [data-lesson-map-move]{touch-action:none;user-select:none;cursor:grab}
+      [data-lesson-map-move]:active{cursor:grabbing}
+      [data-lesson-map-move]:dir(rtl)>svg:last-of-type{transform:scaleX(-1)}
+      [data-lesson-map-move="title"]{padding-inline:.375rem;border-start-start-radius:0;border-end-start-radius:0}
+      #workspace-preview-pane [data-lesson-map-bar] > [data-lesson-map-side]{flex:none}
+      #workspace-preview-pane[data-map-drop]{--lm-drop-color:#6366f1}
+      #workspace-preview-pane[data-map-drop-ready]{--lm-drop-color:#047857}
+      #workspace-preview-pane[data-map-drop="side"]::after{
+        content:"";position:absolute;z-index:35;inset-block:0;inset-inline-start:0;inline-size:64px;
+        border:3px dashed var(--lm-drop-color);background:color-mix(in srgb,var(--lm-drop-color) 15%,transparent);pointer-events:none
+      }
+      #workspace-preview-pane[data-map-drop="title"]>[data-lesson-map-bar]{outline:3px dashed var(--lm-drop-color);outline-offset:-3px}
+      #workspace-preview-pane[data-map-drop-ready]::after{border-style:solid}
+      #workspace-preview-pane[data-map-drop="title"][data-map-drop-ready]>[data-lesson-map-bar]{outline-style:solid}
+    }
+    @media screen and (min-width:44rem) and (min-height:32rem){
+      #workspace-preview-pane:has(> [data-lesson-map-bar] > [data-lesson-map-side]){padding-inline-start:3.25rem;transition-property:none}
+      #workspace-preview-pane [data-lesson-map-bar] > [data-lesson-map-side]{
+        position:absolute;inset-inline-start:0;inset-block-start:min(20%,6rem);inline-size:3rem;z-index:10
+      }
+      [data-lesson-map-move="title"]{inline-size:100%;flex-direction:column;padding:.5rem .125rem}
+    }
+    @media screen and (max-width:43.999rem),screen and (max-height:31.999rem){
+      #workspace-preview-pane > [data-lesson-map-bar]{padding:.25rem .375rem;gap:.25rem}
+      #workspace-preview-pane [data-lesson-map-bar] > [data-lesson-map-title]{flex-basis:8rem}
+      #workspace-preview-pane [data-lesson-map-bar] [data-lesson-map-rail-expand]{flex:1 1 6rem;padding-inline:.375rem}
+      #workspace-preview-pane [data-lesson-map-bar] [data-lesson-map-rail-collapsed]{flex:1 1 auto}
+      #workspace-preview-pane [data-lesson-map-bar] [data-lesson-map-rail-collapsed] [data-lesson-map-rail-progress]{display:none}
+      [data-lesson-map-move] span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      [data-lesson-map-move="title"]{padding-inline:.125rem;gap:0}
+    }
+    @media screen and (max-height:27rem){
+      #workspace-preview-pane:has([data-timeline-jump]) > [data-lesson-map-bar]{max-block-size:clamp(54px,calc(100% - 190px),84px)}
+    }
     @media (prefers-reduced-motion:reduce){[data-lesson-map="true"] *,[data-lesson-map-rail="true"] *{animation:none!important;transition:none!important}}
   `;
   // Mirror .theme-dark / .theme-contrast rules to html.dark and reading-theme attributes without dropping existing selectors.
@@ -5989,6 +6343,110 @@ function _ensureLessonMapCss() {
   document.head.appendChild(style);
 }
 
+// An explicit choice should survive remounts in an embedded tab even when
+// storage is unavailable, read-only, or over quota. Keep only failed writes.
+const lmTabPreferences = Object.create(null);
+function lmReadPreference(key) {
+  if (key in lmTabPreferences) return lmTabPreferences[key];
+  try { return window.localStorage.getItem(key); } catch (_) { return null; }
+}
+function lmWritePreference(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+    delete lmTabPreferences[key];
+  } catch (_) { lmTabPreferences[key] = value; }
+}
+
+function LmTeacherGuide({ tx, actions, firstVisit, hasMaterial, hasResources, openPath, jump, openResults, makePacket }) {
+  const preference = 'alloflow_lesson_map_teacher_guide';
+  const [open, setOpen] = React.useState(() => {
+    const saved = lmReadPreference(preference);
+    return saved === 'show' || (saved !== 'hide' && firstVisit && !hasMaterial && !hasResources);
+  });
+  const [selected, setSelected] = React.useState('');
+  const toggle = React.useRef(null);
+  const lastTask = React.useRef(null);
+  const panel = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (selected) panel.current?.querySelector('button')?.focus();
+  }, [selected]);
+  const back = () => {
+    setSelected('');
+    lastTask.current?.focus();
+  };
+  const results = ['results', tx('lesson_map.packet_review', 'Add up results'), openResults];
+  const dashboard = ['dashboard', tx('educator_hub.dashboard_title', 'Teacher Dashboard'), actions.dashboard];
+  const tasks = [
+    ['create', 'lesson', tx('lesson_map.guide_create', 'Create a lesson'), [
+      ['lesson', tx('lesson_map.branch_lesson_short', 'Connected Lesson'), () => openPath('lesson')],
+      ['wizard', tx('wizard.title', 'Quick Start'), actions.quickStart]
+    ]],
+    ['adapt', 'sliders', tx('lesson_map.guide_adapt', 'Adapt materials'), [
+      ['source', tx('source_view.title', 'Your source'), () => openPath('lesson')],
+      ...(hasMaterial ? [['tune', tx('lesson_map.step2_title', 'Step 2: Quick tune'), () => openPath('lesson', 'tune')]] : []),
+      ['find', tx('sidebar.tool_finder_title', 'Find a tool'), () => jump({ destination: 'finder' })]
+    ]],
+    ['assign', 'packets', tx('lesson_map.guide_assign', 'Assign practice'), [
+      hasMaterial && hasResources
+        ? ['delivery', tx('lesson_map.delivery_options', 'Choose delivery and check returns'), () => openPath('lesson', 'delivery')]
+        : ['packet', tx('lesson_map.packet_prepare', 'Prepare a packet'), makePacket],
+      ['share', tx('share_collect.title', 'Share & Collect'), actions.share]
+    ]],
+    ['review', 'quiz', tx('lesson_map.guide_review', 'Review work'), [
+      results, ['inbox', tx('share_collect.open_submission_inbox', 'Open Submission Inbox'), actions.inbox], dashboard
+    ]],
+    ['plan', 'lesson-plan', tx('lesson_map.guide_plan', 'Plan next steps'), [
+      [...results, tx('lesson_map.guide_groups', 'Choose a practice group')],
+      [...dashboard, tx('lesson_map.guide_follow_up', 'Plan a follow-up')],
+      ['educator', tx('educator_hub.title', 'Educator Hub'), actions.educator, tx('educator_hub.routine_check', 'Check understanding and reteach')]
+    ]]
+  ];
+  const active = tasks.find(([key]) => key === selected);
+  return <div data-lesson-teacher-guide className="mt-2 border-t border-slate-200 pt-1"
+    onKeyDown={event => {
+      if (event.key === 'Escape' && active && !event.defaultPrevented && !event.nativeEvent?.isComposing) {
+        event.preventDefault();
+        event.stopPropagation();
+        back();
+      }
+    }}>
+    <div className="flex flex-wrap items-center justify-between gap-x-3">
+      {open && <h3 id="lesson-guide-heading" className="lm-heading text-sm font-bold text-slate-900">{tx('lesson_map.guide_heading', 'What would you like to do?')}</h3>}
+      <button ref={toggle} type="button" data-lesson-guide-toggle aria-expanded={open} aria-controls="lesson-guide-tasks"
+        className="min-h-11 rounded-lg px-2 text-sm font-bold text-indigo-800 hover:underline"
+        onClick={() => {
+          lmWritePreference(preference, open ? 'hide' : 'show');
+          setOpen(!open);
+          setSelected('');
+          toggle.current?.focus({ preventScroll: true });
+        }}>
+        {open ? tx('lesson_map.guide_hide', 'Hide guide') : tx('lesson_map.guide_show', 'Show guide')}
+      </button>
+    </div>
+    <div id="lesson-guide-tasks" hidden={!open}>
+      {open && <div role="group" aria-labelledby="lesson-guide-heading" className="lm-guide-tasks">
+        {tasks.map(([key, icon, label]) => <button key={key} type="button" data-lesson-guide-task={key}
+          aria-controls="lesson-guide-destinations" aria-expanded={key === selected}
+          className="lm-soft-btn min-h-11 rounded-xl border border-indigo-200 bg-white text-sm font-semibold text-slate-900 hover:bg-indigo-50"
+          onClick={event => { lastTask.current = event.currentTarget; setSelected(key === selected ? '' : key); }}>
+          <span className="rounded-lg bg-indigo-50 p-1.5 text-indigo-700"><LmPathIcon name={icon} size={20} /></span>
+          <span>{label}</span>
+        </button>)}
+      </div>}
+      <div id="lesson-guide-destinations" ref={panel} hidden={!active}>
+        {active && <div role="group" aria-label={active[2]} className="mt-2 flex flex-wrap items-stretch gap-2">
+          {active[3].map(([key, label, handler, hint]) => typeof handler === 'function' &&
+            <button key={key} type="button" data-lesson-guide-action={key} onClick={handler}
+              className="lm-soft-btn min-h-11 flex-auto rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900 hover:bg-indigo-100">
+              {label}{hint && <span className="lm-muted block text-xs font-normal text-slate-700">{hint}</span>}
+            </button>)}
+          <button type="button" data-lesson-guide-back onClick={back} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-indigo-800 hover:underline">{tx('common.back', 'Back')}</button>
+        </div>}
+      </div>
+    </div>
+  </div>;
+}
+
 function LessonMapView(props) {
   _ensureLessonMapCss();
   const {
@@ -5997,6 +6455,7 @@ function LessonMapView(props) {
     isTeacherMode = true,
     isParentMode = false,
     isIndependentMode = false,
+    teacherGuide = null,
     inputText = '',
     setInputText = () => {},
     sourceTopic = '',
@@ -6049,6 +6508,7 @@ function LessonMapView(props) {
     onDeleteBuiltResource = null,
     onClearBuiltResources = null,
     resolvePacketsPageUrl = null,
+    lessonOwnerKey = '',
     onSendToReadAlongPacket = null,
     onSaveLessonFile = null,
     onOpenSavedLesson = null,
@@ -6059,6 +6519,7 @@ function LessonMapView(props) {
     onOpenReadingLibrary = null,
     currentSourceVersion = null,
     activeSessionCode = null,
+    setLessonMapToolsSlot = null,
     onOpenDirectionsComposer = null,
     units = [],
     activeUnitId = 'all',
@@ -6134,7 +6595,14 @@ function LessonMapView(props) {
   const startCompact = startCanFold && !startExpanded;
   // Move only on a user request, never on autosave, draft restore, or a background update.
   const mapRef = React.useRef(null);
-  const [jump, setJump] = React.useState(null);
+  const [planningOpen, setPlanningOpen] = React.useState(false);
+  const [jump, requestJump] = React.useState(null);
+  const setJump = React.useCallback(target => {
+    // Keyboard, voice and deep links must expose the destination before focus moves.
+    if (target?.destination === 'example') setPlanningOpen(false);
+    else if (target && !['history', 'historyReturn', 'shelfOptions'].includes(target.destination)) setPlanningOpen(true);
+    requestJump(target);
+  }, []);
   const openPath = (path, destination = path) => {
     setBranch(path);
     setJump({ destination });
@@ -6152,7 +6620,10 @@ function LessonMapView(props) {
       lesson: ['[data-lesson-map-step="1"] h3', paths],
       grab: ['[data-lesson-map-grab] h3', paths],
       packets: ['[data-lesson-map-packets] h3', paths],
-      example: ['[data-lesson-map-shelf-open]', '[data-lesson-map-built-shelf]'],
+      example: ['[data-lesson-map-ready] [data-lesson-map-read-original], [data-lesson-map-shelf-open]', '[data-lesson-map-built-shelf]'],
+      finder: ['[data-lesson-map-tool-finder] input', '[data-lesson-map-tool-finder]'],
+      delivery: ['[data-lesson-delivery] select', '[data-lesson-delivery] details'],
+      share: ['[data-lesson-map-step4-student-link], [data-lesson-map-step4-live]', '[data-lesson-map-step="4"]'],
       step: ['[data-lesson-map-step="' + jump.step + '"] h3', '[data-lesson-map-step="' + jump.step + '"]'],
       history: ['#lesson-map-history-title', '[data-lesson-map-built-drawer]'],
       shelfOptions: ['[data-lesson-map-shelf-options]'],
@@ -6160,7 +6631,8 @@ function LessonMapView(props) {
       filters: ['[data-lesson-map-activity-search]', '[data-lesson-map-activity-filter]'],
       filterReturn: ['[data-lesson-map-more-activities-toggle]'],
       activity: ['[data-lesson-map-box="' + jump.boxId + '"] h4', '[data-lesson-map-box="' + jump.boxId + '"]'],
-      tool: ['#lesson-map-grab-input, [data-lesson-map-grab-instant] button', '[data-lesson-map-grab-form],[data-lesson-map-grab-instant]'],
+      tool: ['[data-lesson-map-blank-primary]:not(:disabled), #lesson-map-grab-input, [data-lesson-map-grab-instant] button', '[data-lesson-map-grab-form],[data-lesson-map-grab-instant]'],
+      draft: ['#lesson-map-grab-input', '[data-lesson-map-grab-form]'],
       paste: ['[data-lesson-map-paste-textarea]'],
       url: ['[data-lesson-map-url-input]'],
       write: ['[data-lesson-map-write-ai] input'],
@@ -6172,6 +6644,7 @@ function LessonMapView(props) {
     }
     if (!target) return;
     const anchor = anchorSelector && map.querySelector(anchorSelector);
+    if (jump.destination === 'delivery' && anchor) anchor.open = true;
     target.focus({ preventScroll: true });
     (anchor || target).scrollIntoView?.({ block: anchor && !jump.boxId ? 'start' : 'center', inline: 'nearest' });
     if (jump.destination === 'shelfOptions') {
@@ -6353,6 +6826,17 @@ function LessonMapView(props) {
   const [grabFilter, setGrabFilter] = React.useState('all'); // 'all' | 'no-ai' | 'word-list' | 'topic-ai'
   const [grabInput, setGrabInput] = React.useState(() => workDraftInitRef.current.grabInput);
   const [grabUseDict, setGrabUseDict] = React.useState(() => workDraftInitRef.current.grabUseDict);
+  // Don't echo draft text onto the map or move focus on automatic restore.
+  const draftTool = grabInput.trim() && grabTools.find(tool => tool.id === selectedGrabId && !tool.instant);
+  const draftTermCount = draftTool && (draftTool.id === 'glossary' || (draftTool.wordListCapable && /[\n,;]/.test(grabInput))) ? _lmCountTerms(grabInput) : 0;
+  const draftResume = draftTool && (
+    <span data-lesson-map-draft-resume={draftTool.id} className="lm-pill rounded-xl bg-teal-100 px-2 py-1 text-xs font-bold text-teal-950">
+      {tx('common.activity_controls.resume', 'Resume')} {draftTool.title}
+      {draftTermCount > 0 && ' · ' + _lmTermCountLabel(tx, draftTermCount)}
+      <span aria-hidden="true"> →</span>
+    </span>
+  );
+  const enterSingleTool = () => openPath('grab', draftTool ? 'draft' : 'grab');
   // "Suggest words with AI": the note under the box, and what was typed before the list replaced it.
   const [grabSuggest, setGrabSuggest] = React.useState({ busy: false, note: '', previous: '' });
   const grabSuggestEpochRef = React.useRef(0);
@@ -7185,6 +7669,12 @@ function LessonMapView(props) {
       const tag = (ev.target && ev.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable)) return;
       const inputEl = finderInputRef.current;
+      if (inputEl?.closest('[data-lesson-planning][hidden]') && isElementVisible(mapRef.current) &&
+          !document.querySelector('[role="dialog"][aria-modal="true"]:not([hidden])')) {
+        ev.preventDefault();
+        setJump({ destination: 'finder' });
+        return;
+      }
       if (inputEl && typeof inputEl.focus === 'function' && isElementVisible(inputEl)) {
         ev.preventDefault();
         inputEl.focus();
@@ -7370,6 +7860,22 @@ function LessonMapView(props) {
     ? tx('lesson_map.activity_ready', '1 activity ready')
     : tx('lesson_map.activities_ready', '{count} activities ready', { count: totalBuiltBoxCount });
   const historyLabel = tx('lesson_map.history_count', 'Lesson history ({count})', { count: safeHistory.length });
+  // Step 4 includes saved drafts, even when they do not count as finished activities.
+  const deliverySummary = (count) => {
+    if (roleKey === 'family') {
+      return count === 1
+        ? tx('lesson_map.step4_summary_family_one', '1 resource to read together, print, or translate at home.')
+        : tx('lesson_map.step4_summary_family', '{count} resources to read together, print, or translate at home.', { count });
+    }
+    if (roleKey === 'independent') {
+      return count === 1
+        ? tx('lesson_map.step4_summary_independent_one', '1 resource to print, save, or translate for studying.')
+        : tx('lesson_map.step4_summary_independent', '{count} resources to print, save, or translate for studying.', { count });
+    }
+    return count === 1
+      ? tx('lesson_map.step4_ready_summary_one', '1 resource in this lesson.')
+      : tx('lesson_map.step4_ready_summary', '{count} resources in this lesson.', { count });
+  };
   // After a Blueprint is built, Step 3 measures the plan, so a finished plan fills the bar.
   const bpRunRecord = blueprint && blueprint.blueprintExecutionResult;
   const bpStep3 = React.useMemo(() => _lmBlueprintStepProgress(bpRunRecord, safeHistory), [bpRunRecord, safeHistory]);
@@ -7404,7 +7910,17 @@ function LessonMapView(props) {
     if (step3Group === 'all') return allActivities;
     return allActivities.filter(b => b.group === step3Group);
   }, [allActivities, step3Group, step3Query, recommendedActivities]);
-  const nextRecommendedBox = React.useMemo(() => roleBoxes.find(b => !latestByType[b.id]) || null, [roleBoxes, latestByType]);
+  const canReadSource = hasMaterial && !/^(?:Vocabulary|Lesson) focus \(/.test(String(inputText || '').trim()) && typeof onReadOriginal === 'function';
+  const unfinishedBoxes = roleBoxes.filter(box => !latestByType[box.id]);
+  // Suggest something the reader can do now, without treating unavailable steps as complete.
+  const nextRecommendedBox = unfinishedBoxes.find(box =>
+    (box.id !== 'alignment-report' || safeHistory.length > 0) &&
+    (aiUsable || box.noAi || (box.id === 'simplified' && canReadSource) ||
+      box.noAiFallback === 'dictionary' || _lmIsBoxOfflineCapable(box.id, cardOptState)));
+  const suggestOriginal = !aiUsable && nextRecommendedBox?.id === 'simplified' && canReadSource;
+  const suggestDictionary = !aiUsable && nextRecommendedBox?.noAiFallback === 'dictionary' && !cardOptState.glossaryBuiltInDict;
+  const suggestedAction = suggestOriginal ? tx('sidebar.read_original_with_supports', 'Read original with supports')
+    : suggestDictionary ? tx('lesson_map.card_builtin_dict', 'Built-in Dictionary (No AI)') : nextRecommendedBox?.title;
   const nextRecommendedBoxId = nextRecommendedBox ? nextRecommendedBox.id : null;
   const requestedStep = jump?.step || ({ tune: 2, activity: 3, filters: 3, filterReturn: 3, paste: 1, url: 1, write: 1 })[jump?.destination];
   const activeStep = requestedStep === 4 && safeHistory.length ? 4
@@ -8902,7 +9418,7 @@ function LessonMapView(props) {
         setBranch('lesson');
         setEditingSource(false);
         setPeekingSource(false);
-        addToast(tx('lesson_map.loaded_sample', 'Loaded sample: {topic}.', { topic: picked.topic }), 'success');
+        addToast(tx('lesson_map.loaded_sample', 'Loaded sample: {topic}.', { topic: picked.topic }), 'success', { announceOnly: true });
         return { ok: true, narration: `Loaded the ${picked.topic} sample passage (${picked.grade || gradeLevel}). Say build reading, build vocabulary, or plan a lesson.` };
       }
       if (action === 'setSource') {
@@ -9222,13 +9738,76 @@ function LessonMapView(props) {
     };
   }, []);
 
-  const openPacketPage = (href) => {
+  // Per-lesson and per-teacher. A hidden viewer keeps its own map mounted.
+  // Opening another lesson or leaving teacher mode disconnects both child tabs.
+  const lessonLinks = React.useRef({});
+  const lessonReviewTab = React.useRef(null);
+  const [lessonDelivery, setLessonDelivery] = React.useState(null);
+  const [lessonRoute, setLessonRoute] = React.useState('offline');
+  React.useLayoutEffect(() => {
+    setLessonDelivery(null);
+    return () => {
+      Object.values(lessonLinks.current).forEach(link => link.close());
+      lessonLinks.current = {};
+      lessonReviewTab.current = null;
+    };
+  }, [lessonOwnerKey, roleKey, activeUnitId, inputText, latestByType.quiz?.id, latestByType.glossary?.id]);
+
+  const connectLessonTab = (tab, target, kind, extras) => {
+    let link = null;
+    try {
+      if (roleKey !== 'teacher' || !isTeacherMode || typeof window.BroadcastChannel !== 'function') return false;
+      const dest = new URL(target, window.location.href);
+      if (!/^https?:$/.test(dest.protocol) || dest.origin !== window.location.origin || !tab.sessionStorage) return false;
+      const id = Array.from(window.crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+      link = new window.BroadcastChannel('alloflow-lesson-tab/1/' + id);
+      link.onmessage = ({ data }) => {
+        if (link !== lessonLinks.current[kind] || !data) return;
+        if (kind === 'maker' && data.type === 'prepared') {
+          if (!Array.isArray(data.packets) || !data.packets.length || data.packets.length > 12 ||
+            !Number.isInteger(data.files) || data.files < 1 || data.files > 500 ||
+            !data.packets.every(p => typeof p?.id === 'string' && /^[a-zA-Z0-9_.-]{1,80}$/.test(p.id) &&
+              typeof p.version === 'string' && /^[a-zA-Z0-9_.-]{1,40}$/.test(p.version))) return;
+          const packets = data.packets.map(({ id, version }) => ({ id, version }));
+          // Do not let a late return update attach to a replacement assignment.
+          lessonLinks.current.results?.close();
+          delete lessonLinks.current.results;
+          lessonReviewTab.current = null;
+          setLessonDelivery({ packets, files: data.files });
+        } else if (kind === 'results' && data.type === 'totals') {
+          const fields = ['received', 'scored', 'retried', 'review', 'unfinished', 'unscored'];
+          if (!Number.isInteger(data.expected) || data.expected < 1 || data.expected > 500 ||
+            data.retried > data.scored || data.review > data.scored ||
+            !Number.isInteger(data.repeats) || data.repeats < 0 || data.repeats > 5000 ||
+            !fields.every(key => Number.isInteger(data[key]) && data[key] >= 0 && data[key] <= (key === 'received' ? data.expected : data.received))) return;
+          const totals = { expected: data.expected, repeats: data.repeats, waiting: data.expected - data.received };
+          // Reuse the tab that supplied the totals. Keep only a window handle and
+          // navigation timestamp here, never the class list or the response text.
+          try { lessonReviewTab.current = { tab, started: tab.performance.timeOrigin }; }
+          catch (_) { lessonReviewTab.current = null; }
+          fields.forEach(key => { totals[key] = data[key]; });
+          setLessonDelivery(prev => prev && prev.packets === extras.packets ? { ...prev, totals } : prev);
+          link.postMessage('received');
+        }
+      };
+      tab.sessionStorage.setItem('alloflow-lesson-tab/1/' + kind, JSON.stringify({ ...extras, at: Date.now(), channel: id }));
+      lessonLinks.current[kind]?.close();
+      lessonLinks.current[kind] = link;
+      return true;
+    } catch (_) {
+      if (link) link.close();
+      return false;
+    }
+  };
+
+  const openPacketPage = (href, onOpened) => {
     try {
       const target = typeof resolvePacketsPageUrl === 'function' ? resolvePacketsPageUrl(href) : href;
       let win = null;
       try { win = window.open(target || href, '_blank'); } catch (_) { win = null; }
       if (win) {
         try { win.opener = null; } catch (_) {}
+        if (onOpened) onOpened(win, target || href);
         return true;
       }
       if (typeof addToast === 'function') {
@@ -9245,27 +9824,44 @@ function LessonMapView(props) {
 
   const openLessonOfflinePacket = () => {
     const words = _lmExtractLessonPacketWords(safeHistory, inputText, 20);
-    try {
-      if (typeof localStorage !== 'undefined') {
-        const STORE_KEY = 'alloflow-packets-maker/1';
-        let existing = null;
-        try { existing = JSON.parse(localStorage.getItem(STORE_KEY) || 'null', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) { existing = null; }
-        const next = (existing && typeof existing === 'object' && !Array.isArray(existing)) ? { ...existing } : {};
-        next.v = 1;
-        if (words.length > 0) {
-          next.mode = 'own';
-          next.own = words.join('\n').slice(0, 4000);
-        }
-        const langCode = _lmMapPacketLangCode(leveledTextLanguage);
-        next.homeLanguages = langCode ? [langCode] : [];
-        localStorage.setItem(STORE_KEY, JSON.stringify(next));
+    const langCode = _lmMapPacketLangCode(leveledTextLanguage);
+    return openPacketPage('packets-make.html', (win, target) => {
+      const linked = connectLessonTab(win, target, 'maker', {
+        words: words.join('\n').slice(0, 4000), languages: langCode ? [langCode] : []
+      });
+      if (!linked) {
+        addToast?.(tx('lesson_map.packet_link_unavailable', 'The maker opened separately. Check its words and version before sharing.'), 'info');
+        return;
       }
-    } catch (_) {}
-    const opened = openPacketPage('packets-make.html');
-    if (opened && words.length > 0) {
-      addToast(tx('lesson_map.offline_packet_handoff_toast', 'Opened Offline Packet Maker with {count} lesson terms ready.', { count: words.length }), 'success');
+      if (lessonLinks.current.results) lessonLinks.current.results.close();
+      delete lessonLinks.current.results;
+      lessonReviewTab.current = null;
+      setLessonDelivery({ packets: [], files: 0 });
+    });
+  };
+
+  const totals = lessonDelivery?.totals;
+  const openLessonResults = () => {
+    const saved = lessonReviewTab.current;
+    if (saved && totals) {
+      try {
+        const { tab, started } = saved;
+        if (!tab.closed && tab.location.origin === window.location.origin &&
+            tab.location.pathname.endsWith('/packets-results.html') && tab.performance.timeOrigin === started) {
+          tab.focus();
+          return true;
+        }
+      } catch (_) { /* A cross-origin navigation invalidates the connection. */ }
+      lessonReviewTab.current = null;
     }
-    return opened;
+    return openPacketPage('packets-results.html', (win, target) => {
+      if (!lessonDelivery?.packets.length) return;
+      if (!connectLessonTab(win, target, 'results', { packets: lessonDelivery.packets })) {
+        addToast?.(tx('lesson_map.packet_results_separate', 'Review the totals in Add up results. This browser could not link the two tabs.'), 'info');
+      } else if (totals) {
+        addToast?.(tx('lesson_map.packet_reopen', 'Open the saved results and class list in the new tab to continue.'), 'info');
+      }
+    });
   };
 
   const headerSubtitle = roleKey === 'family'
@@ -9278,14 +9874,20 @@ function LessonMapView(props) {
     setSelectedPackIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
   };
 
+  // Keep planners mounted when opening a finished lesson. Returning to them
+  // preserves the teacher's choices, including work in progress.
+  const canPreviewLesson = roleKey === 'teacher' && isTeacherMode && branch === 'lesson' &&
+    hasMaterial && !!latestByType.quiz && typeof onReadOriginal === 'function';
+  const lessonOverview = canPreviewLesson && !planningOpen && !editingSource && !loadingExample &&
+    !isGeneratingSource && !isExtracting && !isProcessing;
   return (
-    <div ref={mapRef} data-lesson-map="true" className="no-print mx-auto max-w-4xl space-y-5 px-2 pb-28 pt-2">
+    <div ref={mapRef} data-lesson-map="true" data-lesson-map-ready={lessonOverview || undefined} className="no-print mx-auto max-w-4xl space-y-5 px-2 pb-28 pt-2">
       {/* Calm Header */}
       <div className="lm-map-header lm-surface rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-[200px] flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-100 text-lg" aria-hidden="true">🗺️</span>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-100 text-lg" aria-hidden="true"><LmPathIcon name="map" size={19} /></span>
               <h2 className="lm-heading text-xl font-black text-slate-900">{tx('lesson_map.title', 'Lesson Map')}</h2>
               <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-800 border border-indigo-200 lm-pill">
                 {roleKey === 'family' ? tx('lesson_map.role_family', 'Family') : roleKey === 'independent' ? tx('lesson_map.role_independent', 'Self-Study') : tx('lesson_map.role_teacher', 'Simple Flow')}
@@ -9325,7 +9927,15 @@ function LessonMapView(props) {
             {!startCompact && <p className="lm-intro lm-muted mt-1 text-sm text-slate-600">{headerSubtitle}</p>}
           </div>
           <div className="lm-actions flex flex-wrap items-center gap-2">
-            {safeHistory.length > 0 && (
+            {canPreviewLesson && !editingSource && (
+              <button type="button" data-lesson-map-planning-toggle aria-expanded={!lessonOverview}
+                aria-controls="lesson-map-planning lesson-map-steps"
+                onClick={() => { setPlanningOpen(lessonOverview); setStartExpanded(false); }}
+                className="lm-soft-btn min-h-11 rounded-xl border border-indigo-300 bg-white px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-50">
+                {lessonOverview ? tx('lesson_map.show_planning', 'Show planning tools') : tx('lesson_map.show_ready', 'Back to ready activities')}
+              </button>
+            )}
+            {safeHistory.length > 0 && !lessonOverview && (
               <button
                 type="button"
                 data-lesson-map-view-latest
@@ -9346,7 +9956,7 @@ function LessonMapView(props) {
                   : tx('lesson_map.voice_toggle_title', 'Use hands-free voice commands to plan, build, and preview this lesson')}
                 className={`min-h-11 whitespace-nowrap rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors motion-reduce:transition-none inline-flex items-center gap-1.5 ${alloVoiceActive ? 'border-rose-600 bg-rose-600 text-white hover:bg-rose-700' : 'lm-soft-btn border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}
               >
-                <span aria-hidden="true">{alloVoiceActive ? '🎙️' : '🎤'}</span>
+                <LmPathIcon name="mic" size={17} />
                 <span>
                   {alloVoiceActive
                     ? (voiceStandbyActive
@@ -9356,7 +9966,8 @@ function LessonMapView(props) {
                 </span>
               </button>
             )}
-            {branch !== 'choose' && typeof onToggleAlloBotChat === 'function' && (
+            {setLessonMapToolsSlot && <div data-lesson-map-tools-slot="" ref={setLessonMapToolsSlot} />}
+            {(!lessonOverview || showUDLGuide) && branch !== 'choose' && typeof onToggleAlloBotChat === 'function' && (
               <button
                 type="button"
                 data-lesson-map-chat-toggle
@@ -9383,6 +9994,11 @@ function LessonMapView(props) {
           </div>
         </div>
 
+        {teacherGuide && isTeacherMode && roleKey === 'teacher' && !props.isSpecialistMode && (
+          <LmTeacherGuide actions={teacherGuide} tx={tx} firstVisit={teacherGuide.firstVisit && !history?.length && !String(inputText || '').trim()}
+            hasMaterial={hasMaterial} hasResources={safeHistory.length > 0} openPath={openPath} jump={setJump}
+            openResults={openLessonResults} makePacket={openLessonOfflinePacket} />
+        )}
         {alloVoiceActive && (() => {
           const vState = String((voiceSessionStatus && voiceSessionStatus.state) || 'listening');
           const vBadge = voiceStandbyActive
@@ -9445,72 +10061,12 @@ function LessonMapView(props) {
       </div>
 
       {/* Door 0: Upfront 3-Branch Decision Fork (placed right below the intro so the three boxes appear before "Or just tell AlloBot...") */}
-      <div className="space-y-3">
+      <div id="lesson-map-planning" data-lesson-planning hidden={lessonOverview} className="space-y-3">
         {branch === 'choose' && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <p className="lm-start-prompt lm-muted text-xs font-bold uppercase tracking-wider text-slate-600">
               {tx('lesson_map.start_here_prompt', 'Start here — pick the path that fits what you have right now:')}
             </p>
-            <div className="lm-choose-actions flex flex-wrap items-center gap-2">
-              {typeof onLoadFinishedExample === 'function' && (
-                <button
-                  type="button"
-                  data-lesson-map-finished-example
-                  aria-disabled={loadingExample}
-                  aria-busy={loadingExample}
-                  onClick={handleLoadFinishedExample}
-                  className="min-h-11 rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3.5 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 aria-disabled:opacity-60 transition-colors motion-reduce:transition-none"
-                >
-                  👀 {loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.see_finished_example', 'See a finished lesson (no AI needed)')}
-                </button>
-              )}
-              <details data-lesson-map-choose-more className="relative">
-                <summary className="lm-soft-btn inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50">
-                  {tx('lesson_map.more_options_row', 'More ▾')}
-                </summary>
-                <div className="lm-surface mt-1.5 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
-                  {typeof onOpenCommunityCatalog === 'function' && (
-                    <button
-                      type="button"
-                      data-lesson-map-open-catalog
-                      onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onOpenCommunityCatalog(); }}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-teal-900 hover:border-teal-300 hover:bg-teal-50"
-                    >
-                      📚 {tx('lesson_map.open_catalog', 'Ready-made lessons')}
-                    </button>
-                  )}
-                  {typeof onOpenSavedLesson === 'function' && (
-                    <button
-                      type="button"
-                      data-lesson-map-open-saved-lesson
-                      onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); triggerOpenSavedLesson(); }}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-indigo-800 hover:border-indigo-300 hover:bg-indigo-50"
-                    >
-                      📂 {tx('lesson_map.open_saved_lesson', 'Open saved lesson (.html)')}
-                    </button>
-                  )}
-                  {typeof onToggleAlloBotChat === 'function' && (
-                    <button
-                      type="button"
-                      data-lesson-map-chat-toggle
-                      aria-pressed={!!showUDLGuide}
-                      onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onToggleAlloBotChat(); }}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
-                    >
-                      💬 {showUDLGuide ? tx('lesson_map.close_allobot_chat', 'Hide AlloBot Chat') : tx('lesson_map.open_allobot_chat', 'Chat with AlloBot')}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    data-lesson-map-exit
-                    onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onExitToFullWorkspace(); }}
-                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
-                  >
-                    {tx('lesson_map.open_full', 'Open Full Workspace')}
-                  </button>
-                </div>
-              </details>
-            </div>
           </div>
         )}
         {startCanFold && startExpanded && (
@@ -9540,7 +10096,7 @@ function LessonMapView(props) {
                 onClick={() => openPath('lesson')}
                 className="lm-card inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 px-3 py-1.5 text-xs font-black text-slate-900"
               >
-                <span aria-hidden="true">🧩</span>{' '}
+                <LmPathIcon name="lesson" size={18} />{' '}
                 <span>{homeUse ? lessonTitle : tx('lesson_map.branch_lesson_short', 'Connected Lesson')}</span>{' '}
                 <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">
                   {totalBuiltBoxCount > 0 ? readyLabel : tx('lesson_map.door_material_pill', 'Material loaded')}
@@ -9551,16 +10107,12 @@ function LessonMapView(props) {
                 data-lesson-map-branch="grab"
                 aria-pressed={branch === 'grab'}
                 title={practiceTitle}
-                onClick={() => openPath('grab')}
+                onClick={enterSingleTool}
                 className="lm-card lm-soft-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-teal-300"
               >
-                <span aria-hidden="true">⚡</span>{' '}
+                <LmPathIcon name="grab" size={18} />{' '}
                 <span>{homeUse ? practiceTitle : tx('lesson_map.branch_grab_short', 'Single Tool')}</span>{' '}
-                {grabInput.trim() && (
-                  <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-900">
-                    {tx('lesson_map.door_draft_pill', 'Draft ready')}
-                  </span>
-                )}
+                {draftResume}
               </button>
               <button
                 type="button"
@@ -9570,7 +10122,7 @@ function LessonMapView(props) {
                 onClick={() => openPath('packets')}
                 className="lm-card lm-soft-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-amber-300"
               >
-                <span aria-hidden="true">📦</span>{' '}
+                <LmPathIcon name="packets" size={18} />{' '}
                 <span>{homeUse ? packetsTitle : tx('lesson_map.branch_packets_short', 'Offline Packets')}</span>
               </button>
               <button
@@ -9588,13 +10140,14 @@ function LessonMapView(props) {
           <button
             type="button"
             data-lesson-map-branch="lesson"
+            data-lesson-start={branch === 'choose' || undefined}
             aria-pressed={branch === 'lesson'}
             onClick={() => openPath('lesson')}
             className={`lm-card flex min-h-11 flex-col justify-between rounded-2xl border-2 p-4 text-start transition-all motion-reduce:transition-none ${branch === 'lesson' ? 'border-indigo-600 bg-indigo-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-2xl" aria-hidden="true">🧩</span>
+                <span className="lm-path-icon" aria-hidden="true"><LmPathIcon name="lesson" /></span>
                 <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{tx('lesson_map.badge_recommended', 'Recommended')}</span>
               </div>
               <div className="lm-heading mt-2 text-sm font-black text-slate-900">{lessonTitle}</div>
@@ -9618,12 +10171,12 @@ function LessonMapView(props) {
             type="button"
             data-lesson-map-branch="grab"
             aria-pressed={branch === 'grab'}
-            onClick={() => openPath('grab')}
+            onClick={enterSingleTool}
             className={`lm-card flex min-h-11 flex-col justify-between rounded-2xl border-2 p-4 text-start transition-all motion-reduce:transition-none ${branch === 'grab' ? 'border-teal-600 bg-teal-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-teal-300'}`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-2xl" aria-hidden="true">⚡</span>
+                <span className="lm-path-icon" aria-hidden="true"><LmPathIcon name="grab" /></span>
                 <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-teal-900">{tx('lesson_map.badge_grab_go', 'Grab & Go')}</span>
               </div>
               <div className="lm-heading mt-2 text-sm font-black text-slate-900">{practiceTitle}</div>
@@ -9633,12 +10186,7 @@ function LessonMapView(props) {
               </p>
             </div>
             <div className={`mt-3 flex items-center justify-between gap-2 text-[11px] font-black ${branch === 'grab' ? 'lm-accent text-teal-700' : 'lm-muted text-slate-500'}`}>
-              <span>{branch === 'grab' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.jump_single_tool', 'Jump into a single tool →')}</span>
-              {grabInput.trim() && (
-                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-900">
-                  {tx('lesson_map.door_draft_pill', 'Draft ready')}
-                </span>
-              )}
+              {draftResume || <span>{branch === 'grab' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.jump_single_tool', 'Jump into a single tool →')}</span>}
             </div>
           </button>
 
@@ -9651,7 +10199,7 @@ function LessonMapView(props) {
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-2xl" aria-hidden="true">📦</span>
+                <span className="lm-path-icon" aria-hidden="true"><LmPathIcon name="packets" /></span>
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-950">{tx('lesson_map.badge_offline_ready', 'Offline Ready')}</span>
               </div>
               <div className="lm-heading mt-2 text-sm font-black text-slate-900">{packetsTitle}</div>
@@ -9667,6 +10215,73 @@ function LessonMapView(props) {
           </>
           )}
         </div>
+
+        {branch === 'choose' && (
+          <div className="lm-choose-actions flex flex-wrap items-center gap-2">
+            {typeof onLoadFinishedExample === 'function' && (
+              <button
+                type="button"
+                data-lesson-map-finished-example
+                aria-disabled={loadingExample}
+                aria-busy={loadingExample}
+                onClick={handleLoadFinishedExample}
+                className="min-h-11 rounded-xl border-2 border-emerald-500 bg-emerald-50 px-3.5 py-2 text-xs font-black text-emerald-950 hover:bg-emerald-100 aria-disabled:opacity-60 transition-colors motion-reduce:transition-none"
+              >
+                <span data-lesson-thumb=""><LmPlantArt /></span>
+                  <span className="min-w-0">
+                    <strong>{tx('lesson_map.plant_topic', 'Photosynthesis')}</strong>
+                    <span>{loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.see_finished_example', 'See a finished lesson (no AI needed)')}</span>
+                  </span>
+              </button>
+            )}
+            <details data-lesson-map-choose-more className="relative">
+              <summary className="lm-soft-btn inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50">
+                {tx('lesson_map.lesson_options', 'Lesson options')} <LmPathIcon name="chevron" size={16} />
+              </summary>
+              <div className="lm-surface mt-1.5 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+                {typeof onOpenCommunityCatalog === 'function' && (
+                  <button
+                    type="button"
+                    data-lesson-map-open-catalog
+                    onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onOpenCommunityCatalog(); }}
+                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-teal-900 hover:border-teal-300 hover:bg-teal-50"
+                  >
+                    <LmPathIcon name="lesson" size={18} /> {tx('lesson_map.open_catalog', 'Ready-made lessons')}
+                  </button>
+                )}
+                {typeof onOpenSavedLesson === 'function' && (
+                  <button
+                    type="button"
+                    data-lesson-map-open-saved-lesson
+                    onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); triggerOpenSavedLesson(); }}
+                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-indigo-800 hover:border-indigo-300 hover:bg-indigo-50"
+                  >
+                    <LmPathIcon name="folder" size={18} /> {tx('lesson_map.open_saved_lesson', 'Open saved lesson (.html)')}
+                  </button>
+                )}
+                {typeof onToggleAlloBotChat === 'function' && (
+                  <button
+                    type="button"
+                    data-lesson-map-chat-toggle
+                    aria-pressed={!!showUDLGuide}
+                    onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onToggleAlloBotChat(); }}
+                    className="lm-soft-btn min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                  >
+                    <LmPathIcon name="chat" size={18} /> {showUDLGuide ? tx('lesson_map.close_allobot_chat', 'Hide AlloBot Chat') : tx('lesson_map.open_allobot_chat', 'Chat with AlloBot')}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-lesson-map-exit
+                  onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onExitToFullWorkspace(); }}
+                  className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  {tx('lesson_map.open_full', 'Open Full Workspace')}
+                </button>
+              </div>
+            </details>
+          </div>
+        )}
 
         {/* AlloBot Co-Pilot Bar (follows the three boxes so "Or just tell AlloBot..." reads naturally; stays visible without AI using local offline planner) */}
         {(() => {
@@ -10403,10 +11018,19 @@ function LessonMapView(props) {
         </div>
       </div>
 
-      {/* Cross-Door Quick Shelf: always shows what's built in this lesson + 1-click Print/Share across ALL doors */}
+      {/* Cross-Door Quick Shelf. Keep print and student delivery distinct. */}
       {safeHistory.length > 0 && (() => {
         const shelfItems = [];
         const seenShelfTypes = new Set();
+        // Only the finished example has a suggested sequence. Keep newest first
+        // for the teacher's own lessons and for the full history drawer.
+        if (exampleLoaded || lessonOverview) {
+          for (const type of ['simplified', 'glossary', 'quiz']) {
+            if (!latestByType[type]) continue;
+            seenShelfTypes.add(type);
+            shelfItems.push(latestByType[type]);
+          }
+        }
         for (let i = safeHistory.length - 1; i >= 0 && shelfItems.length < 8; i -= 1) {
           const item = safeHistory[i];
           if (!item || !item.type || seenShelfTypes.has(item.type)) continue;
@@ -10418,6 +11042,7 @@ function LessonMapView(props) {
         grabTools.forEach(b => { if (!boxMetaMap[b.id]) boxMetaMap[b.id] = b; });
         roleBoxes.forEach(b => { boxMetaMap[b.id] = b; });
         const resumed = showResumedBanner && branch === 'lesson';
+        const readyItems = lessonOverview ? shelfItems.filter(item => ['simplified', 'glossary', 'quiz'].includes(item.type)) : shelfItems;
         const resumedAuditScore = resumed ? _lmGetAuditScore(latestByType['alignment-report']) : null;
         const resumedTopic = _lmSafeText(sourceTopic || safeHistory[0]?.title || '', 64) || tx('lesson_map.resumed_untitled', 'Saved lesson');
         const hasShelfOptions = (resumed && hasMaterial) || typeof onStartWalkthrough === 'function' || (roleKey === 'teacher'
@@ -10434,10 +11059,11 @@ function LessonMapView(props) {
         return (
           <div data-lesson-map-built-shelf data-help-key="lesson_map_built_shelf" className="lm-surface rounded-2xl border border-emerald-200 bg-emerald-50/50 px-4 py-2.5 shadow-sm space-y-2.5">
             <div className="lm-shelf-title flex items-start justify-between gap-2">
+              {(inputText === LESSON_MAP_SAMPLE_PASSAGE || (exampleLoaded && sourceTopic === 'Photosynthesis')) && <span data-lesson-thumb=""><LmPlantArt /></span>}
               {resumed ? (
                 <div data-lesson-map-resumed-banner className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <h3 className="text-base font-black text-slate-900">{resumedTopic}</h3>
+                    <h3 className="text-base font-black text-slate-900"><bdi>{resumedTopic}</bdi></h3>
                     <span className="lm-muted text-xs font-semibold text-slate-700">
                       {exampleLoaded ? tx('lesson_map.example_banner_title', 'Finished example lesson') : tx('lesson_map.resumed_title', 'Lesson resumed')}
                       {gradeLevel ? ` · ${gradeLevel}` : ''}
@@ -10452,7 +11078,10 @@ function LessonMapView(props) {
                   )}
                 </div>
               ) : (
-                <h3 className="lm-heading text-sm font-bold text-emerald-900">{historyLabel}</h3>
+                <div className="min-w-0">
+                  {lessonOverview && <h3 className="lm-heading text-base font-black text-slate-900"><bdi>{resumedTopic}</bdi></h3>}
+                  <span className="lm-heading text-sm font-bold text-emerald-900">{historyLabel}</span>
+                </div>
               )}
               {resumed && (
                 <button type="button" data-lesson-map-resumed-dismiss
@@ -10465,7 +11094,14 @@ function LessonMapView(props) {
             </div>
             <div className="lm-shelf-body flex flex-wrap items-center justify-between gap-2">
               <div className="lm-shelf-items flex min-w-[200px] flex-1 flex-wrap items-center gap-1.5">
-                {shelfItems.map(item => {
+                {lessonOverview && (
+                  <button type="button" data-lesson-map-read-original onClick={() => onReadOriginal()}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800"
+                    title={tx('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}>
+                    <LmPathIcon name="lesson" size={17} />{tx('sidebar.read_original_with_supports', 'Read original with supports')}
+                  </button>
+                )}
+                {readyItems.map(item => {
                   const meta = boxMetaMap[item.type];
                   const label = meta ? meta.title : (item.title || item.type);
                   const versionsForType = itemsByType[item.type] || [];
@@ -10482,8 +11118,10 @@ function LessonMapView(props) {
                       onClick={() => openResourceInViewer(item)}
                       className="lm-soft-btn inline-flex min-h-11 items-center gap-1 rounded-full border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-950 hover:bg-emerald-100"
                     >
-                      <span aria-hidden="true">{meta ? meta.icon : '✓'}</span>
-                      <span className="max-w-[140px] truncate">{label}</span>
+                      {lmHasPathIcon(item.type)
+                        ? <LmPathIcon name={item.type === 'simplified' ? 'lesson' : item.type} size={17} />
+                        : <span aria-hidden="true">{meta ? meta.icon : '✓'}</span>}
+                      <span className="max-w-[140px] truncate"><bdi>{label}</bdi></span>
                       {typeCount > 1 && <span className="lm-pill rounded-full bg-emerald-100 px-1.5 text-[10px] font-black text-emerald-900">({typeCount})</span>}
                     </button>
                   );
@@ -10491,7 +11129,7 @@ function LessonMapView(props) {
                 {(() => {
                   const totalTypes = Object.keys(itemsByType).length;
                   const hiddenTypes = totalTypes - shelfItems.length;
-                  if (hiddenTypes <= 0) return null;
+                  if (lessonOverview || hiddenTypes <= 0) return null;
                   return (
                     <button
                       type="button"
@@ -10526,8 +11164,20 @@ function LessonMapView(props) {
                   onClick={() => typeof openExportPreview === 'function' && openExportPreview('print')}
                   className="min-h-11 rounded-xl bg-emerald-700 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
                 >
-                  🖨️ {tx('lesson_map.print_share', 'Print / Share')}
+                  <LmPathIcon name="print" size={16} />{' '}{tx('lesson_map.deliver_print_pdf_word', 'Print / PDF / Word')}
                 </button>
+                {((roleKey !== 'independent' && typeof createGuidedHomeworkShare === 'function')
+                  || (roleKey === 'teacher' && typeof setShowSessionStartOptions === 'function')) && (
+                  <button
+                    type="button"
+                    data-lesson-map-shelf-share
+                    onClick={() => { setBranch('lesson'); setJump({ destination: 'share', step: 4 }); }}
+                    className="lm-soft-btn min-h-11 rounded-xl border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                  >
+                    {roleKey === 'teacher' ? tx('export_menu.share_with_students', 'Share with students') : tx('history.share_button', 'Share')}
+                    <span aria-hidden="true"> ↓</span>
+                  </button>
+                )}
                 {branch !== 'lesson' && (
                   <button
                     type="button"
@@ -10599,6 +11249,69 @@ function LessonMapView(props) {
               </div>
             </div>
 
+            {roleKey === 'teacher' && isTeacherMode && branch === 'lesson' && hasMaterial && (
+              <div data-lesson-delivery className="border-t border-emerald-200 pt-2 text-sm text-start break-words">
+                <div role="status" aria-live="polite" aria-atomic="true">
+                  {lessonDelivery && <div className="space-y-1 pb-1">
+                    {!lessonDelivery.files
+                      ? <p>{tx('lesson_map.packet_pending', 'Packet maker opened. Finish the download in that tab to see the version here.')}</p>
+                      : <>
+                        <p style={{ overflowWrap: 'anywhere' }}>{tx('lesson_map.packet_prepared', 'Word practice · Files prepared {count} · Version {versions}', {
+                          count: lessonDelivery.files, versions: lessonDelivery.packets.map(p => p.version).join(', ')
+                        })}</p>
+                        {!totals ? <p>{tx('lesson_map.packet_not_received', 'No returns confirmed. A download does not confirm delivery.')}</p> : <>
+                          <p data-lesson-return-totals className="text-base font-bold">{tx('lesson_map.packet_return_totals', '{received} of {expected} received · {waiting} waiting · Duplicates ignored {repeats}', totals)}</p>
+                          <progress max={totals.expected} value={totals.received} aria-hidden="true"
+                            style={{ display: 'block', width: '100%', height: '0.65rem', accentColor: 'currentColor' }} />
+                          <p>{tx('lesson_map.packet_return_detail', 'Students with scored work {scored} · Correct after retry {retried} · Still to review {review}', totals)}</p>
+                          {!!(totals.unfinished || totals.unscored) && <p>{tx('lesson_map.packet_check_directly', 'Check unfinished work ({unfinished}) and work without a score ({unscored}) directly.', totals)}</p>}
+                          {!!totals.scored && <p className="font-semibold">{!!(totals.review || totals.retried)
+                            ? tx('lesson_map.packet_next_group', 'Review the missed items and adjust the group in Plan follow-up practice.')
+                            : tx('lesson_map.packet_next_example', 'The scored items were correct on the first try. Try a new example with the same supports.')}</p>}
+                        </>}
+                      </>}
+                  </div>}
+                </div>
+                {totals && <button type="button" data-lesson-packet-results
+                  className="lm-soft-btn min-h-11 rounded-lg border px-3 font-semibold" onClick={openLessonResults}>
+                  {tx('lesson_map.packet_resume', 'Review returns and plan next steps')}
+                </button>}
+                <details>
+                  <summary className="cursor-pointer min-h-11 py-3 font-bold">{tx('lesson_map.delivery_options', 'Choose delivery and check returns')}</summary>
+                  <div className="space-y-2 pb-2">
+                    <label className="block font-semibold">{tx('lesson_map.delivery_devices', 'What will students have?')}
+                      <select className="lm-input mt-1 min-h-11 w-full rounded-lg border px-2 text-sm" value={lessonRoute}
+                        onChange={event => setLessonRoute(event.target.value)}>
+                        <option value="offline">{tx('lesson_map.delivery_unreliable', 'Individual devices with limited internet')}</option>
+                        <option value="shared">{tx('lesson_map.delivery_shared', 'A shared device')}</option>
+                        <option value="online">{tx('lesson_map.delivery_connected', 'Devices with a school connection')}</option>
+                        <option value="paper">{tx('lesson_map.delivery_paper', 'Paper only')}</option>
+                      </select>
+                    </label>
+                    {lessonRoute === 'paper' ? <p>{tx('lesson_map.delivery_paper_tip', 'Print the Student Copy and collect it by hand. Keep the answer key separate.')}</p>
+                      : lessonRoute === 'online' ? <p>{tx('lesson_map.delivery_online_tip', 'Use Share with students for a link or QR code. Review what the connected service stores before sharing.')}</p>
+                      : <p>{lessonRoute === 'shared'
+                        ? tx('lesson_map.delivery_shared_tip', 'Use separate code names. Save each response file and close the activity before the next student starts.')
+                        : tx('lesson_map.delivery_offline_tip', 'Download the student HTML file while connected. Test it offline and have students return their saved answers to the Submission Inbox.')}</p>}
+                    {lessonRoute === 'online' ?
+                      <button type="button" className="lm-soft-btn min-h-11 rounded-lg border px-3 font-semibold" onClick={() => setJump({ destination: 'share', step: 4 })}>
+                        {tx('export_menu.share_with_students', 'Share with students')}
+                      </button>
+                      : typeof openExportPreview === 'function' && <button type="button" className="lm-soft-btn min-h-11 rounded-lg border px-3 font-semibold"
+                        onClick={() => openExportPreview(lessonRoute === 'paper' ? 'print' : 'html')}>
+                        {lessonRoute === 'paper' ? tx('lesson_map.preview_print', 'Preview for print') : tx('lesson_map.preview_html', 'Preview lesson HTML')}
+                      </button>}
+                    <h4 className="font-bold">{tx('lesson_map.packet_word_work', 'Offline word practice')}</h4>
+                    <p>{tx('lesson_map.packet_work_tip', 'Choose lesson words, then download the packet. Open returned files and a list of code names in Add up results. Only totals come back to this tab when you choose.')}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" data-lesson-packet-maker className="lm-soft-btn min-h-11 rounded-lg border px-3 font-semibold" onClick={openLessonOfflinePacket}>{tx('lesson_map.packet_prepare', 'Prepare a packet')}</button>
+                      {!totals && <button type="button" data-lesson-packet-results className="lm-soft-btn min-h-11 rounded-lg border px-3 font-semibold" onClick={openLessonResults}>{tx('lesson_map.packet_review', 'Add up results')}</button>}
+                    </div>
+                  </div>
+                </details>
+              </div>
+            )}
+
             {showBuiltDrawer && (
               <LmLessonHistory key={activeUnitId || ''} items={safeHistory} boxMetaMap={boxMetaMap} tx={tx}
                 onOpen={openResourceInViewer} onRemove={onDeleteBuiltResource} onClose={closeHistory}
@@ -10616,7 +11329,7 @@ function LessonMapView(props) {
         );
       })()}
 
-      {branch !== 'choose' && (
+      {!lessonOverview && branch !== 'choose' && (
         <button type="button" data-lesson-map-return onClick={() => setJump({ destination: 'start' })}
           className="lm-soft-btn min-h-11 rounded-lg px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50">
           <span aria-hidden="true">↑ </span>{tx('lesson_map.choose_path', 'Choose how to start')}
@@ -10869,6 +11582,21 @@ function LessonMapView(props) {
             }
             const effectiveDictMode = activeTool.id === 'glossary' && (!aiUsable || grabUseDict);
             const isOfflineMathFluency = activeTool.id === 'math' && (cardOptState.mathMode === 'Fluency Probes' || cardOptState.mathMode === 'Fluency Maze');
+            const manualFirst = !aiUsable && !effectiveDictMode && !isOfflineMathFluency;
+            const blankAction = activeTool.blankCapable && (
+              <button
+                type="button"
+                data-lesson-map-grab-blank={activeTool.id}
+                data-lesson-map-blank-primary={manualFirst || undefined}
+                disabled={isProcessing}
+                onClick={runGrabBlank}
+                className={manualFirst
+                  ? 'min-h-11 rounded-xl bg-teal-700 px-4 py-2 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-50'
+                  : 'lm-soft-btn min-h-11 rounded-xl border border-emerald-400 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-950 hover:bg-emerald-100 disabled:opacity-50'}
+              >
+                <span aria-hidden="true">📝 </span>{tx('lesson_map.open_blank_no_ai', 'Open blank (no AI)')}
+              </button>
+            );
             return (
               <div ref={grabFormRef} data-lesson-map-grab-form className="lm-subpanel rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
                 {grabFromLesson && hasMaterial && activeTool.id === 'glossary' && (
@@ -10895,14 +11623,13 @@ function LessonMapView(props) {
                       const wasCleaned = effectiveDictMode && (rawPartCount !== cleanCount || /^[\s•*\-–—]|\n[\s•*\-–—]/.test(grabInput));
                       return (
                         <span data-lesson-map-term-count className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-950">
-                          {wasCleaned
-                            ? tx('lesson_map.terms_cleaned', '{count} unique term(s) (cleaned)', { count: cleanCount })
-                            : tx('lesson_map.terms_detected', '{count} term(s)', { count: cleanCount })}
+                          {_lmTermCountLabel(tx, cleanCount, wasCleaned)}
                         </span>
                       );
                     })()}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    {manualFirst && blankAction}
                     <button type="button" data-lesson-map-change-tool onClick={() => openPath('grab')}
                       className="lm-soft-btn min-h-11 rounded-lg px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50">
                       <span aria-hidden="true">↑ </span>{tx('sidebar.tool_finder_change', 'Change tool')}
@@ -11141,17 +11868,7 @@ function LessonMapView(props) {
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <span className="lm-muted text-xs text-teal-900">{activeTool.hint}</span>
                   <div className="flex flex-wrap items-center gap-2">
-                    {activeTool.blankCapable && (
-                      <button
-                        type="button"
-                        data-lesson-map-grab-blank={activeTool.id}
-                        disabled={isProcessing}
-                        onClick={runGrabBlank}
-                        className="lm-soft-btn min-h-11 rounded-xl border border-emerald-400 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-950 hover:bg-emerald-100 disabled:opacity-50"
-                      >
-                        📝 {tx('lesson_map.open_blank_no_ai', 'Open blank (no AI)')}
-                      </button>
-                    )}
+                    {!manualFirst && blankAction}
                     <button
                       type="button"
                       data-lesson-map-grab-run
@@ -11234,7 +11951,7 @@ function LessonMapView(props) {
 
       {/* BRANCH A: CONNECTED LESSON FLOW (PROGRESSIVE DISCLOSURE 1 -> 2 -> 3 -> 4) */}
       {branch === 'lesson' && (
-        <div data-lesson-map-connected className="space-y-1">
+        <div id="lesson-map-steps" data-lesson-map-connected hidden={lessonOverview} className="space-y-1">
           {/* Interactive Breadcrumb Path Strip */}
           <nav aria-label={tx('lesson_map.path_nav', 'Lesson Map steps')} className="lm-steps mb-3 flex flex-wrap items-center gap-2 text-xs font-bold">
             {[
@@ -11390,21 +12107,25 @@ function LessonMapView(props) {
               <div className="mt-3 space-y-2">
                 <div className="lm-ready-banner rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-[200px] flex-1 font-semibold">
-                    <strong>{isGrabSeed ? tx('lesson_map.seed_ready', 'Quick-tool seed ready') : tx('lesson_map.words_ready', '{count} words ready', { count: _lmWordCount(inputText) })}</strong>
-                    {!isGrabSeed && <span className="ms-1.5 opacity-80">{tx('lesson_map.min_read', '(~{minutes} min read)', { minutes: Math.max(1, Math.round(_lmWordCount(inputText) / 140)) })}</span>}
-                    {estGrade && (
-                      <span
-                        data-lesson-map-reading-level
-                        title={tx('lesson_map.est_level_title', 'Estimated source complexity — Step 2 adapts this to {grade}', { grade: gradeLevel })}
-                        className="lm-pill ms-2 whitespace-nowrap rounded-full bg-white/80 border border-emerald-300 px-2 py-0.5 text-[10px] font-black text-emerald-950"
-                      >
-                        {showAdaptGap
-                          ? tx('lesson_map.adapting_gap', '~{from} → {to}', { from: estGrade, to: String(gradeLevel).replace(/\s+Grade$/i, '') })
-                          : tx('lesson_map.est_reading_level', '~{grade} text', { grade: estGrade })}
-                      </span>
-                    )}
-                    {sourceTopic && <span className="ms-2 rounded-full bg-emerald-200/70 px-2 py-0.5 text-[11px] font-bold text-emerald-950">{String(sourceTopic).slice(0, 48)}</span>}
-                    <div className="mt-0.5 truncate opacity-90">{trimmedSeed.slice(0, 130)}{trimmedSeed.length > 130 ? '…' : ''}</div>
+                    <div className="lm-material-title">
+                      {sourceTopic && <bdi dir="auto">{String(sourceTopic).slice(0, 48)}</bdi>}
+                      {estGrade && (
+                        <span
+                          data-lesson-map-reading-level dir="auto"
+                          title={tx('lesson_map.est_level_title', 'Estimated source complexity — Step 2 adapts this to {grade}', { grade: gradeLevel })}
+                          className="lm-pill ms-2 whitespace-nowrap rounded-full bg-white/80 border border-emerald-300 px-2 py-0.5 text-[10px] font-black text-emerald-950"
+                        >
+                          {showAdaptGap
+                            ? tx('lesson_map.adapting_gap', '~{from} → {to}', { from: estGrade, to: String(gradeLevel).replace(/\s+Grade$/i, '') })
+                            : tx('lesson_map.est_reading_level', '~{grade} text', { grade: estGrade })}
+                        </span>
+                      )}
+                    </div>
+                    <div className="lm-material-size">
+                      <strong>{isGrabSeed ? tx('lesson_map.seed_ready', 'Quick-tool seed ready') : tx('lesson_map.words_ready', '{count} words ready', { count: _lmWordCount(inputText) })}</strong>
+                      {!isGrabSeed && <span className="opacity-90">{tx('lesson_map.min_read', '(~{minutes} min read)', { minutes: Math.max(1, Math.round(_lmWordCount(inputText) / 140)) })}</span>}
+                    </div>
+                    <div dir="auto" className="mt-0.5 truncate text-start opacity-90">{trimmedSeed.slice(0, 130)}{trimmedSeed.length > 130 ? '…' : ''}</div>
                   </div>
                   <div className="lm-actions flex flex-wrap items-center gap-1.5">
                     {isGrabSeed && aiUsable && (
@@ -11439,16 +12160,16 @@ function LessonMapView(props) {
                         ✨ {tx('lesson_map.fix_pdf_breaks', 'Fix PDF line breaks')}
                       </button>
                     )}
-                    {!isGrabSeed && typeof onReadOriginal === 'function' && (
+                    {!lessonOverview && !isGrabSeed && typeof onReadOriginal === 'function' && (
                       <button
                         type="button"
                         data-lesson-map-read-original
                         disabled={isProcessing}
                         onClick={() => onReadOriginal()}
                         title={tx('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}
-                        className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                        className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                       >
-                        📖 {tx('sidebar.read_original_with_supports', 'Read original with supports')}
+                        <LmPathIcon name="lesson" size={17} />{tx('sidebar.read_original_with_supports', 'Read original with supports')}
                       </button>
                     )}
                     <button
@@ -12023,11 +12744,12 @@ function LessonMapView(props) {
                           if (starter.grade) setGradeLevel(starter.grade);
                           setEditingSource(false);
                           setPeekingSource(false);
-                          addToast(tx('lesson_map.loaded_sample', 'Loaded sample: {topic}.', { topic: starter.topic }), 'success');
+                          addToast(tx('lesson_map.loaded_sample', 'Loaded sample: {topic}.', { topic: starter.topic }), 'success', { announceOnly: true });
                         }}
                         className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-indigo-50/60 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none"
                       >
-                        {starter.label}
+                        {starter.text === LESSON_MAP_SAMPLE_PASSAGE && <span data-lesson-thumb=""><LmPlantArt /></span>}
+                        <bdi>{starter.text === LESSON_MAP_SAMPLE_PASSAGE ? starter.label.replace(/^🌱\s*/, '') : starter.label}</bdi>
                       </button>
                     ))}
                     {typeof onLoadFinishedExample === 'function' && safeHistory.length === 0 && (
@@ -12039,7 +12761,7 @@ function LessonMapView(props) {
                         onClick={handleLoadFinishedExample}
                         className="min-h-11 rounded-full border border-emerald-500 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-950 hover:bg-emerald-100 aria-disabled:opacity-60 transition-colors motion-reduce:transition-none"
                       >
-                        👀 {loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.see_finished_example', 'See a finished lesson (no AI needed)')}
+                        <LmPathIcon name="eye" size={17} />{' '}{loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.see_finished_example', 'See a finished lesson (no AI needed)')}
                       </button>
                     )}
                   </div>
@@ -12097,11 +12819,11 @@ function LessonMapView(props) {
                   })()}
                 </div>
 
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="lm-tune-fields mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label className="lm-muted block text-xs font-bold text-slate-700">
                       {tx('lesson_map.grade_level', 'Grade level')}
-                      <LmSelect value={gradeLevel} onChange={(e) => setGradeLevel(e.target.value)} className="text-sm">
+                      <LmSelect wrapLabel value={gradeLevel} onChange={(e) => setGradeLevel(e.target.value)} className="text-sm">
                         {LESSON_MAP_GRADES.map(g => <option key={g} value={g}>{g}</option>)}
                       </LmSelect>
                     </label>
@@ -12132,7 +12854,7 @@ function LessonMapView(props) {
                   <div>
                     <label className="lm-muted block text-xs font-bold text-slate-700">
                       {tx('lesson_map.output_language', 'Output language')}
-                      <LmSelect
+                      <LmSelect wrapLabel
                         value={leveledTextLanguage}
                         onChange={(e) => handleLanguageSelect(e.target.value)}
                         className="text-sm"
@@ -12630,7 +13352,7 @@ function LessonMapView(props) {
                           onClick={handleLoadFinishedExample}
                           className="min-h-11 rounded-lg border border-emerald-500 bg-emerald-50 px-3.5 py-1.5 font-bold text-emerald-950 hover:bg-emerald-100 aria-disabled:opacity-60"
                         >
-                          👀 {loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.try_example', 'Try an example')}
+                          <LmPathIcon name="eye" size={17} />{' '}{loadingExample ? tx('lesson_map.loading_example', 'Loading example…') : tx('lesson_map.try_example', 'Try an example')}
                         </button>
                       )}
                     </div>
@@ -12653,6 +13375,7 @@ function LessonMapView(props) {
                       />
                     </div>
                     {buildMode === 'step' && (() => {
+                      if (!nextRecommendedBox && unfinishedBoxes.length) return null;
                       const lowerNeighbor = _lmGradeNeighbors(gradeLevel).find(c => c.hint === '-2');
                       const simplifiedVersions = itemsByType.simplified || [];
                       const canQuickScaffold = Boolean(
@@ -12673,7 +13396,7 @@ function LessonMapView(props) {
                           {nextRecommendedBox ? (
                             <>
                               <span className="font-semibold">
-                                {tx('lesson_map.coach_next_step', '✓ {built} ready — next connected step: {next} (linked to your Step 1 material).', { built: step3Built, next: nextRecommendedBox.title })}
+                                {tx('lesson_map.coach_next_step', '✓ {built} ready — next connected step: {next} (linked to your Step 1 material).', { built: step3Built, next: suggestedAction })}
                               </span>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {canQuickScaffold && (
@@ -12698,17 +13421,15 @@ function LessonMapView(props) {
                                     🌍 {tx('lesson_map.add_lang_copy', '+ Add {lang}', { lang: companionLang.replace(/\s*\(Simplified\)$/i, '') })}
                                   </button>
                                 )}
-                                {aiUsable && (
                                   <button
                                     type="button"
                                     data-lesson-map-coach-build={nextRecommendedBox.id}
                                     disabled={isProcessing}
-                                    onClick={() => runSingleBox(nextRecommendedBox.id)}
+                                    onClick={() => suggestOriginal ? onReadOriginal() : suggestDictionary ? openOfflineGlossaryFromSource() : runSingleBox(nextRecommendedBox.id)}
                                     className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                                   >
-                                    {isProcessing ? tx('lesson_map.working', 'Working…') : tx('lesson_map.coach_build_cta', 'Build {next} →', { next: nextRecommendedBox.title })}
+                                    {isProcessing ? tx('lesson_map.working', 'Working…') : !aiUsable ? suggestedAction : tx('lesson_map.coach_build_cta', 'Build {next} →', { next: nextRecommendedBox.title })}
                                   </button>
-                                )}
                               </div>
                             </>
                           ) : (
@@ -13126,7 +13847,7 @@ function LessonMapView(props) {
                               data-lesson-map-custom-recipe-delete={recipe.id}
                               aria-label={tx('lesson_map.delete_custom_recipe', 'Remove saved routine {name}', { name: recipe.label })}
                               onClick={() => setCustomRecipes(_lmDeleteCustomRecipe(recipe.id))}
-                              className={`min-h-11 rounded-r-lg border px-1.5 py-1 text-xs font-black transition-colors ${isActiveCustom ? 'border-amber-600 bg-amber-700 text-white hover:bg-amber-800' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-800 hover:bg-rose-100 hover:text-rose-900'}`}
+                              className={`min-h-11 rounded-r-lg border px-1.5 py-1 text-xs font-black transition-colors ${isActiveCustom ? 'border-amber-600 bg-amber-700 text-white hover:bg-amber-800' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-900 hover:bg-rose-100 hover:text-rose-900'}`}
                             >
                               ×
                             </button>
@@ -13477,7 +14198,19 @@ function LessonMapView(props) {
                     const checked = selectedPackIds.includes(box.id);
                     const isBuildingThis = packProgress.running && packProgress.current === box.id;
                     const botHighlighted = pendingBotPlan && pendingBotPlan.boxes.includes(box.id);
-                    const isNextUp = buildMode === 'step' && !existing && !botHighlighted && box.id === nextRecommendedBoxId;
+                    const isNextUp = buildMode === 'step' && !isProcessing && !existing && !botHighlighted && box.id === nextRecommendedBoxId;
+                    const readOriginalAction = box.id === 'simplified' && canReadSource && (
+                      <button
+                        type="button"
+                        data-lesson-map-card-read-original
+                        disabled={isProcessing}
+                        onClick={() => onReadOriginal()}
+                        title={tx('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}
+                        className={`mt-1.5 min-h-11 w-full rounded-xl border px-3 py-1.5 text-sm font-bold disabled:opacity-50 ${!aiUsable ? 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800' : 'lm-soft-btn border-indigo-200 bg-indigo-50/70 text-indigo-900 hover:bg-indigo-100'}`}
+                      >
+                        <LmPathIcon name="lesson" size={17} />{tx('sidebar.read_original_with_supports', 'Read original with supports')}
+                      </button>
+                    );
                     const isExpanded = openOptionsBox === box.id;
                     return (
                       <div
@@ -13490,7 +14223,9 @@ function LessonMapView(props) {
                         <div>
                           <div className="flex items-center justify-between gap-2">
                             <h4 tabIndex={-1} className="lm-heading inline-flex items-center gap-1.5 text-sm font-black text-slate-900">
-                              <span aria-hidden="true">{box.icon}</span>
+                              {lmHasPathIcon(box.id)
+                                ? <LmPathIcon name={box.id === 'simplified' ? 'lesson' : box.id} size={18} />
+                                : <span aria-hidden="true">{box.icon}</span>}
                               {box.step ? `${box.step}. ${box.title}` : box.title}
                             </h4>
                             {existing && (() => {
@@ -13526,7 +14261,7 @@ function LessonMapView(props) {
                               <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase text-white">{tx('lesson_map.badge_suggested', 'Suggested')}</span>
                             )}
                             {isNextUp && (
-                              <span data-lesson-map-next-cue className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black uppercase text-indigo-900">{tx('lesson_map.badge_next', 'Next →')}</span>
+                              <span data-lesson-map-next-cue className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold uppercase text-indigo-900">{tx('lesson_map.badge_next', 'Next →').replace(/[←→]/g, '').trim()} <span aria-hidden="true">→</span></span>
                             )}
                           </div>
                           {box.udl && (
@@ -13564,6 +14299,7 @@ function LessonMapView(props) {
                           )}
                         </div>
 
+                        {!aiUsable && readOriginalAction}
                         <div className="mt-3 flex flex-wrap items-center gap-2">
                           {box.noAi ? (
                             <button
@@ -13748,24 +14484,13 @@ function LessonMapView(props) {
                                     : offlineCardAction
                                       ? tx('lesson_map.open_tool', 'Open {tool} →', { tool: box.id === 'math' ? cardOptState.mathMode : tx('lesson_map.card_builtin_dict', 'Built-in Dictionary (No AI)') })
                                       : !aiUsable
-                                        ? tx('lesson_map.create_tool_needs_ai', '{tool} (Needs AI)', { tool: box.title })
+                                        ? tx('lesson_map.create_tool_needs_ai', '{tool} (' + tx('lesson_map.needs_ai', 'Needs AI') + ')', { tool: box.title })
                                         : tx('lesson_map.create_tool', 'Create {tool}', { tool: box.title })}
                               </button>
                             );
                           })()}
                         </div>
-                        {box.id === 'simplified' && hasMaterial && !/^(?:Vocabulary|Lesson) focus \(/.test(String(inputText || '').trim()) && typeof onReadOriginal === 'function' && (
-                          <button
-                            type="button"
-                            data-lesson-map-card-read-original
-                            disabled={isProcessing}
-                            onClick={() => onReadOriginal()}
-                            title={tx('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}
-                            className="lm-soft-btn mt-1.5 min-h-11 w-full rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
-                          >
-                            📖 {tx('sidebar.read_original_with_supports', 'Read original with supports')}
-                          </button>
-                        )}
+                        {aiUsable && readOriginalAction}
                       </div>
                     );
                   })}
@@ -13844,111 +14569,33 @@ function LessonMapView(props) {
                 <>
                   {_lmFlowConnector(true)}
                   <section data-lesson-map-step="4" data-help-key="lesson_map_step4" className="lm-surface rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="mb-3">
                       <div className="flex items-center gap-2">
                         <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-black text-white">4</span>
                         <div>
                           <h3 tabIndex={-1} className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.step4_title', 'Step 4: Deliver — share, print, or translate')}</h3>
                           <p data-lesson-map-step4-summary className="lm-muted text-[11px] font-semibold text-emerald-800">
-                            {roleKey === 'family'
-                              ? tx('lesson_map.step4_summary_family', '{count} resource(s) ready to read together, print, or translate at home.', { count: safeHistory.length })
-                              : roleKey === 'independent'
-                                ? tx('lesson_map.step4_summary_independent', '{count} resource(s) ready to print, save, or translate for studying.', { count: safeHistory.length })
-                                : tx('lesson_map.step4_ready_summary', '{count} connected resource(s) ready to teach live, print, or translate.', { count: safeHistory.length })}
+                            {deliverySummary(safeHistory.length)}
                           </p>
                         </div>
                       </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {roleKey === 'teacher' && (() => {
-                          const coveredPillars = [];
-                          allActivities.forEach(b => {
-                            if (latestByType[b.id] && b.udl && !coveredPillars.includes(b.udl)) coveredPillars.push(b.udl);
-                          });
-                          if (!coveredPillars.length) return null;
-                          return (
-                            <div data-lesson-map-udl-coverage role="group" className="flex flex-wrap items-center gap-1" aria-label={tx('lesson_map.udl_coverage_aria', 'UDL pillars covered')}>
-                              {coveredPillars.map(pillar => (
-                                <span key={pillar} className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-950">
-                                  ✓ {pillar}
-                                </span>
-                              ))}
-                            </div>
-                          );
-                        })()}
-                        <button
-                          type="button"
-                          data-lesson-map-copy-summary
-                          onClick={async () => {
-                            const text = _lmFormatLessonSummary({ roleKey, sourceTopic, gradeLevel, leveledTextLanguage, standardsInput: cardOptState.standardsInput, roleBoxes: allActivities, safeHistory, latestByType });
-                            let copied = false;
-                            try {
-                              if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
-                                copied = !!(await window.alloCopyText(text));
-                              } else {
-                                try {
-                                  if (navigator?.clipboard?.writeText) {
-                                    await navigator.clipboard.writeText(text);
-                                    copied = true;
-                                  }
-                                } catch (_) {}
-                                if (!copied && typeof document !== 'undefined' && document.body) {
-                                  const ta = document.createElement('textarea');
-                                  ta.value = text;
-                                  ta.setAttribute('readonly', '');
-                                  ta.style.cssText = 'position:fixed;left:-9999px;top:0';
-                                  document.body.appendChild(ta);
-                                  ta.select();
-                                  copied = !!(typeof document.execCommand === 'function' && document.execCommand('copy'));
-                                  document.body.removeChild(ta);
-                                }
-                              }
-                            } catch (_) { copied = false; }
-                            if (copied) {
-                              setSummaryCopied(true);
-                              addToast(tx('lesson_map.summary_copied', 'Copied lesson summary to clipboard.'), 'success');
-                              setTimeout(() => setSummaryCopied(false), 2000);
-                            } else {
-                              addToast(tx('lesson_map.summary_copy_failed', 'Could not copy summary automatically in this browser.'), 'info');
-                            }
-                          }}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
-                        >
-                          {summaryCopied ? `✓ ${tx('lesson_map.copied', 'Copied')}` : `📋 ${tx('lesson_map.copy_summary', 'Copy summary')}`}
-                        </button>
-                        <button
-                          type="button"
-                          data-lesson-map-print-html
-                          onClick={() => {
-                            const auditInfo = _lmAuditProgressInfo(safeHistory);
-                            const html = _lmBuildPrintableHtml({ roleKey, sourceTopic, gradeLevel, leveledTextLanguage, standardsInput: cardOptState.standardsInput, roleBoxes: allActivities, safeHistory, latestByType, auditInfo });
-                            const safeSlug = String(sourceTopic || 'lesson-map').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'lesson-map';
-                            const filename = `lesson-map-${safeSlug}.html`;
-                            try {
-                              const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-                              if (typeof window !== 'undefined' && typeof window.safeDownloadBlob === 'function') {
-                                window.safeDownloadBlob(blob, filename);
-                              } else {
-                                const url = URL.createObjectURL(blob);
-                                const a = document.createElement('a');
-                                a.href = url;
-                                a.download = filename;
-                                document.body.appendChild(a);
-                                a.click();
-                                document.body.removeChild(a);
-                                setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-                              }
-                              addToast(tx('lesson_map.printable_saved', 'Saved printable Lesson Map HTML.'), 'success');
-                            } catch (_) {
-                              addToast(tx('lesson_map.printable_save_failed', 'Could not download Lesson Map HTML.'), 'info');
-                            }
-                          }}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
-                        >
-                          🖨️ {tx('lesson_map.print_save_map', 'Print / Save Map')}
-                        </button>
-                      </div>
                     </div>
                     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+                      {typeof createGuidedHomeworkShare === 'function' && roleKey !== 'independent' && (
+                        <button type="button" data-lesson-map-step4-student-link onClick={createGuidedHomeworkShare} className="lm-card min-h-11 rounded-xl border border-indigo-300 bg-indigo-50 p-3 text-start text-xs font-bold text-indigo-900 hover:border-indigo-500">
+                          <span aria-hidden="true">📱 </span>{tx('lesson_map.deliver_student_qr', 'Student Link / QR')}
+                        </button>
+                      )}
+                      {typeof setShowSessionStartOptions === 'function' && roleKey === 'teacher' && (
+                        <button type="button" data-lesson-map-step4-live onClick={() => setShowSessionStartOptions(true)} className="lm-card min-h-11 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-start text-xs font-bold text-emerald-900 hover:border-emerald-400">
+                          <span aria-hidden="true">📡 </span>{tx('lesson_map.deliver_teach_live_p2p', 'Share live by QR')}
+                        </button>
+                      )}
+                      {typeof openExportPreview === 'function' && (
+                        <button type="button" data-lesson-map-step4-print onClick={() => openExportPreview('print')} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start text-xs font-bold text-slate-800 hover:border-indigo-400">
+                          <LmPathIcon name="print" size={16} />{' '}{tx('lesson_map.deliver_print_pdf_word', 'Print / PDF / Word')}
+                        </button>
+                      )}
                       {roleKey === 'teacher' && (() => {
                         const auditInfo = _lmAuditProgressInfo(safeHistory);
                         const existingAudit = auditInfo.latestAudit || latestByType['alignment-report'];
@@ -14025,10 +14672,10 @@ function LessonMapView(props) {
                         <button
                           type="button"
                           data-lesson-map-step4-directions
-                          onClick={() => onOpenDirectionsComposer()}
+                          onClick={() => onOpenDirectionsComposer(latestByType['directions'] || null)}
                           className="lm-card min-h-11 rounded-xl border border-violet-200 bg-violet-50 p-3 text-start text-xs font-bold text-violet-950 hover:border-violet-400"
                         >
-                          <span className="block">🧭 {tx('lesson_map.deliver_student_directions', 'Student Directions')}</span>
+                          <span className="block"><span aria-hidden="true">🧭 </span>{tx('lesson_map.deliver_student_directions', 'Student Directions')}</span>
                           <span className="lm-muted mt-0.5 block text-[10px] font-semibold text-violet-800">
                             {latestByType['directions']
                               ? tx('lesson_map.directions_ready_edit', '✓ Ready · Edit guide')
@@ -14038,7 +14685,7 @@ function LessonMapView(props) {
                       )}
                       {typeof onSaveLessonFile === 'function' && (
                         <button type="button" data-lesson-map-step4-save-file onClick={onSaveLessonFile} className="lm-card min-h-11 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-start text-xs font-bold text-indigo-900 hover:border-indigo-400">
-                          💾 {tx('lesson_map.deliver_save_lesson_file', 'Save Lesson File (.html)')}
+                          <span aria-hidden="true">💾 </span>{tx('lesson_map.deliver_save_lesson_file', 'Save Lesson File (.html)')}
                         </button>
                       )}
                       {(() => {
@@ -14060,26 +14707,100 @@ function LessonMapView(props) {
                           </button>
                         );
                       })()}
-                      {typeof openExportPreview === 'function' && (
-                        <button type="button" onClick={() => openExportPreview('print')} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start text-xs font-bold text-slate-800 hover:border-indigo-400">
-                          🖨️ {tx('lesson_map.deliver_print_pdf_word', 'Print / PDF / Word')}
-                        </button>
-                      )}
-                      {typeof createGuidedHomeworkShare === 'function' && roleKey !== 'independent' && (
-                        <button type="button" onClick={createGuidedHomeworkShare} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start text-xs font-bold text-slate-800 hover:border-indigo-400">
-                          📱 {tx('lesson_map.deliver_student_qr', 'Student Link / QR')}
-                        </button>
-                      )}
-                      {typeof setShowSessionStartOptions === 'function' && roleKey === 'teacher' && (
-                        <button type="button" data-lesson-map-step4-live onClick={() => setShowSessionStartOptions(true)} className="lm-card min-h-11 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-start text-xs font-bold text-emerald-900 hover:border-emerald-400">
-                          📡 {tx('lesson_map.deliver_teach_live_p2p', 'Share live by QR')}
-                        </button>
-                      )}
                       {typeof setIsTranslateModalOpen === 'function' && aiUsable && (
                         <button type="button" onClick={() => setIsTranslateModalOpen(true)} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start text-xs font-bold text-slate-800 hover:border-indigo-400">
-                          🌍 {tx('lesson_map.deliver_translate_pack', 'Translate Pack')}
+                          <span aria-hidden="true">🌍 </span>{tx('lesson_map.deliver_translate_pack', 'Translate Pack')}
                         </button>
                       )}
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-slate-200 pt-3">
+                      {roleKey === 'teacher' && (() => {
+                        const coveredPillars = [];
+                        allActivities.forEach(b => {
+                          if (latestByType[b.id] && b.udl && !coveredPillars.includes(b.udl)) coveredPillars.push(b.udl);
+                        });
+                        if (!coveredPillars.length) return null;
+                        return (
+                          <div data-lesson-map-udl-coverage role="group" className="flex flex-wrap items-center gap-1" aria-label={tx('lesson_map.udl_coverage_aria', 'UDL pillars covered')}>
+                            {coveredPillars.map(pillar => (
+                              <span key={pillar} className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-950">
+                                ✓ {pillar}
+                              </span>
+                            ))}
+                          </div>
+                        );
+                      })()}
+                      <button
+                        type="button"
+                        data-lesson-map-copy-summary
+                        onClick={async () => {
+                          const text = _lmFormatLessonSummary({ roleKey, sourceTopic, gradeLevel, leveledTextLanguage, standardsInput: cardOptState.standardsInput, roleBoxes: allActivities, safeHistory, latestByType });
+                          let copied = false;
+                          try {
+                            if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
+                              copied = !!(await window.alloCopyText(text));
+                            } else {
+                              try {
+                                if (navigator?.clipboard?.writeText) {
+                                  await navigator.clipboard.writeText(text);
+                                  copied = true;
+                                }
+                              } catch (_) {}
+                              if (!copied && typeof document !== 'undefined' && document.body) {
+                                const ta = document.createElement('textarea');
+                                ta.value = text;
+                                ta.setAttribute('readonly', '');
+                                ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+                                document.body.appendChild(ta);
+                                ta.select();
+                                copied = !!(typeof document.execCommand === 'function' && document.execCommand('copy'));
+                                document.body.removeChild(ta);
+                              }
+                            }
+                          } catch (_) { copied = false; }
+                          if (copied) {
+                            setSummaryCopied(true);
+                            addToast(tx('lesson_map.summary_copied', 'Copied lesson summary to clipboard.'), 'success');
+                            setTimeout(() => setSummaryCopied(false), 2000);
+                          } else {
+                            addToast(tx('lesson_map.summary_copy_failed', 'Could not copy summary automatically in this browser.'), 'info');
+                          }
+                        }}
+                        className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                      >
+                        {summaryCopied ? `✓ ${tx('lesson_map.copied', 'Copied')}` : `📋 ${tx('lesson_map.copy_summary', 'Copy summary')}`}
+                      </button>
+                      <button
+                        type="button"
+                        data-lesson-map-print-html
+                        onClick={() => {
+                          const auditInfo = _lmAuditProgressInfo(safeHistory);
+                          const html = _lmBuildPrintableHtml({ roleKey, sourceTopic, gradeLevel, leveledTextLanguage, standardsInput: cardOptState.standardsInput, roleBoxes: allActivities, safeHistory, latestByType, auditInfo });
+                          const safeSlug = String(sourceTopic || 'lesson-map').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'lesson-map';
+                          const filename = `lesson-map-${safeSlug}.html`;
+                          try {
+                            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                            if (typeof window !== 'undefined' && typeof window.safeDownloadBlob === 'function') {
+                              window.safeDownloadBlob(blob, filename);
+                            } else {
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = filename;
+                              document.body.appendChild(a);
+                              a.click();
+                              document.body.removeChild(a);
+                              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+                            }
+                            addToast(tx('lesson_map.printable_saved', 'Saved printable Lesson Map HTML.'), 'success');
+                          } catch (_) {
+                            addToast(tx('lesson_map.printable_save_failed', 'Could not download Lesson Map HTML.'), 'info');
+                          }
+                        }}
+                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                      >
+                        <span aria-hidden="true">🖨️ </span>{tx('lesson_map.print_save_map', 'Print / Save Map')}
+                      </button>
                     </div>
                 </section>
               </>
@@ -14091,6 +14812,73 @@ function LessonMapView(props) {
 }
 
 // Persistent slim back-and-forth bar shown above the live resource viewer while in Lesson Map mode.
+// Only the move button captures a pointer. The rest of the title bar can
+// still scroll and select text, including when embedded in a narrow Canvas.
+function LmMapPositionButton({ tx, side, move, buttonRef }) {
+  const drag = React.useRef(null);
+  const ignoreClick = React.useRef(false);
+  const cancel = React.useCallback(() => {
+    const session = drag.current;
+    if (!session) return;
+    drag.current = null;
+    session.pane.removeAttribute('data-map-drop');
+    session.pane.removeAttribute('data-map-drop-ready');
+    if (session.button.hasPointerCapture?.(session.id)) session.button.releasePointerCapture(session.id);
+    window.removeEventListener('blur', cancel);
+    document.removeEventListener('keydown', session.escape, true);
+  }, []);
+  React.useEffect(() => cancel, [cancel]);
+  const start = event => {
+    if (event.button !== 0 || event.isPrimary === false || drag.current) return;
+    ignoreClick.current = false;
+    const button = event.currentTarget;
+    const pane = button.closest('#workspace-preview-pane');
+    const bar = button.closest('[data-lesson-map-bar]');
+    if (!pane || !bar || !button.setPointerCapture) return;
+    const escape = key => {
+      if (key.key !== 'Escape') return;
+      key.preventDefault();
+      key.stopPropagation();
+      ignoreClick.current = true;
+      cancel();
+    };
+    try { button.setPointerCapture(event.pointerId); } catch (_) { return; }
+    drag.current = { pane, bar, button, escape, id: event.pointerId, x: event.clientX, y: event.clientY };
+    window.addEventListener('blur', cancel);
+    document.addEventListener('keydown', escape, true);
+  };
+  const aim = event => {
+    const session = drag.current;
+    if (!session || session.id !== event.pointerId) return false;
+    const { pane, bar, x, y } = session;
+    if (!ignoreClick.current && Math.hypot(event.clientX - x, event.clientY - y) < 6) return false;
+    ignoreClick.current = true;
+    const rect = (side ? bar : pane).getBoundingClientRect();
+    const distance = getComputedStyle(pane).direction === 'rtl' ? rect.right - event.clientX : event.clientX - rect.left;
+    const ready = event.clientY >= rect.top && event.clientY <= rect.bottom && distance >= 0 && distance <= (side ? rect.width : 64);
+    pane.setAttribute('data-map-drop', side ? 'title' : 'side');
+    pane.toggleAttribute('data-map-drop-ready', ready);
+    return ready;
+  };
+  const label = side ? tx('lesson_map.rail_to_title', 'Move Lesson Map to the title bar') : tx('lesson_map.rail_to_side', 'Move Lesson Map to a side tab');
+  return <button type="button" ref={buttonRef} data-lesson-map-move={side ? 'title' : 'side'} title={label} aria-label={label}
+    className="lm-soft-btn inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl border border-indigo-300 bg-indigo-50 px-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
+    onPointerDown={start} onPointerMove={aim} onPointerUp={event => {
+      if (drag.current?.id !== event.pointerId) return;
+      const ready = aim(event);
+      cancel();
+      if (ready) move();
+    }}
+    onLostPointerCapture={cancel} onPointerCancel={cancel}
+    onClick={event => { if (!ignoreClick.current || !event.detail) move(); }}>
+    {side && <LmPathIcon name="map" size={19} />}
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={side ? 'M5 5v14m4-7h10m-5-5 5 5-5 5' : 'M5 5v14m14-7H9m5-5-5 5 5 5'} />
+    </svg>
+    <span>{side ? tx('lesson_map.rail_side_tab', 'Map') : tx('lesson_map.rail_dock', 'Side tab')}</span>
+  </button>;
+}
+
 function LessonMapRail(props) {
   _ensureLessonMapCss();
   const {
@@ -14120,6 +14908,7 @@ function LessonMapRail(props) {
     lastVoiceNarration = '',
     voiceInterimText = '',
     onVoiceQuickCommand = null,
+    resourceRef = null,
     aiTextAvailable: aiTextProp,
     blueprintRun = null,
   } = props || {};
@@ -14167,12 +14956,20 @@ function LessonMapRail(props) {
   const [switcherOpen, setSwitcherOpen] = React.useState(false);
   const [openVersionBox, setOpenVersionBox] = React.useState('');
   const [railCollapsed, setRailCollapsed] = React.useState(() => {
-    try {
-      return typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('alloflow_lesson_map_rail_collapsed') === '1';
-    } catch (_) {
-      return false;
-    }
+    const saved = lmReadPreference('alloflow_lesson_map_rail_collapsed');
+    return saved === '1' || (saved !== '0' && !!resourceRef);
   });
+  const [side, setSide] = React.useState(() => !!resourceRef && lmReadPreference('alloflow_lesson_map_rail_position') === 'side');
+  const moveButtonRef = React.useRef(null);
+  const pendingFocusRef = React.useRef('');
+  const moveButton = resourceRef && <LmMapPositionButton tx={tx} side={side} buttonRef={moveButtonRef} move={() => {
+    pendingFocusRef.current = 'move';
+    setMoreMenuOpen(false);
+    setSwitcherOpen(false);
+    setOpenVersionBox('');
+    lmWritePreference('alloflow_lesson_map_rail_position', side ? 'title' : 'side');
+    setSide(!side);
+  }} />;
   const toggleRailCollapsed = (nextVal) => {
     const collapsed = Boolean(nextVal);
     setRailCollapsed(collapsed);
@@ -14182,32 +14979,87 @@ function LessonMapRail(props) {
       setSwitcherOpen(false);
       setOpenVersionBox('');
     }
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem('alloflow_lesson_map_rail_collapsed', collapsed ? '1' : '0');
-      }
-    } catch (_) {}
+    lmWritePreference('alloflow_lesson_map_rail_collapsed', collapsed ? '1' : '0');
   };
   const moreMenuRef = React.useRef(null);
   const expandBtnRef = React.useRef(null);
   const collapseBtnRef = React.useRef(null);
-  const pendingFocusRef = React.useRef('');
 
   React.useEffect(() => {
     const target = pendingFocusRef.current;
     if (!target) return;
     pendingFocusRef.current = '';
-    if (target === 'expand' && expandBtnRef.current) expandBtnRef.current.focus();
+    if (target === 'move') moveButtonRef.current?.focus({ preventScroll: true });
+    else if (target === 'expand' && expandBtnRef.current) expandBtnRef.current.focus();
     else if (target === 'collapse' && collapseBtnRef.current) collapseBtnRef.current.focus();
-  }, [railCollapsed]);
+  }, [railCollapsed, side]);
   const switcherMenuRef = React.useRef(null);
   const versionMenuRef = React.useRef(null);
+  const railRef = React.useRef(null);
+  const resourcePane = () => resourceRef?.current || railRef.current?.closest('#workspace-preview-pane')?.querySelector('#allo-resource') || railRef.current?.closest('#allo-resource');
+
+  // The map and the viewer share a scroll container. Do not carry a position
+  // from the map or another resource into the new viewer, or reset it on edits.
+  React.useLayoutEffect(() => {
+    const scroller = resourcePane();
+    if (scroller) scroller.scrollTop = 0;
+  }, [activeResourceId]);
+
+  // Native focus scrolling and scrollIntoView both honor the visible part
+  // of the viewport. Measure the actual rail including the host's top inset.
+  React.useLayoutEffect(() => {
+    const rail = railRef.current;
+    const scroller = rail?.closest('#allo-resource');
+    if (!scroller) return;
+    const previous = scroller.style.scrollPaddingBlockStart;
+    const measure = () => {
+      const sticky = getComputedStyle(rail).position === 'sticky';
+      const inset = rail.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top;
+      scroller.style.scrollPaddingBlockStart = sticky && inset > 0 ? Math.ceil(inset + 6) + 'px' : previous;
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    observer?.observe(rail);
+    observer?.observe(scroller);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+      scroller.style.scrollPaddingBlockStart = previous;
+    };
+  }, [railCollapsed]);
 
   React.useEffect(() => {
     if (!moreMenuOpen && !switcherOpen && !openVersionBox) return undefined;
+    const group = (moreMenuOpen ? moreMenuRef : switcherOpen ? switcherMenuRef : versionMenuRef).current;
+    const trigger = group?.querySelector('[aria-haspopup="menu"][aria-expanded="true"]');
+    const menu = group?.querySelector('[role="menu"]');
+    const available = () => Array.from(menu?.querySelectorAll('[role="menuitem"]:not(:disabled)') || []);
+    if (trigger && document.activeElement === trigger) available()[0]?.focus();
+    // In a short reader the whole page scrolls. Revealing only the first
+    // focused item can leave every other resource below the screen.
+    const pane = resourcePane();
+    if (menu?.closest('[data-lesson-map-bar]') || (pane && getComputedStyle(pane).overflowY === 'visible')) {
+      menu.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    }
     const onKey = (e) => {
       if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (menu?.contains(e.target) && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+        const items = available();
+        if (!items.length) return;
+        const index = items.indexOf(document.activeElement);
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+          : (index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        e.preventDefault();
+        items[next].focus();
+        return;
+      }
       if (e.key === 'Escape') {
+        if (group?.contains(document.activeElement)) {
+          e.preventDefault();
+          // End can scroll the opener out of a short reading pane. Let native focus reveal it.
+          trigger?.focus();
+        }
         setMoreMenuOpen(false);
         setSwitcherOpen(false);
         setOpenVersionBox('');
@@ -14220,18 +15072,36 @@ function LessonMapRail(props) {
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('focusin', onDocClick);
     return () => {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('focusin', onDocClick);
     };
   }, [moreMenuOpen, switcherOpen, openVersionBox]);
 
   const builtRoleBoxes = roleBoxes.filter(b => !!latestByType[b.id]);
-  const builtRoleCount = builtRoleBoxes.length;
+  // Keep drafts in the picker. Count a suggestion as ready only if at
+  // least one version has content, using the host's blank-draft check.
+  const hasMinimumContent = typeof window !== 'undefined' && window.AlloModules?.GenDispatcher?.hasMinimumContent;
+  const readyRoleCount = builtRoleBoxes.filter(box => itemsByType[box.id].some(item =>
+    item.lessonPath?.seed?.kind !== 'blank' ||
+    (typeof hasMinimumContent === 'function' && hasMinimumContent(item.type, item.data))
+  )).length;
   // The badge counts Blueprint steps once a Blueprint has been built, the same as Step 3.
   const railBpProgress = _lmBlueprintStepProgress(blueprintRun, safeHistory);
-  const railBuilt = railBpProgress ? railBpProgress.built : builtRoleCount;
+  const railBuilt = railBpProgress ? railBpProgress.built : readyRoleCount;
   const railTotal = railBpProgress ? railBpProgress.total : roleBoxes.length;
+  // This counts completed suggestions or plan steps, not the current
+  // resource's position in the history shown in the footer.
+  const progressValues = { built: railBuilt, total: railTotal };
+  const railReady = !railBuilt ? '' : !railBpProgress
+    ? tx('lesson_map.rail_suggestions_ready', '{built} of {total} suggestions ready', progressValues)
+    : railTotal === 1 ? tx('lesson_map.rail_step_ready', 'Step ready')
+    : tx('lesson_map.rail_steps_ready', '{built} of {total} steps ready', progressValues);
+  const progressCaption = railReady && (
+    <span data-lesson-map-rail-progress className="block font-semibold" style={{ fontSize: '.6875rem', lineHeight: 1.2, overflowWrap: 'anywhere' }}>{railReady}</span>
+  );
   const unbuiltBoxes = roleBoxes.filter(b => !latestByType[b.id]);
   const nextUnbuilt = unbuiltBoxes[0] || null;
   const otherUnbuilt = unbuiltBoxes.slice(1);
@@ -14271,10 +15141,52 @@ function LessonMapRail(props) {
     }),
   ];
   const activeEntry = allBuiltEntries.find(e => activeResourceId && e.versions.some(v => v && v.id === activeResourceId)) || allBuiltEntries[0] || null;
+  // The original and adaptation share a type. Use the version that is
+  // actually open for both the rail label and the return destination.
+  const activeVerIdx = activeEntry && activeResourceId ? activeEntry.versions.findIndex(v => v && v.id === activeResourceId) : -1;
+  const activeVer = activeVerIdx >= 0 ? activeEntry.versions[activeVerIdx] : activeEntry?.item;
+  const activeOriginal = activeEntry?.type === 'simplified' && activeVer?.instructionalText?.form === 'same-text-supported';
+
+  const returnToMap = () => {
+    const scroller = resourcePane();
+    onBackToMap();
+    if (!scroller || typeof requestAnimationFrame !== 'function') return;
+    // The host unhides the existing map on the next render. Restore the exact
+    // history row where possible, then the visible chip or Browse all on phones.
+    requestAnimationFrame(() => {
+      const map = scroller.querySelector('[data-lesson-map="true"]');
+      if (!map?.getClientRects().length || !document.activeElement?.contains(scroller)) return;
+      const findVisible = (attr, value) => Array.from(map.querySelectorAll('[' + attr + ']'))
+        .find(el => el.getAttribute(attr) === String(value) && el.getClientRects().length);
+      const row = activeResourceId && findVisible('data-lesson-map-drawer-open', activeResourceId);
+      const target = row || (activeOriginal && findVisible('data-lesson-map-read-original', true))
+        || findVisible('data-lesson-map-shelf-open', activeEntry?.type)
+        || map.querySelector('[data-lesson-map-manage-built]');
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      target.closest('[data-lesson-map-built-drawer],[data-lesson-map-built-shelf]')?.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+      target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    });
+  };
+
+  const mapTitle = tx('lesson_map.title', 'Lesson Map');
+  const expandMap = [tx('common.expand', 'Expand'), mapTitle].join(' ');
+  const collapseMap = [tx('common.collapse', 'Collapse'), mapTitle].join(' ');
+  const backTitle = tx('lesson_map.rail_back', '← Lesson Map').replace(/[←→]/g, '').trim() || mapTitle;
+  const prevLabel = tx('resource_nav.previous', 'Previous resource');
+  const nextLabel = tx('resource_nav.next', 'Next resource');
+
+  if (side) {
+    return <div ref={railRef} data-lesson-map-rail="true" data-lesson-map-side="" data-help-key="lesson_map_rail"
+      role="navigation" aria-label={tx('lesson_map.rail_nav_aria', 'Lesson Map navigation')} className="no-print">
+      {moveButton}
+    </div>;
+  }
 
   if (railCollapsed) {
     return (
       <div
+        ref={railRef}
         data-lesson-map-rail="true"
         data-lesson-map-rail-collapsed="true"
         data-help-key="lesson_map_rail"
@@ -14287,19 +15199,14 @@ function LessonMapRail(props) {
           type="button"
           data-lesson-map-rail-expand="true"
           aria-expanded="false"
-          aria-label="Expand Lesson Map bar"
-          title="Expand Lesson Map navigation bar"
+          aria-label={[expandMap, railReady].filter(Boolean).join('. ')}
+          title={expandMap}
           onClick={() => toggleRailCollapsed(false)}
           style={{ color: '#ffffff' }}
           className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 transition-colors motion-reduce:transition-none"
         >
-          <span aria-hidden="true">🗺️</span>
-          <span>Lesson Map</span>
-          {railBuilt > 0 && (
-            <span data-lesson-map-rail-progress className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-black">
-              {railBuilt}/{railTotal}
-            </span>
-          )}
+          <LmPathIcon name="map" size={17} />
+          <span className="min-w-0">{mapTitle}{progressCaption}</span>
           <span aria-hidden="true" className="text-[10px] opacity-90">▾</span>
         </button>
         {safeHistory.length >= 2 && (() => {
@@ -14312,8 +15219,8 @@ function LessonMapRail(props) {
               <button
                 type="button"
                 data-lesson-map-rail-prev
-                aria-label={tx('lesson_map.rail_prev', 'Previous resource')}
-                title={prevItem?.title || tx('lesson_map.rail_prev', 'Previous resource')}
+                aria-label={prevLabel}
+                title={prevItem?.title || prevLabel}
                 onClick={() => onOpenResource(prevItem)}
                 className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-l-xl border border-r-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
@@ -14322,8 +15229,8 @@ function LessonMapRail(props) {
               <button
                 type="button"
                 data-lesson-map-rail-next
-                aria-label={tx('lesson_map.rail_next', 'Next resource')}
-                title={nextItem?.title || tx('lesson_map.rail_next', 'Next resource')}
+                aria-label={nextLabel}
+                title={nextItem?.title || nextLabel}
                 onClick={() => onOpenResource(nextItem)}
                 className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-r-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
@@ -14332,6 +15239,7 @@ function LessonMapRail(props) {
             </span>
           );
         })()}
+        {moveButton}
         {activeSessionCode && (
           <button
             type="button"
@@ -14350,26 +15258,29 @@ function LessonMapRail(props) {
 
   return (
     <div
+      ref={railRef}
       data-lesson-map-rail="true"
       data-help-key="lesson_map_rail"
+      onKeyDown={event => {
+        if (event.key !== 'ArrowDown' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent?.isComposing) return;
+        if (event.target.matches('[aria-haspopup="menu"][aria-expanded="false"]')) {
+          event.preventDefault();
+          event.target.click();
+        }
+      }}
       role="navigation"
       aria-label={tx('lesson_map.rail_nav_aria', 'Lesson Map navigation')}
       className="sm:sticky sm:top-0 z-20 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-white/95 px-2.5 py-1.5 shadow-sm backdrop-blur no-print"
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+      <div className="lm-rail-navigation flex min-w-0 flex-wrap items-center gap-1.5">
         <button
           type="button"
           data-lesson-map-back
-          onClick={onBackToMap}
+          onClick={returnToMap}
           style={{ color: '#ffffff' }}
           className="min-h-11 inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 transition-colors motion-reduce:transition-none"
         >
-          <span>{tx('lesson_map.rail_back', '← Lesson Map')}</span>
-          {railBuilt > 0 && (
-            <span data-lesson-map-rail-progress className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-black">
-              {railBuilt}/{railTotal}
-            </span>
-          )}
+          <span className="min-w-0"><span data-lm-back-arrow="" aria-hidden="true" dir="ltr">←</span>{' '}{backTitle}{progressCaption}</span>
         </button>
         {safeHistory.length >= 2 && (() => {
           const curIdx = activeResourceId ? safeHistory.findIndex(x => x && x.id === activeResourceId) : safeHistory.length - 1;
@@ -14381,8 +15292,8 @@ function LessonMapRail(props) {
               <button
                 type="button"
                 data-lesson-map-rail-prev
-                aria-label={tx('lesson_map.rail_prev', 'Previous resource')}
-                title={prevItem?.title || tx('lesson_map.rail_prev', 'Previous resource')}
+                aria-label={prevLabel}
+                title={prevItem?.title || prevLabel}
                 onClick={() => onOpenResource(prevItem)}
                 className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-l-xl border border-r-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
@@ -14391,8 +15302,8 @@ function LessonMapRail(props) {
               <button
                 type="button"
                 data-lesson-map-rail-next
-                aria-label={tx('lesson_map.rail_next', 'Next resource')}
-                title={nextItem?.title || tx('lesson_map.rail_next', 'Next resource')}
+                aria-label={nextLabel}
+                title={nextItem?.title || nextLabel}
                 onClick={() => onOpenResource(nextItem)}
                 className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-r-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
@@ -14402,15 +15313,15 @@ function LessonMapRail(props) {
           );
         })()}
         {activeEntry && (() => {
-          const { type, item, versions, label, isRole } = activeEntry;
+          const { type, versions, label: entryLabel, isRole } = activeEntry;
           const hasMultiple = versions.length > 1;
-          const activeVerIdx = activeResourceId ? versions.findIndex(v => v && v.id === activeResourceId) : -1;
-          const activeVer = activeVerIdx >= 0 ? versions[activeVerIdx] : item;
+          const label = activeOriginal
+            ? tx('share_collect.original_reading', 'Original reading') : entryLabel;
           const activeVerLabel = activeVerIdx >= 0 && hasMultiple ? _lmVersionChipLabel(activeVer, activeVerIdx) : '';
           const versionMenuOpen = openVersionBox === type;
           const hasOtherBuilt = allBuiltEntries.length > 1;
           return (
-            <div ref={switcherOpen ? switcherMenuRef : (versionMenuOpen ? versionMenuRef : undefined)} className="relative inline-flex max-w-full items-stretch">
+            <div ref={switcherOpen ? switcherMenuRef : (versionMenuOpen ? versionMenuRef : undefined)} data-rail-single={!hasOtherBuilt && !hasMultiple && safeHistory.length === 1 || undefined} className="lm-rail-picker-wrap relative inline-flex max-w-full items-stretch">
               <button
                 type="button"
                 data-lesson-map-rail-item={type}
@@ -14448,6 +15359,7 @@ function LessonMapRail(props) {
                 <div
                   data-lesson-map-rail-versions-menu={type}
                   role="menu"
+                  aria-label={tx('lesson_map.rail_pick_version', 'Switch {box} version', { box: label })}
                   className="lm-surface absolute left-0 top-full z-30 mt-1.5 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
                 >
                   <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
@@ -14477,6 +15389,7 @@ function LessonMapRail(props) {
                 <div
                   data-lesson-map-rail-switcher-menu
                   role="menu"
+                  aria-label={tx('lesson_map.rail_also_built', 'Also built in this lesson')}
                   className="lm-surface absolute left-0 top-full z-30 mt-1.5 max-h-[60vh] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
                 >
                   <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
@@ -14559,7 +15472,7 @@ function LessonMapRail(props) {
           );
         })()}
       </div>
-      <div className="flex items-center gap-1.5">
+      <div className="lm-rail-actions flex items-center gap-1.5">
         {(() => {
           const canOfferRailAudit = roleKey === 'teacher' && aiUsable && safeHistory.length > 0 && !latestByType['alignment-report'];
           const hasAddItems = aiUsable && (unbuiltBoxes.length > 0 || canOfferRailAudit);
@@ -14587,6 +15500,7 @@ function LessonMapRail(props) {
                 <div
                   data-lesson-map-rail-more-menu
                   role="menu"
+                  aria-label={tx('lesson_map.rail_more', '+ More ▾')}
                   className="lm-surface absolute right-0 top-full z-30 mt-1.5 max-h-[70vh] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
                 >
                   {hasConnectAi && (
@@ -14701,7 +15615,7 @@ function LessonMapRail(props) {
                           className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-slate-800 hover:bg-slate-100"
                         >
                           <span aria-hidden="true">🖨️</span>
-                          <span>{tx('lesson_map.print_share', 'Print / Share')}</span>
+                          <span>{tx('lesson_map.deliver_print_pdf_word', 'Print / PDF / Word')}</span>
                         </button>
                       )}
                       {typeof onSaveLessonFile === 'function' && (
@@ -14738,13 +15652,14 @@ function LessonMapRail(props) {
           type="button"
           data-lesson-map-rail-collapse="true"
           aria-expanded="true"
-          aria-label="Minimize Lesson Map bar to a compact tab"
-          title="Minimize bar to a compact tab"
+          aria-label={collapseMap}
+          title={collapseMap}
           onClick={() => toggleRailCollapsed(true)}
           className="lm-soft-btn min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors motion-reduce:transition-none"
         >
           <span aria-hidden="true">▴</span>
         </button>
+        {moveButton}
       </div>
       {alloVoiceActive && (
         <div
@@ -14790,6 +15705,7 @@ LessonMapView.buildPrintableHtml = _lmBuildPrintableHtml;
 LessonMapView.mergeRefinedBotPlan = _lmMergeRefinedBotPlan;
 LessonMapView.extractKeyTerms = _lmExtractKeyTerms;
 LessonMapView.sourceKeyTerms = _lmSourceKeyTerms;
+LessonMapView.readingGuideFor = text => text === LESSON_MAP_SAMPLE_PASSAGE ? LM_PLANT_GUIDE : null;
 LessonMapView.wordCount = _lmWordCount;
 LessonMapView.estimateGradeLevel = _lmEstimateGradeLevel;
 
@@ -14827,10 +15743,9 @@ LessonMapView.createWorkspaceActions = function createWorkspaceActions({
 
   return {
     onOpenViewer: () => setLessonMapSurface('viewer'),
-    onReadOriginal: typeof handleReadOriginal === 'function' ? () => {
-      handleReadOriginal();
-      if (String(inputText || '').trim()) setLessonMapSurface('viewer');
-    } : null,
+    onReadOriginal: typeof handleReadOriginal === 'function'
+      ? () => handleReadOriginal(null, { onOpened: () => setLessonMapSurface('viewer') })
+      : null,
     onExitToFullWorkspace: () => {
       setLessonMapMode(false);
       try { localStorage.setItem('alloflow_lesson_map_mode', 'off'); } catch (_) {}
@@ -14840,7 +15755,11 @@ LessonMapView.createWorkspaceActions = function createWorkspaceActions({
     onLaunchFluencyMaze: () => launchFluency('math-fluency-maze', 'fluency-maze-', '🏰 Fluency Maze'),
     onLoadFinishedExample: async () => {
       const packRel = 'allopacks/current/photosynthesis_grade7.allopack.json';
-      const urls = isCanvas
+      // The desktop build carries the same verified example as the website.
+      // Keep a missing or damaged local copy on the local recovery path.
+      const loc = typeof window !== 'undefined' ? window.location : null;
+      const bundled = loc && /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(loc.hostname) && loc.pathname.startsWith('/app/');
+      const urls = bundled ? [`./${packRel}`] : isCanvas
         ? [`https://alloflow-cdn.pages.dev/${packRel}`]
         : [`./${packRel}`, `../${packRel}`, `https://alloflow-cdn.pages.dev/${packRel}`];
       let loadedPack = null;

@@ -121,6 +121,28 @@ function useFocusTrap(dialogRef, isOpen, onEscape) {
       if (event.isComposing || event.nativeEvent && event.nativeEvent.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!isTopTrap()) return;
       if (event.key === 'Escape') {
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.tagName === 'SELECT') {
+          try {
+            if (typeof activeEl.matches === 'function' && activeEl.matches(':open')) return;
+          } catch (_) {}
+        }
+        const openDetails = Array.from(dialog.querySelectorAll('details[open]'));
+        if (openDetails.length > 0) {
+          const targetDet = activeEl && typeof activeEl.closest === 'function' && activeEl.closest('details[open]') || openDetails[openDetails.length - 1];
+          if (targetDet && dialog.contains(targetDet)) {
+            targetDet.open = false;
+            const summary = targetDet.querySelector(':scope > summary') || targetDet.querySelector('summary');
+            if (summary && typeof summary.focus === 'function') {
+              try {
+                summary.focus();
+              } catch (_) {}
+            }
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+        }
         event.preventDefault();
         event.stopPropagation();
         if (typeof onEscapeRef.current === 'function') onEscapeRef.current();
@@ -342,6 +364,10 @@ function AssignmentCenterModal({
     };
   }, [isOpen]);
   const handleDialogEscape = () => {
+    if (confirmRevokeKey) {
+      setConfirmRevokeKey('');
+      return;
+    }
     if (confirmRemoveKey) {
       setConfirmRemoveKey('');
       return;
@@ -352,6 +378,28 @@ function AssignmentCenterModal({
     }
     stopAcSpeech();
     onClose();
+  };
+  const handleAcArrowGroupKeyDown = (e, itemSelector) => {
+    if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+    if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const container = e.currentTarget;
+    const items = Array.from(container.querySelectorAll(itemSelector || 'button:not([disabled])')).filter(el => !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]'));
+    if (items.length < 2) return;
+    const idx = items.indexOf(e.target?.closest?.(itemSelector || 'button'));
+    if (idx < 0) return;
+    let isRtl = false;
+    try {
+      isRtl = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && window.getComputedStyle(container).direction === 'rtl' || typeof document !== 'undefined' && (document.documentElement?.dir === 'rtl' || document.body?.dir === 'rtl');
+    } catch (_) {}
+    const nextKey = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevKey = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    let nextIdx = idx;
+    if (e.key === nextKey) nextIdx = (idx + 1) % items.length;else if (e.key === prevKey) nextIdx = (idx - 1 + items.length) % items.length;else if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = items.length - 1;else return;
+    e.preventDefault();
+    try {
+      items[nextIdx].focus();
+    } catch (_) {}
   };
   useFocusTrap(dialogRef, isOpen, handleDialogEscape);
   if (!isOpen) return null;
@@ -522,6 +570,8 @@ function AssignmentCenterModal({
     id: "assignment-control-center-description",
     className: "mt-1 text-xs text-slate-600"
   }, bt(tx('share_collect.subtitle', 'Set up a poll, sign-up sheet or class activity, share it by link or QR, and watch the responses arrive. Everything here is saved on this teacher device.')))), /*#__PURE__*/React.createElement("div", {
+    "data-assignment-header-actions": "true",
+    onKeyDown: e => handleAcArrowGroupKeyDown(e, 'button:not([disabled])'),
     className: "flex items-center gap-1.5 shrink-0"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -833,13 +883,19 @@ function AssignmentCenterModal({
   }, tx('share_collect.survey_choice_required', 'Each multiple-choice question needs at least one option line.')), surveyInvalidRange && /*#__PURE__*/React.createElement("p", {
     role: "alert",
     className: "mt-1 text-xs font-bold text-rose-800"
-  }, tx('share_collect.survey_range_invalid', 'Numeric questions must have a Min less than or equal to Max.')), /*#__PURE__*/React.createElement("label", {
-    className: "mt-3 block text-xs font-black text-slate-700"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "flex items-center justify-between gap-2"
+  }, tx('share_collect.survey_range_invalid', 'Numeric questions must have a Min less than or equal to Max.')), /*#__PURE__*/React.createElement("details", {
+    "data-assignment-survey-optional": "true",
+    open: Boolean(String(surveyInfo || '').trim()) || undefined,
+    className: "mt-3 rounded-lg border border-sky-200 bg-white/80 px-3 py-1.5"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "min-h-11 flex items-center justify-between gap-2 cursor-pointer text-xs font-black text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 rounded"
   }, /*#__PURE__*/React.createElement("span", null, tx('share_collect.about_survey_label', 'About this survey (optional, shown to respondents)')), /*#__PURE__*/React.createElement("span", {
     className: "font-semibold text-slate-600"
-  }, String(surveyInfo || '').length, "/600")), /*#__PURE__*/React.createElement("textarea", {
+  }, String(surveyInfo || '').length, "/600")), /*#__PURE__*/React.createElement("label", {
+    className: "mt-1 mb-2 block text-xs font-semibold text-slate-700"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "sr-only"
+  }, tx('share_collect.about_survey_label', 'About this survey (optional, shown to respondents)')), /*#__PURE__*/React.createElement("textarea", {
     value: String(surveyInfo || ''),
     onChange: event => onActivityChange({
       surveyInfo: event.target.value.slice(0, 600)
@@ -848,7 +904,7 @@ function AssignmentCenterModal({
     maxLength: 600,
     placeholder: tx('share_collect.intro_placeholder', 'Who is asking, what the answers are for, and that taking part is voluntary.'),
     className: "mt-1 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-xs text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
-  })), /*#__PURE__*/React.createElement("label", {
+  }))), /*#__PURE__*/React.createElement("label", {
     className: "mt-3 block text-xs font-black text-slate-700"
   }, tx('share_collect.identity_answer_label', 'Who is answering'), /*#__PURE__*/React.createElement("select", {
     "data-help-key": "assignment_center_identity_mode",
@@ -874,7 +930,7 @@ function AssignmentCenterModal({
   }, tx('share_collect.pairing_intro', 'For pre/mid/post comparisons:'), ' ', /*#__PURE__*/React.createElement("b", null, tx('share_collect.identity_real_short', 'real names')), ' ', tx('share_collect.pairing_real', 'pair the same person across check-ins;'), ' ', /*#__PURE__*/React.createElement("b", null, tx('share_collect.identity_codename_short', 'codenames')), ' ', tx('share_collect.pairing_codename', 'pair only when they answer from the same device;'), ' ', /*#__PURE__*/React.createElement("b", null, tx('share_collect.identity_anon_short', 'anonymous')), ' ', tx('share_collect.pairing_anon', 'never pairs, so you get group totals only.')), !surveyHostingAvailable && /*#__PURE__*/React.createElement("p", {
     role: "status",
     "aria-live": "polite",
-    className: "mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-bold text-amber-800"
+    className: "mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-bold text-amber-900"
   }, tx('share_collect.mailbox_v13_note', 'Your Class Mailbox script needs v13 before it can host surveys. Update, redeploy, then reconnect.', {
     v: Math.max(0, Math.trunc(Number(mailboxVersion) || 0))
   }))), /*#__PURE__*/React.createElement("button", {
@@ -915,11 +971,17 @@ function AssignmentCenterModal({
     className: "text-xs font-black uppercase text-slate-600"
   }, tx('share_collect.stat_closed', 'Closed')))), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 rounded-xl border border-indigo-100 bg-indigo-50 px-3 py-2.5"
-  }, /*#__PURE__*/React.createElement("p", {
-    className: "text-xs text-indigo-900"
-  }, tx('share_collect.privacy_note', 'Only aggregate counts and moderation totals are cached or exported; response text, links, private keys, and participant tokens stay out of reports.')), /*#__PURE__*/React.createElement("div", {
-    className: "mt-2 flex flex-wrap items-center gap-2",
-    "data-help-key": "assignment_center_filter_toolbar"
+  }, /*#__PURE__*/React.createElement("details", {
+    "data-assignment-privacy-details": "true",
+    className: "mb-2 rounded-lg border border-indigo-200/70 bg-white/70 px-2.5 py-0.5"
+  }, /*#__PURE__*/React.createElement("summary", {
+    className: "min-h-11 flex items-center cursor-pointer text-xs font-bold text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded"
+  }, tx('share_collect.private_link_label', 'Private assignment link')), /*#__PURE__*/React.createElement("p", {
+    className: "pb-1.5 text-xs text-indigo-900"
+  }, tx('share_collect.privacy_note', 'Only aggregate counts and moderation totals are cached or exported; response text, links, private keys, and participant tokens stay out of reports.'))), /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-2",
+    "data-help-key": "assignment_center_filter_toolbar",
+    onKeyDown: e => handleAcArrowGroupKeyDown(e, 'button:not([disabled])')
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-black uppercase text-indigo-900 inline-flex items-center"
   }, tx('share_collect.show_label', 'Show'), /*#__PURE__*/React.createElement("select", {
@@ -966,18 +1028,31 @@ function AssignmentCenterModal({
     value: rowQuery,
     onChange: event => setRowQuery(event.target.value),
     onKeyDown: event => {
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === 'Escape' && rowQuery) {
-        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         event.stopPropagation();
+        if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation();
         setRowQuery('');
+      } else if (event.key === 'ArrowDown') {
+        const firstRowBtn = dialogRef.current?.querySelector('[data-assignment-rows-list="true"] button:not([disabled])');
+        if (firstRowBtn) {
+          event.preventDefault();
+          firstRowBtn.focus();
+        }
       }
     },
     placeholder: tx('share_collect.search_assignments_placeholder', 'Search assignments by title or type…'),
     className: "min-h-11 flex-1 rounded-lg border border-indigo-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600"
   }), rowQuery && /*#__PURE__*/React.createElement("button", {
     type: "button",
-    onClick: () => setRowQuery(''),
+    "data-assignment-search-clear": "true",
+    onClick: () => {
+      setRowQuery('');
+      try {
+        document.getElementById('assignment-center-search')?.focus();
+      } catch (_) {}
+    },
     className: `min-h-11 shrink-0 rounded-lg border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-900 hover:bg-indigo-100 ${focusBtn}`
   }, tx('common.clear', 'Clear'))), normalizedRowQuery && /*#__PURE__*/React.createElement("p", {
     role: "status",
@@ -994,6 +1069,7 @@ function AssignmentCenterModal({
   }, tx('share_collect.link_copied_announce', 'Assignment link copied to clipboard.')), showHostedMutationUpgradeNotice && /*#__PURE__*/React.createElement("p", {
     className: "mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-900"
   }, tx('share_collect.mailbox_v12_note', 'Class Mailbox v12 is required only for deadline changes and fresh copies. Existing assignments and status viewing still work.')), /*#__PURE__*/React.createElement("div", {
+    "data-assignment-rows-list": "true",
     className: "mt-4 space-y-3"
   }, !safeRows.length && /*#__PURE__*/React.createElement("p", {
     role: "status",
@@ -1011,7 +1087,13 @@ function AssignmentCenterModal({
     className: "text-sm font-bold text-slate-700"
   }, tx('share_collect.none_match_search', 'No assignments match your search.')), /*#__PURE__*/React.createElement("button", {
     type: "button",
-    onClick: () => setRowQuery(''),
+    "data-assignment-search-reset": "true",
+    onClick: () => {
+      setRowQuery('');
+      try {
+        document.getElementById('assignment-center-search')?.focus();
+      } catch (_) {}
+    },
     className: `mt-2 min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 ${focusBtn}`
   }, tx('share_collect.reset_search', 'Reset search'))), displayedRows.map((row, index) => {
     const view = row || {};
@@ -1080,9 +1162,9 @@ function AssignmentCenterModal({
       role: "alert",
       className: "mt-2 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs font-bold text-rose-800"
     }, view.actionError), /*#__PURE__*/React.createElement("p", {
-      className: "mt-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600"
+      className: "mt-2 text-xs text-slate-600"
     }, /*#__PURE__*/React.createElement("span", {
-      className: "font-bold text-slate-700"
+      className: "font-semibold text-slate-700"
     }, view.linkLabel || tx('share_collect.private_link_label', 'Private assignment link')), !closed ? ` · ${tx('share_collect.use_copy_active_link', 'Use Copy active link below to share the URL.')}` : ''), /*#__PURE__*/React.createElement("div", {
       className: "mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3",
       "data-help-key": "assignment_center_row_actions"
@@ -1093,7 +1175,7 @@ function AssignmentCenterModal({
         invoke(view.onManage);
         onClose();
       },
-      className: `min-h-11 rounded-lg border border-violet-300 bg-violet-50 px-2 text-xs font-bold text-violet-900 hover:bg-violet-100 disabled:opacity-50 ${focusBtn}`
+      className: `min-h-11 rounded-lg border border-violet-600 bg-violet-600 px-2 text-xs font-bold text-white hover:bg-violet-700 disabled:opacity-50 ${focusBtn}`
     }, tx('share_collect.action_manage', 'Manage')), /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: closed || actionBusy || typeof view.onCopyLink !== 'function',

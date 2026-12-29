@@ -1694,6 +1694,9 @@
       var focusedTile = typeof state.focusedTile === 'string' ? state.focusedTile : '0-0';
       if (!isValidTileKey(focusedTile, width, height)) focusedTile = '0-0';
 
+      // Reserve a pixel for SVG borders and fractional scaling so even the
+      // smallest interactive cell has a full 24 CSS pixels in forced colors.
+      var minCellPixels = 25;
       var MODES = [
         { id: 'explore', icon: '🧱', label: t('stem.areaperimeter.tile_explorer', "Tile Explorer") },
         { id: 'compare', icon: '⚖️', label: t('stem.areaperimeter.compare_shapes', "Compare Shapes") },
@@ -2691,7 +2694,7 @@
           role: 'group',
           'data-ap-explore-svg': true,
           'aria-labelledby': 'ap-explore-title ap-explore-desc',
-          style: { display: 'block', width: '100%', minWidth: Math.ceil(24 * 640 / cell) + 'px', maxWidth: 'none', maxHeight: Math.max(430, Math.ceil(24 * 390 / cell)) + 'px' }
+          style: { display: 'block', width: '100%', minWidth: Math.ceil(minCellPixels * 640 / cell) + 'px', maxWidth: 'none', maxHeight: Math.max(430, Math.ceil(minCellPixels * 390 / cell)) + 'px' }
         }, [
           h('title', { key: 'title', id: 'ap-explore-title' }, fill(t('stem.areaperimeter.explore_title', '{w} by {h} tiled rectangle'), { w: width, h: height })),
           h('desc', { key: 'desc', id: 'ap-explore-desc' }, description),
@@ -4643,8 +4646,11 @@
             var handle = svgEl.querySelector('[data-ap-marker]');
             if (handle && typeof handle.focus === 'function' && global.document && global.document.activeElement !== handle) handle.focus();
           }
+          // The 640-unit drawing can be only 185 CSS pixels wide on a phone.
+          // Extend the touch track to cover the focus pad at both endpoints.
+          var padSize = 96;
           var markerEls = measuring ? [
-            h('rect', { key: 'hit', x: x0 - 10, y: base - 30, width: Math.max(10, ruler.max * scale + 20), height: 72, fill: 'transparent', 'data-ap-ruler-hit': true, style: { cursor: 'ew-resize', touchAction: 'none' },
+            h('rect', { key: 'hit', x: x0 - padSize / 2, y: base - padSize / 2, width: ruler.max * scale + padSize, height: padSize, fill: 'transparent', 'data-ap-ruler-hit': true, style: { cursor: 'ew-resize', touchAction: 'none' },
               onPointerDown: function(event) { if (event.currentTarget.setPointerCapture && event.pointerId != null) { try { event.currentTarget.setPointerCapture(event.pointerId); } catch (e) {} } markerFromPointer(event); },
               onPointerMove: function(event) { if (event.buttons) markerFromPointer(event); },
               onClick: markerFromPointer }),
@@ -4664,8 +4670,7 @@
                 event.preventDefault();
                 moveMarker(next);
               } }, [
-              // An invisible pad keeps the focus target at least 24 px wide on a phone.
-              h('rect', { key: 'pad', x: round1(markerX - 34), y: base - 46, width: 68, height: 70, fill: 'transparent', pointerEvents: 'none' }),
+              h('rect', { key: 'pad', x: markerX - padSize / 2, y: base - padSize / 2, width: padSize, height: padSize, fill: 'transparent', pointerEvents: 'none' }),
               h('line', { key: 'l', x1: markerX, y1: base - 26, x2: markerX, y2: base + 20, stroke: COLORS.ghost, strokeWidth: 2.5, pointerEvents: 'none' }),
               h('path', { key: 'p', d: 'M ' + round1(markerX - 9) + ' ' + (base - 40) + ' L ' + round1(markerX + 9) + ' ' + (base - 40) + ' L ' + round1(markerX) + ' ' + (base - 26) + ' Z', fill: COLORS.ghost, stroke: COLORS.text, strokeWidth: 1, pointerEvents: 'none' })
             ])
@@ -4956,7 +4961,7 @@
         var cellEls = BlobGrid ? [h(BlobGrid, { key: 'cells', sig: blobSig, build: function() { return h('g', { 'data-ap-blob-grid': true }, buildBlobCells()); } })] : buildBlobCells();
         var svgH = gy + blob.rows * cs + 20;
         var gridSvg = h('svg', { key: 'blob-svg', viewBox: '0 0 640 ' + Math.ceil(svgH), role: 'group', 'aria-labelledby': 'ap-blob-title ap-blob-desc', 'data-ap-blob': blob.sig,
-          style: { display: 'block', width: '100%', minWidth: Math.ceil(24 * 640 / cs) + 'px', maxWidth: 'none', maxHeight: '440px' } }, [
+          style: { display: 'block', width: '100%', minWidth: Math.ceil(minCellPixels * 640 / cs) + 'px', maxWidth: 'none', maxHeight: Math.max(440, Math.ceil(minCellPixels * svgH / cs)) + 'px' } }, [
           h('title', { key: 'title', id: 'ap-blob-title' }, t('stem.areaperimeter.blob_title', 'Curved shape on a grid of unit squares')),
           h('desc', { key: 'desc', id: 'ap-blob-desc' }, fill(t('stem.areaperimeter.blob_desc', 'A curved shape drawn over a grid of {cols} by {rows} unit squares. Each square says how much of it is inside the shape.'), { cols: blob.cols, rows: blob.rows })),
           apDefs('blob'),
@@ -5301,9 +5306,10 @@
           .sort(function(a, b) { return Number(byType[b]) - Number(byType[a]); })
           .map(function(id) { return [topicLabel(id), String(Number(byType[id]))]; });
         var waiting = Object.keys(plainMap(state.missedItems)).length;
-        var selectStyle = { minHeight: '40px', padding: '6px 10px', borderRadius: '10px', border: '2px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.text };
+        var selectStyle = { minWidth: 0, maxWidth: '100%', minHeight: '40px', padding: '6px 10px', borderRadius: '10px', border: '2px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.text };
+        var selectLabelStyle = { display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 700, color: COLORS.text, minWidth: 0, maxWidth: '100%', overflowWrap: 'anywhere' };
         function gradeSelect(id, labelText, value, onChange) {
-          return h('label', { key: id, htmlFor: id, style: { display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 700, color: COLORS.text } }, [
+          return h('label', { key: id, htmlFor: id, style: selectLabelStyle }, [
             h('span', { key: 's' }, labelText),
             h('select', { key: 'sel', id: id, value: value, onChange: function(event) { onChange(Number(event.target.value)); }, 'aria-describedby': 'ap-teacher-range-note', style: selectStyle },
               RANGE_GRADES.map(function(g) { return h('option', { key: g, value: g }, gradeLabel(g)); }))
@@ -5333,7 +5339,7 @@
           h('div', { key: 'grid', style: { display: 'flex', gap: '16px', flexWrap: 'wrap', marginTop: '12px', alignItems: 'flex-end' } }, [
             gradeSelect('ap-teacher-min', t('stem.areaperimeter.teacher_range_min', 'Lowest grade for this class'), teacherRange.min, function(g) { setRange({ min: g, max: Math.max(g, teacherRange.max) }); }),
             gradeSelect('ap-teacher-max', t('stem.areaperimeter.teacher_range_max', 'Highest grade for this class'), teacherRange.max, function(g) { setRange({ min: Math.min(g, teacherRange.min), max: g }); }),
-            h('label', { key: 'lock', htmlFor: 'ap-teacher-lock', style: { display: 'flex', flexDirection: 'column', gap: '4px', fontWeight: 700 } }, [
+            h('label', { key: 'lock', htmlFor: 'ap-teacher-lock', style: selectLabelStyle }, [
               h('span', { key: 's' }, t('stem.areaperimeter.teacher_lock', 'Keep students in one activity')),
               h('select', { key: 'sel', id: 'ap-teacher-lock', value: lockMode, onChange: function(event) { patch({ teacherLockMode: event.target.value }); }, style: selectStyle },
                 [h('option', { key: 'none', value: '' }, t('stem.areaperimeter.teacher_no_lock', 'No lock: students choose'))].concat(MODES.map(function(item) { return h('option', { key: item.id, value: item.id }, item.label); })))
@@ -5518,6 +5524,55 @@
         ? { padding: '5px 10px', borderRadius: '999px', border: '1px solid #fbbf24', background: '#000000', color: '#ffff00', fontWeight: 800, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' }
         : { padding: '5px 10px', borderRadius: '999px', border: '1px solid rgba(204,251,241,0.35)', background: 'rgba(15,23,42,0.42)', color: '#f0fdfa', fontWeight: 800, fontSize: '0.78rem', fontVariantNumeric: 'tabular-nums' };
 
+      var exportAreaPerimeterSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var rectW = Number(state && state.rectW) || Number(state && state.w) || 6;
+        var rectH = Number(state && state.rectH) || Number(state && state.h) || 4;
+        var solvedCount = challengeProgressCount(state.solvedChallenges);
+        var metaRows = [
+          ['Active Lab Mode', String(mode || 'explore')],
+          ['Grade Band', String(bandLabel(band))],
+          ['Reference Rectangle', String(rectW) + ' units \u00D7 ' + String(rectH) + ' units'],
+          ['Area (A = l \u00D7 w)', String(rectW * rectH) + ' square units'],
+          ['Perimeter (P = 2l + 2w)', String(2 * (rectW + rectH)) + ' linear units'],
+          ['Challenges Solved', String(solvedCount) + ' (Best streak: ' + String(state.bestStreak || 0) + ')']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Area &amp; Perimeter Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#0f766e;margin:0 0 6px;}h2{color:#115e59;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#f0fdfa;}.box{border:1.5px solid #0f766e;border-radius:8px;padding:12px;background:#f0fdfa;margin-top:14px;}@media print{body{margin:0;}}@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;}}@media (forced-colors: active){.box,th,td{border-color:CanvasText;}}</style></head><body>' +
+          '<h1>AlloFlow Area &amp; Perimeter Lab Sheet</h1><p>Zero-PII printable offline geometry lab sheet \u00B7 Comparing interior coverage (square units) with boundary distance (linear units).</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>Core Formulas Reference</h2><table><thead><tr><th>Shape</th><th>Area Formula</th><th>Perimeter Formula</th></tr></thead><tbody>' +
+          '<tr><td><strong>Rectangle</strong></td><td>A = l \u00D7 w</td><td>P = 2(l + w)</td></tr>' +
+          '<tr><td><strong>Triangle</strong></td><td>A = \u00BD \u00D7 b \u00D7 h</td><td>P = s\u2081 + s\u2082 + s\u2083</td></tr>' +
+          '<tr><td><strong>Parallelogram</strong></td><td>A = b \u00D7 h</td><td>P = 2(b + side)</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Geometry Reflection</strong>' +
+          '<p>1. Sketch or list two rectangles that have the SAME area (24 sq units) but DIFFERENT perimeters:<br>________________________________________________________________________</p>' +
+          '<p>2. Why does area use square units while perimeter uses linear units?<br>________________________________________________________________________</p></div>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-areaperimeter-lab-sheet.html';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+          announce(t('stem.areaperimeter.sr_sheet_exported', 'Exported printable zero-PII Area and Perimeter Lab Sheet (.html).'));
+          if (ctx && typeof ctx.addToast === 'function') ctx.addToast(t('stem.areaperimeter.toast_sheet_exported', 'Area & Perimeter Lab Sheet (.html) downloaded'), 'success');
+        } catch (_) {}
+      };
+
       return h('div', {
         className: 'area-perimeter-lab',
         style: { background: COLORS.page, color: COLORS.text, borderRadius: '18px', padding: 'clamp(12px, 2.5vw, 24px)', minHeight: '620px', fontFamily: 'inherit', minWidth: 0 }
@@ -5550,9 +5605,17 @@
                 h('p', { key: 'p', style: { margin: '4px 0 0', color: isContrast ? '#ffffff' : '#ccfbf1', lineHeight: 1.4, fontSize: '0.88rem' } }, t('stem.areaperimeter.measure_space_inside_distance_around_a', "Measure space inside, distance around, and the shapes between."))
               ])
             ]),
-            h('div', { key: 'quick', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', minWidth: 0 } }, [
+            h('div', { key: 'quick', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', minWidth: 0 } }, [
               h('span', { key: 'solved', style: Object.assign({}, heroPill, { color: isContrast ? '#00ff66' : '#a7f3d0', borderColor: isContrast ? '#00ff66' : 'rgba(110,231,183,0.45)' }) }, fill(t('stem.areaperimeter.n_solved', '{n} solved'), { n: challengeProgressCount(state.solvedChallenges) })),
-              h('span', { key: 'best', style: Object.assign({}, heroPill, { color: isContrast ? '#ffff00' : '#fde68a', borderColor: isContrast ? '#ffff00' : 'rgba(253,230,138,0.45)' }) }, fill(t('stem.areaperimeter.best_streak_n', 'Best streak: {n}'), { n: state.bestStreak || 0 }))
+              h('span', { key: 'best', style: Object.assign({}, heroPill, { color: isContrast ? '#ffff00' : '#fde68a', borderColor: isContrast ? '#ffff00' : 'rgba(253,230,138,0.45)' }) }, fill(t('stem.areaperimeter.best_streak_n', 'Best streak: {n}'), { n: state.bestStreak || 0 })),
+              h('button', {
+                key: 'export-sheet',
+                type: 'button',
+                'data-areaperimeter-export': 'sheet',
+                onClick: exportAreaPerimeterSheetHtml,
+                'aria-label': t('stem.areaperimeter.export_lab_sheet_aria', 'Export printable zero-PII Area and Perimeter Lab Sheet HTML'),
+                style: Object.assign({}, heroPill, { minHeight: '44px', padding: '6px 12px', cursor: 'pointer', color: isContrast ? '#ffff00' : '#ffffff', borderColor: isContrast ? '#ffff00' : 'rgba(204,251,241,0.65)', background: isContrast ? '#000000' : 'rgba(15,23,42,0.55)' })
+              }, '\uD83D\uDDA8\uFE0F ' + t('stem.areaperimeter.export_lab_sheet', 'Lab Sheet (.html)'))
             ])
           ]),
           teacherPanel(),

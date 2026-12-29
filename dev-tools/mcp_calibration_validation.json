@@ -27,6 +27,14 @@
     "tests/e2e/document_static_crop_cleanup.spec.ts"
   ],
   "identityInputs": [
+    "desktop/mcp/build_mcpb.cjs",
+    "desktop/mcp/verify_mcpb_artifact.cjs",
+    "desktop/mcp/mcpb_inventory.cjs",
+    "desktop/mcp/fetch_epubcheck.cjs",
+    "desktop/mcp/runtime/package.json",
+    "remediation_modules",
+    "_build_view_pdf_audit_module.js",
+    "_build_doc_pipeline_module.js",
     "dev-tools/mcp_calibration_validation.cjs",
     "dev-tools/mcp_calibration_validation.json",
     "dev-tools/remediation_validation.cjs",

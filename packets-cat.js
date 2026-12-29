@@ -83,6 +83,8 @@
   var lastSummary = null;
   var activeAudio = null;
   var CAT_PREFS_KEY = 'alloflow_cat_prefs_v1';
+  var CAT_CVD_KEY = 'alloflow_cat_cvd_v1';
+  var cvdPalette = false;
   var slowAudio = false;
   var slowAudioUsed = false;
   var replays = 0;
@@ -140,6 +142,104 @@
     } catch (_) {
       return null;
     }
+  }
+
+  function ensureSrStatus() {
+    var node = $('cat-sr-status');
+    if (!node && typeof document !== 'undefined' && document.body) {
+      node = document.createElement('div');
+      node.id = 'cat-sr-status';
+      node.className = 'sr-only';
+      node.setAttribute('role', 'status');
+      node.setAttribute('aria-live', 'polite');
+      node.setAttribute('aria-atomic', 'true');
+      document.body.appendChild(node);
+    }
+    return node;
+  }
+
+  function announce(msg) {
+    var text = msg == null ? '' : String(msg);
+    var sr = ensureSrStatus();
+    if (sr) sr.textContent = text;
+  }
+
+  function prefersReducedMotion() {
+    try {
+      return !!(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function scrollIntoViewRespectingMotion(node, opts) {
+    if (!node || typeof node.scrollIntoView !== 'function') return;
+    var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
+    var block = (opts && opts.block) || 'nearest';
+    try {
+      node.scrollIntoView({ behavior: behavior, block: block });
+    } catch (_) {
+      try { node.scrollIntoView(); } catch (__) {}
+    }
+  }
+
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = target.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!target.isContentEditable;
+  }
+
+  function applyCvdPalette(on) {
+    cvdPalette = !!on;
+    if (typeof document !== 'undefined' && document.documentElement) {
+      if (cvdPalette) document.documentElement.setAttribute('data-cvd-palette', 'okabe-ito');
+      else document.documentElement.removeAttribute('data-cvd-palette');
+    }
+    var btn = $('cat-cvd-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+      btn.textContent = cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette';
+    }
+  }
+
+  function readCatCvdPref() {
+    try {
+      var ls = window.localStorage;
+      return !!(ls && typeof ls.getItem === 'function' && ls.getItem(CAT_CVD_KEY) === '1');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function writeCatCvdPref(on) {
+    try {
+      var ls = window.localStorage;
+      if (!ls) return;
+      if (on && typeof ls.setItem === 'function') ls.setItem(CAT_CVD_KEY, '1');
+      else if (!on && typeof ls.removeItem === 'function') ls.removeItem(CAT_CVD_KEY);
+    } catch (_) {}
+  }
+
+  function toggleCvdPalette() {
+    applyCvdPalette(!cvdPalette);
+    writeCatCvdPref(cvdPalette);
+    announce(cvdPalette ? 'Okabe-Ito colorblind palette turned on.' : 'Okabe-Ito colorblind palette turned off.');
+  }
+
+  function mountCvdPaletteToggle() {
+    if ($('cat-cvd-toggle') || typeof document === 'undefined') return $('cat-cvd-toggle');
+    var anchor = ($('cat-begin') && $('cat-begin').parentNode) || $('cat-setup');
+    if (!anchor) return null;
+    var btn = el('button', 'btn btn-small', cvdPalette ? 'Colorblind palette: On' : 'Colorblind palette');
+    btn.type = 'button';
+    btn.id = 'cat-cvd-toggle';
+    btn.setAttribute('data-cvd-toggle', '1');
+    btn.setAttribute('aria-pressed', cvdPalette ? 'true' : 'false');
+    btn.addEventListener('click', toggleCvdPalette);
+    anchor.appendChild(btn);
+    applyCvdPalette(cvdPalette);
+    return btn;
   }
 
   function writeCatPrefs() {
@@ -564,15 +664,19 @@
       if (timerRunning) {
         out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '');
         out.setAttribute('data-timer-state', s >= 2.5 ? 'slow' : 'running');
+        out.setAttribute('data-cvd-cue', s >= 2.5 ? 'slow' : 'running');
       } else if (audioPlaying) {
         out.textContent = '0.0 s \u00b7 Listening\u2026';
         out.setAttribute('data-timer-state', 'listening');
+        out.setAttribute('data-cvd-cue', 'listening');
       } else if (timerAccumMs > 0) {
         out.textContent = s.toFixed(1) + ' s' + (s >= 2.5 ? ' (2.5+ s)' : '') + ' \u00b7 Paused';
         out.setAttribute('data-timer-state', s >= 2.5 ? 'slow' : 'paused');
+        out.setAttribute('data-cvd-cue', s >= 2.5 ? 'slow' : 'paused');
       } else {
         out.textContent = '0.0 s \u00b7 Ready';
         out.setAttribute('data-timer-state', 'ready');
+        out.setAttribute('data-cvd-cue', 'ready');
       }
     }
     if (toggleBtn) {
@@ -622,13 +726,19 @@
   }
 
   function showScreen(id) {
+    var activeNode = null;
     ['cat-setup', 'cat-run', 'cat-done'].forEach(function (k) {
       var node = $(k);
-      if (node) node.hidden = (k !== id);
+      if (node) {
+        node.hidden = (k !== id);
+        if (k === id) activeNode = node;
+      }
     });
+    if (activeNode) scrollIntoViewRespectingMotion(activeNode, { block: 'start' });
   }
 
   function setPoolReady(pool, noteText) {
+    partialPool = null;
     loadedPool = pool;
     if (typeof document === 'undefined' || !document) return;
     var ok = !!(pool && Array.isArray(pool.items) && pool.items.length >= 16);
@@ -768,6 +878,7 @@
     $('cat-run-meta').textContent = currentMode === 'adult'
       ? ('Step ' + cur.tier + ' — ' + cur.tierInfo.name + ' · Ask the student to read this word aloud.')
       : 'Listen to the word and pick the matching spelling.';
+    if ($('cat-run-meta')) $('cat-run-meta').setAttribute('data-cvd-cue', 'tier-' + cur.tier);
 
     if ($('cat-undo')) $('cat-undo').hidden = !(currentMode === 'adult' && cur.itemNumber > 1);
     if (currentMode === 'adult') {
@@ -847,10 +958,26 @@
 
     var list = $('cat-tiers-summary');
     list.textContent = '';
+    var CAT_STATUS_CUES = {
+      solid: { sym: '\u2713', cue: 'solid' },
+      automatic: { sym: '\u2713', cue: 'solid' },
+      accurate_slow: { sym: '\u25D0', cue: 'building-speed' },
+      too_few: { sym: '\u25CB', cue: 'too-few' },
+      teach_next: { sym: '\u25B2', cue: 'teach-next' },
+    };
     sum.tiersChecked.forEach(function (row) {
+      var cueInfo = CAT_STATUS_CUES[row.status] || CAT_STATUS_CUES.teach_next;
       var card = el('div', 'sc-level-row sc-status-' + row.status);
+      card.setAttribute('data-cat-tier-cue', cueInfo.cue);
+      card.setAttribute('data-cvd-cue', cueInfo.cue);
       card.appendChild(el('strong', '', 'Step ' + row.tier + ': ' + row.info.name));
-      card.appendChild(el('span', 'sc-badge', statusLabel(row.status)));
+      var badge = el('span', 'sc-badge');
+      badge.setAttribute('data-cvd-cue', cueInfo.cue);
+      var cueSpan = el('span', 'sc-cue', cueInfo.sym + ' ');
+      cueSpan.setAttribute('aria-hidden', 'true');
+      badge.appendChild(cueSpan);
+      badge.appendChild(document.createTextNode(statusLabel(row.status)));
+      card.appendChild(badge);
       card.appendChild(el('span', 'hint', row.right + '/' + row.given + ' right · ' + row.automatic + ' quick'));
       list.appendChild(card);
     });
@@ -976,13 +1103,14 @@
         ? 'All done! Press Save my results, or show the QR code to your teacher.'
         : 'All done! Press Save my results.';
     }
+    announce('Word Reading Check summary ready: ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right.');
     focusNoScroll($('cat-done-title'));
   }
 
   function downloadBlob(name, blob) {
     var h = studioHelpers();
     if (h && typeof h.downloadBlob === 'function') {
-      return h.downloadBlob(document, window, name, blob, undefined, { revokeMs: 5000 });
+      return h.downloadBlob(document, window, name, blob, undefined, { revokeMs: 15000 });
     }
     if (!window.URL || typeof window.URL.createObjectURL !== 'function') return false;
     var url = '';
@@ -998,7 +1126,7 @@
       } finally {
         a.remove();
       }
-      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
       return true;
     } catch (_) {
       if (url) { try { URL.revokeObjectURL(url); } catch (__) {} }
@@ -1223,8 +1351,56 @@
     }
   }
 
+  var partialPool = null;
+  function setupPoolDraft() {
+    var h = window.AlloPacketTeacherDrafts;
+    if (!h) return;
+    function capture(media) {
+      var pool = loadedPool || partialPool, radio = document.querySelector('input[name="cat-mode"]:checked');
+      if (!pool) media.omit('The word set has not loaded. Reattach its local JSON before starting.');
+      var words = pool ? pool.items.map(function (item) {
+        var row = h.pick(item, 'id word tier b choices');
+        row.clip = media.add('recording', row.word + ' — prompt', item.audio);
+        return row;
+      }) : [];
+      return { mode: radio && radio.value === 'adult' ? 'adult' : 'student', slowAudio: !!slowAudio, poolId: String(pool && pool.poolId || $('cat-pool').value),
+        label: String(pool && pool.label || ''), words: words };
+    }
+    function valid(s, refs) {
+      if (!h.exact(s, 'mode slowAudio poolId label words') || !/^(student|adult)$/.test(s.mode) ||
+          typeof s.slowAudio !== 'boolean' || typeof s.poolId !== 'string' || typeof s.label !== 'string' || !Array.isArray(s.words)) return false;
+      return s.words.every(function (row) {
+        if (!h.exact(row, 'id word tier b choices clip') || typeof row.id !== 'string' || typeof row.word !== 'string' ||
+            !Number.isFinite(row.b) || !Number.isInteger(row.tier) || row.tier < 1 || row.tier > 8 ||
+            !Array.isArray(row.choices) || !row.choices.every(function (c) { return typeof c === 'string'; })) return false;
+        refs.get(row.clip, 'recording');
+        return true;
+      });
+    }
+    function apply(s, refs) {
+      ++loadSeq;
+      userChosePool = true;
+      applySetup({ mode: s.mode, slowAudio: s.slowAudio, homeLang: selectedHomeLang() });
+      var pool = { format: 'alloflow-cat-pool/1', poolId: s.poolId, label: s.label, wordCount: s.words.length, items: s.words.map(function (row) {
+        var item = h.pick(row, 'id word tier b choices');
+        item.audio = refs.get(row.clip, 'recording');
+        return item;
+      }) };
+      if (!pool.items.length || pool.items.some(function (item) { return !item.audio; })) {
+        setPoolReady(null, 'Some prompts are missing. Use a local pool JSON to reattach them before starting.');
+        partialPool = pool;
+      } else setPoolReady(pool);
+    }
+    h.mount({ editor: 'cat', host: 'cat-setup', fields: 'cat-pool cat-start cat-lang cat-station-mode cat-include-attribution cat-batch-rotate',
+      clear: 'cat-adj cat-animal cat-batch-names', capture: capture, validate: valid, apply: apply,
+      note: 'The selected word set and prompt recordings travel together. Reattach the local JSON before using a copy with missing prompts.' });
+  }
   function wire() {
     fillCodeNames();
+    ensureSrStatus();
+    cvdPalette = readCatCvdPref();
+    mountCvdPaletteToggle();
+    setupPoolDraft();
     var savedCatPrefs = readCatPrefs();
     if (savedCatPrefs && typeof savedCatPrefs.slowAudio === 'boolean') {
       slowAudio = savedCatPrefs.slowAudio;
@@ -1267,6 +1443,7 @@
       $('cat-pool').addEventListener('change', function () {
         userChosePool = true;
         loadPoolById($('cat-pool').value);
+        announce('Loading word set ' + setName($('cat-pool').value) + '.');
       });
     }
     if ($('cat-next-pool') && $('cat-pool')) {
@@ -1276,6 +1453,7 @@
         userChosePool = true;
         sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
         loadPoolById(sel.value);
+        announce('Selected word set ' + setName(sel.value) + '.');
       });
     }
     $('cat-begin').addEventListener('click', function () {
@@ -1343,6 +1521,7 @@
         if (qrPub && autoQr) extras.push('sealed QR key ' + autoQr.getFingerprint());
         if (!qrPub && autoQr && typeof autoQr.isWaiting === 'function' && autoQr.isWaiting()) extras.push('no QR code, because the QR password is not set yet');
         $('cat-setup-said').textContent = 'Saved ' + built.filename + ' (' + Math.max(1, Math.round(built.bytes / 1024)) + ' KB' + (extras.length ? ', ' + extras.join(' + ') : '') + '). It runs offline in any browser with zero network requests.';
+        announce('Saved ' + built.filename + '.');
       });
     }
     if ($('cat-open-btn') && $('cat-open-file')) {
@@ -1503,12 +1682,14 @@
       downloadFile(lastFiles.csvName, lastFiles.csvText, 'text/csv;charset=utf-8');
       markSaved();
       $('cat-done-said').textContent = 'Saved ' + lastFiles.csvName + '. You can drop it into Add up results.';
+      announce('Saved ' + lastFiles.csvName + '.');
     });
     $('cat-save-json').addEventListener('click', function () {
       if (!lastFiles) return;
       downloadFile(lastFiles.jsonName, lastFiles.jsonText, 'application/json;charset=utf-8');
       markSaved();
       $('cat-done-said').textContent = 'Saved ' + lastFiles.jsonName + '. You can drop it into Add up results.';
+      announce('Saved ' + lastFiles.jsonName + '.');
     });
     if ($('cat-restart')) restartLabel = $('cat-restart').textContent;
     $('cat-restart').addEventListener('click', function () {
@@ -1553,14 +1734,66 @@
       });
     }
 
+    var wireRovingButtons = function (container) {
+      if (!container) return;
+      container.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+        var btns = Array.prototype.filter.call(container.querySelectorAll('button'), function (b) { return !b.hidden && !b.disabled; });
+        if (!btns.length) return;
+        var cur = btns.indexOf(document.activeElement);
+        if (cur < 0) return;
+        ev.preventDefault();
+        var nextIdx = ev.key === 'Home' ? 0 : ev.key === 'End' ? btns.length - 1 : (cur + (ev.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length;
+        if (btns[nextIdx] && typeof btns[nextIdx].focus === 'function') btns[nextIdx].focus();
+      });
+    };
+    wireRovingButtons(document.querySelector('.sc-prompt-tools'));
+    wireRovingButtons($('cat-adult-controls'));
+    wireRovingButtons($('cat-student-choices'));
+
     document.addEventListener('keydown', function (ev) {
-      if (!engine || ($('cat-run') && $('cat-run').hidden)) return;
       if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
       var ltp = $('lt-panel');
       if (ltp && !ltp.hidden) return;
       if (ev.target && ev.target.closest && ev.target.closest('#lt-panel,[role="dialog"]')) return;
-      var tg = ev.target && ev.target.tagName;
-      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
+      if (ev.key === 'Escape') {
+        if (stopArmed) {
+          ev.preventDefault();
+          disarmStop();
+          announce('Cancelled early stop.');
+          return;
+        }
+        var batchBox = $('cat-batch-box');
+        if (batchBox && batchBox.open && document.activeElement && batchBox.contains(document.activeElement)) {
+          ev.preventDefault();
+          batchBox.open = false;
+          var bSum = batchBox.querySelector('summary');
+          if (bSum && typeof bSum.focus === 'function') bSum.focus();
+          announce('Collapsed class batch section.');
+          return;
+        }
+        if ($('cat-run-note') && !$('cat-run-note').hidden) {
+          ev.preventDefault();
+          $('cat-run-note').hidden = true;
+          $('cat-run-note').textContent = '';
+          announce('Dismissed notice.');
+          return;
+        }
+        if ($('cat-sound-note') && !$('cat-sound-note').hidden) {
+          ev.preventDefault();
+          soundNote(false);
+          announce('Dismissed sound notice.');
+          return;
+        }
+        return;
+      }
+      if (isEditableTarget(ev.target)) return;
+      if (ev.key === 'c' || ev.key === 'C') {
+        ev.preventDefault();
+        toggleCvdPalette();
+        return;
+      }
+      if (!engine || ($('cat-run') && $('cat-run').hidden)) return;
       if (ev.key === 'r' || ev.key === 'R') {
         ev.preventDefault();
         $('cat-play').click();
@@ -1613,11 +1846,14 @@
         var stuRadio = document.querySelector('input[name="cat-mode"][value="student"]');
         if (stuRadio) stuRadio.checked = true;
         slowAudio = false;
+        applyCvdPalette(false);
+        writeCatCvdPref(false);
         clearCatPrefs();
         syncSlowUi();
         syncBiUi();
         showScreen('cat-setup');
         if ($('forget-said')) $('forget-said').textContent = 'Page choices reset.';
+        announce('Page choices reset.');
       });
     }
 

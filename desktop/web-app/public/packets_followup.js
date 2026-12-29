@@ -219,7 +219,77 @@
     step_down_rescue: 'In-packet step-down rescue',
     delayed_return: 'Live Studio (delayed-return review item)',
     offline_quiz: 'Air-gapped Offline Student Quiz (exit ticket)',
+    hint_1: 'Guided hint (stage 1)',
+    hint_2: 'Worked hint (stage 2)',
+    hint_3: 'Full worked model (stage 3)',
   };
+
+  var GUIDED_MATH_STEPS = {
+    1: { name: 'Make-10 & Early Number Jumps', studioHref: 'packets-math-teach.html', studioLabel: 'Math Facts Studio' },
+    2: { name: 'Tens, Ones & Place-Value Trading', studioHref: 'packets-place-value-teach.html', studioLabel: 'Place Value & Regrouping Studio' },
+    3: { name: 'Open Number-Line Addition & Subtraction', studioHref: 'packets-number-line-teach.html', studioLabel: 'Open Number Lines & Integers Studio' },
+    4: { name: 'Three-Digit Place Value & Hundreds Trading', studioHref: 'packets-place-value-teach.html', studioLabel: 'Place Value & Regrouping Studio' },
+    5: { name: 'Multiplication Arrays & Equal Groups', studioHref: 'packets-area-model-teach.html', studioLabel: 'Multiplication Area-Model Studio' },
+    6: { name: 'Partial Products & Area Models', studioHref: 'packets-area-model-teach.html', studioLabel: 'Multiplication Area-Model Studio' },
+    7: { name: 'Unit Fractions & Equivalent Fraction Bars', studioHref: 'packets-fraction-teach.html', studioLabel: 'Fraction Comparison & Equivalence Studio' },
+    8: { name: 'Comparing & Adding Fractions Visually', studioHref: 'packets-fraction-teach.html', studioLabel: 'Fraction Comparison & Equivalence Studio' },
+    9: { name: 'Analog Clocks, Elapsed Time & Fraction Lines', studioHref: 'packets-time-teach.html', studioLabel: 'Analog Clock & Elapsed Time Studio' },
+    10: { name: 'Balance-Scale 1- & 2-Step Equations', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
+    11: { name: 'HS RTI 1: Signed Integers & Rational Fractions', studioHref: 'packets-number-line-teach.html', studioLabel: 'Open Number Lines & Integers Studio' },
+    12: { name: 'HS RTI 2: Expressions, Order of Operations & Distributive Property', studioHref: 'packets-area-model-teach.html', studioLabel: 'Multiplication Area-Model Studio' },
+    13: { name: 'HS RTI 3: Multi-Step Linear Equations', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
+    14: { name: 'HS RTI 4: Slope, Intercepts & Linear Graphing', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
+    15: { name: 'HS RTI 5: Systems of Linear Equations', studioHref: 'packets-balance-teach.html', studioLabel: 'Balance-Scale Equations Studio' },
+    16: { name: 'HS RTI 6: Exponents, Radicals & Scientific Notation', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+    17: { name: 'HS RTI 7: Quadratics, Factoring & Vertex/Roots', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+    18: { name: 'HS RTI 8: Geometry, Pythagorean Theorem & Right-Triangle Trig', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+    19: { name: 'HS RTI 9: Data, Statistics & Probability', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+    20: { name: 'HS RTI 10: SAT / PSAT Math Passport & Problem-Solving Readiness', studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' },
+  };
+
+  function isMathPathwayActivity(act) {
+    var low = String(act || '').trim().toLowerCase();
+    return low === 'guided_math_pathway' || low === 'math_pathway' || low === 'math_pathway_story' || low === 'hs_rti_problem';
+  }
+
+  function isMathPathwaySession(s) {
+    if (!s || typeof s !== 'object') return false;
+    var act = String(s.activity || '').trim().toLowerCase();
+    if (isMathPathwayActivity(act)) return true;
+    var pid = String(s.packetId || '');
+    if (/^(?:guided-math-pathway|hs-math-rti)(?:$|[-_])/i.test(pid)) return true;
+    var dom = String(s.domain || '').trim().toLowerCase();
+    var title = String(s.title || '');
+    if (dom === 'math' && (Number(s.pathwayStep) > 0 || Number(s.currentStep) > 0 || /math\s*pathway|hs\s*math\s*rti/i.test(title))) return true;
+    if (/guided\s+math\s+pathway|hs\s+math\s+rti/i.test(title)) return true;
+    return false;
+  }
+
+  function extractMathPathwayStep(it, s) {
+    var direct = it && Number(it.step);
+    if (isFinite(direct) && direct >= 1 && direct <= 20) return Math.round(direct);
+    var probes = [
+      it && it.itemId,
+      it && it.missedSound,
+      it && it.missed_sound,
+      it && it.target,
+      it && it.word,
+      s && s.packetId,
+      s && s.title,
+    ];
+    for (var i = 0; i < probes.length; i++) {
+      var raw = String(probes[i] || '');
+      if (!raw) continue;
+      var m = /(?:^|[^a-z])(?:mp-s|step[_\s-]?)(\d{1,2})(?:$|[^0-9])/i.exec(raw);
+      if (m) {
+        var n = Number(m[1]);
+        if (n >= 1 && n <= 20) return n;
+      }
+    }
+    var sessStep = Number((s && (s.pathwayStep != null ? s.pathwayStep : s.currentStep)) || 0);
+    if (isFinite(sessStep) && sessStep >= 1 && sessStep <= 20) return Math.round(sessStep);
+    return 1;
+  }
 
   var CHOICE_PATHWAY_LABELS = {
     concept_sort: 'Concept Sort',
@@ -810,6 +880,14 @@
     var compAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, lookbacks: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
     var gramAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, ruleCards: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
     var hsPlaceAcc = { students: [], seenStu: Object.create(null), sessions: 0, wsZ1Total: 0, wsZ1Right: 0, wsTotal: 0, wsRight: 0, grTotal: 0, grRight: 0, cpTotal: 0, cpRight: 0 };
+    var mathPathwayAcc = {
+      students: [], seenStu: Object.create(null),
+      total: 0, firstTry: 0, errors: 0, hints: 0, hsRtiCount: 0,
+      latestStep: 0, latestChron: null,
+      stepCounts: Object.create(null), stepMisses: Object.create(null),
+      needsTeacherSteps: [], seenNeedsStep: Object.create(null),
+      items: [], seenItem: Object.create(null),
+    };
 
     function addStudentCode(bucket, label) {
       var code = String(label || '').trim();
@@ -850,6 +928,7 @@
         var chron = sessionChronKey(s, sessionOrder);
         var cbmKind = cbmKindOfSession(s);
         var isAudio = isAudioCompanionSession(s);
+        var isMathPathSess = isMathPathwaySession(s);
 
         if (cbmKind === 'nwf' || cbmKind === 'lnf' || cbmKind === 'ran' || cbmKind === 'orf' || cbmKind === 'maze') {
           var metrics = extractCbmMetrics(s);
@@ -999,9 +1078,62 @@
         }
 
         (s.items || []).forEach(function (it) {
-          if (!it || it.practice || !it.attempted) return;
-          var act = String(it.activity || '');
+          if (!it) return;
+          var rawAct = String(it.activity || '');
+          var rawTk = String(it.teachKind || it.teach_kind || '').toLowerCase();
+          if (isMathPathSess && (rawAct.toLowerCase() === 'pathway_needs_teacher' || rawTk === 'needs_teacher')) {
+            var ntStep = extractMathPathwayStep(it, s);
+            addStudentCode(mathPathwayAcc, studentLabel);
+            if (!mathPathwayAcc.seenNeedsStep[ntStep]) {
+              mathPathwayAcc.seenNeedsStep[ntStep] = true;
+              mathPathwayAcc.needsTeacherSteps.push(ntStep);
+            }
+            mathPathwayAcc.stepMisses[ntStep] = (mathPathwayAcc.stepMisses[ntStep] || 0) + 1;
+            if (isLaterChron(chron, mathPathwayAcc.latestChron)) {
+              mathPathwayAcc.latestChron = chron;
+              mathPathwayAcc.latestStep = ntStep;
+            }
+            var ntLabel = String(it.word || it.target || ('Step ' + ntStep)).trim().slice(0, 60);
+            var ntKey = ntLabel.toLowerCase();
+            if (ntLabel && !mathPathwayAcc.seenItem[ntKey] && mathPathwayAcc.items.length < maxMissed) {
+              mathPathwayAcc.seenItem[ntKey] = true;
+              mathPathwayAcc.items.push(ntLabel);
+            }
+            return;
+          }
+          if (it.practice || !it.attempted) return;
+          var act = rawAct;
           var masteredOnItem = !!(it.firstTry && it.correct);
+
+          if (isMathPathwayActivity(act) || (isMathPathSess && /^manip_/i.test(act))) {
+            var mpStep = extractMathPathwayStep(it, s);
+            addStudentCode(mathPathwayAcc, studentLabel);
+            mathPathwayAcc.total += 1;
+            mathPathwayAcc.stepCounts[mpStep] = (mathPathwayAcc.stepCounts[mpStep] || 0) + 1;
+            if (act.toLowerCase() === 'hs_rti_problem' || mpStep >= 11) mathPathwayAcc.hsRtiCount += 1;
+            if (isLaterChron(chron, mathPathwayAcc.latestChron) || !mathPathwayAcc.latestStep) {
+              mathPathwayAcc.latestChron = chron;
+              mathPathwayAcc.latestStep = mpStep;
+            }
+            if (masteredOnItem) {
+              mathPathwayAcc.firstTry += 1;
+            } else {
+              mathPathwayAcc.errors += 1;
+              mathPathwayAcc.stepMisses[mpStep] = (mathPathwayAcc.stepMisses[mpStep] || 0) + 1;
+              var mpLabel = String(it.word || it.target || ('Step ' + mpStep)).trim().slice(0, 60);
+              var mpKey = mpLabel.toLowerCase();
+              if (mpLabel && !mathPathwayAcc.seenItem[mpKey] && mathPathwayAcc.items.length < maxMissed) {
+                mathPathwayAcc.seenItem[mpKey] = true;
+                mathPathwayAcc.items.push(mpLabel);
+              }
+            }
+            var mpSup = parseRawSupportsMap(it.supports);
+            if (Number(mpSup.hint) > 0 || Number(mpSup.hint_1) > 0 || Number(mpSup.hint_2) > 0 || Number(mpSup.hint_3) > 0
+              || Number(mpSup.workedexample) > 0 || Number(mpSup.math_hint) > 0 || Number(it.helpLevel) > 0) {
+              mathPathwayAcc.hints += 1;
+            }
+            return;
+          }
 
           if (act === 'word_reading_cat') {
             var cw = String(it.word || it.target || '').trim().toLowerCase();
@@ -1183,14 +1315,14 @@
             addStudentCode(hsPlaceAcc, studentLabel);
             var idLow = String(it.itemId || '').toLowerCase();
             var wLow = String(it.word || '').toLowerCase();
-            if (/^ws_|word_study|morph/.test(idLow) || /^ws/.test(wLow)) {
+            if (/^ws_|^pl-ws-|word_study|morph/.test(idLow) || /^(ws|word_study)/.test(wLow)) {
               hsPlaceAcc.wsTotal += 1;
               if (it.correct) hsPlaceAcc.wsRight += 1;
-              if (/z1|bridge/.test(idLow)) {
+              if (/z1|bridge/.test(idLow + ' ' + wLow)) {
                 hsPlaceAcc.wsZ1Total += 1;
                 if (it.correct) hsPlaceAcc.wsZ1Right += 1;
               }
-            } else if (/^gr_|gram/.test(idLow) || /^gr/.test(wLow)) {
+            } else if (/^gr_|^pl-gr-|gram/.test(idLow) || /^gr/.test(wLow)) {
               hsPlaceAcc.grTotal += 1;
               if (it.correct) hsPlaceAcc.grRight += 1;
             } else {
@@ -1909,7 +2041,7 @@
       var mHref = mTier === 'advance' ? 'packets-packs.html#path=path_912_reading'
         : (mTier === 'reteach' ? 'packets-morphology-teach.html' : 'packets-morphology.html');
       var mAction = mTier === 'advance'
-        ? 'Advance to the next High School Reading weekly unit or track'
+        ? 'Try a different example and check it again on another day before changing tracks'
         : (mTier === 'reteach'
           ? 'Reteach live in Morphology Studio + assign Foundational Bridge practice (check packets-cat.html if decoding breaks down)'
           : 'Assign a parallel Morphology & Word Study practice set in the same zone');
@@ -1947,7 +2079,7 @@
       var cHref = cTier === 'advance' ? 'packets-packs.html#path=path_912_reading'
         : (cTier === 'reteach' ? 'packets-fluency-teach.html' : 'packets-comprehension.html');
       var cAction = cTier === 'advance'
-        ? 'Advance to the next High School Reading weekly unit or track'
+        ? 'Try a different example and check it again on another day before changing tracks'
         : (cTier === 'reteach'
           ? 'Model evidence look-backs live in Fluency/Echo Reading Studio + pair with Hi-Lo Guided Comprehension'
           : 'Assign a parallel Guided Comprehension passage in the same zone');
@@ -1985,7 +2117,7 @@
       var gHref = gTier === 'advance' ? 'packets-packs.html#path=path_912_reading'
         : (gTier === 'reteach' ? 'packets-sentence-teach.html' : 'packets-grammar.html');
       var gAction = gTier === 'advance'
-        ? 'Advance to the next High School Reading weekly unit or track'
+        ? 'Try a different example and check it again on another day before changing tracks'
         : (gTier === 'reteach'
           ? 'Model clauses live in Sentence Building Studio + assign Foundational Bridge grammar practice'
           : 'Assign a parallel Grammar & Academic Syntax practice unit in the same zone');
@@ -2018,20 +2150,16 @@
 
     if (hsPlaceAcc.wsTotal + hsPlaceAcc.grTotal + hsPlaceAcc.cpTotal > 0) {
       var wsZ1Low = hsPlaceAcc.wsZ1Total > 0 && (hsPlaceAcc.wsZ1Right / hsPlaceAcc.wsZ1Total) < 0.6;
-      var trackLabelOf = function (r, t) {
-        if (!t) return 'Foundational Bridge';
-        var p = (r / t) * 100;
-        return p >= 80 ? 'Advanced HS Reader' : (p >= 50 ? 'Intermediate Builder' : 'Foundational Bridge');
-      };
-      var placeSummary = 'Word Study: ' + trackLabelOf(hsPlaceAcc.wsRight, hsPlaceAcc.wsTotal)
-        + ' | Grammar: ' + trackLabelOf(hsPlaceAcc.grRight, hsPlaceAcc.grTotal)
-        + ' | Comprehension: ' + trackLabelOf(hsPlaceAcc.cpRight, hsPlaceAcc.cpTotal)
-        + (wsZ1Low ? ' (Also run Word Reading Check at packets-cat.html for decoding)' : '');
+      // Never turn class totals, a historical form or a partial file into a learner's track.
+      var placeSummary = 'Provisional. Choose starting work with a teacher from a fresh sample. ' +
+        'Word Study ' + hsPlaceAcc.wsRight + '/' + hsPlaceAcc.wsTotal +
+        ' · Grammar ' + hsPlaceAcc.grRight + '/' + hsPlaceAcc.grTotal +
+        ' · Comprehension ' + hsPlaceAcc.cpRight + '/' + hsPlaceAcc.cpTotal + '.';
       targets.hs_reading_placement = {
         target: 'hs_reading_placement',
-        name: 'HS Reading 3-Strand Placement',
-        href: wsZ1Low ? 'packets-cat.html' : 'packets-packs.html#path=path_912_reading',
-        buttonLabel: wsZ1Low ? 'Open Word Reading Check (decoding screen)' : 'Open HS Reading Pathway (6-Week Bundles)',
+        name: 'Reading start · teacher review', provisional: true,
+        href: 'packets-reading-plan.html',
+        buttonLabel: 'Choose reading work and check a new example',
         catNudge: wsZ1Low,
         missedItems: [placeSummary],
         reviewItems: [],
@@ -2051,10 +2179,83 @@
       };
     }
 
+    if (mathPathwayAcc.total > 0 || mathPathwayAcc.needsTeacherSteps.length > 0) {
+      var mpNeedsSteps = mathPathwayAcc.needsTeacherSteps.slice().sort(function (a, b) { return a - b; });
+      var mpMissSteps = Object.keys(mathPathwayAcc.stepMisses).map(Number).filter(function (n) { return n >= 1 && n <= 20; });
+      mpMissSteps.sort(function (a, b) {
+        return (mathPathwayAcc.stepMisses[b] - mathPathwayAcc.stepMisses[a]) || (a - b);
+      });
+      var focusStep = mpNeedsSteps.length
+        ? mpNeedsSteps[0]
+        : (mpMissSteps.length ? mpMissSteps[0] : (mathPathwayAcc.latestStep || 1));
+      var mpPct = mathPathwayAcc.total > 0 ? Math.round((mathPathwayAcc.firstTry / mathPathwayAcc.total) * 100) : 0;
+      var mpHeavyHint = mathPathwayAcc.total > 0 && mathPathwayAcc.hints >= Math.max(2, Math.ceil(mathPathwayAcc.total * 0.35));
+      var mpBand = (mpNeedsSteps.length > 0 || mpPct < 65 || mpHeavyHint)
+        ? 'reteach'
+        : (mpPct >= 85 ? 'advance' : 'parallel');
+      var targetStep = mpBand === 'advance' ? Math.min(20, focusStep + 1) : focusStep;
+      var focusInfo = own(GUIDED_MATH_STEPS, focusStep) ? GUIDED_MATH_STEPS[focusStep] : { name: 'Step ' + focusStep, studioHref: 'packets-math-studio.html', studioLabel: 'Math Intervention Studio' };
+      var targetInfo = own(GUIDED_MATH_STEPS, targetStep) ? GUIDED_MATH_STEPS[targetStep] : focusInfo;
+      var mpBuilderHref = 'packets-math-pathway.html#step=' + targetStep + '&builder=1';
+      var mpStepHref = 'packets-math-pathway.html#step=' + targetStep;
+      var mpAction = mpBand === 'reteach'
+        ? ('Print the Step ' + focusStep + ' Skill Builder (' + focusInfo.name + ') and model one worked example live in ' + focusInfo.studioLabel)
+        : (mpBand === 'advance'
+          ? (focusStep < 20
+            ? ('Check one fresh Step ' + focusStep + ' example on another day, then preview Step ' + targetStep + ' (' + targetInfo.name + ') in Guided Math Pathway')
+            : ('Check a fresh mixed Step 20 problem on another day and review with the Step 20 Skill Builder'))
+          : ('Assign parallel Step ' + focusStep + ' practice (' + focusInfo.name + ') with the printable Skill Builder and verify on another day'));
+      var mpTitle = clipTitle((scope === 'group' ? 'Guided Math Pathway Step ' + targetStep + ': ' : 'Guided Math Pathway Step ' + targetStep + ' - ') + who);
+      var mpItems = mathPathwayAcc.items.length
+        ? mathPathwayAcc.items.slice()
+        : ['Step ' + focusStep + ': ' + focusInfo.name + (mathPathwayAcc.total ? (' (' + mpPct + '% first-try)') : '')];
+      targets.guided_math_pathway = {
+        target: 'guided_math_pathway',
+        name: mathPathwayAcc.hsRtiCount > 0 ? 'Guided Math Pathway (HS RTI)' : 'Guided Math Pathway',
+        href: mpBuilderHref,
+        builderHref: mpBuilderHref,
+        stepHref: mpStepHref,
+        studioHref: focusInfo.studioHref,
+        studioLabel: focusInfo.studioLabel,
+        directNav: true,
+        buttonLabel: mpBand === 'advance' && focusStep < 20
+          ? ('Open Guided Math Step ' + targetStep + ' Skill Builder')
+          : ('Print Math Step ' + targetStep + ' Skill Builder'),
+        recommendationBand: mpBand,
+        focusStep: focusStep,
+        recommendedStep: targetStep,
+        stepName: focusInfo.name,
+        needsTeacherSteps: mpNeedsSteps,
+        firstTryPct: mpPct,
+        scaffoldCount: mathPathwayAcc.hints,
+        missedItems: mpItems,
+        reviewItems: [],
+        items: mpItems,
+        missedCount: Math.max(mathPathwayAcc.errors, mpNeedsSteps.length),
+        reviewCount: 0,
+        pattern: 'Step ' + focusStep + ' \u2014 ' + focusInfo.name,
+        studentCodes: mathPathwayAcc.students.slice(),
+        focusSummary: mpAction + (mathPathwayAcc.total ? (' (' + mpPct + '% first-try; ' + countWord(mathPathwayAcc.hints, 'hint/model') + ')') : ''),
+        summaryLine: 'Guided Math Pathway (Step ' + focusStep + ' \u2014 ' + focusInfo.name + (mathPathwayAcc.total ? (', ' + mpPct + '% first-try') : '') + '): ' + mpAction + '.',
+        launchDetail: 'Step ' + targetStep + ' Skill Builder',
+        draft: {
+          kind: 'guided_math_pathway',
+          title: mpTitle,
+          step: targetStep,
+          focusStep: focusStep,
+          recommendationBand: mpBand,
+          studioHref: focusInfo.studioHref,
+          missedItems: mathPathwayAcc.items.slice(),
+          studentCodes: mathPathwayAcc.students.slice(),
+        },
+      };
+    }
+
     var list = [
       targets.word_sounds,
       targets.vocab,
       targets.math_practice,
+      targets.guided_math_pathway,
       targets.cbm_nwf,
       targets.cbm_lnf_ran,
       targets.cbm_orf,
@@ -2096,10 +2297,33 @@
     if (!targetSpec || !targetSpec.draft || !targetSpec.href) {
       return Promise.reject(new Error('There is no follow-up draft ready for this selection.'));
     }
-    if (!bridge || typeof bridge.redirectDraft !== 'function') {
+    var openNewTab = opts.openNewTab !== false;
+    var cleanHref = String(targetSpec.href || '').trim();
+    if (targetSpec.directNav === true && /^packets[\w-]*\.html(?:#[A-Za-z0-9_=&.%-]+)?$/.test(cleanHref)) {
+      var navDoc = (opts && opts.doc) || (root && root.document) || (typeof document !== 'undefined' ? document : null);
+      if (navDoc && navDoc.body && typeof navDoc.createElement === 'function') {
+        var navA = navDoc.createElement('a');
+        navA.href = cleanHref;
+        if (openNewTab) {
+          navA.target = '_blank';
+          navA.rel = 'noopener noreferrer';
+        }
+        navA.hidden = true;
+        navDoc.body.appendChild(navA);
+        try { navA.click(); } catch (_) {}
+        if (navA.parentNode) navA.parentNode.removeChild(navA);
+      }
+      return Promise.resolve(true);
+    }
+    if (!bridge) {
       return Promise.reject(new Error('This browser cannot hand the follow-up draft to the maker right now.'));
     }
-    var openNewTab = opts.openNewTab !== false;
+    if (openNewTab && bridge.followup && typeof bridge.followup.supports === 'function' && bridge.followup.supports(targetSpec)) {
+      return Promise.resolve().then(function () { return bridge.followup.open(targetSpec); });
+    }
+    if (typeof bridge.redirectDraft !== 'function') {
+      return Promise.reject(new Error('This browser cannot hand the follow-up draft to the maker right now.'));
+    }
     return bridge.redirectDraft(targetSpec.draft, targetSpec.href, openNewTab);
   }
 
@@ -2995,29 +3219,54 @@
           + ' \u2014 ' + spec.items.slice(0, 6).join(', ') + (spec.items.length > 6 ? ', ...' : '') + '.');
       breakdown.appendChild(domEl(doc, 'li', '', liText));
 
-      var btn = domEl(doc, 'button', 'btn btn-small followup-launch', spec.buttonLabel);
-      btn.type = 'button';
-      btn.setAttribute('data-followup-target', spec.target);
-      if (spec.href) btn.setAttribute('data-followup-href', spec.href);
-      btn.addEventListener('click', function () {
-        status.textContent = 'Preparing ' + spec.name + ' follow-up draft...';
-        var promise = typeof cb.onLaunch === 'function'
-          ? Promise.resolve(cb.onLaunch(spec))
-          : launchFollowupDraft(spec, null, { openNewTab: true });
-        promise.then(function () {
-          var detailStr = spec.launchDetail
-            ? spec.launchDetail
-            : (countWord(spec.missedCount, 'missed') + (spec.reviewCount ? ', ' + countWord(spec.reviewCount, 'review') : ''));
-          var okMsg = 'Opened ' + spec.name + ' follow-up draft (' + detailStr + ') in a new tab.';
-          status.textContent = okMsg;
-          if (typeof cb.say === 'function') cb.say(okMsg);
-        }, function (err) {
-          var errMsg = String((err && err.message) || 'Could not hand the follow-up draft to the maker.');
-          status.textContent = errMsg;
-          if (typeof cb.say === 'function') cb.say(errMsg);
+      if (spec.directNav === true && spec.href && /^packets[\w-]*\.html(?:#[A-Za-z0-9_=&.%-]+)?$/.test(String(spec.href))) {
+        var directLink = domEl(doc, 'a', 'btn btn-small followup-launch', spec.buttonLabel);
+        directLink.href = String(spec.href);
+        directLink.target = '_blank';
+        directLink.rel = 'noopener noreferrer';
+        directLink.setAttribute('data-followup-target', spec.target);
+        directLink.setAttribute('data-followup-href', String(spec.href));
+        row.appendChild(directLink);
+      } else {
+        var btn = domEl(doc, 'button', 'btn btn-small followup-launch', spec.buttonLabel);
+        btn.type = 'button';
+        btn.setAttribute('data-followup-target', spec.target);
+        if (spec.href) btn.setAttribute('data-followup-href', spec.href);
+        btn.addEventListener('click', function () {
+          status.textContent = 'Preparing ' + spec.name + ' follow-up draft...';
+          var promise = typeof cb.onLaunch === 'function'
+            ? Promise.resolve(cb.onLaunch(spec))
+            : launchFollowupDraft(spec, null, { openNewTab: true });
+          promise.then(function () {
+            var detailStr = spec.launchDetail
+              ? spec.launchDetail
+              : (countWord(spec.missedCount, 'missed') + (spec.reviewCount ? ', ' + countWord(spec.reviewCount, 'review') : ''));
+            var okMsg = 'Opened ' + spec.name + ' follow-up draft (' + detailStr + ') in a new tab.';
+            status.textContent = okMsg;
+            if (typeof cb.say === 'function') cb.say(okMsg);
+          }, function (err) {
+            var errMsg = String((err && err.message) || 'Could not hand the follow-up draft to the maker.');
+            status.textContent = errMsg;
+            if (typeof cb.say === 'function') cb.say(errMsg);
+          });
         });
-      });
-      row.appendChild(btn);
+        row.appendChild(btn);
+      }
+      if (spec.studioHref && spec.studioLabel && /^packets[\w-]*\.html(?:#[A-Za-z0-9_=&.%-]+)?$/.test(String(spec.studioHref))) {
+        var studioLink = domEl(doc, 'a', 'btn btn-small followup-studio-link', 'Open ' + spec.studioLabel);
+        studioLink.href = String(spec.studioHref);
+        studioLink.target = '_blank';
+        studioLink.rel = 'noopener noreferrer';
+        studioLink.setAttribute('data-followup-studio', spec.target);
+        row.appendChild(studioLink);
+      }
+      var handoffBridge = root && root.AlloPacketHandoff;
+      if (handoffBridge && handoffBridge.followup && typeof handoffBridge.followup.supports === 'function' && handoffBridge.followup.supports(spec)) {
+        handoffBridge.followup.offer(doc, row, spec, function (msg) {
+          status.textContent = msg;
+          if (typeof cb.say === 'function') cb.say(msg);
+        });
+      }
     });
 
     var note = domEl(doc, 'p', 'hint followup-note', 'Opens the maker in a new tab with missed and mastered review items preloaded. This page stays open.');
@@ -3703,11 +3952,17 @@
   // 2026-11-30: Deterministic L1-to-English contrastive phonology interpretive lens (optional, teacher-only,
   // in-memory only, zero storage/export, non-diagnostic). Mirrors packets_l1_phonology.js when loaded standalone.
   var L1_GUARDRAIL = 'Cross-linguistic transfer is an expected part of learning a new language, not a sign of a reading disability. Dialect and prior schooling vary widely across speakers. Use this as an instructional lens alongside other classroom evidence, never as a diagnosis.';
+  var L1_RTL_CODES = Object.assign(Object.create(null), { ar: true, fa: true, ps: true, ur: true });
+  function l1DirOf(code) {
+    var k = String(code || '').trim().toLowerCase();
+    return L1_RTL_CODES[k] ? 'rtl' : 'ltr';
+  }
   var L1_BUILTIN_LANGUAGES = [
     {
       code: 'es',
       name: 'Spanish',
       nativeName: 'Espa\u00f1ol',
+      dir: 'ltr',
       summary: 'Spanish has a five-vowel system without English lax vowels (/a/ as in "cat", /i/ vs. /ee/, /u/ as in "cup", lax /oo/ as in "book"), several English consonants (/v/, /z/, /sh/, /th/, /dh/) do not contrast in Spanish, and Spanish syllables restrict initial s-clusters and final consonant clusters.',
       sources: ['ASHA Phonemic Inventories: Spanish', 'Helman (2004), The Reading Teacher, 57(5)', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3727,6 +3982,7 @@
       code: 'ar',
       name: 'Arabic',
       nativeName: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
+      dir: 'rtl',
       summary: 'Arabic does not contrast /p/ vs. /b/ or /v/ vs. /f/, has a smaller vowel inventory than English, and restricts consonant clusters at word boundaries.',
       sources: ['ASHA Phonemic Inventories: Arabic', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3741,6 +3997,7 @@
       code: 'so',
       name: 'Somali',
       nativeName: 'Soomaali',
+      dir: 'ltr',
       summary: 'Somali does not have native /p/, /v/, /z/, /th/, or /dh/ phonemes, and /ch/ vs. /sh/ contrasts can also be unfamiliar in English.',
       sources: ['ASHA Phonemic Inventories: Somali', 'Saeed (1999), Somali Reference Grammar'],
       patterns: [
@@ -3755,6 +4012,7 @@
       code: 'vi',
       name: 'Vietnamese',
       nativeName: 'Ti\u1ebfng Vi\u1ec7t',
+      dir: 'ltr',
       summary: 'Vietnamese syllables do not allow consonant clusters and restrict final consonants to nasals and unreleased stops (/p, t, k, m, n, ng/), making English final fricatives, final clusters, and /th/ key focus areas.',
       sources: ['ASHA Phonemic Inventories: Vietnamese', 'Swan & Smith (2001), Learner English', 'Tang (2007), Cross-Linguistic Analysis of Vietnamese and English'],
       patterns: [
@@ -3769,6 +4027,7 @@
       code: 'ht',
       name: 'Haitian Creole',
       nativeName: 'Krey\u00f2l Ayisyen',
+      dir: 'ltr',
       summary: 'Haitian Creole has no interdental /th/ or /dh/, uses a different vowel space without English lax /i/ or /a/ ("cat"), and simplifies final /r/ and certain final clusters.',
       sources: ['ASHA Phonemic Inventories: Haitian Creole', 'DeGraff (2007), Haitian Creole Phonology'],
       patterns: [
@@ -3783,6 +4042,7 @@
       code: 'pt',
       name: 'Portuguese (Brazil)',
       nativeName: 'Portugu\u00eas (Brasil)',
+      dir: 'ltr',
       summary: 'Brazilian Portuguese has no interdental /th/ or /dh/, contrasts /r/ and /h/ differently, vocalizes final /l/ toward /w/, and adds a brief vowel after final stops.',
       sources: ['ASHA Phonemic Inventories: Portuguese', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3797,6 +4057,7 @@
       code: 'fr',
       name: 'French',
       nativeName: 'Fran\u00e7ais',
+      dir: 'ltr',
       summary: 'French does not have interdental /th/ or /dh/, has silent initial "h", and lacks English lax short /i/ and native /ch/ vs. /sh/ spelling-sound mappings.',
       sources: ['ASHA Phonemic Inventories: French', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3811,6 +4072,7 @@
       code: 'sw',
       name: 'Swahili',
       nativeName: 'Kiswahili',
+      dir: 'ltr',
       summary: 'Swahili uses a five-vowel system without English tense/lax contrasts, has open CV syllables without final consonant clusters, and some regional varieties merge /r/ and /l/.',
       sources: ['ASHA Phonemic Inventories: Swahili', 'Swan & Smith (2001), Learner English (East African English)'],
       patterns: [
@@ -3825,6 +4087,7 @@
       code: 'zh',
       name: 'Mandarin',
       nativeName: '\u666e\u901a\u8bdd',
+      dir: 'ltr',
       summary: 'Mandarin has no interdental /th/ or /dh/, no contrastive /v/, no consonant clusters, and allows only /n/ and /ng/ at the end of syllables.',
       sources: ['ASHA Phonemic Inventories: Mandarin', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3839,6 +4102,7 @@
       code: 'fa',
       name: 'Dari / Farsi',
       nativeName: '\u062f\u0631\u06cc / \u0641\u0627\u0631\u0633\u06cc',
+      dir: 'rtl',
       summary: 'Dari and Farsi do not have interdental /th/ or /dh/, merge /w/ and /v/, lack English tense/lax vowel contrasts like /i/ vs. /ee/, and do not allow word-initial consonant clusters.',
       sources: ['ASHA Phonemic Inventories: Farsi / Dari', 'Swan & Smith (2001), Learner English'],
       patterns: [
@@ -3847,6 +4111,189 @@
         { id: 'fa-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Dari/Farsi has /ee/ without a separate lax short /i/, so "ship" and "sheep" frequently overlap.' },
         { id: 'fa-initial-blends', label: 'Initial consonant blends (CCVC)', examplePair: 'stop / spin', makerPosition: 'first', phonemeCluster: 'initial', sounds: [], targetTokens: [], wordRegex: /^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]/i, confusionPairs: [], note: 'Dari and Farsi syllables do not start with consonant clusters, so students may insert a short vowel before or inside English initial blends.' },
         { id: 'fa-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'ngg']], note: 'Final /ng/ is often followed by a released /g/ or mapped to /n/.' },
+      ],
+    },
+    {
+      code: 'ln',
+      name: 'Lingala',
+      nativeName: 'Ling\u00e1la',
+      dir: 'ltr',
+      summary: 'Lingala uses a seven-vowel system without English lax vowels (/i/ vs. /ee/, /a/ in "cat"), favors open CV syllables without final consonant clusters, lacks interdental /th/ and /dh/, and many speakers do not contrast /r/ and /l/.',
+      sources: ['ASHA Phonemic Inventories: Central African Bantu Languages', 'Meeuwis (2010), A Grammatical Overview of Lingala', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'ln-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['th', 's'], ['dh', 'd'], ['dh', 'z']], note: 'Lingala does not have interdental /th/ or /dh/, so learners often map them to /t/, /d/, /s/, or /z/. Coaching cue: model tongue-tip placement gently between teeth with steady airflow.' },
+        { id: 'ln-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', makerPosition: 'first', sounds: ['r', 'l'], targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'Lingala uses /l/ natively while /r/ appears mainly in loanwords, so minimal pairs like "rip/lip" build clear listening and blending contrast.' },
+        { id: 'ln-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Lingala has tense /i/ (like English "ee") without a separate lax short /i/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'ln-short-a-u', label: 'Short /a/ vs. short /u/', examplePair: 'cat / cut', makerPosition: 'middle', sounds: ['a', 'u'], targetTokens: ['a', 'u'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|u(?![rie]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'u'], ['u', 'a'], ['a', 'e']], note: 'English short /a/ ("cat") and short /u/ ("cut") sit near Lingala /a/. Coaching cue: contrast a wide open mouth for /a/ with a relaxed mid vowel for /u/.' },
+        { id: 'ln-final-clusters', label: 'Final consonants and clusters (CVCC)', examplePair: 'fast / hand', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Lingala syllables are predominantly open (ending in a vowel), so English closed syllables and final clusters benefit from explicit finger-tapping of ending sounds.' },
+      ],
+    },
+    {
+      code: 'rw',
+      name: 'Kinyarwanda',
+      nativeName: 'Ikinyarwanda',
+      dir: 'ltr',
+      summary: 'Kinyarwanda has a five-vowel system contrasting length rather than English lax quality, open CV syllables without final clusters, one liquid phoneme spanning /r/ and /l/, and no interdental /th/ or /dh/.',
+      sources: ['ASHA Phonemic Inventories: East African Bantu Languages', 'Kimenyi (1980), A Relational Grammar of Kinyarwanda', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'rw-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', makerPosition: 'first', sounds: ['r', 'l'], targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'Kinyarwanda treats /r/ and /l/ as variants of a single liquid phoneme, so explicit listening and sorting with pairs like "rip/lip" is especially helpful.' },
+        { id: 'rw-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['th', 's'], ['dh', 'd'], ['dh', 'z']], note: 'Kinyarwanda does not have interdental /th/ or /dh/, so they are often realized as /t/, /d/, /s/, or /z/. Coaching cue: pair visual tongue-tip placement with continuous airflow.' },
+        { id: 'rw-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Kinyarwanda contrasts short and long vowel duration rather than English tense /ee/ vs. lax /i/ quality, so pairs like "ship/sheep" often overlap.' },
+        { id: 'rw-short-a-u', label: 'Short /a/ vs. short /u/', examplePair: 'cat / cut', makerPosition: 'middle', sounds: ['a', 'u'], targetTokens: ['a', 'u'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|u(?![rie]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'u'], ['u', 'a']], note: 'English short /a/ ("cat") and short /u/ ("cut") both sit near Kinyarwanda /a/, making minimal-pair vowel sorts productive.' },
+        { id: 'rw-final-clusters', label: 'Final consonants and clusters (CVCC)', examplePair: 'fast / hand', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Kinyarwanda syllables end in a vowel, so English closed syllables and final clusters like -st or -nd benefit from explicit sound-by-sound segmenting.' },
+      ],
+    },
+    {
+      code: 'rn',
+      name: 'Kirundi',
+      nativeName: 'Ikirundi',
+      dir: 'ltr',
+      summary: 'Kirundi uses a five-vowel system with length contrast, open CV syllables without final consonant clusters, one liquid phoneme spanning /r/ and /l/, and no interdental /th/ or /dh/.',
+      sources: ['ASHA Phonemic Inventories: East African Bantu Languages', 'Ntahokaja (1994), Grammaire Structurale du Kirundi', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'rn-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', makerPosition: 'first', sounds: ['r', 'l'], targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'Kirundi uses a single liquid phoneme across /r/ and /l/ contexts, so explicit practice with minimal pairs like "rip/lip" supports accurate decoding.' },
+        { id: 'rn-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['th', 's'], ['dh', 'd'], ['dh', 'z']], note: 'Kirundi does not have interdental /th/ or /dh/, so learners often substitute /t/, /d/, /s/, or /z/. Coaching cue: demonstrate gentle tongue-between-teeth airflow.' },
+        { id: 'rn-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Kirundi contrasts vowel length rather than English lax /i/ vs. tense /ee/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'rn-short-a-u', label: 'Short /a/ vs. short /u/', examplePair: 'cat / cut', makerPosition: 'middle', sounds: ['a', 'u'], targetTokens: ['a', 'u'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|u(?![rie]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'u'], ['u', 'a']], note: 'English low-front /a/ ("cat") and central /u/ ("cut") both sit close to Kirundi /a/, making contrast word sorts helpful.' },
+        { id: 'rn-final-clusters', label: 'Final consonants and clusters (CVCC)', examplePair: 'fast / hand', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Kirundi syllables are open (CV), so English final stops and clusters benefit from explicit Elkonin-box mapping of each ending consonant.' },
+      ],
+    },
+    {
+      code: 'ps',
+      name: 'Pashto',
+      nativeName: '\u067e\u069a\u062a\u0648',
+      dir: 'rtl',
+      summary: 'Pashto uses dental and retroflex stops without English interdental /th/ or /dh/, does not contrast /v/ and /w/, realizes /f/ as /p/ in many regional varieties, lacks English tense/lax /i/ vs. /ee/, and has no standalone final /ng/.',
+      sources: ['ASHA Phonemic Inventories: Pashto', 'Tegey & Robson (1996), A Reference Grammar of Pashto', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'ps-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['th', 's'], ['dh', 'd'], ['dh', 'z']], note: 'Pashto uses dental stops rather than interdental fricatives, so English /th/ and /dh/ are often heard or produced as /t/, /d/, /s/, or /z/. Coaching cue: contrast continuous air for /th/ against the quick burst of /t/.' },
+        { id: 'ps-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Pashto does not contrast labiodental /v/ with bilabial /w/. Coaching cue: show top teeth resting lightly on the lower lip for /v/ vs. rounded lips for /w/.' },
+        { id: 'ps-f-p', label: '/f/ and /p/ contrast', examplePair: 'fan / pan', makerPosition: 'any', sounds: ['f', 'p'], targetTokens: ['f', 'p'], wordRegex: /(?:^f|f$|ph)/i, confusionPairs: [['f', 'p'], ['p', 'f']], note: 'In many Pashto dialects, /f/ appears primarily in loanwords and is frequently realized as /p/, making minimal pairs like "fan/pan" useful practice.' },
+        { id: 'ps-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'English tense /ee/ vs. lax short /i/ frequently overlap for Pashto speakers, so listening contrasts with pairs like "ship/sheep" support accuracy.' },
+        { id: 'ps-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'ngg']], note: 'Pashto does not have a standalone word-final /ng/ phoneme, so final /ng/ is often released with /g/ or mapped to /n/.' },
+      ],
+    },
+    {
+      code: 'uk',
+      name: 'Ukrainian',
+      nativeName: '\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430',
+      dir: 'ltr',
+      summary: 'Ukrainian has no interdental /th/ or /dh/, alternates /v/ toward /w/ rather than contrasting them, lacks English lax vowel pairs (/i/ vs. /ee/, /a/ in "bat" vs. /e/ in "bet"), and has no standalone final /ng/.',
+      sources: ['ASHA Phonemic Inventories: Ukrainian', 'Pugh & Press (1999), Ukrainian: A Comprehensive Grammar', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'uk-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'Ukrainian does not have interdental /th/ or /dh/, so learners often map them to /s/, /z/, /t/, or /d/. Coaching cue: pair visual tongue-tip placement with soft continuous air.' },
+        { id: 'uk-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Ukrainian /v/ alternates toward /w/ depending on position rather than forming two separate phonemes, so explicit "vet/wet" minimal pairs are very helpful.' },
+        { id: 'uk-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Ukrainian vowels do not map directly onto English tense /ee/ vs. lax /i/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'uk-short-a-e', label: 'Short /a/ vs. short /e/', examplePair: 'bat / bet', makerPosition: 'middle', sounds: ['a', 'e'], targetTokens: ['a', 'e'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|e(?![raiy]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'e'], ['e', 'a']], note: 'English low-front /a/ ("bat") has no direct Ukrainian equivalent and frequently overlaps with /e/ ("bet"). Coaching cue: cue a wider jaw drop for /a/.' },
+        { id: 'uk-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'nk']], note: 'Ukrainian does not have a standalone word-final /ng/ phoneme, so learners may release a final /g/ or /k/ or map it to /n/.' },
+      ],
+    },
+    {
+      code: 'ru',
+      name: 'Russian',
+      nativeName: '\u0420\u0443\u0441\u0441\u043a\u0438\u0439',
+      dir: 'ltr',
+      summary: 'Russian has no interdental /th/ or /dh/, no native /w/ phoneme (often mapped to /v/), no English tense/lax vowel contrasts (/i/ vs. /ee/, /a/ vs. /e/), devoices final stops and fricatives, and has no standalone final /ng/.',
+      sources: ['ASHA Phonemic Inventories: Russian', 'Swan & Smith (2001), Learner English (Russian Speakers)'],
+      patterns: [
+        { id: 'ru-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'z'], ['dh', 'd']], note: 'Russian does not have interdental /th/ or /dh/, so learners frequently substitute /s/, /z/, /t/, or /d/.' },
+        { id: 'ru-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Russian has /v/ without a separate /w/ phoneme, so English /w/ and /v/ frequently overlap. Coaching cue: pair rounded lips for /w/ against teeth-on-lip for /v/.' },
+        { id: 'ru-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Russian does not contrast English lax short /i/ and tense long /ee/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'ru-short-a-e', label: 'Short /a/ vs. short /e/', examplePair: 'bat / bet', makerPosition: 'middle', sounds: ['a', 'e'], targetTokens: ['a', 'e'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|e(?![raiy]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'e'], ['e', 'a']], note: 'English low-front /a/ ("bat") sits outside the Russian vowel space and often overlaps with /e/ ("bet").' },
+        { id: 'ru-final-voicing', label: 'Final voiced stops and fricatives (/b, d, g, v, z/)', examplePair: 'bed / bet', analysisPosition: 'last', sounds: ['b', 'd', 'g', 'v', 'z'], targetTokens: ['b', 'd', 'g', 'v', 'z'], wordRegex: /[bdgvz]$/i, confusionPairs: [['d', 't'], ['b', 'p'], ['g', 'k'], ['v', 'f'], ['z', 's']], note: 'Russian devoices obstruents at the end of words, so pairs like "bed/bet" or "cab/cap" benefit from listening for the longer vowel before final voiced consonants.' },
+        { id: 'ru-ng', label: 'Final /ng/ sound', examplePair: 'ring / ran', analysisPosition: 'last', sounds: ['ng'], targetTokens: ['ng'], wordRegex: /ng\b/i, confusionPairs: [['ng', 'n'], ['ng', 'nk']], note: 'Russian has no standalone final /ng/ phoneme, so learners may release a final /k/ or /g/ or substitute /n/.' },
+      ],
+    },
+    {
+      code: 'hi',
+      name: 'Hindi',
+      nativeName: '\u0939\u093f\u0928\u094d\u0926\u0940',
+      dir: 'ltr',
+      summary: 'Hindi uses dental and retroflex stops without English interdental /th/ or /dh/, uses one approximant across English /v/ and /w/, varies in /z/ vs. /j/ or /s/, and many regional speakers add a brief vowel before initial s-clusters.',
+      sources: ['ASHA Phonemic Inventories: Hindi', 'Swan & Smith (2001), Learner English (Speakers of South Asian Languages)'],
+      patterns: [
+        { id: 'hi-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Hindi uses a single labiodental approximant across English /v/ and /w/ positions. Coaching cue: contrast teeth-on-lip buzz for /v/ against rounded lips for /w/.' },
+        { id: 'hi-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Hindi uses dental stops rather than interdental fricatives, so English /th/ and /dh/ are often heard or produced like dental /t/ and /d/.' },
+        { id: 'hi-z-j', label: 'Voiced /z/ vs. /j/ or /s/', examplePair: 'zip / sip', makerPosition: 'any', sounds: ['z'], targetTokens: ['z'], wordRegex: /z/i, confusionPairs: [['z', 'j'], ['z', 's']], note: 'In many regional Hindi varieties, /z/ merges toward /j/ or /s/ in everyday speech, making voiced-buzz minimal pairs like "zip/sip" helpful practice.' },
+        { id: 'hi-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Hindi contrasts vowel length, while English also shifts tongue quality between tense /ee/ and lax /i/, so pairs like "ship/sheep" benefit from auditory sorting.' },
+        { id: 'hi-s-clusters', label: 'Initial s-clusters (sp-, st-, sk-)', examplePair: 'stop / spin', makerPosition: 'first', phonemeCluster: 'initial-s', sounds: [], targetTokens: ['sp', 'st', 'sk', 'sm', 'sn', 'sl', 'sw', 'str', 'spr', 'spl', 'scr'], wordRegex: /^s[ptkmnlw]/i, confusionPairs: [['st', 'ist'], ['sp', 'isp'], ['sk', 'isk']], note: 'Many North Indian varieties add a brief leading vowel before initial s + consonant blends, so continuous-blending practice from /s/ straight into the next sound is effective.' },
+      ],
+    },
+    {
+      code: 'bn',
+      name: 'Bengali',
+      nativeName: '\u09ac\u09be\u0982\u09b2\u09be',
+      dir: 'ltr',
+      summary: 'Bengali does not have native labiodental /v/ or /f/ (often mapped to /b/, /w/, or /p/), lacks interdental /th/ and /dh/, uses /sh/ as its primary sibilant (overlapping with /s/), and does not contrast English lax /i/ vs. /ee/.',
+      sources: ['ASHA Phonemic Inventories: Bengali', 'Thompson (2012), Bengali: A Comprehensive Grammar', 'Swan & Smith (2001), Learner English (Speakers of South Asian Languages)'],
+      patterns: [
+        { id: 'bn-v-b', label: '/v/ and /b/ contrast', examplePair: 'vat / bat', makerPosition: 'any', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'b'], ['v', 'w']], note: 'Bengali has no native labiodental /v/ phoneme, so English /v/ is frequently realized as /b/ or /w/. Coaching cue: pair steady teeth-on-lip buzz for /v/ against the quick lip stop for /b/.' },
+        { id: 'bn-f-p', label: '/f/ and /p/ contrast', examplePair: 'fan / pan', makerPosition: 'any', sounds: ['f', 'p'], targetTokens: ['f', 'p'], wordRegex: /(?:^f|f$|ph)/i, confusionPairs: [['f', 'p'], ['p', 'f']], note: 'Bengali often realizes /f/ as a bilabial aspirated stop closer to /p/, making minimal pairs like "fan/pan" productive practice.' },
+        { id: 'bn-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Bengali uses dental stops rather than interdental fricatives, so English /th/ and /dh/ are often mapped to /t/ and /d/.' },
+        { id: 'bn-s-sh', label: '/s/ and /sh/ contrast', examplePair: 'sip / ship', makerPosition: 'any', sounds: ['s', 'sh'], targetTokens: ['s', 'sh'], wordRegex: /(?:sh|^s|s$)/i, confusionPairs: [['s', 'sh'], ['sh', 's']], note: 'Standard Bengali uses postalveolar /sh/ as its primary sibilant, so contrasting crisp /s/ against rounded /sh/ in pairs like "sip/ship" is especially useful.' },
+        { id: 'bn-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Spoken Bengali does not contrast English tense /ee/ and lax /i/, so pairs like "ship/sheep" often overlap.' },
+      ],
+    },
+    {
+      code: 'ur',
+      name: 'Urdu',
+      nativeName: '\u0627\u0631\u062f\u0648',
+      dir: 'rtl',
+      summary: 'Urdu uses dental and retroflex stops without English interdental /th/ or /dh/, uses one approximant across /v/ and /w/, differs in English lax vowel qualities (/i/ vs. /ee/, /a/ vs. /e/), and often breaks up initial s-clusters.',
+      sources: ['ASHA Phonemic Inventories: Urdu', 'Schmidt (1999), Urdu: An Essential Grammar', 'Swan & Smith (2001), Learner English (Speakers of South Asian Languages)'],
+      patterns: [
+        { id: 'ur-v-w', label: '/v/ and /w/ contrast', examplePair: 'vet / wet', makerPosition: 'first', sounds: ['v', 'w'], targetTokens: ['v', 'w'], wordRegex: /^[vw]/i, confusionPairs: [['v', 'w'], ['w', 'v']], note: 'Urdu uses one approximant across English /v/ and /w/, so minimal pairs like "vet/wet" help anchor the teeth-on-lip vs. rounded-lip distinction.' },
+        { id: 'ur-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Urdu uses dental stops rather than interdental fricatives, so English /th/ and /dh/ are often mapped to dental /t/ and /d/.' },
+        { id: 'ur-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'English tense /ee/ vs. lax short /i/ quality contrasts often overlap in early decoding and benefit from listening-first minimal pairs.' },
+        { id: 'ur-s-clusters', label: 'Initial s-clusters (sp-, st-, sk-)', examplePair: 'stop / spin', makerPosition: 'first', phonemeCluster: 'initial-s', sounds: [], targetTokens: ['sp', 'st', 'sk', 'sm', 'sn', 'sl', 'sw', 'str', 'spr', 'spl', 'scr'], wordRegex: /^s[ptkmnlw]/i, confusionPairs: [['st', 'ist'], ['sp', 'isp'], ['sk', 'isk']], note: 'Many Urdu speakers insert a brief vowel before or inside initial s + consonant blends, so continuous blending from /s/ straight into the consonant helps.' },
+        { id: 'ur-short-a-e', label: 'Short /a/ vs. short /e/', examplePair: 'bat / bet', makerPosition: 'middle', sounds: ['a', 'e'], targetTokens: ['a', 'e'], wordRegex: /^[bcdfghjklmnpqrstvwxz]*(?:a(?![rwuiy]|ll?\b)|e(?![raiy]))[bcdfghjklmnpqrstvwxz]+$/i, confusionPairs: [['a', 'e'], ['e', 'a']], note: 'English low-front /a/ ("bat") and mid-front /e/ ("bet") can overlap across South Asian English varieties, making short-vowel sorts helpful.' },
+      ],
+    },
+    {
+      code: 'ne',
+      name: 'Nepali',
+      nativeName: '\u0928\u0947\u092a\u093e\u0932\u0940',
+      dir: 'ltr',
+      summary: 'Nepali uses dental and retroflex stops without interdental /th/ or /dh/, has no native /v/ or /z/ phonemes (often mapped to /b/, /w/, /j/, or /s/), merges spoken sibilants toward /s/, and does not contrast English lax /i/ vs. /ee/.',
+      sources: ['ASHA Phonemic Inventories: Nepali', 'Acharya (1991), A Descriptive Grammar of Nepali', 'Swan & Smith (2001), Learner English (Speakers of South Asian Languages)'],
+      patterns: [
+        { id: 'ne-v-b', label: '/v/ and /b/ contrast', examplePair: 'vat / bat', makerPosition: 'any', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'b'], ['v', 'w']], note: 'Nepali has no native labiodental /v/ phoneme, so English /v/ is frequently mapped to /b/ or /w/. Coaching cue: show continuous airflow with top teeth lightly on the lower lip.' },
+        { id: 'ne-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Nepali uses dental stops rather than interdental fricatives, so English /th/ and /dh/ often map to /t/ and /d/.' },
+        { id: 'ne-sh-s', label: '/sh/ and /s/ contrast', examplePair: 'ship / sip', makerPosition: 'any', sounds: ['sh', 's'], targetTokens: ['sh', 's'], wordRegex: /(?:sh|^s|s$)/i, confusionPairs: [['sh', 's'], ['s', 'sh']], note: 'Spoken Nepali merges written sibilants toward /s/, making minimal pairs like "ship/sip" especially effective for listening and spelling.' },
+        { id: 'ne-z-j', label: 'Voiced /z/ vs. /j/ or /s/', examplePair: 'zip / sip', makerPosition: 'any', sounds: ['z'], targetTokens: ['z'], wordRegex: /z/i, confusionPairs: [['z', 'j'], ['z', 's']], note: 'Nepali does not have a native /z/ phoneme, so English /z/ is commonly realized as /j/ or /s/.' },
+        { id: 'ne-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Spoken Nepali does not contrast English tense /ee/ and lax /i/, so pairs like "ship/sheep" frequently overlap.' },
+      ],
+    },
+    {
+      code: 'ko',
+      name: 'Korean',
+      nativeName: '\ud55c\uad6d\uc5b4',
+      dir: 'ltr',
+      summary: 'Korean has no /f/, /v/, /z/, /th/, or /dh/ phonemes, uses one liquid phoneme across /r/ and /l/, does not allow consonant clusters within a syllable, and neutralizes final stops.',
+      sources: ['ASHA Phonemic Inventories: Korean', 'Swan & Smith (2001), Learner English (Korean Speakers)'],
+      patterns: [
+        { id: 'ko-f-p', label: '/f/ and /p/ contrast', examplePair: 'fan / pan', makerPosition: 'any', sounds: ['f', 'p'], targetTokens: ['f', 'p'], wordRegex: /(?:^f|f$|ph)/i, confusionPairs: [['f', 'p'], ['p', 'f']], note: 'Korean has no labiodental /f/, so English /f/ is frequently mapped to /p/. Coaching cue: contrast steady teeth-on-lip airflow for /f/ against the two-lip burst for /p/.' },
+        { id: 'ko-v-b', label: '/v/ and /b/ contrast', examplePair: 'vat / bat', makerPosition: 'any', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'b'], ['b', 'v']], note: 'Korean has no labiodental /v/ phoneme, so English /v/ is commonly realized as /b/.' },
+        { id: 'ko-r-l', label: '/r/ and /l/ contrast', examplePair: 'rip / lip', makerPosition: 'first', sounds: ['r', 'l'], targetTokens: ['r', 'l'], wordRegex: /^[rl]/i, confusionPairs: [['r', 'l'], ['l', 'r']], note: 'Korean uses one liquid phoneme (a flap between vowels and /l/ at syllable end), making minimal pairs like "rip/lip" high-value practice.' },
+        { id: 'ko-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / sin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 's'], ['th', 't'], ['dh', 'd'], ['dh', 'z']], note: 'Korean has no interdental /th/ or /dh/, so learners often map them to /s/, /t/, or /d/.' },
+        { id: 'ko-z-j', label: 'Voiced /z/ vs. /j/ or /s/', examplePair: 'zip / sip', makerPosition: 'any', sounds: ['z'], targetTokens: ['z'], wordRegex: /z/i, confusionPairs: [['z', 'j'], ['z', 's']], note: 'Korean has no native /z/ phoneme, so English /z/ is often realized as /j/ or /s/.' },
+        { id: 'ko-clusters', label: 'Consonant blends (CCVC / CVCC)', examplePair: 'fast / stop', makerPosition: 'any', phonemeCluster: 'either', sounds: [], targetTokens: [], wordRegex: /(?:^[bcdfghjklmnpqrstvwxz]{2,}[aeiou]|[aeiou][bcdfghjklmnpqrstvwxz]{2,}$)/i, confusionPairs: [], note: 'Korean syllables allow at most one initial and one final consonant, so learners may add a short vowel or simplify English initial and final blends.' },
+      ],
+    },
+    {
+      code: 'tl',
+      name: 'Tagalog',
+      nativeName: 'Tagalog',
+      dir: 'ltr',
+      summary: 'Tagalog uses a five-vowel system without English lax vowels (/i/ vs. /ee/), lacks native /f/, /v/, /z/, /th/, and /dh/ in core vocabulary (often mapped to /p/, /b/, /s/, /t/, /d/), and restricts final consonant clusters.',
+      sources: ['ASHA Phonemic Inventories: Tagalog / Filipino', 'Schachter & Otanes (1972), Tagalog Reference Grammar', 'Swan & Smith (2001), Learner English'],
+      patterns: [
+        { id: 'tl-f-p', label: '/f/ and /p/ contrast', examplePair: 'fan / pan', makerPosition: 'any', sounds: ['f', 'p'], targetTokens: ['f', 'p'], wordRegex: /(?:^f|f$|ph)/i, confusionPairs: [['f', 'p'], ['p', 'f']], note: 'Core Tagalog phonology uses /p/ without /f/, so pairs like "fan/pan" help anchor the continuous airflow of /f/ against the stop /p/.' },
+        { id: 'tl-v-b', label: '/v/ and /b/ contrast', examplePair: 'vat / bat', makerPosition: 'any', sounds: ['v'], targetTokens: ['v'], wordRegex: /v/i, confusionPairs: [['v', 'b'], ['b', 'v']], note: 'Core Tagalog vocabulary does not contrast /v/ and /b/, so English /v/ is frequently realized as /b/.' },
+        { id: 'tl-th-dh', label: 'Interdental /th/ and /dh/', examplePair: 'thin / tin', makerPosition: 'any', sounds: ['th', 'dh'], targetTokens: ['th', 'dh'], wordRegex: /th/i, confusionPairs: [['th', 't'], ['dh', 'd']], note: 'Tagalog has no interdental /th/ or /dh/, so learners often map them to /t/ and /d/.' },
+        { id: 'tl-ee-i', label: 'Short /i/ vs. long /ee/', examplePair: 'ship / sheep', makerPosition: 'any', sounds: ['i', 'ee'], targetTokens: ['i', 'ee'], wordRegex: /\b(?:[bcdfghjklmnpqrstvwxz]*i(?!r)[bcdfghjklmnpqrstvwxz]+(?!e\b)|[a-z]*(?:ee|ea)[a-z]*)\b/i, confusionPairs: [['i', 'ee'], ['ee', 'i']], note: 'Tagalog has five pure vowels without English tense/lax pairs like /ee/ vs. /i/, so pairs like "ship/sheep" often overlap.' },
+        { id: 'tl-z-s', label: 'Voiced /z/ vs. /s/', examplePair: 'zip / sip', makerPosition: 'any', sounds: ['z'], targetTokens: ['z'], wordRegex: /z/i, confusionPairs: [['z', 's']], note: 'Tagalog does not use /z/ as a native phoneme, so English /z/ is often devoiced to /s/.' },
+        { id: 'tl-final-clusters', label: 'Final consonant clusters (CVCC)', examplePair: 'fast / hand', makerPosition: 'last', phonemeCluster: 'final', sounds: [], targetTokens: [], wordRegex: /[aeiou][bcdfghjklmnpqrstvwxz]{2,}$/i, confusionPairs: [], note: 'Native Tagalog syllables end in at most one consonant, so English final clusters like -st or -nd benefit from explicit ending-sound segmentation.' },
       ],
     },
   ];
@@ -3943,8 +4390,14 @@
 
   function listL1Languages() {
     var ext = l1Source();
-    if (ext) return ext.listLanguages();
-    return L1_BUILTIN_LANGUAGES.map(function (l) { return { code: l.code, name: l.name, nativeName: l.nativeName }; });
+    if (ext) {
+      return ext.listLanguages().map(function (l) {
+        return { code: l.code, name: l.name, nativeName: l.nativeName, dir: l.dir || l1DirOf(l.code) };
+      });
+    }
+    return L1_BUILTIN_LANGUAGES.map(function (l) {
+      return { code: l.code, name: l.name, nativeName: l.nativeName, dir: l.dir || l1DirOf(l.code) };
+    });
   }
 
   function getL1Language(code) {
@@ -4148,7 +4601,7 @@
       ? 'phonemes'
       : (phonemeResolved > 0 && fallbackResolved > 0 ? 'mixed' : 'spelling_fallback');
     return {
-      language: { code: lang.code, name: lang.name, nativeName: lang.nativeName, summary: lang.summary },
+      language: { code: lang.code, name: lang.name, nativeName: lang.nativeName, dir: lang.dir || l1DirOf(lang.code), summary: lang.summary },
       allScoredCount: allScored,
       classificationMode: classificationMode,
       phonemeResolvedCount: phonemeResolved,
@@ -4233,6 +4686,7 @@
     listL1Languages().forEach(function (lang) {
       var opt = doc.createElement('option');
       opt.value = lang.code;
+      opt.setAttribute('data-l1-dir', lang.dir || l1DirOf(lang.code));
       opt.textContent = lang.name + ' (' + lang.nativeName + ')';
       sel.appendChild(opt);
       offered[String(lang.code)] = String(lang.name || '');
@@ -4284,10 +4738,38 @@
 
     function draw() {
       while (out.firstChild) out.removeChild(out.firstChild);
-      if (!sel.value) return;
+      if (!sel.value) {
+        out.removeAttribute('data-l1-lang');
+        out.removeAttribute('data-l1-dir');
+        return;
+      }
       if (!resolvedLookup) triggerPhonemeLoad(true);
       var rep = analyzeL1Transfer(sel.value, sessions, resolvedLookup ? { lookupPhonemes: resolvedLookup } : undefined);
       if (!rep) return;
+
+      var langDir = (rep.language && rep.language.dir) || l1DirOf(rep.language && rep.language.code);
+      out.setAttribute('data-l1-lang', String((rep.language && rep.language.code) || ''));
+      out.setAttribute('data-l1-dir', langDir);
+
+      if (rep.language && rep.language.summary) {
+        var langHead = doc.createElement('p');
+        langHead.className = 'hint';
+        langHead.setAttribute('data-l1-lang-summary', '1');
+        var nameStrong = doc.createElement('strong');
+        nameStrong.textContent = String(rep.language.name || '');
+        langHead.appendChild(nameStrong);
+        if (rep.language.nativeName) {
+          langHead.appendChild(doc.createTextNode(' ('));
+          var nativeSpan = doc.createElement('span');
+          nativeSpan.setAttribute('lang', String(rep.language.code || ''));
+          nativeSpan.setAttribute('dir', langDir);
+          nativeSpan.textContent = String(rep.language.nativeName);
+          langHead.appendChild(nativeSpan);
+          langHead.appendChild(doc.createTextNode(')'));
+        }
+        langHead.appendChild(doc.createTextNode(': ' + String(rep.language.summary)));
+        out.appendChild(langHead);
+      }
 
       // 1. Shared-sound vs. L1-contrast accuracy + modifiability split.
       if (rep.split && (rep.split.sharedTotal > 0 || rep.split.transferTotal > 0)) {

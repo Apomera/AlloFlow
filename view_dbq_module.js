@@ -150,7 +150,7 @@ function DbqTimer(props) {
   })))), active && /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2"
   }, /*#__PURE__*/React.createElement("span", {
-    className: 'font-mono font-black text-sm px-3 py-1 rounded-lg border-2 ' + (remaining <= 300 ? 'bg-red-50 text-red-700 border-red-300' : remaining <= 600 ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-indigo-50 text-indigo-700 border-indigo-300'),
+    className: 'font-mono font-black text-sm px-3 py-1 rounded-lg border-2 ' + (remaining <= 300 ? 'bg-red-50 text-red-700 border-red-300' : remaining <= 600 ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-indigo-50 text-indigo-700 border-indigo-300'),
     role: "timer",
     "aria-live": "off",
     "aria-label": dbqT(props.t, 'dbq.timer_remaining_aria', '{m} minutes {s} seconds remaining', {
@@ -330,6 +330,13 @@ function DbqProvenanceEditor(props) {
   };
   return /*#__PURE__*/React.createElement("details", {
     "data-dbq-provenance-editor": true,
+    onKeyDown: e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !e.currentTarget.open || e.isComposing || e.nativeEvent?.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.currentTarget.open = false;
+      e.currentTarget.querySelector('summary')?.focus();
+    },
     className: "mb-3 rounded-lg border border-slate-300 bg-slate-50 p-3 text-xs"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer min-h-11 flex items-center rounded font-bold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -1679,6 +1686,7 @@ function DbqView(props) {
   const docLabel = id => L('dbq.doc_short', 'Doc {id}', {
     id
   });
+  const activeDbqFieldRef = React.useRef(null);
   const renderDbqDictation = (label, currentValue, onApply, maxLen) => {
     if (typeof window === 'undefined' || typeof window.AlloDictationButton !== 'function') return null;
     return React.createElement(window.AlloDictationButton, {
@@ -1686,9 +1694,30 @@ function DbqView(props) {
       language: props.language || generatedContent?.config?.language,
       label,
       onTranscript: spoken => {
+        const clean = String(spoken || '').trim();
+        if (!clean) return;
         const cur = String(currentValue || '');
-        const sep = cur && !/\s$/.test(cur) ? ' ' : '';
-        onApply((cur + sep + spoken).slice(0, maxLen));
+        const tracked = activeDbqFieldRef.current;
+        const el = tracked && tracked.isConnected && String(tracked.value || '') === cur ? tracked : null;
+        const hasExplicitCaret = el && Number.isInteger(el.selectionStart) && Number.isInteger(el.selectionEnd) && (typeof document !== 'undefined' && document.activeElement === el || el.selectionStart > 0 || el.selectionEnd > 0);
+        const start = hasExplicitCaret ? Math.max(0, Math.min(cur.length, el.selectionStart)) : cur.length;
+        const end = hasExplicitCaret ? Math.max(start, Math.min(cur.length, el.selectionEnd)) : start;
+        const before = cur.slice(0, start);
+        const after = cur.slice(end);
+        const lead = before && !/[\s(\[“‘]$/.test(before) ? ' ' : '';
+        const trail = after && !/^[\s.,?!:)\]”’،؛؟]/.test(after) ? ' ' : '';
+        const nextVal = (before + lead + clean + trail + after).slice(0, maxLen);
+        onApply(nextVal);
+        if (el && el.isConnected && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+          const caretPos = Math.min(nextVal.length, before.length + lead.length + clean.length);
+          window.requestAnimationFrame(() => {
+            if (!el.isConnected) return;
+            try {
+              el.focus();
+              if (typeof el.setSelectionRange === 'function') el.setSelectionRange(caretPos, caretPos);
+            } catch (_) {}
+          });
+        }
       }
     });
   };
@@ -2274,6 +2303,10 @@ function DbqView(props) {
     id: panelId,
     "aria-labelledby": tabGroupId + '-' + dbqTab,
     tabIndex: 0,
+    onFocusCapture: e => {
+      const el = e.target;
+      if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' && (!el.type || el.type === 'text')) && !el.readOnly && !el.disabled) activeDbqFieldRef.current = el;
+    },
     style: {
       minHeight: 'min(60vh, 420px)'
     }
@@ -2283,6 +2316,26 @@ function DbqView(props) {
   }, L('dbq.no_documents', 'No documents are available in this DBQ packet yet.')) : /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col sm:flex-row gap-3 sm:gap-4"
   }, /*#__PURE__*/React.createElement("div", {
+    role: "group",
+    "aria-label": L('dbq.documents', 'Documents'),
+    "data-dbq-doc-list": "true",
+    onKeyDown: e => {
+      if (e.defaultPrevented || e.isComposing || e.nativeEvent?.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+      const btns = Array.from(e.currentTarget.querySelectorAll('button:not([disabled])'));
+      const cur = btns.indexOf(e.target);
+      if (cur < 0 || btns.length < 2) return;
+      let rtl = false;
+      try {
+        rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+      } catch (_) {
+        rtl = false;
+      }
+      let nextIdx = cur;
+      if (e.key === 'Home') nextIdx = 0;else if (e.key === 'End') nextIdx = btns.length - 1;else if (e.key === 'ArrowDown') nextIdx = (cur + 1) % btns.length;else if (e.key === 'ArrowUp') nextIdx = (cur - 1 + btns.length) % btns.length;else nextIdx = (cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1) + btns.length) % btns.length;
+      e.preventDefault();
+      btns[nextIdx]?.focus();
+    },
     className: "flex sm:flex-col gap-1.5 sm:w-36 shrink-0 overflow-x-auto sm:overflow-x-visible pb-2 sm:pb-0"
   }, docs.map(doc => {
     const docDone = ['historical', 'audience', 'purpose', 'pointOfView'].every(k => (happNotes[doc.id] || {})[k]);

@@ -54,8 +54,9 @@ describe('Symbol Studio visual schedule polish', () => {
     expect(source).toContain('var planningEpoch = ++schedGenerationEpochRef.current');
     expect(source).toContain('if (planningEpoch !== schedGenerationEpochRef.current) return');
     expect(source).toContain('await generateSequenceItems(steps)');
-    expect(source).toContain('var cached = findExactBankAsset(gallery, label)');
-    expect(source).toContain('assetId: cached ? cached.id : null');
+    expect(source).toContain('var cached = reusableBankPicture(galleryStateRef.current, label)');
+    expect(source).toContain('cached ? withPictureMatch(step, cached) : step');
+    expect(source).toContain('return mergePictureMatches(current, offlineList).words');
     // Went through the translator on 2026-09-21: a bare literal has no key, so no
     // translator is ever shown it and it ships English in all 63 packs. Assert both
     // halves — the key, and the English a screen reader falls back to.

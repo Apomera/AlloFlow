@@ -268,7 +268,7 @@ describe('Aquaculture frozen measurement notebook', () => {
   it('disables the visible guided picker while preserving a complete parked notebook and the active draft', async () => {
     const parkedScenario = scenario({ environmentId: 'raceway', organisms: { trout: 2, nitrifiers: 1 }, water: { temperature: 12, salinity: 1, oxygen: 10, pH: 7.5, ammonia: .02, exchange: 80 }, disturbanceId: 'none' });
     const parkedA = { ...parkedScenario, water: { ...parkedScenario.water, oxygen: 11 } };
-    const note = { id: 'parked-reading', capturedAt, modelVersion: '2026.10-stock-feedback', scope: 'annual', month: null, speciesId: 'system', metricId: 'minOxygen', aState: 'recorded', bState: 'recorded', a: 5.5, b: 4.5, baselineScenario: parkedA, currentScenario: parkedScenario };
+    const note = { id: 'parked-reading', capturedAt, modelVersion: '2026.12-gas-nitrogen', scope: 'annual', month: null, speciesId: 'system', metricId: 'minOxygen', aState: 'recorded', bState: 'recorded', a: 5.5, b: 4.5, baselineScenario: parkedA, currentScenario: parkedScenario };
     const parked = { ...parkedScenario, baselineScenario: parkedA, prediction: 'Keep this parked prediction.', observation: 'Keep this parked explanation and its frozen measurements.', evidence: { claim: 'Parked claim.', evidence: 'Parked evidence.', reasoning: 'Parked reasoning.', nextTest: 'Parked next test.' }, investigationId: 'flow-response', measurements: [note] };
     await mount({ ...scenario(), baselineScenario: null, parkedDraft: parked, prediction: 'Keep the active prediction.', observation: 'Keep the active explanation while the older notebook is parked.', evidence: { claim: 'Active claim.', evidence: 'Active evidence.', reasoning: 'Active reasoning.', nextTest: 'Active next test.' }, measurements: [note] });
     const before = clone(storedWorkspace());
@@ -308,7 +308,7 @@ describe('Aquaculture frozen measurement notebook', () => {
     await mount();
     await change(host.querySelector('#aq-measurement-annual-metric'), 'minOxygen'); await click(findButton(host, 'Record annual result'));
     const notes = clone(storedWorkspace().measurements);
-    await click(findButton(host, 'Finfish RAS + biofilter'));
+    await click(findButton(host, 'Finfish RAS and biofilter'));
     expect(storedWorkspace().environmentId).toBe('ras'); expect(storedWorkspace().measurements).toEqual(notes);
     expect(helpers.ecosystemMeasurementStatus(notes[0], storedWorkspace()).current).toBe(false);
     await click(findButton(host, 'Reset builder'));

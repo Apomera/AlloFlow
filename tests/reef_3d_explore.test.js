@@ -13,8 +13,8 @@ vi.setConfig({ testTimeout: 45000 });
 const THREE = createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
 const SOURCE = readFileSync(process.env.REEF3D_EXPLORE_SOURCE || 'stem_lab/reef_3d_explore.js', 'utf8');
 const SPECIES_FILE = 'stem_lab/reef_3d_species.js', HAS_SPECIES = existsSync(SPECIES_FILE);
-const CONTROLLER_KEYS = ['cancelSwim', 'captureImage', 'checkFrame', 'clearFocus', 'dispose', 'findSpecies', 'focus', 'focusNext', 'focusPrevious', 'getState', 'lookAtFocused', 'lookCamera', 'preview', 'resetCamera', 'resize', 'setInput', 'setLight', 'setMagnification', 'setPaused', 'setPhotoMode', 'setReducedMotion', 'setView', 'setVision', 'swimTo', 'zoomCamera'];
-const STATE_KEYS = ['autoReason', 'buoyancy', 'diver', 'drawCalls', 'focused', 'frames', 'light', 'magnification', 'moments', 'navigation', 'nearby', 'paused', 'photoMode', 'quality', 'ready', 'reducedMotion', 'slow', 'triangles', 'view', 'vision'];
+const CONTROLLER_KEYS = ['cancelSwim', 'captureImage', 'checkFrame', 'clearFocus', 'colonies', 'dispose', 'endTrial', 'findSpecies', 'focus', 'focusNext', 'focusPrevious', 'followPicks', 'getFollow', 'getSpawning', 'getSpeck', 'getState', 'getTrial', 'getWaterLight', 'getWeb', 'getWhatIf', 'grazeWatch', 'lookAtFocused', 'lookCamera', 'playWhatIf', 'preview', 'resetCamera', 'resize', 'setFollow', 'setInput', 'setLight', 'setMagnification', 'setPaused', 'setPhotoMode', 'setReducedMotion', 'setSpawning', 'setSpeck', 'setTimeOfDay', 'setView', 'setVision', 'setWaterLight', 'setWeb', 'setWhatIf', 'setWhatIfTime', 'speckNear', 'startTrial', 'swimTo', 'trialKinds', 'visitColony', 'zoomCamera'];
+const STATE_KEYS = ['autoReason', 'buoyancy', 'cloud', 'diver', 'drawCalls', 'focused', 'frames', 'light', 'magnification', 'moments', 'navigation', 'nearby', 'paused', 'photoMode', 'quality', 'ready', 'reducedMotion', 'slow', 'speck', 'timeOfDay', 'timeSettled', 'trial', 'triangles', 'view', 'vision', 'whatIf'];
 const POP = [
   { id: 'clownfish', count: 4 }, { id: 'magnificent_anemone', count: 2 }, { id: 'blue_tang', count: 2 }, { id: 'brain_coral', count: 6 },
   { id: 'staghorn_coral', count: 4 }, { id: 'giant_moray', count: 1 }, { id: 'green_turtle', count: 2 }, { id: 'reef_manta', count: 1 },
@@ -195,7 +195,7 @@ describe('Reef3DExplore contract', () => {
     const bare = {};
     new Function('window', SOURCE)(bare);
     expect(Object.keys(bare)).toEqual(['Reef3DExplore']);
-    expect(Object.keys(bare.Reef3DExplore).sort()).toEqual(['mount', 'profileDevice', 'version']);
+    expect(Object.keys(bare.Reef3DExplore).sort()).toEqual(['mount', 'profileDevice', 'shifts', 'version']);
     expect(bare.Reef3DExplore.version).toBe('1.0.0');
     expect(() => bare.Reef3DExplore.mount(document.createElement('canvas'), { site: site() })).toThrow(/THREE/);
     expect(() => bare.Reef3DExplore.mount(null, { THREE })).toThrow(/canvas/);
@@ -810,7 +810,7 @@ describe('Reef3DExplore focus, swimTo and picking', () => {
     for (let k = 0; k < 40; k++) { t.controller.focus(uids[k % uids.length]); t.step(50); }
     t.run(0.5);
     const forced = t.states.length - burst;
-    expect(forced).toBeLessThanOrEqual(12);
+    expect(forced).toBeLessThanOrEqual(13); // 2.5 s at one call per 200 ms, both ends counted
     expect(forced).toBeGreaterThanOrEqual(5);
     expect(t.states.at(-1).focused.uid).toBe(uids[39 % uids.length]);
     t.controller.clearFocus(); t.run(0.5);

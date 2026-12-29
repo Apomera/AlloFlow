@@ -72,7 +72,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   })();
   // Scoped presentation: no dependency on the host's generated utility bundle.
   var RK_PRESENTATION_CSS = `
-    .rk-explorer { color:#1e293b; min-width:0; }
+    .rk-explorer { color:#1e293b; background:#f8fafc; border-radius:16px; padding:12px; min-width:0; }
     :where(.rk-explorer) button { min-height:32px; min-width:24px; }
     .rk-explorer .rk-shell-header { gap:10px; margin-bottom:14px; }
     .rk-explorer .rk-brand { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:800; letter-spacing:-.025em; }
@@ -9018,6 +9018,116 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
 
 
+  // ── Okabe-Ito CVD Control Bar & Strict-CSP Zero-PII Printable Lab Sheet (Rocks & Minerals — 0-hook safe) ──
+  function _rkEscHtml(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function _exportRocksLabSheetHtml(opts) {
+    var modeLabel = opts.modeLabel || 'Rock Catalogue';
+    var researchPoints = Number(opts.researchPoints) || 0;
+    var challengesDone = opts.challengesDone || '0';
+    var cvdLabel = opts.cvdSafe ? 'Okabe-Ito Colorblind-Safe + Rock Texture Symbols' : 'Standard';
+    var metaRows = [
+      ['Active Activity', modeLabel],
+      ['Research Points', String(researchPoints) + ' RP'],
+      ['Challenges Completed', challengesDone],
+      ['Palette Mode', cvdLabel]
+    ].map(function(r) {
+      return '<tr><th>' + _rkEscHtml(r[0]) + '</th><td>' + _rkEscHtml(r[1]) + '</td></tr>';
+    }).join('');
+    var textureRows = [
+      ['\u25B2 Igneous [IGN]', 'Interlocking crystals, glassy, or vesicular', 'Triangle symbol (#D55E00)'],
+      ['\u25A4 Sedimentary [SED]', 'Clastic grains, strata, or fossils', 'Layered symbol (#E69F00)'],
+      ['\u2756 Metamorphic [MET]', 'Foliated wavy bands or recrystallized mosaic', 'Diamond-foil symbol (#CC79A7)'],
+      ['\u25CF Mineral Specimen [MIN]', 'Mohs scratch hardness & crystal luster', 'Circle symbol (#0072B2)'],
+      ['\u2605 Carbonate / Acid Test [HCl]', 'Effervescence (fizz) diagnostic marker', 'Star symbol (#009E73)'],
+      ['\u25C6 Streak & Density [STR]', 'Powder streak & specific gravity readout', 'Diamond symbol (#56B4E9)']
+    ].map(function(r) {
+      return '<tr><td><strong>' + _rkEscHtml(r[0]) + '</strong></td><td>' + _rkEscHtml(r[1]) + '</td><td>' + _rkEscHtml(r[2]) + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+      '<meta name="referrer" content="no-referrer"><title>Rocks &amp; Minerals Lab Sheet</title>' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#7c2d12;margin:0 0 6px;}h2{color:#9a3412;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#ffedd5;}.box{border:1.5px solid #c2410c;border-radius:8px;padding:12px;background:#fff7ed;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+      '<h1>AlloFlow Rocks &amp; Minerals Lab Sheet</h1><p>Zero-PII printable offline petrology lab sheet \u00B7 Okabe-Ito igneous, sedimentary, and metamorphic texture symbols included.</p>' +
+      '<table><tbody>' + metaRows + '</tbody></table>' +
+      '<h2>Rock Family Texture &amp; Diagnostic Test Key</h2><table><thead><tr><th>Rock / Diagnostic</th><th>Observable Texture &amp; Test</th><th>Non-Color Cue</th></tr></thead><tbody>' + textureRows + '</tbody></table>' +
+      '<div class="box"><strong>Petrology Evidence Prompt:</strong> Record texture, grain size, hardness, streak, and acid test observations for one specimen and justify whether it is Igneous, Sedimentary, or Metamorphic.</div>' +
+      '</body></html>';
+    try {
+      var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'rocks-minerals-lab-sheet.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+    } catch (_) {}
+  }
+  function RocksCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-rk-explorer]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'ign', txt: '\u25B2 Igneous \u00B7 Crystalline [IGN]', bg: '#D55E00', fg: '#ffffff' },
+      { k: 'sed', txt: '\u25A4 Sedimentary \u00B7 Layered [SED]', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'met', txt: '\u2756 Metamorphic \u00B7 Foliated [MET]', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'min', txt: '\u25CF Mineral \u00B7 Mohs/Luster [MIN]', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'hcl', txt: '\u2605 Acid Fizz Test [HCl]', bg: '#009E73', fg: '#ffffff' },
+      { k: 'str', txt: '\u25C6 Streak & Density [STR]', bg: '#56B4E9', fg: '#0f172a' }
+    ];
+    return el('div', {
+      className: 'cvd-bar rocks-cvd-bar',
+      'data-rocks-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '0 0 10px', padding: '8px 12px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1' }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#ffffff', color: '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      el('button', {
+        type: 'button',
+        'data-rocks-export': 'sheet',
+        'aria-label': 'Export Rocks & Minerals Lab Sheet as printable HTML',
+        onClick: function() { if (typeof props.onExportSheet === 'function') props.onExportSheet(active); },
+        style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #64748b', background: '#ffffff', color: '#0f172a', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, '\u2B07 Export Lab Sheet (.html)'),
+      active && el('div', {
+        'data-rocks-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito igneous, sedimentary, and metamorphic texture symbols',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('rocks', {
     _engine: _rocksEngine,
     icon: '\uD83E\uDEA8',
@@ -11461,14 +11571,27 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
           // scene sat small in a lot of whitespace and the cycle labels had to
           // crowd. Siblings (angles, calculus, birdlab, arithmetic) already use
           // 5xl/6xl, so this stays in-house.
-          return React.createElement("div", { ref: rocksRootCleanupRef, className: "rk-explorer max-w-6xl mx-auto animate-in fade-in duration-200", "data-rk-explorer": true },
+          return React.createElement("div", { ref: rocksRootCleanupRef, className: "rk-explorer max-w-6xl mx-auto animate-in fade-in duration-200", "data-rk-explorer": true, "data-rocks-tool": "true", "data-cvd-palette": (d && d._cvdPalette) ? "okabe-ito" : "standard" },
             React.createElement('style', null, RK_PRESENTATION_CSS + RK_CONTRAST_UTIL_CSS),
             React.createElement('a', { className:'rk-skip-link', href:'#' + rkActivityHeading(mode),
               onClick:function (e) { e.preventDefault(); rkRevealSoon(e.currentTarget.getAttribute('href')); } }, __alloT('stem.rocks.skip_to_activity','Skip to current activity')),
 
             // Header
 
-            React.createElement("div", { className: "rk-shell-header flex flex-wrap items-center gap-2 sm:gap-3 mb-3", "data-rocks-header": "responsive" },
+            React.createElement("div", {
+              className: "rk-shell-header flex flex-wrap items-center gap-2 sm:gap-3 mb-3",
+              "data-rocks-header": "responsive",
+              onKeyDown: function (e) {
+                if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+                var n = Number(e.key);
+                if (n >= 1 && n <= activities.length && String(n) === e.key) {
+                  e.preventDefault();
+                  upd('mode', activities[n - 1].id);
+                }
+              }
+            },
 
               (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center hover:bg-slate-100 rounded-xl active:scale-[0.97]", 'aria-label': __alloT('stem.rocks.back_to_tools', 'Back to tools'), "data-rocks-header-action": "back" }, React.createElement(ArrowLeft, { size: 18, className: "text-slate-600" }))) : null),
 
@@ -11481,9 +11604,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               h(RkActivityNavigation, {
                 react: React, mode: mode, label: __alloT('stem.rocks.activity_navigation', 'Rocks and minerals activities'),
                 changeLabel: __alloT('stem.rocks.change_activity', 'Change activity'), currentLabel: currentActivity.shortLabel || currentActivity.label
-              }, activities.map(function (activity) {
+              }, activities.map(function (activity, actIdx) {
                 return h('button', {
                   type: 'button', key: activity.id, 'data-rocks-mode': activity.id, 'aria-pressed': mode === activity.id,
+                  'aria-keyshortcuts': actIdx < 9 ? String(actIdx + 1) : undefined,
                   'aria-label': __alloT('stem.rocks.switch_to_prefix', 'Switch to ') + activity.label + __alloT('stem.rocks.mode_suffix', ' mode'),
                   className: 'rk-mode-button min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold',
                   onClick: function () {
@@ -11496,6 +11620,30 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
               }))
 
             ),
+
+            React.createElement(RocksCvdBar, {
+              React: React,
+              initial: !!(d && d._cvdPalette),
+              onToggle: function(next) {
+                upd('_cvdPalette', next);
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR(next
+                    ? 'Okabe-Ito colorblind-safe igneous, sedimentary, and metamorphic texture symbols enabled.'
+                    : 'Standard Rocks & Minerals palette restored.');
+                }
+              },
+              onExportSheet: function(isCvd) {
+                _exportRocksLabSheetHtml({
+                  modeLabel: (currentActivity && (currentActivity.label || currentActivity.shortLabel)) || String(mode || 'rocks'),
+                  researchPoints: d.researchPoints || 0,
+                  challengesDone: (Array.isArray(d.completedChallenges) ? d.completedChallenges : []).length + '/' + ROCKS_CHALLENGES.length,
+                  cvdSafe: isCvd
+                });
+                if (typeof ctx.announceToSR === 'function') {
+                  ctx.announceToSR('Rocks & Minerals printable lab sheet downloaded as HTML.');
+                }
+              }
+            }),
 
             // Challenges Progress Card
             React.createElement("details", {

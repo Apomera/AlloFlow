@@ -20,7 +20,7 @@ function enhanceStripBoards(progress,stopReading,restorers){
   function paint(message=''){
    state.value=StripModel.encode(marked);
    const current=values();
-   surface.innerHTML=StripModel.graphic(rows,current,aligned);
+   setSafeDom(surface,StripModel.graphic(rows,current,aligned));
    if(edges)edges.setAttribute('aria-pressed',String(aligned));
    flag(buttons('undo'),!undo.length);flag(buttons('redo'),!redo.length);flag(buttons('clear'),!marked);
    fields.forEach(el=>{

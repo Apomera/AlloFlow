@@ -65,7 +65,7 @@ function makeLoader({ idb, files }) {
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     fetch: async (url) => {
       fetched.push(String(url));
-      const name = String(url).replace(/^https:\/\/[^/]+\/(Apomera\/AlloFlow\/main\/)?/, '').replace(/\?.*$/, '');
+      const name = String(url).replace(/^https:\/\/[^/]+\/(Apomera\/AlloFlow\/main\/)?/, '').replace(/^\/app\//, '').replace(/\?.*$/, '');
       const body = files[name];
       return body == null ? { ok: false, status: 404 } : { ok: true, text: async () => body };
     },
@@ -85,6 +85,40 @@ const STEM = JSON.stringify({ stem: { hub: { title: 'Lab' }, tool: { name: 'Tool
 const HTML = '<!doctype html><html><body>AlloFlow</body></html>';
 
 describe('strings loader', () => {
+  it.each(['localhost', '127.0.0.1', '[::1]'])('keeps desktop labels, help and tools local on %s, even with missing files', async hostname => {
+    const studios = JSON.stringify({ sel: { title: 'Local studio' } });
+    const s = makeLoader({ idb: fakeIndexedDB(), files: {
+      'ui_strings_boot.js': HTML, 'ui_strings_core.js': CORE,
+      'ui_strings_studios.js': studios, 'ui_strings.js': FULL,
+    } });
+    s.window.location = new URL('http://' + hostname + ':3459/app/');
+    s.window.__alloIsStudentLinkBoot = true;
+    await s.api.refresh();
+    await s.window.__alloEnsureStudioStrings();
+    await s.window.__alloEnsureStemStrings();
+    expect(s.api.strings.common.save).toBe('Save');
+    expect(s.api.strings.sel.title).toBe('Local studio');
+    expect(s.api.strings.stem.tool.name).toBe('Tool');
+    expect(s.fetched).toEqual(['ui_strings_boot', 'ui_strings_core', 'help_strings', 'ui_strings_studios',
+      'ui_strings_stem', 'ui_strings'].map(name => '/app/' + name + '.js?v=abc'));
+
+    const lang = slice('function _translationAbortError(', 'function _alloQueueSequencedWrite(');
+    const urls = new Function('window', slice('function _alloBundledStringsBase()', 'const _alloStringsSources') +
+      '\n' + lang + '\nreturn [_alloLanguagePackUrls("arabic"), _alloLanguageStemShardIndexUrls(), _alloLanguageStemShardUrls("arabic", 9)];')(s.window);
+    expect(urls).toEqual([['/app/lang/arabic.js'], ['/app/lang/stem/shard_index.json'], ['/app/lang/stem/arabic.p9.js']]);
+  });
+
+  it('ignores an external base for an offline-only copy and keeps a same-origin custom path', async () => {
+    for (const [base, expected] of [['https://cdn.test/', './'], ['/student/content', '/student/content/']]) {
+      const s = makeLoader({ idb: fakeIndexedDB(), files: {} });
+      s.window.location = new URL('https://school.test/student/');
+      s.window.__alloOfflineOnly = true;
+      s.window.__alloCdnBase = base;
+      await s.api.refresh();
+      expect(s.fetched).toEqual(['ui_strings_boot', 'ui_strings_core', 'ui_strings', 'help_strings']
+        .map(name => expected + name + '.js?v=abc'));
+    }
+  });
   it('boots from the core file and caches it under ui_strings_core, dropping the old full copy', async () => {
     const idb = fakeIndexedDB({ ui_strings: FULL });
     const s = makeLoader({ idb, files: { 'ui_strings_core.js': CORE, 'ui_strings.js': FULL } });

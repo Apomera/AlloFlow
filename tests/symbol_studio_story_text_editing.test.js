@@ -86,9 +86,15 @@ describe('Social Story page text authoring', () => {
     expect(screenText()).toBe('My revised wording.');
   });
 
-  it('discards unsaved wording when moving to another page', async () => {
+  it('keeps unfinished wording until the teacher saves or cancels before changing pages', async () => {
     await mount({ onCallGemini: async () => JSON.stringify([{ text: originalText }, { text: 'I can rejoin my friends.' }]) });
     await edit('This wording must not leak.');
+    for (const name of ['Next story page','Go to story page 2','Print Story','Present story full screen','Delete story page 1']) {
+      expect(control(name).disabled, name).toBe(true);
+    }
+    await settle(() => control('Next story page').click());
+    expect(control('Story page text').value).toBe('This wording must not leak.');
+    await settle(() => control('Cancel story text edit').click());
     await settle(() => control('Next story page').click());
     expect(host.querySelector('[aria-label="Story page text"]')).toBeNull();
     expect(screenText()).toBe('I can rejoin my friends.');
@@ -101,6 +107,8 @@ describe('Social Story page text authoring', () => {
     const onCallGemini = vi.fn().mockResolvedValueOnce(JSON.stringify([{ text: originalText }])).mockImplementationOnce(() => replacement.promise);
     await mount({ onCallGemini });
     await settle(() => control('Generate social story').click());
+    const replace = [...document.querySelectorAll('[role="alertdialog"] button, [role="dialog"] button')].find(b=>b.textContent==='Replace draft');
+    expect(replace).toBeTruthy(); await settle(()=>replace.click());
     await edit('Discard this old-page buffer.');
     await settle(() => replacement.resolve(JSON.stringify([{ text: 'A completely new story.' }])));
     expect(host.querySelector('[aria-label="Story page text"]')).toBeNull();

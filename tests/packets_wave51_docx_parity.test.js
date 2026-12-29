@@ -400,10 +400,10 @@ describe('Wave 51: Symbol Runner & Unit Playlist DOCX Builders + Maker Wiring', 
     expect(docXml).toContain('Cut-and-Fold Flashcards');
   });
 
-  it('wires 1-click Download Word (.docx) cleanly in packets-playlist.html with strict CSP and 22-file head count preserved', async () => {
+  it('wires 1-click Download Word (.docx) in packets-playlist.html with strict CSP and an accurate 23-file count', async () => {
     const html = read('packets-playlist.html');
     expect(html).toContain('id="download-docx"');
-    expect(html).toContain('<span id="file-count">twenty-two</span>');
+    expect(html).toContain('<span id="file-count">twenty-three</span>');
     expect(html).not.toContain('src="packets_docx.js"');
     const downloads = [];
     const blobs = [];
@@ -421,6 +421,8 @@ describe('Wave 51: Symbol Runner & Unit Playlist DOCX Builders + Maker Wiring', 
     doms.push(dom);
     const w = dom.window;
     const d = w.document;
+    expect(d.querySelector('script[src="packets_teacher_drafts.js"]')).not.toBeNull();
+    expect(1 + d.querySelectorAll('script[src], link[rel="stylesheet"], link[rel="icon"]').length).toBe(23);
     for (const sc of d.querySelectorAll('script[src]')) w.eval(read(sc.getAttribute('src')));
     d.dispatchEvent(new w.Event('DOMContentLoaded'));
 

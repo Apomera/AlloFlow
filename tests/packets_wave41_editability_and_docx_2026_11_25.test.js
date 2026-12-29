@@ -563,7 +563,8 @@ describe('Wave 41B: Read-Along Interactive Worksheet Preview, Customizer, RTL .d
 
     // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js to packets-read-along.html (15 -> 16 initial head assets).
     const headAssets = [...d.querySelectorAll('link[rel="stylesheet"][href], script[src]')];
-    expect(headAssets).toHaveLength(16);
+    expect(headAssets).toHaveLength(17);
+    expect(d.querySelector('script[src="packets_studio_helpers.js"]')).toBeTruthy();
     expect(d.querySelector('details.proof').textContent).toContain('packets_docx.js');
 
     for (const src of [

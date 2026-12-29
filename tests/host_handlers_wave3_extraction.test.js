@@ -25,6 +25,9 @@ const SOURCE = 'host_handlers_source.jsx';
 const MODULE = 'host_handlers_module.js';
 const MANIFEST = JSON.parse(readFileSync('dev-tools/host_handlers_wave3_manifest.json', 'utf8'));
 const OPTIONAL_READS = new Set(['assignmentDirections', 'studentLanguage']);
+// These still belong to the host. Mailbox selection in the handlers now uses
+// the targeted resolvers, so only the historical manifest lists these reads.
+const RETIRED_READS = new Set(['ALLO_MB_VERSION_KEY', 'recentQrShares']);
 
 function hostDependencyNames(host) {
   const start = host.indexOf('  const __alloHostDeps = {');
@@ -92,7 +95,15 @@ describe('wave-3 host handler extraction', () => {
     expect([...reads].filter(name => !OPTIONAL_READS.has(name)).sort()).toEqual([...getters].sort());
     // The extraction manifest is historical; new live dependencies are covered by
     // the exact current-read comparison above. Its required entries remain a floor.
-    expect(MANIFEST.deps.filter(name => !OPTIONAL_READS.has(name) && !getters.has(name))).toEqual([]);
+    expect(MANIFEST.deps.filter(name => !OPTIONAL_READS.has(name) && !RETIRED_READS.has(name) && !getters.has(name))).toEqual([]);
+    for (const name of RETIRED_READS) {
+      expect(getters.has(name)).toBe(false);
+      expect(reads.has(name)).toBe(false);
+    }
+    for (const name of ['setRecentQrShares', '_alloResolveHostedShareMailbox', '_alloResolveExportMailboxTarget']) {
+      expect(getters.has(name)).toBe(true);
+      expect(reads.has(name)).toBe(true);
+    }
     // A getter for a moved handler returns the host shim (a useCallback value, or a wave-3 shim
     // read by a later wave); a wave-3 plain handler is never both moved and read back.
     const hooked = new Set(MANIFEST.useCallbackHandlers || []);

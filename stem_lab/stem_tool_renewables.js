@@ -9,6 +9,38 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   if (document.head) document.head.appendChild(st);
 })();
 
+// ── Wave 22: Windows High Contrast / forced-colors parity (WCAG 1.4.11 / 2.4.7, 0 SSR bytes) ──
+function __alloEnsureRenewablesW22A11yCss() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-renewables-w22-a11y-css')) return;
+  var st = document.createElement('style');
+  st.id = 'allo-renewables-w22-a11y-css';
+  var scopes = ['[data-stem-tool-shell="renewablesLab"]'];
+  var S = function(sub) { return scopes.map(function(sc) { return sub ? (sc + ' ' + sub) : sc; }).join(', '); };
+  var focusSel = scopes.map(function(sc) {
+    return sc + ' :is(button,input,select,textarea,summary,a[href],[role="tab"],[role="button"],[role="slider"],[tabindex]:not([tabindex="-1"])):focus-visible, ' + sc + ':focus-visible';
+  }).join(', ');
+  var activeSel = scopes.map(function(sc) {
+    return sc + ' :is(button[aria-pressed="true"],[role="button"][aria-pressed="true"],[role="tab"][aria-selected="true"],[aria-selected="true"],[aria-current="page"],[aria-current="true"],[aria-checked="true"],[data-active="true"])';
+  }).join(', ');
+  st.textContent = [
+    '@media (forced-colors: active) {',
+    '  ' + S('') + ' { forced-color-adjust: auto; background: Canvas !important; color: CanvasText !important; border-color: CanvasText !important; }',
+    '  ' + S(':is(h1,h2,h3,h4)') + ' { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; }',
+    '  ' + S(':is(section,article,details,[role="region"],[role="dialog"],[role="tabpanel"],[role="alert"],[role="status"],table,th,td)') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; background: Canvas !important; color: CanvasText !important; box-shadow: none !important; }',
+    '  ' + S(':is(button,[role="button"],[role="tab"],summary,a[href])') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; box-shadow: none !important; }',
+    '  ' + S(':is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)') + ' { forced-color-adjust: auto; border: 1px solid ButtonText !important; background: Field !important; color: FieldText !important; }',
+    '  ' + S(':is(input[type="checkbox"],input[type="radio"],input[type="range"])') + ' { forced-color-adjust: auto; accent-color: Highlight; }',
+    '  ' + S(':is(button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"])') + ' { border-color: GrayText !important; color: GrayText !important; }',
+    '  ' + S(':is(canvas,svg:not([aria-hidden="true"]))') + ' { forced-color-adjust: auto; border: 1px solid CanvasText !important; }',
+    '  ' + focusSel + ' { outline: 3px solid Highlight !important; outline-offset: 2px !important; box-shadow: none !important; }',
+    '  ' + activeSel + ' { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; }',
+    '  ' + activeSel + ' * { forced-color-adjust: none !important; color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; }',
+    '}'
+  ].join('\n');
+  document.head.appendChild(st);
+}
+__alloEnsureRenewablesW22A11yCss();
+
 // ═══════════════════════════════════════════
 // stem_tool_renewables.js — Renewables Lab
 // The PHYSICS and ENGINEERING of how each renewable source generates
@@ -1821,16 +1853,24 @@ if (typeof window !== 'undefined') {
       h('style', null, '.rn-tycoon-map-build{display:flex;flex-wrap:wrap;gap:3px 13px;padding:8px 14px;background:#354842;border-top:1px solid #8e9d7d;color:#f2efd6;font:11px/1.5 system-ui,sans-serif}.rn-tycoon-map-build strong{color:#fff0ca}.rn-tycoon-map-build span{font-variant-numeric:tabular-nums}@media(max-width:420px){.rn-tycoon-map-build{padding:8px 10px;gap:3px 8px}}'),
       h('style', null, '.rn-tycoon-battery-gauge{display:grid;gap:5px;padding:9px 14px;background:#204750;border-top:1px solid #52776c;color:#e6f5e9;font:11px/1.5 system-ui,sans-serif}.rn-tycoon-battery-reading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.rn-tycoon-battery-reading strong{color:#eaffdf;font-size:12px;font-variant-numeric:tabular-nums}.rn-tycoon-battery-track{position:relative;height:9px;border:1px solid #70978b;border-radius:5px;background:#12333d;overflow:hidden}.rn-tycoon-battery-level{height:100%;background:#7ce2b5}.rn-tycoon-battery-reserve{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #ffe0a0;transform:translateX(-1px)}.rn-tycoon-battery-note{font-size:10px;color:#d2e9dd}@media(max-width:420px){.rn-tycoon-battery-gauge{padding:9px 10px}}'),
       h('style', null, '.rn-tycoon-network{display:grid;gap:6px;padding:8px 14px;background:#183e47;border-top:1px solid #50766d;color:#e9f4e8;font:11px/1.4 system-ui,sans-serif}.rn-tycoon-network-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}.rn-tycoon-network-heading strong{font-size:11px}.rn-tycoon-network-readings{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px}.rn-tycoon-network-readings span{display:block;color:#c9e0d5;font-size:10px}.rn-tycoon-network-readings strong{display:block;font-size:12px;font-variant-numeric:tabular-nums;color:#f2f8e7}.rn-tycoon-network-unused{border-left:4px solid #d5b577;padding-left:6px;background:repeating-linear-gradient(135deg,transparent,transparent 5px,#e4c58a0e 5px,#e4c58a0e 7px)}.rn-tycoon-scene .rn-tycoon-network button{min-height:44px;padding:5px 9px;border:1px solid #81b3a0;border-radius:7px;background:#28575a;color:#eff8e7;font:600 11px/1.4 system-ui,sans-serif;cursor:pointer}.rn-tycoon-network button:focus-visible{outline:3px solid #fff1b0;outline-offset:2px}.rn-tycoon-substation{outline:none;cursor:pointer}.rn-tycoon-substation:hover .rn-tycoon-substation-focus{stroke:#baf1da;fill:#baf1da12}.rn-tycoon-substation:focus .rn-tycoon-substation-focus,.rn-tycoon-substation:focus-visible .rn-tycoon-substation-focus{stroke:#fff1b0;fill:#fff1b01f;stroke-width:4}@media(max-width:420px){.rn-tycoon-network{padding:8px 10px}.rn-tycoon-network-readings{gap:5px}.rn-tycoon-network-readings strong{font-size:11px}.rn-tycoon-network-readings span{font-size:9px}}'),
-      h('div', { className: 'rn-tycoon-map-controls', role: 'group', 'aria-label': t('renewables.tycoon.scene.mapControls', 'Map view controls') },
+      h('div', { className: 'rn-tycoon-map-controls', role: 'group', 'aria-label': t('renewables.tycoon.scene.mapControls', 'Map view controls'), onKeyDown: function (e) {
+          if (!e || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = String(e.key || '').toLowerCase();
+          if (k === 'p') { e.preventDefault(); setOverlay('power'); }
+          else if (k === 'c') { e.preventDefault(); setOverlay('condition'); }
+          else if ((k === '+' || k === '=') && camera.zoom < 2.5) { e.preventDefault(); zoomMap(0.5); }
+          else if (k === '-' && camera.zoom > 1) { e.preventDefault(); zoomMap(-0.5); }
+          else if (k === '0' && camera.zoom !== 1) { e.preventDefault(); setCamera({ zoom: 1, x: 550, y: 345 }); }
+        } },
         h('div', { className: 'rn-tycoon-map-overlays', role: 'group', 'aria-label': t('renewables.tycoon.scene.overlayControls', 'Map information') },
-          h('button', { type: 'button', 'data-tycoon-overlay': 'power', 'aria-pressed': overlay === 'power', onClick: function () { setOverlay('power'); } }, t('renewables.tycoon.scene.powerOverlay', 'Power flow')),
-          h('button', { type: 'button', 'data-tycoon-overlay': 'condition', 'aria-pressed': overlay === 'condition', onClick: function () { setOverlay('condition'); } }, t('renewables.tycoon.scene.conditionOverlay', 'Equipment condition'))),
-        h('button', { type: 'button', 'data-tycoon-zoom': 'out', 'aria-label': t('renewables.tycoon.scene.zoomOut', 'Zoom out'), disabled: camera.zoom <= 1, onClick: function () { zoomMap(-0.5); } }, '−'),
+          h('button', { type: 'button', 'data-tycoon-overlay': 'power', 'aria-keyshortcuts': 'p', 'aria-pressed': overlay === 'power', onClick: function () { setOverlay('power'); } }, t('renewables.tycoon.scene.powerOverlay', 'Power flow')),
+          h('button', { type: 'button', 'data-tycoon-overlay': 'condition', 'aria-keyshortcuts': 'c', 'aria-pressed': overlay === 'condition', onClick: function () { setOverlay('condition'); } }, t('renewables.tycoon.scene.conditionOverlay', 'Equipment condition'))),
+        h('button', { type: 'button', 'data-tycoon-zoom': 'out', 'aria-keyshortcuts': '-', 'aria-label': t('renewables.tycoon.scene.zoomOut', 'Zoom out'), disabled: camera.zoom <= 1, onClick: function () { zoomMap(-0.5); } }, '−'),
         h('span', { className: 'rn-tycoon-map-zoom', 'data-tycoon-zoom-level': camera.zoom, 'aria-live': 'polite', 'aria-atomic': true }, Math.round(camera.zoom * 100) + '%'),
-        h('button', { type: 'button', 'data-tycoon-zoom': 'in', 'aria-label': t('renewables.tycoon.scene.zoomIn', 'Zoom in'), disabled: camera.zoom >= 2.5, onClick: function () { zoomMap(0.5); } }, '+'),
+        h('button', { type: 'button', 'data-tycoon-zoom': 'in', 'aria-keyshortcuts': '+', 'aria-label': t('renewables.tycoon.scene.zoomIn', 'Zoom in'), disabled: camera.zoom >= 2.5, onClick: function () { zoomMap(0.5); } }, '+'),
         h('button', { type: 'button', 'data-tycoon-focus-site': true, disabled: !sites.some(function (site) { return site.id === props.selectedId; }), onClick: function () { focusSite(props.selectedId); } }, t('renewables.tycoon.scene.focusSelected', 'Focus selected')),
         canInspectEquipment ? h('button', { type: 'button', 'data-tycoon-inspect-equipment': 'native', onClick: function () { props.onInspectEquipment(selectedSite.id); } }, t('renewables.tycoon.scene.inspectEquipment', 'Inspect equipment')) : null,
-        h('button', { type: 'button', 'data-tycoon-zoom': 'reset', disabled: camera.zoom === 1, onClick: function () { setCamera({ zoom: 1, x: 550, y: 345 }); } }, t('renewables.tycoon.scene.fullMap', 'Full map')),
+        h('button', { type: 'button', 'data-tycoon-zoom': 'reset', 'aria-keyshortcuts': '0', disabled: camera.zoom === 1, onClick: function () { setCamera({ zoom: 1, x: 550, y: 345 }); } }, t('renewables.tycoon.scene.fullMap', 'Full map')),
         camera.zoom > 1 ? h('div', { className: 'rn-tycoon-map-pan', role: 'group', 'aria-label': t('renewables.tycoon.scene.panControls', 'Pan map') }, [['left', -1, 0, '←', t('renewables.tycoon.scene.panLeft', 'Pan map left')], ['up', 0, -1, '↑', t('renewables.tycoon.scene.panUp', 'Pan map up')], ['down', 0, 1, '↓', t('renewables.tycoon.scene.panDown', 'Pan map down')], ['right', 1, 0, '→', t('renewables.tycoon.scene.panRight', 'Pan map right')]].map(function (button) { return h('button', { key: button[0], type: 'button', 'data-tycoon-pan': button[0], 'aria-label': button[4], onClick: function () { panMap(button[1], button[2]); } }, button[3]); })) : null,
         camera.zoom > 1 ? h('span', { className: 'rn-tycoon-map-hint', id: uid + '-pan-help' }, t('renewables.tycoon.scene.panHelp', 'Drag the map or use the arrow buttons to explore.')) : null),
       h('div', { className: 'rn-tycoon-map-weather' },
@@ -9798,6 +9838,78 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('p',null,'For observed generation statistics see ',h('a',{href:'https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php',target:'_blank',rel:'noopener noreferrer'},'EIA: Electricity in the United States'),'. For power, energy, and storage losses see ',h('a',{href:'https://www.eia.gov/energyexplained/electricity/energy-storage-for-electricity-generation.php',target:'_blank',rel:'noopener noreferrer'},'EIA: Energy storage for electricity generation'),'. These sources explain concepts; they do not validate this model.')));
   }
 
+  // ── Okabe-Ito Colorblind-Safe Solar, Wind, Hydro & Grid Dash/Icon Cues Bar ──
+  function RenewablesCvdBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var mt = R.useState(false);
+    var mounted = mt[0];
+    var setMounted = mt[1];
+    var st = R.useState(!!props.initial);
+    var active = st[0];
+    var setActive = st[1];
+    var barRef = R.useRef(null);
+    R.useEffect(function() { setMounted(true); }, []);
+    R.useEffect(function() {
+      if (!mounted) return;
+      try {
+        var rootEl = barRef.current && typeof barRef.current.closest === 'function'
+          ? barRef.current.closest('[data-renewables-root]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', active ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+    }, [mounted, active]);
+    if (!mounted) return null;
+    var toggle = function(ev) {
+      var next = !active;
+      setActive(next);
+      try {
+        var rootEl = ev && ev.currentTarget && typeof ev.currentTarget.closest === 'function'
+          ? ev.currentTarget.closest('[data-renewables-root]')
+          : null;
+        if (rootEl) rootEl.setAttribute('data-cvd-palette', next ? 'okabe-ito' : 'standard');
+      } catch (_) {}
+      if (typeof props.onToggle === 'function') props.onToggle(next);
+    };
+    var cues = [
+      { k: 'solar', txt: '\u2600 Solar PV (Solid \u25CF)', bg: '#E69F00', fg: '#0f172a' },
+      { k: 'wind', txt: '\u25B2 Wind Turbine (Dashed)', bg: '#56B4E9', fg: '#0f172a' },
+      { k: 'hydro', txt: '\u25A0 Hydro / Tidal (Dotted)', bg: '#0072B2', fg: '#ffffff' },
+      { k: 'stor', txt: '\u25C6 Battery Storage (Dash-Dot)', bg: '#009E73', fg: '#ffffff' },
+      { k: 'grid', txt: '\u2605 Grid Demand / Transfer', bg: '#CC79A7', fg: '#0f172a' },
+      { k: 'peak', txt: '\u26A1 Backup / Peak Deficit', bg: '#D55E00', fg: '#ffffff' }
+    ];
+    return el('div', {
+      ref: barRef,
+      className: 'cvd-bar renewables-cvd-bar',
+      'data-renewables-cvd-bar': '1',
+      style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '8px 14px', borderBottom: '1px solid ' + (props.borderColor || 'rgba(148,163,184,0.3)') }
+    },
+      el('button', {
+        type: 'button',
+        'data-cvd-toggle': '1',
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: toggle,
+        style: active
+          ? { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid #56B4E9', background: '#0072B2', color: '#ffffff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+          : { minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1.5px solid ' + (props.borderColor || '#64748b'), background: props.cardBg || '#1e293b', color: props.textColor || '#f8fafc', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+      }, (active ? '\u2713 ' : '') + 'Colorblind Palette (Okabe-Ito)'),
+      active && el('div', {
+        'data-renewables-cvd-legend': '1',
+        role: 'note',
+        'aria-label': 'Okabe-Ito solar, wind, hydro, and grid dash and icon cues',
+        style: { width: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4, padding: '6px 10px', borderRadius: 8, background: '#0f172a', border: '1px solid #56B4E9', color: '#f8fafc', fontSize: 11 }
+      },
+        cues.map(function(item) {
+          return el('span', {
+            key: item.k,
+            style: { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999, fontWeight: 800, background: item.bg, color: item.fg, border: '1px solid rgba(255,255,255,0.4)' }
+          }, item.txt);
+        })
+      )
+    );
+  }
+
   window.StemLab.registerTool('renewablesLab', {
     name: 'Renewables Lab',
     label: 'Renewables Lab',
@@ -9809,6 +9921,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     tags: ['energy', 'physics', 'engineering', 'climate', 'renewables', 'solar', 'wind', 'hydro', 'geothermal', 'maine'],
 
     render: function(ctx) {
+      try { __alloEnsureRenewablesW22A11yCss(); } catch (e) {}
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // Fills {value1}-style placeholders, so a translation can reorder them.
       var __alloFill = function (template, values) { return __alloOneWord(String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; })); };
@@ -14248,7 +14361,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
       if (view === 'energy3d' && d.tycoonInspection) viewBody = h('div', null,
         h('div', {style:{padding:'12px 16px'}}, h('button', {type:'button',onClick:function(){updMulti({view:'tycoon',tycoonInspection:false});},style:{padding:'10px 16px',borderRadius:8,border:'1px solid '+T.border,background:T.card,color:T.text,cursor:'pointer'}}, __alloT('stem.renewables.return_to_tycoon','Return to Tycoon campaign'))), viewBody);
-      return React.createElement('div', { 'data-renewables-root': 'true', style: { background: T.bg, borderRadius: 12 } }, renCelebOverlay(), viewBody);
+      return React.createElement('div', { 'data-renewables-root': 'true', style: { background: T.bg, borderRadius: 12 } },
+        renCelebOverlay(),
+        React.createElement(RenewablesCvdBar, {
+          React: React,
+          initial: !!(d && d._cvdPalette),
+          cardBg: T.card,
+          borderColor: T.border,
+          textColor: T.text,
+          onToggle: function(next) {
+            upd('_cvdPalette', next);
+            if (typeof ctx.announceToSR === 'function') {
+              ctx.announceToSR(next
+                ? 'Okabe-Ito colorblind-safe solar, wind, hydro, and grid dash and icon cues enabled.'
+                : 'Standard Renewables Lab palette restored.');
+            }
+          }
+        }),
+        viewBody
+      );
       } catch(e) {
         console.error('[Renewables] render error', e);
         return ctx.React.createElement('div', { style: { padding: 16, color: '#fde2e2', background: '#7f1d1d', borderRadius: 8 } },

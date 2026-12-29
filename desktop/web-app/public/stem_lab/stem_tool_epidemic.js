@@ -6012,6 +6012,51 @@ window.StemLab = window.StemLab || {
         if (nextTab) { nextTab.focus(); nextTab.click(); }
       };
 
+      var exportEpidemicSheetHtml = function() {
+        var esc = function(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        };
+        var metaRows = [
+          ['Active Modeling Route', String((currentSubtool && currentSubtool.label) || tab || 'sir')],
+          ['Basic Reproduction Number (R0)', r0.toFixed(2)],
+          ['Effective Reproduction Number (R_eff)', effR0.toFixed(2) + (effR0 < 1 ? ' (declining)' : ' (growing)')],
+          ['Vaccination Coverage', Math.round(vaccRate) + '%'],
+          ['Herd Immunity Threshold (HIT)', herdApplies ? herdThresh.toFixed(1) + '%' : 'Not applicable'],
+          ['Simulated Peak Infected', activeData.length > 0 ? (peakI.toFixed(1) + '% on Day ' + (peakDay || 0)) : 'Run simulation to observe peak']
+        ].map(function(r) {
+          return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+        }).join('');
+        var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+          '<meta name="referrer" content="no-referrer"><title>Epidemic Modeling Lab Sheet</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}h1{color:#312e81;margin:0 0 6px;}h2{color:#4338ca;margin:18px 0 6px;font-size:16px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;vertical-align:top;}th{background:#eef2ff;}.box{border:1.5px solid #4f46e5;border-radius:8px;padding:12px;background:#eef2ff;margin-top:14px;}@media print{body{margin:0;}}</style></head><body>' +
+          '<h1>AlloFlow Epidemic Modeling Lab Sheet</h1><p>Zero-PII printable offline epidemiology lab sheet \u00B7 SIR/SEIR dynamics, herd immunity, and intervention evidence.</p>' +
+          '<table><tbody>' + metaRows + '</tbody></table>' +
+          '<h2>SIR / SEIR Compartments Reference</h2><table><thead><tr><th>Compartment</th><th>Meaning</th></tr></thead><tbody>' +
+          '<tr><td><strong>S</strong> (Susceptible)</td><td>Individuals able to contract the pathogen.</td></tr>' +
+          '<tr><td><strong>E</strong> (Exposed)</td><td>Infected during incubation before becoming infectious (SEIR).</td></tr>' +
+          '<tr><td><strong>I</strong> (Infectious)</td><td>Currently infected individuals able to transmit disease.</td></tr>' +
+          '<tr><td><strong>R</strong> (Recovered / Immune)</td><td>Individuals with immunity from recovery or vaccination.</td></tr>' +
+          '</tbody></table>' +
+          '<div class="box"><strong>Student Evidence Reflection</strong>' +
+          '<p>1. How did changing vaccination or non-pharmaceutical interventions shift R_eff relative to the threshold R_eff = 1?<br>________________________________________________________________________</p>' +
+          '<p>2. Why does flattening the infectious peak protect healthcare capacity even if total cumulative cases change gradually?<br>________________________________________________________________________</p></div>' +
+          '</body></html>';
+        try {
+          var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'alloflow-epidemic-lab-sheet.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          announceToSR(__alloT('stem.epidemic.sr_sheet_exported', 'Exported printable zero-PII Epidemic Modeling Lab Sheet HTML.'));
+        } catch (_) {}
+      };
+
       return h('div', { className: 'space-y-4', 'data-epidemic-tool': 'true' },
         h(EpiLifecycleGuard, {
           key: 'epi-lc',
@@ -6095,7 +6140,14 @@ window.StemLab = window.StemLab || {
               // Only tabs that compute a curve have a peak. Elsewhere this pill read "Peak 0.0%", a made-up zero.
               activeData.length > 0 && h('span', { className: 'epi-telemetry-pill', 'data-epi-peak-pill': 'true' }, 'Peak ' + peakI.toFixed(1) + '%'),
               h('span', { className: 'epi-telemetry-pill', style: { borderColor: 'rgba(251,191,36,0.55)', color: '#fde68a' } },
-                '\uD83C\uDFC6 ' + Object.keys((d.badges && typeof d.badges === 'object' && !Array.isArray(d.badges)) ? d.badges : {}).length + '/' + EPI_BADGES.length)
+                '\uD83C\uDFC6 ' + Object.keys((d.badges && typeof d.badges === 'object' && !Array.isArray(d.badges)) ? d.badges : {}).length + '/' + EPI_BADGES.length),
+              h('button', {
+                type: 'button',
+                'data-epidemic-export': 'sheet',
+                onClick: exportEpidemicSheetHtml,
+                'aria-label': __alloT('stem.epidemic.export_lab_sheet_aria', 'Export printable zero-PII Epidemic Modeling Lab Sheet HTML'),
+                style: { minHeight: 44, padding: '6px 12px', borderRadius: 10, border: '1px solid rgba(165,180,252,0.55)', background: 'rgba(99,102,241,0.28)', color: '#ffffff', fontSize: 12, fontWeight: 800, cursor: 'pointer' }
+              }, '\uD83D\uDDA8\uFE0F ' + __alloT('stem.epidemic.export_lab_sheet', 'Lab Sheet'))
             )
           )
         ),

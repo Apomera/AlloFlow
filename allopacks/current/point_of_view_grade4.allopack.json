@@ -107,6 +107,40 @@
             "label": "I found the narrator of something I read outside school and named one thing they could not know",
             "kind": "manual"
           }
+        ],
+        "resourceOrder": [
+          {
+            "resourceRef": "pv-reading",
+            "instruction": 1
+          },
+          {
+            "resourceRef": "pv-glossary",
+            "instruction": 2
+          },
+          {
+            "resourceRef": "pv-anchor",
+            "instruction": 3
+          },
+          {
+            "resourceRef": "pv-sort",
+            "instruction": 4
+          },
+          {
+            "resourceRef": "pv-quiz",
+            "instruction": 5
+          },
+          {
+            "resourceRef": "pv-frames",
+            "instruction": 6
+          },
+          {
+            "resourceRef": "pv-memory",
+            "instruction": 7
+          },
+          {
+            "resourceRef": "pv-challenge",
+            "instruction": 8
+          }
         ]
       }
     },
@@ -139,7 +173,69 @@
               "decorative": false,
               "imagenPrompt": "Square text-free children narrative illustration in expressive linocut and colored pencil style. First-person visual view looking down at purple shoes worn by the viewpoint character in a shallow sidewalk puddle, teal raincoat hem visible at bottom edge. Water ripples around shoes. No face and no other people visible. Concrete subjective viewpoint, same simple warm ivory sidewalk and blue puddle palette. No text, symbols, labels, numbers or photorealism.",
               "caption": "Looking down at wet shoes illustrates Maya’s immediate experience. Pair it with her first-person narration in the passage. An image alone cannot establish the words I or my, or tell Dev’s thoughts.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-4hrz-83b766b9",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "through-mayas-eyes",
+                  "label": "Through Maya’s eyes",
+                  "description": "From above the shoes you can imagine looking down with Maya. Notice how she describes the moment in her own voice.",
+                  "x": 37,
+                  "y": 56,
+                  "check": {
+                    "resourceRef": "pv-quiz",
+                    "itemKey": "question-108fa4f7b1"
+                  },
+                  "explain": {
+                    "resourceRef": "pv-frames",
+                    "itemKey": "frame-9a57a7fae0"
+                  },
+                  "reading": {
+                    "resourceRef": "pv-reading",
+                    "cue": "cold water filled both socks",
+                    "glossaryRef": "pv-glossary",
+                    "term": "Perspective"
+                  },
+                  "practice": {
+                    "question": "Which line sounds like Maya telling her story?",
+                    "first": "She felt the water reach her toes.",
+                    "second": "I felt the water reach my toes.",
+                    "correctIndex": 1,
+                    "hint": "Find the voice that uses a word for the speaker’s own feet."
+                  }
+                },
+                {
+                  "id": "outside-the-picture",
+                  "label": "Outside the picture",
+                  "description": "The water and shoes are in view. Dev is behind Maya, and she can hear him.",
+                  "x": 65,
+                  "y": 31,
+                  "check": {
+                    "resourceRef": "pv-quiz",
+                    "itemKey": "question-84dd4ad97f"
+                  },
+                  "explain": {
+                    "resourceRef": "pv-frames",
+                    "itemKey": "frame-56c47be4bd"
+                  },
+                  "reading": {
+                    "resourceRef": "pv-reading",
+                    "cue": "I heard Dev",
+                    "glossaryRef": "pv-glossary",
+                    "term": "Thoughts"
+                  },
+                  "practice": {
+                    "question": "Which detail could Maya report directly here?",
+                    "first": "The sound of Dev laughing",
+                    "second": "The reason Dev stopped laughing",
+                    "correctIndex": 0,
+                    "hint": "Think about what reaches Maya’s ears and what stays inside Dev’s head."
+                  }
+                }
+              ]
             },
             {
               "id": "pvx-lesson-2",
@@ -152,7 +248,69 @@
               "decorative": false,
               "imagenPrompt": "Square text-free children narrative illustration in expressive linocut and colored pencil style. A medium-brown-skinned girl with dark curly hair in a teal raincoat looks down at her new purple shoes splashing into a shallow sidewalk puddle. Behind her a dark-brown-skinned boy with short curly hair and a gold jacket has a small laughing smile. Scene centered on puddle and action, no portraits, no text, no speech bubbles, no numbers. Age about nine. Emotion gentle, no mocking gestures, no exaggerated caricature. Nonphotorealistic flat print texture.",
               "caption": "An outside view shows the shared event: Maya gets wet shoes and Dev laughs behind her. His reason and later worry come from the passage, not from reading his face. Visual viewpoint alone does not determine grammatical person.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-44kf-3d221739",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "one-shared-event",
+                  "label": "One shared event",
+                  "description": "Both versions include a splash at Maya’s feet. The storytellers do not have to include all the same details.",
+                  "x": 37,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "pv-quiz",
+                    "itemKey": "question-4199414747"
+                  },
+                  "explain": {
+                    "resourceRef": "pv-frames",
+                    "itemKey": "frame-b065d64e30"
+                  },
+                  "reading": {
+                    "resourceRef": "pv-reading",
+                    "cue": "Water soaked through",
+                    "glossaryRef": "pv-glossary",
+                    "term": "Scene"
+                  },
+                  "practice": {
+                    "question": "What detail stays true in both tellings?",
+                    "first": "Maya describes Dev’s worry",
+                    "second": "Maya’s shoes get wet",
+                    "correctIndex": 1,
+                    "hint": "Look for a detail you can point to in the puddle and find in both passages."
+                  }
+                },
+                {
+                  "id": "devs-worry",
+                  "label": "Dev’s worry",
+                  "description": "The second narrator tells us something a smile or laugh alone could never prove.",
+                  "x": 77,
+                  "y": 22,
+                  "check": {
+                    "resourceRef": "pv-quiz",
+                    "itemKey": "question-d452815b02"
+                  },
+                  "explain": {
+                    "resourceRef": "pv-frames",
+                    "itemKey": "frame-56c47be4bd"
+                  },
+                  "reading": {
+                    "resourceRef": "pv-reading",
+                    "cue": "worried he had hurt",
+                    "glossaryRef": "pv-glossary",
+                    "term": "Thoughts"
+                  },
+                  "practice": {
+                    "question": "What word in the passage tells us how Dev felt after laughing?",
+                    "first": "Worried",
+                    "second": "Behind",
+                    "correctIndex": 0,
+                    "hint": "Look for the word that names a feeling instead of a position."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -393,7 +551,69 @@
               "decorative": false,
               "imagenPrompt": "Text-free literacy diagram: Two empty speech bubbles face toward the middle at different heights.",
               "caption": "Dialogue records characters’ speech. Read the quoted words and the narrator’s words separately when identifying point of view.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-i8v-1003d56a",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "who-is-speaking",
+                  "label": "Who is speaking?",
+                  "description": "A speech bubble holds a character’s words. The narrator can still tell the story from outside.",
+                  "x": 30,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "pv-quiz",
+                    "itemKey": "question-108fa4f7b1"
+                  },
+                  "explain": {
+                    "resourceRef": "pv-frames",
+                    "itemKey": "frame-84c6c0c341"
+                  },
+                  "reading": {
+                    "resourceRef": "pv-reading",
+                    "cue": "outside quoted dialogue",
+                    "glossaryRef": "pv-glossary",
+                    "term": "Dialogue"
+                  },
+                  "practice": {
+                    "question": "Maya said, “I slipped.” Which part gives a clue about the narrator?",
+                    "first": "I slipped",
+                    "second": "Maya said",
+                    "correctIndex": 1,
+                    "hint": "Cover the words inside quotation marks and read what is left."
+                  }
+                },
+                {
+                  "id": "two-voices",
+                  "label": "Two voices",
+                  "description": "Two characters can each use the word I while speaking. That alone will not identify the narrator.",
+                  "x": 71,
+                  "y": 69,
+                  "check": {
+                    "resourceRef": "pv-quiz",
+                    "itemKey": "question-b5fabce76b"
+                  },
+                  "explain": {
+                    "resourceRef": "pv-frames",
+                    "itemKey": "frame-883bc201de"
+                  },
+                  "reading": {
+                    "resourceRef": "pv-reading",
+                    "cue": "one isolated pronoun",
+                    "glossaryRef": "pv-glossary",
+                    "term": "Pronoun"
+                  },
+                  "practice": {
+                    "question": "What should you read next if both speakers say I?",
+                    "first": "The sentences between their lines",
+                    "second": "The first word inside each bubble",
+                    "correctIndex": 0,
+                    "hint": "Look for the voice telling what happened between turns."
+                  }
+                }
+              ]
             },
             {
               "id": "pvx-lesson-6",
@@ -406,7 +626,69 @@
               "decorative": false,
               "imagenPrompt": "Text-free literacy diagram: An empty cloud-shaped thought bubble has two smaller circles below it.",
               "caption": "Thoughts are not directly visible in a face. A text may report them; first-person narration may infer them or recount what someone later explained.",
-              "labels": []
+              "labels": [],
+              "explore": {
+                "imageHash": "img-4nj-82c87b74",
+                "aspectRatio": 1
+              },
+              "explorePoints": [
+                {
+                  "id": "an-unspoken-wish",
+                  "label": "An unspoken wish",
+                  "description": "A thought bubble can show words a character keeps private. Maya shares a wish in her telling.",
+                  "x": 49,
+                  "y": 39,
+                  "check": {
+                    "resourceRef": "pv-quiz",
+                    "itemKey": "question-d452815b02"
+                  },
+                  "explain": {
+                    "resourceRef": "pv-frames",
+                    "itemKey": "frame-56c47be4bd"
+                  },
+                  "reading": {
+                    "resourceRef": "pv-reading",
+                    "cue": "wish to disappear",
+                    "glossaryRef": "pv-glossary",
+                    "term": "Thoughts"
+                  },
+                  "practice": {
+                    "question": "What could go in Maya’s thought bubble after the splash?",
+                    "first": "I wish I could disappear.",
+                    "second": "I wonder if I hurt her feelings.",
+                    "correctIndex": 0,
+                    "hint": "Ask who is standing in wet shoes and who is behind that person."
+                  }
+                },
+                {
+                  "id": "change-the-storyteller",
+                  "label": "Change the storyteller",
+                  "description": "Imagine the thought bubble belongs to Dev instead. He can report his own worry, but he has to guess how Maya feels.",
+                  "x": 36,
+                  "y": 61,
+                  "check": {
+                    "resourceRef": "pv-quiz",
+                    "itemKey": "question-84dd4ad97f"
+                  },
+                  "explain": {
+                    "resourceRef": "pv-frames",
+                    "itemKey": "frame-b065d64e30"
+                  },
+                  "reading": {
+                    "resourceRef": "pv-reading",
+                    "cue": "what the narrator knows",
+                    "glossaryRef": "pv-glossary",
+                    "term": "Narrator"
+                  },
+                  "practice": {
+                    "question": "Which line gives Dev’s own thought without guessing Maya’s?",
+                    "first": "I know exactly what she thinks.",
+                    "second": "I hope my laugh didn’t hurt her feelings.",
+                    "correctIndex": 1,
+                    "hint": "Check which feeling Dev can know from inside his own head."
+                  }
+                }
+              ]
             }
           ]
         }
@@ -727,7 +1009,15 @@
               "First person, because the sentences are short"
             ],
             "correctAnswer": "First person, because the narrator uses I and my",
-            "conceptLabel": "pronoun clue"
+            "conceptLabel": "pronoun clue",
+            "optionFeedback": [
+              "A storyteller can describe a door from either side. Find the word that names the person pressing an ear to it.",
+              "The words “I” and “my” tell us that the person speaking pressed an ear to the door and felt a pounding heart.",
+              "A storyteller can leave out a name. Which words show that the speaker was there?",
+              "Try making the sentences longer. Would that change whose ear and heart they are? Circle the words that show who is speaking."
+            ],
+            "transferPrompt": "Read “My boots sank into the mud. I pulled one foot free.” Who is telling the story? Rewrite it so a narrator tells us about Jo.",
+            "studyKey": "question-108fa4f7b1"
           },
           {
             "type": "mcq",
@@ -739,7 +1029,15 @@
               "Everyone knows, because the story explains it"
             ],
             "correctAnswer": "Leo, who cannot see inside the new kid's head",
-            "conceptLabel": "what the narrator cannot know"
+            "conceptLabel": "what the narrator cannot know",
+            "optionFeedback": [
+              "The narrator tells you about the glasses. Could a person watching only the wave tell you that detail?",
+              "The story tells us why the new kid missed the wave. Who knows about leaving the glasses behind?",
+              "Leo sees a wave go unanswered. Only the reader gets the extra detail about the forgotten glasses.",
+              "Try covering the last sentence. When the narrator uncovers that detail for you, which character still has only a guess?"
+            ],
+            "transferPrompt": "Noor sees Kai walk past without saying hello. The narrator says Kai is worried about a lost key. What can Noor see, and what does only the reader learn?",
+            "studyKey": "question-84dd4ad97f"
           },
           {
             "type": "mcq",
@@ -751,7 +1049,15 @@
               "Make the story feel exciting and full of action"
             ],
             "correctAnswer": "Tell what two different characters are secretly thinking",
-            "conceptLabel": "what the narrator cannot know"
+            "conceptLabel": "what the narrator cannot know",
+            "optionFeedback": [
+              "Any character might say “I” inside quotation marks. What could the narrator tell you about two people who stay silent?",
+              "Anyone looking out a window can describe the weather. Look for a detail no one could see or hear.",
+              "A narrator with access to both minds can share two private thoughts, even when no one speaks.",
+              "A chase can be exciting from many points of view. Which choice would require knowing what is happening inside two minds?"
+            ],
+            "transferPrompt": "Write two sentences about silent teammates before a game. Show a private thought that belongs to each teammate.",
+            "studyKey": "question-d452815b02"
           },
           {
             "type": "mcq",
@@ -763,7 +1069,15 @@
               "Both can be honest, because each saw the event from a different spot"
             ],
             "correctAnswer": "Both can be honest, because each saw the event from a different spot",
-            "conceptLabel": "two tellings"
+            "conceptLabel": "two tellings",
+            "optionFeedback": [
+              "Think about what Maya saw and heard. Does being the main character let her hear Dev’s thoughts?",
+              "Dev explains why he laughed. Which part of the scene could Maya describe honestly from her seat?",
+              "Picture a laugh that reminds Dev of yesterday but sounds hurtful to Maya. What part could each person know?",
+              "Maya knows how the laugh felt. Dev knows what made him laugh. They can describe the same moment differently and both be honest."
+            ],
+            "transferPrompt": "Ava thinks Ben ignored her wave. Ben says the sun was in his eyes. Write one line from each child’s point of view.",
+            "studyKey": "question-4199414747"
           },
           {
             "type": "mcq",
@@ -775,7 +1089,15 @@
               "Third person, because it uses the characters' names"
             ],
             "correctAnswer": "First person, so the reader is inside one character's head",
-            "conceptLabel": "choosing a point of view"
+            "conceptLabel": "choosing a point of view",
+            "optionFeedback": [
+              "A character can use “I” to tell what happened and how it felt. Readers learn what that character knows.",
+              "A narrator using names can follow just one person or several. Which word does the writer want the storyteller to use?",
+              "Read a page of talk aloud. Who will tell the reader what happened between the spoken lines?",
+              "Try writing the first line twice, once with a name and once with “I.” Which sounds like the character telling their own story?"
+            ],
+            "transferPrompt": "Tell the first two lines of a story about missing the bus as if it happened to you. Which words show that you are the storyteller?",
+            "studyKey": "question-b5fabce76b"
           },
           {
             "type": "shortAnswer",
@@ -810,19 +1132,24 @@
         "mode": "list",
         "items": [
           {
-            "text": "This story is told in ____ person. I know because the narrator uses ____."
+            "text": "This story is told in ____ person. I know because the narrator uses ____.",
+            "studyKey": "frame-84c6c0c341"
           },
           {
-            "text": "The narrator is ____, and the narrator knows ____."
+            "text": "The narrator is ____, and the narrator knows ____.",
+            "studyKey": "frame-883bc201de"
           },
           {
-            "text": "One thing this narration reveals / leaves unknown is ____. My evidence is ____."
+            "text": "One thing this narration reveals / leaves unknown is ____. My evidence is ____.",
+            "studyKey": "frame-56c47be4bd"
           },
           {
-            "text": "If ____ told this scene instead, we would learn ____, but we would lose ____."
+            "text": "If ____ told this scene instead, we would learn ____, but we would lose ____.",
+            "studyKey": "frame-b065d64e30"
           },
           {
-            "text": "In first person, the same moment would sound like: \"____.\""
+            "text": "In first person, the same moment would sound like: \"____.\"",
+            "studyKey": "frame-9a57a7fae0"
           },
           {
             "text": "I would choose ____ person for my own story because ____."

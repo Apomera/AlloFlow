@@ -2,7 +2,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { makeHarness, mount, data, accessibility } from './helpers/migration_round31';
+import { makeHarness, mount, data, accessibility, openFolds } from './helpers/migration_round31';
 
 test.describe.configure({ timeout: 150_000, retries: 0 });
 const report = join(process.cwd(), 'reports/migration-deep-review-round40-2026-10-23');
@@ -78,7 +78,7 @@ async function scan(page: Page) {
   });
 }
 async function openFormation(page: Page, dark: boolean, reduced: boolean) {
-  await mount(harness, page, 'canada_goose', { dark, reduced, extra: { vBirdCount: 9 } });
+  await mount(harness, page, 'canada_goose', { dark, reduced, extra: { vBirdCount: 9 } }); await openFolds(page);
   await expect(page.locator('.migration-flight-stat-grid')).toHaveRole('group');
   await expect(page.locator('.migration-flight-stat-grid')).toHaveAccessibleName('Current flight metrics');
   await expect(page.locator('.migration-flight-keys')).toHaveRole('group');
@@ -124,7 +124,7 @@ for (const mode of ['light', 'dark']) test('formation keyboard and native learni
   expect(await signature(page), 'modified shortcuts must preserve the formation').toBe(before);
 
   // Changing the count replaces the flock; it must repaint even when the motion preference stops the clock.
-  const count = page.getByRole('slider', { name: /^Number of birds in flock:/ });
+  const count = page.getByRole('slider', { name: 'Birds in the flock' }); await expect(count).toHaveAttribute('aria-valuetext', '9 birds');
   before = await signature(page); await count.focus(); await page.keyboard.press('ArrowRight');
   await expect(chooser(page).locator('option')).toHaveCount(10); expect((await data(page)).vBirdCount).toBe(10); await changed(page, before);
   await chooser(page).selectOption('0'); await setHalf(page, 'x'); await setHalf(page, 'y');

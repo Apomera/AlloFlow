@@ -61,7 +61,7 @@ function assertPair(pair, ageValue) {
       expect(output.textContent).toContain('No stage is recorded here.');
     } else {
       const stage = profile.segs[result.index], span = output.querySelector('[data-career-age-span]'); expect(output.querySelector('[data-career-age-kind]').dataset.careerAgeKind).toBe(stage.kind);
-      expect(num(span, 'data-from')).toBe(stage.from); expect(num(span, 'data-to')).toBe(stage.to); expect(span.textContent).toContain(`(${stage.to - stage.from} years)`);
+      expect(num(span, 'data-from')).toBe(stage.from); expect(num(span, 'data-to')).toBe(stage.to); expect(span.textContent).toContain(stage.to - stage.from === 1 ? '(1 year)' : `(${stage.to - stage.from} years)`);
       const legend = [...svg.parentElement.querySelectorAll('ol li')][result.index].textContent;
       const pay = output.querySelector('[data-career-age-pay]').textContent.replace('Whole-stage pay context: ', ''); expect(legend).toContain(pay);
       expect(!!output.querySelector('[data-career-age-endpoint]')).toBe(result.state === 'endpoint');

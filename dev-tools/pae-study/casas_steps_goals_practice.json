@@ -1,0 +1,902 @@
+{
+  "version": "1.0.0",
+  "title": "CASAS STEPS & GOALS 2-Form Practice Simulator",
+  "disclaimer": "Practice estimator only — not an official CASAS eTest. Maps practice accuracy to estimated NRS EFL 1–6 and recommended study playlist.",
+  "domains": [
+    {
+      "id": "steps_reading",
+      "label": "CASAS STEPS Reading"
+    },
+    {
+      "id": "steps_listening_scenario",
+      "label": "CASAS STEPS Listening Scenario"
+    },
+    {
+      "id": "goals_applied_math",
+      "label": "CASAS GOALS Applied Math"
+    }
+  ],
+  "eflBands": [
+    {
+      "efl": 1,
+      "minPct": 0,
+      "label": "NRS EFL 1 — Beginning Literacy",
+      "scaleRangeLabel": "Estimated Practice Band ~180–194 (EFL 1)",
+      "recommendedPlaylistId": "waitlist-esol-beg"
+    },
+    {
+      "efl": 2,
+      "minPct": 25,
+      "label": "NRS EFL 2 — Low Beginning",
+      "scaleRangeLabel": "Estimated Practice Band ~195–204 (EFL 2)",
+      "recommendedPlaylistId": "waitlist-esol-beg"
+    },
+    {
+      "efl": 3,
+      "minPct": 45,
+      "label": "NRS EFL 3 — High Beginning",
+      "scaleRangeLabel": "Estimated Practice Band ~205–214 (EFL 3)",
+      "recommendedPlaylistId": "interm-esol-workplace"
+    },
+    {
+      "efl": 4,
+      "minPct": 60,
+      "label": "NRS EFL 4 — Low Intermediate",
+      "scaleRangeLabel": "Estimated Practice Band ~215–229 (EFL 4)",
+      "recommendedPlaylistId": "interm-esol-workplace"
+    },
+    {
+      "efl": 5,
+      "minPct": 75,
+      "label": "NRS EFL 5 — High Intermediate",
+      "scaleRangeLabel": "Estimated Practice Band ~230–244 (EFL 5)",
+      "recommendedPlaylistId": "hiset-math-data-sprint"
+    },
+    {
+      "efl": 6,
+      "minPct": 90,
+      "label": "NRS EFL 6 — Advanced / Adult Secondary",
+      "scaleRangeLabel": "Estimated Practice Band ~245–255 (EFL 6)",
+      "recommendedPlaylistId": "hiset-rla-sci-ss-prep"
+    }
+  ],
+  "forms": {
+    "formA": {
+      "id": "casas-form-a",
+      "title": "Form A — STEPS & GOALS Practice",
+      "timeLimitMin": 25,
+      "items": [
+        {
+          "id": "casas-a-01",
+          "domain": "steps_reading",
+          "eflTarget": 1,
+          "stimulusTitle": "Portland Adult Education Front Door Sign",
+          "stimulusLines": [
+            "PORTLAND ADULT EDUCATION · 14 LOCUST ST.",
+            "Intake & Registration Hours:",
+            "Monday – Thursday: 8:30 a.m. – 6:30 p.m.",
+            "Friday: 8:30 a.m. – 12:30 p.m.",
+            "Saturday & Sunday: CLOSED"
+          ],
+          "prompt": "When can a new student visit the intake office on Friday?",
+          "choices": [
+            "At 10:00 a.m.",
+            "At 2:00 p.m.",
+            "At 5:30 p.m.",
+            "On Saturday at 9:00 a.m."
+          ],
+          "answerIndex": 0,
+          "rationale": "Friday intake hours are 8:30 a.m. to 12:30 p.m., so 10:00 a.m. is the only open time listed."
+        },
+        {
+          "id": "casas-a-02",
+          "domain": "steps_reading",
+          "eflTarget": 2,
+          "stimulusTitle": "Clinic Appointment Reminder Card",
+          "stimulusLines": [
+            "GREATER PORTLAND HEALTH — SAMPLE CLINIC",
+            "Patient: Nadia M. (Sample) | Date: Tuesday, March 18",
+            "Check-In Time: 1:45 p.m. (Appointment: 2:00 p.m.)",
+            "Bring: Photo ID, MaineCare or insurance card, and current medicine bottles.",
+            "Need an interpreter? Call (207) 555-0140 at least 24 hours ahead."
+          ],
+          "prompt": "Why does the card ask Nadia to arrive at 1:45 p.m.?",
+          "choices": [
+            "The clinic closes at 2:00 p.m.",
+            "Interpreters only work before 1:45 p.m.",
+            "She needs to check in 15 minutes before her 2:00 p.m. appointment.",
+            "She must pick up new medicine bottles at 1:45 p.m."
+          ],
+          "answerIndex": 2,
+          "rationale": "The card lists Check-In Time as 1:45 p.m. for a 2:00 p.m. appointment (15 minutes early)."
+        },
+        {
+          "id": "casas-a-03",
+          "domain": "steps_reading",
+          "eflTarget": 2,
+          "stimulusTitle": "Hotel Housekeeping Safety Notice",
+          "stimulusLines": [
+            "CASCO HARBOR HOTEL — STAFF SUPPLY ROOM",
+            "WARNING: Never mix bleach with ammonia or window cleaner.",
+            "Mixing cleaners creates toxic fumes.",
+            "Always wear nitrile gloves and keep spray bottles labeled.",
+            "Report empty eyewash bottles to the floor supervisor right away."
+          ],
+          "prompt": "What must housekeeping staff NEVER do in the supply room?",
+          "choices": [
+            "Wear nitrile gloves while cleaning",
+            "Label spray bottles before use",
+            "Report an empty eyewash bottle to the supervisor",
+            "Mix bleach with ammonia or window cleaner"
+          ],
+          "answerIndex": 3,
+          "rationale": "The warning states directly: 'Never mix bleach with ammonia or window cleaner' because it creates toxic fumes."
+        },
+        {
+          "id": "casas-a-04",
+          "domain": "steps_reading",
+          "eflTarget": 3,
+          "stimulusTitle": "Greater Portland METRO Detour Bulletin",
+          "stimulusLines": [
+            "SERVICE ALERT — ROUTE 1 & ROUTE 7",
+            "Effective Monday–Wednesday, 7:00 a.m. to 3:00 p.m.",
+            "Due to water-main repairs on Congress St. near High St., outbound buses will detour via Spring St.",
+            "Temporary boarding stop: Spring St. & High St. (in front of Civic Garage).",
+            "Regular Congress St. stops resume daily after 3:00 p.m."
+          ],
+          "prompt": "Where should a rider board an outbound Route 7 bus on Tuesday at 11:30 a.m.?",
+          "choices": [
+            "At the usual Congress St. stop",
+            "At the temporary stop on Spring St. & High St.",
+            "At any stop after 3:00 p.m. only",
+            "Route 7 is canceled all week"
+          ],
+          "answerIndex": 1,
+          "rationale": "Tuesday at 11:30 a.m. falls inside the Monday–Wednesday 7:00 a.m.–3:00 p.m. detour, so riders board at Spring St. & High St."
+        },
+        {
+          "id": "casas-a-05",
+          "domain": "steps_reading",
+          "eflTarget": 4,
+          "stimulusTitle": "Maine Apartment Heating Notice",
+          "stimulusLines": [
+            "BAYSIDE PROPERTY MANAGEMENT — WINTER REMINDER",
+            "Under Maine habitability standards, landlords must maintain indoor heating capability of at least 68°F during heating season.",
+            "Please keep radiator vents clear of furniture and report any heat outage immediately to our 24-hour maintenance line at (207) 555-0192.",
+            "Do NOT use kitchen ovens or outdoor propane heaters to warm apartments."
+          ],
+          "prompt": "According to the notice, what should a tenant do if the apartment heat stops working at 11:00 p.m.?",
+          "choices": [
+            "Turn on the kitchen oven with the door open until morning",
+            "Wait until Monday morning to submit a paper letter",
+            "Place furniture directly against the radiator to trap warmth",
+            "Call the 24-hour maintenance line at (207) 555-0192 right away"
+          ],
+          "answerIndex": 3,
+          "rationale": "The notice instructs tenants to report any heat outage immediately to the 24-hour maintenance line and forbids using ovens or propane heaters."
+        },
+        {
+          "id": "casas-a-06",
+          "domain": "steps_reading",
+          "eflTarget": 4,
+          "stimulusTitle": "Hospital Dietary Aide Shift-Swap Policy",
+          "stimulusLines": [
+            "PINE TREE MEDICAL CENTER — NUTRITION SERVICES",
+            "1. Staff may trade shifts with a qualified coworker in the same job role.",
+            "2. Both employees must sign the Shift-Swap Form at least 48 hours before the shift.",
+            "3. A trade cannot cause either employee to work more than 40 hours in that pay week without manager pre-approval.",
+            "4. Until the supervisor signs the form, the originally scheduled employee remains responsible for the shift."
+          ],
+          "prompt": "Elena wants to trade her Friday shift with Sam, who has already worked 36 hours this week. What rule applies?",
+          "choices": [
+            "Because an 8-hour shift would push Sam over 40 hours, they need manager pre-approval and supervisor sign-off at least 48 hours ahead.",
+            "They can trade verbally on Thursday night with no form.",
+            "Sam is never allowed to trade shifts with anyone.",
+            "Elena is no longer responsible as soon as Sam sends a text message."
+          ],
+          "answerIndex": 0,
+          "rationale": "Rule 2 requires 48 hours' notice, Rule 3 requires manager pre-approval when a trade exceeds 40 hours, and Rule 4 keeps the original worker responsible until supervisor sign-off."
+        },
+        {
+          "id": "casas-a-07",
+          "domain": "steps_reading",
+          "eflTarget": 5,
+          "stimulusTitle": "Maine Earned Paid Leave Summary",
+          "stimulusLines": [
+            "EMPLOYEE HANDBOOK EXCERPT — MAINE EARNED PAID LEAVE",
+            "Covered employees at Maine employers with more than 10 workers earn 1 hour of paid leave for every 40 hours worked, up to 40 hours per year.",
+            "Accrual begins on the first day of employment, and employees may begin using accrued leave after 120 calendar days of work.",
+            "Leave may be used for any reason—including illness, family care, or personal appointments—with reasonable notice for planned absences."
+          ],
+          "prompt": "A newly hired full-time worker has been employed for 60 calendar days and has accrued 6 hours of leave. What does the policy allow?",
+          "choices": [
+            "The worker may only use earned paid leave with a hospital note.",
+            "The worker does not earn any hours until after 120 days.",
+            "The worker has already begun accruing leave, but cannot use it until completing 120 calendar days of employment.",
+            "The worker can earn up to 120 hours of paid leave in one year."
+          ],
+          "answerIndex": 2,
+          "rationale": "Accrual begins on day one, up to 40 hours per year, and use begins after 120 calendar days of employment."
+        },
+        {
+          "id": "casas-a-08",
+          "domain": "steps_reading",
+          "eflTarget": 6,
+          "stimulusTitle": "Portland CareerCenter Training Grant Memo",
+          "stimulusLines": [
+            "WORKFORCE TRAINING VOUCHER — ELIGIBILITY SUMMARY",
+            "Approved WIOA training vouchers cover tuition, exam fees, and required scrubs or steel-toe boots for high-demand Maine occupations (CNA, CDL-B, HVAC, and Medical Assisting).",
+            "Applicants must complete an intake assessment, attend a CareerCenter orientation, and submit two employer informational interviews before funding is authorized.",
+            "Vouchers are paid directly to the approved training provider; students should never pay out-of-pocket before receiving a written authorization letter."
+          ],
+          "prompt": "Which applicant action would violate the voucher funding procedure?",
+          "choices": [
+            "Completing the intake assessment and CareerCenter orientation first",
+            "Paying tuition out-of-pocket before receiving the written authorization letter",
+            "Conducting two informational interviews with Portland employers",
+            "Using an authorized voucher for CDL-B tuition and exam fees"
+          ],
+          "answerIndex": 1,
+          "rationale": "The memo explicitly warns that vouchers are paid directly to the training provider and students should never pay out-of-pocket before written authorization."
+        },
+        {
+          "id": "casas-a-09",
+          "domain": "steps_listening_scenario",
+          "eflTarget": 2,
+          "stimulusTitle": "Voicemail: PAE Evening Class Weather Update",
+          "stimulusLines": [
+            "Listen to the recorded message from Portland Adult Education.",
+            "Tip: Tap Play Audio to hear the announcement, then answer the question."
+          ],
+          "audioText": "Hello Portland Adult Education students. Because of heavy snow today, all evening classes at 14 Locust Street are canceled for tonight, Wednesday. Morning classes are expected to reopen tomorrow, Thursday, at nine a.m. Please check the snow hotline at 207-555-0108 after seven a.m. tomorrow before traveling.",
+          "prompt": "What should an evening student do based on this voicemail?",
+          "choices": [
+            "Go to 14 Locust Street at 6:00 p.m. tonight",
+            "Attend class on Saturday morning instead",
+            "Call the hotline tonight at midnight",
+            "Stay home tonight because Wednesday evening classes are canceled"
+          ],
+          "answerIndex": 3,
+          "rationale": "The message states that all Wednesday evening classes at 14 Locust Street are canceled due to heavy snow."
+        },
+        {
+          "id": "casas-a-10",
+          "domain": "steps_listening_scenario",
+          "eflTarget": 3,
+          "stimulusTitle": "Voicemail: Pharmacy Refill Ready",
+          "stimulusLines": [
+            "Listen to the voicemail from Congress Street Pharmacy.",
+            "Tip: Listen closely for the hours and what the patient needs to bring."
+          ],
+          "audioText": "Good afternoon, this is Congress Street Pharmacy calling for Marcus. Your blood pressure refill is ready at the drive-up and walk-in counter. Our pharmacy closes tonight at seven p.m., and your copay is four dollars. Please bring your photo ID when you pick it up.",
+          "prompt": "What is the latest time Marcus can pick up his prescription tonight, and what is his copay?",
+          "choices": [
+            "7:00 p.m., copay $4",
+            "5:00 p.m., copay $14",
+            "8:00 p.m., copay $4",
+            "7:00 p.m., copay $0"
+          ],
+          "answerIndex": 0,
+          "rationale": "The pharmacist says the counter closes tonight at 7:00 p.m. and the copay is $4."
+        },
+        {
+          "id": "casas-a-11",
+          "domain": "steps_listening_scenario",
+          "eflTarget": 4,
+          "stimulusTitle": "Spoken Workplace Briefing: Bakery Delivery Schedule",
+          "stimulusLines": [
+            "Listen to the shift supervisor's morning huddle announcement.",
+            "Tip: Pay attention to the temperature limit and delivery change."
+          ],
+          "audioText": "Quick update for the morning kitchen crew. The dairy truck is running forty minutes late, so we will unload at the side alley door at eight-thirty instead of the front dock. Remember to check milk temperatures before signing the invoice—anything above forty-one degrees Fahrenheit must be rejected and logged on the clipboard.",
+          "prompt": "When should a kitchen worker reject a dairy delivery according to the supervisor?",
+          "choices": [
+            "Whenever the truck arrives at the side alley door",
+            "Whenever the milk temperature is above 41°F",
+            "Whenever the driver is more than 10 minutes late",
+            "Whenever the clipboard is stored in the office"
+          ],
+          "answerIndex": 1,
+          "rationale": "The supervisor instructs staff to reject and log any milk delivery measuring above 41°F."
+        },
+        {
+          "id": "casas-a-12",
+          "domain": "steps_listening_scenario",
+          "eflTarget": 5,
+          "stimulusTitle": "Spoken Announcement: Job Fair Check-In at Portland Expo",
+          "stimulusLines": [
+            "Listen to the New Mainers Resource Center coordinator's job-fair briefing.",
+            "Tip: Note which room hosts on-the-spot interviews."
+          ],
+          "audioText": "Welcome everyone to the Greater Portland Hiring Fair. General employer booths are open in the main hall until three p.m. If you brought a printed resume and want a ten-minute practice review first, stop by the NMRC coach table near Entrance B. Healthcare employers conducting on-the-spot CNA and dietary interviews are located upstairs in Room 204—sign up on the clipboard there before one-thirty p.m.",
+          "prompt": "Where should a CNA applicant go before 1:30 p.m. for an on-the-spot interview?",
+          "choices": [
+            "The main hall after 3:00 p.m.",
+            "The parking lot outside Entrance B",
+            "Upstairs in Room 204 to sign up on the clipboard",
+            "14 Locust Street intake office"
+          ],
+          "answerIndex": 2,
+          "rationale": "Healthcare employers doing on-the-spot CNA and dietary interviews are upstairs in Room 204, with sign-up before 1:30 p.m."
+        },
+        {
+          "id": "casas-a-13",
+          "domain": "goals_applied_math",
+          "eflTarget": 2,
+          "stimulusTitle": "Greater Portland METRO Fare Card Comparison",
+          "stimulusLines": [
+            "Single Adult Ride: $2.00 per ride",
+            "10-Ride Pass: $18.00",
+            "30-Day Monthly Pass: $60.00",
+            "Commuter Schedule: 2 rides/day × 5 workdays/week × 4 weeks = 40 rides/month"
+          ],
+          "prompt": "How much money does a commuter save in a 40-ride month by buying the $60.00 Monthly Pass instead of paying $2.00 per single ride?",
+          "choices": [
+            "$20.00",
+            "$18.00",
+            "$12.00",
+            "$40.00"
+          ],
+          "answerIndex": 0,
+          "rationale": "40 single rides cost 40 × $2.00 = $80.00. Subtracting the $60.00 Monthly Pass saves $80.00 − $60.00 = $20.00."
+        },
+        {
+          "id": "casas-a-14",
+          "domain": "goals_applied_math",
+          "eflTarget": 3,
+          "stimulusTitle": "Weekly Paystub — Regular & Overtime Earnings",
+          "stimulusLines": [
+            "Employer: Fore Street Seafood Packing (Sample)",
+            "Regular Hourly Rate: $19.00/hr (first 40 hours)",
+            "Overtime Rate (1.5×): $28.50/hr (hours over 40)",
+            "Total Hours Worked This Week: 46 hours"
+          ],
+          "prompt": "What is the worker's gross pay before taxes for this 46-hour week?",
+          "choices": [
+            "$874.00",
+            "$912.00",
+            "$969.00",
+            "$931.00"
+          ],
+          "answerIndex": 3,
+          "rationale": "Regular pay: 40 × $19.00 = $760.00. Overtime pay: 6 × $28.50 = $171.00. Total gross pay = $760.00 + $171.00 = $931.00."
+        },
+        {
+          "id": "casas-a-15",
+          "domain": "goals_applied_math",
+          "eflTarget": 2,
+          "stimulusTitle": "Portland Market Unit Price Shelf Tags",
+          "stimulusLines": [
+            "Brand A Jasmine Rice — 5-lb bag: $7.50",
+            "Brand B Jasmine Rice — 10-lb bag: $13.00"
+          ],
+          "prompt": "How much less per pound does Brand B cost compared to Brand A?",
+          "choices": [
+            "$0.15 per pound",
+            "$0.20 per pound",
+            "$0.25 per pound",
+            "$0.55 per pound"
+          ],
+          "answerIndex": 1,
+          "rationale": "Brand A costs $7.50 ÷ 5 = $1.50/lb. Brand B costs $13.00 ÷ 10 = $1.30/lb. The difference is $1.50 − $1.30 = $0.20 per pound."
+        },
+        {
+          "id": "casas-a-16",
+          "domain": "goals_applied_math",
+          "eflTarget": 3,
+          "stimulusTitle": "Liquid Medication Dosing Label",
+          "stimulusLines": [
+            "Bottle Volume: 120 mL oral suspension",
+            "Dose: Give 7.5 mL every 6 hours as directed",
+            "Daily Usage: 4 doses per day"
+          ],
+          "prompt": "At 4 doses per day, how many full days will one 120 mL bottle last?",
+          "choices": [
+            "3 days",
+            "5 days",
+            "4 days",
+            "6 days"
+          ],
+          "answerIndex": 2,
+          "rationale": "Daily volume is 4 × 7.5 mL = 30 mL per day. Dividing 120 mL ÷ 30 mL/day = 4 full days."
+        },
+        {
+          "id": "casas-a-17",
+          "domain": "goals_applied_math",
+          "eflTarget": 4,
+          "stimulusTitle": "Portland Apartment Monthly Cost Split",
+          "stimulusLines": [
+            "Monthly Rent: $1,650.00",
+            "Shared Heating Oil Budget: $180.00",
+            "Shared Electricity Bill: $90.00",
+            "Split equally among 3 adult roommates"
+          ],
+          "prompt": "How much does each roommate owe for the month?",
+          "choices": [
+            "$550.00",
+            "$610.00",
+            "$670.00",
+            "$640.00"
+          ],
+          "answerIndex": 3,
+          "rationale": "Total monthly housing cost is $1,650 + $180 + $90 = $1,920. Divided by 3 roommates: $1,920 ÷ 3 = $640.00 each."
+        },
+        {
+          "id": "casas-a-18",
+          "domain": "goals_applied_math",
+          "eflTarget": 4,
+          "stimulusTitle": "Biweekly Paystub Deductions Check",
+          "stimulusLines": [
+            "Gross Pay: $1,280.00",
+            "Federal Income Tax: -$104.50 | Maine State Tax: -$46.25",
+            "Social Security (FICA): -$79.36 | Medicare: -$18.56 | Dental Plan: -$16.33"
+          ],
+          "prompt": "What is the employee's Net Pay (take-home pay) after all five deductions?",
+          "choices": [
+            "$1,015.00",
+            "$985.00",
+            "$1,031.33",
+            "$1,061.25"
+          ],
+          "answerIndex": 0,
+          "rationale": "Total deductions = $104.50 + $46.25 + $79.36 + $18.56 + $16.33 = $265.00. Net pay = $1,280.00 − $265.00 = $1,015.00."
+        },
+        {
+          "id": "casas-a-19",
+          "domain": "goals_applied_math",
+          "eflTarget": 5,
+          "stimulusTitle": "METRO Route 5 Morning Commute Timetable",
+          "stimulusLines": [
+            "Departs Maine Mall Stop: 6:48 a.m.",
+            "Arrives Monument Square: 7:22 a.m.",
+            "Walk from Monument Square to 14 Locust St.: 11 minutes"
+          ],
+          "prompt": "What time does the rider arrive at 14 Locust St., and how many minutes is the total trip?",
+          "choices": [
+            "7:31 a.m. (43 minutes)",
+            "7:35 a.m. (47 minutes)",
+            "7:33 a.m. (45 minutes)",
+            "7:43 a.m. (55 minutes)"
+          ],
+          "answerIndex": 2,
+          "rationale": "The bus ride from 6:48 a.m. to 7:22 a.m. is 34 minutes. Adding an 11-minute walk gives 45 minutes total and arrival at 7:33 a.m."
+        },
+        {
+          "id": "casas-a-20",
+          "domain": "goals_applied_math",
+          "eflTarget": 6,
+          "stimulusTitle": "Maine 45-Day Written Rent Increase Notice",
+          "stimulusLines": [
+            "Current Monthly Rent: $1,400.00",
+            "Proposed Increase: +$105.00 per month",
+            "New Monthly Rent: $1,505.00 (effective in 45 days)"
+          ],
+          "prompt": "What percentage increase does the $105.00 raise represent?",
+          "choices": [
+            "6.5%",
+            "7.5%",
+            "7.0%",
+            "8.5%"
+          ],
+          "answerIndex": 1,
+          "rationale": "Percent increase = $105 ÷ $1,400 = 0.075, which is 7.5%."
+        }
+      ]
+    },
+    "formB": {
+      "id": "casas-form-b",
+      "title": "Form B — STEPS & GOALS Practice",
+      "timeLimitMin": 25,
+      "items": [
+        {
+          "id": "casas-b-01",
+          "domain": "steps_reading",
+          "eflTarget": 1,
+          "stimulusTitle": "Portland Public Library Card Sign",
+          "stimulusLines": [
+            "PORTLAND PUBLIC LIBRARY · 5 MONUMENT SQUARE",
+            "Free Library Card for Portland Residents & Workers!",
+            "Bring: 1 Photo ID + 1 piece of mail showing your Portland address.",
+            "Borrow books, Chromebooks, and Wi-Fi hotspots at no cost."
+          ],
+          "prompt": "What two items should a Portland resident bring to get a free library card?",
+          "choices": [
+            "A photo ID and a piece of mail with their Portland address",
+            "Two library books and $10 cash",
+            "A passport and a bus pass only",
+            "A letter from an employer in another state"
+          ],
+          "answerIndex": 0,
+          "rationale": "The sign lists 1 Photo ID plus 1 piece of mail showing a Portland address."
+        },
+        {
+          "id": "casas-b-02",
+          "domain": "steps_reading",
+          "eflTarget": 2,
+          "stimulusTitle": "Workplace Break Room Refrigerator Rule",
+          "stimulusLines": [
+            "EMPLOYEE BREAK ROOM NOTICE",
+            "Please label your lunch container with your name and date.",
+            "Every Friday at 4:00 p.m., any unlabeled food or containers older than 3 days will be thrown away.",
+            "Do not unplug the microwave or leave wet sponges in the sink."
+          ],
+          "prompt": "What happens to an unlabeled lunch container left in the fridge on Friday at 4:00 p.m.?",
+          "choices": [
+            "It is moved to the manager's office.",
+            "It is kept until Monday afternoon.",
+            "It will be thrown away.",
+            "It is washed and returned to the break table."
+          ],
+          "answerIndex": 2,
+          "rationale": "The notice states that every Friday at 4:00 p.m., unlabeled food or containers older than 3 days will be thrown away."
+        },
+        {
+          "id": "casas-b-03",
+          "domain": "steps_reading",
+          "eflTarget": 2,
+          "stimulusTitle": "Over-the-Counter Cold Medicine Warning",
+          "stimulusLines": [
+            "DRUG FACTS — MULTI-SYMPTOM DAYTIME LIQUID",
+            "Active ingredient (in each 30 mL dose): Acetaminophen 650 mg.",
+            "Do not exceed 4 doses (120 mL) in 24 hours.",
+            "WARNING: Do not use with any other medicine containing acetaminophen."
+          ],
+          "prompt": "Why should a person check the label of their headache pills before taking this cold medicine?",
+          "choices": [
+            "Because cold medicine cannot be taken during the daytime",
+            "To see if the headache pills cost less money",
+            "To make sure they take at least 6 doses in 24 hours",
+            "To make sure they do not accidentally take two medicines containing acetaminophen"
+          ],
+          "answerIndex": 3,
+          "rationale": "The Drug Facts warning states not to use this medicine with any other product containing acetaminophen to avoid liver overdose."
+        },
+        {
+          "id": "casas-b-04",
+          "domain": "steps_reading",
+          "eflTarget": 3,
+          "stimulusTitle": "Portland School Department Family Alert",
+          "stimulusLines": [
+            "PORTLAND PUBLIC SCHOOLS — TWO-HOUR DELAY PROTOCOL",
+            "When a 2-hour delay is announced:",
+            "• Morning bus pickups run exactly 2 hours later than usual.",
+            "• Morning Pre-K classes are canceled; afternoon Pre-K meets on normal schedule.",
+            "• Dismissal times remain unchanged for all K–12 schools."
+          ],
+          "prompt": "A 4th grader normally catches the school bus at 7:25 a.m. and dismisses at 2:40 p.m. What happens on a 2-hour delay day?",
+          "choices": [
+            "Bus pickup is at 9:25 a.m., and dismissal moves to 4:40 p.m.",
+            "Bus pickup is at 9:25 a.m., and dismissal stays at 2:40 p.m.",
+            "All elementary classes are canceled for the day.",
+            "Bus pickup stays at 7:25 a.m., and dismissal is 2 hours early."
+          ],
+          "answerIndex": 1,
+          "rationale": "Morning pickups shift 2 hours later (7:25 a.m. → 9:25 a.m.), while K–12 dismissal times remain unchanged (2:40 p.m.)."
+        },
+        {
+          "id": "casas-b-05",
+          "domain": "steps_reading",
+          "eflTarget": 4,
+          "stimulusTitle": "Utility Bill — Budget Billing & Assistance Note",
+          "stimulusLines": [
+            "PINE COAST ELECTRIC — MONTHLY STATEMENT (SAMPLE)",
+            "Account: 0000-8812 | Current Charges: $134.80 | Due Date: Feb 19",
+            "LIHEAP Fuel & Utility Assistance: Qualifying Maine households may apply through their local Community Action Agency.",
+            "Winter Disconnection Protection (Nov 15 – Apr 15): Call Customer Care at (207) 555-0164 to set up a payment plan before the due date."
+          ],
+          "prompt": "What is the best step for a customer who cannot pay the full $134.80 bill by February 19?",
+          "choices": [
+            "Ignore the statement until April 16",
+            "Cancel electricity service for the winter",
+            "Mail $10 cash without an account number",
+            "Call Customer Care at (207) 555-0164 before Feb 19 to arrange a payment plan and explore LIHEAP assistance"
+          ],
+          "answerIndex": 3,
+          "rationale": "The bill recommends calling Customer Care before the due date to arrange a payment plan and noting LIHEAP assistance through the Community Action Agency."
+        },
+        {
+          "id": "casas-b-06",
+          "domain": "steps_reading",
+          "eflTarget": 4,
+          "stimulusTitle": "Warehouse Safety & Lifting Standard",
+          "stimulusLines": [
+            "FORE RIVER DISTRIBUTION — SAFETY SOP #12",
+            "• Single-person manual lift limit: 40 pounds maximum.",
+            "• Items weighing 41–75 pounds require a two-person team lift or hand truck.",
+            "• Items over 75 pounds must be moved using a pallet jack or forklift by a certified operator.",
+            "• Always clear aisles of shrink-wrap and broken pallets immediately."
+          ],
+          "prompt": "A worker needs to move a 55-pound box of frozen seafood from a pallet to a staging cart. Which method follows SOP #12?",
+          "choices": [
+            "Use a two-person team lift or a hand truck",
+            "Lift it quickly alone to save time",
+            "Slide the box across loose shrink-wrap on the floor",
+            "Drive a forklift even without certification"
+          ],
+          "answerIndex": 0,
+          "rationale": "55 pounds falls in the 41–75 lb tier, which requires a two-person team lift or hand truck."
+        },
+        {
+          "id": "casas-b-07",
+          "domain": "steps_reading",
+          "eflTarget": 5,
+          "stimulusTitle": "Maine Security Deposit Return Law Summary",
+          "stimulusLines": [
+            "TENANT GUIDE — MAINE RESIDENTIAL SECURITY DEPOSITS",
+            "For written leases, landlords must return a tenant's security deposit (or an itemized list of lawful deductions plus any remainder) within 30 days after the tenant vacates.",
+            "For month-to-month tenancies at will, the deadline is 21 days.",
+            "Landlords may NOT deduct for normal wear and tear—such as minor nail holes or ordinary carpet fading."
+          ],
+          "prompt": "A tenant with a 1-year written lease moves out cleanly on June 30, leaving only slight carpet wear in the hallway. What does Maine law require?",
+          "choices": [
+            "The landlord may keep half the deposit for normal carpet wear.",
+            "The landlord has 90 days to decide whether to return the deposit.",
+            "The landlord must return the full deposit within 30 days because normal wear and tear cannot be deducted.",
+            "Only month-to-month tenants are allowed to receive deposits back."
+          ],
+          "answerIndex": 2,
+          "rationale": "Written leases carry a 30-day return deadline, and landlords cannot deduct for ordinary wear and tear."
+        },
+        {
+          "id": "casas-b-08",
+          "domain": "steps_reading",
+          "eflTarget": 6,
+          "stimulusTitle": "Healthcare Credentialing — Immunization & Background Memo",
+          "stimulusLines": [
+            "MAINE CLINICAL PLACEMENT REQUIREMENTS",
+            "Before starting CNA clinical rotations at partner hospitals, trainees must submit: (1) two-step TB screening or IGRA blood test, (2) current seasonal influenza vaccination (or approved medical/religious exemption), and (3) Maine DHHS background check clearance.",
+            "Incomplete files submitted fewer than 10 business days before clinical start will defer placement to the next cohort, even if classroom grades exceed 90%."
+          ],
+          "prompt": "A student has a 95% classroom average but submits their TB test results 4 business days before clinicals start. What is the likely outcome?",
+          "choices": [
+            "Their high classroom average automatically waives the TB requirement.",
+            "Their clinical placement will be deferred to the next cohort because the file was incomplete past the 10-business-day deadline.",
+            "They are permanently barred from becoming a CNA in Maine.",
+            "They can begin clinicals immediately and turn in background clearance next month."
+          ],
+          "answerIndex": 1,
+          "rationale": "The memo explicitly states that incomplete files submitted fewer than 10 business days before clinical start defer placement to the next cohort regardless of classroom grades."
+        },
+        {
+          "id": "casas-b-09",
+          "domain": "steps_listening_scenario",
+          "eflTarget": 2,
+          "stimulusTitle": "Voicemail: Dentist Appointment Reschedule",
+          "stimulusLines": [
+            "Listen to the voicemail from Bayside Community Dental.",
+            "Tip: Listen for the new appointment day and time."
+          ],
+          "audioText": "Hi Amina, this is Bayside Community Dental calling about your cleaning scheduled for Thursday at ten a.m. Our hygienist is out sick, so we moved your visit to Monday at one-thirty p.m. If Monday does not work for you, please call us back at 207-555-0133 to choose another slot.",
+          "prompt": "When is Amina's rescheduled dental appointment?",
+          "choices": [
+            "Thursday at 10:00 a.m.",
+            "Friday at 1:30 p.m.",
+            "Monday at 10:00 a.m.",
+            "Monday at 1:30 p.m."
+          ],
+          "answerIndex": 3,
+          "rationale": "The office moved Thursday's 10:00 a.m. visit to Monday at 1:30 p.m."
+        },
+        {
+          "id": "casas-b-10",
+          "domain": "steps_listening_scenario",
+          "eflTarget": 3,
+          "stimulusTitle": "Spoken Announcement: METRO Pulse Platform Change",
+          "stimulusLines": [
+            "Listen to the transit announcement at Elm Street Pulse.",
+            "Tip: Listen for which bay Route 2 now boards at."
+          ],
+          "audioText": "Attention METRO riders. Due to maintenance on Bay 3, the four-fifteen p.m. Route 2 bus toward Riverton will board at Bay 5 instead of Bay 3. Route 9B remains at Bay 1. Thank you for riding Greater Portland METRO.",
+          "prompt": "Where should a rider go to catch the 4:15 p.m. Route 2 bus toward Riverton?",
+          "choices": [
+            "Bay 5",
+            "Bay 2",
+            "Bay 3",
+            "Bay 1"
+          ],
+          "answerIndex": 0,
+          "rationale": "Because of maintenance on Bay 3, the 4:15 p.m. Route 2 bus boards at Bay 5."
+        },
+        {
+          "id": "casas-b-11",
+          "domain": "steps_listening_scenario",
+          "eflTarget": 4,
+          "stimulusTitle": "Voicemail: HR Onboarding Document Checklist",
+          "stimulusLines": [
+            "Listen to the human resources coordinator calling a new hire.",
+            "Tip: Note which documents are needed for Form I-9 verification."
+          ],
+          "audioText": "Congratulations on your job offer at Casco Senior Living, Jean. Orientation starts Tuesday at eight a.m. in the Cedar Conference Room. To complete your federal I-9 employment form on day one, please bring either your unexpired passport or your permanent resident card, or both your Maine driver's license and Social Security card. Photocopies cannot be accepted.",
+          "prompt": "Why does HR remind Jean not to bring photocopies?",
+          "choices": [
+            "Because orientation was canceled",
+            "Because original unexpired identity and work-authorization documents are required for federal Form I-9 verification",
+            "Because the Cedar Conference Room has no chairs",
+            "Because HR only accepts expired passports"
+          ],
+          "answerIndex": 1,
+          "rationale": "HR specifies that original unexpired I-9 documents are required on day one and photocopies cannot be accepted."
+        },
+        {
+          "id": "casas-b-12",
+          "domain": "steps_listening_scenario",
+          "eflTarget": 5,
+          "stimulusTitle": "Spoken Briefing: City of Portland Recycling & Trash Rules",
+          "stimulusLines": [
+            "Listen to the Portland Public Works curbside pickup reminder.",
+            "Tip: Note what belongs in the blue recycling bin versus purple city trash bags."
+          ],
+          "audioText": "A reminder from Portland Public Works. Curbside trash must be placed in official City of Portland purple bags and set out by six-thirty a.m. on your pickup day. Clean cardboard, metal cans, and numbered plastic bottles go loose—never inside plastic bags—in your blue recycling cart. Plastic grocery bags jam the sorting machines and should be returned to supermarket drop-off bins.",
+          "prompt": "Which item should be placed LOOSE in the blue recycling cart?",
+          "choices": [
+            "Household trash tied inside a purple city bag",
+            "Plastic grocery bags full of cans",
+            "Clean flattened cardboard and rinsed metal cans (not bagged)",
+            "Food scraps wrapped in foil"
+          ],
+          "answerIndex": 2,
+          "rationale": "Clean cardboard, metal cans, and numbered plastic bottles go loose (not inside plastic bags) in the blue recycling cart."
+        },
+        {
+          "id": "casas-b-13",
+          "domain": "goals_applied_math",
+          "eflTarget": 2,
+          "stimulusTitle": "Maine Grocery Receipt — Exempt Staples vs. Taxable Goods",
+          "stimulusLines": [
+            "Tax-Exempt Grocery Staples (produce, milk, bread): $42.50",
+            "Household Cleaning Supplies (taxable in Maine): $20.00",
+            "Maine General Sales Tax Rate: 5.5% on taxable items"
+          ],
+          "prompt": "What is the total amount due at checkout?",
+          "choices": [
+            "$63.60",
+            "$62.50",
+            "$65.94",
+            "$68.00"
+          ],
+          "answerIndex": 0,
+          "rationale": "Maine sales tax applies only to the $20.00 cleaning supplies: $20.00 × 0.055 = $1.10. Total = $42.50 + $20.00 + $1.10 = $63.60."
+        },
+        {
+          "id": "casas-b-14",
+          "domain": "goals_applied_math",
+          "eflTarget": 3,
+          "stimulusTitle": "Hospital Environmental Services Night-Shift Pay",
+          "stimulusLines": [
+            "Base Hourly Wage: $18.00/hr",
+            "Night-Shift Differential: +$2.50/hr",
+            "Hours Worked This Week: 36 hours (all night shift)"
+          ],
+          "prompt": "What is the worker's gross pay before taxes for this 36-hour week?",
+          "choices": [
+            "$648.00",
+            "$702.00",
+            "$756.00",
+            "$738.00"
+          ],
+          "answerIndex": 3,
+          "rationale": "Combined night-shift hourly rate is $18.00 + $2.50 = $20.50/hr. Multiplying 36 × $20.50 = $738.00."
+        },
+        {
+          "id": "casas-b-15",
+          "domain": "goals_applied_math",
+          "eflTarget": 3,
+          "stimulusTitle": "Greater Portland METRO Bus Transfer Schedule",
+          "stimulusLines": [
+            "Route 4 Arrives at Elm Street Pulse: 2:17 p.m.",
+            "Route 8 Departs Elm Street Pulse: 2:35 p.m.",
+            "Route 8 Travel Time to USM Portland: 28 minutes"
+          ],
+          "prompt": "How long is the transfer wait at Elm Street Pulse, and what time does Route 8 arrive at USM Portland?",
+          "choices": [
+            "15-minute wait; arrives 3:00 p.m.",
+            "18-minute wait; arrives 3:03 p.m.",
+            "22-minute wait; arrives 3:07 p.m.",
+            "18-minute wait; arrives 2:53 p.m."
+          ],
+          "answerIndex": 1,
+          "rationale": "From 2:17 p.m. to 2:35 p.m. is an 18-minute wait. Adding 28 minutes to 2:35 p.m. gives an arrival time of 3:03 p.m."
+        },
+        {
+          "id": "casas-b-16",
+          "domain": "goals_applied_math",
+          "eflTarget": 3,
+          "stimulusTitle": "Pharmacy Partial-Fill Slip",
+          "stimulusLines": [
+            "Prescription Directions: Take 2 tablets twice daily for 14 days.",
+            "Dispensed Today (Partial Fill): 40 tablets",
+            "Balance Owed: Ready tomorrow after 10:00 a.m."
+          ],
+          "prompt": "How many remaining tablets does the pharmacy still owe the patient to complete the full 14-day prescription?",
+          "choices": [
+            "12 tablets",
+            "14 tablets",
+            "16 tablets",
+            "24 tablets"
+          ],
+          "answerIndex": 2,
+          "rationale": "Daily dose is 2 × 2 = 4 tablets/day. Over 14 days, total needed is 4 × 14 = 56 tablets. Remaining owed = 56 − 40 = 16 tablets."
+        },
+        {
+          "id": "casas-b-17",
+          "domain": "goals_applied_math",
+          "eflTarget": 4,
+          "stimulusTitle": "Overtime Earnings Goal for Safety Gear",
+          "stimulusLines": [
+            "Regular Pay Rate: $22.00/hr",
+            "Overtime Pay Rate (1.5×): $33.00/hr",
+            "Target Extra Gross Earnings for Winter Steel-Toe Boots: $165.00"
+          ],
+          "prompt": "How many overtime hours must the worker complete to earn $165.00 before taxes?",
+          "choices": [
+            "4 overtime hours",
+            "7.5 overtime hours",
+            "6 overtime hours",
+            "5 overtime hours"
+          ],
+          "answerIndex": 3,
+          "rationale": "Divide the target amount by the overtime hourly rate: $165.00 ÷ $33.00/hr = 5 overtime hours."
+        },
+        {
+          "id": "casas-b-18",
+          "domain": "goals_applied_math",
+          "eflTarget": 4,
+          "stimulusTitle": "Laundry Detergent Unit-Price Comparison",
+          "stimulusLines": [
+            "Jug X (64 loads): $12.80",
+            "Jug Y (96 loads): $17.28"
+          ],
+          "prompt": "Which jug is the better value per load, and what is its cost per load?",
+          "choices": [
+            "Jug Y at $0.18 per load",
+            "Jug X at $0.20 per load",
+            "Jug X at $0.18 per load",
+            "Jug Y at $0.22 per load"
+          ],
+          "answerIndex": 0,
+          "rationale": "Jug X costs $12.80 ÷ 64 = $0.20/load. Jug Y costs $17.28 ÷ 96 = $0.18/load, making Jug Y the better value."
+        },
+        {
+          "id": "casas-b-19",
+          "domain": "goals_applied_math",
+          "eflTarget": 5,
+          "stimulusTitle": "Maine Rental Lease Late-Fee Cap",
+          "stimulusLines": [
+            "Monthly Apartment Rent: $1,550.00",
+            "Maine Statutory Late-Fee Cap (if written in lease, after 15 days overdue): 4% of one month's rent"
+          ],
+          "prompt": "What is the maximum lawful late fee on a $1,550.00 monthly rent under Maine's 4% cap?",
+          "choices": [
+            "$46.50",
+            "$55.00",
+            "$62.00",
+            "$77.50"
+          ],
+          "answerIndex": 2,
+          "rationale": "Calculate 4% of $1,550.00: 0.04 × $1,550 = $62.00."
+        },
+        {
+          "id": "casas-b-20",
+          "domain": "goals_applied_math",
+          "eflTarget": 6,
+          "stimulusTitle": "Maine Home Heating Oil Delivery Estimate",
+          "stimulusLines": [
+            "Tank Capacity: 275 gallons",
+            "Current Level: 20% full (55 gallons)",
+            "Fill Target: 80% full (220 gallons)",
+            "Current Heating Oil Price: $3.40 per gallon"
+          ],
+          "prompt": "What is the total cost of the heating oil needed to raise the tank from 20% full to 80% full?",
+          "choices": [
+            "$510.00",
+            "$561.00",
+            "$595.00",
+            "$748.00"
+          ],
+          "answerIndex": 1,
+          "rationale": "Gallons delivered = 220 − 55 = 165 gallons. Total cost = 165 × $3.40 = $561.00."
+        }
+      ]
+    }
+  }
+}

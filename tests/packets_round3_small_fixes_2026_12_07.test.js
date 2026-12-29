@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -51,8 +52,47 @@ describe('the Results page: a failed hand-off to a maker', () => {
   it('opens no window by script; the button is followed as the plain link it already is', () => {
     expect(src).not.toMatch(/window\.open/);
     expect(src).not.toMatch(/location\s*\.\s*(?:href|assign|replace)/);
-    expect(src.match(/\.catch\(function \(\) \{ openAsPlainLink\(link\); \}\)/g)).toHaveLength(2);
-    expect(src.match(/if \(link\.getAttribute\('data-plain-link'\) === '1'\) return;/g)).toHaveLength(2);
+    expect(src.match(/\.catch\(function \(\) \{ openAsPlainLink\(link\); \}\)/g)).toHaveLength(3);
+    expect(src.match(/if \(link\.getAttribute\('data-plain-link'\) === '1'\) return;/g)).toHaveLength(3);
+  });
+
+  it('keeps a usable secondary literacy link when draft handoff is unavailable, rejected or throws', async () => {
+    const { window } = new JSDOM('', { url: 'https://packets.test/packets-results.html' });
+    try {
+      const buildLink = new Function('window', 'el', 'add', 'NEW_TAB',
+        ['navButton', 'openAsPlainLink', 'secondaryPracticeLink'].map(name => fnSource(src, name)).join('\n') +
+        '\nreturn secondaryPracticeLink;')(window, tag => window.document.createElement(tag), (a, b) => a.append(b), '');
+      for (const mode of ['unavailable', 'reject', 'throw', 'success']) {
+        const draft = { kind: 'grammar', zone: 'bridge' };
+        const calls = [];
+        window.AlloPacketHandoff = mode === 'unavailable' ? null : {
+          redirectDraft(...args) {
+            calls.push(args);
+            if (mode === 'throw') throw Error('unavailable');
+            return mode === 'reject' ? Promise.reject(Error('unavailable')) : Promise.resolve(true);
+          }
+        };
+        const link = buildLink('Build Grammar practice', 'packets-grammar.html#zone=bridge', draft);
+        expect(link.tagName).toBe('A');
+        expect(link.target).toBe('_blank');
+        expect(link.relList.contains('noopener')).toBe(true);
+        expect(link.href).toBe('https://packets.test/packets-grammar.html#zone=bridge');
+        let navigations = 0;
+        link.addEventListener('click', e => {
+          if (!e.defaultPrevented) navigations++;
+          e.preventDefault();
+        });
+        link.dispatchEvent(new window.MouseEvent('click', { cancelable: true }));
+        await Promise.resolve();
+        expect(calls).toEqual(mode === 'unavailable' ? [] : [[draft, 'packets-grammar.html', true]]);
+        expect(navigations).toBe(mode === 'success' ? 0 : 1);
+        if (mode === 'reject' || mode === 'throw') {
+          link.click();
+          expect(calls).toHaveLength(1);
+          expect(navigations).toBe(2);
+        }
+      }
+    } finally { window.close(); }
   });
 
   it('follows the link once, and leaves it a plain link for the next press', () => {

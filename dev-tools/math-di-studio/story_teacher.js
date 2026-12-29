@@ -149,7 +149,7 @@ function printStories(key){
  const pack=storyBank.packs[data[current].id];
  const fold='<div class="story-fold"><small>Fold under · Check these proposals after solving</small>'+
   pack.cards.slice(1).map((c,i)=>'<div class="story-claim"><span>'+storyPhases[i+1]+' · '+proposed(c)+'</span><span>□ Both fit &nbsp; □ Change label &nbsp; □ Change number</span></div>').join('')+'</div>';
- el('paper').innerHTML='<div class="story-paper"><small>Story lab · '+(key?'Teacher key':'Student copy')+'</small><h1>'+pack.title+'</h1>'+
+ setSafeDom(el('paper'),'<div class="story-paper"><small>Story lab · '+(key?'Teacher key':'Student copy')+'</small><h1>'+pack.title+'</h1>'+
   '<p>'+(key?'Wait for an explanation. Model the first difficult step. Hide it and retry the whole story.':'Fold the bottom strip under first. Read or listen. You may draw, write, point or tell a partner.')+'</p>'+
   pack.cards.map((c,i)=>(i===3?'<p>Short break · '+storyGap+'</p>':'')+
     '<div class="paper-item"><small>'+storyPhases[i]+'</small><b>'+c.q+'</b>'+
@@ -157,6 +157,6 @@ function printStories(key){
      (key?'<p>'+c.why+' Check · '+c.check+'</p>':storyDiagram(c,true)):
      '<p>Find _________________________ &nbsp; Calculation ____________________</p><p>Answer and unit ____________________ &nbsp; Check ____________________</p>')+
     (i&&key?'<p class="story-claim">Proposed answer · '+proposed(c)+' &nbsp; '+verdicts[c.proposal.issue]+'</p>':'')+
-    '</div>').join('')+(key?'<p>'+pack.contrast+'</p>':fold)+'</div>';
+    '</div>').join('')+(key?'<p>'+pack.contrast+'</p>':fold)+'</div>');
  window.print();
 }
