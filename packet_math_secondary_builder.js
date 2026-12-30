@@ -7173,8 +7173,9 @@
     var escS = function (v) {
       return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     };
-    var frame = function (w, h, body) {
-      return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">'
+    var frame = function (w, h, body, ariaLabel) {
+      var lbl = ariaLabel || spec.ariaLabel || spec.alt || spec.caption || ('High school math diagram: ' + String(spec.kind || 'visual').replace(/_/g, ' '));
+      return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="' + escS(lbl) + '">'
         + '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>'
         + body + '</svg>';
     };

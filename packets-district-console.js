@@ -3565,8 +3565,10 @@
       if ($('dc-save-snapshot')) $('dc-save-snapshot').hidden = !loadedResults;
       if ($('dc-handoff-to-results')) $('dc-handoff-to-results').hidden = !loadedResults;
       var open = $('dc-drop-files');
-      if (open && open.labels && open.labels[0]) open.labels[0].textContent = localSessions
-        ? 'Open a different class' : 'Open class files (CSV or JSON)';
+      var openBtn = $('dc-import-files-btn');
+      var openLabel = localSessions ? 'Open a different class' : 'Open class files (CSV or JSON)';
+      if (open && open.labels && open.labels[0]) open.labels[0].textContent = openLabel;
+      if (openBtn) openBtn.textContent = openLabel;
     }
     function sendClassFile(filename, raw, page, hash) {
       var api = root.AlloPacketHandoff;

@@ -1093,10 +1093,35 @@
       $('pv-cue-box').textContent = independent ? '' : rev ? prob.proof : prob.cue;
 
       var visWrap = $('pv-visual');
+      var pvWasOpen = !!visWrap.querySelector('details.math-model-table-disclosure[open]');
       visWrap.replaceChildren();
       if (ph === 'model' || (ph === 'check' && !independent) || ph === 'fix') {
         visWrap.hidden = false;
         visWrap.appendChild(buildPlaceValueChartSvg(doc, prob, showTrade ? 'trade' : 'setup', { revealAnswer: rev }));
+        if (CORE && typeof CORE.mountVisualModelDisclosure === 'function') {
+          var pvShowAns = rev || ph === 'fix';
+          var pvHeaders = prob.hasHundreds ? ['Quantity', 'Hundreds', 'Tens', 'Ones'] : ['Quantity', 'Tens', 'Ones'];
+          var pvRow = function (lbl, dObj) {
+            return prob.hasHundreds ? [lbl, String(dObj.h), String(dObj.t), String(dObj.o)] : [lbl, String(dObj.t), String(dObj.o)];
+          };
+          var pvRows = [
+            pvRow('First number (' + prob.a + ')', prob.ad),
+            pvRow('Second number (' + prob.b + ')', prob.bd)
+          ];
+          if (showTrade && prob.work) {
+            pvRows.push(pvRow('After 10-for-1 trade', prob.work));
+          }
+          pvRows.push(pvShowAns
+            ? pvRow('Result (' + prob.answer + ')', prob.rd)
+            : (prob.hasHundreds ? ['Result', 'Hidden until Reveal', '—', '—'] : ['Result', 'Hidden until Reveal', '—']));
+          CORE.mountVisualModelDisclosure(doc, visWrap, {
+            kind: 'place-value-base10',
+            caption: 'Base-10 place-value blocks for ' + String(prob.expr || ''),
+            summary: 'Base-10 chart for ' + String(prob.expr || '') + ' (' + (showTrade ? 'showing 10-for-1 trade' : 'starting blocks') + '). ' + (pvShowAns ? ('Result: ' + prob.answer + '.') : 'Result hidden until Reveal.'),
+            headers: pvHeaders,
+            rows: pvRows
+          }, pvWasOpen);
+        }
       } else {
         visWrap.hidden = true;
       }

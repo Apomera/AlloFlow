@@ -1077,8 +1077,41 @@
       $('tm-cue-box').textContent = independent ? '' : rev ? prob.proof : prob.cue;
 
       var visWrap = $('tm-visual');
+      var tmWasOpen = !!visWrap.querySelector('details.math-model-table-disclosure[open]');
       visWrap.replaceChildren();
       visWrap.appendChild(buildClockElapsedSvg(doc, prob, showScaf ? 'scaffold' : 'setup', { revealAnswer: rev, independent: independent }));
+      if (CORE && typeof CORE.mountVisualModelDisclosure === 'function') {
+        var tmShowAns = rev || ph === 'fix';
+        var tmRows = [];
+        var tmSummary = '';
+        if (prob.mode === 'tell') {
+          var nextHr = (prob.start.h % 12) + 1;
+          var minMark = Math.floor(prob.start.m / 5) || 12;
+          var extraTicks = prob.start.m % 5;
+          tmRows.push(['Short hour hand', 'In the ' + prob.start.h + ' o’clock zone (between ' + prob.start.h + ' and ' + nextHr + ')']);
+          tmRows.push(['Long minute hand', extraTicks === 0 ? ('Points directly at numeral ' + minMark) : ('Points ' + extraTicks + ' tick(s) past numeral ' + minMark)]);
+          tmRows.push(['Exact time', tmShowAns ? String(prob.answerText || '') : 'Hidden until Reveal']);
+          tmSummary = 'Analog clock with short hour hand between ' + prob.start.h + ' and ' + nextHr + ' and long minute hand ' + (extraTicks === 0 ? ('at numeral ' + minMark) : (extraTicks + ' ticks past numeral ' + minMark)) + '.';
+        } else {
+          tmRows.push(['Start time', formatClock(prob.start.totalMin)]);
+          tmRows.push([prob.mode === 'diff' ? 'End time' : 'Duration added', prob.mode === 'diff' ? formatClock(prob.end.totalMin) : formatDuration(prob.elapsedMin)]);
+          if ((showScaf && !independent) || tmShowAns) {
+            var jumpDesc = (prob.jumps || []).map(function (j) { return formatClock(j.from) + ' (' + j.label + ') → ' + formatClock(j.to); }).join('; ');
+            tmRows.push(['Jump steps', jumpDesc || 'Direct step']);
+          } else {
+            tmRows.push(['Jump steps', 'Hidden until scaffold or Reveal']);
+          }
+          tmRows.push([prob.mode === 'diff' ? 'Elapsed duration' : 'End time', tmShowAns ? String(prob.answerText || '') : 'Hidden until Reveal']);
+          tmSummary = 'Elapsed-time number line starting at ' + formatClock(prob.start.totalMin) + '. ' + (tmShowAns ? ('Answer: ' + prob.answerText + '.') : 'Answer hidden until Reveal.');
+        }
+        CORE.mountVisualModelDisclosure(doc, visWrap, {
+          kind: 'time-' + String(prob.mode || 'tell'),
+          caption: (prob.mode === 'tell' ? 'Analog clock hand positions' : 'Elapsed-time number line details'),
+          summary: tmSummary,
+          headers: ['Clock / Timeline Part', 'Detail'],
+          rows: tmRows
+        }, tmWasOpen);
+      }
 
       renderBilingualBar(ph);
       $('tm-correction').hidden = ph !== 'fix';

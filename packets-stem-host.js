@@ -1083,17 +1083,21 @@
     var el = document.documentElement;
     var dataTheme = String((el && el.getAttribute('data-theme')) || '').toLowerCase();
     var readTheme = String((el && el.getAttribute('data-reading-theme')) || '').toLowerCase();
+    var udlHc = !!(el && el.getAttribute('data-udl-hc') === '1');
     var prefersDark = false;
     var reduceMotion = false;
     try {
       prefersDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
       reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     } catch (_) {}
-    var isContrast = dataTheme === 'contrast' || readTheme === 'highcontrast' || !!(el && el.classList.contains('theme-contrast'));
+    var classContrast = !!(el && el.classList.contains('theme-contrast') && el.getAttribute('data-stem-hc-source') !== 'udl');
+    var explicitContrast = dataTheme === 'contrast' || readTheme === 'highcontrast' || classContrast;
+    var isContrast = udlHc || explicitContrast;
     var explicitLight = dataTheme === 'light' || dataTheme === 'warm' || dataTheme === 'sepia' || dataTheme === 'dim' || readTheme === 'default' || readTheme === 'warm' || readTheme === 'sepia' || readTheme === 'dim';
     var isDark = !isContrast && (dataTheme === 'dark' || readTheme === 'dark' || !!(el && el.classList.contains('theme-dark')) || (!explicitLight && prefersDark));
     return {
       isContrast: isContrast,
+      fromUdlHc: udlHc && !explicitContrast,
       isDark: isDark,
       reduceMotion: reduceMotion,
       theme: isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
@@ -1103,14 +1107,26 @@
   function syncThemeDom(rootEl, state) {
     var el = document.documentElement;
     if (!el || !state) return;
+    if (state.isContrast && state.fromUdlHc) el.setAttribute('data-stem-hc-source', 'udl');
+    else if (!state.isContrast) el.removeAttribute('data-stem-hc-source');
     el.classList.toggle('theme-contrast', !!state.isContrast);
     el.classList.toggle('theme-dark', !!state.isDark);
     el.setAttribute('data-stem-theme', state.theme);
     if (rootEl) rootEl.setAttribute('data-stem-theme', state.theme);
   }
 
+  function isSrQuiet() {
+    try {
+      if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) return true;
+      var de = document.documentElement;
+      if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function playHostBeep(kind) {
     try {
+      if (isSrQuiet()) return;
       if ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMuted) return;
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -1128,16 +1144,27 @@
     } catch (_) {}
   }
 
-  function speakHostText(text) {
+  function speakHostText(text, opts) {
     var clean = String(text || '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
     try {
+      if (isSrQuiet() && opts && opts.auto === true) return;
       if ((typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) || window._alloGlobalMute || window.__alloGlobalMuted) return;
       if (window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(new SpeechSynthesisUtterance(clean));
       }
     } catch (_) {}
+  }
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    var onStemHostSrQuiet = function () {
+      if (isSrQuiet() && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    };
+    window.addEventListener('alloflow:udl-change', onStemHostSrQuiet);
+    window.addEventListener('alloflow-udl-change', onStemHostSrQuiet);
   }
 
   var _qrCryptoPromise = null;
@@ -1624,8 +1651,10 @@
         var mo = null;
         if (typeof MutationObserver === 'function' && document.documentElement) {
           mo = new MutationObserver(updateTheme);
-          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-reading-theme', 'class'] });
+          mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-reading-theme', 'data-udl-hc', 'class'] });
         }
+        window.addEventListener('alloflow:udl-change', updateTheme);
+        window.addEventListener('alloflow-udl-change', updateTheme);
         var darkMq = null;
         var motionMq = null;
         try {
@@ -1638,6 +1667,8 @@
         } catch (_) {}
         return function () {
           if (mo) mo.disconnect();
+          window.removeEventListener('alloflow:udl-change', updateTheme);
+          window.removeEventListener('alloflow-udl-change', updateTheme);
           try {
             if (darkMq && darkMq.removeEventListener) darkMq.removeEventListener('change', updateTheme);
             if (motionMq && motionMq.removeEventListener) motionMq.removeEventListener('change', updateTheme);

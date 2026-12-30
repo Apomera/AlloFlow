@@ -804,8 +804,19 @@
       '</body>\n</html>\n';
   }
 
+  function isSrQuiet(win) {
+    try {
+      var w = win || (typeof window !== 'undefined' ? window : null);
+      if (w && w.AlloPacketUdl && typeof w.AlloPacketUdl.isScreenReaderQuiet === 'function' && w.AlloPacketUdl.isScreenReaderQuiet()) return true;
+      var de = w && w.document && w.document.documentElement;
+      if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function playSoftChime(win) {
     try {
+      if (isSrQuiet(win)) return false;
       var Ctx = win && (win.AudioContext || win.webkitAudioContext);
       if (typeof Ctx !== 'function') return false;
       var ctx = new Ctx();
@@ -2033,6 +2044,7 @@
     buildExitTicketDraft: buildExitTicketDraft,
     buildExitTicketHref: buildExitTicketHref,
     buildStudioDirectoryHtml: buildStudioDirectoryHtml,
+    playSoftChime: playSoftChime,
     mount: mount
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

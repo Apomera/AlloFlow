@@ -8,7 +8,7 @@
 .rt-expr-display { font-size: clamp(1.35rem, 3.6vw, 2rem); font-weight: 800; margin: 0.45rem auto 0.75rem; color: var(--ink, #172320); }
 .rt-mode-bar, .rt-live-controls { justify-content: center; margin-top: 0.55rem; }
 .rt-mode-bar .btn, .rt-live-controls .btn, .rt-diag-row .btn { min-height: 44px; }
-.rt-mode-bar .btn[aria-pressed="true"] { background: var(--accent, #124e45); color: var(--accent-ink, #fff); border-color: var(--accent, #124e45); }
+.rt-mode-bar .btn[aria-pressed="true"] { background: var(--accent, #124e45); color: var(--on-accent, var(--accent-ink, #fff)); border-color: var(--accent, #124e45); }
 .rt-board-layout { display: grid; grid-template-columns: minmax(260px, 1.5fr) minmax(180px, 0.8fr); gap: 1rem; align-items: start; margin: 0.75rem auto; max-width: 100%; }
 .rt-visual-host { max-width: 100%; overflow-x: auto; }
 .rt-visual-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }

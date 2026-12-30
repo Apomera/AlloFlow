@@ -304,7 +304,7 @@
     var svg = svgEl(doc, 'svg', {
       viewBox: '0 0 ' + W + ' ' + H,
       class: 'rt-visual-svg',
-      role: 'img',
+      role: 'group',
       'data-rt-mode': mode,
       'aria-label': (mode === 'dnl' ? 'Double number line' : 'Tape diagram') + ' for ' + (prob ? prob.expr : 'ratios')
     });
@@ -729,11 +729,29 @@
       $('rt-mode-dnl').setAttribute('aria-pressed', String(visualMode === 'dnl'));
       $('rt-mode-tape').setAttribute('aria-pressed', String(visualMode === 'tape'));
       var vis = $('rt-visual');
+      var rtWasOpen = !!vis.querySelector('details.math-model-table-disclosure[open]');
       vis.replaceChildren();
       vis.appendChild(buildRatioVisualSvg(doc, prob, {
         mode: visualMode, showUnitRate: showUnitRate || ph === 'fix', hopStep: hopStep,
         revealAnswer: rev || ph === 'fix', activeParts: activeParts
       }));
+      if (CORE && typeof CORE.mountVisualModelDisclosure === 'function') {
+        var rtShowAns = rev || ph === 'fix';
+        var rtModelName = visualMode === 'tape' ? 'Tape diagram' : 'Double number line';
+        CORE.mountVisualModelDisclosure(doc, vis, {
+          kind: 'ratio-' + String(visualMode || 'dnl'),
+          caption: rtModelName + ' details for ' + String(prob.expr || 'ratios'),
+          summary: rtModelName + ' comparing ' + String(prob.topLabel || 'Quantity A') + ' and ' + String(prob.botLabel || 'Quantity B') + ' for ' + String(prob.expr || 'ratios') + '.',
+          headers: ['Model Part', 'Value'],
+          rows: [
+            ['Visual mode', rtModelName],
+            ['Quantities', String(prob.topLabel || 'A') + ' to ' + String(prob.botLabel || 'B')],
+            ['Base ratio', String(prob.baseA != null ? prob.baseA : '') + ' : ' + String(prob.baseB != null ? prob.baseB : '')],
+            ['Unit rate', (showUnitRate || rtShowAns) && prob.unitRate != null ? String(Math.round(prob.unitRate * 1000) / 1000) : 'Hidden until Unit Rate or Reveal'],
+            ['Target answer', rtShowAns ? String(prob.answerText || '') : 'Hidden until Reveal']
+          ]
+        }, rtWasOpen);
+      }
       renderRatioTable(prob, rev || ph === 'fix');
 
       $('rt-cue-box').textContent = (ph === 'check' && !rev) ? 'Find the multiplicative scale factor or unit rate, then press Reveal (R).' : prob.stepsText;

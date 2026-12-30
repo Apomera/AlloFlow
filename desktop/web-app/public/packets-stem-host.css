@@ -580,13 +580,21 @@ a.stem-host-btn {
 #stem-standalone-root[data-tool-id="opticsLab"] [data-op-tab-value][aria-selected="false"] {
   color: #7dd3fc !important;
 }
+#stem-standalone-root[data-tool-id="opticsLab"]:not([data-stem-theme="contrast"]) .opticslab-tool-shell .op-topic-shortcuts-expand {
+  color: #7dd3fc !important;
+}
 
 #stem-standalone-root[data-tool-id="magnetism"] {
   --allo-stem-text-soft: #cbd5e1;
 }
 
-#stem-standalone-root[data-tool-id="magnetism"] .mag-field-station > div:nth-child(4) > div {
+#stem-standalone-root[data-tool-id="magnetism"]:not([data-stem-theme="dark"]):not([data-stem-theme="contrast"]) .mag-field-station > div:nth-child(4) > div {
   color: #334155 !important;
+}
+.theme-contrast #stem-standalone-root[data-tool-id="magnetism"] .mag-field-station > div:nth-child(4) > div,
+[data-theme="contrast"] #stem-standalone-root[data-tool-id="magnetism"] .mag-field-station > div:nth-child(4) > div,
+[data-udl-hc="1"] #stem-standalone-root[data-tool-id="magnetism"] .mag-field-station > div:nth-child(4) > div {
+  color: #ffffff !important;
 }
 
 .stem-standalone-loading {
@@ -689,6 +697,22 @@ body.packets-focus-mode .stem-footer-note {
 [data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell :is(.text-emerald-500, .text-emerald-600) {
   color: #6ee7b7 !important;
 }
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] .calculus-shell,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] details[data-calculus-presets="true"],
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] details[data-calculus-presets="true"] {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="calculus"] .calculus-shell button.underline,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="calculus"] .calculus-shell button.underline {
+  background-color: transparent !important;
+  color: #e2e8f0 !important;
+}
 
 /* Punnett Square / Genetics Lab Dark & High-Contrast header & hero banner fixes:
    overrides inline white #ffffff fills so title, subtitle, and Punnett Cross banner achieve >= 9:1. */
@@ -720,6 +744,30 @@ body.packets-focus-mode .stem-footer-note {
 .theme-dark #stem-standalone-root[data-tool-id="punnett"] [data-punnett-shell="hero"] p,
 [data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] [data-punnett-shell="hero"] p {
   color: #e2e8f0 !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea),
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] :is(select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea) {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #64748b !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"],
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] {
+  background: #1e1b4b !important;
+  border-color: #6366f1 !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] p,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] p {
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] .text-indigo-700,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] [aria-live="polite"][style*="238, 242, 255"] .text-indigo-700 {
+  color: #c7d2fe !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="punnett"] .punnett-disclosure summary,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="punnett"] .punnett-disclosure summary {
+  color: #ddd6fe !important;
 }
 .theme-contrast #stem-standalone-root[data-tool-id="punnett"] .punnett-topbar,
 .theme-contrast #stem-standalone-root[data-tool-id="punnett"] [data-punnett-shell="hero"],
@@ -845,6 +893,30 @@ body.packets-focus-mode .stem-footer-note {
   border-color: #475569 !important;
   color: #f8fafc !important;
 }
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] [data-dna-tool] :is([data-dna-recommendation], [data-dna-guided], .bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-white\/90, .bg-indigo-50\/60, .bg-violet-50\/60),
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] [data-dna-tool] :is([data-dna-recommendation], [data-dna-guided], .bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-white\/90, .bg-indigo-50\/60, .bg-violet-50\/60) {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] [data-dna-tool] :is([data-dna-recommendation], [data-dna-guided], [data-dna-scenario-steps]) .text-slate-500,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] [data-dna-tool] :is([data-dna-recommendation], [data-dna-guided], [data-dna-scenario-steps]) .text-slate-500 {
+  color: #cbd5e1 !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] .dna-reference-library,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] .dna-reference-library {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] #dna-reference-summary,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] #dna-reference-summary {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+.theme-dark #stem-standalone-root[data-tool-id="dnaLab"] #dna-reference-summary-note,
+[data-theme="dark"] #stem-standalone-root[data-tool-id="dnaLab"] #dna-reference-summary-note {
+  color: #cbd5e1 !important;
+}
 
 .theme-contrast #stem-standalone-root[data-tool-id="dnaLab"] .dna-command-header,
 .theme-contrast #stem-standalone-root[data-tool-id="dnaLab"] .dna-grade-bar,
@@ -881,6 +953,23 @@ body.packets-focus-mode .stem-footer-note {
   background: #fbbf24 !important;
   color: #000000 !important;
   border-color: #ffffff !important;
+}
+
+/* Shared standalone STEM Dark Mode CSS tokens (ensures GraphCalc --gc-panel/--gc-deeper and
+   Algebra CAS / graph-access helpers resolve to dark surfaces whenever OS or UDL dark mode is active). */
+.theme-dark #stem-standalone-root,
+[data-theme="dark"] #stem-standalone-root {
+  --allo-stem-canvas: #0f172a;
+  --allo-stem-panel: #1e293b;
+  --allo-stem-deeper: #0f172a;
+  --allo-stem-border: #475569;
+  --allo-stem-accent: #a5b4fc;
+  --allo-stem-text: #f8fafc;
+  --allo-stem-text-soft: #cbd5e1;
+}
+.theme-dark .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [data-graph-access-point="true"] *, [id$="-help"]),
+[data-theme="dark"] .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [data-graph-access-point="true"] *, [id$="-help"]) {
+  color: #e2e8f0 !important;
 }
 
 /* Algebra CAS Lab Dark & High-Contrast CSS token & control overrides */
@@ -925,6 +1014,13 @@ body.packets-focus-mode .stem-footer-note {
   border-color: #fbbf24;
 }
 
+/* High-Contrast inline-style safety for graph-access & magnetism cards */
+.theme-contrast .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [id$="-help"], .mag-field-station, .mag-field-station div, .mag-field-station span, .mag-field-station p),
+[data-theme="contrast"] .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [id$="-help"], .mag-field-station, .mag-field-station div, .mag-field-station span, .mag-field-station p),
+[data-udl-hc="1"] .stem-standalone-stage #stem-standalone-root :is([data-graph-access-point="true"], [id$="-help"], .mag-field-station, .mag-field-station div, .mag-field-station span, .mag-field-station p) {
+  color: #ffffff !important;
+}
+
 @media (forced-colors: active) {
   .stem-host-bar,
   .stem-host-btn,
@@ -949,6 +1045,47 @@ body.packets-focus-mode .stem-footer-note {
     background: Highlight;
     color: HighlightText;
     border-color: Highlight;
+  }
+  .stem-standalone-stage #stem-standalone-root,
+  .stem-standalone-stage #stem-standalone-root :is(header, .graphcalc-header, .graphcalc-header-pill) {
+    forced-color-adjust: auto;
+    background: Canvas !important;
+    background-image: none !important;
+    color: CanvasText !important;
+    border-color: CanvasText !important;
+  }
+  .stem-standalone-stage #stem-standalone-root :is(h1, h2, h3, h4, h5, h6, b, i, div, p, span, small, strong, em, label, code, li, dt, dd, th, td, legend, caption) {
+    background-image: none !important;
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important;
+  }
+  .stem-standalone-stage #stem-standalone-root a[href],
+  .stem-standalone-stage #stem-standalone-root a[href] * {
+    color: LinkText !important;
+    -webkit-text-fill-color: LinkText !important;
+  }
+  .stem-standalone-stage #stem-standalone-root :is(button, [role="button"], [role="tab"], summary),
+  .stem-standalone-stage #stem-standalone-root :is(button, [role="button"], [role="tab"], summary) * {
+    background: ButtonFace !important;
+    background-image: none !important;
+    color: ButtonText !important;
+    -webkit-text-fill-color: ButtonText !important;
+    border-color: ButtonText !important;
+  }
+  .stem-standalone-stage #stem-standalone-root :is(button:disabled, [aria-disabled="true"]),
+  .stem-standalone-stage #stem-standalone-root :is(button:disabled, [aria-disabled="true"]) * {
+    color: GrayText !important;
+    -webkit-text-fill-color: GrayText !important;
+    border-color: GrayText !important;
+  }
+  .stem-standalone-stage #stem-standalone-root :is(button[aria-pressed="true"], [role="button"][aria-pressed="true"], [role="tab"][aria-selected="true"], [aria-selected="true"], [aria-current="true"], [aria-current="page"], [aria-checked="true"], [data-active="true"]),
+  .stem-standalone-stage #stem-standalone-root :is(button[aria-pressed="true"], [role="button"][aria-pressed="true"], [role="tab"][aria-selected="true"], [aria-selected="true"], [aria-current="true"], [aria-current="page"], [aria-checked="true"], [data-active="true"]) * {
+    forced-color-adjust: none !important;
+    background: Highlight !important;
+    background-image: none !important;
+    color: HighlightText !important;
+    -webkit-text-fill-color: HighlightText !important;
+    border-color: Highlight !important;
   }
 }
 

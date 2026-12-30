@@ -781,12 +781,29 @@
       $('wp-story').textContent = item.entry.story;
 
       var diag = $('wp-diagram');
+      var wpWasOpen = !!diag.querySelector('details.math-model-table-disclosure[open]');
       diag.replaceChildren();
       if (ph === 'read' || independent) {
         diag.hidden = true;
       } else {
         diag.hidden = false;
         diag.appendChild(buildTapeDiagramSvg(doc, item.entry, rev));
+        if (CORE && typeof CORE.mountVisualModelDisclosure === 'function') {
+          var wpShowAns = rev || ph === 'fix';
+          CORE.mountVisualModelDisclosure(doc, diag, {
+            kind: 'word-problem-' + String(item.entry.schema || 'total'),
+            caption: info.label + ' bar model details',
+            summary: info.label + ' bar model representing known quantities and the missing part. ' + (wpShowAns ? (item.entry.equation + ' → ' + item.entry.answer) : 'Equation and answer hidden until Reveal.'),
+            headers: ['Bar Model Part', 'Value'],
+            rows: [
+              ['Schema', info.label],
+              ['Known bar 1', String(item.entry.a || '')],
+              ['Known bar 2', String(item.entry.b || '')],
+              ['Missing / target bar', String(item.entry.unknown || '?')],
+              ['Equation & answer', wpShowAns ? (String(item.entry.equation || '') + ' → ' + String(item.entry.answer || '')) : 'Hidden until Reveal']
+            ]
+          }, wpWasOpen);
+        }
       }
 
       var sol = $('wp-solution-box');

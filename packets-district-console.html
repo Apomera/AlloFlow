@@ -176,8 +176,8 @@
           <p id="dc-file-help"><strong>For one class,</strong> open your students’ saved results together. Files stay on this device and are grouped by subject. No district setup is needed.</p>
         </div>
         <div class="dc-quick-bar" role="group" aria-label="Open class progress">
-          <input class="dc-sr-input" type="file" id="dc-drop-files" disabled aria-describedby="dc-file-help" multiple accept=".csv,.json,text/csv,application/json">
-          <button type="button" class="dc-btn dc-btn-primary" id="dc-import-files-btn">Open class files (CSV or JSON)</button>
+          <input class="dc-sr-input" type="file" id="dc-drop-files" hidden aria-hidden="true" tabindex="-1" aria-label="Open class files (CSV or JSON)" disabled aria-describedby="dc-file-help" multiple accept=".csv,.json,text/csv,application/json">
+          <button type="button" class="dc-btn dc-btn-primary" id="dc-import-files-btn" aria-describedby="dc-file-help">Open class files (CSV or JSON)</button>
           <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-import-files-btn"></span>
           <button type="button" class="dc-btn" id="dc-load-demo">Try sample classes</button>
           <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-load-demo"></span>

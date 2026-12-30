@@ -618,6 +618,15 @@
     }, 3600);
   }
 
+  function isSrQuiet() {
+    try {
+      if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) return true;
+      var de = document.documentElement;
+      if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function makeDeviceTTS() {
     if (typeof window.speechSynthesis === 'undefined' || typeof window.SpeechSynthesisUtterance !== 'function') {
       return null;
@@ -625,6 +634,10 @@
     return function (text, _voice, rate, opts) {
       return new Promise(function (resolve) {
         try {
+          if (isSrQuiet() && !(opts && opts.userInitiated)) {
+            resolve(false);
+            return;
+          }
           if (opts && opts.force) window.speechSynthesis.cancel();
           var utt = new window.SpeechSynthesisUtterance(String(text || ''));
           if (opts && opts.language) utt.lang = String(opts.language);
@@ -1710,7 +1723,20 @@
         if (switchForm) switchForm.addEventListener('submit', onSwitchSubmit);
         if (switchCancel) switchCancel.addEventListener('click', onSwitchCancel);
         if (switchDialog) switchDialog.addEventListener('keydown', onSwitchKeyDown);
+        var onUdlSrQuiet = function () {
+          if (isSrQuiet()) {
+            setTtsOn(false);
+            if (typeof window.speechSynthesis !== 'undefined') {
+              try { window.speechSynthesis.cancel(); } catch (_) {}
+            }
+          }
+        };
+        if (isSrQuiet()) onUdlSrQuiet();
+        window.addEventListener('alloflow:udl-change', onUdlSrQuiet);
+        window.addEventListener('alloflow-udl-change', onUdlSrQuiet);
         return function () {
+          window.removeEventListener('alloflow:udl-change', onUdlSrQuiet);
+          window.removeEventListener('alloflow-udl-change', onUdlSrQuiet);
           if (zenBtn) zenBtn.removeEventListener('click', onZenClick);
           if (ttsBtn) ttsBtn.removeEventListener('click', onTtsClick);
           if (backupBtn) backupBtn.removeEventListener('click', onBackupClick);

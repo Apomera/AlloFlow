@@ -2648,6 +2648,57 @@
       });
     }
     if (customAudioRecordBtn) {
+      var PORTABLE_REC_RE = /^audio\/(?:mpeg|mp3|mp4|x-m4a|aac|wav|x-wav|wave)\b/i;
+      var pickPortableRecMime = function () {
+        if (typeof window.MediaRecorder !== 'function' || typeof window.MediaRecorder.isTypeSupported !== 'function') return '';
+        var prefs = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+        for (var pi = 0; pi < prefs.length; pi++) {
+          try { if (window.MediaRecorder.isTypeSupported(prefs[pi])) return prefs[pi]; } catch (_) {}
+        }
+        return '';
+      };
+      var encodeMonoWav16k = function (audioBuf) {
+        var srcRate = (audioBuf && audioBuf.sampleRate) || 44100;
+        var chCount = (audioBuf && audioBuf.numberOfChannels) || 1;
+        var srcLen = (audioBuf && audioBuf.length) || 0;
+        if (!srcLen) return null;
+        var targetRate = Math.min(srcRate, 16000);
+        var ratio = srcRate / targetRate;
+        var outLen = Math.max(1, Math.floor(srcLen / ratio));
+        var buf = new ArrayBuffer(44 + outLen * 2);
+        var view = new DataView(buf);
+        var writeStr = function (off, s) { for (var wi = 0; wi < s.length; wi++) view.setUint8(off + wi, s.charCodeAt(wi)); };
+        writeStr(0, 'RIFF'); view.setUint32(4, 36 + outLen * 2, true); writeStr(8, 'WAVE');
+        writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+        view.setUint32(24, targetRate, true); view.setUint32(28, targetRate * 2, true);
+        view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+        writeStr(36, 'data'); view.setUint32(40, outLen * 2, true);
+        var ch0 = audioBuf.getChannelData(0);
+        var ch1 = chCount > 1 ? audioBuf.getChannelData(1) : null;
+        for (var si = 0; si < outLen; si++) {
+          var idx = Math.min(srcLen - 1, Math.floor(si * ratio));
+          var sample = ch1 ? (ch0[idx] + ch1[idx]) * 0.5 : ch0[idx];
+          var clamped = Math.max(-1, Math.min(1, sample));
+          view.setInt16(44 + si * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+        }
+        return new Blob([buf], { type: 'audio/wav' });
+      };
+      var toPortableAudioBlob = function (blob, mime) {
+        if (!blob || PORTABLE_REC_RE.test(mime)) return Promise.resolve(blob);
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (typeof AudioCtx !== 'function' || typeof blob.arrayBuffer !== 'function') return Promise.resolve(blob);
+        return blob.arrayBuffer().then(function (ab) {
+          var ac = new AudioCtx();
+          return ac.decodeAudioData(ab.slice(0)).then(function (decoded) {
+            try { ac.close(); } catch (_) {}
+            var wav = encodeMonoWav16k(decoded);
+            return (wav && wav.size <= 360000) ? wav : blob;
+          }, function () {
+            try { ac.close(); } catch (_) {}
+            return blob;
+          });
+        }, function () { return blob; });
+      };
       customAudioRecordBtn.addEventListener('click', function () {
         if (activeRecorder && activeRecorder.state === 'recording') {
           activeRecorder.stop();
@@ -2659,27 +2710,53 @@
         }
         navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
           var chunks = [];
-          var rec = new window.MediaRecorder(stream);
+          var recMime = pickPortableRecMime();
+          var rec;
+          var cleanupStream = function () {
+            if (stream && typeof stream.getTracks === 'function') {
+              stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (_) {} });
+            }
+            activeRecorder = null;
+            customAudioRecordBtn.textContent = 'Record local read-aloud (optional)';
+          };
+          try {
+            rec = recMime ? new window.MediaRecorder(stream, { mimeType: recMime }) : new window.MediaRecorder(stream);
+          } catch (_) {
+            try { rec = new window.MediaRecorder(stream); } catch (_2) {
+              cleanupStream();
+              syncCustomAudioUi('Microphone recording is unavailable in this browser — attach a local audio file instead.');
+              return;
+            }
+          }
           activeRecorder = rec;
           customAudioRecordBtn.textContent = 'Stop recording';
           syncCustomAudioUi('Recording local read-aloud… click Stop when done (stays offline).');
           rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
-          rec.onstop = function () {
-            stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (_) {} });
-            activeRecorder = null;
-            customAudioRecordBtn.textContent = 'Record local read-aloud (optional)';
-            var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
-            if (blob.size > 360000) { syncCustomAudioUi('Recording was over 350 KB — try a shorter clip.'); return; }
-            var fr = new FileReader();
-            fr.onload = function () {
-              customAudioDataUri = String(fr.result || '');
-              syncCustomAudioUi('Local recording attached (' + Math.round(blob.size / 1024) + ' KB, stays offline).');
-              updateCustomPassageUi();
-              applyForm();
-            };
-            fr.readAsDataURL(blob);
+          rec.onerror = function () {
+            cleanupStream();
+            syncCustomAudioUi('Recording stopped early — try again or attach a local audio file.');
           };
-          rec.start();
+          rec.onstop = function () {
+            cleanupStream();
+            if (!chunks.length) { syncCustomAudioUi('Nothing was heard — try recording again.'); return; }
+            var mime = (chunks[0] && chunks[0].type) || rec.mimeType || recMime || 'audio/webm';
+            var rawBlob = new Blob(chunks, { type: mime });
+            toPortableAudioBlob(rawBlob, mime).then(function (blob) {
+              if (blob.size > 360000) { syncCustomAudioUi('Recording was over 350 KB — try a shorter clip.'); return; }
+              var fr = new FileReader();
+              fr.onload = function () {
+                customAudioDataUri = String(fr.result || '');
+                syncCustomAudioUi('Local recording attached (' + Math.round(blob.size / 1024) + ' KB, stays offline).');
+                updateCustomPassageUi();
+                applyForm();
+              };
+              fr.readAsDataURL(blob);
+            });
+          };
+          try { rec.start(); } catch (_) {
+            cleanupStream();
+            syncCustomAudioUi('Microphone recording could not start — attach a local audio file instead.');
+          }
         }, function () {
           syncCustomAudioUi('Microphone permission was not granted.');
         });

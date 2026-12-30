@@ -451,8 +451,17 @@
         if (root.navigator && typeof root.navigator.vibrate === 'function') root.navigator.vibrate(pattern);
       } catch (_) {}
     }
+    function isSrQuiet() {
+      try {
+        if (root.AlloPacketUdl && typeof root.AlloPacketUdl.isScreenReaderQuiet === 'function' && root.AlloPacketUdl.isScreenReaderQuiet()) return true;
+        var de = root.document && root.document.documentElement;
+        if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+      } catch (_) {}
+      return false;
+    }
     function playScanChime(kind) {
       buzz(kind === 'dup' ? [40, 60, 40] : 60);
+      if (isSrQuiet()) return;
       if (!camSoundChk || !camSoundChk.checked) return;
       var Ctx = root.AudioContext || root.webkitAudioContext;
       if (typeof Ctx !== 'function') return;

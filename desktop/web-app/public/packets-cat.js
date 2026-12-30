@@ -555,7 +555,16 @@
     failGen = gen;
     audioFailures++;
     soundNote(true);
-    if (INS && currentMode === 'student') INS.play(['nosound']);
+    if (!isSrQuiet() && INS && currentMode === 'student') INS.play(['nosound']);
+  }
+
+  function isSrQuiet() {
+    try {
+      if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) return true;
+      var de = document.documentElement;
+      if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+    } catch (_) {}
+    return false;
   }
 
   function playWord(uri) {
@@ -860,13 +869,15 @@
               note.hidden = false;
               note.textContent = (biOn && bp) ? ('Listen again and tap the word you hear. (' + bp.retryNote + ')') : 'Listen again and tap the word you hear.';
             }
-            if (INS && INS.has('retry')) INS.play(['retry'], function () { playClip(warmupObj.item.audio); });
-            else playClip(warmupObj.item.audio);
+            if (!isSrQuiet()) {
+              if (INS && INS.has('retry')) INS.play(['retry'], function () { playClip(warmupObj.item.audio); });
+              else playClip(warmupObj.item.audio);
+            }
           }
         });
         studentBox.appendChild(btn);
       });
-      playWord(warmupObj.item.audio);
+      if (!isSrQuiet()) playWord(warmupObj.item.audio);
       return;
     }
 
@@ -910,7 +921,7 @@
         });
         studentBox.appendChild(btn);
       });
-      playWord(cur.item.audio);
+      if (!isSrQuiet()) playWord(cur.item.audio);
     }
     startTimer();
     // The time on a word is counted from the end of its first playing, so hearing it does not count against "quick".
@@ -1933,6 +1944,14 @@
         announce('Page choices reset.');
       });
     }
+    var onUdlSrQuiet = function () {
+      if (isSrQuiet()) {
+        stopAudio();
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    };
+    window.addEventListener('alloflow:udl-change', onUdlSrQuiet);
+    window.addEventListener('alloflow-udl-change', onUdlSrQuiet);
 
     function formatCatExaminerDirections() {
       var modeRadio = document.querySelector('input[name="cat-mode"]:checked');

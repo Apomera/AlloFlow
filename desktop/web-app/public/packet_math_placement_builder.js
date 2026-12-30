@@ -1046,7 +1046,8 @@
       var svgNs = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
       var ALLOW_TAGS = { svg: 1, rect: 1, line: 1, circle: 1, ellipse: 1, polygon: 1, path: 1, text: 1 };
       var ALLOW_ATTRS = {
-        viewbox: 'viewBox', width: 'width', height: 'height', d: 'd',
+        viewbox: 'viewBox', width: 'width', height: 'height', role: 'role',
+        'aria-label': 'aria-label', 'aria-hidden': 'aria-hidden', focusable: 'focusable', d: 'd',
         x: 'x', y: 'y', x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2',
         cx: 'cx', cy: 'cy', r: 'r', rx: 'rx', ry: 'ry', points: 'points',
         fill: 'fill', stroke: 'stroke', 'stroke-width': 'stroke-width',
@@ -1934,8 +1935,8 @@
       .replace(/"/g, '&quot;');
   }
 
-  function svgFrame(w, h, body) {
-    return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">'
+  function svgFrame(w, h, body, ariaLabel) {
+    return '<svg xmlns="' + SVG_NS + '" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="' + escSvg(ariaLabel || 'Math diagram') + '">'
       + '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>'
       + body + '</svg>';
   }
@@ -1955,7 +1956,7 @@
       var sx = (24 + ((-7 + 10) / 24) * 292).toFixed(1);
       ticks += '<circle cx="' + sx + '" cy="50" r="4.5" fill="#1d4ed8"/>';
       ticks += '<text x="' + sx + '" y="32" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#1d4ed8">\u22127\u00b0C</text>';
-      return svgFrame(340, 88, ticks);
+      return svgFrame(340, 88, ticks, 'Open number line from -10 to 14 with -7 degrees Celsius marked');
     }
     if (id === 'ms_alg_4') {
       // Blank distributive area box 3(2x - 4) with ? placeholders
@@ -1966,7 +1967,8 @@
         + '<rect x="60" y="36" width="110" height="64" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>'
         + '<rect x="170" y="36" width="110" height="64" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>'
         + '<text x="115" y="73" font-family="Arial,sans-serif" font-size="13" text-anchor="middle" fill="#64748b">?</text>'
-        + '<text x="225" y="73" font-family="Arial,sans-serif" font-size="13" text-anchor="middle" fill="#64748b">?</text>');
+        + '<text x="225" y="73" font-family="Arial,sans-serif" font-size="13" text-anchor="middle" fill="#64748b">?</text>',
+        'Distributive area box for 3 times 2x minus 4 with two unknown cells');
     }
     if (id === 'ms_alg_6') {
       // Scale bar stimulus: 2 cm = 15 km vs 7 cm = ? km
@@ -1975,7 +1977,8 @@
         + '<rect x="18" y="34" width="76" height="16" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>'
         + '<text x="56" y="46" font-family="Arial,sans-serif" font-size="10.5" text-anchor="middle" fill="#0f172a">2 cm (15 km)</text>'
         + '<rect x="18" y="56" width="266" height="16" fill="#f8fafc" stroke="#1d4ed8" stroke-width="1.6"/>'
-        + '<text x="151" y="68" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">7 cm (? km)</text>');
+        + '<text x="151" y="68" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">7 cm (? km)</text>',
+        'Map scale bar comparing 2 cm equal to 15 km with 7 cm');
     }
     if (id === 'ms_alg_8') {
       // Blank number line -6 to 6 for inequality scratch work
@@ -1985,7 +1988,7 @@
         nOut += '<line x1="' + ix + '" y1="' + (iv === 0 ? 33 : 37) + '" x2="' + ix + '" y2="' + (iv === 0 ? 51 : 47) + '" stroke="#0f172a" stroke-width="' + (iv === 0 ? 2 : 1.2) + '"/>';
         nOut += '<text x="' + ix + '" y="65" font-family="Arial,sans-serif" font-size="10.5" text-anchor="middle" fill="#0f172a">' + (iv < 0 ? '\u2212' + Math.abs(iv) : String(iv)) + '</text>';
       }
-      return svgFrame(340, 78, nOut);
+      return svgFrame(340, 78, nOut, 'Blank number line from -6 to 6');
     }
     if (id === 'ms_geo_1') {
       // Coordinate grid showing (2, -3) and (2, 5)
@@ -2006,7 +2009,7 @@
       g1 += '<line x1="' + ax1 + '" y1="' + ay1 + '" x2="' + ax1 + '" y2="' + by1 + '" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3"/>';
       g1 += '<circle cx="' + ax1 + '" cy="' + ay1 + '" r="4.5" fill="#1d4ed8"/><text x="' + (Number(ax1) + 8).toFixed(1) + '" y="' + (Number(ay1) + 4).toFixed(1) + '" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">(2, \u22123)</text>';
       g1 += '<circle cx="' + ax1 + '" cy="' + by1 + '" r="4.5" fill="#1d4ed8"/><text x="' + (Number(ax1) + 8).toFixed(1) + '" y="' + (Number(by1) + 4).toFixed(1) + '" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">(2, 5)</text>';
-      return svgFrame(276, 182, g1);
+      return svgFrame(276, 182, g1, 'Coordinate grid showing points (2, -3) and (2, 5) connected by a dashed line');
     }
     if (id === 'ms_geo_2') {
       // Triangle with base 10 cm and dashed altitude height 6 cm
@@ -2015,7 +2018,8 @@
         + '<line x1="146" y1="24" x2="146" y2="104" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="4 3"/>'
         + '<rect x="146" y="94" width="10" height="10" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>'
         + '<text x="130" y="121" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">base = 10 cm</text>'
-        + '<text x="154" y="68" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">h = 6 cm</text>');
+        + '<text x="154" y="68" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">h = 6 cm</text>',
+        'Triangle with base 10 cm and dashed height 6 cm');
     }
     if (id === 'ms_geo_4') {
       // Triangle with interior angles 48 deg, 67 deg, and ?
@@ -2023,7 +2027,8 @@
         '<polygon points="36,104 224,104 136,24" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>'
         + '<text x="68" y="96" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">48\u00b0</text>'
         + '<text x="180" y="96" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">67\u00b0</text>'
-        + '<text x="136" y="48" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#1d4ed8">?</text>');
+        + '<text x="136" y="48" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#1d4ed8">?</text>',
+        'Triangle with interior angles 48 degrees, 67 degrees, and one unknown angle');
     }
     if (id === 'ms_geo_5') {
       // Isometric rectangular prism 5 in x 4 in x 3 in
@@ -2033,7 +2038,8 @@
         + '<polygon points="164,48 204,22 204,84 164,110" fill="#f1f5f9" stroke="#0f172a" stroke-width="2"/>'
         + '<text x="104" y="125" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">5 in</text>'
         + '<text x="192" y="106" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">4 in</text>'
-        + '<text x="210" y="58" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">3 in</text>');
+        + '<text x="210" y="58" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">3 in</text>',
+        'Rectangular prism with dimensions 5 in by 4 in by 3 in');
     }
     if (id === 'ms_geo_6') {
       // Quadrant-1 grid with line through (1, 4) and (5, 16)
@@ -2054,7 +2060,7 @@
       g6 += '<line x1="' + lx1 + '" y1="' + ly1 + '" x2="' + lx2 + '" y2="' + ly2 + '" stroke="#1d4ed8" stroke-width="2.2"/>';
       g6 += '<circle cx="' + lx1 + '" cy="' + ly1 + '" r="4.5" fill="#1d4ed8"/><text x="' + (Number(lx1) + 7).toFixed(1) + '" y="' + (Number(ly1) + 12).toFixed(1) + '" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">(1, 4)</text>';
       g6 += '<circle cx="' + lx2 + '" cy="' + ly2 + '" r="4.5" fill="#1d4ed8"/><text x="' + (Number(lx2) - 44).toFixed(1) + '" y="' + (Number(ly2) - 6).toFixed(1) + '" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#1d4ed8">(5, 16)</text>';
-      return svgFrame(276, 182, g6);
+      return svgFrame(276, 182, g6, 'Quadrant 1 coordinate grid with a line through points (1, 4) and (5, 16)');
     }
     if (id === 'ms_geo_8') {
       // Dot plot for ordered data set 4, 6, 8, 10, 12, 16, 20 (no quartiles marked)
@@ -2069,7 +2075,7 @@
         var vx = (28 + ((v - 4) / 16) * 274).toFixed(1);
         dOut += '<circle cx="' + vx + '" cy="46" r="4.5" fill="#1d4ed8"/>';
       });
-      return svgFrame(330, 92, dOut);
+      return svgFrame(330, 92, dOut, 'Dot plot of values 4, 6, 8, 10, 12, 16, and 20');
     }
     if (id === 'ms_alg_9') {
       // Two-line linear systems intersection graph for x + y = 10 and x - y = 4 (unlabeled intersection dot at (7, 3))
@@ -2095,7 +2101,7 @@
       // Unlabeled intersection marker at (7, 3) so student reads/solves without spoiling answer
       g9 += '<circle cx="' + gx9(7).toFixed(1) + '" cy="' + gy9(3).toFixed(1) + '" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>';
       g9 += '<text x="' + (gx9(7) + 14).toFixed(1) + '" y="' + (gy9(3) - 6).toFixed(1) + '" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#0f172a">(?, ?)</text>';
-      return svgFrame(276, 182, g9);
+      return svgFrame(276, 182, g9, 'Coordinate graph of lines x + y = 10 and x - y = 4 meeting at an unmarked intersection');
     }
     if (id === 'ms_alg_10') {
       // Parabola intercepts graph for y = x^2 + 5x - 14 (roots at x = -7 and x = 2, unmarked hollow dots)
@@ -2123,7 +2129,7 @@
       g10 += '<circle cx="' + gx10(2).toFixed(1) + '" cy="72" r="4.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>';
       g10 += '<text x="' + gx10(-7).toFixed(1) + '" y="61" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#0f172a">r\u2081</text>';
       g10 += '<text x="' + gx10(2).toFixed(1) + '" y="61" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#0f172a">r\u2082</text>';
-      return svgFrame(280, 174, g10);
+      return svgFrame(280, 174, g10, 'Coordinate graph of parabola y = x squared + 5x - 14 with two unmarked x-intercepts');
     }
     if (id === 'ms_geo_9') {
       // Right triangle 6-8-10 for sin(theta)
@@ -2133,7 +2139,8 @@
         + '<text x="28" y="78" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">6</text>'
         + '<text x="122" y="136" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#0f172a">8</text>'
         + '<text x="136" y="66" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">10</text>'
-        + '<text x="164" y="112" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">\u03b8</text>');
+        + '<text x="164" y="112" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#1d4ed8">\u03b8</text>',
+        'Right triangle with legs 6 and 8, hypotenuse 10, and angle theta');
     }
     if (id === 'ms_geo_10') {
       // Cylinder r = 3 cm, h = 10 cm (monochrome static SVG)
@@ -2142,7 +2149,8 @@
         + '<line x1="104" y1="34" x2="150" y2="34" stroke="#1d4ed8" stroke-width="2"/>'
         + '<circle cx="104" cy="34" r="3" fill="#0f172a"/>'
         + '<text x="127" y="24" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d4ed8">r = 3 cm</text>'
-        + '<text x="184" y="76" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">h = 10 cm</text>');
+        + '<text x="184" y="76" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="#0f172a">h = 10 cm</text>',
+        'Cylinder with radius 3 cm and height 10 cm');
     }
     return '';
   }

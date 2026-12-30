@@ -3256,6 +3256,18 @@
         };
       }
 
+      if (Array.isArray(m.headers) && m.headers.length && Array.isArray(m.rows) && m.rows.length) {
+        return {
+          kind: kind || 'visual-model',
+          caption: m.caption || 'Visual model description',
+          summary: m.summary || String(m.text || ''),
+          headers: m.headers.map(function (h) { return String(h); }),
+          rows: m.rows.map(function (r) {
+            return Array.isArray(r) ? r.map(function (c) { return String(c); }) : [String(r)];
+          })
+        };
+      }
+
       return {
         kind: kind || 'visual-model',
         caption: m.caption || 'Visual model description',

@@ -119,6 +119,17 @@ module.exports = {
         slots = item.sequence.map(function () { return null; });
       }
     };
+    var say = function (text) { if (typeof ctx.announce === 'function') ctx.announce(text); };
+    var focusSafe = function (el) {
+      if (!el || ctx.noFocus || typeof el.focus !== 'function') return;
+      try { el.focus({ preventScroll: true }); } catch (_) { try { el.focus(); } catch (_) {} }
+    };
+    var firstAvailableTile = function () {
+      for (var i = 0; i < tileCards.length; i++) {
+        if (tileCards[i].pick && tileCards[i].pick.getAttribute('aria-disabled') !== 'true') return tileCards[i].pick;
+      }
+      return null;
+    };
     var putBackBtn = ctx.el('button', { type: 'button', 'data-sm-put-back': '', hidden: true, 'aria-label': ctx.L.sentence_match_put_back_label || 'Put back in picture pool',
       style: 'border:3px dashed var(--accent);background:var(--soft);color:var(--accent);font-weight:800',
       on: { click: function () {
@@ -128,6 +139,7 @@ module.exports = {
         pickedSlot = -1;
         drawSlots(false);
         say(ctx.fmt(ctx.L.sentence_match_removed || '{word} taken out of slot {n}.', { word: 'Picture ' + (removedIdx + 1), n: outSlot + 1 }));
+        focusSafe((tileCards[removedIdx] && tileCards[removedIdx].pick) || firstAvailableTile());
       } } }, [ctx.L.sentence_match_put_back || '↩ Put back']);
     var clearBtn = ctx.el('button', { type: 'button', 'data-sm-clear': '', on: { click: function () {
       if (ctx.isDone()) return;
@@ -136,6 +148,7 @@ module.exports = {
       slots = item.sequence.map(function () { return null; });
       drawSlots(false);
       say(ctx.L.sentence_match_cleared || 'All the slots are empty again.');
+      focusSafe(firstAvailableTile());
     } }, text: ctx.L.sentence_match_clear || 'Clear' });
     var drawSlots = function (right) {
       var hasLift = pickedSlot >= 0 && !ctx.isDone();
@@ -185,9 +198,9 @@ module.exports = {
         if (item.sequence.length === 1) { var out = tileCards[slots[0]]; out.tried = true; out.box.classList.add('tried'); }
         retryMarks = slots.map(function (ti, i) { return ti != null && item.tiles[ti].text === item.sequence[i] ? 'ok' : 'warn'; });
         drawSlots(false);
+        focusSafe(firstAvailableTile());
       }
     };
-    var say = function (text) { if (typeof ctx.announce === 'function') ctx.announce(text); };
     item.tiles.forEach(function (tile, ti) {
       // The picture's number, the key 1-9 that chooses it.
       var number = ti < 9 ? ctx.el('span', { 'aria-hidden': 'true', 'data-key-number': '', style: 'position:absolute;top:6px;inset-inline-start:6px;min-width:28px;height:28px;line-height:26px;border-radius:14px;border:1px solid var(--accent-ink);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:1rem;text-align:center', text: String(ti + 1) }) : null;
@@ -221,6 +234,7 @@ module.exports = {
             pickedSlot = -1;
             drawSlots(false);
             say(ctx.L.sentence_match_cleared || 'All the slots are empty again.');
+            focusSafe(firstAvailableTile());
             return;
           }
           if (pickedSlot >= 0) {

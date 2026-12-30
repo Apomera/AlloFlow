@@ -420,7 +420,17 @@
     renderTimer();
   }
 
+  function isSrQuiet() {
+    try {
+      if (typeof window !== 'undefined' && window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) return true;
+      var de = typeof document !== 'undefined' && document.documentElement;
+      if (de && de.dataset && (de.dataset.udlSrQuiet === '1' || de.dataset.alloSrQuiet === '1')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function playCalmChime() {
+    if (isSrQuiet()) return false;
     var Ctx = (typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) || null;
     if (typeof Ctx !== 'function') return false;
     try {

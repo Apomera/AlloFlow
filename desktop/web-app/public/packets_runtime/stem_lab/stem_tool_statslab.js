@@ -4230,7 +4230,7 @@ window.StemLab = window.StemLab || {
                 [[d.sampleId ? 'Ready' : '—', 'Sample'], [d.selectedTest ? 'Chosen' : '—', 'Test'], [(typeof d.testsRun === 'number' && isFinite(d.testsRun)) ? d.testsRun : 0, 'Runs']].map(function(metric) { return h('div', { key: metric[1], className: 'rounded-xl border border-white/10 bg-white/5 p-3 text-center' }, h('div', { className: 'text-base font-black text-white' }, metric[0]), h('div', { className: 'mt-1 text-[0.625rem] font-bold text-slate-200' }, metric[1])); })
               )
             ),
-            h('aside', { className: 'rounded-xl border border-cyan-500/20 bg-black/20 p-4', 'aria-label': __alloSLT('stem.statslab.a11y_statistics_evidence_route', 'Statistics evidence route') },
+            h('section', { className: 'rounded-xl border border-cyan-500/20 bg-black/20 p-4', 'aria-label': __alloSLT('stem.statslab.a11y_statistics_evidence_route', 'Statistics evidence route') },
               h('div', { className: 'flex items-center justify-between gap-3' }, h('span', { className: 'text-[0.625rem] font-black uppercase tracking-wide text-cyan-300', style: { color: '#67e8f9' } }, 'Evidence route'), h('span', { className: 'text-lg font-black text-white' }, analysisStage + '/4')),
               h('svg', { viewBox: '0 0 260 66', width: '100%', style: { display: 'block', marginTop: 8, height: 'auto' }, 'aria-hidden': 'true', focusable: 'false' },
                 _slRich() && h('defs', null,

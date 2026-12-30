@@ -1107,20 +1107,81 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     }, true);
   }
   site('learning tools: adult study dashboard', '/pae-study.html', async (p) => {
-    await p.click('#wl-explore-label');
-    await p.waitForSelector('#title');
+    await p.click('[data-do="language:en"]');
+    await p.click('[data-do="goal:english"]');
+    await p.click('[data-do="back"]');
+    await p.waitForSelector('[data-do="continue"]');
   }, true);
   site('learning tools: adult study in Arabic', '/pae-study.html', async (p) => {
-    await p.click('[data-wl-lang="ar"]');
-    await p.click('[data-wl-goal="esol"]');
-    await p.click('#wl-begin');
-    await p.waitForSelector('#wl-prompt .wl-gloss[lang="ar"]');
+    await p.click('[data-do="language:ar"]');
+    await p.click('[data-do="goal:english"]');
+    await p.waitForSelector('#stage .bilingual .gloss');
   }, true);
-  site('learning tools: typing correction', '/packets-typing.html', async (p) => {
-    await p.fill('#typing-entry', 's');
-    await p.click('#typing-check');
-    await p.waitForSelector('#typing-entry[aria-invalid="true"]');
+  site('learning tools: typing teacher setup', '/packets-typing.html', async (p) => {
+    await p.waitForSelector('#tp-teacher-link-builder > summary', { timeout: 15000 });
+    await p.click('#tp-teacher-link-builder > summary');
+    await p.waitForSelector('#tp-b-student', { state: 'visible', timeout: 8000 });
   }, true);
+  // 2026-12-30 (90-page parity + Wave 2 blind a11y): cover all restored secondary math, studios, projector, desk cards, STEM suite, pilot kit & VPATs.
+  site('parity 90: secondary math setup', '/packets-math-secondary.html', async (p) => {
+    await p.waitForSelector('#ms-present-board', { timeout: 15000 });
+  }, true);
+  site('parity 90: secondary math classroom board', '/packets-math-secondary.html', async (p) => {
+    await p.waitForSelector('#ms-present-board', { timeout: 15000 });
+    await p.click('#ms-present-board');
+    await p.waitForSelector('#ms-board-panel:not([hidden])', { timeout: 8000 });
+    await p.evaluate(() => { const d = document.querySelector('#ms-board-visual details.math-model-table-disclosure'); if (d) d.open = true; });
+  }, true);
+  site('parity 90: math placement setup', '/packets-math-placement.html', async (p) => {
+    await p.waitForSelector('#mp-start-live', { timeout: 15000 });
+  }, true);
+  site('parity 90: math placement live check', '/packets-math-placement.html', async (p) => {
+    await p.waitForSelector('#mp-start-live', { timeout: 15000 });
+    await p.click('#mp-start-live');
+    await p.waitForSelector('#mp-run:not([hidden])', { timeout: 8000 });
+    await p.evaluate(() => { const d = document.querySelector('#mp-run-visual details.math-model-table-disclosure'); if (d) d.open = true; });
+  }, true);
+  for (const [label, url, startSel, liveSel] of [
+    ['geom teach', '/packets-geom-teach.html', '#gm-start', '#gm-live'],
+    ['data teach', '/packets-data-teach.html', '#dt-start', '#dt-live'],
+    ['coord teach', '/packets-coord-teach.html', '#cp-start', '#cp-live'],
+    ['ratio teach', '/packets-ratio-teach.html', '#rt-start', '#rt-live'],
+  ]) {
+    site('parity 90: ' + label + ' setup', url, async (p) => { await p.waitForSelector(startSel, { timeout: 15000 }); }, true);
+    site('parity 90: ' + label + ' live', url, async (p) => {
+      await p.waitForSelector(startSel, { timeout: 15000 });
+      await p.click(startSel);
+      await p.waitForSelector(liveSel + ':not([hidden])', { timeout: 8000 });
+      await wait(p, 150);
+    }, true);
+  }
+  for (const [label, url] of [
+    ['projector', '/packets-projector.html'],
+    ['desk cards', '/packets-desk-cards.html'],
+    ['stem suite', '/packets-stem-suite.html'],
+    ['pilot kit', '/packets-pilot-kit.html'],
+    ['vpat', '/packets-vpat.html'],
+    ['typing vpat', '/packets-typing-vpat.html'],
+  ]) {
+    site('parity 90: ' + label, url, async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
+  }
+  for (const [label, url] of [
+    ['graphcalc', '/packets-graphcalc.html'],
+    ['algebra', '/packets-algebra.html'],
+    ['stats', '/packets-stats.html'],
+    ['calculus', '/packets-calculus.html'],
+    ['optics', '/packets-optics.html'],
+    ['magnetism', '/packets-magnetism.html'],
+    ['physics', '/packets-physics.html'],
+    ['chemistry', '/packets-chemistry.html'],
+    ['genetics', '/packets-genetics.html'],
+    ['dna', '/packets-dna.html'],
+  ]) {
+    site('stem 90: ' + label, url, async (p) => {
+      await p.waitForSelector('#stem-standalone-root > *', { timeout: 15000 });
+      await wait(p, 250);
+    }, true);
+  }
   site('story trail: cave practice', '/packets-story-trail.html', async (p) => {
     await p.click('[data-st-setting="cave"]');
     await p.click('[data-st-action="start-trail"]');

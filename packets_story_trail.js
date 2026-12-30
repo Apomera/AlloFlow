@@ -41336,10 +41336,14 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
             navObj.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
               echoRecStream = stream;
               var chunks = [];
-              var rec = new win.MediaRecorder(stream);
-              echoRecMedia = rec;
-              rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-              rec.onstop = function () {
+              var recMime = '';
+              if (typeof win.MediaRecorder.isTypeSupported === 'function') {
+                var prefs = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+                for (var pi = 0; pi < prefs.length; pi++) {
+                  try { if (win.MediaRecorder.isTypeSupported(prefs[pi])) { recMime = prefs[pi]; break; } } catch (_) {}
+                }
+              }
+              var finishEchoRec = function () {
                 if (echoRecTimer) { clearTimeout(echoRecTimer); echoRecTimer = null; }
                 if (echoRecStream && typeof echoRecStream.getTracks === 'function') {
                   try { echoRecStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
@@ -41348,16 +41352,37 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
                 echoRecMedia = null;
                 btn.textContent = 'Record my voice';
                 btn.setAttribute('aria-pressed', 'false');
+              };
+              var failEchoRec = function () {
+                finishEchoRec();
+                prompt.textContent = 'Voice recording stopped — read aloud calmly on your own or try again.';
+                announce(prompt.textContent);
+              };
+              var rec;
+              try {
+                rec = recMime ? new win.MediaRecorder(stream, { mimeType: recMime }) : new win.MediaRecorder(stream);
+              } catch (_) {
+                try { rec = new win.MediaRecorder(stream); } catch (_2) { failEchoRec(); return; }
+              }
+              echoRecMedia = rec;
+              rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+              rec.onerror = failEchoRec;
+              rec.onstop = function () {
+                finishEchoRec();
                 if (chunks.length && win && win.URL && typeof win.URL.createObjectURL === 'function') {
-                  var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+                  var mime = (chunks[0] && chunks[0].type) || rec.mimeType || recMime || 'audio/webm';
+                  var blob = new Blob(chunks, { type: mime });
                   echoRecUrl = win.URL.createObjectURL(blob);
                   playMineBtn.hidden = false;
                   prompt.textContent = 'Ready! Tap Play my voice to hear yourself read (erased automatically when you leave).';
                   announce('Recording ready to play back.');
+                } else {
+                  prompt.textContent = 'Nothing was heard — try reading aloud again.';
+                  announce(prompt.textContent);
                 }
               };
-              rec.start();
-              echoRecTimer = setTimeout(function () { if (rec.state === 'recording') rec.stop(); }, 15000);
+              try { rec.start(); } catch (_) { failEchoRec(); return; }
+              echoRecTimer = setTimeout(function () { if (rec.state === 'recording') { try { rec.stop(); } catch (_) {} } }, 15000);
             }).catch(function () {
               btn.textContent = 'Record my voice';
               btn.setAttribute('aria-pressed', 'false');

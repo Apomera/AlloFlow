@@ -730,10 +730,82 @@
         promptHost.parentNode.insertBefore(visHost, promptHost.nextSibling);
       }
       if (visHost) {
+        var wasOpen = !!visHost.querySelector('details.math-model-table-disclosure[open]');
         visHost.textContent = '';
         var svgMarkup = typeof builder.buildPlacementItemSvg === 'function' ? builder.buildPlacementItemSvg(it) : '';
         if (svgMarkup && appendStaticSvgDom(visHost, svgMarkup)) {
           visHost.hidden = false;
+          var svgNode = visHost.querySelector('svg');
+          var labels = [];
+          if (svgNode) {
+            var texts = svgNode.querySelectorAll('text');
+            for (var ti = 0; ti < texts.length; ti++) {
+              var tv = String(texts[ti].textContent || '').replace(/\s+/g, ' ').trim();
+              if (tv && labels.indexOf(tv) < 0) labels.push(tv);
+            }
+          }
+          var pSpec = {
+            kind: 'placement-visual',
+            caption: 'Visual stimulus details for question ' + (idx + 1),
+            summary: (it.strandLabel ? (it.strandLabel + ' visual stimulus. ') : 'Math placement visual stimulus. ') + (labels.length ? ('Visible labels on diagram: ' + labels.join(', ') + '.') : 'Refer to the question prompt.'),
+            headers: ['Detail', 'Value'],
+            rows: [
+              ['Strand', String(it.strandLabel || '3-Strand Math Check')],
+              ['Diagram labels', labels.length ? labels.join(', ') : 'Unlabeled grid / shape'],
+              ['Answer', 'Not shown in visual stimulus']
+            ]
+          };
+          var mr = (win && win.AlloPacketMathRender) || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender) || null;
+          var disc = null;
+          if (mr && typeof mr.createVisualModelDisclosure === 'function') {
+            disc = mr.createVisualModelDisclosure(doc, pSpec);
+          } else {
+            disc = doc.createElement('details');
+            disc.className = 'math-model-table-disclosure';
+            disc.setAttribute('data-model-kind', pSpec.kind);
+            var dSum = doc.createElement('summary');
+            dSum.textContent = 'Show visual model as text and table';
+            disc.appendChild(dSum);
+            var dBody = doc.createElement('div');
+            dBody.className = 'math-model-table-body';
+            var dP = doc.createElement('p');
+            dP.className = 'math-model-text-summary';
+            dP.textContent = pSpec.summary;
+            dBody.appendChild(dP);
+            var dTbl = doc.createElement('table');
+            dTbl.className = 'math-model-data-table';
+            var dCap = doc.createElement('caption');
+            dCap.textContent = pSpec.caption;
+            dTbl.appendChild(dCap);
+            var dThead = doc.createElement('thead');
+            var dHtr = doc.createElement('tr');
+            pSpec.headers.forEach(function (hTxt) {
+              var th = doc.createElement('th');
+              th.setAttribute('scope', 'col');
+              th.textContent = hTxt;
+              dHtr.appendChild(th);
+            });
+            dThead.appendChild(dHtr);
+            dTbl.appendChild(dThead);
+            var dTbody = doc.createElement('tbody');
+            pSpec.rows.forEach(function (rArr) {
+              var tr = doc.createElement('tr');
+              rArr.forEach(function (cellTxt, ci) {
+                var cell = doc.createElement(ci === 0 ? 'th' : 'td');
+                if (ci === 0) cell.setAttribute('scope', 'row');
+                cell.textContent = cellTxt;
+                tr.appendChild(cell);
+              });
+              dTbody.appendChild(tr);
+            });
+            dTbl.appendChild(dTbody);
+            dBody.appendChild(dTbl);
+            disc.appendChild(dBody);
+          }
+          if (disc) {
+            if (wasOpen) disc.open = true;
+            visHost.appendChild(disc);
+          }
         } else {
           visHost.hidden = true;
         }
@@ -1292,7 +1364,8 @@
       var SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
       var ALLOWED_TAGS = { svg: 1, rect: 1, line: 1, circle: 1, ellipse: 1, polygon: 1, path: 1, text: 1 };
       var ALLOWED_ATTR = {
-        viewbox: 'viewBox', width: 'width', height: 'height', role: 'role', 'aria-hidden': 'aria-hidden', d: 'd',
+        viewbox: 'viewBox', width: 'width', height: 'height', role: 'role',
+        'aria-label': 'aria-label', 'aria-hidden': 'aria-hidden', focusable: 'focusable', d: 'd',
         x: 'x', y: 'y', x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2', cx: 'cx', cy: 'cy', r: 'r', rx: 'rx', ry: 'ry',
         points: 'points', fill: 'fill', stroke: 'stroke', 'stroke-width': 'stroke-width',
         'stroke-dasharray': 'stroke-dasharray', 'font-family': 'font-family', 'font-size': 'font-size',

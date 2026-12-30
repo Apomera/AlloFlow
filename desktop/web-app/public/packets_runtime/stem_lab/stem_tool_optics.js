@@ -131,7 +131,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '[data-op-focusable] { transition: filter 0.12s ease, box-shadow 0.12s ease; }',
       '[data-op-focusable]:hover:not(:disabled):not([aria-busy="true"]) { filter: brightness(1.12); }',
       '@media (prefers-reduced-motion: reduce) {',
-      '  .op-anim { animation: none !important; transition: none !important; }',
+      '  .op-anim, [data-op-focusable], .opticslab-tool-shell * { animation: none !important; transition: none !important; }',
       '}',
       '.op-aria-live { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }',
       '.op-knob { cursor: grab; touch-action: none; user-select: none; }',
@@ -12609,6 +12609,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.op-starter-chip:hover:not(:disabled) { background: rgba(56,189,248,0.26); border-color: #7dd3fc; color: #ffffff; }',
       '.op-starter-chip[data-active="true"] { background: #0369a1; border-color: #7dd3fc; color: #ffffff; }',
       '.op-hero-deck button:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 2px; }',
+      '@media (prefers-reduced-motion: reduce) { .op-starter-chip { transition: none !important; } }',
       '.theme-contrast [data-stem-tool-shell="opticsLab"] .op-ops-btn { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="opticsLab"] .op-ops-btn[aria-pressed="true"], .theme-contrast [data-stem-tool-shell="opticsLab"] .op-ops-btn[aria-pressed="true"] * { background: #ffff00 !important; color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="opticsLab"] .op-hero-deck { background: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; box-shadow: none !important; }',
@@ -12724,7 +12725,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       })();
       var callGemini = _opAiUsable ? ctx.callGemini : null;
       var opIsContrast = ctx.isContrast || ctx.theme === 'contrast';
-      var opIsDark = ctx.isDark || ctx.theme === 'dark';
+      var opIsDark = ctx.isDark || ctx.theme === 'dark' || !!ctx.standalone;
       var opAccentText = opIsContrast ? '#ffff00' : (opIsDark ? '#7dd3fc' : '#0369a1');
       var opGreenText = opIsContrast ? '#00ff00' : (opIsDark ? '#86efac' : '#166534');
       var opAmberText = opIsContrast ? '#ffff00' : (opIsDark ? '#fbbf24' : '#92400e');
@@ -12795,7 +12796,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         });
       }
       var _rawOp = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToolData)) ? labToolData.opticsLab : null;
-      var d = (_rawOp && typeof _rawOp === 'object' && !Array.isArray(_rawOp)) ? _rawOp : OPTICS_DEFAULTS;
+      var d = (_rawOp && typeof _rawOp === 'object' && !Array.isArray(_rawOp)) ? Object.assign({}, OPTICS_DEFAULTS, _rawOp) : OPTICS_DEFAULTS;
 
       // ── Mounted ref for async callback guards (prevents setState after unmount) ──
       var _mounted = React.useRef(true);
@@ -13524,15 +13525,16 @@ null
                 ? _opArray(d.opticsRecentModes).indexOf(tab.id) !== -1
                 : OP_TAB_GROUPS[tab.id] === opLibraryGroup);
             return matchesQuery && matchesGroup;
-          }).map(function(tab) {
+          }).map(function(tab, idx, arr) {
             var sel = d.mode === tab.id;
+            var hasSelected = arr.some(function(item) { return d.mode === item.id; });
             return h('button', { type: 'button',
               key: tab.id,
               id: 'op-tab-' + tab.id,
               role: 'tab',
               'aria-selected': sel,
               'aria-controls': sel ? 'op-panel-' + tab.id : undefined,
-              tabIndex: sel ? 0 : -1,
+              tabIndex: (sel || (!hasSelected && idx === 0)) ? 0 : -1,
               'data-op-focusable': 'true',
               'data-op-tab-value': tab.id,
               onClick: function() { upd('mode', tab.id); },

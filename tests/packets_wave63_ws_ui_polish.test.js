@@ -553,20 +553,29 @@ describe('2. All 19 Word Sounds Adapters UI & Accessibility Refinements', () => 
     expect(smSlots[0].getAttribute('aria-label')).toContain('empty');
     expect(smSlots[1].getAttribute('aria-label')).toContain('Picture 1');
     smSlots[1].click(); // lift slot 1
-    mSm.root.querySelector('[data-sm-put-back]').click(); // returns to tray
+    const putBack = mSm.root.querySelector('[data-sm-put-back]');
+    putBack.focus();
+    putBack.click(); // returns to tray and restores focus to returned tile
     expect(smSlots[1].getAttribute('aria-label')).toContain('empty');
+    expect(mSm.doc.activeElement).toBe(smTiles[0]);
 
     smTiles[1].click();
     smTiles[2].click();
     const cue = mSm.root.querySelector('[data-di-retry-cue]');
     expect(cue.hidden).toBe(false);
     expect(cue.textContent).toContain('question mark');
+    expect(mSm.doc.activeElement).toBe(smTiles[0]);
     expect(smSlots[0].getAttribute('aria-label')).toContain('Picture 2. Right spot');
     expect(smSlots[1].getAttribute('aria-label')).toContain('Picture 3. Check this spot');
     expect(smSlots[1].getAttribute('aria-label')).not.toContain('dog');
     smTiles[1].click();
     expect(cue.hidden).toBe(true);
     expect(mSm.root.querySelector('[data-retry-mark]')).toBeNull();
+    const clearBtn = mSm.root.querySelector('[data-sm-clear]');
+    clearBtn.focus();
+    clearBtn.click();
+    expect(mSm.doc.activeElement).toBe(smTiles[0]);
+    smTiles[1].click();
     mSm.handle.reveal(true);
     expect(smSlots[1].getAttribute('aria-label')).toBe('Slot 2: dog.');
   });

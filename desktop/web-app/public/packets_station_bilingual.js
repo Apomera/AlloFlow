@@ -3741,7 +3741,25 @@
   // Embedded via Function.prototype.toString() ONLY into packets that opt into homeLanguages/bilingualGlossary.
   // Uses ONLY its opts argument; DOM-built nodes only, no browser storage, no network.
   function takeHomeBilingual(opts) {
-    var doc = opts.doc, el = opts.el, data = (opts.lesson && opts.lesson.bilingual) || opts.data || {};
+    var doc = opts.doc;
+    var el = typeof opts.el === 'function' ? opts.el : function (tag, attrs, kids) {
+      var n = doc.createElement(tag);
+      if (attrs && typeof attrs === 'object') {
+        Object.keys(attrs).forEach(function (k) {
+          var v = attrs[k];
+          if (k === 'text') n.textContent = v == null ? '' : String(v);
+          else if (k === 'hidden') n.hidden = !!v;
+          else if (v != null && v !== false) n.setAttribute(k, v === true ? '' : String(v));
+        });
+      }
+      if (Array.isArray(kids)) {
+        kids.forEach(function (c) {
+          if (c != null && c !== false) n.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c);
+        });
+      }
+      return n;
+    };
+    var data = (opts.lesson && opts.lesson.bilingual) || opts.data || {};
     var codes = Array.isArray(data.codes) ? data.codes : [];
     var packs = data.packs && typeof data.packs === 'object' ? data.packs : {};
     var glossary = data.glossary && typeof data.glossary === 'object' ? data.glossary : {};

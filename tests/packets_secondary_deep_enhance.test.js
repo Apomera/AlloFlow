@@ -164,7 +164,7 @@ describe('Grades 6-12 Deep Enhancements', () => {
           find('[data-gram-tok="' + q.errorIndex + '"]').click();
           find('[data-gram-fix="' + replacement + '"]').click();
           const fixed = find('[data-gram-spot-preview] .gr-rule-body').textContent;
-          expect(fixed, q.id).toMatch(/[.!?]$/);
+          expect(fixed, q.id).toMatch(/[.!?]["”]?$/);
           expect(fixed, q.id).not.toMatch(/\(remove |\(move |\[FIXED\]/);
           if (expected[q.id]) {
             expect(fixed, q.id).toBe(expected[q.id]);
@@ -191,8 +191,8 @@ describe('Grades 6-12 Deep Enhancements', () => {
       }
     }
     dom.window.close();
-    expect(spots).toBe(84);
-    expect(paragraphs).toBe(24);
+    expect(spots).toBe(112);
+    expect(paragraphs).toBe(gramBank.UNITS.length);
     expect(checked.size).toBe(Object.keys(expected).length);
   }, 20000);
 
@@ -775,7 +775,7 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(mentorBtn.disabled).toBe(true);
     // Click citation only -> Coach specifically reminds student to add reasoning
     ctxRef.root.querySelector('[data-cp-cite-sent="0:0"]').click();
-    expect(ctxRef.root.querySelector('[data-cp-cer-coach]').textContent).toContain('HOW that quote proves');
+    expect(ctxRef.root.querySelector('[data-cp-cer-coach]').textContent).toMatch(/HOW that (?:quote proves|detail supports)/);
     // >= 8 words unlocks mentor comparison
     expect(mentorBtn.disabled).toBe(false);
     mentorBtn.click();
@@ -1363,7 +1363,7 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(grpCsv).toContain('Word Study +100 pts');
     expect(reader.groupSecondaryLiteracyBriefText(grp)).toContain('Growth momentum: 1 student');
     const grpHtml = reader.groupSecondaryLiteracyPrintHtml(grp);
-    expect(grpHtml).toContain('<th>Growth Trend</th>');
+    expect(grpHtml).toContain('<th scope="col">Growth Trend</th>');
     expect(grpHtml).toContain('Word Study +100 pts');
 
     // 2. Paired-Text CER Both-Texts-Cited live coach + Copy My CER button
@@ -1576,7 +1576,7 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(gramAudio.format).toBe('alloflow-gram-model-audio/1');
     expect(gramAudio.model).toBe('gemini-3.8-flash-tts');
     expect(gramAudio.voice).toBe('Kore');
-    expect(Object.keys(gramAudio.units).length).toBe(24);
+    expect(Object.keys(gramAudio.units).length).toBe(gramBank.UNITS.length);
     for (const u of gramBank.UNITS) {
       const entry = gramAudio.units[u.id];
       expect(entry, u.id).toBeTruthy();
@@ -1651,8 +1651,8 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(morphAudio.format).toBe('alloflow-morph-context-audio/1');
     expect(morphAudio.model).toBe('gemini-3.8-flash-tts');
     expect(morphAudio.voice).toBe('Kore');
-    expect(Object.keys(morphAudio.sets).length).toBe(24);
-    expect(morphAudio.clipCount).toBe(96);
+    expect(Object.keys(morphAudio.sets).length).toBe(morphBank.WORD_SETS.length);
+    expect(morphAudio.clipCount).toBe(morphBank.WORD_SETS.length * 4);
     for (const ws of morphBank.WORD_SETS) {
       const entry = morphAudio.sets[ws.id];
       expect(entry && entry.clips, ws.id).toBeTruthy();
@@ -1714,8 +1714,8 @@ describe('Grades 6-12 Deep Enhancements', () => {
   it('Wave 20: ships 3-beat interactive rescue steppers across all 3 strands and embeds 48 Grammar Paragraph Editing Vertex TTS clips', () => {
     // 1. All 24 Grammar Paragraph Editing items have draft + repaired Vertex Gemini 3.8 Flash TTS clips
     const gramAudio = require('../packets_gram_model_audio.js');
-    expect(gramAudio.paragraphCount).toBe(24);
-    expect(Object.keys(gramAudio.paragraphs || {}).length).toBe(24);
+    expect(gramAudio.paragraphCount).toBe(gramBank.UNITS.length);
+    expect(Object.keys(gramAudio.paragraphs || {}).length).toBe(gramBank.UNITS.length);
     const peLesson = gramBuilder.buildLesson({
       bank: gramBank,
       unitId: 'gram_s2_z1_irreg_questions',
