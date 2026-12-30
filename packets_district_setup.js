@@ -2176,6 +2176,95 @@
     ].join('\n');
   }
 
+  function validateHttpsBookmarkBase(raw) {
+    var trimmed = String(raw || '').trim();
+    if (!trimmed) {
+      return { ok: true, baseUrl: 'https://alloflow.dev/', origin: 'https://alloflow.dev', defaulted: true };
+    }
+    if (SECRET_LEAK_RE.test(trimmed)) {
+      return { ok: false, error: 'Refused: never paste private keys or secrets into the Chromebook bookmark origin.' };
+    }
+    if (/^\s*(?:javascript|data|vbscript|file):/i.test(trimmed)) {
+      return { ok: false, error: 'Unsafe URL scheme rejected. Enter a valid https:// origin (for example: https://packets.school.k12.us).' };
+    }
+    var parsed = null;
+    try { parsed = new URL(trimmed); } catch (_) { parsed = null; }
+    if (!parsed) {
+      return { ok: false, error: 'Invalid URL. Enter a valid https:// origin (for example: https://packets.school.k12.us).' };
+    }
+    if (parsed.protocol !== 'https:') {
+      return { ok: false, error: 'Chromebook ManagedBookmarks require https:// (http:// and non-HTTPS schemes are rejected).' };
+    }
+    if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+      return { ok: false, error: 'Enter a clean https:// origin or path without credentials, query strings, or hash fragments.' };
+    }
+    var cleanPath = parsed.pathname.replace(/\/+$/, '');
+    var baseUrl = parsed.origin + (cleanPath ? (cleanPath + '/') : '/');
+    return { ok: true, baseUrl: baseUrl, origin: parsed.origin, defaulted: false };
+  }
+
+  function buildChromebookFleetPolicy(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var urlCheck = validateHttpsBookmarkBase(o.origin);
+    if (!urlCheck.ok) return { ok: false, error: urlCheck.error };
+
+    var districtRaw = String(o.districtName || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 100);
+    if (SECRET_LEAK_RE.test(districtRaw)) districtRaw = 'School District';
+    var districtName = districtRaw || 'District';
+    var hostingPath = o.hostingPath === 'offline' || o.hostingPath === 'class_mailbox' || o.hostingPath === 'self_hosted'
+      ? o.hostingPath
+      : 'apps_script';
+
+    var managedBookmarks = [
+      { toplevel_name: districtName + ' Reading Packets' },
+      { name: 'Guided Reading Pathway (Students)', url: urlCheck.baseUrl + 'packets-pathway.html' },
+      { name: 'District Progress Console (Staff)', url: urlCheck.baseUrl + 'packets-district-console.html' },
+      { name: 'Add Up Results (Teachers)', url: urlCheck.baseUrl + 'packets-results.html' },
+      { name: 'AlloFlow Packets Home', url: urlCheck.baseUrl + 'packets.html' }
+    ];
+
+    var allowlist = [urlCheck.origin];
+    var allowlistNote = 'Host origin ONLY (100% air-gapped offline local mode). Zero third-party analytics, ads, CDNs, or AI/LLM domains.';
+    if (hostingPath === 'apps_script' || hostingPath === 'class_mailbox') {
+      allowlist.push('https://script.google.com', 'https://script.googleusercontent.com');
+      allowlistNote = 'Minimal Google Workspace allowlist only (static host + Apps Script). Zero third-party analytics, ads, CDNs, or AI/LLM domains.';
+    } else if (hostingPath === 'self_hosted') {
+      allowlistNote = 'District-hosted static origin (plus your internal HTTPS Docker Hub origin if hosted separately). Zero third-party analytics, ads, CDNs, or AI/LLM domains.';
+    }
+
+    var policySpec = {
+      kind: 'alloflow-chromebook-rollout-policy/1',
+      version: 1,
+      districtName: districtName,
+      hostingPath: hostingPath,
+      hostOrigin: urlCheck.origin,
+      ManagedBookmarks: managedBookmarks,
+      firewallAllowlist: allowlist,
+      privacyNote: allowlistNote
+    };
+
+    var bookmarksJson = JSON.stringify(managedBookmarks, null, 2) + '\n';
+    var policySpecJson = JSON.stringify(policySpec, null, 2) + '\n';
+    if (SECRET_LEAK_RE.test(policySpecJson)) {
+      return { ok: false, error: 'Refused to emit Chromebook policy: detected secret material.' };
+    }
+
+    return {
+      ok: true,
+      slug: slugify(districtName),
+      filename: slugify(districtName) + '-chromebook-rollout-policy.json',
+      origin: urlCheck.origin,
+      baseUrl: urlCheck.baseUrl,
+      hostingPath: hostingPath,
+      managedBookmarks: managedBookmarks,
+      bookmarksJson: bookmarksJson,
+      firewallAllowlist: allowlist,
+      allowlistNote: allowlistNote,
+      policySpec: policySpec,
+      policySpecJson: policySpecJson
+    };
+  }
+
   var FAMILY_NOTICE_I18N = {
     en: {
       dir: 'ltr',
@@ -3382,6 +3471,83 @@
       });
     }
 
+    function refreshChromebookFleetPolicy() {
+      var originVal = $('ds-chromebook-origin') ? $('ds-chromebook-origin').value : '';
+      var distVal = ($('ds-gws-district-name') && $('ds-gws-district-name').value.trim()) || ($('ds-name') && $('ds-name').value.trim()) || '';
+      var pathVal = ($('ds-gws-hosting-path') && $('ds-gws-hosting-path').value) || 'apps_script';
+      var pol = buildChromebookFleetPolicy({ origin: originVal, districtName: distVal, hostingPath: pathVal });
+      var box = $('ds-chromebook-bookmarks-json');
+      var list = $('ds-chromebook-allowlist');
+      var st = $('ds-chromebook-status');
+      if (!pol.ok) {
+        if (box) box.value = '';
+        if (list) list.replaceChildren();
+        if ($('ds-copy-chromebook-bookmarks')) $('ds-copy-chromebook-bookmarks').disabled = true;
+        if ($('ds-download-chromebook-policy')) $('ds-download-chromebook-policy').disabled = true;
+        if (st) {
+          st.classList.add('ds-err');
+          st.textContent = pol.error;
+        }
+        return pol;
+      }
+      if (box) box.value = pol.bookmarksJson;
+      if ($('ds-copy-chromebook-bookmarks')) $('ds-copy-chromebook-bookmarks').disabled = false;
+      if ($('ds-download-chromebook-policy')) $('ds-download-chromebook-policy').disabled = false;
+      if (list) {
+        list.replaceChildren();
+        var liHosts = doc.createElement('li');
+        liHosts.className = 'ds-pf-item ds-pf-pass';
+        var stHosts = doc.createElement('strong');
+        stHosts.textContent = 'Minimal Firewall Allowlist: ';
+        liHosts.appendChild(stHosts);
+        liHosts.appendChild(doc.createTextNode(pol.firewallAllowlist.join(', ')));
+        list.appendChild(liHosts);
+
+        var liNote = doc.createElement('li');
+        liNote.className = 'ds-pf-item ds-pf-pass';
+        var stNote = doc.createElement('strong');
+        stNote.textContent = 'Zero Third-Party Egress: ';
+        liNote.appendChild(stNote);
+        liNote.appendChild(doc.createTextNode(pol.allowlistNote));
+        list.appendChild(liNote);
+      }
+      if (st && st.classList.contains('ds-err')) {
+        st.classList.remove('ds-err');
+        st.textContent = '';
+      }
+      return pol;
+    }
+
+    ['ds-chromebook-origin', 'ds-gws-district-name', 'ds-name'].forEach(function (id) {
+      if ($(id)) $(id).addEventListener('input', refreshChromebookFleetPolicy);
+    });
+    if ($('ds-gws-hosting-path')) {
+      $('ds-gws-hosting-path').addEventListener('change', refreshChromebookFleetPolicy);
+    }
+    if ($('ds-copy-chromebook-bookmarks')) {
+      $('ds-copy-chromebook-bookmarks').addEventListener('click', function () {
+        var pol = refreshChromebookFleetPolicy();
+        if (!pol || !pol.ok) return;
+        copyTextOffline(
+          pol.bookmarksJson,
+          function () { if ($('ds-chromebook-status')) { $('ds-chromebook-status').classList.remove('ds-err'); $('ds-chromebook-status').textContent = 'Copied Chrome ManagedBookmarks JSON for Google Admin Console.'; } },
+          function () { if ($('ds-chromebook-status')) $('ds-chromebook-status').textContent = 'Select and copy the ManagedBookmarks JSON above.'; }
+        );
+      });
+    }
+    if ($('ds-download-chromebook-policy')) {
+      $('ds-download-chromebook-policy').addEventListener('click', function () {
+        var pol = refreshChromebookFleetPolicy();
+        if (!pol || !pol.ok) return;
+        triggerDownload(doc, win, pol.filename, pol.policySpecJson, 'application/json;charset=utf-8');
+        if ($('ds-chromebook-status')) {
+          $('ds-chromebook-status').classList.remove('ds-err');
+          $('ds-chromebook-status').textContent = 'Downloaded ' + pol.filename + ' (ManagedBookmarks + minimal firewall allowlist).';
+        }
+      });
+    }
+    refreshChromebookFleetPolicy();
+
     if ($('ds-download-oneroster-kit')) {
       $('ds-download-oneroster-kit').addEventListener('click', function () {
         var distInput = ($('ds-gws-district-name') && $('ds-gws-district-name').value.trim()) || ($('ds-name') && $('ds-name').value.trim()) || '';
@@ -3501,6 +3667,12 @@
     });
 
     win.addEventListener('pagehide', function () { generatedRecovery = null; });
+
+    win.addEventListener('pagehide', function () {
+      generatedRecovery = null;
+      clearGeneratedWorkspaceTokens(false);
+      clearPreflightValidator(false);
+    });
     refresh();
   }
 
@@ -3541,6 +3713,7 @@
     formatAppsScriptManifestJson: formatAppsScriptManifestJson,
     validateWorkspaceDeploymentPreflight: validateWorkspaceDeploymentPreflight,
     formatStaffRolloutQuickStartHtml: formatStaffRolloutQuickStartHtml,
+    buildChromebookFleetPolicy: buildChromebookFleetPolicy,
     formatFamilyPrivacyNoticeHtml: formatFamilyPrivacyNoticeHtml,
     slugify: slugify,
     mount: mount

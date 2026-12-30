@@ -373,6 +373,23 @@
       <p id="ds-preflight-status" class="hint" role="status" aria-live="polite"></p>
       <ul id="ds-preflight-report" class="ds-preflight-list" hidden aria-label="Deployment and token preflight findings"></ul>
 
+      <h3>Chromebook Fleet Deployment (Google Admin Console Managed Bookmarks &amp; Allowlist)</h3>
+      <p class="sheet-intro">Generate valid Chrome Enterprise <strong>ManagedBookmarks</strong> policy JSON and a minimal firewall allowlist for your Chromebook OU (<strong>Devices → Chrome → Settings → Users &amp; browsers → Managed bookmarks</strong>). Zero third-party analytics, ads, CDNs, or AI/LLM domains.</p>
+      <div class="field">
+        <label for="ds-chromebook-origin">Hosted Packets HTTPS origin for Chromebook bookmarks (defaults to <code>https://alloflow.dev</code>)</label>
+        <input type="text" id="ds-chromebook-origin" maxlength="256" autocomplete="off" spellcheck="false" placeholder="https://alloflow.dev">
+      </div>
+      <div class="field">
+        <label for="ds-chromebook-bookmarks-json">Chrome Enterprise <code>ManagedBookmarks</code> policy JSON (paste into Google Admin Console)</label>
+        <textarea id="ds-chromebook-bookmarks-json" class="ds-code-box" rows="11" readonly spellcheck="false"></textarea>
+      </div>
+      <ul id="ds-chromebook-allowlist" class="ds-preflight-list" aria-label="Minimal Chromebook firewall and content filter allowlist"></ul>
+      <div class="actions">
+        <button type="button" class="btn" id="ds-copy-chromebook-bookmarks">Copy ManagedBookmarks JSON</button>
+        <button type="button" class="btn" id="ds-download-chromebook-policy">Download Chromebook Rollout Spec (.json)</button>
+      </div>
+      <p id="ds-chromebook-status" class="hint" role="status" aria-live="polite"></p>
+
       <h3>OneRoster v1.1 Starter Templates, IT Privacy Brief, Staff Rollout &amp; Family Notice</h3>
       <p class="sheet-intro">Download ready-to-edit pseudonymous OneRoster v1.1 CSV templates for <code>packets-district-console.html</code>, a 1-page printable FERPA / COPPA / DPA Architecture Brief, a 1-page Staff Rollout Quick-Start Card, or a 7-language Family Privacy &amp; Reading Program Notice tailored to your district (contains zero tokens or secrets).</p>
       <div class="field">
