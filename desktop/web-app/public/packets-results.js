@@ -3161,6 +3161,34 @@
     });
     return link;
   }
+  function storyTrailReteachLink(sessions, scope) {
+    if (!reader || typeof reader.buildStoryTrailReteachDraft !== 'function') return null;
+    var draft = reader.buildStoryTrailReteachDraft(sessions);
+    if (!draft || !Array.isArray(draft.words) || !draft.words.length) return null;
+    var wordsParam = draft.subject === 'vocab' ? draft.words.join('\n') : draft.words.join(', ');
+    var fallbackHref = 'packets-story-trail.html#subject=' + encodeURIComponent(draft.subject)
+      + '&title=' + encodeURIComponent(draft.title)
+      + '&seed=' + encodeURIComponent(draft.seed)
+      + '&words=' + encodeURIComponent(wordsParam)
+      + '&rate=0.8&classic=1';
+    var label = (scope === 'group' ? 'Reteach in Story Trail (group · ' : 'Reteach in Story Trail (') + draft.words.length + (draft.words.length === 1 ? ' item)' : ' items)');
+    var link = navButton(label, fallbackHref);
+    link.setAttribute('data-st-reteach', '1');
+    link.setAttribute('data-st-reteach-scope', scope === 'group' ? 'group' : 'learner');
+    link.setAttribute('data-st-reteach-subject', draft.subject);
+    link.addEventListener('click', function (ev) {
+      if (link.getAttribute('data-plain-link') === '1') return;
+      var handoff = window.AlloPacketHandoff;
+      if (!handoff || typeof handoff.redirectDraft !== 'function') return;
+      ev.preventDefault();
+      try {
+        Promise.resolve(handoff.redirectDraft(draft, 'packets-story-trail.html', true)).then(function () {
+          say('Opened Reteach in Story Trail (' + draft.words.length + (draft.words.length === 1 ? ' item' : ' items') + ', guided audio defaults).');
+        }, function () { openAsPlainLink(link); });
+      } catch (_) { openAsPlainLink(link); }
+    });
+    return link;
+  }
   function newTabHint() { return el('p', 'hint new-tab-hint no-print', 'These buttons open the maker in a new tab. This page stays open as it is.'); }
   function nextPracticeCard(links) {
     if (!links || !links.length) return null;
@@ -3359,7 +3387,17 @@
     });
 
     if (!list.length) {
-      host.hidden = true;
+      var soloStorySessions = [];
+      activeLearners.forEach(function (lrn) {
+        if (lrn && Array.isArray(lrn.sessions)) lrn.sessions.forEach(function (sess) { soloStorySessions.push(sess); });
+      });
+      var soloStoryBtn = storyTrailReteachLink(soloStorySessions, 'group');
+      if (soloStoryBtn) {
+        host.hidden = false;
+        add(host, nextPracticeCard([soloStoryBtn]));
+      } else {
+        host.hidden = true;
+      }
       return;
     }
 
@@ -3572,6 +3610,12 @@
       groupLinks.push(navButton('Practice group missed items in Choice, Sort & Write', 'packets-choice.html' + (grpChoiceLearners.length ? ('#learners=' + encodeURIComponent(grpChoiceLearners.join(',')) + '&from=results') : '#from=results')));
       groupLinks.push(navButton('Open K–12 Structured Writing Studio', 'packets-choice.html#mode=writing' + grpChoiceQ));
     }
+    var groupStorySessions = [];
+    activeLearners.forEach(function (lrn) {
+      if (lrn && Array.isArray(lrn.sessions)) lrn.sessions.forEach(function (sess) { groupStorySessions.push(sess); });
+    });
+    var grpStoryTrailBtn = storyTrailReteachLink(groupStorySessions, 'group');
+    if (grpStoryTrailBtn) groupLinks.push(grpStoryTrailBtn);
     function buildGroupTriageLink(huddleRepArg) {
       function triageActivityForStation(stKey) {
         var k = String(stKey || '').toLowerCase();
@@ -11829,6 +11873,8 @@
       learnerLinks.push(navButton('Practice missed items in Choice, Sort & Write', 'packets-choice.html' + (lrnChoiceCode ? ('#learners=' + encodeURIComponent(learner.label) + '&from=results') : '#from=results')));
       learnerLinks.push(navButton('Open K–12 Structured Writing Studio', 'packets-choice.html#mode=writing' + lrnChoiceCode + '&from=results'));
     }
+    var lrnStoryTrailBtn = storyTrailReteachLink(learner.sessions, 'learner');
+    if (lrnStoryTrailBtn) learnerLinks.push(lrnStoryTrailBtn);
     var learnerFollowup = (followupKit && typeof followupKit.analyzeFollowup === 'function')
       ? followupKit.analyzeFollowup({ scope: 'student', learner: learner }, { reader: reader, goals: state.goals, canonKey: canonKey })
       : null;

@@ -1044,11 +1044,13 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const { window } = dom;
     window.AlloPacketStoryTrailVoices = kokoroBank;
     const played = [];
+    const audioInstances = [];
     window.Audio = function (src) {
       this.src = src;
       this.pause = () => {};
-      this.addEventListener = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
       this.play = () => { played.push(src); return Promise.resolve(); };
+      audioInstances.push(this);
     };
     window.eval(engineSrc);
 
@@ -1067,8 +1069,12 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(clueBtn.textContent).not.toContain(firstTrial.clueWord);
     expect(clueBtn.textContent).not.toContain(firstTrial.target);
     clueBtn.click();
-    expect(played[0]).toBe(kokoroBank.words[firstTrial.clueWord]);
+    expect(played[0]).toBe(kokoroBank.cues.st_bridge_listen);
     expect(played[0]).not.toBe(kokoroBank.words[firstTrial.target]);
+    // Completing the bridge cue advances to the clueWord (never target word!)
+    audioInstances[audioInstances.length - 1]._end();
+    expect(played[1]).toBe(kokoroBank.words[firstTrial.clueWord]);
+    expect(played[1]).not.toBe(kokoroBank.words[firstTrial.target]);
 
     // Solving reveals clickable Elkonin phoneme tiles + Hear word button
     const rightBtn = [...host.querySelectorAll('[data-st-choice]')].find((b) => b.getAttribute('data-st-choice') === firstTrial.target);
@@ -1092,7 +1098,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
   it('M16: covers 100% of phonemes across 136 words, adds blend wave, fixes solved-card layout, enriches SVGs, and adds audio hotkeys + teacher coverage note', () => {
     const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
-    expect(Object.keys(kokoroBank.cues).length).toBe(30);
+    expect(Object.keys(kokoroBank.cues).length).toBe(47);
     ['fb_excellent', 'fb_perfect', 'fb_super', 'fb_terrific', 'fb_wow', 'fb_almost', 'fb_try_again_listen', 'inst_blending'].forEach((ck) => {
       expect(kokoroBank.cues[ck], 'missing cue ' + ck).toBeTruthy();
     });
@@ -1175,17 +1181,19 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const { window } = dom;
     window.AlloPacketStoryTrailVoices = kokoroBank;
     const played = [];
+    const audioInstances = [];
     window.Audio = function (src) {
       this.src = src;
       this.pause = () => {};
-      this.addEventListener = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
       this.play = () => { played.push(src); return Promise.resolve(); };
+      audioInstances.push(this);
     };
     window.eval(read('packets_di_example_builder.js'));
     window.eval(read('packets_story_trail.js'));
     const api = window.AlloPacketStoryTrail;
 
-    // 1. Vocab train must NEVER render Hear word (target spoiler!) — only Hear direction (di_vocab_context)
+    // 1. Vocab train must NEVER render Hear word (target spoiler!) — only Hear direction (st_dir_vocab_word) + Hear meaning
     const vHost = window.document.getElementById('v17');
     const vCtrl = api.mountStoryTrail(vHost, {
       initialConfig: { subject: 'vocab', stop1: 'train', stop2: 'garden', words: api.DEFAULT_VOCAB_ENTRIES, seed: 'm17-vocab' }
@@ -1195,7 +1203,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const dirBtn = vHost.querySelector('[data-st-read-clue="1"]');
     expect(dirBtn).toBeTruthy();
     dirBtn.click();
-    expect(played[0]).toBe(kokoroBank.cues.di_vocab_context);
+    expect(played[0]).toBe(kokoroBank.cues.st_dir_vocab_word);
 
     // 2. Phonics lantern enables Hear word (orthographic dictation while ___ hides missing letters) + Hear direction
     const pHost = window.document.getElementById('p17');
@@ -1226,7 +1234,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     lWordBtn.click();
     expect(played[played.length - 1]).toBe(kokoroBank.words[lanternTrial.word]);
     lDirBtn.click();
-    expect(played[played.length - 1]).toBe(kokoroBank.cues.di_spelling_listen);
+    expect(played[played.length - 1]).toBe(kokoroBank.cues.st_dir_missing_letter);
 
     // 3. Interactive talking Cottage Word Wall & Craft Album jump-to-room
     api.saveCottageState(window, {
@@ -1388,11 +1396,13 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const { window } = dom;
     window.AlloPacketStoryTrailVoices = kokoroBank;
     const played = [];
+    const audioInstances = [];
     window.Audio = function (src) {
       this.src = src;
       this.pause = () => {};
-      this.addEventListener = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
       this.play = () => { played.push(src); return Promise.resolve(); };
+      audioInstances.push(this);
     };
     window.eval(read('packets_di_example_builder.js'));
     window.eval(read('packets_story_trail.js'));
@@ -1539,8 +1549,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
   it('M26: adds 30 Gemini vocab definition/example clips, interactive room companion, interlude scene preview, and reactive pop animations', () => {
     const kokoroBank = require(path.join(ROOT, 'packets_story_trail_kokoro_bank.js'));
     const audioRe = /^data:audio\/(?:wav|x-wav|wave|mpeg|mp3|ogg|webm)(?:;[a-z0-9.=+-]+)?;base64,[A-Za-z0-9+/=]+$/i;
-    expect(Object.keys(kokoroBank.vocabDefs || {})).toHaveLength(15);
-    expect(Object.keys(kokoroBank.vocabExamples || {})).toHaveLength(15);
+    expect(Object.keys(kokoroBank.vocabDefs || {})).toHaveLength(39);
+    expect(Object.keys(kokoroBank.vocabExamples || {})).toHaveLength(39);
     Object.values(kokoroBank.vocabDefs).forEach((u) => expect(u).toMatch(audioRe));
     Object.values(kokoroBank.vocabExamples).forEach((u) => expect(u).toMatch(audioRe));
 
@@ -1548,11 +1558,13 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const { window } = dom;
     window.AlloPacketStoryTrailVoices = kokoroBank;
     const played = [];
+    const audioInstances = [];
     window.Audio = function (src) {
       this.src = src;
       this.pause = () => {};
-      this.addEventListener = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
       this.play = () => { played.push(src); return Promise.resolve(); };
+      audioInstances.push(this);
     };
     window.eval(read('packets_di_example_builder.js'));
     window.eval(read('packets_story_trail.js'));
@@ -1609,8 +1621,8 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(hostA.querySelector('[data-st-scene-bg="garden"]')).toBeTruthy();
     expect(interlude.querySelector('[data-st-visitor-svg]')).toBeTruthy();
 
-    // 5. Words without recorded def/ex clips (e.g. predator) do NOT show Hear meaning / Hear example
-    const noAudioEntries = api.DEFAULT_VOCAB_ENTRIES.filter((e) => e.word !== 'habitat');
+    // 5. Custom words without recorded def/ex clips do NOT show Hear meaning / Hear example
+    const noAudioEntries = 'quasar | a very bright distant galaxy center | Astronomers spotted a ___ far away.\nnebula | a giant cloud of dust and gas in space | The telescope imaged a glowing ___.';
     const hostB = window.document.getElementById('m26b');
     const ctrlB = api.mountStoryTrail(hostB, {
       initialConfig: { subject: 'vocab', stop1: 'train', stop2: 'garden', words: noAudioEntries, seed: 'm26-noclip' }
@@ -1641,11 +1653,13 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const { window } = dom;
     window.AlloPacketStoryTrailVoices = kokoroBank;
     const played = [];
+    const audioInstances = [];
     window.Audio = function (src) {
       this.src = src;
       this.pause = () => {};
-      this.addEventListener = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
       this.play = () => { played.push(src); return Promise.resolve(); };
+      audioInstances.push(this);
     };
     window.eval(read('packets_di_example_builder.js'));
     window.eval(read('packets_story_trail.js'));
@@ -1880,11 +1894,13 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const { window } = dom;
     window.AlloPacketStoryTrailVoices = kokoroBank;
     const played = [];
+    const audioInstances = [];
     window.Audio = function (src) {
       this.src = src;
       this.pause = () => {};
-      this.addEventListener = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
       this.play = () => { played.push(src); return Promise.resolve(); };
+      audioInstances.push(this);
     };
     window.eval(read('packets_di_example_builder.js'));
     window.eval(read('packets_story_trail.js'));
@@ -2017,11 +2033,13 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const { window } = dom;
     window.AlloPacketStoryTrailVoices = kokoroBank;
     const played = [];
+    const audioInstances = [];
     window.Audio = function (src) {
       this.src = src;
       this.pause = () => {};
-      this.addEventListener = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
       this.play = () => { played.push(src); return Promise.resolve(); };
+      audioInstances.push(this);
     };
     window.eval(read('packets_di_example_builder.js'));
     window.eval(engineSrc);
@@ -2210,11 +2228,13 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const { window } = dom;
     window.AlloPacketStoryTrailVoices = kokoroBank;
     const played = [];
+    const audioInstances = [];
     window.Audio = function (src) {
       this.src = src;
       this.pause = () => {};
-      this.addEventListener = () => {};
+      this.addEventListener = (ev, fn) => { if (ev === 'ended') this._end = fn; };
       this.play = () => { played.push(src); return Promise.resolve(); };
+      audioInstances.push(this);
     };
     window.eval(read('packets_di_example_builder.js'));
     window.eval(read('packets_story_trail.js'));
@@ -4351,7 +4371,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const api = window.AlloPacketStoryTrail;
     const doc = window.document;
 
-    expect(doc.querySelectorAll('[data-st-preset]')).toHaveLength(57);
+    expect(doc.querySelectorAll('[data-st-preset]')).toHaveLength(59);
 
     doc.querySelector('[data-st-preset="doubles"]').click();
     expect(doc.getElementById('st-teacher-status').textContent).toContain('Doubles & Near-Doubles');
@@ -4649,7 +4669,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     findInp.dispatchEvent(esc1);
     expect(esc1.defaultPrevented).toBe(true);
     expect(findInp.value).toBe('');
-    expect(doc.querySelectorAll('[data-st-preset]:not([hidden])')).toHaveLength(57);
+    expect(doc.querySelectorAll('[data-st-preset]:not([hidden])')).toHaveLength(59);
     const esc2 = new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
     findInp.dispatchEvent(esc2);
     expect(esc2.defaultPrevented).toBe(false);
@@ -5029,7 +5049,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     // 1. 3 new balanced Vocab presets (51 total, 8/8 Kokoro, unique transfer prompts)
     const buttons = [...doc.querySelectorAll('[data-st-preset]')];
-    expect(buttons).toHaveLength(57);
+    expect(buttons).toHaveLength(59);
     const transferPrompts = new Set();
     for (const btn of buttons) {
       btn.click();
@@ -5037,7 +5057,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
       const run = api.createStoryRun({ subject: subj, words: doc.getElementById('st-words').value, seed: doc.getElementById('st-seed').value });
       transferPrompts.add(api.transferFor(run).prompt);
     }
-    expect(transferPrompts.size).toBe(57);
+    expect(transferPrompts.size).toBe(59);
 
     for (const [id, goalSnippet] of [
       ['communityVocab', 'landforms'],
@@ -5506,7 +5526,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const doc = window.document;
     const api = window.AlloPacketStoryTrail;
 
-    expect(doc.querySelectorAll('[data-st-preset]')).toHaveLength(57);
+    expect(doc.querySelectorAll('[data-st-preset]')).toHaveLength(59);
     for (const [id, snippet] of [
       ['compoundMore', 'sunflower'],
       ['twoSyllableEveryday', 'pencil']
@@ -6239,7 +6259,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     ctrl.destroy();
 
     // M137: 3 new zero-extra-shard presets (56 total, distinct answers, balanced dock bins, unique transfers)
-    expect(doc.querySelectorAll('[data-st-preset]')).toHaveLength(57);
+    expect(doc.querySelectorAll('[data-st-preset]')).toHaveLength(59);
     for (const [id, subj, snippet] of [
       ['blendMinimalPairs', 'phonics', 'minimal pair'],
       ['factFamilies20', 'math', 'fact family'],
@@ -6270,7 +6290,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const api = window.AlloPacketStoryTrail;
 
     // M140: Multiply & Divide Inverse Pairs preset
-    expect(doc.querySelectorAll('[data-st-preset]')).toHaveLength(57);
+    expect(doc.querySelectorAll('[data-st-preset]')).toHaveLength(59);
     doc.querySelector('[data-st-preset="multDivInverse"]').click();
     const run = api.createStoryRun({ subject: 'math', words: doc.getElementById('st-words').value, seed: 'm140', route: 'classic' });
     expect(run.words).toHaveLength(8);
@@ -7163,7 +7183,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
 
     // Embedded standalone student CSS also includes the M188 @media print Warm Dusk reset
     const saHtml = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, shop', seed: 'm188', title: 'Print Dusk' });
-    expect(saHtml).toContain('.st-shell[data-st-dusk="1"] { --st-bg: #fff;');
+    expect(saHtml).toMatch(/\.st-shell\[data-st-dusk="1"\]\s*\{\s*--st-bg:\s*#fff;/);
   });
 
   it('M190–M192: preserves QR SVG scannability in forced-colors, keeps Roster seeds/routes unwrapped, and elevates Warm Dusk focus-visible/focus-within rings', () => {
@@ -7379,7 +7399,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     expect(html).toContain('name="referrer" content="no-referrer"');
     expect(html).toContain('forced-colors: active');
     expect(html).not.toContain('speechSynthesis');
-    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-shared-sound strong { color: #182923; background: #f5cb6e;');
+    expect(html).toMatch(/\.st-shell\[data-st-dusk="1"\] \.st-shared-sound strong\s*\{\s*color:\s*#182923;\s*background:\s*#f5cb6e;/);
     expect(html).toContain('.st-shell[data-st-dusk="1"] .st-word-chip[aria-pressed="true"]');
   });
 
@@ -7396,7 +7416,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     // Synced standalone student HTML carries the exact Warm Dusk @media print protections too
     const api = require('../packets_story_trail.js');
     const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip, rain, train', listening: 'read1', soundBook: 'train' });
-    expect(html).toContain('.st-sa-keys, .st-audio-btn');
+    expect(html).toMatch(/\.st-sa-keys,\s*\.st-audio-btn/);
     expect(html).toContain('.st-companion-greet-btn');
     expect(html).toContain('.st-shell[data-st-dusk="1"] .st-progress-bar');
   });
@@ -7568,7 +7588,7 @@ describe("Wordwright's Cottage & Story Trail (Milestones 1–6)", () => {
     const api = require('../packets_story_trail.js');
     const html = api.buildStandaloneStoryTrailHtml({ subject: 'phonics', words: 'ship, chip, bake, bike' });
     expect(html).toContain('color-scheme: dark;');
-    expect(html).toContain('.st-shell[data-st-dusk="1"] .st-retry-pair span { border-color: #7cc9b4;');
+    expect(html).toMatch(/\.st-shell\[data-st-dusk="1"\] \.st-retry-pair span\s*\{\s*border-color:\s*#7cc9b4;/);
   });
 
   it('M238–M241: deduplicates vocab Need-a-hint scaffold, adds syllable & word-parts cues to Family Card, and keeps Warm Dusk disabled controls & forced-colors transfer borders crisp', () => {

@@ -21,6 +21,11 @@ const SHARD_DIR = path.join(ROOT, 'word_audio_shards');
 const PHONEMES_FILE = path.join(ROOT, 'audio_bank', 'phonemes.json');
 const INSTRUCTIONS_FILE = path.join(ROOT, 'audio_bank', 'instructions.json');
 const DI_BANK_FILE = path.join(ROOT, 'audio_bank_di_teach.json');
+const STATIC_CUES_FILE = path.join(__dirname, 'story_trail_static_cues_en.json');
+const COMPANION_CLIPS_FILE = path.join(__dirname, 'story_trail_companion_en.json');
+const BIOME_NOTES_FILE = path.join(__dirname, 'story_trail_biome_notes_en.json');
+const READ4_9_FILE = path.join(__dirname, 'story_trail_read4_9_en.json');
+const VOCAB_EXTRA_FILE = path.join(__dirname, 'story_trail_vocab_extra_en.json');
 const OUT_FILE = path.join(ROOT, 'packets_story_trail_kokoro_bank.js');
 const dictionary = require('../word_sounds_phonemes_en.js');
 const syllableTable = require('../syllable_table_en.js');
@@ -717,6 +722,56 @@ function buildPayload() {
     }
   });
 
+  const rawStaticCues = readJson(STATIC_CUES_FILE);
+  const staticClips = rawStaticCues && rawStaticCues.clips && typeof rawStaticCues.clips === 'object' ? rawStaticCues.clips : {};
+  Object.keys(staticClips).sort().forEach((k) => {
+    if (isAudioUri(staticClips[k])) {
+      cues[k] = staticClips[k].trim();
+      cueVoices[k] = 'Gemini Aoede';
+    } else {
+      missingCues.push(k);
+    }
+  });
+
+  const rawCompanion = readJson(COMPANION_CLIPS_FILE);
+  const rawCompanionClips = rawCompanion && rawCompanion.clips && typeof rawCompanion.clips === 'object' ? rawCompanion.clips : {};
+  const companion = {};
+  const missingCompanion = [];
+  Object.keys(rawCompanionClips).sort().forEach((k) => {
+    if (isAudioUri(rawCompanionClips[k])) {
+      companion[k] = rawCompanionClips[k].trim();
+    } else {
+      missingCompanion.push(k);
+    }
+  });
+  const rawBiome = readJson(BIOME_NOTES_FILE);
+  const rawBiomeClips = rawBiome && rawBiome.clips && typeof rawBiome.clips === 'object' ? rawBiome.clips : {};
+  Object.keys(rawBiomeClips).sort().forEach((k) => {
+    if (isAudioUri(rawBiomeClips[k])) {
+      companion[k] = rawBiomeClips[k].trim();
+    } else {
+      missingCompanion.push(k);
+    }
+  });
+
+  const rawRead49 = readJson(READ4_9_FILE);
+  const rawPassages = rawRead49 && rawRead49.passages && typeof rawRead49.passages === 'object' ? rawRead49.passages : {};
+  const listeningExt = {};
+  const missingRead49 = [];
+  for (let ri = 4; ri <= 9; ri++) {
+    const pid = 'read' + ri;
+    const entry = rawPassages[pid];
+    if (!entry || !Array.isArray(entry.clips) || !entry.clips.length || !entry.clips.every(isAudioUri)) {
+      missingRead49.push(pid);
+      continue;
+    }
+    listeningExt[pid] = {
+      clips: entry.clips.map((u) => u.trim()),
+      marks: Array.isArray(entry.marks) ? entry.marks : [],
+      durationsMs: Array.isArray(entry.durationsMs) ? entry.durationsMs : [],
+    };
+  }
+
   const vocabDefs = {};
   const vocabExamples = {};
   const missingVocab = [];
@@ -727,6 +782,18 @@ function buildPayload() {
     else missingVocab.push(pair.def);
     if (isAudioUri(diDirs[pair.ex])) vocabExamples[word] = diDirs[pair.ex].trim();
     else missingVocab.push(pair.ex);
+  });
+
+  const rawVocabExtra = readJson(VOCAB_EXTRA_FILE);
+  const extraDefs = rawVocabExtra && rawVocabExtra.vocabDefs && typeof rawVocabExtra.vocabDefs === 'object' ? rawVocabExtra.vocabDefs : {};
+  const extraExs = rawVocabExtra && rawVocabExtra.vocabExamples && typeof rawVocabExtra.vocabExamples === 'object' ? rawVocabExtra.vocabExamples : {};
+  Object.keys(extraDefs).sort().forEach((word) => {
+    if (isAudioUri(extraDefs[word])) vocabDefs[word] = extraDefs[word].trim();
+    else missingVocab.push('extra_def:' + word);
+  });
+  Object.keys(extraExs).sort().forEach((word) => {
+    if (isAudioUri(extraExs[word])) vocabExamples[word] = extraExs[word].trim();
+    else missingVocab.push('extra_ex:' + word);
   });
 
   const wordSentences = {};
@@ -752,6 +819,12 @@ function buildPayload() {
   }
   if (missingCues.length) {
     throw new Error('Missing pre-recorded cue clips: ' + missingCues.join(', '));
+  }
+  if (missingCompanion.length || !Object.keys(companion).length) {
+    throw new Error('Missing pre-recorded companion clips: ' + (missingCompanion.join(', ') || 'empty'));
+  }
+  if (missingRead49.length) {
+    throw new Error('Missing pre-recorded read4-9 clips: ' + missingRead49.join(', '));
   }
   if (missingVocab.length) {
     throw new Error('Missing pre-recorded vocab clips: ' + missingVocab.join(', '));
@@ -779,11 +852,13 @@ function buildPayload() {
       syllables,
       wordVoices: { replaying: 'Gemini Aoede', ...glideEdits },
       cues,
+      companion,
       vocabDefs,
       vocabExamples,
       wordSentences,
       morphExplains,
       listening: library.clips,
+      listeningExt,
       ...readNarration(),
     },
     stats: {
@@ -796,6 +871,7 @@ function buildPayload() {
       guides: Object.keys(guides).length,
       syllables: Object.keys(syllables).length,
       cues: Object.keys(cues).length,
+      companion: Object.keys(companion).length,
       vocabDefs: Object.keys(vocabDefs).length,
       vocabExamples: Object.keys(vocabExamples).length,
       wordSentences: Object.keys(wordSentences).length,
@@ -812,11 +888,13 @@ function makeBundles(payload, primary, support) {
   const extra = {
     listening: { listening: payload.listening,
       listeningQuestions: payload.listeningQuestions, listeningQuestionsAt: payload.listeningQuestionsAt },
+    listening_ext: { listeningExt: payload.listeningExt },
     books: { books: payload.books, booksAt: payload.booksAt,
       questions: payload.questions, questionsAt: payload.questionsAt },
     harbor: { harbor: payload.harbor, harborAt: payload.harborAt },
     readback: { readback: payload.readback, readbackAt: payload.readbackAt },
     sounds: { guides: payload.guides, syllables: payload.syllables },
+    companion: { companion: payload.companion },
     examples: { wordSentences: payload.wordSentences, vocabDefs: payload.vocabDefs,
       vocabExamples: payload.vocabExamples, morphExplains: payload.morphExplains,
       moments: payload.moments, momentsAt: payload.momentsAt }

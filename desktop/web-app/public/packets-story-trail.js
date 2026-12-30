@@ -299,6 +299,18 @@
       subject: 'math',
       words: '3 × 4, 12 ÷ 3, 4 × 5, 20 ÷ 4, 6 × 6, 36 ÷ 6, 5 × 8, 40 ÷ 5',
       seed: 'mult-div-inv-1'
+    },
+    fractions: {
+      title: 'Fractions (1/2, 2/3, 3/4)',
+      subject: 'math',
+      words: '1/2, 2/3, 3/4, 1/4, 3/8, 5/6',
+      seed: 'fractions-1'
+    },
+    clocks: {
+      title: 'Clocks & half-hours (2:00, 6:30)',
+      subject: 'math',
+      words: '2:00, 6:30, 9:00, 12:00, 4:30, 7:30',
+      seed: 'clocks-1'
     }
   };
 
@@ -861,7 +873,9 @@
     var copyLinkBtn = document.getElementById('st-copy-link');
     var previewBody = document.getElementById('st-preview-body');
     var studentHtmlBtn = document.getElementById('st-export-student-html');
+    var trioExportBtn = document.getElementById('st-export-trio');
     var exportSummaryEl = document.getElementById('st-export-summary');
+    var preflightEl = document.getElementById('st-preflight-note');
     var postcardBtn = document.getElementById('st-export-postcard');
     var passportBtn = document.getElementById('st-export-passport');
     var worksheetBtn = document.getElementById('st-export-worksheet');
@@ -1052,6 +1066,7 @@
         var word = clipWord.value;
         delete imported.audioClips[word];
         updateWordCount();
+        updateExportSummary();
         clipNote.textContent = 'Removed the recording for “' + word + '”. Apply to update the trail.';
       });
       clipInput.addEventListener('change', function () {
@@ -1081,6 +1096,7 @@
             if (imported.subject !== subject) imported = { subject: subject, pictures: {}, audioClips: Object.create(null) };
             imported.audioClips[word] = uri;
             updateWordCount();
+            updateExportSummary();
             clipNote.textContent = 'Added “' + word + '”. Apply to use it here, or download the student file with your recording.';
           };
           check.src = uri;
@@ -2040,6 +2056,29 @@
         if (wordsEl && dWords) wordsEl.value = dWords;
         if (titleEl) titleEl.value = dTitle;
         if (seedEl && draft.seed) seedEl.value = String(draft.seed).slice(0, 40);
+        if (classicMechEl && typeof draft.classicMechanics === 'boolean') classicMechEl.checked = draft.classicMechanics;
+        var appliedUdl = [];
+        if (draft.defaultUdl && typeof draft.defaultUdl === 'object' && trail && typeof trail.setUdlPrefs === 'function') {
+          var udlPatch = {};
+          var dUdl = draft.defaultUdl;
+          if (typeof dUdl.readAloud === 'boolean') udlPatch.readAloud = dUdl.readAloud;
+          if (typeof dUdl.slowAudio === 'boolean') udlPatch.slowAudio = dUdl.slowAudio;
+          var dRate = Number(dUdl.audioRate);
+          if (dRate === 0.75 || dRate === 0.8 || dRate === 1 || dRate === 1.15) udlPatch.audioRate = dRate;
+          if (dUdl.readFont === 'sans' || dUdl.readFont === 'serif' || dUdl.readFont === 'friendly') udlPatch.readFont = dUdl.readFont;
+          if (typeof dUdl.largePrint === 'boolean') udlPatch.largePrint = dUdl.largePrint;
+          if (typeof dUdl.calm === 'boolean') udlPatch.calm = dUdl.calm;
+          if (typeof dUdl.textSpacing === 'boolean') udlPatch.textSpacing = dUdl.textSpacing;
+          if (typeof dUdl.reducedMotion === 'boolean') udlPatch.reducedMotion = dUdl.reducedMotion;
+          if (typeof dUdl.duskMode === 'boolean') udlPatch.duskMode = dUdl.duskMode;
+          if (typeof dUdl.autoAsk === 'boolean') udlPatch.autoAsk = dUdl.autoAsk;
+          if (typeof dUdl.sound === 'boolean') udlPatch.sound = dUdl.sound;
+          if (Object.keys(udlPatch).length) {
+            trail.setUdlPrefs(udlPatch);
+            if (typeof syncStep3UdlSelects === 'function') syncStep3UdlSelects();
+            appliedUdl = formatActiveUdlLabels(udlPatch);
+          }
+        }
         imported = api.lessonMedia({ subject: dSubj, words: dWords, pictures: draft.pictures, audioClips: draft.audioClips });
         imported.subject = dSubj;
         var pics = imported.pictures, auds = imported.audioClips;
@@ -2047,7 +2086,13 @@
         markStarter();
         renderPreviewStops(updatedRun);
         updateWordCount();
-        setStatus('Loaded "' + dTitle + '" (' + (Array.isArray(draft.words) ? draft.words.length : 0) + ' words, ' + Object.keys(pics).length + ' local picture(s), ' + Object.keys(auds).length + ' local audio clip(s)).');
+        updateExportSummary();
+        var itemCount = Array.isArray(draft.words) ? draft.words.length : api.lessonItems(dSubj, dWords).length;
+        var udlSuffix = appliedUdl.length ? (' · defaults: ' + appliedUdl.join(', ')) : '';
+        var mediaSuffix = (Object.keys(pics).length || Object.keys(auds).length)
+          ? (', ' + Object.keys(pics).length + ' local picture(s), ' + Object.keys(auds).length + ' local audio clip(s)')
+          : '';
+        setStatus('Loaded "' + dTitle + '" (' + itemCount + ' items' + mediaSuffix + udlSuffix + ').');
       }, function () {});
     }
 
@@ -2108,12 +2153,65 @@
       return labels;
     }
 
+    function updatePreflight(cfg, items) {
+      if (!preflightEl) return [];
+      var warnings = [];
+      var list = Array.isArray(items) ? items : [];
+      if (cfg.subject !== 'math') {
+        var longWords = list.filter(function (w) {
+          return String(w || '').replace(/[^a-z]/gi, '').length > 14;
+        });
+        if (longWords.length) {
+          warnings.push('Word Search fits up to 14 letters (max 14×14 grid): ' + longWords.slice(0, 3).join(', ') + (longWords.length > 3 ? ', …' : '') + ' will be skipped in printable Word Search.');
+        }
+      }
+      if (cfg.customPassage || (Array.isArray(cfg.customPassages) && cfg.customPassages.length)) {
+        warnings.push('Custom reading passages are omitted from short Station Links and QR codes — download the offline student file or printable pack to include them.');
+      }
+      if (cfg.subject !== 'math' && list.length) {
+        var voiceFile = window.AlloPacketStoryTrailVoices;
+        var hasVoiceClip = function (w) {
+          if (adventureWordAudio(w)) return true;
+          if (imported.subject === cfg.subject && imported.audioClips && imported.audioClips[w]) return true;
+          return voiceFile && voiceFile.words
+            ? !!(voiceFile.words[w] || (voiceFile.wordPacks && voiceFile.wordPacks[w]))
+            : (typeof api.hasRecording === 'function' ? api.hasRecording(w) : false);
+        };
+        var missingVoice = list.filter(function (item) {
+          return !hasVoiceClip(String(item || '').toLowerCase());
+        });
+        if (missingVoice.length) {
+          warnings.push('Offline voice check: ' + missingVoice.length + ' custom word' + (missingVoice.length === 1 ? '' : 's') + ' (' + missingVoice.slice(0, 4).join(', ') + (missingVoice.length > 4 ? ', …' : '') + ') lack Kokoro or attached recordings — attach clips in Step 1 or offline files will use fallback/letter audio.');
+        }
+      }
+      preflightEl.textContent = '';
+      if (!warnings.length) {
+        preflightEl.hidden = true;
+        return warnings;
+      }
+      preflightEl.hidden = false;
+      var heading = document.createElement('strong');
+      heading.className = 'st-preflight-heading';
+      heading.textContent = 'Export readiness check:';
+      preflightEl.appendChild(heading);
+      var ul = document.createElement('ul');
+      ul.className = 'st-preflight-list';
+      warnings.forEach(function (msg) {
+        var li = document.createElement('li');
+        li.textContent = msg;
+        ul.appendChild(li);
+      });
+      preflightEl.appendChild(ul);
+      return warnings;
+    }
+
     function updateExportSummary() {
-      if (!exportSummaryEl) return;
       var cfg = readConfigFromForm();
       var items = typeof api.lessonItems === 'function' ? api.lessonItems(cfg.subject, cfg.words) : [];
+      updatePreflight(cfg, items);
+      if (!exportSummaryEl) return;
       if (adventureEditor) adventureEditor.refresh(adventureContext(cfg));
-      var subjLabel = cfg.skill === 'equivalent-fractions' ? 'fraction models' : cfg.subject === 'math' ? 'math facts' : (cfg.subject === 'vocab' ? 'vocabulary words' : 'phonics words');
+      var subjLabel = cfg.skill === 'clock-half-hours' ? 'clock times' : cfg.skill === 'equivalent-fractions' ? 'fraction models' : cfg.subject === 'math' ? 'math facts' : (cfg.subject === 'vocab' ? 'vocabulary words' : 'phonics words');
       var parts = [items.length + ' ' + subjLabel];
       if (cfg.story && typeof api.storyTitle === 'function') parts.push('Story: ' + api.storyTitle(cfg.story));
       if (cfg.soundBook) parts.push('Sound stories: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
@@ -2218,7 +2316,9 @@
       blendMinimalPairs: 'minimal pairs cvc blend consonant blends short vowel',
       factFamilies20: 'add addition plus subtract subtraction minus fact family inverse',
       skipCountMult: 'multiply multiplication times skip count twos fives tens array',
-      multDivInverse: 'multiply multiplication divide division inverse fact family pairs'
+      multDivInverse: 'multiply multiplication divide division inverse fact family pairs',
+      fractions: 'fraction fractions half halves thirds quarters fourths eighths sixths numerator denominator strip model',
+      clocks: 'clock clocks time hour half hour oclock o clock analog dial minutes'
     };
 
     var starterSearch = document.getElementById('st-find-preset');
@@ -2309,11 +2409,20 @@
       draftPassages = draftGaps = null;
       draftDefaults = false;
       imported = { subject: '', pictures: {}, audioClips: {} };
+      linkedLesson = null;
+      freePlayLesson = null;
+      if (resolver) resolver.present(mount, null);
       if (subjectEl) subjectEl.value = p.subject;
       if (wordsEl) wordsEl.value = p.words;
       if (seedEl) seedEl.value = p.seed;
       if (titleEl) titleEl.value = p.title;
-      if (p.soundBook && soundBookEl) soundBookEl.value = p.soundBook;
+      if (soundBookEl) soundBookEl.value = p.soundBook ? api.soundBookChoice(p.soundBook) : '';
+      if (storyEl) storyEl.value = p.story ? api.storyChoice(p.story) : '';
+      if (routeEl) routeEl.value = p.route ? resolveRouteKey(p.route, '') : '';
+      hashStop3 = '';
+      starterRoute = '';
+      if (adventureEditor) adventureEditor.set(p.adventure || {});
+      syncRouteComposer();
       markStarter();
       applyForm();
     }
@@ -2792,6 +2901,7 @@
     if (subjectEl) subjectEl.addEventListener('change', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
     if (typeof window.addEventListener === 'function') window.addEventListener('st:voices-loaded', function () {
       updateWordCount();
+      updateExportSummary();
       if (trail && typeof trail.getCurrentRun === 'function') renderPreviewStops(trail.getCurrentRun());
     });
 
@@ -2827,7 +2937,7 @@
         'words=' + encodeURIComponent(cfg.words)
       ];
       if (cfg.homeLang) parts.push('homelang=' + encodeURIComponent(cfg.homeLang));
-      if (cfg.listening) parts.push('listening=' + encodeURIComponent(cfg.listening));
+      if (cfg.listening && !isCustomListeningSelection(cfg.listening)) parts.push('listening=' + encodeURIComponent(cfg.listening));
       var rKey = resolveRouteKey(cfg.route, cfg.stop3);
       var routeCfg = rKey ? Object.assign({}, cfg, ROUTE_CHOICES[rKey]) : cfg;
       var planned = api.createStoryRun(Object.assign({}, routeCfg, { previousRoute: trail.getCottageState().lastRoute }));
@@ -2842,10 +2952,14 @@
       if (routeParam) parts.push('route=' + routeParam);
       if (cfg.classicMechanics) parts.push('classic=1');
       var udlNow = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
-      if (udlNow) {
-        if (typeof udlNow.audioRate === 'number' && udlNow.audioRate !== 1) parts.push('rate=' + encodeURIComponent(String(udlNow.audioRate)));
-        if (udlNow.readFont && udlNow.readFont !== 'sans') parts.push('font=' + encodeURIComponent(udlNow.readFont));
-      }
+      var rateVal = (cfg && (cfg.defaultRate === 0.75 || cfg.defaultRate === 0.8 || cfg.defaultRate === 1 || cfg.defaultRate === 1.15))
+        ? cfg.defaultRate
+        : (udlNow && typeof udlNow.audioRate === 'number' ? udlNow.audioRate : 1);
+      var fontVal = (cfg && (cfg.defaultFont === 'sans' || cfg.defaultFont === 'serif' || cfg.defaultFont === 'friendly'))
+        ? cfg.defaultFont
+        : ((udlNow && udlNow.readFont) || 'sans');
+      if (rateVal !== 1) parts.push('rate=' + encodeURIComponent(String(rateVal)));
+      if (fontVal !== 'sans') parts.push('font=' + encodeURIComponent(fontVal));
       var mbNow = getActiveMailboxConfig();
       if (mbNow) {
         var liteHelper = window.AlloPacketMailboxLiteTurnIn;
@@ -2875,7 +2989,8 @@
         var mbSuffix = getActiveMailboxConfig() ? ' (Class Mailbox connected)' : '';
         var note = (Object.keys(cfg.pictures).length || Object.keys(cfg.audioClips).length) ?
           ' To include your pictures or recordings, download the one-file student trail.' : '';
-        setStatus((ok ? ('Copied station link without the student code name' + mbSuffix + '.') : ('Station link ready' + mbSuffix + ': ' + url)) + note);
+        var customNote = customPassageShareNote(cfg);
+        setStatus((ok ? ('Copied station link without the student code name' + mbSuffix + '.') : ('Station link ready' + mbSuffix + ': ' + url)) + note + customNote);
       });
     }
 
@@ -3065,7 +3180,7 @@
         '<li><strong>Warm dusk:</strong> Low-glare dark pine theme</li>' +
         '</ul></section>' +
         '<section class="box"><h2>5-minute station setup</h2><ol>' +
-        '<li>Choose a starter preset (57 built-in) or enter custom items.</li>' +
+        '<li>Choose a starter preset (59 built-in) or enter custom items.</li>' +
         '<li>Save, pin, filter, or share favorites in <strong>My saved trails</strong> (up to 20; export single trails or print right from any row).</li>' +
         '<li>Click <strong>Show station QR</strong> for a live code, SVG, wall poster, or 5-day QR strip.</li>' +
         '<li>Or click <strong>Download offline student trail</strong> for a single self-contained file with Kokoro audio and active Comfort bar defaults built in.</li>' +
@@ -3331,9 +3446,10 @@
       var heading = document.createElement('strong');
       heading.textContent = 'Station link QR (no student code name)';
       info.appendChild(heading);
+      var customQrNote = customPassageShareNote(cfg);
       var hint = document.createElement('p');
       hint.className = 'hint';
-      hint.textContent = 'Scan with a tablet or camera to open this exact trail on the same site. Audio clips and student code names are omitted.';
+      hint.textContent = 'Scan with a tablet or camera to open this exact trail on the same site. Audio clips and student code names are omitted.' + customQrNote;
       info.appendChild(hint);
       var urlOut = document.createElement('code');
       urlOut.className = 'st-qr-url';
@@ -3379,7 +3495,7 @@
       cpBtn.className = 'btn btn-small';
       cpBtn.textContent = 'Copy link';
       cpBtn.addEventListener('click', function () {
-        setStatus(copyTextOffline(url) ? 'Copied station link without the student code name.' : ('Station link ready: ' + url));
+        setStatus((copyTextOffline(url) ? 'Copied station link without the student code name.' : ('Station link ready: ' + url)) + customQrNote);
       });
       var closeBtn = document.createElement('button');
       closeBtn.type = 'button';
@@ -3396,7 +3512,7 @@
       qrPanel.appendChild(info);
       qrPanel.hidden = false;
       showQrBtn.setAttribute('aria-expanded', 'true');
-      if (!isAutoRefresh) setStatus('Station QR ready without the student code name.');
+      if (!isAutoRefresh) setStatus('Station QR ready without the student code name.' + customQrNote);
       return { ok: true, reason: '' };
     }
     if (showQrBtn && qrPanel) {
@@ -3594,10 +3710,13 @@
           setMbStatus(full
             ? ('Turned in to Full Class Mailbox (Pack ' + target.packId + ') as ' + learnerNow + '!')
             : ('Turned in to Mailbox Lite room ' + target.code + ' as ' + learnerNow + '!'));
-        }).catch(function () {
+        }).catch(function (err) {
           if (generation !== playerGeneration) return;
+          var rawReason = err && typeof err.message === 'string' ? err.message.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 180) : '';
+          var reason = rawReason && !/^(?:No receipt|Mailbox helper unavailable)$/i.test(rawReason) ? rawReason : '';
           var backup = downloadText(fname, JSON.stringify(res, null, 2), 'application/json');
-          setMbStatus('Could not confirm turn-in. ' + (backup ? 'Check your downloads for a JSON backup.' :
+          var prefix = reason ? ('Could not confirm turn-in: ' + reason + (/[.!?]$/.test(reason) ? ' ' : '. ')) : 'Could not confirm turn-in. ';
+          setMbStatus(prefix + (backup ? 'Check your downloads for a JSON backup.' :
             'Save your results as a file.') + ' You can retry here.');
         }).then(function () {
           sendingLite = false;
@@ -3658,6 +3777,112 @@
           return;
         }
         exportNow();
+      });
+    }
+
+    function buildDifferentiationTrioConfigs(baseCfg, baseUdl) {
+      var udl = Object.assign({}, baseUdl || {});
+      var titleBase = String(baseCfg.title || 'Trail Errand').trim() || 'Trail Errand';
+      var supportedCfg = Object.assign({}, baseCfg, {
+        title: titleBase + ' (Supported)',
+        classicMechanics: true,
+        defaultUdl: Object.assign({}, udl, { readAloud: true, slowAudio: true, audioRate: 0.8 })
+      });
+      var coreCfg = Object.assign({}, baseCfg, {
+        title: titleBase + ' (Core)',
+        defaultUdl: Object.assign({}, udl)
+      });
+      var stretchWords = baseCfg.words;
+      if (baseCfg.subject === 'phonics' && typeof api.lessonItems === 'function') {
+        var existing = api.lessonItems('phonics', baseCfg.words);
+        var seen = Object.create(null);
+        existing.forEach(function (w) { seen[String(w || '').toLowerCase()] = true; });
+        var extras = [];
+        var addExtra = function (raw) {
+          var clean = String(raw || '').toLowerCase().replace(/[^a-z]/g, '');
+          if (!clean || clean.length < 2 || seen[clean] || existing.length + extras.length >= 24 || extras.length >= 3) return;
+          seen[clean] = true;
+          extras.push(clean);
+        };
+        if (typeof api.createStoryRun === 'function' && typeof api.transferFor === 'function') {
+          try {
+            var stretchRun = api.createStoryRun(baseCfg);
+            var tr = api.transferFor(stretchRun);
+            var trText = tr ? [tr.prompt, tr.guided, tr.explanation].join(' ') : '';
+            var rx = /[“"]([a-z]{2,14})[”"]/gi;
+            var m;
+            while ((m = rx.exec(trText)) !== null && extras.length < 3) addExtra(m[1]);
+          } catch (_) {}
+        }
+        if (extras.length < 2 && typeof api.wordFamily === 'function') {
+          for (var wi = 0; wi < existing.length && extras.length < 3; wi++) {
+            var fam = api.wordFamily(existing[wi]);
+            if (Array.isArray(fam)) {
+              for (var fi = 0; fi < fam.length && extras.length < 3; fi++) addExtra(fam[fi]);
+            }
+          }
+        }
+        if (extras.length) {
+          stretchWords = existing.concat(extras).join(', ');
+        }
+      }
+      var stretchCfg = Object.assign({}, baseCfg, {
+        title: titleBase + ' (Stretch)',
+        words: stretchWords,
+        route: '',
+        stop1: 'bridge',
+        stop3: 'lighthouse',
+        classicMechanics: false,
+        defaultUdl: Object.assign({}, udl)
+      });
+      return [
+        { tier: 'supported', label: 'Supported', cfg: supportedCfg },
+        { tier: 'core', label: 'Core', cfg: coreCfg },
+        { tier: 'stretch', label: 'Stretch', cfg: stretchCfg }
+      ];
+    }
+
+    if (trioExportBtn) {
+      trioExportBtn.addEventListener('click', function () {
+        if (typeof api.buildStandaloneStoryTrailHtml !== 'function') return;
+        var baseCfg = readConfigFromForm();
+        if (!checkItems(baseCfg)) return;
+        var slug = String(baseCfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32) || 'trail';
+        baseCfg.previousRoute = trail.getCottageState().lastRoute;
+        var baseUdl = typeof trail.getUdlPrefs === 'function' ? trail.getUdlPrefs() : {};
+        var trio = buildDifferentiationTrioConfigs(baseCfg, baseUdl);
+        var exportTrioNow = function () {
+          var saved = [];
+          trio.forEach(function (entry) {
+            var fname = 'Packets-story-trail-' + slug + '-' + entry.tier + '-' + todayIso() + '.html';
+            var html = api.buildStandaloneStoryTrailHtml(entry.cfg);
+            if (downloadText(fname, html, 'text/html;charset=utf-8')) saved.push(fname);
+          });
+          setStatus(saved.length === trio.length
+            ? ('Saved 3-Tier Differentiation Trio: ' + saved.join(', ') + ' (Supported 0.8× + read-aloud, Core current settings, Stretch bridge → lighthouse).')
+            : (saved.length ? ('Saved ' + saved.length + ' of 3 trio files (' + saved.join(', ') + ').') : 'Download unavailable in this browser.'));
+        };
+        var wordSet = Object.create(null);
+        var secSet = Object.create(null);
+        trio.forEach(function (entry) {
+          var need = api.lessonRecordings(entry.cfg);
+          (need.words || []).forEach(function (w) { wordSet[w] = true; });
+          (need.sections || []).forEach(function (s) { secSet[s] = true; });
+        });
+        var needWords = Object.keys(wordSet);
+        var needSections = Object.keys(secSet);
+        if (!api.voiceClipsReady(window, needWords, needSections)) {
+          trioExportBtn.disabled = true;
+          setStatus('Gathering the recordings for all 3 differentiated trails…');
+          function finishTrio(bank) {
+            trioExportBtn.disabled = false;
+            if (bank && api.voiceClipsReady(window, needWords, needSections)) exportTrioNow();
+            else setStatus('A local recording file could not load. Retry the 3-tier download when all Story Trail files are available.');
+          }
+          api.ensureKokoroVoices(document, window, needWords, needSections).then(finishTrio, function () { finishTrio(null); });
+          return;
+        }
+        exportTrioNow();
       });
     }
 
@@ -4064,10 +4289,13 @@
       var story = (typeof entry.story === 'string') ? api.storyChoice(entry.story) : '';
       var book = (typeof entry.soundBook === 'string') ? api.soundBookChoice(entry.soundBook) : '';
       var route = (typeof entry.route === 'string') ? resolveRouteKey(entry.route, typeof entry.stop3 === 'string' ? entry.stop3 : '') : '';
-      var id = String(entry.id || ('t-' + api.hashSeed(title + '|' + subj + '|' + rawWords.slice(0, 80)))).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || ('t-' + Date.now());
+      var id = String(entry.id || ('t-' + api.hashSeed(title + '|' + subj + '|' + seed + '|' + rawWords))).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || ('t-' + Date.now());
       var savedAt = String(entry.savedAt || todayIso()).slice(0, 10);
       var rec = { id: id, title: title, subject: subj, words: rawWords.slice(0, 8000), seed: seed, homeLang: lang, listening: listen, story: story, soundBook: book, route: route, pinned: !!entry.pinned, savedAt: savedAt };
       if (entry.classicMechanics) rec.classicMechanics = true;
+      var rawRate = Number(entry.defaultRate);
+      if (rawRate === 0.75 || rawRate === 0.8 || rawRate === 1 || rawRate === 1.15) rec.defaultRate = rawRate;
+      if (entry.defaultFont === 'sans' || entry.defaultFont === 'serif' || entry.defaultFont === 'friendly') rec.defaultFont = entry.defaultFont;
       var plan = api.normalizeAdventure(entry.adventure);
       if (Object.keys(plan).length) rec.adventure = plan;
       if (subj === 'math' && api.fractionList(rawWords).length) rec.skill = 'equivalent-fractions';
@@ -4283,7 +4511,7 @@
           if (customQuestionEl) customQuestionEl.value = (item.customPassage && item.customPassage.question) || '';
           if (customAnswerLineEl) customAnswerLineEl.value = String((item.customPassage && typeof item.customPassage.answerLine === 'number') ? item.customPassage.answerLine : 0);
           if (customPassageFold && (item.customPassage || (Array.isArray(item.customPassages) && item.customPassages.length))) customPassageFold.open = true;
-          if (Array.isArray(item.customPassages) && item.customPassages.length && !loadSavedCustomList().length && typeof api.saveCustomPassageToLibrary === 'function') {
+          if (Array.isArray(item.customPassages) && item.customPassages.length && typeof api.saveCustomPassageToLibrary === 'function') {
             for (var ci = item.customPassages.length - 1; ci >= 0; ci--) {
               api.saveCustomPassageToLibrary(window, item.customPassages[ci]);
             }
@@ -4299,6 +4527,16 @@
           if (routeEl) routeEl.value = item.route;
           hashStop3 = '';
           if (classicMechEl) classicMechEl.checked = !!item.classicMechanics;
+          var udlPatch = {};
+          if (item.defaultRate === 0.75 || item.defaultRate === 0.8 || item.defaultRate === 1 || item.defaultRate === 1.15) {
+            if (defaultRateEl) defaultRateEl.value = String(item.defaultRate);
+            udlPatch.audioRate = item.defaultRate;
+          }
+          if (item.defaultFont === 'sans' || item.defaultFont === 'serif' || item.defaultFont === 'friendly') {
+            if (defaultFontEl) defaultFontEl.value = item.defaultFont;
+            udlPatch.readFont = item.defaultFont;
+          }
+          if (Object.keys(udlPatch).length && trail && typeof trail.setUdlPrefs === 'function') trail.setUdlPrefs(udlPatch);
           syncRouteComposer();
           markStarter();
           applyForm();
@@ -4332,7 +4570,8 @@
         cpSavedBtn.addEventListener('click', function () {
           var url = buildStationLinkUrl(item);
           cpSavedBtn.setAttribute('data-st-last-link', url);
-          setSavedStatus(copyTextOffline(url) ? ('Copied link for “' + item.title + '” (without student code name).') : ('Link ready for “' + item.title + '”: ' + url));
+          var savedCustomNote = customPassageShareNote(item);
+          setSavedStatus((copyTextOffline(url) ? ('Copied link for “' + item.title + '” (without student code name).') : ('Link ready for “' + item.title + '”: ' + url)) + savedCustomNote);
         });
         var posterSavedBtn = document.createElement('button');
         posterSavedBtn.type = 'button';
@@ -4440,13 +4679,21 @@
           var stNow = trail.getCottageState();
           var rKeySa = resolveRouteKey(item.route, '');
           var rSpecS = rKeySa ? ROUTE_CHOICES[rKeySa] : null;
+          var savedUdlBase = typeof trail.getUdlPrefs === 'function' ? Object.assign({}, trail.getUdlPrefs()) : {};
+          if (item.defaultRate === 0.75 || item.defaultRate === 0.8 || item.defaultRate === 1 || item.defaultRate === 1.15) {
+            savedUdlBase.audioRate = item.defaultRate;
+            savedUdlBase.slowAudio = item.defaultRate < 1;
+          }
+          if (item.defaultFont === 'sans' || item.defaultFont === 'serif' || item.defaultFont === 'friendly') {
+            savedUdlBase.readFont = item.defaultFont;
+          }
           var saCfg = Object.assign({}, item, {
             learner: 'Explorer',
             stop1: rSpecS ? rSpecS.stop1 : '',
             stop2: rSpecS ? rSpecS.stop2 : '',
             stop3: rSpecS ? rSpecS.stop3 : '',
             previousRoute: stNow.lastRoute,
-            defaultUdl: typeof trail.getUdlPrefs === 'function' ? trail.getUdlPrefs() : undefined
+            defaultUdl: Object.keys(savedUdlBase).length ? savedUdlBase : undefined
           });
           var name = 'Packets-story-trail-' + itemSlug + '-' + todayIso() + '.html';
           var exportSavedStudent = function () {
@@ -4507,7 +4754,7 @@
         dupBtn.addEventListener('click', function () {
           var copyTitle = (item.title.slice(0, 57) + ' (copy)').slice(0, 64);
           var copyEntry = sanitizeSavedTrail(Object.assign({}, item, {
-            id: 't-' + api.hashSeed(copyTitle + '|' + Date.now() + '|' + item.words.slice(0, 40)),
+            id: 't-' + api.hashSeed(copyTitle + '|' + Date.now() + '|' + item.words),
             title: copyTitle,
             pinned: false,
             savedAt: todayIso()
@@ -4598,9 +4845,13 @@
         if (!checkItems(cfg)) return;
         var rawRoute = routeEl ? resolveRouteKey(routeEl.value, '') : '';
         var existingList = loadSavedTrails();
-        var existingMatch = existingList.filter(function (x) { return x.id === 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words.slice(0, 80)); })[0];
+        var trailId = 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words);
+        var existingMatch = existingList.filter(function (x) { return x.id === trailId; })[0];
+        var udlSave = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
+        var saveRate = defaultRateEl ? Number(defaultRateEl.value) : (udlSave && typeof udlSave.audioRate === 'number' ? udlSave.audioRate : 1);
+        var saveFont = defaultFontEl ? String(defaultFontEl.value || 'sans') : ((udlSave && udlSave.readFont) || 'sans');
         var entry = sanitizeSavedTrail({
-          id: 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words.slice(0, 80)),
+          id: trailId,
           title: cfg.title,
           subject: cfg.subject,
           words: cfg.words,
@@ -4613,6 +4864,8 @@
           soundBook: cfg.soundBook,
           route: rawRoute,
           classicMechanics: !!cfg.classicMechanics,
+          defaultRate: saveRate,
+          defaultFont: saveFont,
           adventure: cfg.adventure, pathway: cfg.pathway, step: cfg.step, skill: cfg.skill,
           pinned: !!(existingMatch && existingMatch.pinned),
           savedAt: todayIso()

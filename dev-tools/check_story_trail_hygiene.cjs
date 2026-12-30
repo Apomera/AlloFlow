@@ -464,28 +464,32 @@ function runCheck2PrintableHtmlCsp(storyTrail) {
     audited.push('buildPrintableSoundPackHtml(8/es + 8/ar/xss)');
   }
 
-  // Check 2k: Math Stories Pack (12) & Sentence Builders Pack (9)
+  // Check 2k: Math Stories Pack & Sentence Builders Pack (dynamic counts)
   if (typeof storyTrail.buildPrintableMathPackHtml === 'function') {
+    var mathPackCount = Array.isArray(storyTrail.ALL_MATH_IDS) && storyTrail.ALL_MATH_IDS.length ? storyTrail.ALL_MATH_IDS.length : 18;
+    var mathPackLabel = 'buildPrintableMathPackHtml(' + mathPackCount + '/ar/xss)';
     var mathPackArXss = storyTrail.buildPrintableMathPackHtml('math-all', doc, {
       homeLang: 'ar',
       packTitle: 'Valley <script>alert(1)</script> Math Stories'
     });
-    auditHtml('buildPrintableMathPackHtml(12/ar/xss)', mathPackArXss, '&lt;script&gt;alert(1)&lt;/script&gt;');
-    ['data-st-printable-math-pack="1"', 'data-st-math-pack-count="12"', 'data-st-math-pack-cover="1"', 'data-st-math-pack-toc="1"', 'data-st-math-pack-key="1"', 'data-st-print-bilingual="1"', 'dir="rtl"'].forEach(function (tok) {
-      if (mathPackArXss.indexOf(tok) < 0) fail('Check 2: Printable HTML', 'buildPrintableMathPackHtml(12/ar/xss) missing ' + tok);
+    auditHtml(mathPackLabel, mathPackArXss, '&lt;script&gt;alert(1)&lt;/script&gt;');
+    ['data-st-printable-math-pack="1"', 'data-st-math-pack-count="' + mathPackCount + '"', 'data-st-math-pack-cover="1"', 'data-st-math-pack-toc="1"', 'data-st-math-pack-key="1"', 'data-st-print-bilingual="1"', 'dir="rtl"'].forEach(function (tok) {
+      if (mathPackArXss.indexOf(tok) < 0) fail('Check 2: Printable HTML', mathPackLabel + ' missing ' + tok);
     });
-    audited.push('buildPrintableMathPackHtml(12/ar/xss)');
+    audited.push(mathPackLabel);
   }
   if (typeof storyTrail.buildPrintableSentencePackHtml === 'function') {
+    var sentPackCount = Array.isArray(storyTrail.ALL_SENTENCE_IDS) && storyTrail.ALL_SENTENCE_IDS.length ? storyTrail.ALL_SENTENCE_IDS.length : 15;
+    var sentPackLabel = 'buildPrintableSentencePackHtml(' + sentPackCount + '/ar/xss)';
     var sentPackArXss = storyTrail.buildPrintableSentencePackHtml('sentence-all', doc, {
       homeLang: 'ar',
       packTitle: 'Valley <script>alert(1)</script> Sentences'
     });
-    auditHtml('buildPrintableSentencePackHtml(9/ar/xss)', sentPackArXss, '&lt;script&gt;alert(1)&lt;/script&gt;');
-    ['data-st-printable-sentence-pack="1"', 'data-st-sentence-pack-count="9"', 'data-st-sentence-pack-cover="1"', 'data-st-sentence-pack-toc="1"', 'data-st-sentence-pack-key="1"', 'data-st-print-bilingual="1"', 'dir="rtl"'].forEach(function (tok) {
-      if (sentPackArXss.indexOf(tok) < 0) fail('Check 2: Printable HTML', 'buildPrintableSentencePackHtml(9/ar/xss) missing ' + tok);
+    auditHtml(sentPackLabel, sentPackArXss, '&lt;script&gt;alert(1)&lt;/script&gt;');
+    ['data-st-printable-sentence-pack="1"', 'data-st-sentence-pack-count="' + sentPackCount + '"', 'data-st-sentence-pack-cover="1"', 'data-st-sentence-pack-toc="1"', 'data-st-sentence-pack-key="1"', 'data-st-print-bilingual="1"', 'dir="rtl"'].forEach(function (tok) {
+      if (sentPackArXss.indexOf(tok) < 0) fail('Check 2: Printable HTML', sentPackLabel + ' missing ' + tok);
     });
-    audited.push('buildPrintableSentencePackHtml(9/ar/xss)');
+    audited.push(sentPackLabel);
   }
   // Check 2l: Printable Cottage Keepsake Scrapbook
   if (typeof storyTrail.buildPrintableScrapbookHtml === 'function') {

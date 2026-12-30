@@ -151,7 +151,7 @@
       <li>Nothing is sent anywhere by default. The browser enforces <code>connect-src 'self'</code> for local word-audio shards, and allows optional encrypted turn-in to your teacher&#39;s Google Mailbox Lite (<code>script.google.com</code>) only if you explicitly load a teacher turn-in link and press Turn in. Exported standalone student files enforce <code>connect-src 'none'</code>.</li>
       <li>Your cottage progress (placed pieces, words crafted with them, and day number) is kept only in this browser's local storage under <code>alloflow-story-trail-cottage/1</code>, reading/comfort toggles are kept under <code>alloflow-story-trail-udl/1</code>, and optional saved teacher trails (without student code names) are kept under <code>alloflow-story-trail-teacher-library/1</code>. All three sync safely across open tabs in this browser (cottage sync waits until any active trail returns home).</li>
       <li>Printable HTML exports (station QR posters, 5-day QR strips, batch QR packets, teacher prep sheets, family cards, postcards, worksheets, trail milestone certificates, and the quick-start card) include zero scripts, zero trackers, <code>connect-src 'none'</code>, <code>no-referrer</code>, high-contrast borders, and zero student code names.</li>
-      <li>This page initially loads fourteen files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-story-trail.css</code>), ten scripts (<code>packets-page.js</code>, <code>packets_teacher_drafts.js</code>, <code>packets_di_example_builder.js</code>, <code>packets_handoff.js</code>, <code>packets_mailbox_lite_turnin.js</code>, <code>packets_story_trail.js</code>, <code>packets_story_trail_shard_loader.js</code>, <code>qrcode.js</code>, <code>packets_story_pathway.js</code>, <code>packets-story-trail.js</code>) and the icon in the browser tab. When you listen or export a student file, the page opens the local recording bank (<code>packets_story_trail_kokoro_bank.js</code>). Additional local files provide sound guides, teaching examples, storybooks and readback clips (<code>packets_story_trail_sounds.js</code>, <code>packets_story_trail_examples.js</code>, <code>packets_story_trail_listening.js</code>, <code>packets_story_trail_books.js</code> and <code>packets_story_trail_readback.js</code>) along with Mina’s narration (<code>packets_story_trail_harbor.js</code>) or another neighbor’s story and the selected subject’s questions (for example, <code>packets_story_trail_bram.js</code> and <code>packets_story_trail_bram_math.js</code>) and word recordings (<code>packets_story_trail_words_delta.js</code> plus matching shards from <code>word_audio_shards/</code>). The student file has its lesson audio built in. There are no external fonts or trackers.</li>
+      <li>This page initially loads fourteen files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-story-trail.css</code>), ten scripts (<code>packets-page.js</code>, <code>packets_teacher_drafts.js</code>, <code>packets_di_example_builder.js</code>, <code>packets_handoff.js</code>, <code>packets_mailbox_lite_turnin.js</code>, <code>packets_story_trail.js</code>, <code>packets_story_trail_shard_loader.js</code>, <code>qrcode.js</code>, <code>packets_story_pathway.js</code>, <code>packets-story-trail.js</code>) and the icon in the browser tab. When you listen or export a student file, the page opens the local recording bank (<code>packets_story_trail_kokoro_bank.js</code>). Additional local files provide sound guides, companion greetings and biome notes, teaching examples, listening library passages, storybooks and readback clips (<code>packets_story_trail_sounds.js</code>, <code>packets_story_trail_companion.js</code>, <code>packets_story_trail_examples.js</code>, <code>packets_story_trail_listening.js</code>, <code>packets_story_trail_listening_ext.js</code>, <code>packets_story_trail_books.js</code> and <code>packets_story_trail_readback.js</code>) along with Mina’s narration (<code>packets_story_trail_harbor.js</code>) or another neighbor’s story and the selected subject’s questions (for example, <code>packets_story_trail_bram.js</code> and <code>packets_story_trail_bram_math.js</code>) and word recordings (<code>packets_story_trail_words_delta.js</code> plus matching shards from <code>word_audio_shards/</code>). The student file has its lesson audio built in. There are no external fonts or trackers.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -191,7 +191,7 @@
           <span class="st-setup-step-num" aria-hidden="true">1</span>
           <h2 id="st-step-1-heading">Pick what students practice</h2>
         </div>
-        <p class="st-field-help">Start with a popular lesson below, search all 57 ready-made lists, or type your own words or math facts.</p>
+        <p class="st-field-help">Start with a popular lesson below, search all 59 ready-made lists, or type your own words or math facts.</p>
 
         <div class="st-quick-starters" role="group" aria-label="Popular starter lists">
           <button type="button" class="btn btn-small" data-st-quick-preset="cvc" aria-pressed="false">Short vowels (cat, sun)</button>
@@ -304,6 +304,8 @@
                 <button type="button" class="btn btn-small" data-st-preset="division">Division facts (12 ÷ 3)</button>
                 <button type="button" class="btn btn-small" data-st-preset="divisionBig">Larger division (27–40)</button>
                 <button type="button" class="btn btn-small" data-st-preset="multDivInverse">Multiply &amp; divide pairs</button>
+                <button type="button" class="btn btn-small" data-st-preset="fractions">Fractions (1/2, 2/3, 3/4)</button>
+                <button type="button" class="btn btn-small" data-st-preset="clocks">Clocks &amp; half-hours (2:00, 6:30)</button>
               </div>
             </div>
           </div>
@@ -338,8 +340,10 @@
           <button type="button" id="st-copy-link" class="btn">Copy station link</button>
           <button type="button" id="st-show-qr" class="btn" aria-expanded="false" aria-controls="st-qr-panel">Show station QR</button>
           <button type="button" id="st-export-student-html" class="btn btn-primary">Download offline student trail</button>
+          <button type="button" id="st-export-trio" class="btn" data-st-export-trio="1">Download 3-Tier Trio (Supported / Core / Stretch)</button>
         </div>
         <p id="st-export-summary" class="hint st-export-summary" data-st-export-summary="1"></p>
+        <div id="st-preflight-note" class="st-preflight-note" data-st-preflight="1" role="status" aria-live="polite" hidden></div>
         <div id="st-qr-panel" class="st-qr-panel" hidden role="region" aria-label="Station link QR code"></div>
       </section>
 

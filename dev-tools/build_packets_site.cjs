@@ -150,7 +150,8 @@ const RUNTIME = [
   ] },
   { from: 'packets_story_trail.js', how: 'loads local Story Trail voices and word recordings on demand', files: [
     'packets_story_trail_kokoro_bank.js',
-    'packets_story_trail_sounds.js', 'packets_story_trail_examples.js', 'packets_story_trail_listening.js',
+    'packets_story_trail_sounds.js', 'packets_story_trail_companion.js', 'packets_story_trail_examples.js',
+    'packets_story_trail_listening.js', 'packets_story_trail_listening_ext.js',
     'packets_story_trail_books.js', 'packets_story_trail_readback.js',
     'packets_story_trail_words_1.js', 'packets_story_trail_words_2.js', 'packets_story_trail_words_3.js', 'packets_story_trail_words_4.js',
     'packets_story_trail_words_5.js', 'packets_story_trail_words_6.js', 'packets_story_trail_words_7.js', 'packets_story_trail_words_8.js',

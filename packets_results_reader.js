@@ -2548,6 +2548,75 @@
     }
     return report;
   }
+  function buildStoryTrailReteachDraft(sessions, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var list = Array.isArray(sessions) ? sessions : (sessions ? [sessions] : []);
+    var maxItems = Math.max(1, Math.min(12, Math.floor(Number(o.maxItems) || 12)));
+    var bySubj = Object.create(null);
+    var orderSubj = [];
+    list.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var subj = storySubject(s);
+      if (!subj || !Array.isArray(s.items)) return;
+      if (o.subject && o.subject !== subj) return;
+      var bucket = bySubj[subj];
+      if (!bucket) {
+        bucket = bySubj[subj] = { subject: subj, title: '', items: Object.create(null), order: [], missedCount: 0, supportedCount: 0 };
+        orderSubj.push(subj);
+      }
+      if (!bucket.title && s.title) bucket.title = text(s.title, 52);
+      s.items.forEach(function (it) {
+        if (!it || it.attempted === false || it.done === false) return;
+        var sup = parseSecSupports(it.supports);
+        if (it.practice || it.scored === false || sup.firmup) return;
+        var rawWord = text(it.word, 40);
+        if (!rawWord) return;
+        var first = it.correct && it.firstTry && !(Number(it.tries || it.attempts) > 1);
+        var helped = !!(sup.hint || sup.model || sup.buildsupport);
+        if (first && !helped) return;
+        var key = rawWord.toLowerCase();
+        var rec = bucket.items[key];
+        if (!rec) {
+          rec = bucket.items[key] = { word: rawWord, rank: 0, count: 0 };
+          bucket.order.push(rec);
+        }
+        var rank = !it.correct ? 3 : (!first ? 2 : 1);
+        if (rank > rec.rank) rec.rank = rank;
+        rec.count += 1;
+        if (!first) bucket.missedCount += 1;
+        else bucket.supportedCount += 1;
+      });
+    });
+    var chosen = null;
+    orderSubj.forEach(function (subj) {
+      var b = bySubj[subj];
+      if (!b || !b.order.length) return;
+      if (!chosen || (b.missedCount + b.supportedCount) > (chosen.missedCount + chosen.supportedCount)) chosen = b;
+    });
+    if (!chosen || !chosen.order.length) return null;
+    var ranked = chosen.order.slice().sort(function (a, b) {
+      return (b.rank - a.rank) || (b.count - a.count);
+    }).slice(0, maxItems);
+    var words = ranked.map(function (r) { return r.word; });
+    var fallbackTitle = chosen.subject === 'math' ? 'Math Facts' : (chosen.subject === 'vocab' ? 'Vocabulary' : 'Phonics Words');
+    var baseTitle = (chosen.title && chosen.title.indexOf('Reteach:') === 0)
+      ? chosen.title
+      : ('Reteach: ' + (chosen.title || fallbackTitle));
+    return {
+      kind: 'story_trail',
+      subject: chosen.subject,
+      words: words,
+      title: text(baseTitle, 64),
+      seed: 'reteach-' + fnv1a(chosen.subject + '|' + words.join(',')).slice(0, 6),
+      defaultUdl: {
+        readAloud: true,
+        slowAudio: true,
+        audioRate: 0.8,
+      },
+      classicMechanics: true,
+      source: 'results-reteach',
+    };
+  }
   // Preserve prior responses, but keep known legacy scoring problems out
   // of automatic next steps. Sessions and saved teacher bundles use this path.
   function readingReview(s) {
@@ -14327,7 +14396,7 @@
     groupLiteracyScaffoldReport: groupLiteracyScaffoldReport, groupLiteracyScaffoldCsv: groupLiteracyScaffoldCsv,
     comprehensionDiReport: comprehensionDiReport, comprehensionDiCsv: comprehensionDiCsv,
     groupComprehensionDiReport: groupComprehensionDiReport, groupComprehensionDiCsv: groupComprehensionDiCsv,
-    secondaryPlacement: secondaryPlacement, storyTrailReport: storyTrailReport,
+    secondaryPlacement: secondaryPlacement, storyTrailReport: storyTrailReport, buildStoryTrailReteachDraft: buildStoryTrailReteachDraft,
     readingNotices: readingNotices,
     secondaryLiteracyReport: secondaryLiteracyReport, secondaryLiteracyNoteText: secondaryLiteracyNoteText, secondaryLiteracyProfileHtml: secondaryLiteracyProfileHtml,
     groupSecondaryLiteracyReport: groupSecondaryLiteracyReport, groupSecondaryLiteracyCsv: groupSecondaryLiteracyCsv, groupSecondaryLiteracyBriefText: groupSecondaryLiteracyBriefText, groupSecondaryLiteracyPrintHtml: groupSecondaryLiteracyPrintHtml,

@@ -51,17 +51,79 @@ export function saveSeenRewardIds(win, ids) {
   }
 }
 
+export function createLocalSpeakFallback(win) {
+  const targetWin = win || (typeof window !== 'undefined' ? window : null);
+  let activeSettle = null;
+
+  const warmVoices = () => {
+    try {
+      const synth = targetWin && targetWin.speechSynthesis;
+      if (synth && typeof synth.getVoices === 'function') synth.getVoices();
+    } catch (_) {}
+  };
+  warmVoices();
+
+  const stopFallbackSpeech = () => {
+    const prev = activeSettle;
+    activeSettle = null;
+    if (typeof prev === 'function') {
+      try { prev(); } catch (_) {}
+    }
+    try {
+      const synth = targetWin && targetWin.speechSynthesis;
+      if (synth && typeof synth.cancel === 'function') synth.cancel();
+    } catch (_) {}
+  };
+
+  const speakFallback = (text, rate, onDone) => {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    const done = typeof onDone === 'function' ? onDone : () => {};
+    if (!clean) { done(); return false; }
+    try {
+      const synth = targetWin && targetWin.speechSynthesis;
+      const Utterance = targetWin && targetWin.SpeechSynthesisUtterance;
+      if (!synth || typeof synth.speak !== 'function' || typeof Utterance !== 'function') {
+        done();
+        return false;
+      }
+      const rawVoices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+      const voices = Array.isArray(rawVoices) ? rawVoices : [];
+      const localVoice = voices.find((v) => v && v.localService === true && /^en(?:[-_]|$)/i.test(String(v.lang || '')));
+      if (!localVoice) {
+        done();
+        return false;
+      }
+      stopFallbackSpeech();
+      const utt = new Utterance(clean);
+      utt.lang = localVoice.lang || 'en-US';
+      utt.voice = localVoice;
+      const baseRate = Number(rate) || 0.96;
+      utt.rate = Math.max(0.5, Math.min(2.0, baseRate));
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (activeSettle === finish) activeSettle = null;
+        done();
+      };
+      activeSettle = finish;
+      utt.onend = finish;
+      utt.onerror = finish;
+      synth.speak(utt);
+      return true;
+    } catch (_) {
+      done();
+      return false;
+    }
+  };
+
+  return { speakFallback, stopFallbackSpeech, warmVoices };
+}
+
 export function ensureStoryTrailAssets(doc) {
   const targetDoc = doc || (typeof document !== 'undefined' ? document : null);
   if (!targetDoc) return Promise.resolve(false);
-  if (targetDoc.head && !targetDoc.querySelector('script[data-story-trail-shards="1"]')) {
-    const loader = targetDoc.createElement('script');
-    loader.src = './packets_story_trail_shard_loader.js';
-    loader.async = false;
-    loader.setAttribute('data-story-trail-shards', '1');
-    targetDoc.head.appendChild(loader);
-  }
-  if (typeof window !== 'undefined' && window.AlloPacketStoryTrail) return Promise.resolve(true);
+  const win = targetDoc.defaultView || (typeof window !== 'undefined' ? window : null);
 
   if (!targetDoc.querySelector('link[data-story-trail-css="1"]')) {
     const link = targetDoc.createElement('link');
@@ -80,12 +142,44 @@ export function ensureStoryTrailAssets(doc) {
     targetDoc.head.appendChild(diScript);
   }
 
-  return new Promise((resolve) => {
+  const shardPromise = new Promise((resolve) => {
+    if (win && typeof win.__stLoadWordClips === 'function') {
+      resolve(true);
+      return;
+    }
+    const existingShard = targetDoc.querySelector('script[data-story-trail-shards="1"]');
+    if (existingShard) {
+      if (existingShard.getAttribute('data-loaded') === '1') {
+        resolve(true);
+        return;
+      }
+      existingShard.addEventListener('load', () => { existingShard.setAttribute('data-loaded', '1'); resolve(true); }, { once: true });
+      existingShard.addEventListener('error', () => { existingShard.setAttribute('data-loaded', '1'); resolve(false); }, { once: true });
+      return;
+    }
+    if (!targetDoc.head) {
+      resolve(false);
+      return;
+    }
+    const loader = targetDoc.createElement('script');
+    loader.src = './packets_story_trail_shard_loader.js';
+    loader.async = false;
+    loader.setAttribute('data-story-trail-shards', '1');
+    loader.addEventListener('load', () => { loader.setAttribute('data-loaded', '1'); resolve(true); }, { once: true });
+    loader.addEventListener('error', () => { loader.setAttribute('data-loaded', '1'); resolve(false); }, { once: true });
+    targetDoc.head.appendChild(loader);
+  });
+
+  const enginePromise = new Promise((resolve) => {
+    if (win && win.AlloPacketStoryTrail) {
+      resolve(true);
+      return;
+    }
     const existing = targetDoc.querySelector('script[data-story-trail-engine="1"]');
     if (existing) {
-      if (typeof window !== 'undefined' && window.AlloPacketStoryTrail) resolve(true);
+      if (win && win.AlloPacketStoryTrail) resolve(true);
       else {
-        existing.addEventListener('load', () => resolve(Boolean(typeof window !== 'undefined' && window.AlloPacketStoryTrail)), { once: true });
+        existing.addEventListener('load', () => resolve(Boolean(win && win.AlloPacketStoryTrail)), { once: true });
         existing.addEventListener('error', () => resolve(false), { once: true });
       }
       return;
@@ -95,11 +189,13 @@ export function ensureStoryTrailAssets(doc) {
     script.async = false;
     script.defer = true;
     script.setAttribute('data-story-trail-engine', '1');
-    script.addEventListener('load', () => resolve(Boolean(typeof window !== 'undefined' && window.AlloPacketStoryTrail)), { once: true });
+    script.addEventListener('load', () => resolve(Boolean(win && win.AlloPacketStoryTrail)), { once: true });
     script.addEventListener('error', () => resolve(false), { once: true });
     if (targetDoc.head) targetDoc.head.appendChild(script);
     else resolve(false);
   });
+
+  return Promise.all([shardPromise, enginePromise]).then(([, engineOk]) => Boolean(engineOk));
 }
 
 export function convertHavenRewardToSouvenir(reward, cottageState, engine, seenIds = []) {
@@ -326,7 +422,11 @@ export function WordwrightCottagePanel({
   useEffect(() => {
     if (!ready || !hostRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail) return undefined;
     mountedConfigKeyRef.current = configKey;
+    const speechBridge = createLocalSpeakFallback(window);
+    window.__stSpeakFallback = speechBridge.speakFallback;
+    window.__stStopFallbackSpeech = speechBridge.stopFallbackSpeech;
     const ctrl = window.AlloPacketStoryTrail.mountStoryTrail(hostRef.current, {
+      speakFallback: speechBridge.speakFallback,
       initialConfig: initialConfigRef.current || undefined,
       onRunComplete: (...args) => { if (typeof onRunCompleteRef.current === 'function') onRunCompleteRef.current(...args); },
       onExportResult: (res, completedRun) => {
@@ -390,6 +490,11 @@ export function WordwrightCottagePanel({
     setExportSummary(buildReactExportSummary(window.AlloPacketStoryTrail, ctrl));
     return () => {
       try {
+        speechBridge.stopFallbackSpeech();
+        if (typeof window !== 'undefined') {
+          if (window.__stSpeakFallback === speechBridge.speakFallback) delete window.__stSpeakFallback;
+          if (window.__stStopFallbackSpeech === speechBridge.stopFallbackSpeech) delete window.__stStopFallbackSpeech;
+        }
         if (ctrl && typeof ctrl.destroy === 'function') ctrl.destroy();
         else if (typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.stopKokoroVoice === 'function') {
           window.AlloPacketStoryTrail.stopKokoroVoice(window);
@@ -411,23 +516,36 @@ export function WordwrightCottagePanel({
     if (!ready || !ctrlRef.current || !Array.isArray(havenRewards) || !havenRewards.length) return;
     if (typeof window === 'undefined' || !window.AlloPacketStoryTrail) return;
     const engine = window.AlloPacketStoryTrail;
-    const seen = loadSeenRewardIds(window);
-    const cottageState = ctrlRef.current.getCottageState();
+    let seen = loadSeenRewardIds(window);
+    const unlockedNames = [];
     for (const rawReward of havenRewards) {
+      const preCheck = convertHavenRewardToSouvenir(rawReward, ctrlRef.current.getCottageState(), engine, seen);
+      if (!preCheck.ok) continue;
+      if (unlockedNames.length > 0 && hostRef.current) {
+        const keepBtn = hostRef.current.querySelector('[data-st-action="keep-in-album"]');
+        if (keepBtn && typeof keepBtn.click === 'function') keepBtn.click();
+      }
+      const cottageState = ctrlRef.current.getCottageState();
       const converted = convertHavenRewardToSouvenir(rawReward, cottageState, engine, seen);
       if (converted.ok) {
         const imported = ctrlRef.current.importResultJson({
           kind: 'alloflow-take-home-result',
           sessionId: converted.rewardId,
           lessonTitle: converted.title,
+          preferredItemId: converted.item && converted.item.id,
           items: [{ word: converted.title }],
         });
         if (imported && imported.ok && imported.item) {
-          saveSeenRewardIds(window, converted.nextSeenIds);
-          setNotice(`Teacher note souvenir ready: ${imported.item.name} (${converted.title})`);
-          break;
+          seen = converted.nextSeenIds;
+          saveSeenRewardIds(window, seen);
+          unlockedNames.push(`${imported.item.name} (${converted.title})`);
         }
       }
+    }
+    if (unlockedNames.length === 1) {
+      setNotice(`Teacher note souvenir ready: ${unlockedNames[0]}`);
+    } else if (unlockedNames.length > 1) {
+      setNotice(`Teacher note souvenirs ready (${unlockedNames.length}): ${unlockedNames.join(', ')}`);
     }
   }, [ready, havenRewards]);
 
@@ -547,13 +665,17 @@ export function WordwrightCottagePanel({
   };
 
   const handlePassport = () => {
-    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
-    const api = window.AlloPacketStoryTrail;
-    if (typeof api.buildValleyPassportHtml !== 'function') return;
+    if (!ctrlRef.current || typeof document === 'undefined') return;
     try {
-      const state = typeof ctrlRef.current.getCottageState === 'function' ? ctrlRef.current.getCottageState() : null;
-      const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
-      const html = api.buildValleyPassportHtml(state, curRun, document);
+      let html = '';
+      if (typeof ctrlRef.current.getValleyPassportHtml === 'function') {
+        html = ctrlRef.current.getValleyPassportHtml();
+      } else if (typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildValleyPassportHtml === 'function') {
+        const state = typeof ctrlRef.current.getCottageState === 'function' ? ctrlRef.current.getCottageState() : null;
+        const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+        html = window.AlloPacketStoryTrail.buildValleyPassportHtml(state, curRun, document);
+      }
+      if (!html) return;
       triggerDownload('AlloFlow-valley-passport.html', html, 'text/html;charset=utf-8', 'Downloaded printable Valley Explorer Passport.', 'Valley passport download unavailable in this browser.');
     } catch (_) {
       setNotice('Valley passport download unavailable in this browser.');

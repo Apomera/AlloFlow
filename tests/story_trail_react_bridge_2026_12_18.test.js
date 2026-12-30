@@ -1089,4 +1089,228 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
       restoreGlobals();
     }
   }, 30000);
+
+  it('Wave 3: wires local-only speakFallback, ordered ensureStoryTrailAssets, multi-souvenir havenRewards, and Valley Passport fidelity', async () => {
+    const webModules = path.join(ROOT, 'desktop', 'web-app');
+    const React = require(require.resolve('react', { paths: [webModules] }));
+    const ReactDOMClient = require(require.resolve('react-dom/client', { paths: [webModules] }));
+    const { act } = React;
+
+    const panelSrc = fs.readFileSync(SRC_PATH, 'utf8');
+    const panelCode = transformJsx(panelSrc);
+    const panelMod = { exports: {} };
+    const customRequire = (id) => (id === 'react' ? React : require(id));
+    new Function('require', 'module', 'exports', panelCode)(customRequire, panelMod, panelMod.exports);
+    const {
+      WordwrightCottagePanel,
+      createLocalSpeakFallback,
+      ensureStoryTrailAssets,
+      convertHavenRewardToSouvenir,
+    } = panelMod.exports;
+
+    // 1. Strict local-only speakFallback unit check (warmup, localService gate, sync cancel cleanup)
+    let voicesCalls = 0;
+    let cancelCalls = 0;
+    const spokenUtts = [];
+    let mockVoices = [{ name: 'Cloud EN', lang: 'en-US', localService: false }];
+    class MockUtterance {
+      constructor(text) {
+        this.text = text;
+        this.lang = '';
+        this.voice = null;
+        this.rate = 1;
+        this.onend = null;
+        this.onerror = null;
+      }
+    }
+    const mockWin = {
+      SpeechSynthesisUtterance: MockUtterance,
+      speechSynthesis: {
+        getVoices() { voicesCalls += 1; return mockVoices; },
+        cancel() { cancelCalls += 1; },
+        speak(utt) { spokenUtts.push(utt); },
+      },
+    };
+    const bridge = createLocalSpeakFallback(mockWin);
+    expect(voicesCalls).toBeGreaterThanOrEqual(1);
+
+    // Cloud-only voice must be rejected strictly
+    let cloudDone = 0;
+    expect(bridge.speakFallback('Hello trail', 0.85, () => { cloudDone += 1; })).toBe(false);
+    expect(cloudDone).toBe(1);
+    expect(spokenUtts).toHaveLength(0);
+
+    // Non-English local voice must be rejected strictly
+    mockVoices = [{ name: 'Local ES', lang: 'es-ES', localService: true }];
+    let esDone = 0;
+    expect(bridge.speakFallback('Hello trail', 0.85, () => { esDone += 1; })).toBe(false);
+    expect(esDone).toBe(1);
+    expect(spokenUtts).toHaveLength(0);
+
+    // Local English voice succeeds and stopFallbackSpeech settles synchronously once
+    mockVoices = [
+      { name: 'Cloud EN', lang: 'en-US', localService: false },
+      { name: 'Local EN', lang: 'en-US', localService: true },
+    ];
+    let localDone = 0;
+    expect(bridge.speakFallback('Hello trail', 0.8, () => { localDone += 1; })).toBe(true);
+    expect(spokenUtts).toHaveLength(1);
+    expect(spokenUtts[0].voice.name).toBe('Local EN');
+    expect(spokenUtts[0].rate).toBe(0.8);
+    expect(localDone).toBe(0);
+
+    const prevCancel = cancelCalls;
+    bridge.stopFallbackSpeech();
+    expect(localDone).toBe(1);
+    expect(cancelCalls).toBe(prevCancel + 1);
+    // Late browser onerror after synchronous cancel must not double-settle
+    spokenUtts[0].onerror();
+    expect(localDone).toBe(1);
+
+    // 2. ensureStoryTrailAssets injects CSS + DI + shards even when window.AlloPacketStoryTrail exists, and awaits shard loader
+    const assetDom = new JSDOM('<!doctype html><html><head></head><body></body></html>', {
+      url: 'http://127.0.0.1/',
+      runScripts: 'outside-only',
+    });
+    assetDom.window.AlloPacketStoryTrail = { mock: true };
+    let assetResolved = false;
+    const assetPromise = ensureStoryTrailAssets(assetDom.window.document).then((ok) => {
+      assetResolved = ok;
+      return ok;
+    });
+    await Promise.resolve();
+    expect(assetDom.window.document.querySelector('link[data-story-trail-css="1"]')).toBeTruthy();
+    expect(assetDom.window.document.querySelector('script[data-story-trail-di="1"]')).toBeTruthy();
+    const shardEl = assetDom.window.document.querySelector('script[data-story-trail-shards="1"]');
+    expect(shardEl).toBeTruthy();
+    expect(assetResolved).toBe(false);
+    shardEl.dispatchEvent(new assetDom.window.Event('load'));
+    expect(await assetPromise).toBe(true);
+    expect(assetResolved).toBe(true);
+
+    // 3. Behavioral JSDOM mount: speakFallback wiring, multi-souvenir havenRewards + preferredItemId, and Valley Passport via ctrl.getValleyPassportHtml
+    const dom = new JSDOM('<!doctype html><html><head></head><body><div id="root"></div></body></html>', {
+      url: 'http://127.0.0.1/',
+      runScripts: 'outside-only',
+    });
+    const prevDescriptors = {};
+    const saveGlobal = (key, value) => {
+      prevDescriptors[key] = Object.getOwnPropertyDescriptor(globalThis, key);
+      Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+    };
+    const restoreGlobals = () => {
+      for (const key of Object.keys(prevDescriptors)) {
+        if (prevDescriptors[key]) Object.defineProperty(globalThis, key, prevDescriptors[key]);
+        else delete globalThis[key];
+      }
+    };
+    const capturedDownloads = [];
+    const origCreateObjectURL = dom.window.URL.createObjectURL;
+    const origRevokeObjectURL = dom.window.URL.revokeObjectURL;
+    dom.window.URL.createObjectURL = (blob) => {
+      capturedDownloads.push({ blob, url: `blob:w3-${capturedDownloads.length}` });
+      return `blob:w3-${capturedDownloads.length - 1}`;
+    };
+    dom.window.URL.revokeObjectURL = () => {};
+    dom.window.HTMLAnchorElement.prototype.click = function () {
+      if (capturedDownloads.length) capturedDownloads[capturedDownloads.length - 1].download = this.download;
+    };
+
+    try {
+      saveGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+      saveGlobal('window', dom.window);
+      saveGlobal('document', dom.window.document);
+      saveGlobal('navigator', dom.window.navigator);
+      saveGlobal('HTMLElement', dom.window.HTMLElement);
+      saveGlobal('Event', dom.window.Event);
+      saveGlobal('KeyboardEvent', dom.window.KeyboardEvent);
+      saveGlobal('Blob', dom.window.Blob);
+      saveGlobal('URL', dom.window.URL);
+
+      dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets_di_example_builder.js'), 'utf8'));
+      dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets_story_trail.js'), 'utf8'));
+      dom.window.AlloPacketStoryTrail.ensureKokoroVoices = () => Promise.resolve(null);
+      dom.window.__stLoadWordClips = () => Promise.resolve(true);
+
+      let mountedSpeakFallback = null;
+      const importedPayloads = [];
+      let passportCalls = 0;
+      const origMount = dom.window.AlloPacketStoryTrail.mountStoryTrail;
+      dom.window.AlloPacketStoryTrail.mountStoryTrail = function (hostEl, opts) {
+        mountedSpeakFallback = opts && opts.speakFallback;
+        const ctrl = origMount.call(this, hostEl, opts);
+        const origImport = ctrl.importResultJson;
+        ctrl.importResultJson = function (payload) {
+          importedPayloads.push(payload);
+          return origImport.call(this, payload);
+        };
+        const origPassport = ctrl.getValleyPassportHtml;
+        ctrl.getValleyPassportHtml = function () {
+          passportCalls += 1;
+          return origPassport.call(this);
+        };
+        return ctrl;
+      };
+
+      const rw1 = { id: 'w3-rw-1', reasonId: 'kind-peer', label: 'Helped a classmate blend' };
+      const rw2 = { id: 'w3-rw-2', reasonId: 'steady-focus', label: 'Finished calm math reading' };
+      const expectedFirst = convertHavenRewardToSouvenir(rw1, { unlockedIds: [] }, dom.window.AlloPacketStoryTrail, []);
+
+      const doc = dom.window.document;
+      const root = ReactDOMClient.createRoot(doc.getElementById('root'));
+      await act(async () => {
+        root.render(React.createElement(WordwrightCottagePanel, {
+          initialConfig: { subject: 'phonics', words: 'ship, chip, shop, chop', seed: 'w3-bridge-1' },
+          havenRewards: [rw1, rw2],
+        }));
+      });
+
+      // Local speakFallback passed to mountStoryTrail & exposed on window
+      expect(typeof mountedSpeakFallback).toBe('function');
+      expect(dom.window.__stSpeakFallback).toBe(mountedSpeakFallback);
+      expect(typeof dom.window.__stStopFallbackSpeech).toBe('function');
+
+      // Multi-souvenir batch converts BOTH rewards and forwards preferredItemId
+      expect(importedPayloads).toHaveLength(2);
+      expect(importedPayloads[0].preferredItemId).toBe(expectedFirst.item.id);
+      expect(typeof importedPayloads[1].preferredItemId).toBe('string');
+      const seenIds = JSON.parse(dom.window.localStorage.getItem('alloflow-story-trail-rewards-seen/1'));
+      expect(seenIds).toContain('w3-rw-1');
+      expect(seenIds).toContain('w3-rw-2');
+      const noticeEl = doc.querySelector('.st-react-notice');
+      expect(noticeEl.textContent).toContain('Teacher note souvenirs ready (2):');
+
+      // Valley Passport delegates to ctrl.getValleyPassportHtml()
+      const passBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Print Valley Passport (.html)');
+      expect(passBtn).toBeTruthy();
+      await act(async () => { passBtn.click(); });
+      expect(passportCalls).toBe(1);
+      expect(capturedDownloads[capturedDownloads.length - 1].download).toBe('AlloFlow-valley-passport.html');
+
+      await act(async () => { root.unmount(); });
+      expect(dom.window.__stSpeakFallback).toBeUndefined();
+      expect(dom.window.__stStopFallbackSpeech).toBeUndefined();
+
+      // 4. AlloFlowANTI.txt / App.jsx modal parity checks
+      const appBuf = fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'App.jsx'));
+      const antiBuf = fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'AlloFlowANTI.txt'));
+      expect(appBuf.equals(antiBuf)).toBe(true);
+      const modalSrc = sliceBetween(
+        appBuf.toString('utf8'),
+        'function AlloWordwrightCottageModal(',
+        '\nfunction App() {',
+        { file: 'App.jsx', label: 'AlloWordwrightCottageModal' }
+      );
+      expect(modalSrc).toContain('./packets_story_trail_shard_loader.js');
+      expect(modalSrc).toContain('speakFallback: speakLocalFallback');
+      expect(modalSrc).toContain('window.__stSpeakFallback = speakLocalFallback');
+      expect(modalSrc).toContain('window.__stStopFallbackSpeech = stopLocalFallback');
+      expect(modalSrc).toContain('localService === true');
+      expect(modalSrc).toContain('ctrlRef.current.getValleyPassportHtml');
+    } finally {
+      dom.window.URL.createObjectURL = origCreateObjectURL;
+      dom.window.URL.revokeObjectURL = origRevokeObjectURL;
+      restoreGlobals();
+    }
+  }, 30000);
 });
