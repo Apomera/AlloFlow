@@ -1737,7 +1737,10 @@
     };
   }
 
+  var initialized = false;
   function init() {
+    if (initialized) return;
+    initialized = true;
     var syncMod = root.AlloDistrictSync;
     var syncClient = syncMod ? syncMod.createSyncClient() : null;
     var reader = root.AlloPacketResults || root.AlloPacketResultsReader;
@@ -3188,6 +3191,38 @@
       announce('Exported consolidated CSV for ' + (state.activeClassId || 'class') + '.');
     }
 
+    function syncModeUi() {
+      var mode = $('dc-hub-mode') ? $('dc-hub-mode').value : 'self_hosted';
+      var urlLbl = $('dc-hub-url-label');
+      var urlInp = $('dc-hub-url');
+      var tokLbl = $('dc-hub-token-label');
+      var tokInp = $('dc-hub-token');
+      var btn = $('dc-connect-btn');
+      var hint = $('dc-hub-mode-hint');
+      if (mode === 'class_mailbox') {
+        if (urlLbl) urlLbl.textContent = 'Full Class Mailbox Web App URL (/exec)';
+        if (urlInp) urlInp.placeholder = 'https://script.google.com/macros/s/.../exec';
+        if (tokLbl) tokLbl.textContent = 'Full Class Mailbox private admin token (never saved)';
+        if (tokInp) tokInp.placeholder = 'Admin token from your Full Class Mailbox';
+        if (btn) btn.textContent = 'Pull Class Mailbox Submissions';
+        if (hint) hint.textContent = 'Reads saved Google Drive submissions directly from your existing Full Class Mailbox Web App (POST text/plain; zero extra Apps Script needed).';
+      } else if (mode === 'apps_script') {
+        if (urlLbl) urlLbl.textContent = 'Google Workspace District Hub URL (/exec)';
+        if (urlInp) urlInp.placeholder = 'https://script.google.com/macros/s/.../exec';
+        if (tokLbl) tokLbl.textContent = 'District RBAC token (teacher, principal, or admin)';
+        if (tokInp) tokInp.placeholder = 'Token from District Hub Script Properties';
+        if (btn) btn.textContent = 'Connect & Load Live Hub';
+        if (hint) hint.textContent = 'Connects to your district Google Sheets District Hub Web App for multi-school RBAC, backpacks, and overrides.';
+      } else {
+        if (urlLbl) urlLbl.textContent = 'District Hub URL';
+        if (urlInp) urlInp.placeholder = 'https://reading.mydistrict.org or http://localhost:8787';
+        if (tokLbl) tokLbl.textContent = 'District RBAC token (teacher, principal, or admin)';
+        if (tokInp) tokInp.placeholder = 'Issued by your district IT admin';
+        if (btn) btn.textContent = 'Connect & Load Live Hub';
+        if (hint) hint.textContent = 'Point to your self-hosted Docker Hub (district-hub/), Google Workspace District Hub, or existing Full Class Mailbox Web App URL.';
+      }
+    }
+
     function syncSnapshotButton() {
       var btn = $('dc-save-snapshot-btn');
       if (!btn) return;
@@ -3229,7 +3264,14 @@
       return parsed;
     }
 
-    async function pullClassMailbox(rawUrl, rawToken) {
+    var mailboxPage = null;
+    var mailboxGeneration = 0;
+    function clearMailboxPage() {
+      mailboxGeneration++;
+      mailboxPage = null;
+      if ($('dc-mailbox-more')) $('dc-mailbox-more').hidden = true;
+    }
+    async function pullClassMailbox(rawUrl, rawToken, append) {
       var status = $('dc-connect-status');
       var urlCheck = validateClassMailboxUrl(rawUrl);
       if (!urlCheck.ok) {
@@ -3245,6 +3287,16 @@
         if (status) status.textContent = MAILBOX_LITE_HONEST_MSG;
         return;
       }
+      var previous = append && mailboxPage;
+      if (append && (!previous || previous.url !== urlCheck.url || previous.dataset !== state.loadedSessions)) {
+        clearMailboxPage();
+        if (status) status.textContent = 'The data source changed. Pull the mailbox again to start a fresh check.';
+        return;
+      }
+      if (!append) clearMailboxPage();
+      var generation = mailboxGeneration, dataset = state.loadedSessions;
+      if ($('dc-connect-btn')) $('dc-connect-btn').disabled = true;
+      if ($('dc-mailbox-more')) $('dc-mailbox-more').disabled = true;
       if (status) status.textContent = 'Checking Full Class Mailbox...';
       try {
         var hello = await postMailboxJson(urlCheck.url, { a: 'hello' });
@@ -3255,12 +3307,15 @@
         if (!hello || hello.ok !== true) {
           throw new Error('This endpoint did not answer as a Full Class Mailbox.');
         }
-        if (hello.v != null && Number(hello.v) > 0 && Number(hello.v) < 29) {
+        if (!(Number(hello.v) >= 29)) {
           throw new Error('Your Full Class Mailbox is v' + hello.v + '. Redeploy v29 or newer to pull Drive submissions.');
         }
 
         if (status) status.textContent = 'Listing Google Drive submissions from Full Class Mailbox...';
-        var listResp = await postMailboxJson(urlCheck.url, { a: 'listsubmissions', admin: token, all: true });
+        if (generation !== mailboxGeneration) return;
+        var request = { a: 'listsubmissions', admin: token, all: true };
+        if (previous) request.before = previous.next;
+        var listResp = await postMailboxJson(urlCheck.url, request);
         if (!listResp || listResp.ok !== true) {
           var reason = listResp && listResp.e;
           if (reason === 'not-admin') throw new Error('Admin token was rejected by this Full Class Mailbox.');
@@ -3275,21 +3330,28 @@
         var items = Array.isArray(listResp.items)
           ? listResp.items
           : (Array.isArray(listResp.submissions) ? listResp.submissions : []);
+        if (!Array.isArray(listResp.items) && !Array.isArray(listResp.submissions)) throw new Error('Invalid Drive submission list.');
+        var incomplete = listResp.complete === false || !!(previous && previous.incomplete);
+        var more = Math.max(0, Number(listResp.more) || 0) + Math.max(0, items.length - 300);
         if (!items.length) {
-          if (status) status.textContent = 'Connected to Full Class Mailbox — 0 Drive submissions found yet (admin token not saved).';
+          if (status) status.textContent = incomplete || more ? 'The Drive list is incomplete. Check again before reporting results.'
+            : 'Connected to Full Class Mailbox — 0 Drive submissions found yet (admin token not saved).';
           return;
         }
 
-        var sessions = [];
-        var pulledFiles = 0;
+        var sessions = previous ? previous.sessions.slice() : [];
+        var pulledFiles = previous ? previous.pulled : 0;
+        var skipped = previous ? previous.skipped : 0;
         var maxItems = Math.min(items.length, 300);
         for (var i = 0; i < maxItems; i += 1) {
+          if (generation !== mailboxGeneration || dataset !== state.loadedSessions) return;
+          if (status) status.textContent = 'Reading Drive submission ' + (i + 1) + ' of ' + maxItems + '…';
           var item = items[i];
-          if (!item || typeof item !== 'object') continue;
+          if (!item || typeof item !== 'object') { skipped++; continue; }
           var subName = typeof item.n === 'string' && item.n ? item.n : '';
           var subId = typeof item.id === 'string' && item.id ? item.id : '';
           var fileKey = subName || subId;
-          if (!fileKey) continue;
+          if (!fileKey) { skipped++; continue; }
 
           var assembled = '';
           var totalParts = 1;
@@ -3313,17 +3375,34 @@
               fetchedOk = false;
               break;
             }
-            totalParts = Math.max(1, Number(subResp.of) || 1);
+            var parts = subResp.of == null ? 1 : Number(subResp.of);
+            if (!Number.isInteger(parts) || parts < 1 || parts > 60 || (part > 1 && totalParts !== parts)
+                || (subResp.part != null && subResp.part !== part) || (subResp.n && subResp.n !== fileKey)
+                || (part === parts && subResp.chars != null && subResp.chars !== assembled.length)) {
+              fetchedOk = false;
+              break;
+            }
+            totalParts = parts;
             fetchedOk = true;
           }
-          if (!fetchedOk || !assembled) continue;
-          pulledFiles += 1;
+          if (!fetchedOk || !assembled) { skipped++; continue; }
           var parsedList = await extractSessionsFromText(assembled, fileKey, reader, item);
-          if (parsedList.length) sessions = sessions.concat(parsedList);
+          if (parsedList.length) { sessions = sessions.concat(parsedList); pulledFiles++; }
+          else skipped++;
         }
 
+        if (generation !== mailboxGeneration || dataset !== state.loadedSessions) return;
+        var canPage = more > 0 && hello.submissionPages === 1 && typeof listResp.next === 'string'
+          && /^submission-[A-Za-z0-9_-]{1,120}\.json$/.test(listResp.next) && listResp.next !== request.before;
+        // Re-read the teacher credential from the input on each click.
+        mailboxPage = canPage ? { url: urlCheck.url, next: listResp.next, sessions: sessions,
+          dataset: dataset, pulled: pulledFiles, skipped: skipped, incomplete: incomplete } : null;
+        if ($('dc-mailbox-more')) $('dc-mailbox-more').hidden = !canPage;
+        var notice = (more ? ' ' + more + ' older submission(s) remain. ' + (canPage ? 'Choose Load older mailbox submissions.' : 'Update the mailbox script for paging.') : '')
+          + (incomplete ? ' The mailbox index is incomplete. Check Drive for other work.' : '')
+          + (skipped ? ' ' + skipped + ' file(s) could not be read as Packets results.' : '');
         if (!sessions.length) {
-          if (status) status.textContent = 'Pulled ' + pulledFiles + ' Drive submission file(s), but none contained readable Packets reading results (admin token not saved).';
+          if (status) status.textContent = 'No readable Packets reading results on these pages.' + notice;
           return;
         }
 
@@ -3338,31 +3417,34 @@
         state.liveMode = false;
         state.sourceKind = 'class_mailbox';
         state.loadedSessions = sessions;
+        if (mailboxPage) mailboxPage.dataset = sessions;
         state.activeClassId = board.classes && board.classes[0] ? board.classes[0].id : 'class_mailbox';
         syncQrOptionAvailability();
         syncSnapshotButton();
         renderDataset(board);
-        if ($('dc-source-fold')) $('dc-source-fold').open = false;
+        if ($('dc-source-fold')) $('dc-source-fold').open = !!notice;
         var stCount = board.schoolBoard ? board.schoolBoard.studentCount : 0;
         var clsCount = board.classes ? board.classes.length : 1;
         var subWord = pulledFiles === 1 ? '1 Drive submission' : (pulledFiles + ' Drive submissions');
         var stWord = stCount === 1 ? '1 student' : (stCount + ' students');
         var clsWord = clsCount === 1 ? '1 class' : (clsCount + ' classes');
         if ($('dc-source-summary')) {
-          $('dc-source-summary').textContent = 'Full Class Mailbox loaded (' + subWord + ', ' + stWord + ' across ' + clsWord + ') — click to change or save snapshot';
+          $('dc-source-summary').textContent = (notice ? 'Partial results · ' : '') + 'Full Class Mailbox loaded (' + subWord + ', ' + stWord + ' across ' + clsWord + ') — click to change or save snapshot';
         }
         if (status) {
-          status.textContent = 'Pulled ' + subWord + ' from Full Class Mailbox (' + stWord + ' across ' + clsWord + ' parsed; token not persisted). Click Save Local Snapshot (.json) to keep an offline copy.';
+          status.textContent = 'Pulled ' + subWord + ' from Full Class Mailbox (' + stWord + ' across ' + clsWord + '). The token stays in this tab.' + (notice || ' Click Save Local Snapshot (.json) to keep an offline copy.');
         }
       } catch (err) {
         if (status) status.textContent = 'Could not pull Class Mailbox submissions: ' + ((err && err.message) || 'check /exec URL and admin token.');
+      } finally {
+        if ($('dc-connect-btn')) $('dc-connect-btn').disabled = false;
+        if ($('dc-mailbox-more')) $('dc-mailbox-more').disabled = false;
       }
     }
 
 
     async function connectLiveHub() {
       var status = $('dc-connect-status');
-      if (!syncClient) return;
       var mode = $('dc-hub-mode') ? $('dc-hub-mode').value : 'self_hosted';
       var url = $('dc-hub-url') ? $('dc-hub-url').value.trim() : '';
       var token = $('dc-hub-token') ? $('dc-hub-token').value.trim() : '';
@@ -3375,6 +3457,8 @@
         await pullClassMailbox(url, token);
         return;
       }
+      clearMailboxPage();
+      if (!syncClient) return;
       var cfgRes = syncClient.configure({ mode: mode, endpointUrl: url, token: token, persist: false });
       if (!cfgRes.ok) {
         if (status) status.textContent = cfgRes.error;
@@ -3728,6 +3812,7 @@
         if (status) status.textContent = 'No usable coded sessions. Check for missing learner codes, changed files or invalid CSV or JSON. The current view is unchanged.';
         return;
       }
+      clearMailboxPage();
       state.liveMode = false;
       syncQrOptionAvailability();
       clearRoster();
@@ -3836,31 +3921,49 @@
         if (state.dataset) renderDataset(state.dataset);
       });
     }
+    if ($('dc-hub-mode')) {
+      $('dc-hub-mode').addEventListener('change', syncModeUi);
+      $('dc-hub-mode').addEventListener('change', clearMailboxPage);
+      syncModeUi();
+    }
+    if ($('dc-hub-url')) $('dc-hub-url').addEventListener('input', clearMailboxPage);
+    if ($('dc-mailbox-more')) $('dc-mailbox-more').addEventListener('click', function () {
+      pullClassMailbox($('dc-hub-url').value, $('dc-hub-token').value, true);
+    });
     if ($('dc-connect-btn')) $('dc-connect-btn').addEventListener('click', connectLiveHub);
     if ($('dc-save-snapshot-btn')) $('dc-save-snapshot-btn').addEventListener('click', saveLocalSnapshot);
     if ($('dc-disconnect-btn')) {
       $('dc-disconnect-btn').addEventListener('click', function () {
+        clearMailboxPage();
         stopFolderWatch();
         sourceRevision++;
         if (syncClient) syncClient.configure(null);
         state.liveMode = false;
+        state.sourceKind = '';
+        state.loadedSessions = [];
+        if ($('dc-hub-token')) $('dc-hub-token').value = '';
         if (hubSummary) hubSummary.textContent = hubPrompt;
         if (state.dataset && state.dataset.source === 'live' && $('dc-local-status')) {
           $('dc-local-status').textContent = 'Disconnected. Showing the last results loaded from the hub.';
         }
         stopLivePulse(true);
         syncQrOptionAvailability();
+        syncSnapshotButton();
         if ($('dc-connect-status')) $('dc-connect-status').textContent = 'Disconnected from hub.';
       });
     }
     setupClassFiles();
     if ($('dc-load-demo')) {
       $('dc-load-demo').addEventListener('click', function () {
+        clearMailboxPage();
         stopFolderWatch();
         clearRoster();
         sourceRevision++;
         state.liveMode = false;
+        state.sourceKind = 'demo';
+        state.loadedSessions = [];
         syncQrOptionAvailability();
+        syncSnapshotButton();
         state.activeClassId = 'cls_rm104';
         renderDataset(buildSampleSchoolDataset());
         if ($('dc-source-fold')) $('dc-source-fold').open = false;

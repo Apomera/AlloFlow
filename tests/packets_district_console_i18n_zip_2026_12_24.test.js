@@ -302,16 +302,18 @@ describe('District Console Full Class Mailbox Bridge & Honest Mailbox Lite Guard
 
       let reply = { ok: false, e: 'bad-action' };
       if (body.a === 'hello') {
-        reply = { ok: true, v: 35, activities: [], delivery: ['drive'] };
+        reply = { ok: true, v: 36, activities: [], delivery: ['drive'], submissionPages: 1 };
       } else if (body.a === 'listsubmissions') {
         expect(body.admin).toBe(adminToken);
         reply = {
           ok: true,
-          items: [
-            { n: 'submission-RiverFox12-20261224-aaaa1111.json', at: 1735050000000, kind: 'homework', src: 'PK-demo-1', got: 0 },
+          items: body.before ? [
             { n: 'submission-CedarOwl12-20261224-bbbb2222.json', at: 1735050300000, kind: 'homework', src: 'PK-demo-1', got: 0 },
+          ] : [
+            { n: 'submission-RiverFox12-20261224-aaaa1111.json', at: 1735050000000, kind: 'homework', src: 'PK-demo-1', got: 0 },
           ],
-          more: 0,
+          more: body.before ? 0 : 1,
+          next: body.before ? '' : 'submission-RiverFox12-20261224-aaaa1111.json',
           complete: true,
         };
       } else if (body.a === 'getsubmission') {
@@ -341,7 +343,14 @@ describe('District Console Full Class Mailbox Bridge & Honest Mailbox Lite Guard
     await new Promise((r) => setTimeout(r, 30));
 
     // Assert every POST used text/plain;charset=utf-8 (zero CORS preflight!) and never application/json
-    expect(fetchCalls.length).toBe(5); // hello + listsubmissions + 2 parts sub1 + 1 part sub2
+    expect(d.getElementById('dc-source-summary').textContent).toContain('Partial results');
+    expect(d.getElementById('dc-mailbox-more').hidden).toBe(false);
+    d.getElementById('dc-mailbox-more').click();
+    await new Promise((r) => setTimeout(r, 40));
+    expect(fetchCalls.length).toBe(7); // two index pages plus three file parts
+    expect(fetchCalls[5].body.before).toBe('submission-RiverFox12-20261224-aaaa1111.json');
+    expect(d.getElementById('dc-mailbox-more').hidden).toBe(true);
+    expect(d.getElementById('dc-source-summary').textContent).not.toContain('Partial results');
     for (const c of fetchCalls) {
       expect(c.url).toBe(endpoint);
       expect(c.method).toBe('POST');
