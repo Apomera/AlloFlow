@@ -55,7 +55,7 @@ module.exports = {
     mapping_slot_ok: 'in the right spot',
     mapping_hint_first: 'Hint: first sound',
     mapping_hint_first_say: 'Listen to the first sound, then put its spelling in slot 1.',
-    mapping_di_retry: 'Green slots match. Tap a spelling tile to hear its sound, then match left to right.',
+    mapping_di_retry: 'Look again at the question marks. Tap a spelling tile to hear its sound.',
   },
   prepare: function (w, env) {
     var board = w && w.activityItems && w.activityItems.mapping;
@@ -167,7 +167,7 @@ module.exports = {
       'data-di-retry-cue': '1',
       style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
       hidden: true,
-      text: L.mapping_di_retry || 'Green slots match. Tap a spelling tile to hear its sound, then match left to right.',
+      text: L.mapping_di_retry || 'Look again at the question marks. Tap a spelling tile to hear its sound.',
     }) : null;
     var sayLine = ctx.el('p', { class: 'muted', 'data-map-say': '', style: 'min-height:1.5em;margin:4px 0 0;text-align:center;font-weight:600' });
     var tell = function (msg) { sayLine.textContent = msg; ctx.announce(msg); };
@@ -454,6 +454,8 @@ module.exports = {
         if (e && byKey(e)) { for (var c = 0; c < chipEls.length; c++) if (slots.indexOf(c) < 0) { chipEls[c].pick.focus(); break; } }
         return;
       }
+      // A drag has no pickup click. Play its sound once, just as a tap does.
+      if (!e && !isCheck) hear(ci);
       // The last slot filled: grade the chips in slot order.
       var order = [], bad = [], good = [];
       for (var i = 0; i < n; i++) {

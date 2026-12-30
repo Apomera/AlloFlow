@@ -43,9 +43,13 @@ describe('feature registry inventory', () => {
         expect(c.selTools).toBeGreaterThanOrEqual(60);
         expect(c.alloPacks).toBeGreaterThanOrEqual(50);
         expect(c.hubCards).toBeGreaterThanOrEqual(10);
-        // 2026-12-14: 7 since 311a3ff572 added apps_script/packets_domain_portal.
-        expect(c.appsScripts).toBe(7);
-        expect(built.json.scripts.map((s) => s.script)).toContain('packets_domain_portal');
+        const scriptIds = built.json.scripts.map((s) => s.script);
+        expect(c.appsScripts).toBe(scriptIds.length);
+        expect(new Set(scriptIds).size).toBe(scriptIds.length);
+        expect(scriptIds).toEqual(expect.arrayContaining([
+            'district_progress_hub', 'educator_evaluation', 'educator_evaluation_share', 'leadership_hub_backup',
+            'packets_domain_portal', 'school_rewards', 'session_mailbox', 'walkthrough_records',
+        ]));
         expect(c.modules).toBeGreaterThanOrEqual(200);
         expect(c.langPacks).toBe(63);
         expect(c.unitTestFiles).toBeGreaterThanOrEqual(3000);
@@ -60,6 +64,9 @@ describe('feature registry inventory', () => {
         expect(labelled).toBeGreaterThan(0.9);
         expect(built.json.commands.find((c) => c.id === 'open_report_writer')).toMatchObject({ opensPanel: 'reportWriter', roles: 'teacher' });
         expect(built.json.commands.find((c) => c.id === 'open_mind_map')).toMatchObject({ opensPanel: 'mindMap' });
+        const ids = built.json.commands.map((c) => c.id);
+        expect(ids).toEqual(expect.arrayContaining(['suggest_lesson_adjustments', 'suggest_resource_adjustments']));
+        expect(ids).not.toContain('suggest_');
         expect(built.json.stem.find((t) => t.id === 'kitchenlab').name).toMatch(/Kitchen Lab/);
         expect(built.json.sel.find((t) => t.id === 'howl').name).toMatch(/HOWL/);
     });

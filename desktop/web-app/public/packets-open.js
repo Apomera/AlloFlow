@@ -110,6 +110,26 @@
     }
   }
 
+  function ensureStepFocusStyle() {
+    if (!doc || !doc.head || $('packets-open-step-focus-style')) return;
+    var st = doc.createElement('style');
+    st.id = 'packets-open-step-focus-style';
+    st.textContent = '.step-heading-focus, h1[tabindex="-1"], h2[tabindex="-1"], h3[tabindex="-1"], #found-title[tabindex="-1"], #pick-title[tabindex="-1"], #zip-picker-title[tabindex="-1"], #problem[tabindex="-1"], #run-title[tabindex="-1"] { scroll-margin-top: 5rem; }';
+    doc.head.appendChild(st);
+  }
+
+  function focusStepHeading(headingEl, fallbackEl) {
+    ensureStepFocusStyle();
+    var target = headingEl || fallbackEl;
+    if (!target) return;
+    target.setAttribute('tabindex', '-1');
+    if (target.classList) target.classList.add('step-heading-focus');
+    scrollIntoViewRespectingMotion(target, { block: 'start' });
+    if (typeof target.focus === 'function') {
+      try { target.focus(); } catch (_) {}
+    }
+  }
+
   function scrollIntoViewRespectingMotion(node, opts) {
     if (!node || typeof node.scrollIntoView !== 'function') return;
     var behavior = prefersReducedMotion() ? 'auto' : ((opts && opts.behavior) || 'smooth');
@@ -970,8 +990,7 @@
     }
     renderEntries('');
     sec.hidden = false;
-    scrollIntoViewRespectingMotion(sec, { block: 'nearest' });
-    sec.focus();
+    focusStepHeading($('zip-picker-title'), sec);
     say('Found ' + count(entries.length, 'practice file', 'practice files') + ' inside ' + cleanZip + '. Choose one to open.');
   }
 
@@ -1180,8 +1199,7 @@
     if (link) { $('problem-link').setAttribute('href', link.href); $('problem-link').textContent = link.name; }
     show('problem', true);
     if ($('problem')) $('problem').setAttribute('data-cvd-cue', 'problem');
-    scrollIntoViewRespectingMotion($('problem'), { block: 'nearest' });
-    $('problem').focus();
+    focusStepHeading($('problem'), $('problem'));
     say(line);
   }
 
@@ -1391,8 +1409,11 @@
     show('change-note', false);
     show('drop', false);
     show('found', true);
-    scrollIntoViewRespectingMotion($('found'), { block: 'nearest' });
-    $('found').focus();
+    if ($('found-title')) {
+      $('found-title').setAttribute('tabindex', '-1');
+      $('found-title').classList.add('step-heading-focus');
+    }
+    focusStepHeading($('found'), $('found-title'));
     say(about.label + ': ' + current.title + '. Press Start.');
   }
   var FORGET_LABEL = 'Forget the places kept on this device';
@@ -1831,6 +1852,7 @@
     setBackgroundInert(true);
     show('run', true);
     doc.body.classList.add('is-running');
+    focusStepHeading($('run-title'), $('run-close'));
     try { window.history.pushState({ packetOpen: true }, ''); pushed = true; } catch (_) { pushed = false; }
     frame.addEventListener('load', function () { try { frame.focus(); } catch (_) {} });
   }
@@ -1852,7 +1874,7 @@
     pushed = false;
     if (current && current.about.readingPage) {
       clearReadingPage();
-      $('choose').focus();
+      focusStepHeading($('pick-title'), $('choose'));
       return;
     }
     drawPlace();
@@ -1865,6 +1887,7 @@
     setText('found-title', '');
     show('found', false);
     show('drop', true);
+    focusStepHeading($('pick-title'), $('choose'));
     say('This turn is closed. Choose your own reading file.');
   }
 

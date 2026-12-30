@@ -68,7 +68,7 @@
       seed: 'vce-1'
     },
     make10: {
-      title: 'Make-10 Math Facts',
+      title: 'Make 10 and nearby sums',
       subject: 'math',
       words: '6 + 4, 7 + 3, 8 + 2, 5 + 5, 9 + 3, 4 + 3, 8 + 4, 6 + 2',
       seed: 'math-1'
@@ -415,6 +415,13 @@
       try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
       out[k] = v;
     });
+    // Packets search can start a sample in a particular setting. An assigned
+    // lesson or a teacher's adventure always takes precedence over a shortcut.
+    var stories = window.AlloPacketStoryTrail;
+    if (stories && typeof stories.trailWorld === 'function' && stories.trailWorld(out.setting) &&
+        Object.keys(out).every(function (key) { return key === 'setting' || key === 'subject'; })) {
+      out.adventure = JSON.stringify({world:out.setting});
+    }
     if (!out.pathway && !out.step && !out.skill && !out.adventure && !out.words && !out.subject && !out.title && !out.seed && !out.homelang && !out.route && !out.stop3 && !out.classic && !out.listening && !out.story && !out.soundbook && !out['lite-turnin'] && !out.mb && !out.practice && !out.mailbox && !out.student && !out.learner) return null;
     return out;
   }
@@ -428,13 +435,13 @@
     } catch (_) {}
   }
 
-  function createAdventureEditor(host, onChange) {
+  function createAdventureEditor(host, onChange, tryActivity) {
     var doc = host.ownerDocument;
     var api = (doc.defaultView && doc.defaultView.AlloPacketStoryTrail) || {};
     var fields = {};
     var context = {};
     var active = 0;
-    var keys = ['goal', 'setup', 'question', 'finale', 'retell', 'routePolicy', 'style'];
+    var keys = ['goal', 'setup', 'question', 'finale', 'retell', 'routePolicy', 'style', 'world'];
     var supports = {
       largePrint: 'Large print', wideSpacing: 'Extra text spacing', calm: 'Calm view',
       reducedMotion: 'Reduced motion', readAloud: 'Read aloud'
@@ -500,6 +507,72 @@
       onChange(value, '');
     }
 
+    var settingRow = add(host,'div','st-setting-row');
+    // Keep native option labels short at phone widths. The preview below
+    // has room to wrap the story and activity for the selected place.
+    var settingNames = { '': 'Village' };
+    if (typeof api.storySettings === 'function') {
+      api.storySettings().forEach(function (place) {
+        settingNames[place.id === 'village' ? '' : place.id] = place.label;
+      });
+    }
+    var worldSelect = field(settingRow, 'world', 'Starting setting', 0, settingNames);
+    var settingGuide = add(settingRow, 'p', 'st-field-help', 'Students can pick another setting before they start. Their practice list stays the same.');
+    worldSelect.setAttribute('aria-describedby', settingGuide.id = 'st-setting-help');
+    // The public picker is for the current learner. Adopting that setting
+    // for the next assignment is a separate, explicit educator action.
+    var adopt = button(settingRow,'',function () {
+      worldSelect.value=context.liveWorld || '';
+      changed('world');
+      worldSelect.focus();
+    });
+    adopt.classList.add('st-adopt-preview'); adopt.id='st-use-preview';
+    var sampler=add(settingRow,'div','st-setting-sampler');
+    var sketch=add(sampler,'div','st-adv-picture');
+    var script=add(sampler,'div','st-setting-copy');
+    var samplerTitle=add(script,'strong');
+    var samplerMission=add(script,'p');
+    var actions=add(sampler,'div','st-setting-actions');
+    actions.setAttribute('role','group');
+    actions.setAttribute('aria-label','Story and activity preview');
+    var samplerAction=button(actions,'',function () {
+      if (typeof tryActivity==='function') tryActivity(worldSelect.value,samplerAction);
+    });
+    samplerAction.id='st-preview-activity';
+    samplerAction.setAttribute('aria-haspopup','dialog');
+    var together=button(actions,'Read together · No score',function () {
+      if (typeof tryActivity==='function') tryActivity(worldSelect.value,together,true);
+    });
+    together.id='st-preview-reading';
+    together.setAttribute('aria-haspopup','dialog');
+    var singlePage=button(actions,'Save one activity page',function () {
+      var id=worldSelect.value;
+      if (!api.trailWorld(id)) return;
+      var file=api.buildStudioSheetsHtml(doc,id);
+      var name='Packets-'+id+'-activity.html';
+      var ok=file && downloadText(name,file,'text/html;charset=utf-8');
+      write(singleStatus,ok?'Saved '+name+'. Open it in your browser to print.':'Download unavailable in this browser.');
+    });
+    singlePage.id='st-save-activity';
+    var singleStatus=add(sampler,'p','st-field-help');
+    singleStatus.setAttribute('role','status');
+    function updateSampler(plan) {
+      var live=context.liveWorld, world=api.trailWorld && api.trailWorld(live);
+      adopt.hidden=live===undefined || (live||'')===worldSelect.value;
+      if (!adopt.hidden) write(adopt,'Use '+(world?world.label:'Village')+' from the student preview');
+      var activity=api.studioActivity && api.studioActivity(plan.world);
+      sampler.hidden=!activity;
+      if (!activity) return;
+      together.hidden=!!plan.custom || plan.retell!==api.trailWorld(plan.world).retell;
+      if (sketch.getAttribute('data-st-sample')!==plan.world) {
+        write(singleStatus,'');
+        sketch.setAttribute('data-st-sample',plan.world); sketch.textContent='';
+        sketch.appendChild(api.buildWorldScene(doc,plan.world,'opening','',0));
+      }
+      write(samplerTitle,plan.title);
+      write(samplerMission,plan.setup);
+      write(samplerAction,'Preview · '+activity.action);
+    }
     var panel = fold(host, 'Plan a story adventure', 'st-setup-fold st-adv-editor');
     var summary = add(panel.firstElementChild, 'span', 'st-adv-badge');
     var body = add(panel, 'div', 'st-adv-body');
@@ -679,12 +752,13 @@
         var show = panel.open && !!id;
         var cue = index && activeChoice && !activeChoice.custom ? activeChoice.id : '';
         var phase = ['fog', 'signal', 'answer'][index];
-        var key = [id,phase,plan.episode,cue,plan.custom,fields.calm.checked].join('/');
+        var key = [id,plan.world,phase,plan.episode,cue,plan.custom,fields.calm.checked].join('/');
         box.hidden = !show;
         if (!show || box.getAttribute('data-st-picture') === key) return;
         box.setAttribute('data-st-picture', key);
         box.textContent = '';
-        box.appendChild(id === 'mina' ? api.buildMinaHarborScene(doc, {
+        box.appendChild(plan.world ? api.buildWorldScene(doc,plan.world,['opening','choice','home'][index],cue,index/2) :
+          id === 'mina' ? api.buildMinaHarborScene(doc, {
           stage: phase, episode: plan.episode, signal: cue, progress: index / 3, calm: fields.calm.checked
         }) : api.buildVillageScene(doc, {
           visitorId:id, stage:['opening','choice','reply'][index], episode:plan.episode, branchId:cue,
@@ -706,7 +780,7 @@
       }
       var episode = (id && api.getVisitorEpisode && api.getVisitorEpisode(id, {})) || {};
       var liveChapter = context.episode || 1;
-      visits.hidden = !id;
+      visits.hidden = !id || !!value.world;
       write(current,'This cottage · ' + (chapters[liveChapter - 1] || chapters[0]).textContent);
       var plan = (api.resolveStoryPlan && api.resolveStoryPlan(context.story, Number(visit.value) || liveChapter, value)) || {};
       var branch = (id && api.STORY_BRANCH_CHOICES && api.STORY_BRANCH_CHOICES[id]) || {};
@@ -723,12 +797,13 @@
         });
       });
       var edited = Object.keys(value).some(function (k) { return k !== 'routePolicy' || value[k] !== 'choice'; });
-      write(summary, edited ? 'Custom plan' : '6 neighbors · 18 lessons');
+      updateSampler(plan);
+      write(summary, plan.world ? plan.title : edited ? 'Custom plan' : '6 neighbors · 18 lessons');
       write(heading, context.title || episode.title || 'Three-stop preview');
       write(practice, [value.goal || skill, words.slice(0, 3).join(' · ') + (words.length > 3 ? ' …' : '')].filter(Boolean).join('  •  '));
       places.forEach(function (place, i) {
         var key = route[i] || (i === 2 && route.length === 2 ? 'lantern' : '');
-        write(place, Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : 'Auto');
+        write(place, plan.world ? plan.jobs[i] : Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : 'Auto');
       });
       write(opening, plan.setup || value.setup || episode.invite || 'A neighbor asks for help. The first challenge opens the trail.');
       write(question, plan.question || value.question || branch.prompt || 'Which way will you help your neighbor?');
@@ -926,11 +1001,12 @@
             clip: clip || old.clip ? media.add('recording', word + ' — pronunciation', clip) : -1 });
         });
         var passages = cfg.listening === 'custom-all' ? (cfg.customPassages || []).slice(cfg.customPassage ? 1 : 0) : [];
-        return { stop: hashStop3 || '', listening: listeningEl ? listeningEl.value : '', cues: cues,
+        return { stop: hashStop3 || '', world: cfg.adventure.world || '', listening: listeningEl ? listeningEl.value : '', cues: cues,
           passages: passages.map(function (p) { return h.pick(p, 'title scene text question answerLine'); }) };
       }
       function valid(s, refs) {
-        if (!h.exact(s, 'stop listening cues passages') || typeof s.stop !== 'string' ||
+        if (!h.exact(s, 'stop listening cues passages' + (s && s.world !== undefined ? ' world' : '')) ||
+            (s.world !== undefined && s.world !== '' && !api.trailWorld(s.world)) || typeof s.stop !== 'string' ||
             (s.stop && !Object.prototype.hasOwnProperty.call(SHORT_STOP_LABELS, s.stop)) ||
             typeof s.listening !== 'string' || (s.listening && !/^(?:custom-all|custom-read)$/.test(s.listening) &&
               !Array.prototype.some.call(listeningEl.options, function (opt) { return opt.value === s.listening; })) ||
@@ -967,6 +1043,8 @@
         draftDefaults = true;
         linkedLesson = null;
         hashStop3 = s.stop;
+        var setting = document.getElementById('st-adv-world');
+        if (setting) setting.value = s.world || '';
         if (customPassageFold && customTextEl) customPassageFold.open = !!customTextEl.value;
         updateCustomPassageUi();
         if (listeningEl) listeningEl.value = s.listening;
@@ -1113,6 +1191,14 @@
 
     function updateWordCount() {
       if (!wordsCountEl || !wordsEl) return;
+      var error = document.getElementById('st-list-error');
+      if (error && !error.hidden) {
+        if (statusEl && statusEl.textContent === error.textContent) setStatus('');
+        error.hidden = true;
+        error.textContent = '';
+      }
+      wordsEl.removeAttribute('aria-invalid');
+      wordsEl.removeAttribute('aria-errormessage');
       var subj = subjectEl ? subjectEl.value : 'phonics';
       var raw = String(wordsEl.value || '');
       var input = api.lessonItems(subj, raw);
@@ -1131,6 +1217,9 @@
       wordsCountEl.textContent = '(' + items.length + ' ' + kind + ' ready' + suffix + ')';
       var vocabHelp = document.getElementById('st-vocab-help');
       if (vocabHelp) vocabHelp.hidden = subj !== 'vocab';
+      var mathHelp = document.getElementById('st-math-help');
+      if (mathHelp) mathHelp.hidden = subj !== 'math';
+      wordsEl.setAttribute('aria-describedby', 'st-list-help' + (subj === 'vocab' ? ' st-vocab-help' : subj === 'math' ? ' st-math-help' : ''));
       if (paperChoice) {
         var noSounds = subj === 'math' || !items.some(api.hasRecording);
         paperChoice.querySelector('[value="lesson"]').disabled = noSounds;
@@ -1139,20 +1228,27 @@
     }
 
     function checkItems(cfg) {
+      function explain(message) {
+        setStatus(message);
+        var error = document.getElementById('st-list-error');
+        if (error && wordsEl) {
+          error.textContent = message;
+          error.hidden = false;
+          wordsEl.setAttribute('aria-invalid', 'true');
+          wordsEl.setAttribute('aria-errormessage', error.id);
+        }
+        if (wordsEl) wordsEl.focus();
+        return false;
+      }
       var ok = api.lessonItems(cfg.subject, cfg.words).length > 0;
       if (cfg.subject === 'math' && /:/.test(cfg.words) && !api.clockList(cfg.words).length) {
-        setStatus('Use only clock times such as 4:00 or 7:30, from 1 through 12. Put other math problems in a separate lesson.');
-        if (wordsEl) wordsEl.focus();
-        return false;
+        return explain('Use only clock times such as 4:00 or 7:30, from 1 through 12. Put other math problems in a separate lesson.');
       }
       if (cfg.subject === 'math' && String(cfg.words).split(/[\r\n,;]+/).some(api.trailFraction) && !api.fractionList(cfg.words).length) {
-        setStatus('For an equivalent fraction trail, enter only proper fractions with denominators 2 through 8. Save whole-number facts for a separate lesson.');
-        if (wordsEl) wordsEl.focus();
-        return false;
+        return explain('For an equivalent fraction trail, enter only proper fractions with denominators 2 through 8. Save whole-number facts for a separate lesson.');
       }
       if (!ok) {
-        setStatus('Choose a preset or enter a valid item first. Your previous trail is still available.');
-        if (wordsEl) wordsEl.focus();
+        return explain('Choose a preset or enter a valid item first. Your previous trail is still available.');
       }
       return ok;
     }
@@ -1184,7 +1280,12 @@
         step('Listen for', practice.explanation);
       }
       api.adventureTeachingNotes(runObj).forEach(function (row) { step(row[0], row[1]); });
-      if (runObj.visitor) {
+      var destination = api.trailWorld(runObj.adventure && runObj.adventure.world);
+      if (destination) {
+        step('Read and retell', destination.title + '. ' + (runObj.adventure.retell || destination.retell));
+        var activity=api.studioActivity && api.studioActivity(runObj.adventure.world);
+        if (activity) step('Creative follow-up',activity.task+' '+activity.example+' This activity is ungraded.');
+      } else if (runObj.visitor) {
         var story = runObj.visitor.id, moment = api.STORY_MOMENTS && api.STORY_MOMENTS[story];
         if (moment) step('Read and retell', 'Open “' + api.storyTitle(story) + '” in Storybooks. On page two, choose Act it out. ' +
           moment.predict + ' After the change, invite the reader to finish “' + moment.say + '”');
@@ -1238,7 +1339,7 @@
       (Array.isArray(runObj.scenes) ? runObj.scenes : []).forEach(function (scene, sIdx) {
         var head = document.createElement('p');
         head.className = 'st-preview-stop';
-        head.textContent = 'Stop ' + (sIdx + 1) + ': ' + scene.title + ' (' + (scene.trials ? scene.trials.length : 0) + ' items)';
+        head.textContent = 'Stop ' + (sIdx + 1) + ': ' + (destination ? destination.jobs[sIdx] : scene.title) + ' (' + (scene.trials ? scene.trials.length : 0) + ' items)';
         previewBody.appendChild(head);
         var ul = document.createElement('ul');
         ul.className = 'st-preview-list';
@@ -1248,7 +1349,7 @@
           if (!mask && scene.id === 'crates' && tr.word && String(tr.prompt || '').toLowerCase().indexOf(String(tr.word).toLowerCase()) === -1) {
             mask = 'Crate "' + tr.word + '" · ';
           }
-          li.appendChild(document.createTextNode(mask + tr.prompt));
+          li.appendChild(document.createTextNode(mask + api.trailPrompt(tr, runObj.adventure && runObj.adventure.world)));
           var previewTag = '';
           if (runObj.subject === 'phonics' && typeof api.detectPhonicsPattern === 'function') {
             previewTag = api.detectPhonicsPattern(tr.word);
@@ -1312,14 +1413,18 @@
       return fallback();
     }
 
-    function exportResult(res) {
+    function exportResult(res, run, report) {
       if (!res) {
         setStatus('Finish one trail errand first to save a results file.');
         return;
       }
       var name = 'Packets-story-trail-' + todayIso() + '.json';
       var ok = downloadText(name, JSON.stringify(res, null, 2), 'application/json;charset=utf-8');
-      setStatus(ok ? ('Saved ' + name + '. Open Add up results to inspect it.') : 'Download unavailable in this browser.');
+      if (typeof report === 'function') {
+        report(ok ? ('Check your downloads for ' + name + '.') : 'Download unavailable in this browser.');
+      } else {
+        setStatus(ok ? ('Saved ' + name + '. Open Add up results to inspect it.') : 'Download unavailable in this browser.');
+      }
     }
 
     var hashStrNow = (window.location && window.location.hash) || '';
@@ -1388,13 +1493,26 @@
     }
     var linkedLesson = hashCfg.pathway ? hashCfg : null;
     var startAdventure = readAdventure(hashCfg.adventure);
+    // Optional previews are standalone links. They cannot override an
+    // assignment, an import or mailbox parameters.
+    function activityLink(hash) {
+      var match=/^#(make|read)=([a-z]+)$/.exec(hash);
+      return match && api.trailWorld(match[2]) ? {reading:match[1]==='read',id:match[2]} : null;
+    }
+    function startActivity(link,match) {
+      if (link.reading) trail.openReadTogether(link.id);
+      else trail.openPostcardActivity(link.id,match);
+    }
+    var warmup=activityLink(hashStrNow);
+    if (warmup) startAdventure={world:warmup.id};
     var adventureEditor = null;
     var startSubject = (hashCfg && (hashCfg.subject === 'math' || hashCfg.subject === 'vocab' || hashCfg.subject === 'phonics'))
       ? hashCfg.subject : 'phonics';
-    var startWords = (hashCfg && hashCfg.words)
-      ? hashCfg.words
-      : (startSubject === 'math' ? PRESETS.make10.words : (startSubject === 'vocab' ? PRESETS.scienceVocab.words : PRESETS.digraphs.words));
-    var defaults = startSubject === 'math' ? PRESETS.make10 : (startSubject === 'vocab' ? PRESETS.scienceVocab : PRESETS.digraphs);
+    function defaultPractice(subject) {
+      return subject === 'math' ? PRESETS.make10 : (subject === 'vocab' ? PRESETS.scienceVocab : PRESETS.digraphs);
+    }
+    var defaults = defaultPractice(startSubject);
+    var startWords = hashCfg.words || defaults.words;
     var startTitle = (hashCfg && hashCfg.title) ? hashCfg.title.slice(0, 64) : (hashCfg && hashCfg.words ? 'My practice trail' : defaults.title);
     var startSeed = (hashCfg && hashCfg.seed) ? hashCfg.seed.slice(0, 40) : defaults.seed;
     var startLearner = (hashCfg && (hashCfg.learner || hashCfg.student)) ? String(hashCfg.learner || hashCfg.student).slice(0, 40) : 'Explorer';
@@ -1708,6 +1826,7 @@
           hc: patch.hc !== undefined ? !!patch.hc : !!cur.hc,
           font: patch.font !== undefined ? !!patch.font : !!cur.font,
           slow: patch.slow !== undefined ? !!patch.slow : !!cur.slow,
+          srQuiet: !!cur.srQuiet,
           lang: patch.lang !== undefined ? String(patch.lang || 'en') : String(cur.lang || 'en'),
         };
         window.localStorage.setItem(SHARED_UDL_KEY, JSON.stringify(next));
@@ -1742,6 +1861,11 @@
       return 1;
     }
     var initialSharedUdl = readSharedPacketUdl();
+    var lastSharedLang = (initialSharedUdl && initialSharedUdl.lang) || 'en';
+    function updateEncouragement() {
+      if (trail && trail.setHomeLanguage) trail.setHomeLanguage(homeLangEl.value);
+      updateExportSummary();
+    }
     if (initialSharedUdl) {
       applySharedUdlAttrs(initialSharedUdl);
       if ((!startHomeLang || startHomeLang === 'none' || startHomeLang === 'en') && initialSharedUdl.lang && initialSharedUdl.lang !== 'en' && homeLangEl && homeLangEl.querySelector('option[value="' + initialSharedUdl.lang + '"]')) {
@@ -1752,6 +1876,7 @@
       homeLangEl.addEventListener('change', function () {
         var val = String(homeLangEl.value || '').trim().toLowerCase();
         var mapped = (!val || val === 'none') ? 'en' : val;
+        lastSharedLang = mapped;
         if (readSharedPacketUdl() || mapped !== 'en') {
           syncSharedPacketUdl({ lang: mapped });
         }
@@ -1781,11 +1906,12 @@
           try { trail.setUdlPrefs(patch); } finally { syncingTrailFromShared = false; }
         }
       }
-      if (homeLangEl && typeof prefs.lang === 'string') {
-        var nextHome = (prefs.lang === 'en' || !prefs.lang) ? 'none' : prefs.lang.toLowerCase();
-        if ((nextHome === 'none' || homeLangEl.querySelector('option[value="' + nextHome + '"]')) && homeLangEl.value !== nextHome) {
+      if (homeLangEl && typeof prefs.lang === 'string' && prefs.lang !== lastSharedLang) {
+        lastSharedLang = prefs.lang;
+        var nextHome = (!prefs.lang || prefs.lang === 'en') ? '' : prefs.lang.toLowerCase();
+        if ((!nextHome || Object.prototype.hasOwnProperty.call(homePackMap, nextHome)) && homeLangEl.value !== nextHome) {
           homeLangEl.value = nextHome;
-          if (typeof applyForm === 'function') applyForm();
+          updateEncouragement();
         }
       }
     };
@@ -1946,6 +2072,7 @@
         var go = mount.querySelector('[data-st-action="start-trail"]');
         if (go) go.focus();
       },
+      onSettingChange: function () { updateExportSummary(); },
       onRunChange: function (activeRun) {
         renderPreviewStops(activeRun);
         updateExportSummary();
@@ -1954,7 +2081,7 @@
         if (exportBtn) exportBtn.disabled = false;
         if (trail && typeof trail.getCurrentRun === 'function') renderPreviewStops(trail.getCurrentRun());
         updateWordCount();
-        setStatus('Errand complete! Place your new piece in its room. You can save the results as a JSON file.');
+        setStatus('Trail complete. Review practice or save the results as a JSON file.');
       },
       onNextDay: function (ready, finished) {
         // A teacher may be editing a different list while the pupil finishes.
@@ -1985,7 +2112,8 @@
         live.harborStudy ? 'mina-pilot' : live.harborVocab ? 'mina-signal' :
         live.visitor.id === 'mina' && live.skill === 'equivalent-fractions' ? 'mina-fractions' : '';
       return { story: live.visitor.id, episode: api.getVisitorEpisode(live.visitor.id, state || {}).episode, title: cfg.title,
-        subject: cfg.subject, words: cfg.words, route: live.route, skill: live.goal, preset: preset };
+        subject: cfg.subject, words: cfg.words, route: live.route, skill: live.goal, preset: preset,
+        liveWorld: trail && trail.getCurrentRun().adventure.world || '' };
     }
     var starterRoute = browsing ? startRouteKey : '';
     function setAdventureStarter(action, fromMap) {
@@ -2004,6 +2132,8 @@
       seedEl.value = lesson ? lesson.seed : math ? 'ferry-flags-1' : vocab ? 'ferry-signal-1' : 'ferry-rescue-1';
       titleEl.value = lesson ? lesson.title : math ? 'Mina’s signal flags' : vocab ? 'Mina’s harbor log' : 'Mina and the last ferry';
       storyEl.value = lesson ? lesson.story : 'mina';
+      var setting = document.getElementById('st-adv-world');
+      if (setting) setting.value = '';
       freePlayLesson = fromMap ? { subject: subjectEl.value, title: titleEl.value, words: wordsEl.value, story: storyEl.value } : null;
       // Respect an explicit route, custom story and support choices.
       var policy = document.getElementById('st-adv-routePolicy');
@@ -2021,10 +2151,14 @@
       adventureEditor = createAdventureEditor(planner, function (value, action) {
         if (action) setAdventureStarter(action);
         else updateExportSummary();
+      },function (id,opener,reading) {
+        if (reading) trail.openReadTogether(id,opener);
+        else trail.previewWorldStudio(id,opener);
       });
       adventureEditor.set(startAdventure, adventureContext(readConfigFromForm(), trail.getCurrentRun()));
     }
     updateExportSummary();
+    if (warmup) startActivity(warmup,false);
 
     if (hashStrNow === '#import-draft' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.takeDraft === 'function') {
       scrubSensitiveHash();
@@ -2115,7 +2249,9 @@
       if (adventureEditor) adventureEditor.refresh(adventureContext(cfg));
       var subjLabel = cfg.skill === 'equivalent-fractions' ? 'fraction models' : cfg.subject === 'math' ? 'math facts' : (cfg.subject === 'vocab' ? 'vocabulary words' : 'phonics words');
       var parts = [items.length + ' ' + subjLabel];
-      if (cfg.story && typeof api.storyTitle === 'function') parts.push('Story: ' + api.storyTitle(cfg.story));
+      var world = api.trailWorld(cfg.adventure.world);
+      if (world) parts.push(world.label + ' · ' + world.title);
+      else if (cfg.story && typeof api.storyTitle === 'function') parts.push('Story: ' + api.storyTitle(cfg.story));
       if (cfg.soundBook) parts.push('Sound stories: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
       if (cfg.listening) {
         var ltLabel = listeningSummaryLabel(cfg.listening, cfg.customPassage, cfg.customPassages);
@@ -2159,7 +2295,9 @@
       updateExportSummary();
       var extras = [];
       if (cfg.soundBook) extras.push('sound book: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
-      if (cfg.story && typeof api.storyTitle === 'function') extras.push('story: ' + api.storyTitle(cfg.story));
+      var world = api.trailWorld(cfg.adventure.world);
+      if (world) extras.push(world.label + ' · ' + world.title);
+      else if (cfg.story && typeof api.storyTitle === 'function') extras.push('story: ' + api.storyTitle(cfg.story));
       if (cfg.listening) {
         var ltApp = listeningSummaryLabel(cfg.listening, cfg.customPassage, cfg.customPassages);
         if (ltApp) extras.push('listening: ' + ltApp);
@@ -2172,7 +2310,9 @@
         var qrRes = renderQrPanel(cfg, true);
         qrNotice = qrRes.ok ? ' · QR updated' : (' · QR closed (' + qrRes.reason + ')');
       }
-      setStatus('Applied "' + run.title + '" (' + run.words.length + ' items, seed ' + run.seedRaw + ', weather: ' + run.weather.label + (extras.length ? (' · ' + extras.join(' · ')) : '') + ')' + qrNotice + '.');
+      var details=world ? ' · ' + world.jobs.join(' → ') : ', weather: ' + run.weather.label;
+      setStatus('Applied "' + run.title + '" (' + run.words.length + ' items' + (extras.length ? (' · ' + extras.join(' · ')) : '') + details + ')' + qrNotice + '.');
+      return true;
     }
 
     var STARTER_KEYWORDS = {
@@ -2386,8 +2526,13 @@
     }
 
     var applyBtn = document.getElementById('st-apply-config');
-    if (applyBtn) applyBtn.addEventListener('click', applyForm);
-    if (homeLangEl) homeLangEl.addEventListener('change', applyForm);
+    if (applyBtn) applyBtn.addEventListener('click', function () {
+      if (!applyForm()) return;
+      var target = mount.querySelector('[data-st-action="resume-trail"],[data-st-action="start-trail"],[data-st-action="place-pending"]');
+      if (target) target.focus({ preventScroll:true });
+      if (mount.scrollIntoView) mount.scrollIntoView({ block:'start' });
+    });
+    if (homeLangEl) homeLangEl.addEventListener('change', updateEncouragement);
     function syncStep3UdlSelects() {
       var curP = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
       if (curP) {
@@ -2789,7 +2934,25 @@
     updateCustomPassageUi();
     renderCustomPassageLibrary();
     if (wordsEl) wordsEl.addEventListener('input', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
-    if (subjectEl) subjectEl.addEventListener('change', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
+    if (subjectEl) subjectEl.addEventListener('change', function () {
+      cancelClipRequest();
+      // A different kind of practice needs a suitable example. Leave a
+      // teacher's own list, title and seed alone when switching the menu.
+      var untouched = wordsEl && Object.keys(PRESETS).some(function (key) {
+        var p = PRESETS[key];
+        return p.subject !== subjectEl.value && p.words === wordsEl.value &&
+          (!titleEl || titleEl.value === p.title) && (!seedEl || seedEl.value === p.seed);
+      });
+      if (untouched) {
+        var next = defaultPractice(subjectEl.value);
+        wordsEl.value = next.words;
+        if (titleEl) titleEl.value = next.title;
+        if (seedEl) seedEl.value = next.seed;
+      }
+      updateWordCount();
+      markStarter();
+      updateExportSummary();
+    });
     if (typeof window.addEventListener === 'function') window.addEventListener('st:voices-loaded', function () {
       updateWordCount();
       if (trail && typeof trail.getCurrentRun === 'function') renderPreviewStops(trail.getCurrentRun());
@@ -2923,7 +3086,10 @@
       '@media (forced-colors:active){.poster,.roster,.roster-table th,.roster-table td,.pin-tag,.qr-frame,.qr-miss,.chip,.bilingual-note,.url-box{border-color:CanvasText;}.qr-frame svg{forced-color-adjust:none;}}';
     function formatReadingExtras(it) {
       var tags = [];
-      if (it && it.story && typeof api.storyTitle === 'function') {
+      var setting = it && it.adventure && api.trailWorld && api.trailWorld(it.adventure.world);
+      if (setting) {
+        tags.push(setting.label + ' · ' + setting.title);
+      } else if (it && it.story && typeof api.storyTitle === 'function') {
         var stT = api.storyTitle(it.story);
         if (stT) tags.push('story: ' + stT);
       }
@@ -2959,7 +3125,8 @@
       var rKey = resolveRouteKey(cfg.route, cfg.stop3);
       var routeCfg = rKey ? Object.assign({}, cfg, ROUTE_CHOICES[rKey]) : cfg;
       var runPreview = api.createStoryRun(Object.assign({}, routeCfg, { previousRoute: trail.getCottageState().lastRoute }));
-      var routeLabel = (runPreview.scenes || []).map(function (s) { return s.title || s.id; }).join(' \u2192 ');
+      var setting = api.trailWorld(runPreview.adventure.world);
+      var routeLabel = (setting ? setting.jobs : (runPreview.scenes || []).map(function (s) { return s.title || s.id; })).join(' \u2192 ');
       var shown = items.slice(0, 16);
       var chips = shown.map(function (it) { return '<span class="chip">' + escPosterHtml(it) + '</span>'; }).join('') +
         (items.length > 16 ? ('<span class="chip chip-more">+' + (items.length - 16) + ' more</span>') : '');
@@ -3046,8 +3213,8 @@
         '<li><kbd>Esc</kbd> Close open dialogs/QR or clear search</li>' +
         '</ul></section>' +
         '<section class="box"><h2>Reading &amp; comfort toggles</h2><ul>' +
-        '<li><strong>Sound:</strong> Gentle progress chimes</li>' +
-        '<li><strong>Kokoro voice:</strong> Spoken directions &amp; feedback</li>' +
+        '<li><strong>Screen reader mode</strong> pauses automatic sound and letter shortcuts. Listen buttons still work.</li>' +
+        '<li>Turn on <strong>Chimes</strong> to hear your progress. Choose <strong>Read aloud</strong> for spoken directions and feedback.</li>' +
         '<li><strong>0.8&times; pace:</strong> Slower playback speed</li>' +
         '<li><strong>Calm paper:</strong> Quieter layout, fewer visuals</li>' +
         '<li><strong>Reduced motion:</strong> Stops animations (honors OS)</li>' +
@@ -3056,14 +3223,15 @@
         '<li><strong>Warm dusk:</strong> Low-glare dark pine theme</li>' +
         '</ul></section>' +
         '<section class="box"><h2>5-minute station setup</h2><ol>' +
-        '<li>Choose a starter preset (57 built-in) or enter custom items.</li>' +
-        '<li>Save, pin, filter, or share favorites in <strong>My saved trails</strong> (up to 20; export single trails or print right from any row).</li>' +
-        '<li>Click <strong>Show station QR</strong> for a live code, SVG, wall poster, or 5-day QR strip.</li>' +
-        '<li>Or click <strong>Download offline student trail</strong> for a single self-contained file with Kokoro audio and active Comfort bar defaults built in.</li>' +
-        '<li>Print <strong>Prep sheet</strong> for the key &amp; listening tip, <strong>Family card</strong> to send home, <strong>Week strip</strong> for 5-day plans, or <strong>Certificate</strong> (reading shelf + cumulative mastered words) to celebrate effort.</li>' +
+        '<li>Open <strong>Teacher setup</strong>. Pick a starter list or enter words or math problems.</li>' +
+        '<li>Pick a <strong>Starting setting</strong>. Students can try all nine settings without changing the skill. Choose <strong>Browse &amp; listen</strong> to hear one story idea at a time.</li>' +
+        '<li>Use <strong>Apply &amp; preview trail</strong> to check the first stop. Save favorites in <strong>My saved trails</strong>.</li>' +
+        '<li>Use <strong>Show station QR</strong> for a connected device or <strong>Download offline student trail</strong> for one file with audio. Open it in a browser.</li>' +
+        '<li>Offer the picture choice board. After three stops, invite students to point, draw or tell which path they chose.</li>' +
         '</ol></section>' +
         '<section class="box"><h2>Privacy &amp; offline guarantees</h2><ul>' +
-        '<li>Zero network calls (<code>connect-src \'none\'</code>); zero AI.</li>' +
+        '<li>The downloaded student file works without a connection (<code>connect-src \'none\'</code>).</li>' +
+        '<li>The website loads recordings locally. A connected student can send results by pressing Turn in with a teacher mailbox link.</li>' +
         '<li>No accounts, cookies, or trackers.</li>' +
         '<li>Student code names are omitted from station links, QR codes, saved trails, and all printables.</li>' +
         '<li>Printable HTML sheets disable all scripts (<code>script-src \'none\'</code>) and send <code>no-referrer</code>.</li>' +
@@ -3087,8 +3255,9 @@
         buildQrPosterArticleHtml(cfg, svgMarkup, url, "Wordwright's Cottage & Story Trail", false) +
         '</main></body></html>';
     }
-    function shortRouteText(scenes) {
-      return (scenes || []).map(function (s) { return SHORT_STOP_LABELS[s.id] || s.title || s.id; }).join(' \u2192 ');
+    function shortRouteText(run) {
+      var setting = api.trailWorld(run.adventure && run.adventure.world);
+      return (setting ? setting.jobs : (run.scenes || []).map(function (s) { return SHORT_STOP_LABELS[s.id] || s.title || s.id; })).join(' \u2192 ');
     }
     function buildBatchQrPacketHtml(list) {
       var skipped = 0;
@@ -3112,7 +3281,7 @@
           if (item.homeLang && Object.prototype.hasOwnProperty.call(homePackMap, item.homeLang)) rTagsI.push('lang: ' + item.homeLang);
           if (item.classicMechanics) rTagsI.push('classic choices');
           var extrasSub = rTagsI.length ? ('<br><span data-st-roster-reading="1">' + escPosterHtml(rTagsI.join(' \u00b7 ')) + '</span>') : '';
-          rosterRows.push('<tr><td>' + (idx + 1) + '</td><td><strong>' + escPosterHtml(item.title || 'Story Trail') + '</strong>' + (item.pinned ? '<span class="pin-tag">Pinned</span>' : '') + extrasSub + '</td><td>' + escPosterHtml(subjI) + '</td><td>' + escPosterHtml(shortRouteText(rPrevI.scenes)) + '</td><td><code>' + escPosterHtml(item.seed || '') + '</code></td><td>' + cntI + (built.svg ? '' : ' (URL only)') + '</td></tr>');
+          rosterRows.push('<tr><td>' + (idx + 1) + '</td><td><strong>' + escPosterHtml(item.title || 'Story Trail') + '</strong>' + (item.pinned ? '<span class="pin-tag">Pinned</span>' : '') + extrasSub + '</td><td>' + escPosterHtml(subjI) + '</td><td>' + escPosterHtml(shortRouteText(rPrevI)) + '</td><td><code>' + escPosterHtml(item.seed || '') + '</code></td><td>' + cntI + (built.svg ? '' : ' (URL only)') + '</td></tr>');
         }
         return buildQrPosterArticleHtml(item, markup, url, "Wordwright's Cottage & Story Trail · Station " + (idx + 1) + ' of ' + list.length, true);
       });
@@ -3252,7 +3421,7 @@
           for (var fi = 0; fi < 4; fi++) focus.push(allWords[(offset + fi) % allWords.length]);
         }
         var chips = focus.map(function (w) { return '<span class="chip">' + escPosterHtml(w) + '</span>'; }).join('');
-        var rText = shortRouteText(dRun.scenes);
+        var rText = shortRouteText(dRun);
         var keepsake = (dRun.reward && dRun.reward.name) ? dRun.reward.name : 'Cottage Piece';
         dayCards.push(
           '<section class="day" data-st-qr-day="' + d + '">' +
@@ -3633,7 +3802,7 @@
           var udlLabels = formatActiveUdlLabels(cfg.defaultUdl);
           var ok = downloadText(name, html, 'text/html;charset=utf-8');
           setStatus(ok
-            ? ('Saved standalone offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices and narration).' : '.') + (udlLabels.length ? ' Includes default supports: ' + udlLabels.join(', ') + '.' : ''))
+            ? ('Saved standalone offline student file ' + name + (hasVoices ? ' with recorded speech for offline use.' : '.') + (udlLabels.length ? ' Starts with ' + udlLabels.join(', ') + '.' : ''))
             : 'Download unavailable in this browser.');
         };
         var need = api.lessonRecordings(cfg);
@@ -3684,13 +3853,16 @@
         var words = kind === 'lesson' ? current.words : null;
         var cards = kind === 'sounds' || kind === 'lesson';
         var pencil = kind.indexOf('pencil-')===0 && api.soundBookChoice(kind.slice(7));
-        var file = pencil ? api.buildSoundStoriesHtml(pencil,document) :
-          cards ? api.buildSoundCardsHtml(document,words) : api.buildStoryReaderHtml(current,state,document,kind === 'stories');
+        var file = kind === 'activities' ? api.buildStudioSheetsHtml(document) :
+          kind === 'settings' ? api.buildSettingBoardHtml(document) : pencil ? api.buildSoundStoriesHtml(pencil,document) :
+          cards ? api.buildSoundCardsHtml(document,words) : api.buildStoryReaderHtml(current,state,document,kind === 'worlds' ? 'worlds' : kind === 'stories');
         if (!file) {
           setStatus('No sound cards match these words. Choose the full deck or enter a recorded word.');
           return;
         }
-        var name = 'Packets-' + (pencil ? 'sound-stories-' + pencil : cards ? 'sound-cards' : 'read-and-retell') + '-' + todayIso() + '.html';
+        var name = 'Packets-' + (kind === 'activities' ? 'creative-activities' :
+          kind === 'settings' ? 'story-choices' : kind === 'worlds' ? 'eight-adventures' :
+          pencil ? 'sound-stories-' + pencil : cards ? 'sound-cards' : 'read-and-retell') + '-' + todayIso() + '.html';
         var ok = downloadText(name,file,'text/html;charset=utf-8');
         setStatus(ok ? 'Saved ' + name + '. Open it in your browser to print.' : 'Download unavailable in this browser.');
       });
@@ -4446,7 +4618,7 @@
             var udlLabels = formatActiveUdlLabels(saCfg.defaultUdl);
             var ok = downloadText(name, html, 'text/html;charset=utf-8');
             setSavedStatus(ok
-              ? ('Saved offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices; no student code name).' : ' (no student code name).') + (udlLabels.length ? ' Includes default supports: ' + udlLabels.join(', ') + '.' : ''))
+              ? ('Saved offline student file ' + name + (hasVoices ? ' with recorded speech for offline use.' : '.') + ' No student code name included.' + (udlLabels.length ? ' Starts with ' + udlLabels.join(', ') + '.' : ''))
               : 'Download unavailable in this browser.');
           };
           var need = typeof api.lessonRecordings === 'function' ? api.lessonRecordings(saCfg) : null;
@@ -4709,6 +4881,8 @@
     if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
       var hNow = (window.location && window.location.hash) || '';
       if (!hNow || hNow === '#import-draft') return;
+      var activity=activityLink(hNow);
+      if (activity) { startActivity(activity,true); return; }
       var parsed = parseHashParams(hNow);
       if (!parsed) return;
       if (hasMailbox(parsed) || parsed.pathway || parsed.adventure || parsed.skill || linkedLesson || (resolver && resolver.resolve(parsed))) {
@@ -4719,11 +4893,17 @@
       if (parsed.subject || parsed.words) {
         cancelClipRequest();
         draftPassages = draftGaps = null;
-      draftDefaults = false;
-      imported = { subject: '', pictures: {}, audioClips: {} };
+        draftDefaults = false;
+        imported = { subject: '', pictures: {}, audioClips: {} };
       }
       if (parsed.subject === 'math' || parsed.subject === 'vocab' || parsed.subject === 'phonics') {
+        // Same-tab shortcuts must load the same list as a fresh page. An
+        // explicit assignment below takes precedence over the starter.
+        var starter = defaultPractice(parsed.subject);
         if (subjectEl) subjectEl.value = parsed.subject;
+        if (wordsEl && !parsed.words) wordsEl.value = starter.words;
+        if (titleEl && !parsed.title) titleEl.value = parsed.words ? 'My practice trail' : starter.title;
+        if (seedEl && !parsed.seed) seedEl.value = starter.seed;
       }
       if (parsed.words && wordsEl) wordsEl.value = parsed.words;
       if (parsed.title && titleEl) titleEl.value = parsed.title.slice(0, 64);

@@ -324,8 +324,245 @@
       talk = 'Trace the story forward from the missing start. Which moves cancel each other?';
       equation = spec.end + ' ' + signed(-last) + ' ' + signed(-first) + ' = ?';
     }
+    var tableModel = describeTableModel(spec, state);
     return { guide: guide, rows: rows, drawing: drawing, readout: readout, cue: cue, talk: talk,
-      equation: cue ? '' : equation, joined: joined };
+      equation: cue ? '' : equation, joined: joined, tableModel: tableModel };
+  }
+
+  // Accessible text and data-table representation for every visual math model.
+  // Never includes unrevealed answers — describes only what is currently shown.
+  function describeTableModel(spec, state) {
+    var s = spec && typeof spec === 'object' ? spec : {};
+    var st = Array.isArray(state) ? state : [];
+    var a = st[0] || 0, b = st[1] || 0;
+    function sumArr(vals) { return vals.reduce(function (acc, n) { return acc + (Number(n) || 0); }, 0); }
+    function signedStr(n) { return n < 0 ? '\u2212 ' + Math.abs(n) : '+ ' + n; }
+
+    if (s.kind === 'line') {
+      var marked = st.length > 1;
+      var at = s.start + a + b;
+      var nlRows = [['Start', String(s.start), 'Starting point on number line']];
+      if (s.ones) {
+        nlRows.push(['Single jumps', signedStr(a), 'Now at ' + (s.start + a)]);
+      } else {
+        nlRows.push(['First jump', signedStr(a), 'Lands on ' + (s.start + a) + (marked ? ' (stop marked)' : '')]);
+        if (marked) nlRows.push(['Second jump', signedStr(b), 'Now at ' + at]);
+      }
+      return {
+        kind: 'number-line',
+        caption: 'Number line jump model',
+        summary: 'Start at ' + s.start + '. Current position is ' + at + '.',
+        headers: ['Step', 'Jump', 'Position'],
+        rows: nlRows
+      };
+    }
+    if (s.kind === 'bars') {
+      var unit = s.parts || 1;
+      var barRows = [];
+      (s.bars || []).forEach(function (bar, i) {
+        var matched = st[i] || 0;
+        barRows.push(['Bar ' + (i + 1) + ' (' + bar[0] + '/' + bar[1] + ')', String(matched), String(unit), matched + '/' + unit]);
+      });
+      return {
+        kind: 'fraction-bars',
+        caption: 'Fraction bars comparison table',
+        summary: 'Equal-whole fraction strips divided into ' + unit + ' equal pieces.',
+        headers: ['Target fraction', 'Shaded pieces', 'Equal pieces', 'Matched strip'],
+        rows: barRows
+      };
+    }
+    if (s.kind === 'grid') {
+      var g = s.groups || 0;
+      if (g) {
+        var perGroup = 100 / g;
+        return {
+          kind: 'area-model',
+          caption: 'Hundredths area grid table',
+          summary: a + ' of ' + g + ' equal groups shaded (' + perGroup + ' squares per group).',
+          headers: ['Region', 'Count'],
+          rows: [
+            ['Shaded groups', a + ' of ' + g],
+            ['Squares per group', String(perGroup)],
+            ['Total grid squares', '100']
+          ]
+        };
+      }
+      return {
+        kind: 'area-model',
+        caption: 'Hundredths area grid table',
+        summary: Math.floor(a / 10) + ' full rows of 10 and ' + (a % 10) + ' single squares shaded out of 100.',
+        headers: ['Part', 'Count'],
+        rows: [
+          ['Full rows (tenths)', String(Math.floor(a / 10))],
+          ['Extra squares (hundredths)', String(a % 10)],
+          ['Total shaded squares', a + ' of 100']
+        ]
+      };
+    }
+    if (s.kind === 'frame') {
+      var ten = s.pattern && s.pattern.length === 10;
+      var div = ten ? 5 : 2;
+      var p1 = sumArr(st.slice(0, div));
+      var p2 = sumArr(st.slice(div, ten ? 10 : 5));
+      return {
+        kind: 'ten-frame',
+        caption: (ten ? 'Ten-frame' : 'Five-frame') + ' dot table',
+        summary: (ten ? 'Top row ' : 'Left side ') + p1 + ', ' + (ten ? 'bottom row ' : 'right side ') + p2 + '.',
+        headers: ['Section', 'Filled dots', 'Empty spaces'],
+        rows: [
+          [ten ? 'Top row' : 'Left side', String(p1), String(div - p1)],
+          [ten ? 'Bottom row' : 'Right side', String(p2), String((ten ? 5 : 3) - p2)]
+        ]
+      };
+    }
+    if (s.kind === 'pairs') {
+      return {
+        kind: 'pairs',
+        caption: 'Paired dot rows table',
+        summary: 'Top row has ' + a + ' dots, bottom row has ' + b + ' dots (' + Math.min(a, b) + ' pairs, ' + Math.abs(a - b) + ' unpaired).',
+        headers: ['Row', 'Filled dots'],
+        rows: [
+          ['Top row', String(a)],
+          ['Bottom row', String(b)],
+          ['Matched pairs', String(Math.min(a, b))],
+          ['Unpaired dots', String(Math.abs(a - b))]
+        ]
+      };
+    }
+    if (s.kind === 'groups') {
+      var share = s.mode === 'share';
+      var groups = share && !st.length ? Array(s.size).fill(0) : st;
+      var left = s.total - sumArr(groups);
+      var gRows = [['Pile (unplaced)', String(left)]];
+      groups.forEach(function (cnt, i) { gRows.push(['Group ' + (i + 1), String(cnt)]); });
+      return {
+        kind: 'groups',
+        caption: 'Equal groups counter table',
+        summary: left + ' counters in the pile across ' + groups.length + ' groups.',
+        headers: ['Container', 'Counters'],
+        rows: gRows
+      };
+    }
+    if (s.kind === 'balance-scale' || s.kind === 'balance') {
+      return {
+        kind: 'balance-scale',
+        caption: 'Balance scale equation table',
+        summary: 'Left pan: ' + (s.leftPan || '') + '. Right pan: ' + (s.rightPan || '') + '.',
+        headers: ['Pan', 'Expression', 'Action'],
+        rows: [
+          ['Left pan', String(s.leftPan || ''), String(s.leftInverse || 'Balanced')],
+          ['Right pan', String(s.rightPan || ''), String(s.rightInverse || 'Balanced')]
+        ]
+      };
+    }
+    if (s.kind === 'area-model') {
+      var rParts = Array.isArray(s.rows) ? s.rows : [];
+      var cParts = Array.isArray(s.cols) ? s.cols : [];
+      var amHeaders = ['Row \\ Column'].concat(cParts.map(String));
+      var amRows = rParts.map(function (rv) {
+        return [String(rv)].concat(cParts.map(function (cv) {
+          return s.showPartials ? String(Number(rv) * Number(cv)) : (rv + ' \u00d7 ' + cv);
+        }));
+      });
+      return {
+        kind: 'area-model',
+        caption: 'Area model table',
+        summary: 'Area model with rows (' + rParts.join(', ') + ') and columns (' + cParts.join(', ') + ').',
+        headers: amHeaders,
+        rows: amRows
+      };
+    }
+    if (s.kind === 'story' || s.kind === 'reverse') {
+      return {
+        kind: s.kind,
+        caption: s.kind === 'story' ? 'Word problem plan table' : 'Work-back moves table',
+        summary: s.kind === 'story' ? 'Selected clues and operations.' : 'Reverse steps from ending amount ' + (s.end != null ? s.end : '') + '.',
+        headers: ['Part', 'Selection'],
+        rows: [['Current state', st.length ? st.join(', ') : 'Not selected yet']]
+      };
+    }
+    return {
+      kind: 'visual-model',
+      caption: 'Visual model table',
+      summary: 'Interactive visual math model.',
+      headers: ['Part', 'Value'],
+      rows: [['State', st.join(', ') || 'Empty']]
+    };
+  }
+
+  function createModelTableDisclosure(doc, spec, state, opts) {
+    var d = doc || (typeof document === 'object' ? document : null);
+    if (!d || typeof d.createElement !== 'function') return null;
+    var tableModel = describeTableModel(spec, state);
+    var renderer = (typeof window === 'object' && window && window.AlloPacketMathRender)
+      || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+    if (renderer && typeof renderer.createVisualModelDisclosure === 'function') {
+      return renderer.createVisualModelDisclosure(d, tableModel, opts);
+    }
+    var o = opts || {};
+    var details = d.createElement('details');
+    details.className = 'math-model-table-disclosure';
+    details.setAttribute('data-model-kind', tableModel.kind);
+    if (o.open === true) details.open = true;
+    var summary = d.createElement('summary');
+    summary.textContent = o.summaryLabel || 'Show visual model as text and table';
+    details.appendChild(summary);
+    var body = d.createElement('div');
+    body.className = 'math-model-table-body';
+    if (tableModel.summary) {
+      var p = d.createElement('p');
+      p.className = 'math-model-text-summary';
+      p.textContent = tableModel.summary;
+      body.appendChild(p);
+    }
+    var table = d.createElement('table');
+    table.className = 'math-model-data-table';
+    var cap = d.createElement('caption');
+    cap.textContent = tableModel.caption;
+    table.appendChild(cap);
+    var thead = d.createElement('thead');
+    var htr = d.createElement('tr');
+    tableModel.headers.forEach(function (h) {
+      var th = d.createElement('th');
+      th.setAttribute('scope', 'col');
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = d.createElement('tbody');
+    tableModel.rows.forEach(function (row) {
+      var tr = d.createElement('tr');
+      row.forEach(function (val, idx) {
+        var cell = d.createElement(idx === 0 ? 'th' : 'td');
+        if (idx === 0) cell.setAttribute('scope', 'row');
+        cell.textContent = val;
+        tr.appendChild(cell);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    body.appendChild(table);
+    details.appendChild(body);
+    return details;
+  }
+
+  function createEquationMath(doc, expr, opts) {
+    var d = doc || (typeof document === 'object' ? document : null);
+    if (!d || typeof d.createElementNS !== 'function') return null;
+    var renderer = (typeof window === 'object' && window && window.AlloPacketMathRender)
+      || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+    if (renderer && typeof renderer.createMathMLElement === 'function') {
+      return renderer.createMathMLElement(expr, Object.assign({}, opts || {}, { doc: d }));
+    }
+    var ns = ['http:', '', 'www.w3.org', '1998', 'Math', 'MathML'].join('/');
+    var math = d.createElementNS(ns, 'math');
+    math.setAttribute('xmlns', ns);
+    math.setAttribute('display', opts && (opts.display === 'block' || opts.displayMode) ? 'block' : 'inline');
+    var mtext = d.createElementNS(ns, 'mtext');
+    mtext.textContent = String(expr == null ? '' : expr);
+    math.appendChild(mtext);
+    return math;
   }
 
   // Demonstrate an actual first move on a fresh surface. The host holds
@@ -534,5 +771,13 @@
       '<p class="record">Keep the pieces for another lesson. You can also draw directly on a copy of the mat.</p></main>';
   }
 
-  return { task: task, firstMove: firstMove, matPage: matPage, piecesPage: piecesPage };
+  return {
+    task: task,
+    firstMove: firstMove,
+    matPage: matPage,
+    piecesPage: piecesPage,
+    describeTableModel: describeTableModel,
+    createModelTableDisclosure: createModelTableDisclosure,
+    createEquationMath: createEquationMath
+  };
 });

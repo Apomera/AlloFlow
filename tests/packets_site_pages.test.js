@@ -52,7 +52,6 @@ const ALLOWED_AI_SENTENCES = [
   'This page runs without AI. No account. Nothing you choose leaves your device.',    // the proof line
   'Run AI.',                                                                 // a list item under "A practice file cannot"
   'With optional computer voice (AI, runs on this device)',                  // demarcated secondary block for optional on-device voice pages
-  'Privacy by Architecture 100% offline · zero student AI · zero accounts',  // showcase bar on packets.html
   VOICES_SAID,                                                               // the voices, said exactly
 ];
 // British spellings and usages that must not reach a US teacher.
@@ -295,8 +294,10 @@ describe('the pages as files', () => {
     expect([...about.querySelectorAll('button')].map((button) => button.id)).toEqual(['forget', 'forget-sounds']);
     expect(about.querySelector('#forget-said').getAttribute('role')).toBe('status');
     expect(main.lastElementChild).toBe(about);
-    // The front door keeps nothing and loads no word data: it says so in its details and has no such block.
-    expect(parse('packets.html').querySelector('details.proof').textContent).toContain('It sets no cookies and stores nothing on your device.');
+    // The front door can remember only opt-in Reading Comfort and language preferences.
+    const privacy = parse('packets.html').querySelector('details.proof').textContent;
+    expect(privacy).toContain('This page sets no cookies. If you choose a home language or change Reading Comfort settings, this browser remembers those preferences.');
+    expect(privacy).not.toContain('stores nothing on your device');
     // 2026-11-23: the front door has three folds of its own besides the details panel (more things to make, check it
     // yourself, what exists today), all closed; still no "About this page" block, and nothing with a button to forget.
     // 2026-12-01 (Phase 2 hub simplification): retired #goal-more so the 9 core student goals sit in one clean grid.
@@ -374,6 +375,7 @@ describe('the pages as files', () => {
       'packets-make.html#help=dynamic',
       // 2026-12-13: Math Intervention Studio launcher and "What Packets is based on" research page.
       'packets-math-routines.html', 'packets-math-studio.html', 'packets-research.html', 'packets-story-trail.html',
+      'packets-story-trail.html#subject=math', 'packets-story-trail.html#subject=vocab', 'packets-typing.html',
       // 2026-12-13 (Wave 56): Live Direct Instruction studios & lesson planners indexed in #more-words, #more-math, #more-packs.
       'packets-pathway.html', 'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
       'packets-fluency-teach.html', 'packets-fraction-teach.html', 'packets-lesson-block.html', 'packets-lesson-block.html#triage',
@@ -449,6 +451,7 @@ describe('the pages as files', () => {
         ['Guided Reading Comprehension', 'packets-comprehension.html'],
         ['Teach Sentence Building & Combining', 'packets-sentence-teach.html'],
         ['Grammar & Academic Syntax', 'packets-grammar.html'],
+        ['Typing Practice', 'packets-typing.html'],
         ['Choice, Sort & Write', 'packets-choice.html'],
         ['Present & print word cards', 'packets-present-export.html'],
         ['Find a picture', 'packets-pictures.html'],
@@ -527,9 +530,13 @@ describe('the pages as files', () => {
     expect([...doc.querySelectorAll('a[href="packets-verify.html"]')].map((a) => a.textContent)).toEqual(['Look inside a file']);
     // What the front door says: one button saves the results; a file preview does not run (as the IT guide says, reported, not yet tested).
     // 2026-11-17: a practice file's main button is "Save my work" (the check keeps "Save results as a spreadsheet file (CSV)").
-    // 2026-11-23: the page said "one button, Save my work" of every file; it now gives both names, as the file does (below).
-    expect(doc.getElementById('what').textContent).toContain('At the end the student presses Save my work. In a check the button says Save results as a spreadsheet file (CSV). Either one saves a spreadsheet file (CSV), which you open in a spreadsheet');
-    expect([...doc.querySelectorAll('#what strong')].map((node) => node.textContent)).toEqual(['Save my work', 'Save results as a spreadsheet file (CSV)']);
+    // Match the save actions in all three kinds of file and the opt-in launcher on a phone.
+    expect(doc.getElementById('what').textContent).toContain('Return the spreadsheet to your teacher');
+    expect([...doc.querySelectorAll('#what .how strong')].map((node) => node.textContent)).toEqual([
+      parse('packets-open.html').getElementById('offline-launcher-btn').textContent,
+      'Save my work', 'Save results as a spreadsheet file (CSV)', 'Save my results (.csv)'
+    ]);
+    expect(read('packets_quiz_export.js')).toContain('Save my results (.csv)');
     const preview = [...doc.querySelectorAll('#check li')].find((li) => li.textContent.startsWith('Run inside a file preview.')).textContent;
     expect(preview).toBe('Run inside a file preview. The previews in Google Drive, Google Classroom and the iPad Files app do not run the file. '
       + 'The file then shows a note that asks the student to download it and open it in a browser. Reported, not yet tested by us.');
@@ -566,10 +573,10 @@ describe('the pages as files', () => {
     // 2026-12-12: the initial scripts total ~6.31 MB after DI flow upgrades and direct Sound Teaching Sequences studio.
     // 2026-12-13: the initial scripts total ~6.63 MB after Wave 26-56 DI flow, handoff & live-studio bridges.
     // 2026-12-28: ~6.87 MB with packets_teacher_drafts.js.
-    expect(read('packets-make.html')).toContain('Getting the word lists, about 6.6 MB.');
-    expect(Math.abs(megabytes - 6.6)).toBeLessThan(0.45);
+    // 2026-12-30: ~7.00 MB after srQuiet and phone layout updates in word_sounds_take_home_loader.js.
+    expect(read('packets-make.html')).toContain('Getting the word lists, about ' + megabytes.toFixed(1) + ' MB.');
     expect(megabytes).toBeGreaterThan(4.0);
-    expect(megabytes).toBeLessThan(7.0);
+    expect(megabytes).toBeLessThan(7.2);
   });
 
   it('the maker says exactly what the server can see, now that some sound files depend on the words', () => {
@@ -2390,6 +2397,8 @@ describe('the two small scripts', { timeout: 25000 }, () => {
           maker.window.close();
         }
       }
+      visit('#math-practice');
+      expect(choices()).toContain('packets-story-trail.html?via=math-practice#subject=math');
       visit('#reading-checks');
       expect(q('.guide-back').hash).toBe('#progress');
       expect(choices()).toContain('packets-vocab.html?via=reading-checks#check-mode');

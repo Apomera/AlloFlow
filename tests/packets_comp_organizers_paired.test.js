@@ -393,7 +393,7 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
     expect(rd.querySelector('[data-cp-ra-play]')).toBeTruthy();
     runDom.window.close();
 
-    // 2. packets-comprehension.html maker UI: 54 passages, Paired Texts filter, #file-count === seventeen, organizer checkbox, audio shard graceful fallback
+    // 2. packets-comprehension.html maker UI: 54 passages, Paired Texts filter, #file-count includes the Guided Reader, organizer checkbox, audio shard graceful fallback
     const pageHtml = read('packets-comprehension.html');
     const dom = new JSDOM(pageHtml, {
       url: 'https://packets.test/packets-comprehension.html',
@@ -406,8 +406,8 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
       vm.runInContext(read(sc.getAttribute('src')), dom.getInternalVMContext());
     }
     const assetCount = 1 + d.querySelectorAll('link[rel="icon"], link[rel="stylesheet"], script[src]').length;
-    expect(assetCount).toBe(17);
-    expect(d.getElementById('file-count').textContent.trim()).toBe('seventeen');
+    expect(assetCount).toBe(20);
+    expect(d.getElementById('file-count').textContent.trim()).toBe('twenty');
     expect(d.querySelectorAll('#passage-list .template-card')).toHaveLength(54);
     expect(d.getElementById('f-include-organizer').checked).toBe(true);
     expect(d.body.textContent).not.toContain('!');
@@ -421,7 +421,16 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
     shardToggle.checked = true;
     shardToggle.dispatchEvent(new w.Event('change'));
     await new Promise((r) => setTimeout(r, 15));
-    expect(d.getElementById('audio-shards-status').textContent).toContain('Using built-in device read-aloud');
+    const status = () => d.getElementById('audio-shards-status').textContent;
+    expect(status()).toContain('No pre-recorded audio or device speech voice was detected');
+    expect(status()).toContain('Print packet');
+    w.speechSynthesis = { getVoices: () => [{ name: 'Test voice', lang: 'en-US' }] };
+    shardToggle.checked = false;
+    shardToggle.dispatchEvent(new w.Event('change'));
+    shardToggle.checked = true;
+    shardToggle.dispatchEvent(new w.Event('change'));
+    await new Promise((r) => setTimeout(r, 15));
+    expect(status()).toContain('Built-in device read-aloud is available as a fallback');
     w.close();
 
     // 3. build_packets_comp_audio.cjs --plan exits 0 with zero network and prints all 54 passages + s_p_s keys

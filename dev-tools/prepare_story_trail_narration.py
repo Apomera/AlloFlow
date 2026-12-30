@@ -141,6 +141,10 @@ def encode(voice, text, rate, length, split=False):
     spoken = spoken.replace("Honeycomb", "Honey-comb").replace("honeycomb","honey-comb")
     # The isolated answer needs the second consonant. With this voice a
     # falling statement clipped it, while a small stress keeps it audible.
+    if text == "Cave.":
+        spoken = "Cave!"
+    if "woodpecker" in text:
+        spoken = spoken.replace("woodpecker", "wood-pecker")
     if text == "signal.":
         spoken = "Signal!"
     if text == "clue.":
@@ -226,6 +230,7 @@ def main():
     parser.add_argument("--questions-only", action="store_true", help="Rebuild the separate book and lesson prompts")
     parser.add_argument("--extend", action="store_true", help="Carry over matching, reviewed takes and record just the new lines")
     parser.add_argument("--harbor-only", action="store_true", help="Record the three ferry adventures")
+    parser.add_argument("--worlds-only", action="store_true", help="Record the Story Trail adventures, setting choices and activities")
     village = ("oren", "bram", "tessa", "linden", "cora")
     parser.add_argument("--neighbor", choices=(*village, "all"), help="Record one neighbor or all five village adventures")
     args = parser.parse_args()
@@ -239,6 +244,8 @@ def main():
         scripts = {k: scripts[k] for k in village if args.neighbor in ("all", k)}
     elif args.harbor_only:
         scripts = {"harbor": scripts["harbor"]}
+    elif args.worlds_only:
+        scripts = {"worlds": scripts["worlds"]}
     elif args.questions_only:
         scripts = {k: scripts[k] for k in ("questions", "listeningQuestions", "moments") if k in scripts}
     retakes = {}
@@ -247,7 +254,7 @@ def main():
         (1.11, ["We tested paper clips using a small bar magnet.", "The magnet picked up a pin.",
                 "A magnetic toy can pick up a nail."])
     ]:
-        if args.questions_only or args.harbor_only or args.neighbor or args.extend:
+        if args.questions_only or args.harbor_only or args.worlds_only or args.neighbor or args.extend:
             break
         voice = voice_from(args.model)
         for text in lines:
@@ -255,7 +262,7 @@ def main():
         del voice
     voice = None
     for key, lines in scripts.items():
-        if voice is None or key == "questions" or key in village:
+        if voice is None or key in ("questions", "worlds") or key in village:
             voice = None
             voice = voice_from(args.model)
         rate = voice.config.sample_rate

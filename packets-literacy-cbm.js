@@ -818,9 +818,23 @@
     if (a.parentNode) a.parentNode.removeChild(a);
   }
 
+  function isSrQuiet() {
+    try {
+      if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) {
+        return true;
+      }
+      var docEl = doc && doc.documentElement;
+      if (docEl && docEl.dataset && (docEl.dataset.udlSrQuiet === '1' || docEl.dataset.alloSrQuiet === '1')) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   function playLitEndChime() {
     var muteBox = $('f-lit-mute');
     if (muteBox && muteBox.checked) return;
+    if (isSrQuiet()) return;
     try {
       var AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;

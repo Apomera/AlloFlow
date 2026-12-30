@@ -33,7 +33,8 @@ const esc = (s) => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\r?
 function parseCommands() {
     const src = read('allo_commands_source.jsx');
     const byId = new Map();
-    const re = /\{\s*id:\s*'([a-z0-9_]+)'/g;
+    // Count complete literal IDs only. A prefix such as 'suggest_' + scope is not itself a command.
+    const re = /\{\s*id:\s*'([a-z0-9_]+)'(?=\s*[,}])/g;
     let m;
     while ((m = re.exec(src))) {
         const id = m[1];

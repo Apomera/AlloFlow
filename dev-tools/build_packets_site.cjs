@@ -132,7 +132,7 @@ const RUNTIME = [
     'packets_story_trail_kokoro_bank.js',
     'packets_story_trail_sounds.js', 'packets_story_trail_examples.js', 'packets_story_trail_listening.js',
     'packets_story_trail_books.js', 'packets_story_trail_readback.js',
-    'packets_story_trail_harbor.js',
+    'packets_story_trail_harbor.js', 'packets_story_trail_worlds.js', 'packets_story_trail_companion.js',
     'packets_story_trail_oren.js', 'packets_story_trail_oren_phonics.js', 'packets_story_trail_oren_vocab.js', 'packets_story_trail_oren_math.js',
     'packets_story_trail_bram.js', 'packets_story_trail_bram_phonics.js', 'packets_story_trail_bram_vocab.js', 'packets_story_trail_bram_math.js',
     'packets_story_trail_tessa.js', 'packets_story_trail_tessa_phonics.js', 'packets_story_trail_tessa_vocab.js', 'packets_story_trail_tessa_math.js',

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Make guided comprehension practice</title>
@@ -12,7 +12,9 @@
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-make.css">
 <link rel="stylesheet" href="packets-comprehension.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
 <script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packet_maze_builder.js" defer></script>
 <script src="packets_comp_passages.js" defer></script>
@@ -122,7 +124,7 @@
   </summary>
   <div class="wrap wrap-narrow proof-body">
     <ul>
-      <li>This page loads <span id="file-count">eighteen</span> files, all from this site: the page itself, three stylesheets, thirteen scripts, and the icon in the browser tab. It loads no fonts, no trackers, and nothing from another site.</li>
+      <li>This page starts with <span id="file-count">twenty</span> files, all from this site: the page itself, four stylesheets, fourteen scripts, and the icon in the browser tab. Optional recordings load from this site only. The page uses no trackers or external fonts.</li>
       <li>Nothing is generated when you make a file or when a student uses it. All 54 multi-genre passages, interactive graphic organizers, click-a-sentence evidence items, and Look Back cues are curated locally inside this page.</li>
       <li>Custom passages stay in this tab unless you choose browser saving or save a draft file. They are never uploaded.</li>
       <li>There are no cookies and nothing to sign in to.</li>
@@ -159,6 +161,7 @@
       <a href="packets-results.html">Add up results</a>
     </nav>
     <h1>Make guided comprehension practice</h1>
+    <div data-udl-comfort-host></div>
     <p class="scope">Create offline split-pane reading comprehension packets across 54 middle and high school passages (Informational, Literary, Paired Arguments, and Paired Texts) or paste your own text. Practice mode adds interactive Graphic Organizers, sentence-synced Read-Aloud, and automatic Look Back paragraph spotlighting.</p>
     <p class="standards-tag">Practices CCSS RL &amp; RI 6–12.1–8 (central idea, text evidence, inference, context vocabulary, craft, and argument synthesis).</p>
 
@@ -391,10 +394,21 @@
       </div>
 
       <div class="actions" id="extra-exports">
-        <button type="button" class="btn btn-small" id="download-docx">Download Word worksheet (.docx)</button>
+        <button type="button" class="btn btn-small" id="download-docx">Teacher worksheet with answers (.docx)</button>
         <button type="button" class="btn btn-small" id="print-di-script">Print teacher DI script</button>
         <button type="button" class="btn btn-small" id="add-playlist">Add to Unit Playlist</button>
       </div>
+
+      <section class="field" aria-labelledby="accessible-copies">
+        <h3 id="accessible-copies">Student copies for large print or braille preparation</h3>
+        <p class="hint">These files contain the selected passage and questions. The answer key and teacher notes stay in the teacher worksheet. Ask a teacher of students with visual impairments to review the linear files before braille transcription.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-small" data-reading-copy="large">APH Large Print · 20 pt (.docx)</button>
+          <button type="button" class="btn btn-small" data-reading-copy="braille">Braille-Prep Linear (.docx)</button>
+          <button type="button" class="btn btn-small" data-reading-copy="text">Braille-Prep Linear (.txt)</button>
+        </div>
+      </section>
+      <p id="worksheet-status" class="actions-note" role="status" aria-atomic="true"></p>
 
       <details class="batch" id="batch">
         <summary>Put student code names in the file</summary>

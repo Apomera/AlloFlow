@@ -42,7 +42,10 @@ module.exports = {
     sentence_match_prompt: 'Read the sentence. Match the pictures to it.',
     sentence_match_order_hint: 'Place the pictures in the order they appear.',
     sentence_match_slot_empty: 'Slot {n}, empty',
-    sentence_match_slot_filled: 'Slot {n}: {word}. Tap to take it out.',
+    sentence_match_slot_filled: 'Slot {n}: {word}. Select to move it.',
+    sentence_match_slot_done: 'Slot {n}: {word}.',
+    sentence_match_slot_ok: 'Slot {n}, Picture {pic}. Right spot. Select to start over.',
+    sentence_match_slot_check: 'Slot {n}, Picture {pic}. Check this spot. Select to start over.',
     sentence_match_picture_of: 'Picture of {word}',
     sentence_match_hear_instructions: 'Hear the instructions',
     sentence_match_hear_sentence: 'Hear the sentence',
@@ -55,7 +58,7 @@ module.exports = {
     sentence_match_put_back: '↩ Put back',
     sentence_match_put_back_label: 'Put back in picture pool',
     sentence_match_selected: '{word} selected. Choose another slot to move it, or tap Put back.',
-    sentence_match_di_retry: 'Green slots match the sentence order. Re-read the sentence left to right to fix the other slots.',
+    sentence_match_di_retry: 'Look again at each question mark. Choose all the pictures again in order.',
   },
   prepare: function (w, env) {
     remember(w, env);
@@ -105,13 +108,16 @@ module.exports = {
       'data-di-retry-cue': '1',
       style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
       hidden: true,
-      text: ctx.L.sentence_match_di_retry || 'Green slots match the sentence order. Re-read the sentence left to right to fix the other slots.',
+      text: ctx.L.sentence_match_di_retry || 'Look again at each question mark. Choose all the pictures again in order.',
     }) : null;
     var wordIn = function (i) { return slots[i] == null ? null : item.tiles[slots[i]].text; };
     var stopRetryHold = function (clearSlots) {
       if (!retryMarks) return;
       retryMarks = null;
-      if (clearSlots) slots = item.sequence.map(function () { return null; });
+      if (clearSlots) {
+        if (retryCue) retryCue.hidden = true;
+        slots = item.sequence.map(function () { return null; });
+      }
     };
     var putBackBtn = ctx.el('button', { type: 'button', 'data-sm-put-back': '', hidden: true, 'aria-label': ctx.L.sentence_match_put_back_label || 'Put back in picture pool',
       style: 'border:3px dashed var(--accent);background:var(--soft);color:var(--accent);font-weight:800',
@@ -137,14 +143,21 @@ module.exports = {
       clearBtn.setAttribute('aria-disabled', ctx.isDone() || (!retryMarks && !slots.some(function (s) { return s != null; })) ? 'true' : 'false');
       slotButtons.forEach(function (b, i) {
         var word = wordIn(i);
-        var mark = retryMarks ? retryMarks[i] : '';
+        var mark = !isCheck && retryMarks ? retryMarks[i] : '';
         var lifted = hasLift && pickedSlot === i && word != null;
         b.textContent = '';
         b.appendChild(ctx.el('span', { 'aria-hidden': 'true', style: 'font-size:1rem;margin-inline-end:6px', text: String(i + 1) }));
         b.appendChild(word ? ctx.el('img', { src: imageOf[word] || '', alt: '', style: 'width:clamp(48px,14vw,72px);height:clamp(48px,14vw,72px);object-fit:contain;background:#fff;border-radius:8px;padding:4px' }) : ctx.el('span', { 'aria-hidden': 'true', text: '?' }));
-        b.setAttribute('aria-label', word
-          ? (right || ctx.isDone() ? ctx.fmt(ctx.L.sentence_match_slot_filled, { n: i + 1, word: word }) : 'Slot ' + (i + 1) + ': Picture ' + (slots[i] + 1) + '. Tap to take it out.')
-          : ctx.fmt(ctx.L.sentence_match_slot_empty, { n: i + 1 }));
+        var label;
+        if (!word) label = ctx.fmt(ctx.L.sentence_match_slot_empty, { n: i + 1 });
+        else if (right || ctx.isDone()) label = ctx.fmt(ctx.L.sentence_match_slot_done || 'Slot {n}: {word}.', { n: i + 1, word: word });
+        else if (mark) {
+          var hint = mark === 'ok'
+            ? ctx.L.sentence_match_slot_ok || 'Slot {n}, Picture {pic}. Right spot. Select to start over.'
+            : ctx.L.sentence_match_slot_check || 'Slot {n}, Picture {pic}. Check this spot. Select to start over.';
+          label = ctx.fmt(hint, { n: i + 1, pic: slots[i] + 1 });
+        } else label = ctx.fmt(ctx.L.sentence_match_slot_filled || 'Slot {n}: {word}. Select to move it.', { n: i + 1, word: 'Picture ' + (slots[i] + 1) });
+        b.setAttribute('aria-label', label);
         if ((!word && !hasLift) || ctx.isDone()) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
         if (word) b.setAttribute('aria-pressed', lifted ? 'true' : 'false'); else b.removeAttribute('aria-pressed');
         if (mark) b.setAttribute('data-retry-mark', mark); else b.removeAttribute('data-retry-mark');

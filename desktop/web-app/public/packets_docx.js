@@ -21,6 +21,7 @@
   var NS_WP = XMLNS_PROTO + 'schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing';
   var NS_A = XMLNS_PROTO + 'schemas.openxmlformats.org/drawingml/2006/main';
   var NS_PIC = XMLNS_PROTO + 'schemas.openxmlformats.org/drawingml/2006/picture';
+  var NS_M = XMLNS_PROTO + 'schemas.openxmlformats.org/officeDocument/2006/math';
   var EMU_PER_INCH = 914400;
 
   var PAGE_W = 12240; // 8.5 in (US Letter) in twips
@@ -123,6 +124,62 @@
       margin: 1080,
       cellPadV: 110,
       cellPadH: 130
+    },
+    largePrintAPH: {
+      name: 'largePrintAPH',
+      label: 'APH Large Print (20pt)',
+      bodyHp: 40,
+      smallHp: 36,
+      dirHp: 40,
+      wordHp: 48,
+      headingHp: 48,
+      titleHp: 56,
+      traceHp: 88,
+      lineTw: 360,
+      paraAfter: 200,
+      itemBefore: 180,
+      itemAfter: 200,
+      secBefore: 360,
+      secAfter: 160,
+      writeLineHeight: 840,
+      boxHeight: 900,
+      boxWidth: 920,
+      margin: 1440,
+      cellPadV: 140,
+      cellPadH: 160,
+      defaultFont: 'Atkinson Hyperlegible',
+      singleColumn: true,
+      noItalics: true,
+      highContrastInk: true
+    },
+    braillePrep: {
+      name: 'braillePrep',
+      label: 'Braille-Prep Linear',
+      bodyHp: 24,
+      smallHp: 24,
+      dirHp: 24,
+      wordHp: 24,
+      headingHp: 28,
+      titleHp: 32,
+      traceHp: 24,
+      lineTw: 240,
+      paraAfter: 120,
+      itemBefore: 80,
+      itemAfter: 80,
+      secBefore: 240,
+      secAfter: 80,
+      writeLineHeight: 240,
+      boxHeight: 360,
+      boxWidth: 400,
+      margin: 1440,
+      cellPadV: 0,
+      cellPadH: 0,
+      defaultFont: 'Arial',
+      singleColumn: true,
+      linearUnboxed: true,
+      noBoxes: true,
+      noBorders: true,
+      graphicPlaceholders: true
     }
   };
 
@@ -130,6 +187,12 @@
     var key = String(raw == null ? 'standard' : raw).trim().toLowerCase();
     if (key === 'compact' || key === 'tight') return DENSITY.compact;
     if (key === 'primary' || key === 'large' || key === 'k1') return DENSITY.primary;
+    if (key === 'largeprintaph' || key === 'large_print_aph' || key === 'large-print-aph' || key === 'aph' || key === 'aph_large_print' || key === 'aph-large-print') {
+      return DENSITY.largePrintAPH;
+    }
+    if (key === 'brailleprep' || key === 'braille_prep' || key === 'braille-prep' || key === 'braille' || key === 'dbt' || key === 'brailleblaster') {
+      return DENSITY.braillePrep;
+    }
     return DENSITY.standard;
   }
 
@@ -140,14 +203,17 @@
     return PAGE_SIZES.letter;
   }
 
-  function resolveFontFamily(model, opts) {
-    var raw = (opts && (opts.fontFamily || opts.font)) || (model && (model.fontFamily || model.font)) || 'Arial';
+  function resolveFontFamily(model, opts, density) {
+    var d = density || resolveDensity((opts && opts.density) || (model && model.density));
+    var explicit = (opts && (opts.fontFamily || opts.font)) || (model && (model.fontFamily || model.font)) || '';
+    if (!explicit && d && d.defaultFont) return d.defaultFont;
+    var raw = explicit || (d && d.defaultFont) || 'Arial';
     var clean = String(raw == null ? 'Arial' : raw).trim();
-    if (!clean) return 'Arial';
+    if (!clean) return (d && d.defaultFont) || 'Arial';
     var key = clean.toLowerCase().replace(/\s+/g, ' ');
     if (Object.prototype.hasOwnProperty.call(FONT_FAMILIES, key)) return FONT_FAMILIES[key];
     if (/^[A-Za-z0-9][A-Za-z0-9 \-]{0,47}$/.test(clean)) return clean;
-    return 'Arial';
+    return (d && d.defaultFont) || 'Arial';
   }
 
   function extractImageUri(val) {
@@ -509,6 +575,13 @@
 
   function writingLineXml(d, opt) {
     var o = opt || {};
+    if (d && d.linearUnboxed) {
+      return pXml([rXml('________________________________', { sz: d.bodyHp, color: '000000' })], {
+        style: 'Normal',
+        before: 40,
+        after: o.after != null ? o.after : 80
+      });
+    }
     var h = o.height != null ? o.height : d.writeLineHeight;
     var borders = {
       bottom: 'w:val="single" w:sz="8" w:space="2" w:color="000000"'
@@ -619,6 +692,35 @@
     var showScore = !!hf.score;
     var rtlAlign = isRtl ? 'right' : 'left';
 
+    if (d && d.linearUnboxed) {
+      out.push(pXml([rXml(title, { bold: true, sz: d.titleHp, color: '000000', rtl: isRtl })], {
+        style: 'Heading1',
+        before: 0,
+        after: 80,
+        bidi: isRtl,
+        align: rtlAlign,
+        keepNext: true
+      }));
+      if (subtitle) {
+        out.push(pXml([rXml(subtitle, { sz: d.bodyHp, color: '000000', rtl: isRtl })], {
+          style: 'Normal',
+          before: 0,
+          after: 80,
+          bidi: isRtl,
+          align: rtlAlign
+        }));
+      }
+      out.push(pXml([rXml('Name: ____________________________', { sz: d.bodyHp, color: '000000', rtl: isRtl })], { style: 'Normal', before: 20, after: 40, bidi: isRtl, align: rtlAlign }));
+      out.push(pXml([rXml('Date: ________________', { sz: d.bodyHp, color: '000000', rtl: isRtl })], { style: 'Normal', before: 20, after: 40, bidi: isRtl, align: rtlAlign }));
+      if (showClass) {
+        out.push(pXml([rXml('Class / Period: ____________________', { sz: d.bodyHp, color: '000000', rtl: isRtl })], { style: 'Normal', before: 20, after: 40, bidi: isRtl, align: rtlAlign }));
+      }
+      if (showScore) {
+        out.push(pXml([rXml('Score: ______ / ______', { sz: d.bodyHp, color: '000000', rtl: isRtl })], { style: 'Normal', before: 20, after: 80, bidi: isRtl, align: rtlAlign }));
+      }
+      return out.join('');
+    }
+
     out.push(pXml([rXml(title, { bold: true, sz: d.titleHp, color: '000000', rtl: isRtl })], {
       style: 'Title',
       before: 0,
@@ -629,7 +731,9 @@
     }));
 
     if (subtitle) {
-      out.push(pXml([rXml(subtitle, { italic: true, sz: d.dirHp, color: '333333', rtl: isRtl })], {
+      out.push(pXml([rXml(subtitle, d && d.noItalics
+        ? { bold: true, sz: d.dirHp, color: '000000', rtl: isRtl }
+        : { italic: true, sz: d.dirHp, color: '333333', rtl: isRtl })], {
         style: 'Subtitle',
         before: 0,
         after: 100,
@@ -637,6 +741,18 @@
         align: rtlAlign,
         keepNext: true
       }));
+    }
+
+    if (d && d.singleColumn) {
+      out.push(pXml([rXml('Name: ', { bold: true, sz: d.bodyHp, color: '000000', rtl: isRtl }), rXml('________________________', { sz: d.bodyHp, color: '000000', rtl: isRtl })], { before: 40, after: 80, bidi: isRtl, align: rtlAlign }));
+      out.push(pXml([rXml('Date: ', { bold: true, sz: d.bodyHp, color: '000000', rtl: isRtl }), rXml('________________', { sz: d.bodyHp, color: '000000', rtl: isRtl })], { before: 20, after: (showClass || showScore) ? 80 : 120, borders: (!showClass && !showScore) ? { bottom: 'w:val="single" w:sz="12" w:space="4" w:color="000000"' } : null, bidi: isRtl, align: rtlAlign }));
+      if (showClass) {
+        out.push(pXml([rXml('Class / Period: ', { bold: true, sz: d.bodyHp, color: '000000', rtl: isRtl }), rXml('__________________', { sz: d.bodyHp, color: '000000', rtl: isRtl })], { before: 20, after: showScore ? 80 : 120, borders: !showScore ? { bottom: 'w:val="single" w:sz="12" w:space="4" w:color="000000"' } : null, bidi: isRtl, align: rtlAlign }));
+      }
+      if (showScore) {
+        out.push(pXml([rXml('Score: ', { bold: true, sz: d.bodyHp, color: '000000', rtl: isRtl }), rXml('______ / ______', { sz: d.bodyHp, color: '000000', rtl: isRtl })], { before: 20, after: 120, borders: { bottom: 'w:val="single" w:sz="12" w:space="4" w:color="000000"' }, bidi: isRtl, align: rtlAlign }));
+      }
+      return out.join('');
     }
 
     var leftW = Math.round(contentW * 0.58);
@@ -694,14 +810,19 @@
       style: 'Heading2',
       before: d.secBefore,
       after: directions ? 40 : d.secAfter,
-      borders: { bottom: 'w:val="single" w:sz="6" w:space="3" w:color="000000"' },
+      borders: (d && d.noBorders) ? null : { bottom: 'w:val="single" w:sz="6" w:space="3" w:color="000000"' },
       bidi: isRtl,
       align: rtlAlign,
       keepNext: true
     }));
     if (directions) {
-      out.push(pXml([rXml(directions, { italic: true, sz: d.dirHp, color: '222222', rtl: isRtl })], {
-        style: 'Directions',
+      var dirRun = (d && d.linearUnboxed)
+        ? { sz: d.bodyHp, color: '000000', rtl: isRtl }
+        : (d && d.noItalics
+          ? { bold: true, sz: d.dirHp, color: '000000', rtl: isRtl }
+          : { italic: true, sz: d.dirHp, color: '222222', rtl: isRtl });
+      out.push(pXml([rXml(directions, dirRun)], {
+        style: (d && d.linearUnboxed) ? 'Normal' : 'Directions',
         before: 20,
         after: d.secAfter,
         bidi: isRtl,
@@ -713,12 +834,16 @@
   }
 
   function shadedBoxXml(paragraphsXml, contentW, d, opt) {
+    if (d && d.linearUnboxed) {
+      return Array.isArray(paragraphsXml) ? paragraphsXml.join('') : String(paragraphsXml || '');
+    }
     var o = opt || {};
     var borderSpec = 'w:val="single" w:sz="' + (o.borderSz || 8) + '" w:space="0" w:color="000000"';
+    var shadeVal = (d && d.highContrastInk) ? 'FFFFFF' : (o.shade || 'F2F2F2');
     return tableXml([contentW], [
       rowXml([
         cellXml(paragraphsXml, contentW, {
-          shade: o.shade || 'F2F2F2',
+          shade: shadeVal,
           padV: o.padV != null ? o.padV : d.cellPadV + 20,
           padH: o.padH != null ? o.padH : d.cellPadH + 30
         })
@@ -1403,8 +1528,14 @@
   // OOXML Package Assembly (5 parts -> AlloPacketZip)
   // ---------------------------------------------------------------------------
   function buildStylesXml(d, fontFamily) {
-    var fn = xmlEsc(fontFamily || 'Arial');
-    var csFn = xmlEsc(complexScriptFont(fontFamily || 'Arial'));
+    var fn = xmlEsc(fontFamily || (d && d.defaultFont) || 'Arial');
+    var csFn = xmlEsc(complexScriptFont(fontFamily || (d && d.defaultFont) || 'Arial'));
+    var noItal = !!(d && d.noItalics);
+    var hiInk = !!(d && (d.highContrastInk || d.linearUnboxed));
+    var subColor = hiInk ? '000000' : '333333';
+    var dirColor = hiInk ? '000000' : '222222';
+    var subEmph = noItal ? '<w:b/><w:bCs/>' : (d && d.linearUnboxed ? '' : '<w:i/><w:iCs/>');
+    var dirEmph = noItal ? '<w:b/><w:bCs/>' : (d && d.linearUnboxed ? '' : '<w:i/><w:iCs/>');
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
       + '<w:styles xmlns:w="' + NS_W + '">\n'
       + '  <w:docDefaults>\n'
@@ -1433,34 +1564,34 @@
       + '    <w:basedOn w:val="Normal"/>\n'
       + '    <w:qFormat/>\n'
       + '    <w:pPr><w:keepNext/><w:spacing w:before="0" w:after="80"/></w:pPr>\n'
-      + '    <w:rPr><w:b/><w:bCs/><w:sz w:val="' + d.titleHp + '"/><w:szCs w:val="' + d.titleHp + '"/></w:rPr>\n'
+      + '    <w:rPr><w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="' + d.titleHp + '"/><w:szCs w:val="' + d.titleHp + '"/></w:rPr>\n'
       + '  </w:style>\n'
       + '  <w:style w:type="paragraph" w:styleId="Subtitle">\n'
       + '    <w:name w:val="Subtitle"/>\n'
       + '    <w:basedOn w:val="Normal"/>\n'
       + '    <w:qFormat/>\n'
       + '    <w:pPr><w:keepNext/><w:spacing w:before="0" w:after="90"/></w:pPr>\n'
-      + '    <w:rPr><w:i/><w:iCs/><w:color w:val="333333"/><w:sz w:val="' + d.dirHp + '"/><w:szCs w:val="' + d.dirHp + '"/></w:rPr>\n'
+      + '    <w:rPr>' + subEmph + '<w:color w:val="' + subColor + '"/><w:sz w:val="' + d.dirHp + '"/><w:szCs w:val="' + d.dirHp + '"/></w:rPr>\n'
       + '  </w:style>\n'
       + '  <w:style w:type="paragraph" w:styleId="Heading1">\n'
       + '    <w:name w:val="heading 1"/>\n'
       + '    <w:basedOn w:val="Normal"/>\n'
       + '    <w:qFormat/>\n'
       + '    <w:pPr><w:keepNext/><w:spacing w:before="' + d.secBefore + '" w:after="80"/></w:pPr>\n'
-      + '    <w:rPr><w:b/><w:bCs/><w:sz w:val="' + (d.titleHp - 4) + '"/><w:szCs w:val="' + (d.titleHp - 4) + '"/></w:rPr>\n'
+      + '    <w:rPr><w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="' + (d.titleHp - 4) + '"/><w:szCs w:val="' + (d.titleHp - 4) + '"/></w:rPr>\n'
       + '  </w:style>\n'
       + '  <w:style w:type="paragraph" w:styleId="Heading2">\n'
       + '    <w:name w:val="heading 2"/>\n'
       + '    <w:basedOn w:val="Normal"/>\n'
       + '    <w:qFormat/>\n'
       + '    <w:pPr><w:keepNext/><w:spacing w:before="' + d.secBefore + '" w:after="50"/></w:pPr>\n'
-      + '    <w:rPr><w:b/><w:bCs/><w:sz w:val="' + d.headingHp + '"/><w:szCs w:val="' + d.headingHp + '"/></w:rPr>\n'
+      + '    <w:rPr><w:b/><w:bCs/><w:color w:val="000000"/><w:sz w:val="' + d.headingHp + '"/><w:szCs w:val="' + d.headingHp + '"/></w:rPr>\n'
       + '  </w:style>\n'
       + '  <w:style w:type="paragraph" w:styleId="Directions">\n'
       + '    <w:name w:val="Directions"/>\n'
       + '    <w:basedOn w:val="Normal"/>\n'
       + '    <w:pPr><w:keepNext/><w:spacing w:before="20" w:after="' + d.secAfter + '"/></w:pPr>\n'
-      + '    <w:rPr><w:i/><w:iCs/><w:color w:val="222222"/><w:sz w:val="' + d.dirHp + '"/><w:szCs w:val="' + d.dirHp + '"/></w:rPr>\n'
+      + '    <w:rPr>' + dirEmph + '<w:color w:val="' + dirColor + '"/><w:sz w:val="' + d.dirHp + '"/><w:szCs w:val="' + d.dirHp + '"/></w:rPr>\n'
       + '  </w:style>\n'
       + '</w:styles>\n';
   }
@@ -2023,6 +2154,92 @@
       + '</Relationships>\n';
   }
 
+  function buildOmmlEquationXml(expr) {
+    var clean = xmlClean(String(expr == null ? '' : expr).replace(/\s+/g, ' ').trim());
+    if (!clean) return '';
+    var parts = clean.split(/(\b\d+\s*\/\s*\d+\b)/g);
+    var inner = '';
+    for (var i = 0; i < parts.length; i++) {
+      var seg = parts[i];
+      if (!seg) continue;
+      var fracMatch = /^(\d+)\s*\/\s*(\d+)$/.exec(seg.trim());
+      if (fracMatch) {
+        inner += '<m:f><m:num><m:r><m:t>' + xmlEsc(fracMatch[1]) + '</m:t></m:r></m:num><m:den><m:r><m:t>' + xmlEsc(fracMatch[2]) + '</m:t></m:r></m:den></m:f>';
+      } else {
+        inner += '<m:r><m:t xml:space="preserve">' + xmlEsc(seg) + '</m:t></m:r>';
+      }
+    }
+    return '<m:oMath>' + inner + '</m:oMath>';
+  }
+
+  function unboxTablesToParagraphs(xml) {
+    var out = String(xml || '');
+    var prev;
+    var guard = 0;
+    while (/<w:tbl\b/.test(out) && guard < 12) {
+      prev = out;
+      out = out.replace(/<w:tbl\b[^>]*>([\s\S]*?)<\/w:tbl>/g, function (_, tblInner) {
+        var paras = [];
+        tblInner.replace(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g, function (pMatch) {
+          var hasText = /<w:t\b[^>]*>[^<]+<\/w:t>|<m:oMath\b|<w:br\b/.test(pMatch);
+          if (hasText) paras.push(pMatch);
+          return pMatch;
+        });
+        return paras.join('\n');
+      });
+      if (out === prev) break;
+      guard++;
+    }
+    return out;
+  }
+
+  function flattenMultiColumnTables(xml) {
+    return String(xml || '').replace(/<w:tbl\b[^>]*>[\s\S]*?<\/w:tbl>/g, function (tblMatch) {
+      var cols = tblMatch.match(/<w:gridCol\b/g);
+      if (!cols || cols.length <= 1) return tblMatch;
+      return unboxTablesToParagraphs(tblMatch);
+    });
+  }
+
+  function transformLargePrintAphBody(bodyXml) {
+    var xml = flattenMultiColumnTables(bodyXml);
+    xml = xml.replace(/<w:rPr>([\s\S]*?)<\/w:rPr>/g, function (_, inner) {
+      var hasItal = /<w:i(?:\s+[^>]*)?\/>|<w:iCs(?:\s+[^>]*)?\/>/.test(inner);
+      var cleaned = inner.replace(/<w:i(?:\s+[^>]*)?\/>/g, '').replace(/<w:iCs(?:\s+[^>]*)?\/>/g, '');
+      if (hasItal) {
+        if (!/<w:b(?:\s+[^>]*)?\/>/.test(cleaned)) cleaned = '<w:b/>' + cleaned;
+        if (!/<w:bCs(?:\s+[^>]*)?\/>/.test(cleaned)) cleaned = cleaned.replace('<w:b/>', '<w:b/><w:bCs/>');
+      }
+      cleaned = cleaned.replace(/<w:color\s+w:val="[^"]*"\/>/g, '<w:color w:val="000000"/>');
+      return '<w:rPr>' + cleaned + '</w:rPr>';
+    });
+    xml = xml.replace(/<w:shd\s+[^>]*\/>/g, '<w:shd w:val="clear" w:color="auto" w:fill="FFFFFF"/>');
+    return xml;
+  }
+
+  function transformBraillePrepBody(bodyXml) {
+    var xml = String(bodyXml || '');
+    xml = xml.replace(/<w:drawing>[\s\S]*?<\/w:drawing>/g, function (drawMatch) {
+      var dm = /descr="([^"]*)"/.exec(drawMatch) || /name="([^"]*)"/.exec(drawMatch);
+      var desc = (dm && dm[1] ? dm[1] : 'Visual graphic').trim() || 'Visual graphic';
+      return '<w:t xml:space="preserve">[Graphic description: ' + desc + ']</w:t>';
+    });
+    xml = unboxTablesToParagraphs(xml);
+    xml = xml.replace(/<w:pBdr>[\s\S]*?<\/w:pBdr>/g, '');
+    xml = xml.replace(/<w:shd\s+[^>]*\/>/g, '');
+    xml = xml.replace(/<w:pStyle\s+w:val="Title"\/>/g, '<w:pStyle w:val="Heading1"/>');
+    xml = xml.replace(/<w:pStyle\s+w:val="(?:Subtitle|Directions)"\/>/g, '<w:pStyle w:val="Normal"/>');
+    xml = xml.replace(/<w:color\s+w:val="[^"]*"\/>/g, '<w:color w:val="000000"/>');
+    xml = xml.replace(/<w:p>([\s\S]*?)<\/w:p>/g, function (full, inner) {
+      if (/<w:pStyle\b/.test(inner)) return full;
+      if (/<w:pPr>/.test(inner)) {
+        return '<w:p>' + inner.replace('<w:pPr>', '<w:pPr><w:pStyle w:val="Normal"/>') + '</w:p>';
+      }
+      return '<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr>' + inner + '</w:p>';
+    });
+    return xml;
+  }
+
   function buildDocumentXml(bodyXml, marginTw, pageSize, isRtl) {
     var m = Math.round(marginTw || 1008);
     var pg = pageSize && pageSize.width && pageSize.height ? pageSize : PAGE_SIZES.letter;
@@ -2031,8 +2248,9 @@
     if (!trimmedBody || /<\/w:tbl>\s*$/.test(trimmedBody)) {
       normalizedBody = normalizedBody + '\n<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>';
     }
+    var hasOmml = /<m:oMath\b/.test(normalizedBody);
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-      + '<w:document xmlns:w="' + NS_W + '" xmlns:r="' + NS_R + '" xmlns:wp="' + NS_WP + '" xmlns:a="' + NS_A + '" xmlns:pic="' + NS_PIC + '">\n'
+      + '<w:document xmlns:w="' + NS_W + '" xmlns:r="' + NS_R + '" xmlns:wp="' + NS_WP + '" xmlns:a="' + NS_A + '" xmlns:pic="' + NS_PIC + '"' + (hasOmml ? (' xmlns:m="' + NS_M + '"') : '') + '>\n'
       + '  <w:body>\n'
       + normalizedBody + '\n'
       + '    <w:sectPr>\n'
@@ -2047,16 +2265,31 @@
   function packageDocx(bodyXml, d, filename, opts, imgReg, pageCfg) {
     var zipLib = resolveZipLib(opts);
     var zip = zipLib.create();
+    var optD = (opts && opts.density) ? resolveDensity(opts.density) : null;
+    var effD = (d && (d.name === 'largePrintAPH' || d.name === 'braillePrep'))
+      ? d
+      : ((optD && (optD.name === 'largePrintAPH' || optD.name === 'braillePrep')) ? optD : d);
     var pg = (pageCfg && pageCfg.pageSize) || resolvePageSize(null, opts);
-    var fontFamily = (pageCfg && pageCfg.fontFamily) || resolveFontFamily(null, opts);
+    var explicitFont = opts && (opts.fontFamily || opts.font);
+    var fontFamily = (effD && effD.name === 'largePrintAPH' && !explicitFont)
+      ? 'Atkinson Hyperlegible'
+      : ((pageCfg && pageCfg.fontFamily) || resolveFontFamily(null, opts, effD));
     var sectRtl = !!(pageCfg && pageCfg.isRtl);
-    zip.add('[Content_Types].xml', buildContentTypesXml(imgReg));
+    var finalBody = bodyXml;
+    var effectiveImgReg = imgReg;
+    if (effD && effD.name === 'largePrintAPH') {
+      finalBody = transformLargePrintAphBody(finalBody);
+    } else if (effD && effD.name === 'braillePrep') {
+      finalBody = transformBraillePrepBody(finalBody);
+      effectiveImgReg = null;
+    }
+    zip.add('[Content_Types].xml', buildContentTypesXml(effectiveImgReg));
     zip.add('_rels/.rels', buildPackageRelsXml());
-    zip.add('word/_rels/document.xml.rels', buildDocumentRelsXml(imgReg));
-    zip.add('word/styles.xml', buildStylesXml(d, fontFamily));
-    zip.add('word/document.xml', buildDocumentXml(bodyXml, d.margin, pg, sectRtl));
-    if (imgReg) {
-      imgReg.list().forEach(function (im) {
+    zip.add('word/_rels/document.xml.rels', buildDocumentRelsXml(effectiveImgReg));
+    zip.add('word/styles.xml', buildStylesXml(effD, fontFamily));
+    zip.add('word/document.xml', buildDocumentXml(finalBody, effD.margin, pg, sectRtl));
+    if (effectiveImgReg) {
+      effectiveImgReg.list().forEach(function (im) {
         zip.add(im.zipPath, im.bytes);
       });
     }
@@ -2838,6 +3071,32 @@
   // 2. Vocabulary Practice Worksheet (.docx)
   // ---------------------------------------------------------------------------
   function buildMatchingTableXml(words, defs, d, contentW, isRtl, fmtWord, glossLookup) {
+    if (d && d.singleColumn) {
+      var lin = [];
+      lin.push(pXml([rXml('Words', { bold: true, sz: d.headingHp, color: '000000', rtl: isRtl })], {
+        style: 'Heading2', before: 120, after: 40, bidi: isRtl, align: isRtl ? 'right' : 'left', keepNext: true
+      }));
+      words.forEach(function (wItem, i) {
+        if (!wItem) return;
+        var rawW = String(wItem.word || '');
+        var wText = typeof fmtWord === 'function' ? fmtWord(rawW) : rawW;
+        lin.push(pXml([
+          rXml(String(wItem.num != null ? wItem.num : (i + 1)) + '.  _____  ', { bold: true, sz: d.bodyHp, color: '000000', rtl: isRtl }),
+          rXml(wText, { bold: true, sz: d.bodyHp, color: '000000', rtl: isRtl })
+        ], { style: 'Normal', before: 40, after: 60, bidi: isRtl, align: isRtl ? 'right' : 'left' }));
+      });
+      lin.push(pXml([rXml('Definitions', { bold: true, sz: d.headingHp, color: '000000', rtl: isRtl })], {
+        style: 'Heading2', before: 160, after: 40, bidi: isRtl, align: isRtl ? 'right' : 'left', keepNext: true
+      }));
+      defs.forEach(function (dItem, i) {
+        if (!dItem) return;
+        lin.push(pXml([
+          rXml(String(dItem.letter || letterLabel(i)) + '.  ', { bold: true, sz: d.bodyHp, color: '000000', rtl: isRtl }),
+          rXml(String(dItem.meaning || ''), { sz: d.bodyHp, color: '000000', rtl: isRtl })
+        ], { style: 'Normal', before: 40, after: 60, bidi: isRtl, align: isRtl ? 'right' : 'left' }));
+      });
+      return lin.join('');
+    }
     var leftW = Math.round(contentW * 0.42);
     var rightW = contentW - leftW;
     var maxRows = Math.max(words.length, defs.length);
@@ -3843,6 +4102,8 @@
     var b = src.b != null && src.b !== '' && Number.isFinite(Number(src.b)) ? Number(src.b) : null;
     var rawText = '';
     if (raw.prompt != null && String(raw.prompt).trim()) rawText = String(raw.prompt).trim();
+    else if (raw.question != null && String(raw.question).trim()) rawText = String(raw.question).trim();
+    else if (raw.expr != null && String(raw.expr).trim()) rawText = String(raw.expr).trim();
     else if (raw.text != null && String(raw.text).trim()) rawText = String(raw.text).trim();
     else if (raw.display != null && String(raw.display).trim()) rawText = String(raw.display).trim();
     else if (raw.word != null && String(raw.word).trim()) rawText = String(raw.word).trim();
@@ -3879,7 +4140,7 @@
       answer: ans,
       hint: String(raw.hint || '').trim(),
       aidUri: typeof raw.aidUri === 'string' ? raw.aidUri.trim() : '',
-      aidLabel: String(raw.aidLabel || '').trim(),
+      aidLabel: String(raw.aidLabel || raw.visualAid || raw.graphicDescription || '').trim(),
       practice: !!raw.practice
     };
   }
@@ -3995,12 +4256,34 @@
 
     if (!items.length) {
       body.push(pXml([rXml('No math problems are available yet.', { italic: true, sz: d.bodyHp })], { before: 120, after: 120 }));
+    } else if (d && d.linearUnboxed) {
+      items.forEach(function (it) {
+        var tag = it.practice ? 'Practice:' : (it.numLabel + '.');
+        var eqText = it.isPair
+          ? (it.left + ' or ' + it.right)
+          : ((it.hasEquals || it.hasBlank) ? it.expr : (it.expr + ' = ____'));
+        var runs = [rXml(tag + ' ', { bold: true, sz: d.bodyHp, color: '000000' })];
+        if (!it.isPair) {
+          runs.push(buildOmmlEquationXml(eqText));
+        } else {
+          runs.push(rXml(eqText, { sz: d.bodyHp, color: '000000' }));
+        }
+        body.push(pXml(runs, { style: 'Normal', before: 60, after: 60 }));
+        if (!isProbeMath && (it.aidUri || it.aidLabel)) {
+          body.push(pXml([rXml('[Graphic description: ' + String(it.aidLabel || ('Visual model for ' + it.expr)) + ']', { sz: d.bodyHp, color: '000000' })], { style: 'Normal', before: 20, after: 60 }));
+        }
+        if (it.hint && !isProbeMath) {
+          body.push(pXml([rXml('Hint: ' + it.hint, { sz: d.bodyHp, color: '000000' })], { style: 'Normal', before: 20, after: 60 }));
+        }
+      });
     } else {
       var hasVisualAids = !isProbeMath && items.some(function (it) { return !!(it.aidUri && isRasterDataUri(it.aidUri)); });
       var explicitCols = Number(o.columns || m.columns) || 0;
       var maxExprLen = items.reduce(function (mx, it) { return Math.max(mx, it.expr.length); }, 0);
       var cols;
-      if (explicitCols >= 1 && explicitCols <= 4) {
+      if (d && d.singleColumn) {
+        cols = 1;
+      } else if (explicitCols >= 1 && explicitCols <= 4) {
         cols = Math.floor(explicitCols);
       } else if (hasVisualAids) {
         cols = 2;
@@ -9323,6 +9606,214 @@
   }
 
   // ---------------------------------------------------------------------------
+  // 10b. Braille-Prep Clean Linear Plain-Text (.txt) Serializer (Duxbury DBT / BrailleBlaster)
+  // ---------------------------------------------------------------------------
+  function exportBraillePrepText(payload) {
+    var lines = [];
+    function cleanLine(val) {
+      return xmlClean(String(val == null ? '' : val))
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\r\n?/g, '\n')
+        .replace(/[ \t\u00a0]+/g, ' ')
+        .trim();
+    }
+    function pushBlank() {
+      if (lines.length && lines[lines.length - 1] !== '') lines.push('');
+    }
+    function pushHeading(level, text) {
+      var t = cleanLine(text);
+      if (!t) return;
+      pushBlank();
+      lines.push((level === 1 ? '# ' : '## ') + t);
+      lines.push('');
+    }
+    function pushGraphic(desc) {
+      var d = cleanLine(desc) || 'Visual graphic';
+      lines.push('[Graphic description: ' + d + ']');
+    }
+    if (typeof payload === 'string') {
+      var rawLines = xmlClean(payload).replace(/\r\n?/g, '\n').split(/\n+/);
+      rawLines.forEach(function (l) {
+        var c = cleanLine(l);
+        if (c) lines.push(c);
+      });
+      return lines.join('\n') + (lines.length ? '\n' : '');
+    }
+    var p = payload && typeof payload === 'object' ? payload : {};
+    var title = cleanLine(p.title || 'Braille-Prep Document');
+    pushHeading(1, title);
+    if (p.subtitle) lines.push(cleanLine(p.subtitle));
+    if (p.directions) {
+      pushBlank();
+      lines.push('Directions: ' + cleanLine(p.directions));
+    }
+    if (p.passage || p.text) {
+      pushHeading(2, 'Passage');
+      String(p.passage || p.text).replace(/\r\n?/g, '\n').split(/\n+/).forEach(function (para) {
+        var c = cleanLine(para);
+        if (c) {
+          lines.push(c);
+          lines.push('');
+        }
+      });
+    }
+    if (Array.isArray(p.paragraphs) && p.paragraphs.length) {
+      p.paragraphs.forEach(function (para) {
+        if (typeof para === 'string') {
+          var c = cleanLine(para);
+          if (c) { lines.push(c); lines.push(''); }
+        } else if (para && typeof para === 'object') {
+          if (para.heading) pushHeading(2, para.heading);
+          if (para.text) { lines.push(cleanLine(para.text)); lines.push(''); }
+          if (para.imgUri || para.pictureUri || para.graphic || para.alt) {
+            pushGraphic(para.alt || para.graphicDescription || para.caption || para.heading || 'Illustration');
+          }
+        }
+      });
+    }
+    var graphics = Array.isArray(p.graphics) ? p.graphics : (Array.isArray(p.images) ? p.images : []);
+    if (graphics.length) {
+      pushHeading(2, 'Graphics');
+      graphics.forEach(function (g, idx) {
+        var desc = typeof g === 'string' ? g : (g && (g.description || g.alt || g.label || g.caption || g.title));
+        pushGraphic(desc || ('Graphic ' + (idx + 1)));
+      });
+    }
+    if (Array.isArray(p.sections) && p.sections.length) {
+      p.sections.forEach(function (sec, sIdx) {
+        if (!sec || typeof sec !== 'object') return;
+        pushHeading(2, sec.heading || sec.title || ('Section ' + (sIdx + 1)));
+        if (sec.directions) lines.push('Directions: ' + cleanLine(sec.directions));
+        if (sec.text) lines.push(cleanLine(sec.text));
+        if (sec.imgUri || sec.pictureUri || sec.aidUri || sec.graphic || sec.alt) {
+          pushGraphic(sec.alt || sec.graphicDescription || sec.aidLabel || sec.title || 'Section graphic');
+        }
+        var secItems = Array.isArray(sec.items) ? sec.items : [];
+        secItems.forEach(function (it, iIdx) {
+          if (typeof it === 'string') {
+            lines.push((iIdx + 1) + '. ' + cleanLine(it));
+            return;
+          }
+          if (!it || typeof it !== 'object') return;
+          var main = cleanLine(it.prompt || it.question || it.expr || it.word || it.term || it.text || '');
+          if (main) lines.push((iIdx + 1) + '. ' + main);
+          if (it.imgUri || it.pictureUri || it.aidUri || it.graphic || it.alt || it.aidLabel || it.graphicDescription) {
+            pushGraphic(it.graphicDescription || it.alt || it.aidLabel || (main ? ('Visual for ' + main) : ('Item ' + (iIdx + 1) + ' graphic')));
+          }
+          if (Array.isArray(it.choices) && it.choices.length) {
+            it.choices.forEach(function (ch, cIdx) {
+              var chTxt = cleanLine(choiceText(ch));
+              if (chTxt) lines.push('   ' + letterLabel(cIdx) + '. ' + chTxt);
+            });
+          }
+        });
+      });
+    }
+    var facts = Array.isArray(p.facts) ? p.facts : [];
+    if (facts.length) {
+      pushHeading(2, 'Problems');
+      facts.forEach(function (raw, idx) {
+        var norm = normalizeMathFact(raw);
+        if (!norm) return;
+        var eq = norm.isPair
+          ? (norm.left + ' or ' + norm.right)
+          : ((norm.hasEquals || norm.hasBlank) ? norm.expr : (norm.expr + ' = ____'));
+        lines.push((idx + 1) + '. ' + cleanLine(eq));
+        if (norm.aidUri || norm.aidLabel) {
+          pushGraphic(norm.aidLabel || ('Visual model for ' + norm.expr));
+        }
+        if (norm.hint) lines.push('   Hint: ' + cleanLine(norm.hint));
+      });
+    }
+    var entries = Array.isArray(p.entries) ? p.entries : (Array.isArray(p.glossary) ? p.glossary : []);
+    if (entries.length) {
+      pushHeading(2, 'Vocabulary');
+      entries.forEach(function (e, idx) {
+        if (typeof e === 'string') {
+          lines.push((idx + 1) + '. ' + cleanLine(e));
+          return;
+        }
+        if (!e || typeof e !== 'object') return;
+        var w = cleanLine(e.word || e.term || '');
+        var def = cleanLine(e.meaning || e.definition || e.def || '');
+        var ex = cleanLine(e.example || e.sentence || '');
+        if (w || def) lines.push((idx + 1) + '. ' + w + (def ? ': ' + def : ''));
+        if (ex) lines.push('   Example: ' + ex);
+        if (e.imgUri || e.pictureUri || e.alt) {
+          pushGraphic(e.alt || (w ? ('Picture for ' + w) : 'Vocabulary graphic'));
+        }
+      });
+    }
+    var words = Array.isArray(p.words) ? p.words : [];
+    if (words.length) {
+      pushHeading(2, 'Word List');
+      words.forEach(function (w, idx) {
+        var txt = typeof w === 'string' ? cleanLine(w) : cleanLine(w && (w.word || w.targetWord || w.term || ''));
+        if (txt) lines.push((idx + 1) + '. ' + txt);
+        if (w && typeof w === 'object' && (w.imgUri || w.pictureUri || w.alt)) {
+          pushGraphic(w.alt || ('Picture for ' + txt));
+        }
+      });
+    }
+    var items = Array.isArray(p.items) ? p.items : (Array.isArray(p.questions) ? p.questions : []);
+    if (items.length) {
+      pushHeading(2, 'Items');
+      items.forEach(function (it, idx) {
+        if (typeof it === 'string') {
+          lines.push((idx + 1) + '. ' + cleanLine(it));
+          return;
+        }
+        if (!it || typeof it !== 'object') return;
+        var q = cleanLine(it.prompt || it.question || it.expr || it.word || it.text || '');
+        if (q) lines.push((idx + 1) + '. ' + q);
+        if (it.imgUri || it.pictureUri || it.aidUri || it.graphic || it.alt || it.aidLabel || it.graphicDescription) {
+          pushGraphic(it.graphicDescription || it.alt || it.aidLabel || (q ? ('Graphic for ' + q) : ('Item ' + (idx + 1) + ' graphic')));
+        }
+        if (Array.isArray(it.choices) && it.choices.length) {
+          it.choices.forEach(function (ch, cIdx) {
+            var chTxt = cleanLine(choiceText(ch));
+            if (chTxt) lines.push('   ' + letterLabel(cIdx) + '. ' + chTxt);
+          });
+        }
+      });
+    }
+    if (Array.isArray(p.answerKey) && p.answerKey.length) {
+      pushHeading(2, 'Answer Key');
+      p.answerKey.forEach(function (ans, idx) {
+        var aTxt = typeof ans === 'string' ? cleanLine(ans) : cleanLine(ans && (ans.answer || ans.text || ''));
+        if (aTxt) lines.push((idx + 1) + '. ' + aTxt);
+      });
+    }
+    while (lines.length && lines[lines.length - 1] === '') lines.pop();
+    return lines.join('\n') + '\n';
+  }
+
+  function downloadText(text, filename, win, doc) {
+    var w = win || (typeof window === 'object' && window !== null ? window : root);
+    var d = doc || (w && w.document) || (typeof document === 'object' && document !== null ? document : null);
+    if (!w || !d || typeof w.Blob !== 'function' || !w.URL || typeof w.URL.createObjectURL !== 'function') {
+      return false;
+    }
+    var safeName = String(filename || 'braille-prep.txt').replace(/[\x00-\x1f\x7f\\/:*?"<>|]/g, '').trim() || 'braille-prep.txt';
+    if (!/\.txt$/i.test(safeName)) safeName += '.txt';
+    var blob = new w.Blob([String(text == null ? '' : text)], { type: 'text/plain;charset=utf-8' });
+    var url = w.URL.createObjectURL(blob);
+    var link = d.createElement('a');
+    link.href = url;
+    link.download = safeName;
+    link.hidden = true;
+    (d.body || d.documentElement).appendChild(link);
+    link.click();
+    if (link.parentNode) link.parentNode.removeChild(link);
+    if (typeof w.setTimeout === 'function') {
+      w.setTimeout(function () {
+        try { w.URL.revokeObjectURL(url); } catch (_) {}
+      }, 15000);
+    }
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------
   // 11. Browser Download Helper
   // ---------------------------------------------------------------------------
   function downloadDocx(result, win, doc) {
@@ -9356,7 +9847,12 @@
   var api = {
     version: VERSION,
     MIME: DOCX_MIME,
+    DENSITY: DENSITY,
+    resolveDensity: resolveDensity,
     escapeXml: xmlEsc,
+    buildOmmlEquationXml: buildOmmlEquationXml,
+    exportBraillePrepText: exportBraillePrepText,
+    downloadText: downloadText,
     prepareImagesAsync: prepareImagesAsync,
     buildWordSoundsDocx: buildWordSoundsDocx,
     buildVocabDocx: buildVocabDocx,

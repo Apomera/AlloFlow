@@ -632,6 +632,36 @@ function validateGuidedPaths(gp) {
   return gp;
 }
 
+// Keep the reader and reflow controls inside the one-file, hash-pinned page.
+// Only the browser preference fallback is omitted. The page provides a
+// session-only quiet toggle and listens for the host's UDL events.
+function embeddedReader() {
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
+  const source = read('packets_guided_reader.js');
+  const start = source.indexOf('      var st = root && root.localStorage;');
+  const end = source.indexOf('    } catch (_) {}', start);
+  if (start < 0 || end <= start || !source.slice(start, end).includes("st.getItem('allo_sr_quiet_mode')")) {
+    throw Error('Review Guided Reader preference fallback before embedding it in PAE.');
+  }
+  // The standalone script audit disallows anonymous functions as well as
+  // dynamic code. Name only ordinary reader callbacks when embedding.
+  const withoutPrefs = source.slice(0, start) + source.slice(end);
+  const js = withoutPrefs.replace(/\bfunction\s*\(/g, 'function guidedReaderAction(');
+  return { js, css: read('packets-guided-reader.css') };
+}
+
+function validateWaitlist(locales, i18n) {
+  const keys = Object.keys(locales.en);
+  for (const code of [...i18n.order, 'km', 'rn', 'ps', 'fa']) {
+    const entry = locales[code];
+    const dir = ['ar', 'ps', 'fa'].includes(code) ? 'rtl' : 'ltr';
+    if (!entry || entry.dir !== dir || keys.some(key => typeof entry[key] !== 'string' || !entry[key].trim())) {
+      throw Error('Missing or incomplete waitlist localization for ' + code);
+    }
+  }
+  return locales;
+}
+
 function buildPaeStudy() {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'test_prep/pack_manifest.json'), 'utf8'));
   const bank = loadVerifiedPacks(manifest, tracks);
@@ -654,8 +684,12 @@ function buildPaeStudy() {
   const casasPractice = validateCasasPractice(JSON.parse(source('casas_steps_goals_practice.json')));
   const hisetWorkforceTools = validateHisetWorkforceTools(JSON.parse(source('hiset_workforce_tools.json')));
   const guidedPaths = validateGuidedPaths(JSON.parse(source('guided_learning_paths.json')));
-  const script = source('study_v4_addons.js') + '\n\n' + source('study_v4_guided_paths.js') + '\n\n' + source('study.js');
-  const styles = source('study.css') + '\n\n' + source('study_v4_mobile.css');
+  const waitlistLang = validateWaitlist(JSON.parse(source('waitlist_i18n.json')), i18n);
+  const reader = embeddedReader();
+  const script = [source('study_v4_addons.js'), source('study_v4_guided_paths.js'),
+    source('study_waitlist.js'), source('study.js'), reader.js].join('\n\n');
+  const styles = [source('study.css'), source('study_v4_mobile.css'),
+    reader.css, source('study_waitlist.css')].join('\n\n');
   if (/<\/script/i.test(script) || /<\/style/i.test(styles)) throw Error('Unsafe inline closing tag in PAE source.');
   if (/\beval\s*\(|\bFunction\s*\(|https?:\/\//i.test(script)) {
     throw Error('PAE study.js violated security/offline invariant (no eval, Function, or external URLs).');
@@ -664,12 +698,15 @@ function buildPaeStudy() {
     bank, credentials, civics, esol, diglit,
     i18n, casasDocs, uscisPrep, nmrc, hisetWriting,
     esolRoleplays, phrasebook, diglitSandboxes, workforceSpecials,
-    prelitPhonics, diagnosticTvm,
+    prelitPhonics, diagnosticTvm, waitlistLang,
     waitlistWelcome, casasPractice, hisetWorkforceTools, guidedPaths,
   }).replace(/</g, '\\u003c');
   const html = source('study.html')
     .replace('__CSS_HASH__', digest(styles, 'base64')).replace('__JS_HASH__', digest(script, 'base64'))
     .replace('__CSS__', () => styles).replace('__DATA__', () => data).replace('__JS__', () => script);
+  if (/\sstyle\s*=|\.innerHTML\b|\.outerHTML\s*=|\.insertAdjacentHTML\b/i.test(html)) {
+    throw Error('PAE does not allow inline style attributes or DOM injection sinks.');
+  }
   if (!html.includes("connect-src 'none'") || !html.includes("worker-src 'self'")) {
     throw Error("PAE offline bundle CSP must preserve connect-src 'none' and include worker-src 'self'.");
   }

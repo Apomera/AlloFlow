@@ -235,6 +235,7 @@ html[class~="theme-contrast"] .print-preview-box {
 .assign-modal-fullscreen .assign-field { display: none; }
 
 @media (forced-colors: active) {
+  .starter-card[aria-pressed="true"] * { color: HighlightText; background: Highlight; border-color: HighlightText; }
   .starter-card[aria-pressed="true"], .sel-role-tab[aria-selected="true"], #mtss-load-demo { background: Highlight; color: HighlightText; border: 2px solid Highlight; forced-color-adjust: none; }
   .sel-role-tabs, .sel-role-tab, .print-preview, .print-preview-box, .paper-sel-fold, .paper-sel-sheet, .paper-sel-card, .paper-sel-ft-box, .paper-sel-box, .paper-sel-breath-step, .paper-sel-chips li, .assign-modal-card, .assign-qr-panel { border-color: CanvasText; }
   .paper-sel-fold > summary::before { border-color: CanvasText; }

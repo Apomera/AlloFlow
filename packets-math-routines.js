@@ -6,6 +6,7 @@
   var di = browser ? root.AlloPacketMathInstruction : require('./packets_math_instruction.js');
   var bank = browser ? root.AlloPacketMathRoutines : require('./packets_math_routines.js');
   var mathModels = browser ? root.AlloPacketMathModels : require('./packets_math_models.js');
+  var mathRender = browser ? root.AlloPacketMathRender : require('./packets_math_render.js');
   var models = mathModels();
   var verify = browser ? root.AlloPacketVerify : require('./packets_verify_core.js');
   var routines = bank.routines;
@@ -2720,6 +2721,7 @@
       renderLangBox.toString(), syncBoardLang.toString(), mountLangBar.toString(),
       mrSpeaker.toString(), listenBar.toString(),
       showDrawing.toString(), checkEntry.toString(), errorCue.toString(), escapeHtml.toString(),
+      (mathRender && typeof mathRender.embedSource === 'function' ? mathRender.embedSource() + ';' : ''),
       mathModels.toString(), 'var models=mathModels();',
       put.toString(), button.toString(), respond.toString(), offerModel.toString(), practiceSteps.toString(),
       runStepPractice.toString(), practiceSheet.toString(), largeProblem.toString(), installSheetPrint.toString(),
@@ -4721,6 +4723,8 @@
   var api = { compile: compile, accepts: accepts, errorCue: errorCue, studentFile: studentFile, printFile: printFile,
     largeFile: largeFile, hintFile: hintFile, checkFile: checkFile, stepFile: stepFile, matFile: matFile, anotherWay: anotherWay,
     mixes: mixes, mixLesson: mixLesson, mixStudentFile: mixStudentFile, mixFile: mixFile,
+    createModelTableDisclosure: models.createModelTableDisclosure,
+    createEquationMath: models.createEquationMath,
     homeLangs: HOME_LANGS, langGlossary: langGlossary, mount: mount };
   if (browser) { root.AlloPacketVisualMath = api; mount(root.document); }
   else module.exports = api;

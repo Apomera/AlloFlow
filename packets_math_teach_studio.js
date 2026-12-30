@@ -2348,7 +2348,29 @@
       if (ph === 'together' || (ph === 'ask' && !rev)) return 'What is ' + exprSpoken + '?';
       return exprSpoken + ' equals ' + String(item.answer) + '. ' + String(item.cue || '');
     }
-    function speakCurrentCard() {
+    function isSrQuiet() {
+      try {
+        if (win && win.AlloPacketUdl && typeof win.AlloPacketUdl.isScreenReaderQuiet === 'function' && win.AlloPacketUdl.isScreenReaderQuiet()) {
+          return true;
+        }
+        var docEl = doc && doc.documentElement;
+        if (docEl && docEl.dataset && (docEl.dataset.udlSrQuiet === '1' || docEl.dataset.alloSrQuiet === '1')) {
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+    if (typeof win.addEventListener === 'function') {
+      var onMtUdlChange = function () {
+        if (isSrQuiet() && win.speechSynthesis && typeof win.speechSynthesis.cancel === 'function') {
+          try { win.speechSynthesis.cancel(); } catch (_) {}
+        }
+      };
+      win.addEventListener('alloflow-udl-change', onMtUdlChange);
+      win.addEventListener('alloflow:udl-change', onMtUdlChange);
+    }
+    function speakCurrentCard(opts) {
+      if (isSrQuiet() && !(opts && opts.userInitiated === true)) return;
       if (!canSpeakLocal || !session || session.isDone()) return;
       var item = session.current();
       var txt = spokenMathText(item, session.phase(), session.revealed());
@@ -2670,7 +2692,7 @@
         peekVisualOnAsk = false;
         lastCueTurnIdx = session.index();
         lastCuePhase = ph;
-        if (canSpeakLocal && $('mt-auto-speak') && $('mt-auto-speak').checked && (ph === 'show' || (ph === 'ask' && !rev))) {
+        if (canSpeakLocal && !isSrQuiet() && $('mt-auto-speak') && $('mt-auto-speak').checked && (ph === 'show' || (ph === 'ask' && !rev))) {
           speakCurrentCard();
         }
       }
@@ -3515,7 +3537,7 @@
       });
     }
     if ($('mt-speak')) {
-      $('mt-speak').addEventListener('click', speakCurrentCard);
+      $('mt-speak').addEventListener('click', function () { speakCurrentCard({ userInitiated: true }); });
     }
     if ($('mt-timer-toggle')) {
       $('mt-timer-toggle').addEventListener('click', toggleMtTimer);
@@ -3589,7 +3611,7 @@
       if (k === 't' && $('mt-timer-toggle')) { ev.preventDefault(); toggleMtTimer(); return; }
       if (k === 'v' && $('mt-visual-toggle')) { ev.preventDefault(); $('mt-visual-toggle').click(); return; }
       if (k === 'h' && $('mt-cue-toggle')) { ev.preventDefault(); $('mt-cue-toggle').click(); return; }
-      if (k === 's' && canSpeakLocal) { ev.preventDefault(); speakCurrentCard(); return; }
+      if (k === 's' && canSpeakLocal) { ev.preventDefault(); speakCurrentCard({ userInitiated: true }); return; }
       if (k === 'z' && typeof session.canUndo === 'function' && session.canUndo()) {
         ev.preventDefault();
         if (session.undo()) { resetGroupMarks(); renderLive(); announce('Undid last mark.'); }

@@ -73,11 +73,11 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(cssSrc).not.toContain('AlloFlow Packets');
     for (const f of jsFiles) expect(read(f), f).not.toContain('AlloFlow Packets');
 
-    // Exact file count = 31 (1 html + 1 icon + 2 css + 27 scripts; optional export/bank scripts lazy-loaded)
+    // Exact file count = 33 (1 html + 1 icon + 3 css + 28 scripts; optional export/bank scripts lazy-loaded)
     const icons = [...doc.querySelectorAll('link[rel="icon"]')];
     const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
     const scripts = [...doc.querySelectorAll('script[src]')];
-    expect(1 + icons.length + styles.length + scripts.length).toBe(31);
+    expect(1 + icons.length + styles.length + scripts.length).toBe(33);
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_oral.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_reading_tools.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_checks.js');
@@ -88,7 +88,7 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_mailbox_lite_turnin.js');
     const proof = doc.querySelector('details.proof');
     expect(proof && !proof.hasAttribute('open')).toBe(true);
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('thirty-one');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('thirty-three');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_word_models.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets_pathway_recordings.js');
     expect(scripts.map(s => s.getAttribute('src'))).toContain('packets-reading-download.js');

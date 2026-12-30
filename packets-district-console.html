@@ -13,7 +13,9 @@
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-district-console.css">
 <link rel="stylesheet" href="packets-evidence.css">
+<link rel="stylesheet" href="packets-guided-reader.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_guided_reader.js" defer></script>
 <script src="packets_results_reader.js" defer></script>
 <script src="packets_qr_crypto.js" defer></script>
 <script src="packets_district_sync.js" defer></script>
@@ -120,7 +122,7 @@
     <ul>
       <li>By default, nothing leaves this browser tab. You can drop saved student CSV or JSON files locally or open the built-in sample school demo with zero network activity.</li>
       <li>When your district deploys its own self-hosted District Hub (<code>district-hub/</code>) or Google Workspace Apps Script Hub (<code>apps_script/district_progress_hub/</code>), entering that endpoint connects strictly to your district&#39;s server.</li>
-      <li>This page loads <span id="file-count">thirteen</span> files from this site. They include the page, three stylesheets (<code>packets.css</code>, <code>packets-district-console.css</code>, <code>packets-evidence.css</code>), eight scripts (<code>packets-page.js</code>, <code>packets_results_reader.js</code>, <code>packets_qr_crypto.js</code>, <code>packets_district_sync.js</code>, <code>packets_iep_family.js</code>, <code>packets_plaafp.js</code>, <code>packets_pilot.js</code>, <code>packets-district-console.js</code>) and the tab icon.</li>
+      <li>This page loads <span id="file-count">fifteen</span> files from this site. They include the page, four stylesheets (<code>packets.css</code>, <code>packets-district-console.css</code>, <code>packets-evidence.css</code>, <code>packets-guided-reader.css</code>), nine scripts (<code>packets-page.js</code>, <code>packets_guided_reader.js</code>, <code>packets_results_reader.js</code>, <code>packets_qr_crypto.js</code>, <code>packets_district_sync.js</code>, <code>packets_iep_family.js</code>, <code>packets_plaafp.js</code>, <code>packets_pilot.js</code>, <code>packets-district-console.js</code>) and the tab icon.</li>
       <li>There are no cookies, no trackers, and no vendor accounts.</li>
     </ul>
     <p>The rule this page gives your browser:
@@ -145,12 +147,16 @@
       <div class="dc-hero-head">
         <div class="dc-hero-copy">
           <h1 id="dc-title">District Progress Console</h1>
+          <div data-udl-comfort-host></div>
           <noscript><p>Turn on JavaScript to open results files, view progress or connect to your district hub. You can still open a saved CSV in a spreadsheet.</p></noscript>
           <p>Consolidated classroom, building, and district reading and math progress monitoring controlled entirely by your school district. View weekly active minutes, milestone progression (Reading Steps 1–16 and Guided Math Steps 1–20), and skill-grouped 5-minute Direct Instruction queues.</p>
           <p class="dc-disclaimer" id="dc-disclaimer">Criterion-referenced instructional monitoring — not a standardized test or school grade. All records stay on this device or inside your district&#39;s own hosted hub.</p>
         </div>
         <div class="dc-quick-bar" aria-label="Quick local launch">
           <button type="button" class="dc-btn dc-btn-primary" id="dc-load-demo">Load Sample School Demo</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-load-demo"></span>
+          <button type="button" class="dc-btn dc-btn-primary" id="dc-import-files-btn">Import CSV / JSON Files</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-import-files-btn"></span>
           <label class="dc-drop-label" for="dc-drop-files">Drop saved CSV / JSON files</label>
           <input class="dc-sr-input" type="file" id="dc-drop-files" multiple accept=".csv,.json,text/csv,application/json">
         </div>
@@ -183,7 +189,9 @@
         </div>
         <div class="dc-actions">
           <button type="button" class="dc-btn dc-btn-primary" id="dc-connect-btn">Connect &amp; Load Live Hub</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-connect-btn"></span>
           <button type="button" class="dc-btn" id="dc-disconnect-btn">Disconnect</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-disconnect-btn"></span>
         </div>
         <p class="hint" id="dc-connect-status" role="status"></p>
       </div>
@@ -208,8 +216,10 @@
           <label for="dc-class-select">Class</label>
           <select id="dc-class-select"></select>
           <button type="button" class="dc-btn" id="dc-export-csv">Export Consolidated CSV</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-export-csv"></span>
           <button type="button" class="dc-btn" id="dc-open-kiosk">Chromebook Class Picker</button>
           <button type="button" class="dc-btn" id="dc-print-badges">Print QR Student Cards</button>
+          <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-print-badges"></span>
           <label class="dc-inline-check" for="dc-qr-include-sync">
             <input type="checkbox" id="dc-qr-include-sync">
             <span>Include one-scan Hub sync (ingest-only token)</span>
@@ -247,15 +257,18 @@
               <option value="step_asc">Sort: Step (Low to High)</option>
             </select>
             <button type="button" class="dc-btn" id="dc-export-filtered-csv">Export Filtered CSV</button>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-export-filtered-csv"></span>
             <select id="dc-note-lang" class="dc-input" aria-label="Caregiver note language">
               <option value="en">Notes: English</option>
               <option value="es">Notas: Español</option>
             </select>
             <button type="button" class="dc-btn" id="dc-export-class-notes">Download Class Caregiver Notes (.html)</button>
-            <span id="dc-roster-count" class="hint" aria-live="polite"></span>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-export-class-notes"></span>
+            <span id="dc-roster-count" class="hint inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-roster-filter"></span>
           </div>
-          <div class="dc-table-wrap">
+          <div class="dc-table-wrap" tabindex="0" role="region" aria-label="Classroom usage and milestone roster">
             <table class="dc-table" id="dc-student-table">
+              <caption class="sr-only">Classroom usage and milestone roster</caption>
               <thead>
                 <tr>
                   <th scope="col">Learner Code</th>
@@ -290,8 +303,9 @@
         </div>
         <div class="dc-card">
           <h2>Classes in This Building</h2>
-          <div class="dc-table-wrap">
+          <div class="dc-table-wrap" tabindex="0" role="region" aria-label="Classes in this building">
             <table class="dc-table">
+              <caption class="sr-only">Classes in this building</caption>
               <thead>
                 <tr>
                   <th scope="col">Class</th>
@@ -313,8 +327,9 @@
         <div class="dc-card">
           <h2>District-Wide School Rollup</h2>
           <p class="hint">Consolidated building metrics hosted inside your district environment, ready for MTSS review and local RTI norms.</p>
-          <div class="dc-table-wrap">
+          <div class="dc-table-wrap" tabindex="0" role="region" aria-label="District-wide school rollup">
             <table class="dc-table">
+              <caption class="sr-only">District-wide school rollup</caption>
               <thead>
                 <tr>
                   <th scope="col">School</th>
@@ -340,6 +355,7 @@
           </div>
           <div class="dc-actions">
             <button type="button" class="dc-btn dc-btn-primary" id="dc-or-import-btn">Import OneRoster CSVs to Hub</button>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-or-import-btn"></span>
           </div>
           <p class="hint" id="dc-or-status" role="status"></p>
         </div>
@@ -357,7 +373,9 @@
           <div id="dc-growth-summary" class="dc-kpi-row"></div>
           <div class="dc-actions dc-no-print">
             <button type="button" class="dc-btn dc-btn-primary" id="dc-print-mtss">Preview &amp; Print MTSS Data-Team Packet</button>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-print-mtss"></span>
             <button type="button" class="dc-btn" id="dc-export-rti">Export RTI CSV</button>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="dc-export-rti"></span>
             <a class="dc-btn" href="packets-rti.html">Open RTI &amp; Local Norms Tool</a>
           </div>
           <div id="dc-pilot-growth"></div>

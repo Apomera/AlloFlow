@@ -1077,8 +1077,25 @@
       return letterBankPromise;
     }
 
-    function playRecording(uri, fallbackText, ticket, finished, fallbackFinished, karaokeTarget, karaokeText) {
+    function isSrQuiet() {
+      try {
+        if (root.AlloPathwaySpeech && typeof root.AlloPathwaySpeech.isScreenReaderQuiet === 'function' && root.AlloPathwaySpeech.isScreenReaderQuiet()) {
+          return true;
+        }
+        if (window.AlloPacketUdl && typeof window.AlloPacketUdl.isScreenReaderQuiet === 'function' && window.AlloPacketUdl.isScreenReaderQuiet()) {
+          return true;
+        }
+        var docEl = document && document.documentElement;
+        if (docEl && docEl.dataset && (docEl.dataset.udlSrQuiet === '1' || docEl.dataset.alloSrQuiet === '1')) {
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    function playRecording(uri, fallbackText, ticket, finished, fallbackFinished, karaokeTarget, karaokeText, userInitiated) {
       if (ticket !== audioTicket) return false;
+      if (isSrQuiet() && !userInitiated) return false;
       var failed = false;
       function fallback(err) {
         if (failed || ticket !== audioTicket) return false;
@@ -1096,7 +1113,7 @@
           if (speech && speech.notice) speech.notice('This sound recording is unavailable. Ask someone to model the sound.');
           return false;
         }
-        return speakText(fallbackText, afterFallback, karaokeTarget);
+        return speakText(fallbackText, afterFallback, karaokeTarget, userInitiated ? { userInitiated: true } : undefined);
       }
       var afterFallback = arguments.length > 4 ? fallbackFinished : finished;
       if (typeof uri !== 'string' || !/^data:audio\//i.test(uri) || typeof Audio !== 'function') return fallback();
@@ -1132,7 +1149,7 @@
       stopAudio();
       var ticket = audioTicket;
       return loadPhonemeBank().then(function (bank) {
-        return playRecording(bank && bank[k], '', ticket, finished);
+        return playRecording(bank && bank[k], '', ticket, finished, undefined, undefined, undefined, true);
       });
     }
     function playLetterClip(key, finished) {
@@ -1141,7 +1158,7 @@
       stopAudio();
       var ticket = audioTicket;
       return loadLetterBank().then(function (bank) {
-        return playRecording(bank && bank[k], 'letter ' + k, ticket, finished);
+        return playRecording(bank && bank[k], 'letter ' + k, ticket, finished, undefined, undefined, undefined, true);
       });
     }
 
@@ -1539,6 +1556,10 @@
         try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (_) {}
         activeAudioEl = null;
       }
+      if (state.hiLoAudioEl) {
+        try { state.hiLoAudioEl.pause(); } catch (_) {}
+        state.hiLoAudioEl = null;
+      }
       if (speech) speech.cancel();
     }
 
@@ -1547,23 +1568,27 @@
       stopAudio();
     }
 
-    function speakText(text, finished, karaokeNode) {
+    function speakText(text, finished, karaokeNode, speakOpts) {
       var cleaned = cleanForSpeech(text);
       if (!cleaned || !speech) return false;
+      var userInitiated = !!(speakOpts && speakOpts.userInitiated === true);
+      if (isSrQuiet() && !userInitiated) return false;
       stopAudio();
       var ticket = audioTicket;
       var spans = karaokeNode ? ensureKaraokeSpans(karaokeNode) : [];
-      var opts = spans.length ? {
-        onWordIndex: function (idx) {
+      var opts = {};
+      if (userInitiated) opts.userInitiated = true;
+      if (spans.length) {
+        opts.onWordIndex = function (idx) {
           if (ticket === audioTicket) highlightKaraokeSpan(spans, idx);
-        },
-      } : undefined;
+        };
+      }
       return speech.speak(cleaned, state.slowPace ? 0.85 : 0.96, function () {
         clearPromptKaraoke();
         if (finished) finished();
       }, function () {
         clearPromptKaraoke();
-      }, opts);
+      }, (opts.onWordIndex || opts.userInitiated) ? opts : undefined);
     }
 
     function loadAudioIndex() {
@@ -1601,7 +1626,7 @@
       if (!clean && !directUri) return Promise.resolve(false);
       stopAudio();
       var ticket = audioTicket;
-      function play(uri) { return playRecording(uri, clean, ticket, finished); }
+      function play(uri) { return playRecording(uri, clean, ticket, finished, undefined, undefined, undefined, true); }
       if (directUri) return Promise.resolve(play(directUri));
       return wordRecording(clean).then(function (uri) {
         if (ticket !== audioTicket) return false;
@@ -2590,7 +2615,7 @@
 
     var chimeCtx = null;
     function playChime(kind) {
-      if (state.quietChimes || typeof window === 'undefined') return false;
+      if (state.quietChimes || isSrQuiet() || typeof window === 'undefined') return false;
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return false;
       try {
@@ -3854,7 +3879,7 @@
               draft.rungIdx += 1;
               renderStage();
               focusReadingHeading('pw-chain-instruction');
-              if (state.autoRead) playPractice(narration.change(chain[draft.rungIdx]), it.step, clearSpeakingHighlights);
+              if (state.autoRead && !isSrQuiet()) playPractice(narration.change(chain[draft.rungIdx]), it.step, clearSpeakingHighlights);
             } else {
               state.tactileDraft = null;
               handlePracticeChoice({ chainPicks: draft.picks.slice() });
@@ -3891,7 +3916,7 @@
                 draft.correction = optWord;
                 renderStage();
                 focusReadingHeading('pw-chain-correction');
-                if (state.autoRead || br.listenRequested) {
+                if ((state.autoRead || br.listenRequested) && !isSrQuiet()) {
                   playPractice(narration.correctChange(curRung, optWord), it.step, clearSpeakingHighlights);
                 }
               });
@@ -4135,7 +4160,7 @@
         focusReadingHeading('pw-stage-heading');
         // Continue a requested listen after a miss without starting a
         // second recording over automatic narration.
-        if (br.listenRequested && !(state.autoRead || (state.audioFirstK1 && profile.currentStep <= 2)) &&
+        if (br.listenRequested && !isSrQuiet() && !(state.autoRead || (state.audioFirstK1 && profile.currentStep <= 2)) &&
             (it.listening || it.letterKey || narration.model(it))) {
           if (it.listening) readPictureRound(it, br.phase);
           else playPractice(br.phase === 'guided' ? narration.hint(it) : narration.lesson(it), it.step, clearSpeakingHighlights);
@@ -6035,11 +6060,13 @@
       if ($('pw-toggle-autoread')) $('pw-toggle-autoread').setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
       if ($('pw-toggle-slow')) $('pw-toggle-slow').setAttribute('aria-pressed', state.slowPace ? 'true' : 'false');
       if ($('pw-toggle-strict-units')) $('pw-toggle-strict-units').setAttribute('aria-pressed', profile.strictUnitGates ? 'true' : 'false');
-      if (state.autoRead && profile.schoolMode && state.mode === 'capstone' && state.capstoneState && state.capstoneState.capstone.step > 2) {
-        var hearQuestion = document.querySelector('#pw-stage-host [data-pw-listen="question"]');
-        if (hearQuestion) hearQuestion.click();
-      } else if (state.autoRead || (state.audioFirstK1 && profile.currentStep <= 2 && state.mode === 'practice')) {
-        speakCurrentActivePrompt();
+      if (!isSrQuiet()) {
+        if (state.autoRead && profile.schoolMode && state.mode === 'capstone' && state.capstoneState && state.capstoneState.capstone.step > 2) {
+          var hearQuestion = document.querySelector('#pw-stage-host [data-pw-listen="question"]');
+          if (hearQuestion) hearQuestion.click();
+        } else if (state.autoRead || (state.audioFirstK1 && profile.currentStep <= 2 && state.mode === 'practice')) {
+          speakCurrentActivePrompt();
+        }
       }
     }
 
@@ -6097,7 +6124,7 @@
         state.autoRead = profile.autoRead = !state.autoRead;
         persistIfEnabled();
         e.currentTarget.setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
-        if (state.autoRead) speakCurrentActivePrompt();
+        if (state.autoRead && !isSrQuiet()) speakCurrentActivePrompt();
         else stopNarration();
       });
     }
@@ -6111,7 +6138,7 @@
         stopNarration();
         if (state.mode === 'practice' && state.activeItem && state.branchState && !state.celebration) {
           if (state.activeItem.pictureChoices) renderStage();
-          if (state.audioFirstK1 && state.activeItem.step <= 2) speakCurrentActivePrompt();
+          if (state.audioFirstK1 && state.activeItem.step <= 2 && !isSrQuiet()) speakCurrentActivePrompt();
         }
       });
     }
@@ -6274,7 +6301,8 @@
         }
       });
     }
-    window.addEventListener('alloflow-udl-change', function (ev) {
+    function onUdlChange(ev) {
+      if (isSrQuiet()) stopNarration();
       var nextLang = (ev && ev.detail && typeof ev.detail.lang === 'string')
         ? ev.detail.lang
         : (window.AlloPacketUdl && typeof window.AlloPacketUdl.getLang === 'function' ? window.AlloPacketUdl.getLang() : '');
@@ -6287,7 +6315,9 @@
       if (sel && sel.value !== nextLang) sel.value = nextLang;
       if (changed) persistIfEnabled();
       renderBilingualNote();
-    });
+    }
+    window.addEventListener('alloflow-udl-change', onUdlChange);
+    window.addEventListener('alloflow:udl-change', onUdlChange);
     if ($('pw-weekly-goal')) {
       $('pw-weekly-goal').value = String(profile.weeklyGoalMin || 45);
       $('pw-weekly-goal').addEventListener('change', function (e) {

@@ -15,6 +15,21 @@
 const MAGNIFIER_ZOOMS = [1.5, 2, 3];
 const MAGNIFIER_STORAGE_KEY = "allo_magnifier";
 const MAGNIFIER_ZOOM_STORAGE_KEY = "allo_magnifier_zoom";
+const SR_QUIET_STORAGE_KEY = "allo_sr_quiet_mode";
+function isSrQuietModeActive() {
+  try {
+    const rootEl = typeof document !== "undefined" ? document.documentElement : null;
+    if (rootEl && rootEl.dataset) {
+      if (rootEl.dataset.alloSrQuiet === "1" || rootEl.dataset.alloSrQuiet === "true" || rootEl.dataset.udlSrQuiet === "1") {
+        return true;
+      }
+    }
+    const stored = readMagnifierPref(SR_QUIET_STORAGE_KEY);
+    if (stored === "1" || stored === "true") return true;
+  } catch (_) {
+  }
+  return false;
+}
 const MAGNIFIER_BOX_LIMIT = 1200;
 const MAGNIFIER_LIVE_LIMIT = 6;
 const MAGNIFIER_DROP = { AUDIO: 1, SCRIPT: 1, NOSCRIPT: 1, TEMPLATE: 1, STYLE: 1, LINK: 1, META: 1, BASE: 1, TITLE: 1 };
@@ -70,6 +85,7 @@ function magnifierLayout({ x, y, zoom, size, touch, vw, vh }) {
   return { left: Math.round(left), top: Math.round(top), size: safeSize, zoom: k, tx: half - safeX * k, ty: half - safeY * k };
 }
 function createPageMagnifier(options) {
+  if (isSrQuietModeActive()) return null;
   const doc = document;
   const win = window;
   const body = doc.body;
@@ -774,7 +790,8 @@ function FabStack(props) {
   const reportPanelTimerRef = React.useRef(null);
   const [footerClearance, setFooterClearance] = React.useState(0);
   const magnifierSupported = !!(_win && typeof _win.Element === "function" && typeof _win.Element.prototype.attachShadow === "function");
-  const [magnifierOn, setMagnifierOn] = React.useState(() => magnifierSupported && readMagnifierPref(MAGNIFIER_STORAGE_KEY) === "1");
+  const [srQuietMode, setSrQuietMode] = React.useState(() => isSrQuietModeActive());
+  const [magnifierOn, setMagnifierOn] = React.useState(() => magnifierSupported && !isSrQuietModeActive() && readMagnifierPref(MAGNIFIER_STORAGE_KEY) === "1");
   const [magnifierZoom, setMagnifierZoom] = React.useState(() => normalizeMagnifierZoom(readMagnifierPref(MAGNIFIER_ZOOM_STORAGE_KEY)));
   const magnifierRef = React.useRef(null);
   const magnifierLabel = toolLabel("student_tools.magnifier", "Magnifier");
@@ -879,27 +896,52 @@ function FabStack(props) {
     };
   }, [footerClearance, runTour]);
   React.useEffect(() => {
+    const syncSrQuiet = () => {
+      const active = isSrQuietModeActive();
+      setSrQuietMode(active);
+      if (active) setMagnifierOn(false);
+    };
+    const onStorage = (ev) => {
+      if (!ev || ev.key === SR_QUIET_STORAGE_KEY || ev.key === "alloflow-packets-udl/1") syncSrQuiet();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("alloflow:udl-change", syncSrQuiet);
+    window.addEventListener("alloflow-udl-change", syncSrQuiet);
+    const attrObserver = typeof MutationObserver === "function" ? new MutationObserver(syncSrQuiet) : null;
+    if (attrObserver && document.documentElement) {
+      attrObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-allo-sr-quiet", "data-udl-sr-quiet"] });
+    }
+    syncSrQuiet();
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("alloflow:udl-change", syncSrQuiet);
+      window.removeEventListener("alloflow-udl-change", syncSrQuiet);
+      attrObserver?.disconnect();
+    };
+  }, []);
+  React.useEffect(() => {
+    if (srQuietMode) return;
     rememberMagnifierPref(MAGNIFIER_STORAGE_KEY, magnifierOn ? "1" : "0", "0");
-  }, [magnifierOn]);
+  }, [magnifierOn, srQuietMode]);
   React.useEffect(() => {
     rememberMagnifierPref(MAGNIFIER_ZOOM_STORAGE_KEY, String(magnifierZoom), "2");
   }, [magnifierZoom]);
   React.useEffect(() => {
-    if (!magnifierOn) return void 0;
+    if (!magnifierOn || srQuietMode) return void 0;
     const lens = createPageMagnifier({ zoom: magnifierZoom, getStack: () => stackRef.current, onEscape: () => setMagnifierOn(false) });
     magnifierRef.current = lens;
     return () => {
       if (lens) lens.destroy();
       if (magnifierRef.current === lens) magnifierRef.current = null;
     };
-  }, [magnifierOn]);
+  }, [magnifierOn, srQuietMode]);
   React.useEffect(() => {
     if (magnifierRef.current) magnifierRef.current.setZoom(magnifierZoom);
   }, [magnifierZoom]);
   const [aidResetNotice, setAidResetNotice] = React.useState("");
   const activeFocusAidCount = [
     readingRuler,
-    magnifierSupported && magnifierOn,
+    magnifierSupported && !srQuietMode && magnifierOn,
     focusMode,
     showVisualSupports,
     activeView === "simplified" && isLineFocusMode
@@ -1375,7 +1417,7 @@ function FabStack(props) {
         /* @__PURE__ */ React.createElement("span", { className: "alloflow-student-tool-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(ScanLine, { size: 18 })),
         /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1 text-xs font-bold leading-tight" }, t("a11y.toggle_ruler")),
         readingRuler && /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded-full bg-indigo-700 px-1.5 py-0.5 text-xs font-black text-white", "aria-hidden": "true" }, "ON")
-      ), magnifierSupported && /* @__PURE__ */ React.createElement(
+      ), magnifierSupported && !srQuietMode && /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -1392,7 +1434,7 @@ function FabStack(props) {
         /* @__PURE__ */ React.createElement("span", { className: "alloflow-student-tool-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(ScanSearch, { size: 18 })),
         /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1 text-xs font-bold leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "block" }, magnifierLabel), /* @__PURE__ */ React.createElement("span", { id: "student-tools-magnifier-hint", className: "mt-1 block text-xs font-normal" }, magnifierHint)),
         magnifierOn && /* @__PURE__ */ React.createElement("span", { className: "shrink-0 rounded-full bg-indigo-700 px-1.5 py-0.5 text-xs font-black text-white", "aria-hidden": "true" }, "ON")
-      ), magnifierSupported && magnifierOn && /* @__PURE__ */ React.createElement("div", { className: "alloflow-magnifier-zoom col-span-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2", "data-magnifier-zoom-group": "" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { id: "student-tools-magnifier-zoom-label", className: "text-xs font-bold text-slate-700" }, magnifierZoomLabel), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": "student-tools-magnifier-zoom-label", className: "flex gap-1.5" }, MAGNIFIER_ZOOMS.map((zoom) => /* @__PURE__ */ React.createElement(
+      ), magnifierSupported && !srQuietMode && magnifierOn && /* @__PURE__ */ React.createElement("div", { className: "alloflow-magnifier-zoom col-span-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2", "data-magnifier-zoom-group": "" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { id: "student-tools-magnifier-zoom-label", className: "text-xs font-bold text-slate-700" }, magnifierZoomLabel), /* @__PURE__ */ React.createElement("div", { role: "group", "aria-labelledby": "student-tools-magnifier-zoom-label", className: "flex gap-1.5" }, MAGNIFIER_ZOOMS.map((zoom) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key: zoom,

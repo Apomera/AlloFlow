@@ -577,6 +577,53 @@ body.pc-on > :not(.pc) { display: none !important; }
   .pc-sheet.pc-ws-sheet { height: auto; min-height: 0; overflow: visible; padding: 2mm 0 0; break-after: auto; page-break-after: auto; }
   .pc-ws-key, .pc-ws-read-aloud { break-before: page; page-break-before: always; margin-top: 0; border-top: none; }
   .pc-sheet:last-child { break-after: auto; page-break-after: auto; }
+
+  /* TVI APH Large Print (20pt, Atkinson Hyperlegible, 1.5x leading, 1-inch margins, single-column, zero italics, black ink) */
+  @page pc-large-aph { margin: 1in; }
+  .print-large-aph,
+  body.print-large-aph .pc-sheet,
+  body.print-large-aph .pc-ws-sheet,
+  .pc-sheet.print-large-aph,
+  .pc-ws-sheet.print-large-aph {
+    page: pc-large-aph;
+    height: auto !important;
+    min-height: 0;
+    overflow: visible;
+    font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif !important;
+    font-size: 20pt !important;
+    line-height: 1.5 !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+  }
+  .print-large-aph *,
+  body.print-large-aph .pc-sheet *,
+  body.print-large-aph .pc-ws-sheet * {
+    font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif !important;
+    font-style: normal !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+    background-color: #ffffff !important;
+  }
+  .print-large-aph em, .print-large-aph i, .print-large-aph .pc-ws-subtitle, .print-large-aph .pc-ws-listen, .print-large-aph .pc-ws-trace-cue {
+    font-style: normal !important;
+    font-weight: 700 !important;
+  }
+  .print-large-aph .pc-ws-title, .print-large-aph .pc-list-title { font-size: 28pt !important; line-height: 1.3 !important; }
+  .print-large-aph .pc-ws-section-title, .print-large-aph .pc-ra-subhead { font-size: 24pt !important; line-height: 1.35 !important; }
+  .print-large-aph .pc-ws-directions, .print-large-aph .pc-ws-prompt, .print-large-aph .pc-ws-word, .print-large-aph .pc-ra-passage, .print-large-aph .pc-vocab-cloze-text, .print-large-aph .pc-vocab-match-word, .print-large-aph .pc-vocab-match-def {
+    font-size: 20pt !important;
+    line-height: 1.5 !important;
+  }
+  .print-large-aph .pc-grid,
+  .print-large-aph .pc-ws-sort-cols,
+  .print-large-aph .pc-vocab-match-grid,
+  .print-large-aph .pc-vocab-pic-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .print-large-aph .pc-words,
+  .print-large-aph .pc-di-rows {
+    columns: 1 !important;
+  }
 }
 
 @media (forced-colors: active) {

@@ -19,6 +19,14 @@
       </svg>
       <strong>AlloFlow</strong> <span data-i18n="brandSub">Portland Adult Education · Learning Lab</span>
     </div>
+    <details id="pae-settings">
+      <summary id="pae-settings-label">Tools &amp; reading comfort</summary>
+      <div id="udl-comfort-bar" lang="en" dir="ltr">
+        <div class="udl-comfort-row">
+          <button type="button" data-udl-toggle="srQuiet" id="pae-sr-quiet" aria-pressed="false">Screen reader mode (quiet audio)</button>
+          <button type="button" data-udl-toggle="hc" id="pae-contrast" aria-pressed="false">High contrast</button>
+        </div>
+      </div>
     <div class="mast-controls">
       <div id="pae-view-mode-switch" class="mode-switch" role="group" aria-label="View mode">
         <button type="button" id="pae-mode-learner" data-pae-mode-btn="learner" aria-pressed="true" data-i18n="viewModeLearner">Learner Mode</button>
@@ -34,10 +42,110 @@
       </div>
       <button type="button" id="pae-next-student-btn" class="next-student-btn" data-i18n="nextStudentBtn" title="Clear this screen for the next student on a shared Chromebook">Next Student</button>
     </div>
+    </details>
   </header>
   <main id="main" tabindex="-1">
     <noscript>Open this file in a web browser with JavaScript enabled. It works without an internet connection.</noscript>
     <section id="dashboard" aria-labelledby="title">
+      <section id="pae-waitlist" aria-labelledby="wl-heading">
+        <button type="button" id="wl-open" hidden>Start a 10-minute lesson</button>
+        <div id="wl-card">
+          <div class="wl-sky">
+            <svg class="wl-harbor" width="156" height="94" viewBox="0 0 156 94" aria-hidden="true" focusable="false">
+              <circle cx="101" cy="46" r="39" fill="#ffcc73"/>
+              <path fill="#ffefbb" d="M74 31h52a7 7 0 0 0-10-5 12 12 0 0 0-22-4A10 10 0 0 0 74 31Z"/>
+              <path fill="#61aca8" d="M4 80q18-12 44-3t45-1 63-4v22H4Z"/>
+              <path fill="#01665f" d="M52 94q2-14 16-12 11-20 35-13 23-8 31 8 16-2 22 17Z"/>
+              <path fill="#fff" stroke="#173a49" stroke-linejoin="round" stroke-width="2.5" d="M86 75l6-42h15l6 42ZM91 24h17v10H91Z"/>
+              <path fill="#bf5139" d="M91 43h17l1 10H90Z"/>
+              <path stroke="#173a49" stroke-linejoin="round" stroke-width="2.5" fill="#bf5139" d="M88 24l11-9 12 9ZM88 34h23M99 14v-4"/>
+              <path fill="#173a49" d="M96 75v-9a4 4 0 0 1 8 0v9Z"/>
+              <path fill="#ffefbb" d="M88 27 8 12v34l80-15Z"/>
+              <path fill="#fff" d="m23 70 15-25v25Zm19 0V51l10 19Z"/>
+              <path fill="#18394b" d="M19 73h37l-5 5H24Z"/>
+              <path fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2.5" d="M30 86h19m18 4h9m46-4h11"/>
+              <path fill="none" stroke="#19394a" stroke-width="2" stroke-linecap="round" d="M45 10q4 0 6 4 2-4 6-4m-34 23q4 0 6 4 2-4 6-4"/>
+            </svg>
+            <p class="wl-kicker"><span id="wl-name">Waitlist study</span> <span id="wl-progress" dir="ltr">1 / 3</span></p>
+            <h1 id="wl-heading" tabindex="-1">Choose your language</h1>
+            <p id="wl-note"></p>
+          </div>
+          <div id="wl-stage"></div>
+          <div id="wl-nav"></div>
+        </div>
+      </section>
+
+      <details id="wl-explore" open>
+        <summary id="wl-explore-label">Explore all study tools &amp; Career/STEM labs</summary>
+        <details id="wl-shelf" lang="en" dir="ltr">
+          <summary>Career &amp; Technical Lab Shelf</summary>
+          <p>Choose a lab to try a short task here. <span id="wl-lab-online">Links marked ↗ open separate tools and may need internet access.</span></p>
+          <ul class="wl-labs">
+            <li>
+              <details>
+                <summary>Auto Repair</summary>
+                <p>A work order lists two tires at $60 each. What is the total before tax?</p>
+                <details><summary>Check your answer</summary><p>Two tires cost $120.</p></details>
+                <a href="https://alloflow-cdn.pages.dev/auto-repair" rel="noopener noreferrer" target="_blank">Open Auto Repair ↗</a>
+              </details>
+            </li>
+            <li>
+              <details>
+                <summary>Welding</summary>
+                <p>A drawing shows four pieces of metal, each 20 cm long. How much metal do they use?</p>
+                <details><summary>Check your answer</summary><p>Four times 20 cm is 80 cm.</p></details>
+                <a href="https://alloflow-cdn.pages.dev/weld-lab" rel="noopener noreferrer" target="_blank">Open Welding ↗</a>
+              </details>
+            </li>
+            <li>
+              <details>
+                <summary>RoadReady</summary>
+                <p>Read this parking sign. “Permit only, Monday to Friday.” Which days does the sign name?</p>
+                <details><summary>Check your answer</summary><p>The sign names the five weekdays from Monday through Friday.</p></details>
+                <a href="https://alloflow-cdn.pages.dev/road-ready" rel="noopener noreferrer" target="_blank">Open RoadReady ↗</a>
+              </details>
+            </li>
+            <li>
+              <details>
+                <summary>PaperTrail</summary>
+                <p>A sample form says “Last name, first name.” How would Sam Lee write that?</p>
+                <details><summary>Check your answer</summary><p>Lee, Sam. Use only practice names here.</p></details>
+                <a href="https://alloflow-cdn.pages.dev/paper-trail" rel="noopener noreferrer" target="_blank">Open PaperTrail ↗</a>
+              </details>
+            </li>
+            <li>
+              <details>
+                <summary>Typing Practice</summary>
+                <p>Find these letters on a keyboard in order. M O N D A Y. Use Shift to make a capital M.</p>
+                <details><summary>Check your answer</summary><p>Monday begins with a capital M and has six letters.</p></details>
+                <a href="./packets-typing.html" rel="noopener noreferrer" target="_blank">Open Typing Practice ↗</a>
+              </details>
+            </li>
+            <li>
+              <details>
+                <summary>Career Compass</summary>
+                <p>Think of a job you might enjoy. Would you rather make a product, help someone, or organize a schedule?</p>
+                <details><summary>Explore ideas</summary><p>There are many good choices. A welder makes things. A nursing assistant helps people. An office assistant may plan schedules.</p></details>
+                <a href="https://apomera.github.io/AlloFlow/launch.html?tool=selHub" rel="noopener noreferrer" target="_blank">Find Career Compass in SEL Hub ↗</a>
+              </details>
+            </li>
+            <li>
+              <details>
+                <summary>Kitchen &amp; Food Safety</summary>
+                <p>A kitchen label says “Prepared Tuesday. Use by Friday.” Which day follows “Use by”?</p>
+                <details><summary>Check your answer</summary><p>Friday is the day named after “Use by.”</p></details>
+                <a href="https://alloflow-cdn.pages.dev/kitchen-lab" rel="noopener noreferrer" target="_blank">Open Kitchen &amp; Food Safety ↗</a>
+              </details>
+            </li>
+          </ul>
+          <p>In this file</p>
+          <div class="wl-labs">
+            <a href="#road-signs-lab">Road signs</a>
+            <a href="#diglit-sandboxes-lab">Practice a job form</a>
+            <a href="#nmrc-interview-lab">Job interview</a>
+            <a href="#clinical-math-lab">CNA &amp; paycheck math</a>
+          </div>
+        </details>
       <div class="studio-header">
         <h1 id="title" tabindex="-1" data-i18n="pageTitle">My study dashboard</h1>
         <p class="intro" data-i18n="dashboardIntro">Choose a goal, practice ESOL, authentic CASAS documents, HiSET essays, USCIS citizenship, job interviews, or log your 10-hour Learning Lab milestone.</p>
@@ -1245,6 +1353,12 @@
             <div class="count" id="hours-total">0.00 hrs logged (0 min)</div>
           </div>
           <p class="small" data-i18n="privacySharedDevice">Built for shared Learning Lab Chromebooks: keeps study minutes in this tab’s memory only (zero browser storage left behind). Use a nickname or lab code—never enter your full name, email, or student ID.</p>
+          <div id="wl-receipt-panel" lang="en" dir="ltr">
+            <h3>Waitlist Study Receipt</h3>
+            <p>Bring a record of your practice to intake. It includes time and study topics. Your name, learner code, scores and notes stay off the receipt.</p>
+            <div id="wl-receipt-actions"></div>
+          </div>
+
           <div class="milestone-box" id="milestone-box">
             <div class="milestone-head">
               <strong id="milestone-label" data-i18n="milestoneGoal">Goal: 10.0 study hours (600 minutes)</strong>
@@ -1426,6 +1540,15 @@
               </div>
             </div>
             <p id="waitlist-welcome-sms-preview" class="pae-welcome-sms-box" aria-live="polite"></p>
+            <div id="wl-intake-flyer-panel" class="wl-flyer-panel">
+              <h4>Waitlist Intake Flyer (for Staff / Libraries / Welcome Centers)</h4>
+              <p class="small">1-page multilingual handout (English, Português, Lingála, Español, Français, العربية, Soomaali) showing waitlisted adults how to open PAE Study offline on their phone and bring a Waitlist Study Receipt to intake. Zero PII · strict offline CSP.</p>
+              <div class="actions">
+                <button type="button" class="primary" id="wl-intake-flyer-download">Download Waitlist Intake Flyer (.html)</button>
+                <button type="button" id="wl-intake-flyer-print">Print Waitlist Intake Flyer</button>
+              </div>
+              <p id="wl-intake-flyer-status" class="small" role="status" aria-atomic="true"></p>
+            </div>
           </div>
         </section>
 
@@ -1504,6 +1627,7 @@
           </details>
         </section>
       </div>
+      </details>
     </section>
 
     <!-- Multiple-choice & Spoken Civics Lesson Runner -->

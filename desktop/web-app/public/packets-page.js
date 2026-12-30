@@ -1,4 +1,4 @@
-// Shared by the Packets pages. No network, nothing stored:
+// Shared by the Packets pages. No network. Only opt-in Reading Comfort preferences are stored.
 // 1. The product name is written once on each page (in #product-name); it is put in front of the page title.
 // 2. The page's own Content-Security-Policy is shown, word for word, wherever [data-show-rule] asks for it.
 // 3. The Open page's address is filled in where a page names it (below).
@@ -31,7 +31,7 @@
       teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['More tools (AAC, Focus, Quiz, Pictures, Voice, RTI)', '#more-tools']),
       reading: { parent: 'practice', title: 'What should students work on?', choices: [
         ['Guided Reading Pathway (Steps 1–16 · adaptive practice & mini-books)', 'packets-pathway.html'],
-        ["Wordwright's Cottage & Story Trail (cozy phonics, vocab & storybooks)", 'packets-story-trail.html'],
+        ['Story Trail · Practice words in an illustrated adventure', 'packets-story-trail.html'],
         ['Letter sounds, rhyming or spelling', 'packets-make.html#help=standard'],
         ['Vocabulary', 'packets-vocab.html#practice-mode'],
         ['Listen and read along', 'packets-read-along.html'],
@@ -48,6 +48,7 @@
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
         ['Guided Math Pathway (Steps 1–20 · visual models & spiral review)', 'packets-math-pathway.html'],
         ['Practice math facts', 'packets-math-practice.html'],
+        ['Story Trail · Make 10 in an illustrated adventure', 'packets-story-trail.html#subject=math'],
         ['Build with visual math manipulatives', 'packets-manipulatives.html'],
         ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10'],
         ['Explore STEM math quick checks', 'packets-stem-lab.html'],
@@ -123,6 +124,10 @@
   var guide = document.getElementById('start');
   if (guide && guide.classList.contains('home-guide')) {
     var tools = document.getElementById('tools'), results = document.getElementById('results');
+    var practiceFiles = document.getElementById('practice-files');
+    // Keep the overview in the no-script page, but put tasks first in the guided view.
+    var facts = document.querySelector('.hero .showcase-facts'), aboutPackets = document.querySelector('#what .wrap');
+    if (facts && aboutPackets) aboutPackets.appendChild(facts);
     var question = guide.querySelector('h2'), shortcut = guide.querySelector('.guide-shortcut');
     var first = guide.querySelector('.guide-choices'), next = guide.querySelector('.guide-next');
     var back = guide.querySelector('.guide-back'), links = guide.querySelector('.guide-links');
@@ -133,6 +138,7 @@
       var all = !!target && tools.contains(target), scores = !!target && results.contains(target);
       var home = !step && !all && !scores;
       document.querySelector('.student-door').hidden = !home;
+      if (practiceFiles) practiceFiles.hidden = !home;
       tools.hidden = !all;
       results.hidden = !scores && !all;
       first.hidden = !home;
@@ -164,6 +170,8 @@
         link.setAttribute('href', guidedHref(id, choice[1]));
         next.appendChild(link);
       });
+      // The offline build's initial pruning pass cannot see links added on later visits.
+      if (event && isOfflineOnly) applyOfflineOnlyPrune(next);
       guide.hidden = false;
       if (event && (step || id === 'start' || id === 'tools' || id === 'results' || !id)) {
         question.focus({ preventScroll: true });
@@ -173,6 +181,31 @@
     document.getElementById('main').classList.add('home-guided');
     showPath();
     window.addEventListener('hashchange', showPath);
+  }
+
+  // Skip the optional question bank without changing the maker's draft or its incoming URL fragment.
+  var quizBank = document.getElementById('qe-bank'), quizTitle = document.getElementById('qe-title');
+  if (quizBank && quizTitle) {
+    var writeQuestions = document.createElement('button');
+    writeQuestions.type = 'button';
+    writeQuestions.className = 'btn no-print';
+    writeQuestions.id = 'qe-write-questions';
+    writeQuestions.textContent = 'Write my own questions';
+    writeQuestions.addEventListener('click', function () {
+      quizTitle.focus();
+      if (quizTitle.scrollIntoView) quizTitle.scrollIntoView({ block: 'center' });
+    });
+    quizBank.parentNode.insertBefore(writeQuestions, quizBank);
+  }
+  var downloadQuiz = document.getElementById('qe-download-offline');
+  if (downloadQuiz) {
+    var quizHelp = document.createElement('p');
+    quizHelp.id = 'qe-offline-hint';
+    quizHelp.className = 'hint no-print';
+    quizHelp.textContent = 'For students, choose Download Offline Quiz (.html). Open that file from Downloads with Wi-Fi off and check for the questions. Students save a separate results file (.csv) to return.';
+    var quizDescription = downloadQuiz.getAttribute('aria-describedby') || '';
+    downloadQuiz.setAttribute('aria-describedby', (quizDescription + ' ' + quizHelp.id).trim());
+    downloadQuiz.parentNode.insertAdjacentElement('afterend', quizHelp);
   }
 
   // 4. On arrival and when a link on the page goes to the fold. Without this script the link still lands on the fold's summary.
@@ -742,6 +775,21 @@
   };
   var offlineOnlyMeta = document.querySelector('meta[name="alloflow-offline-only"]');
   var isOfflineOnly = !!(offlineOnlyMeta && String(offlineOnlyMeta.getAttribute('content') || '').trim() === '1');
+  var fileHint = document.getElementById('practice-file-hint');
+  var localPractice = at && (at.protocol === 'file:' ||
+    (/^(?:localhost|127\.0\.0\.1|\[::1\])$/.test(host) && /^\/app\//.test(at.pathname)));
+  if (fileHint && (isOfflineOnly || localPractice)) {
+    fileHint.textContent = 'These tools are included here. Save the student file (.html) separately and keep the returned results (.csv) for review.';
+  }
+  if (fileHint && localPractice) {
+    var launcher = document.querySelector('#what .how a[href="packets-open.html"]');
+    if (launcher && launcher.parentNode.tagName === 'P') {
+      var instructions = launcher.parentNode;
+      instructions.textContent = 'Open the downloaded file in a browser or choose ';
+      instructions.appendChild(launcher);
+      instructions.appendChild(document.createTextNode(' and select the saved student file (.html). The launcher is included here.'));
+    }
+  }
 
   function extractPageName(href) {
     var raw = String(href || '').trim();
@@ -941,7 +989,12 @@
       return t;
     }
 
-    var allEntries = goalItems.concat(foldItems).map(function (el) {
+    var allEntries = goalItems.concat(foldItems).filter(function (el) {
+      // A search or a reset must never restore an omitted tool in an offline-only build.
+      if (!isOfflineOnly || !el.querySelector('a[hidden]') || el.querySelector('a[href]:not([hidden])')) return true;
+      el.hidden = true;
+      return false;
+    }).map(function (el) {
       return { el: el, text: String(el.textContent || '').toLowerCase(), tags: tagsForItem(el), fold: el.closest('details.door-fold') };
     });
 
@@ -1025,7 +1078,7 @@
       qfInp.type = 'search';
       qfInp.id = 'home-quick-find-input';
       qfInp.className = 'hub-search-input';
-      qfInp.placeholder = 'Know what you want? Type a tool or skill (e.g., Story Trail, Math Pathway, Phonics, AAC, Lesson Block)\u2026';
+      qfInp.placeholder = 'Search tools or skills';
       qfInp.autocomplete = 'off';
       var qfKbd = document.createElement('kbd');
       qfKbd.className = 'home-quick-find-kbd';
@@ -1051,20 +1104,58 @@
 
       var catalog = [];
       var seenHref = Object.create(null);
+      var trailPlaces = {
+        beach: 'beach shore seaside coast sand crab kite dot',
+        ocean: 'ocean sea underwater reef turtle coral nori',
+        space: 'outer space planets moon rocket spaceship rover luma orbit',
+        cave: 'cave caves caving spelunking underground crystal bat echo',
+        dino: 'dino dinos dinosaur dinosaurs prehistoric footprints tracks moss valley',
+        forest: 'forest rainforest jungle tropical vine toucan sunny woodpecker drummer',
+        arctic: 'arctic polar snow ice frost fox northern aurora borealis',
+        castle: 'castle medieval party dragon ruby mouse shadow mystery'
+      };
+      // Keep generic searches open. An explicit creative activity can start
+      // without the learner answering a question or changing a practice score.
+      var trailArt = {
+        beach: { label:'Decorate a kite', terms:'decorate decoration decorations tail' },
+        ocean: { label:'Lead a reef parade', terms:'parade' },
+        space: { label:'Send a signal', terms:'signal secret lights' },
+        cave: { label:'Make a crystal song', terms:'song tune music' },
+        dino: { label:'Stamp a track trail', terms:'stamp stamps stamping' },
+        forest: { label:'Make a forest beat', terms:'beat beats rhythm rhythms clap' },
+        arctic: { label:'Paint the northern lights', terms:'paint painting' },
+        castle: { label:'Design a royal banner', terms:'banner banners royal shield crown' }
+      };
+      var placeNames = Object.keys(trailPlaces);
+      var trailBooks = {
+        beach:'the wobbly kite', ocean:'the reef reunion', space:'a light for luma', cave:'the crystal song',
+        dino:'the shrinking tracks', forest:'the hidden drummer', arctic:'the lights below', castle:'a giant at the party'
+      };
+      var trailNames = {dino:'Dinosaurs',forest:'Rainforest'};
+      var fileTerms = {
+        'packets-story-trail.html': 'storybooks stories adventure village read together reading phonics spelling vocabulary word meanings math facts creative activity science ' +
+          placeNames.map(function (id) { return trailPlaces[id] + ' ' + trailBooks[id] + ' ' + trailArt[id].label + ' ' + trailArt[id].terms; }).join(' '),
+        'packets-typing.html': 'keyboard touch typing words sentences',
+        'packets-open.html': 'open a saved practice file .html downloaded teacher file launcher offline',
+        'packets-quiz-export.html': 'make a quiz builder write questions download .html print',
+        'packets-results.html': 'read returned results .csv spreadsheet answers import student file'
+      };
       function pushCatalog(href, title, group) {
+        href = rewriteOfflineHref(href);
         if (!href || !title) return;
         var key = href.toLowerCase();
         if (seenHref[key]) return;
         seenHref[key] = true;
-        catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href).toLowerCase() });
+        catalog.push({ href: href, title: title, group: group, haystack: (title + ' ' + group + ' ' + href + ' ' + (fileTerms[key] || '')).toLowerCase() });
       }
+      pushCatalog('packets-typing.html', 'Typing Practice', 'Vocabulary & writing');
       pushCatalog('packets-math-pathway.html', 'Guided Math Pathway (Steps 1\u201320)', 'Math & STEM');
       TOP_MENU_GROUPS.forEach(function (g) {
         g.links.forEach(function (pair) { pushCatalog(pair[0], pair[1], g.label); });
       });
 
       var activeQfIdx = -1;
-      function syncQfHighlight() {
+      function syncQfHighlight(announce) {
         var links = Array.prototype.slice.call(qfList.querySelectorAll('.home-quick-find-link'));
         if (!links.length) { activeQfIdx = -1; return; }
         if (activeQfIdx >= links.length) activeQfIdx = links.length - 1;
@@ -1073,6 +1164,11 @@
           a.classList.toggle('is-kb-active', on);
           a.setAttribute('aria-current', on ? 'true' : 'false');
         });
+        if (announce) {
+          var current = links[activeQfIdx];
+          qfStatus.textContent = (activeQfIdx + 1) + ' of ' + links.length + '. ' + current.querySelector('strong').textContent + '. Press Enter to open.';
+          if (current.scrollIntoView) current.scrollIntoView({ block: 'nearest' });
+        }
       }
       function updateQuickFind() {
         var q = String(qfInp.value || '').trim().toLowerCase();
@@ -1086,8 +1182,28 @@
           return;
         }
         var tokens = q.split(/\s+/).filter(Boolean);
+        // "Going to the beach" and "Let's go spelunking!" should work
+        // alongside short searches. Leave other tools' matching untouched.
+        var phrase=q.replace(/[?!.,:;/"“”()&–—-]+/g,' ').replace(/\s+/g,' ').trim();
+        var storyTokens=phrase.split(' ').filter(Boolean).map(function (word) { return word.replace(/['’]s$/, ''); });
+        function matchesPlace(terms) {
+          return storyTokens.some(function (token) {
+            if (token.length === 3) return terms.split(' ').indexOf(token) >= 0;
+            return token.length > 3 && (' ' + terms).indexOf(' ' + token) >= 0;
+          });
+        }
+        var bookIds=placeNames.filter(function (id) {return (' '+phrase+' ').indexOf(' '+trailBooks[id]+' ')>=0;});
+        var named=bookIds.length || placeNames.some(function (id) {
+          return matchesPlace(trailPlaces[id]) || matchesPlace(trailArt[id].terms);
+        });
+        if (named) {
+          storyTokens=storyTokens.filter(function (t) {
+            return !/^(a|an|the|and|or|to|at|in|into|on|with|for|of|under|out|about|i|we|my|me|please|can|want|would|like|love|let|lets|go|going|take|visit|visiting|do|try|explore|exploring|play|game|practice)$/.test(t);
+          });
+        }
         var hits = catalog.filter(function (item) {
-          return tokens.every(function (tk) { return item.haystack.indexOf(tk) >= 0; });
+          var words = item.href === 'packets-story-trail.html' ? storyTokens : tokens;
+          return words.length > 0 && words.every(function (tk) { return item.haystack.indexOf(tk) >= 0; });
         }).slice(0, 10);
         if (!hits.length) {
           qfList.hidden = true;
@@ -1102,9 +1218,36 @@
           a.href = item.href;
           var t = document.createElement('strong');
           t.textContent = item.title;
+          var resultGroup = item.group;
+          if (item.href === 'packets-story-trail.html') {
+            // Only use known destinations. A general or mixed search keeps the free choice.
+            // A place name is more specific than an activity word. For
+            // example, “northern lights” belongs in the Arctic. Two named
+            // places still leave the choice open.
+            var places = placeNames.filter(function (id) { return bookIds.indexOf(id)>=0 || matchesPlace(trailPlaces[id]); });
+            if (!places.length) places = placeNames.filter(function (id) { return matchesPlace(trailArt[id].terms); });
+            if (places.length === 1) {
+              var place = places[0];
+              var math = storyTokens.some(function (w) { return /^(math|facts)$/.test(w); });
+              var vocab = storyTokens.some(function (w) { return /^(vocab|vocabulary|meaning|meanings)$/.test(w); });
+              var subject = math === vocab ? '' : math ? 'math' : 'vocab';
+              var art = trailArt[place];
+              var practice = math || vocab || storyTokens.some(function (w) { return /^(reading|spelling|phonics)$/.test(w); });
+              var reading = !practice && storyTokens.indexOf('read')>=0 && storyTokens.indexOf('together')>=0;
+              var creative = !bookIds.length && !practice && !reading &&
+                storyTokens.some(function (w) { return art.terms.split(' ').indexOf(w) >= 0 || /^(make|creative|activity)$/.test(w); });
+              if (subject === 'math') resultGroup = 'Math & STEM';
+              if (subject === 'vocab') resultGroup = 'Vocabulary & writing';
+              if (creative) resultGroup = 'Creative activity · No score';
+              if (reading) resultGroup = 'Shared reading · No score';
+              a.href = item.href + (reading ? '#read=' + place : creative ? '#make=' + place : '#setting=' + place + (subject ? '&subject=' + subject : ''));
+              t.textContent = 'Story Trail · ' + (trailNames[place] || place.charAt(0).toUpperCase() + place.slice(1)) + ' · ' +
+                (reading ? 'Read together' : creative ? art.label : subject === 'math' ? 'Make 10' : subject === 'vocab' ? 'Science vocabulary' : 'Phonics');
+            }
+          }
           var b = document.createElement('span');
           b.className = 'home-quick-find-group';
-          b.textContent = item.group;
+          b.textContent = resultGroup;
           a.append(t, b);
           li.appendChild(a);
           qfList.appendChild(li);
@@ -1117,6 +1260,7 @@
       }
       qfInp.addEventListener('input', updateQuickFind);
       qfInp.addEventListener('keydown', function (ev) {
+        if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         var links = Array.prototype.slice.call(qfList.querySelectorAll('.home-quick-find-link'));
         if ((ev.key === 'Escape' || ev.key === 'Esc') && qfInp.value) {
           ev.preventDefault();
@@ -1127,13 +1271,13 @@
         if (ev.key === 'ArrowDown' && links.length) {
           ev.preventDefault();
           activeQfIdx = (activeQfIdx + 1) % links.length;
-          syncQfHighlight();
+          syncQfHighlight(true);
           return;
         }
         if (ev.key === 'ArrowUp' && links.length) {
           ev.preventDefault();
           activeQfIdx = activeQfIdx <= 0 ? links.length - 1 : activeQfIdx - 1;
-          syncQfHighlight();
+          syncQfHighlight(true);
           return;
         }
         if (ev.key === 'Enter' && links.length) {
@@ -1208,31 +1352,31 @@
       ['ko', '\ud55c\uad6d\uc5b4'],
       ['tl', 'Tagalog'],
     ];
-    // [summary, large, spacing, warm, font, hc, reset, langLabel, slow]
+    // [summary, large, spacing, warm, font, hc, reset, langLabel, slow, srQuiet]
     var UDL_I18N = {
-      en: ['Reading comfort', 'Larger text', 'Extra spacing', 'Warm paper', 'Clear reading font', 'High contrast', 'Reset', 'Language', 'Slower voice'],
-      es: ['Comodidad de lectura', 'Texto m\u00e1s grande', 'M\u00e1s espacio', 'Papel c\u00e1lido', 'Letra clara', 'Alto contraste', 'Restablecer', 'Idioma', 'Voz m\u00e1s lenta'],
-      pt: ['Conforto de leitura', 'Texto maior', 'Mais espa\u00e7amento', 'Papel quente', 'Fonte clara', 'Alto contraste', 'Redefinir', 'Idioma', 'Voz mais lenta'],
-      fr: ['Confort de lecture', 'Texte plus grand', 'Plus d\u2019espacement', 'Papier chaud', 'Police claire', 'Contraste \u00e9lev\u00e9', 'R\u00e9initialiser', 'Langue', 'Voix plus lente'],
-      ar: ['\u0631\u0627\u062d\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629', '\u0646\u0635 \u0623\u0643\u0628\u0631', '\u062a\u0628\u0627\u0639\u062f \u0625\u0636\u0627\u0641\u064a', '\u0648\u0631\u0642 \u062f\u0627\u0641\u0626', '\u062e\u0637 \u0648\u0627\u0636\u062d', '\u062a\u0628\u0627\u064a\u0646 \u0639\u0627\u0644\u064d', '\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637', '\u0627\u0644\u0644\u063a\u0629', '\u0635\u0648\u062a \u0623\u0628\u0637\u0623'],
-      vi: ['Tho\u1ea3i m\u00e1i khi \u0111\u1ecdc', 'Ch\u1eef l\u1edbn h\u01a1n', 'Gi\u00e3n c\u00e1ch r\u1ed9ng', 'Gi\u1ea5y \u1ea5m', 'Ph\u00f4ng ch\u1eef r\u00f5', 'T\u01b0\u01a1ng ph\u1ea3n cao', '\u0110\u1eb7t l\u1ea1i', 'Ng\u00f4n ng\u1eef', 'Gi\u1ecdng ch\u1eadm h\u01a1n'],
-      zh: ['\u9605\u8bfb\u8212\u9002\u5ea6', '\u5927\u53f7\u5b57\u4f53', '\u589e\u5927\u95f4\u8ddd', '\u6696\u8272\u7eb8\u5f20', '\u6e05\u6670\u5b57\u4f53', '\u9ad8\u5bf9\u6bd4\u5ea6', '\u91cd\u7f6e', '\u8bed\u8a00', '\u8f83\u6162\u8bed\u901f'],
-      so: ['Raaxada akhriska', 'Qoraal weyn', 'Meel bannaan dheeraad ah', 'Warqad diirran', 'Farta cad', 'Muuqaal cad', 'Dib u deji', 'Luqad', 'Cod gaabis ah'],
-      ht: ['Konf\u00f2 pou li', 'T\u00e8ks pi gwo', 'Plis espas', 'Papye cho', 'L\u00e8t kl\u00e8', 'Gwo kontras', 'Reyinisyalize', 'Lang', 'Vwa pi dousman'],
-      sw: ['Faraja ya kusoma', 'Maandishi makubwa', 'Nafasi zaidi', 'Karatasi yenye joto', 'Herufi wazi', 'Utofautishaji mkuu', 'Weka upya', 'Lugha', 'Sauti ya polepole'],
-      fa: ['\u0631\u0627\u062d\u062a\u06cc \u062e\u0648\u0627\u0646\u062f\u0646', '\u0645\u062a\u0646 \u0628\u0632\u0631\u06af\u200c\u062a\u0631', '\u0641\u0627\u0635\u0644\u0647 \u0628\u06cc\u0634\u062a\u0631', '\u06a9\u0627\u063a\u0630 \u06af\u0631\u0645', '\u0642\u0644\u0645 \u0648\u0627\u0636\u062d', '\u06a9\u0646\u062a\u0631\u0627\u0633\u062a \u0628\u0627\u0644\u0627', '\u0628\u0627\u0632\u0646\u0634\u0627\u0646\u06cc', '\u0632\u0628\u0627\u0646', '\u0635\u062f\u0627\u06cc \u0622\u0647\u0633\u062a\u0647\u200c\u062a\u0631'],
-      ln: ['Bot\u00e1ngi ya malamu', 'Makomi minene', 'Esika mingi', 'Lokasa ya m\u0254t\u0254', 'Makomi ya polele', 'Bokeseni makasi', 'Zongisa', 'Lok\u00f3t\u00e1', 'Mong\u00f3ng\u00f3 ya mal\u025bmbe'],
-      rw: ['Uburyo bworoshye bwo gusoma', 'Inyuguti nini', 'Umwanya mwinshi', 'Urupapuro rworoshye', 'Inyandiko isobanutse', 'Itandukaniro rikomeye', 'Subiza uko byari', 'Ururimi', 'Ijwi rigenda gahoro'],
-      rn: ['Uburyo bworoshe bwo gusoma', 'Indome nini', 'Ikibanza kinini', 'Urupapuro rwiza', 'Inyandiko itomoye', 'Itandukaniro rikomeye', 'Subiza uko vyari', 'Ururimi', 'Ijwi rigenda bukebuke'],
-      ps: ['\u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u0622\u0631\u0627\u0645\u062a\u064a\u0627', '\u0644\u0648\u06cc \u0645\u062a\u0646', '\u0693\u06cc\u0631 \u0648\u0627\u067c\u0646', '\u062a\u0648\u062f \u06a9\u0627\u063a\u0630', '\u0631\u0648\u069a\u0627\u0646\u0647 \u0644\u064a\u06a9\u0628\u06bc\u0647', '\u0644\u0648\u0693 \u062a\u0648\u067e\u064a\u0631', '\u0628\u064a\u0627 \u062a\u0646\u0638\u064a\u0645', '\u0698\u0628\u0647', '\u0648\u0631\u0648 \u063a\u0696'],
-      uk: ['\u041a\u043e\u043c\u0444\u043e\u0440\u0442 \u0447\u0438\u0442\u0430\u043d\u043d\u044f', '\u0411\u0456\u043b\u044c\u0448\u0438\u0439 \u0442\u0435\u043a\u0441\u0442', '\u0411\u0456\u043b\u044c\u0448\u0456 \u0456\u043d\u0442\u0435\u0440\u0432\u0430\u043b\u0438', '\u0422\u0435\u043f\u043b\u0438\u0439 \u043f\u0430\u043f\u0456\u0440', '\u0427\u0456\u0442\u043a\u0438\u0439 \u0448\u0440\u0438\u0444\u0442', '\u0412\u0438\u0441\u043e\u043a\u0438\u0439 \u043a\u043e\u043d\u0442\u0440\u0430\u0441\u0442', '\u0421\u043a\u0438\u043d\u0443\u0442\u0438', '\u041c\u043e\u0432\u0430', '\u041f\u043e\u0432\u0456\u043b\u044c\u043d\u0456\u0448\u0438\u0439 \u0433\u043e\u043b\u043e\u0441'],
-      ru: ['\u041a\u043e\u043c\u0444\u043e\u0440\u0442 \u0447\u0442\u0435\u043d\u0438\u044f', '\u041a\u0440\u0443\u043f\u043d\u044b\u0439 \u0442\u0435\u043a\u0441\u0442', '\u0411\u043e\u043b\u044c\u0448\u0438\u0435 \u0438\u043d\u0442\u0435\u0440\u0432\u0430\u043b\u044b', '\u0422\u0451\u043f\u043b\u0430\u044f \u0431\u0443\u043c\u0430\u0433\u0430', '\u0427\u0451\u0442\u043a\u0438\u0439 \u0448\u0440\u0438\u0444\u0442', '\u0412\u044b\u0441\u043e\u043a\u0438\u0439 \u043a\u043e\u043d\u0442\u0440\u0430\u0441\u0442', '\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c', '\u042f\u0437\u044b\u043a', '\u041c\u0435\u0434\u043b\u0435\u043d\u043d\u044b\u0439 \u0433\u043e\u043b\u043e\u0441'],
-      hi: ['\u092a\u0922\u093c\u0928\u0947 \u0915\u0940 \u0938\u0941\u0935\u093f\u0927\u093e', '\u092c\u0921\u093c\u093e \u091f\u0947\u0915\u094d\u0938\u094d\u091f', '\u0905\u0927\u093f\u0915 \u0926\u0942\u0930\u0940', '\u0939\u0932\u094d\u0915\u093e \u0915\u093e\u0917\u091c\u093c', '\u0938\u094d\u092a\u0937\u094d\u091f \u092b\u093c\u0949\u0928\u094d\u091f', '\u0909\u091a\u094d\u091a \u0915\u0949\u0928\u094d\u091f\u094d\u0930\u093e\u0938\u094d\u091f', '\u0930\u0940\u0938\u0947\u091f', '\u092d\u093e\u0937\u093e', '\u0927\u0940\u092e\u0940 \u0906\u0935\u093e\u091c\u093c'],
-      bn: ['\u09aa\u09dc\u09be\u09b0 \u09b8\u09c1\u09ac\u09bf\u09a7\u09be', '\u09ac\u09dc \u09b2\u09c7\u0996\u09be', '\u09ac\u09c7\u09b6\u09bf \u09ab\u09be\u0981\u0995\u09be', '\u0989\u09b7\u09cd\u09a3 \u0995\u09be\u0997\u099c', '\u09b8\u09cd\u09aa\u09b7\u09cd\u099f \u09ab\u09a8\u09cd\u099f', '\u0989\u099a\u09cd\u099a \u0995\u09a8\u09cd\u099f\u09cd\u09b0\u09be\u09b8\u09cd\u099f', '\u09b0\u09bf\u09b8\u09c7\u099f', '\u09ad\u09be\u09b7\u09be', '\u09a7\u09c0\u09b0 \u0995\u09a3\u09cd\u09a0'],
-      ur: ['\u067e\u0691\u06be\u0646\u06d2 \u06a9\u06cc \u0633\u06c1\u0648\u0644\u062a', '\u0628\u0691\u0627 \u0645\u062a\u0646', '\u0632\u06cc\u0627\u062f\u06c1 \u0641\u0627\u0635\u0644\u06c1', '\u0646\u0631\u0645 \u06a9\u0627\u063a\u0630', '\u0648\u0627\u0636\u062d \u0641\u0648\u0646\u0679', '\u0632\u06cc\u0627\u062f\u06c1 \u06a9\u0646\u0679\u0631\u0627\u0633\u0679', '\u0631\u06cc \u0633\u06cc\u0679', '\u0632\u0628\u0627\u0646', '\u0622\u06c1\u0633\u062a\u06c1 \u0622\u0648\u0627\u0632'],
-      ne: ['\u092a\u0922\u094d\u0928\u0947 \u0938\u0939\u091c\u0924\u093e', '\u0920\u0942\u0932\u094b \u0905\u0915\u094d\u0937\u0930', '\u092c\u0922\u0940 \u0916\u093e\u0932\u0940 \u0920\u093e\u0909\u0901', '\u0928\u094d\u092f\u093e\u0928\u094b \u0915\u093e\u0917\u091c', '\u0938\u094d\u092a\u0937\u094d\u091f \u092b\u0928\u094d\u091f', '\u0909\u091a\u094d\u091a \u0915\u0928\u094d\u091f\u094d\u0930\u093e\u0938\u094d\u091f', '\u0930\u093f\u0938\u0947\u091f', '\u092d\u093e\u0937\u093e', '\u092c\u093f\u0938\u094d\u0924\u093e\u0930\u0948 \u0906\u0935\u093e\u091c'],
-      ko: ['\uc77d\uae30 \ud3b8\uc758', '\ud070 \uae00\uc790', '\ub113\uc740 \uac04\uaca9', '\ub530\ub73b\ud55c \uc885\uc774', '\ub610\ub837\ud55c \uae00\uaf34', '\uace0\ub300\ube44', '\ucd08\uae30\ud654', '\uc5b8\uc5b4', '\ub290\ub9b0 \ubaa9\uc18c\ub9ac'],
-      tl: ['Ginhawa sa pagbasa', 'Mas malaking teksto', 'Dagdag na espasyo', 'Mainit na papel', 'Malinaw na font', 'Mataas na contrast', 'I-reset', 'Wika', 'Mas mabagal na boses'],
+      en: ['Reading comfort', 'Larger text', 'Extra spacing', 'Warm paper', 'Clear reading font', 'High contrast', 'Reset', 'Language', 'Slower voice', 'Screen reader mode (quiet audio)'],
+      es: ['Comodidad de lectura', 'Texto m\u00e1s grande', 'M\u00e1s espacio', 'Papel c\u00e1lido', 'Letra clara', 'Alto contraste', 'Restablecer', 'Idioma', 'Voz m\u00e1s lenta', 'Modo lector de pantalla (audio silencioso)'],
+      pt: ['Conforto de leitura', 'Texto maior', 'Mais espa\u00e7amento', 'Papel quente', 'Fonte clara', 'Alto contraste', 'Redefinir', 'Idioma', 'Voz mais lenta', 'Modo leitor de tela (\u00e1udio silencioso)'],
+      fr: ['Confort de lecture', 'Texte plus grand', 'Plus d\u2019espacement', 'Papier chaud', 'Police claire', 'Contraste \u00e9lev\u00e9', 'R\u00e9initialiser', 'Langue', 'Voix plus lente', 'Mode lecteur d\u2019\u00e9cran (audio discret)'],
+      ar: ['\u0631\u0627\u062d\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629', '\u0646\u0635 \u0623\u0643\u0628\u0631', '\u062a\u0628\u0627\u0639\u062f \u0625\u0636\u0627\u0641\u064a', '\u0648\u0631\u0642 \u062f\u0627\u0641\u0626', '\u062e\u0637 \u0648\u0627\u0636\u062d', '\u062a\u0628\u0627\u064a\u0646 \u0639\u0627\u0644\u064d', '\u0625\u0639\u0627\u062f\u0629 \u0636\u0628\u0637', '\u0627\u0644\u0644\u063a\u0629', '\u0635\u0648\u062a \u0623\u0628\u0637\u0623', '\u0648\u0636\u0639 \u0642\u0627\u0631\u0626 \u0627\u0644\u0634\u0627\u0634\u0629 (\u0635\u0648\u062a \u0647\u0627\u062f\u0626)'],
+      vi: ['Tho\u1ea3i m\u00e1i khi \u0111\u1ecdc', 'Ch\u1eef l\u1edbn h\u01a1n', 'Gi\u00e3n c\u00e1ch r\u1ed9ng', 'Gi\u1ea5y \u1ea5m', 'Ph\u00f4ng ch\u1eef r\u00f5', 'T\u01b0\u01a1ng ph\u1ea3n cao', '\u0110\u1eb7t l\u1ea1i', 'Ng\u00f4n ng\u1eef', 'Gi\u1ecdng ch\u1eadm h\u01a1n', 'Ch\u1ebf \u0111\u1ed9 tr\u00ecnh \u0111\u1ecdc m\u00e0n h\u00ecnh (t\u1eaft \u00e2m t\u1ef1 \u0111\u1ed9ng)'],
+      zh: ['\u9605\u8bfb\u8212\u9002\u5ea6', '\u5927\u53f7\u5b57\u4f53', '\u589e\u5927\u95f4\u8ddd', '\u6696\u8272\u7eb8\u5f20', '\u6e05\u6670\u5b57\u4f53', '\u9ad8\u5bf9\u6bd4\u5ea6', '\u91cd\u7f6e', '\u8bed\u8a00', '\u8f83\u6162\u8bed\u901f', '\u5c4f\u5e55\u9605\u8bfb\u5668\u6a21\u5f0f\uff08\u9759\u97f3\u97f3\u9891\uff09'],
+      so: ['Raaxada akhriska', 'Qoraal weyn', 'Meel bannaan dheeraad ah', 'Warqad diirran', 'Farta cad', 'Muuqaal cad', 'Dib u deji', 'Luqad', 'Cod gaabis ah', 'Habka akhriyaha shaashadda (cod aamusan)'],
+      ht: ['Konf\u00f2 pou li', 'T\u00e8ks pi gwo', 'Plis espas', 'Papye cho', 'L\u00e8t kl\u00e8', 'Gwo kontras', 'Reyinisyalize', 'Lang', 'Vwa pi dousman', 'M\u00f2d lekt\u00e8 ekran (odyo trankil)'],
+      sw: ['Faraja ya kusoma', 'Maandishi makubwa', 'Nafasi zaidi', 'Karatasi yenye joto', 'Herufi wazi', 'Utofautishaji mkuu', 'Weka upya', 'Lugha', 'Sauti ya polepole', 'Hali ya kisoma skrini (sauti tulivu)'],
+      fa: ['\u0631\u0627\u062d\u062a\u06cc \u062e\u0648\u0627\u0646\u062f\u0646', '\u0645\u062a\u0646 \u0628\u0632\u0631\u06af\u200c\u062a\u0631', '\u0641\u0627\u0635\u0644\u0647 \u0628\u06cc\u0634\u062a\u0631', '\u06a9\u0627\u063a\u0630 \u06af\u0631\u0645', '\u0642\u0644\u0645 \u0648\u0627\u0636\u062d', '\u06a9\u0646\u062a\u0631\u0627\u0633\u062a \u0628\u0627\u0644\u0627', '\u0628\u0627\u0632\u0646\u0634\u0627\u0646\u06cc', '\u0632\u0628\u0627\u0646', '\u0635\u062f\u0627\u06cc \u0622\u0647\u0633\u062a\u0647\u200c\u062a\u0631', '\u062d\u0627\u0644\u062a \u0635\u0641\u062d\u0647\u200c\u062e\u0648\u0627\u0646 (\u0635\u062f\u0627\u06cc \u0628\u06cc\u200c\u0635\u062f\u0627)'],
+      ln: ['Bot\u00e1ngi ya malamu', 'Makomi minene', 'Esika mingi', 'Lokasa ya m\u0254t\u0254', 'Makomi ya polele', 'Bokeseni makasi', 'Zongisa', 'Lok\u00f3t\u00e1', 'Mong\u00f3ng\u00f3 ya mal\u025bmbe', 'Lolenge ya mot\u00e1ngi ya \u00e9cran (mong\u00f3ng\u00f3 ya kimya)'],
+      rw: ['Uburyo bworoshye bwo gusoma', 'Inyuguti nini', 'Umwanya mwinshi', 'Urupapuro rworoshye', 'Inyandiko isobanutse', 'Itandukaniro rikomeye', 'Subiza uko byari', 'Ururimi', 'Ijwi rigenda gahoro', 'Uburyo bw\u2019isoma-mwandiko (ijwi rituje)'],
+      rn: ['Uburyo bworoshe bwo gusoma', 'Indome nini', 'Ikibanza kinini', 'Urupapuro rwiza', 'Inyandiko itomoye', 'Itandukaniro rikomeye', 'Subiza uko vyari', 'Ururimi', 'Ijwi rigenda bukebuke', 'Uburyo bwo gusoma ecran (ijwi rituje)'],
+      ps: ['\u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u0622\u0631\u0627\u0645\u062a\u064a\u0627', '\u0644\u0648\u06cc \u0645\u062a\u0646', '\u0693\u06cc\u0631 \u0648\u0627\u067c\u0646', '\u062a\u0648\u062f \u06a9\u0627\u063a\u0630', '\u0631\u0648\u069a\u0627\u0646\u0647 \u0644\u064a\u06a9\u0628\u06bc\u0647', '\u0644\u0648\u0693 \u062a\u0648\u067e\u064a\u0631', '\u0628\u064a\u0627 \u062a\u0646\u0638\u064a\u0645', '\u0698\u0628\u0647', '\u0648\u0631\u0648 \u063a\u0696', '\u062f \u0633\u06a9\u0631\u064a\u0646 \u0644\u0648\u0633\u062a\u0648\u0646\u06a9\u064a \u062d\u0627\u0644\u062a (\u063a\u0644\u06cc \u063a\u0696)'],
+      uk: ['\u041a\u043e\u043c\u0444\u043e\u0440\u0442 \u0447\u0438\u0442\u0430\u043d\u043d\u044f', '\u0411\u0456\u043b\u044c\u0448\u0438\u0439 \u0442\u0435\u043a\u0441\u0442', '\u0411\u0456\u043b\u044c\u0448\u0456 \u0456\u043d\u0442\u0435\u0440\u0432\u0430\u043b\u0438', '\u0422\u0435\u043f\u043b\u0438\u0439 \u043f\u0430\u043f\u0456\u0440', '\u0427\u0456\u0442\u043a\u0438\u0439 \u0448\u0440\u0438\u0444\u0442', '\u0412\u0438\u0441\u043e\u043a\u0438\u0439 \u043a\u043e\u043d\u0442\u0440\u0430\u0441\u0442', '\u0421\u043a\u0438\u043d\u0443\u0442\u0438', '\u041c\u043e\u0432\u0430', '\u041f\u043e\u0432\u0456\u043b\u044c\u043d\u0456\u0448\u0438\u0439 \u0433\u043e\u043b\u043e\u0441', '\u0420\u0435\u0436\u0438\u043c \u0447\u0438\u0442\u0430\u043d\u043d\u044f \u0437 \u0435\u043a\u0440\u0430\u043d\u0430 (\u0442\u0438\u0445\u0435 \u0430\u0443\u0434\u0456\u043e)'],
+      ru: ['\u041a\u043e\u043c\u0444\u043e\u0440\u0442 \u0447\u0442\u0435\u043d\u0438\u044f', '\u041a\u0440\u0443\u043f\u043d\u044b\u0439 \u0442\u0435\u043a\u0441\u0442', '\u0411\u043e\u043b\u044c\u0448\u0438\u0435 \u0438\u043d\u0442\u0435\u0440\u0432\u0430\u043b\u044b', '\u0422\u0451\u043f\u043b\u0430\u044f \u0431\u0443\u043c\u0430\u0433\u0430', '\u0427\u0451\u0442\u043a\u0438\u0439 \u0448\u0440\u0438\u0444\u0442', '\u0412\u044b\u0441\u043e\u043a\u0438\u0439 \u043a\u043e\u043d\u0442\u0440\u0430\u0441\u0442', '\u0421\u0431\u0440\u043e\u0441\u0438\u0442\u044c', '\u042f\u0437\u044b\u043a', '\u041c\u0435\u0434\u043b\u0435\u043d\u043d\u044b\u0439 \u0433\u043e\u043b\u043e\u0441', '\u0420\u0435\u0436\u0438\u043c \u044d\u043a\u0440\u0430\u043d\u043d\u043e\u0433\u043e \u0434\u0438\u043a\u0442\u043e\u0440\u0430 (\u0442\u0438\u0445\u0438\u0439 \u0437\u0432\u0443\u043a)'],
+      hi: ['\u092a\u0922\u093c\u0928\u0947 \u0915\u0940 \u0938\u0941\u0935\u093f\u0927\u093e', '\u092c\u0921\u093c\u093e \u091f\u0947\u0915\u094d\u0938\u094d\u091f', '\u0905\u0927\u093f\u0915 \u0926\u0942\u0930\u0940', '\u0939\u0932\u094d\u0915\u093e \u0915\u093e\u0917\u091c\u093c', '\u0938\u094d\u092a\u0937\u094d\u091f \u092b\u093c\u0949\u0928\u094d\u091f', '\u0909\u091a\u094d\u091a \u0915\u0949\u0928\u094d\u091f\u094d\u0930\u093e\u0938\u094d\u091f', '\u0930\u0940\u0938\u0947\u091f', '\u092d\u093e\u0937\u093e', '\u0927\u0940\u092e\u0940 \u0906\u0935\u093e\u091c\u093c', '\u0938\u094d\u0915\u094d\u0930\u0940\u0928 \u0930\u0940\u0921\u0930 \u092e\u094b\u0921 (\u0936\u093e\u0902\u0924 \u0911\u0921\u093f\u092f\u094b)'],
+      bn: ['\u09aa\u09dc\u09be\u09b0 \u09b8\u09c1\u09ac\u09bf\u09a7\u09be', '\u09ac\u09dc \u09b2\u09c7\u0996\u09be', '\u09ac\u09c7\u09b6\u09bf \u09ab\u09be\u0981\u0995\u09be', '\u0989\u09b7\u09cd\u09a3 \u0995\u09be\u0997\u099c', '\u09b8\u09cd\u09aa\u09b7\u09cd\u099f \u09ab\u09a8\u09cd\u099f', '\u0989\u099a\u09cd\u099a \u0995\u09a8\u09cd\u099f\u09cd\u09b0\u09be\u09b8\u09cd\u099f', '\u09b0\u09bf\u09b8\u09c7\u099f', '\u09ad\u09be\u09b7\u09be', '\u09a7\u09c0\u09b0 \u0995\u09a3\u09cd\u09a0', '\u09b8\u09cd\u0995\u09cd\u09b0\u09bf\u09a8 \u09b0\u09bf\u09a1\u09be\u09b0 \u09ae\u09cb\u09a1 (\u09a8\u09c0\u09b0\u09ac \u0985\u09a1\u09bf\u0993)'],
+      ur: ['\u067e\u0691\u06be\u0646\u06d2 \u06a9\u06cc \u0633\u06c1\u0648\u0644\u062a', '\u0628\u0691\u0627 \u0645\u062a\u0646', '\u0632\u06cc\u0627\u062f\u06c1 \u0641\u0627\u0635\u0644\u06c1', '\u0646\u0631\u0645 \u06a9\u0627\u063a\u0630', '\u0648\u0627\u0636\u062d \u0641\u0648\u0646\u0679', '\u0632\u06cc\u0627\u062f\u06c1 \u06a9\u0646\u0679\u0631\u0627\u0633\u0679', '\u0631\u06cc \u0633\u06cc\u0679', '\u0632\u0628\u0627\u0646', '\u0622\u06c1\u0633\u062a\u06c1 \u0622\u0648\u0627\u0632', '\u0627\u0633\u06a9\u0631\u06cc\u0646 \u0631\u06cc\u0688\u0631 \u0645\u0648\u0688 (\u062e\u0627\u0645\u0648\u0634 \u0622\u0688\u06cc\u0648)'],
+      ne: ['\u092a\u0922\u094d\u0928\u0947 \u0938\u0939\u091c\u0924\u093e', '\u0920\u0942\u0932\u094b \u0905\u0915\u094d\u0937\u0930', '\u092c\u0922\u0940 \u0916\u093e\u0932\u0940 \u0920\u093e\u0909\u0901', '\u0928\u094d\u092f\u093e\u0928\u094b \u0915\u093e\u0917\u091c', '\u0938\u094d\u092a\u0937\u094d\u091f \u092b\u0928\u094d\u091f', '\u0909\u091a\u094d\u091a \u0915\u0928\u094d\u091f\u094d\u0930\u093e\u0938\u094d\u091f', '\u0930\u093f\u0938\u0947\u091f', '\u092d\u093e\u0937\u093e', '\u092c\u093f\u0938\u094d\u0924\u093e\u0930\u0948 \u0906\u0935\u093e\u091c', '\u0938\u094d\u0915\u094d\u0930\u093f\u0928 \u0930\u093f\u0921\u0930 \u092e\u094b\u0921 (\u0936\u093e\u0928\u094d\u0924 \u0905\u0921\u093f\u092f\u094b)'],
+      ko: ['\uc77d\uae30 \ud3b8\uc758', '\ud070 \uae00\uc790', '\ub113\uc740 \uac04\uaca9', '\ub530\ub73b\ud55c \uc885\uc774', '\ub610\ub837\ud55c \uae00\uaf34', '\uace0\ub300\ube44', '\ucd08\uae30\ud654', '\uc5b8\uc5b4', '\ub290\ub9b0 \ubaa9\uc18c\ub9ac', '\ud654\uba74 \ub0ad\ub3c5\uae30 \ubaa8\ub4dc(\uc870\uc6a9\ud55c \uc624\ub514\uc624)'],
+      tl: ['Ginhawa sa pagbasa', 'Mas malaking teksto', 'Dagdag na espasyo', 'Mainit na papel', 'Malinaw na font', 'Mataas na contrast', 'I-reset', 'Wika', 'Mas mabagal na boses', 'Screen reader mode (tahimik na audio)'],
     };
 
     function normLang(code) {
@@ -1255,11 +1399,12 @@
         reset: arr[6],
         langLabel: arr[7],
         slow: arr[8] || UDL_I18N.en[8],
+        srQuiet: arr[9] || UDL_I18N.en[9],
       };
     }
 
     function readUdl() {
-      var out = { large: false, spacing: false, warm: false, hc: false, font: false, slow: false, lang: 'en' };
+      var out = { large: false, spacing: false, warm: false, hc: false, font: false, slow: false, srQuiet: false, lang: 'en' };
       try {
         var st = window.localStorage;
         if (!st || typeof st.getItem !== 'function') return out;
@@ -1273,6 +1418,7 @@
             out.hc = !!p.hc;
             out.font = !!p.font;
             out.slow = !!p.slow;
+            out.srQuiet = !!p.srQuiet;
             out.lang = normLang(p.lang);
             return out;
           }
@@ -1301,6 +1447,7 @@
           hc: !!prefs.hc,
           font: !!prefs.font,
           slow: !!prefs.slow,
+          srQuiet: !!prefs.srQuiet,
           lang: normLang(prefs.lang),
         }));
         return true;
@@ -1311,6 +1458,27 @@
       try {
         if (window.localStorage && typeof window.localStorage.removeItem === 'function') {
           window.localStorage.removeItem(UDL_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function cancelActivePlayback() {
+      try {
+        if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+      try {
+        if (document && typeof document.querySelectorAll === 'function') {
+          var audioNodes = document.querySelectorAll('audio');
+          for (var i = 0; i < audioNodes.length; i += 1) {
+            try { if (typeof audioNodes[i].pause === 'function') audioNodes[i].pause(); } catch (_) {}
+          }
+        }
+      } catch (_) {}
+      try {
+        if (window.AlloPacketGuidedReader && typeof window.AlloPacketGuidedReader.stopAndHide === 'function') {
+          window.AlloPacketGuidedReader.stopAndHide();
         }
       } catch (_) {}
     }
@@ -1346,7 +1514,7 @@
     function performReset() {
       isResetting = true;
       try {
-        prefs = { large: false, spacing: false, warm: false, hc: false, font: false, slow: false, lang: 'en' };
+        prefs = { large: false, spacing: false, warm: false, hc: false, font: false, slow: false, srQuiet: false, lang: 'en' };
         if (bodyEl) {
           bodyEl.setAttribute('data-udl-managed-large', '1');
           bodyEl.setAttribute('data-udl-managed-hc', '1');
@@ -1362,8 +1530,10 @@
     }
 
     function countActiveComfort() {
-      return (prefs.large ? 1 : 0) + (prefs.spacing ? 1 : 0) + (prefs.warm && !prefs.hc ? 1 : 0) + (prefs.font ? 1 : 0) + (prefs.hc ? 1 : 0) + (prefs.slow ? 1 : 0);
+      return (prefs.large ? 1 : 0) + (prefs.spacing ? 1 : 0) + (prefs.warm && !prefs.hc ? 1 : 0) + (prefs.font ? 1 : 0) + (prefs.hc ? 1 : 0) + (prefs.slow ? 1 : 0) + (prefs.srQuiet ? 1 : 0);
     }
+
+    var TOGGLE_KEYS = ['large', 'spacing', 'warm', 'font', 'hc', 'slow', 'srQuiet'];
 
     function applyLangUi() {
       var pack = getPack(prefs.lang);
@@ -1371,10 +1541,14 @@
         if (pack.rtl) foldEl.setAttribute('dir', 'rtl');
         else foldEl.removeAttribute('dir');
         foldEl.setAttribute('data-udl-lang', pack.code);
+        foldEl.lang = pack.code;
       }
       if (sumTextEl) sumTextEl.textContent = pack.summary;
+      if (sumCueEl) sumCueEl.textContent = pack.code === 'en'
+        ? '0.85× voice · ' + UDL_LANG_LIST.length + ' languages'
+        : pack.slow + ' · ' + pack.langLabel + ' (' + UDL_LANG_LIST.length + ')';
       if (rowEl) rowEl.setAttribute('aria-label', pack.summary);
-      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (k) {
+      TOGGLE_KEYS.forEach(function (k) {
         if (buttons[k]) buttons[k].textContent = pack[k];
       });
       if (resetBtnEl) resetBtnEl.textContent = pack.reset;
@@ -1384,9 +1558,10 @@
         if (pack.rtl) zenWrapEl.setAttribute('dir', 'rtl');
         else zenWrapEl.removeAttribute('dir');
         zenWrapEl.setAttribute('aria-label', pack.summary);
+        zenWrapEl.lang = pack.code;
       }
       if (zenTitleEl) zenTitleEl.textContent = pack.summary;
-      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (k) {
+      TOGGLE_KEYS.forEach(function (k) {
         if (zenButtons[k]) zenButtons[k].textContent = pack[k];
       });
       if (zenResetBtnEl) zenResetBtnEl.textContent = pack.reset;
@@ -1398,9 +1573,10 @@
 
     function notifyChange() {
       try {
-        var detail = { prefs: Object.assign({}, prefs), lang: normLang(prefs.lang), rtl: !!UDL_RTL[normLang(prefs.lang)] };
+        var detail = { prefs: Object.assign({}, prefs), lang: normLang(prefs.lang), rtl: !!UDL_RTL[normLang(prefs.lang)], srQuiet: !!prefs.srQuiet };
         if (typeof window.CustomEvent === 'function') {
           window.dispatchEvent(new window.CustomEvent('alloflow-udl-change', { detail: detail }));
+          window.dispatchEvent(new window.CustomEvent('alloflow:udl-change', { detail: detail }));
         }
       } catch (_) {}
     }
@@ -1428,7 +1604,16 @@
         if (prefs.hc) rootEl.setAttribute('data-udl-hc', '1'); else rootEl.removeAttribute('data-udl-hc');
         if (prefs.font) rootEl.setAttribute('data-udl-font', '1'); else rootEl.removeAttribute('data-udl-font');
         if (prefs.slow) rootEl.setAttribute('data-udl-slow', '1'); else rootEl.removeAttribute('data-udl-slow');
+        if (prefs.srQuiet) rootEl.setAttribute('data-udl-sr-quiet', '1'); else rootEl.removeAttribute('data-udl-sr-quiet');
       }
+      if (prefs.srQuiet) {
+        cancelActivePlayback();
+      }
+      try {
+        if (window.AlloPacketGuidedReader && typeof window.AlloPacketGuidedReader.syncSrQuiet === 'function') {
+          window.AlloPacketGuidedReader.syncSrQuiet(!!prefs.srQuiet);
+        }
+      } catch (_) {}
       if (bodyEl) {
         if (prefs.large) bodyEl.classList.add('pw-large-text'); else if (bodyEl.hasAttribute('data-udl-managed-large')) bodyEl.classList.remove('pw-large-text');
         if (prefs.hc) bodyEl.classList.add('pw-high-contrast'); else if (bodyEl.hasAttribute('data-udl-managed-hc')) bodyEl.classList.remove('pw-high-contrast');
@@ -1449,9 +1634,10 @@
       applyLangUi();
     }
 
-    var host = null;
-    var appendInsideHost = false;
-    if (shouldMountBar) {
+    // A maker can opt in at a specific point in the reading order.
+    var host = document.querySelector('main [data-udl-comfort-host]');
+    var appendInsideHost = !!host;
+    if (!host && shouldMountBar) {
       host = document.querySelector('.pw-controls-bar') || document.getElementById('device-pathways-launchpad') || document.getElementById('drop-section') || document.getElementById('shelf-section');
       if (host && host.classList.contains('pw-controls-bar')) {
         appendInsideHost = true;
@@ -1482,9 +1668,7 @@
       sumCueEl = document.createElement('span');
       sumCueEl.className = 'udl-comfort-cue hint';
       sumCueEl.setAttribute('data-udl-comfort-cue', '1');
-      sumCueEl.textContent = '0.85x · 4 themes · 22 languages';
       sumCueEl.hidden = countActiveComfort() > 0;
-      sum.setAttribute('aria-description', '0.85x slower voice, 4 visual themes, and 22 home languages');
       sumCountEl = document.createElement('span');
       sumCountEl.className = 'udl-comfort-count';
       sumCountEl.setAttribute('data-udl-active-count', '1');
@@ -1494,10 +1678,10 @@
       rowEl.className = 'udl-comfort-row';
       rowEl.setAttribute('role', 'group');
       rowEl.setAttribute('aria-label', initPack.summary);
-      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (key) {
+      TOGGLE_KEYS.forEach(function (key) {
         var b = document.createElement('button');
         b.type = 'button';
-        b.className = 'btn btn-small udl-comfort-btn';
+        b.className = 'btn btn-small udl-comfort-btn' + (key === 'srQuiet' ? ' udl-sr-quiet-btn' : '');
         b.setAttribute('data-udl-toggle', key);
         b.setAttribute('aria-pressed', prefs[key] ? 'true' : 'false');
         b.textContent = initPack[key];
@@ -1527,6 +1711,8 @@
       UDL_LANG_LIST.forEach(function (pair) {
         var opt = document.createElement('option');
         opt.value = pair[0];
+        opt.lang = pair[0];
+        opt.dir = UDL_RTL[pair[0]] ? 'rtl' : 'ltr';
         opt.textContent = pair[1];
         langSelectEl.appendChild(opt);
       });
@@ -1571,10 +1757,10 @@
       zenWrapEl.appendChild(zenTitleEl);
       var zenGrid = document.createElement('div');
       zenGrid.className = 'udl-zen-comfort-row';
-      ['large', 'spacing', 'warm', 'font', 'hc', 'slow'].forEach(function (key) {
+      TOGGLE_KEYS.forEach(function (key) {
         var zb = document.createElement('button');
         zb.type = 'button';
-        zb.className = 'pw-btn pw-btn-quiet udl-comfort-btn';
+        zb.className = 'pw-btn pw-btn-quiet udl-comfort-btn' + (key === 'srQuiet' ? ' udl-sr-quiet-btn' : '');
         zb.setAttribute('data-udl-zen-toggle', key);
         zb.setAttribute('aria-pressed', prefs[key] ? 'true' : 'false');
         zb.textContent = zPack[key];
@@ -1600,6 +1786,8 @@
       UDL_LANG_LIST.forEach(function (pair) {
         var zOpt = document.createElement('option');
         zOpt.value = pair[0];
+        zOpt.lang = pair[0];
+        zOpt.dir = UDL_RTL[pair[0]] ? 'rtl' : 'ltr';
         zOpt.textContent = pair[1];
         zenLangSelectEl.appendChild(zOpt);
       });
@@ -1623,7 +1811,8 @@
       zenOptions.appendChild(zenWrapEl);
     }
 
-    if (prefs.large || prefs.spacing || prefs.warm || prefs.hc || prefs.font || prefs.slow || prefs.lang !== 'en') applyPrefs();
+    if (prefs.large || prefs.spacing || prefs.warm || prefs.hc || prefs.font || prefs.slow || prefs.srQuiet || prefs.lang !== 'en') applyPrefs();
+    else applyLangUi();
     window.addEventListener('storage', function (ev) {
       if (ev && (ev.key === UDL_KEY || ev.key === STORY_UDL_KEY)) {
         prefs = readUdl();
@@ -1649,6 +1838,9 @@
         }
       },
       getPrefs: function () { return Object.assign({}, prefs); },
+      isScreenReaderQuiet: function () { return !!prefs.srQuiet; },
+      cancelActiveAudio: cancelActivePlayback,
+      getComfortBarHost: function () { return { bar: foldEl, row: rowEl, zenWrap: zenWrapEl }; },
       getPlaybackRate: function () { return prefs.slow ? 0.85 : 1; },
       setPref: function (key, val) {
         if (key === 'lang') { window.AlloPacketUdl.setLang(val); return; }
@@ -1666,6 +1858,12 @@
       },
       reset: performReset,
     };
+
+    try {
+      if (window.AlloPacketGuidedReader && typeof window.AlloPacketGuidedReader.mount === 'function') {
+        window.AlloPacketGuidedReader.mount({ bar: foldEl, row: rowEl, zenWrap: zenWrapEl });
+      }
+    } catch (_) {}
   })();
 
   window.AlloPacketPage = {

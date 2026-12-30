@@ -2327,7 +2327,7 @@
     else if (tryDrawBg === 'tchart' && tryDrawTchartGroup) bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><g>' + (typeof window.XMLSerializer === 'function' ? Array.prototype.slice.call(tryDrawTchartGroup.children || []).map(function (c) { return new window.XMLSerializer().serializeToString(c); }).join('') : (tryDrawTchartGroup.innerHTML || '')) + '</g>';
     else if (tryDrawBg === 'venn' && tryDrawVennGroup) bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><g>' + (typeof window.XMLSerializer === 'function' ? Array.prototype.slice.call(tryDrawVennGroup.children || []).map(function (c) { return new window.XMLSerializer().serializeToString(c); }).join('') : (tryDrawVennGroup.innerHTML || '')) + '</g>';
     else if (tryDrawBg === 'sequence' && tryDrawSequenceGroup) bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><g>' + (typeof window.XMLSerializer === 'function' ? Array.prototype.slice.call(tryDrawSequenceGroup.children || []).map(function (c) { return new window.XMLSerializer().serializeToString(c); }).join('') : (tryDrawSequenceGroup.innerHTML || '')) + '</g>';
-    return '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="' + TRY_SVG_NS + '" viewBox="0 0 1000 600" width="1000" height="600">' + bgMarkup + body + '</svg>';
+    return '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="' + TRY_SVG_NS + '" viewBox="0 0 1000 600" width="1000" height="600" role="img" focusable="false" aria-label="Projector ink drawing">' + bgMarkup + body + '</svg>';
   }
   function saveTryDrawSvg() {
     var svgText = buildTryDrawSvgMarkup();
@@ -2919,6 +2919,8 @@
     tryDrawSvg.setAttribute('data-try-draw-layer', '1');
     tryDrawSvg.setAttribute('viewBox', '0 0 1000 600');
     tryDrawSvg.setAttribute('preserveAspectRatio', 'none');
+    tryDrawSvg.setAttribute('role', 'img');
+    tryDrawSvg.setAttribute('focusable', 'false');
     tryDrawSvg.setAttribute('aria-label', 'Projector ink overlay');
     tryDrawSvg.hidden = true;
     tryDrawBgGroup = doc.createElementNS(TRY_SVG_NS, 'g');

@@ -1543,6 +1543,7 @@
       ended = true;
       live = false;
       options.stop();
+      doc.documentElement.removeAttribute('data-sr-quiet');
       if (files) files.reset();
       doc.body.textContent = '';
       var done = doc.createElement('h1');
@@ -1656,6 +1657,7 @@
       '  step: DATA.startStep,',
       '  skin: DATA.skin,',
       '  zenMode: !!DATA.zenMode,',
+      '  srQuiet: false,',
       '  celebration: null,',
       '  warmUp: null,',
       '  story: null,',
@@ -1743,7 +1745,7 @@
       '  if(!it || !br || br!==expected || br.phase!==phase || state.book || state.story || state.warmUp || state.celebration) return;',
       '  answerPractice(it,br,idx);',
       '  focusQuestion();',
-      '  if(br===state.branch && br.phase!==phase && (it.pictureChoices ? DATA.pictureAudio.lines[it.prompt] : DATA.practiceAudio[narration.id(narration.question(it.prompt)[0])])) reader.listen();',
+      '  if(!state.srQuiet && br===state.branch && br.phase!==phase && (it.pictureChoices ? DATA.pictureAudio.lines[it.prompt] : DATA.practiceAudio[narration.id(narration.question(it.prompt)[0])])) reader.listen();',
       '}',
       'function answerPractice(it,br,idx){',
       '  var options = br.phase==="micro_lesson" ? it.microLesson.checkChoices : (br.phase==="guided" ? it.guidedChoices : it.choices);',
@@ -1843,6 +1845,14 @@
       '  document.body.classList.toggle("is-zen", !!state.zenMode);',
       '  var zb = $("pw-zen"); if(zb){ zb.setAttribute("aria-pressed", state.zenMode ? "true" : "false"); zb.textContent = state.zenMode ? "Teacher tools" : "Focus mode"; }',
       '}',
+      'function applySrQuiet(announce){',
+      '  var on = !!state.srQuiet;',
+      '  if(on) document.documentElement.setAttribute("data-sr-quiet", "1");',
+      '  else document.documentElement.removeAttribute("data-sr-quiet");',
+      '  var sb = $("pw-sr-quiet"); if(sb) sb.setAttribute("aria-pressed", on ? "true" : "false");',
+      '  if(on) stopPlayback();',
+      '  if(announce){ $("pw-audio-status").textContent = on ? "Screen reader mode on. Automatic audio silenced." : "Screen reader mode off."; }',
+      '}',
       'function csvCell(v){ var s=String(v==null?"":v); if(/^[=+@\\t\\r]|^-(?!\\d+(?:\\.\\d+)?$)/.test(s)) s="\'"+s; return /[",\\r\\n]/.test(s) ? \'"\'+s.replace(/"/g,\'""\')+\'"\' : s; }',
       'function buildResultObj(){',
       '  var now = localStamp(Date.now());',
@@ -1921,8 +1931,10 @@
       '}',
       'function stopPlayback(){',
       '  if(storyReader) storyReader.stop();',
-      '  reader.stop();',
+      '  if(reader) reader.stop();',
       '  stopVoice();',
+      '  var media=document.querySelectorAll("audio");',
+      '  for(var mi=0;mi<media.length;mi++){ try{ media[mi].pause(); media[mi].currentTime=0; }catch(_){} }',
       '  $("pw-stop").hidden=true;',
       '  $("pw-audio-status").textContent="";',
       '}',
@@ -2130,7 +2142,7 @@
       '        br.phase="guided"; br.helpLevel=1; br.stepsSeen=2;',
       '        state.feedback="Use the clue, then try the question. This counts as guided practice."; render();',
       '        var hint=stage.querySelector(".pw-word-model, .pw-cue, .pw-picture-model"); if(hint){ hint.tabIndex=-1; hint.focus(); }',
-      '        if(it.pictureChoices || DATA.practiceAudio[narration.id(narration.question(it.prompt)[0])]) reader.listen();',
+      '        if(!state.srQuiet && (it.pictureChoices || DATA.practiceAudio[narration.id(narration.question(it.prompt)[0])])) reader.listen();',
       '      }); stage.appendChild(help);',
       '  }',
       '}',
@@ -2165,6 +2177,7 @@
       '});',
       '$("pw-big").addEventListener("click", function(){ this.setAttribute("aria-pressed",String(document.body.classList.toggle("is-big"))); });',
       '$("pw-hc").addEventListener("click", function(){ this.setAttribute("aria-pressed",String(document.body.classList.toggle("is-hc"))); });',
+      '$("pw-sr-quiet").addEventListener("click", function(){ state.srQuiet = !state.srQuiet; applySrQuiet(true); });',
       '$("pw-csv").addEventListener("click", exportCsv);',
       '$("pw-json").addEventListener("click", exportJson);',
       'document.addEventListener("keydown", function(e){',
@@ -2293,6 +2306,7 @@
       '<button type="button" id="pw-end">Clear this turn</button>',
       '<button type="button" id="pw-big" aria-pressed="false">Larger text</button>',
       '<button type="button" id="pw-hc" aria-pressed="false">High contrast</button>',
+      '<button type="button" id="pw-sr-quiet" aria-pressed="false">Screen reader mode (quiet audio)</button>',
       '<button type="button" id="pw-csv" class="pw-teacher-only" disabled>Save results (.csv)</button>',
       '</div>',
       '<div id="pw-end-choice" role="group" aria-label="Clear this turn" hidden><p>Unsaved answers will be lost. Verify your file first. Downloads stay on the device.</p><button type="button" id="pw-keep">Keep working</button> <button type="button" id="pw-end-confirm">Clear and end this turn</button></div>',

@@ -144,6 +144,14 @@
     <p class="qr-lead">Collect results without students handing in files. When you make a file, turn on <strong>Show QR code at end</strong> in the last step and pick a QR password. Then type the same password below and scan each student's QR code on any school computer or tablet.</p>
     <p class="note qr-device-note"><strong>School-managed devices only:</strong> Scan and hold student results on a school-managed laptop or tablet, not a personal phone. Each QR code is locked data (not a web link) and stays inside this tab.</p>
 
+    <section class="note qr-non-camera-note" aria-labelledby="qr-non-camera-title">
+      <h2 id="qr-non-camera-title">No camera or using a screen reader or keyboard?</h2>
+      <p>Camera scanning is optional. You can collect the exact same student results by keyboard-accessible file import (CSV, JSON, or ZIP) or by pasting sealed <code>AFQR1:</code> codes below.</p>
+      <div class="qr-actions">
+        <a class="btn btn-primary" id="qr-non-camera-link" href="packets-results.html">Import CSV / JSON / ZIP files in Add up results (no camera)</a>
+      </div>
+    </section>
+
     <div class="qr-demo-bar">
       <button type="button" class="btn btn-text" id="demo-start">Try with sample sealed QRs</button>
       <span class="hint">Makes a sample key and a real QR code for made-up students, so you can try scanning, unlocking, a wrong key and a changed code.</span>
@@ -214,11 +222,17 @@
         </div>
 
         <div class="qr-method">
-          <h3><label for="code-input">Paste sealed code (works in every browser)</label></h3>
-          <p class="hint">If a QR code will not scan, the student opens <strong>If the scan does not work</strong> and copies the code (it starts with <code>AFQR1:</code>). Paste one or more codes below.</p>
+          <h3><label for="code-input">Import file or paste sealed code (keyboard-accessible, no camera)</label></h3>
+          <p class="hint">Import a saved CSV, JSON, ZIP, or sealed-code text file directly from your keyboard, or paste one or more <code>AFQR1:</code> codes copied from <strong>If the scan does not work</strong>.</p>
+          <div class="qr-actions">
+            <button type="button" class="btn btn-primary" id="qr-file-import-btn">Import CSV / JSON / code file</button>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="qr-file-import-btn"></span>
+            <input type="file" id="qr-file-import" multiple accept=".csv,.json,.zip,.txt,text/csv,application/json,application/zip,text/plain" aria-label="Import student CSV, JSON, ZIP, or sealed AFQR1 code files" hidden>
+          </div>
           <textarea id="code-input" class="qr-textarea" rows="3" spellcheck="false" placeholder="AFQR1:..."></textarea>
           <div class="qr-actions">
             <button type="button" class="btn btn-primary" id="code-add">Unlock and add</button>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="code-add"></span>
             <button type="button" class="btn" id="code-clear">Clear box</button>
           </div>
         </div>
@@ -234,13 +248,17 @@
           </div>
           <div class="qr-actions">
             <button type="button" class="btn btn-primary" id="open-results">Open in Add up results</button>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="open-results"></span>
             <button type="button" class="btn" id="open-class">Open in Make for my class</button>
             <button type="button" class="btn" id="download-zip">Download results (.zip)</button>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="download-zip"></span>
             <button type="button" class="btn" id="clear-collected">Clear list</button>
+            <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="clear-collected"></span>
           </div>
         </div>
         <div class="qr-table-scroll" tabindex="0" role="region" aria-label="Collected student results">
           <table class="qr-table">
+            <caption class="sr-only">Collected student results</caption>
             <thead>
               <tr>
                 <th scope="col">Student</th>
@@ -308,10 +326,12 @@
               <div class="qr-pub-row">
                 <input type="text" id="key-pub" readonly>
                 <button type="button" class="btn btn-small" id="copy-pub">Copy public key</button>
+                <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="copy-pub"></span>
               </div>
             </div>
             <div class="qr-actions">
               <button type="button" class="btn btn-primary" id="save-key">Save private key (.json)</button>
+              <span class="inline-action-status" role="status" aria-live="polite" data-inline-status-for="save-key"></span>
               <button type="button" class="btn" id="load-key-again">Load another key</button>
               <button type="button" class="btn" id="clear-key">Clear key from tab</button>
               <button type="button" class="btn" id="forget-browser-key" hidden>Forget key in this browser</button>

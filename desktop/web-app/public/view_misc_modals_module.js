@@ -3261,7 +3261,11 @@ function AIBackendModalBody(props) {
       className: "w-full p-2.5 border-2 border-slate-200 rounded-xl focus:border-violet-500 focus:ring-4 focus:ring-violet-500/20 outline-none text-sm font-medium text-slate-700"
     }
   ));
-  const renderTeacherKeyTermsNotice = () => /* @__PURE__ */ React.createElement("div", { id: "ai-backend-key-terms", className: "mb-3 rounded-xl border-2 border-rose-200 bg-rose-50/70 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-rose-800" }, t("ai_backend.key_terms_kicker") || "For teachers only"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-rose-900" }, t("ai_backend.key_terms_age") || "Each AI provider sets its own rules for minors and for how it handles what you send. Check them before connecting. AlloFlow never uses this key in student mode, on any device."), String(readAIBackendConfig().backend || "gemini") === "gemini" && /* @__PURE__ */ React.createElement("p", { className: "mt-1.5 text-xs leading-relaxed text-rose-900" }, t("ai_backend.key_terms_review") || "Google's Gemini API terms require users to be 18 or older and restrict use in apps likely to be accessed by people under 18. On the free tier, people at Google may review what you send, and Google may use it to improve its products. Leave out student names and personal details, or turn on billing for this key: Google does not use paid-tier prompts that way."));
+  const keyConfig = readAIBackendConfig();
+  const usesGeminiKey = (keyConfig.backend || "gemini") === "gemini";
+  const usesGeminiImages = keyConfig.imageProvider === "imagen" || usesGeminiKey && (keyConfig.imageProvider || "auto") === "auto";
+  const renderGeminiKeyTerms = () => /* @__PURE__ */ React.createElement("div", { id: "ai-backend-gemini-terms", className: "mb-2 text-xs leading-relaxed text-slate-800" }, /* @__PURE__ */ React.createElement("p", null, _alloS2T("ai_backend.key_terms_review", "Google requires API users to be 18 or older and restricts use in apps that people under 18 are likely to access.")), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, _alloS2T("ai_backend.key_terms_education", "Google AI Studio is an additional service outside the Google Workspace for Education data processing agreement (DPA). Its keys use separate Gemini Developer API terms. On the unpaid US tier, people may review prompts and responses. Google may use them to improve models. Never send identifying student information, even with billing enabled.")), /* @__PURE__ */ React.createElement("a", { className: "mt-1 inline-block font-bold underline", href: "https://ai.google.dev/gemini-api/terms", target: "_blank", rel: "noopener noreferrer" }, _alloS2T("ai_backend.key_terms_link", "Read Google\u2019s Gemini API terms")));
+  const renderTeacherKeyTermsNotice = () => /* @__PURE__ */ React.createElement("div", { id: "ai-backend-key-terms", className: "mb-3 rounded-xl border-2 border-rose-200 bg-rose-50/70 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-rose-800" }, t("ai_backend.key_terms_kicker") || "For teachers only"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-rose-900" }, t("ai_backend.key_terms_age") || "Each AI provider sets its own rules for minors and for how it handles what you send. Check them before connecting. AlloFlow never uses this key in student mode, on any device."), typeof keyLockApi()?.splitAiSecretsForSave !== "function" && /* @__PURE__ */ React.createElement("p", { className: "mt-1.5 text-xs leading-relaxed text-rose-900" }, _alloS2T("ai_backend.key_terms_unlocked", "This browser can save a key without encryption. Only use an approved private device and remove your key after use.")));
   const renderKeyProtectRow = () => {
     const status = keyLockStatus();
     if (!status) return null;
@@ -3291,12 +3295,13 @@ function AIBackendModalBody(props) {
       }
     ), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: keyLockBusy || !keyLockCode, onClick: save, className: "min-h-11 rounded-xl bg-amber-800 px-3 py-2 text-xs font-bold text-white hover:bg-amber-900 disabled:opacity-60" }, t("ai_backend.key_lock_save_btn") || "Save and lock key")), !configured && /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-xs leading-relaxed text-amber-900" }, t("ai_backend.key_lock_create_hint") || "You will also use this code to enter teacher mode on this device. If you forget it, you can remove the saved key and enter it again."), keyLockMessage && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-2 text-xs font-bold text-amber-950" }, keyLockMessage));
   };
-  const renderApiKeyField = (labelText, hintText) => /* @__PURE__ */ React.createElement("div", null, !isStudentAiSetup && renderTeacherKeyTermsNotice(), /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, labelText || t("ai_backend.api_key_label") || "API Key", " ", /* @__PURE__ */ React.createElement("span", { className: "normal-case font-normal text-slate-600" }, hintText || t("ai_backend.api_key_hint") || "(cloud providers only)")), /* @__PURE__ */ React.createElement("p", { "data-personal-key-notice": true, className: "mb-2 text-xs leading-relaxed text-slate-700" }, t("ai_backend.personal_key_notice") || "Your key is for your own use. Students should use AI through your school's Gemini, with your district's approval."), /* @__PURE__ */ React.createElement(
+  const renderApiKeyField = (labelText, hintText) => /* @__PURE__ */ React.createElement("div", null, !isStudentAiSetup && renderTeacherKeyTermsNotice(), usesGeminiKey && (advancedOpen || guidedView !== "gemini") && renderGeminiKeyTerms(), /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-apikey", className: "block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5" }, labelText || t("ai_backend.api_key_label") || "API Key", " ", /* @__PURE__ */ React.createElement("span", { className: "normal-case font-normal text-slate-600" }, hintText || t("ai_backend.api_key_hint") || "(cloud providers only)")), /* @__PURE__ */ React.createElement("p", { "data-personal-key-notice": true, className: "mb-2 text-xs leading-relaxed text-slate-700" }, t("ai_backend.personal_key_notice") || "Your key is for your own use. Students should use AI through your school's Gemini, with your district's approval."), /* @__PURE__ */ React.createElement(
     "input",
     {
       "data-help-key": "ai_backend_api_key_input",
       id: "ai-backend-apikey",
-      "aria-label": t("ai_backend.api_key_aria") || "Custom AI backend API key",
+      "aria-label": labelText || t("ai_backend.api_key_aria") || "Custom AI backend API key",
+      "aria-describedby": [!isStudentAiSetup && "ai-backend-key-terms", usesGeminiKey && "ai-backend-gemini-terms"].filter(Boolean).join(" ") || void 0,
       type: "password",
       autoComplete: "off",
       placeholder: t("ai_backend.api_key_placeholder") || "Your API key...",
@@ -3334,12 +3339,12 @@ function AIBackendModalBody(props) {
   const renderGeminiCloudServicesField = () => {
     const cfg = readAIBackendConfig();
     if (isStudentAiSetup || String(cfg.backend || "gemini") === "gemini") return null;
-    return /* @__PURE__ */ React.createElement("div", { id: "ai-backend-gemini-services-section", tabIndex: -1, className: "rounded-xl border-2 border-sky-100 bg-sky-50/70 p-3" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-gemini-services-key", className: "block text-xs font-bold text-sky-900 uppercase tracking-wider mb-1.5" }, _alloS2T("misc_modals.ui.gemini_cloud_services_key", "Gemini cloud-services key"), " ", /* @__PURE__ */ React.createElement("span", { className: "normal-case font-normal text-sky-800" }, _alloS2T("misc_modals.ui.optional", "(optional)"))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { id: "ai-backend-gemini-services-section", tabIndex: -1, className: "rounded-xl border-2 border-sky-100 bg-sky-50/70 p-3" }, renderGeminiKeyTerms(), /* @__PURE__ */ React.createElement("label", { htmlFor: "ai-backend-gemini-services-key", className: "block text-xs font-bold text-sky-900 uppercase tracking-wider mb-1.5" }, _alloS2T("misc_modals.ui.gemini_cloud_services_key", "Gemini cloud-services key"), " ", /* @__PURE__ */ React.createElement("span", { className: "normal-case font-normal text-sky-800" }, _alloS2T("misc_modals.ui.optional", "(optional)"))), /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-help-key": "ai_backend_gemini_services_key_input",
         id: "ai-backend-gemini-services-key",
-        "aria-describedby": "ai-backend-gemini-services-help",
+        "aria-describedby": "ai-backend-gemini-services-help ai-backend-gemini-terms",
         type: "password",
         autoComplete: "off",
         placeholder: _alloS2T("misc_modals.ui.gemini_api_key", "Gemini API key..."),
@@ -3398,7 +3403,7 @@ function AIBackendModalBody(props) {
   );
   const renderGuidedStep = () => {
     const cfg = readAIBackendConfig();
-    if (guidedView === "gemini") return /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, guidedStepHeading(t("ai_backend.guided_gemini_kicker") || "Step 2 of 2 \xB7 Google Gemini"), /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ms-5 space-y-1.5 text-xs text-slate-700 leading-relaxed" }, /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement("a", { href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener noreferrer", className: "font-bold text-violet-700 underline" }, t("ai_backend.guided_gemini_step1") || "Open Google AI Studio \u2197")), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step2_adult") || "Sign in with your own adult Google account."), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step3") || 'Press "Create API key" and copy it.'), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step4") || "Paste the key below.")), /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-xl border-2 border-amber-200 bg-amber-50/70 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-amber-800" }, t("ai_backend.gemini_images_kicker") || "Text yes, pictures no"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-amber-900" }, t("ai_backend.gemini_images_note") || "The free Google API tier does not include image generation. Every text tool works: lessons, questions, translation, levelling, glossaries. The tools that DRAW something will not, on a free key."), /* @__PURE__ */ React.createElement("p", { className: "mt-1.5 text-xs leading-relaxed text-amber-900" }, t("ai_backend.gemini_images_fix") || "For pictures, run AlloFlow in Gemini Canvas instead, or enable billing on this key. Neither is needed for anything else.")), renderApiKeyField(t("ai_backend.guided_gemini_key_label") || "Your Gemini API key", " "), /* @__PURE__ */ React.createElement("label", { className: "mt-3 flex items-start gap-2.5 rounded-xl border-2 border-violet-200 bg-violet-50/60 p-3 cursor-pointer" }, /* @__PURE__ */ React.createElement(
+    if (guidedView === "gemini") return /* @__PURE__ */ React.createElement("div", { className: "space-y-3" }, guidedStepHeading(t("ai_backend.guided_gemini_kicker") || "Step 2 of 2 \xB7 Google Gemini"), renderGeminiKeyTerms(), /* @__PURE__ */ React.createElement("ol", { className: "list-decimal ms-5 space-y-1.5 text-xs text-slate-700 leading-relaxed" }, /* @__PURE__ */ React.createElement("li", null, /* @__PURE__ */ React.createElement("a", { "aria-describedby": "ai-backend-gemini-terms", href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener noreferrer", className: "font-bold text-violet-700 underline" }, t("ai_backend.guided_gemini_step1") || "Open Google AI Studio \u2197")), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step2_adult") || "Sign in with your own adult Google account."), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step3") || 'Press "Create API key" and copy it.'), /* @__PURE__ */ React.createElement("li", null, t("ai_backend.guided_gemini_step4") || "Paste the key below.")), /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-xl border-2 border-amber-200 bg-amber-50/70 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-black uppercase tracking-wider text-amber-800" }, t("ai_backend.gemini_images_kicker") || "Text yes, pictures no"), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs leading-relaxed text-amber-900" }, t("ai_backend.gemini_images_note") || "The free Google API tier does not include image generation. Every text tool works: lessons, questions, translation, levelling, glossaries. The tools that DRAW something will not, on a free key."), /* @__PURE__ */ React.createElement("p", { className: "mt-1.5 text-xs leading-relaxed text-amber-900" }, t("ai_backend.gemini_images_fix") || "For pictures, run AlloFlow in Gemini Canvas instead, or enable billing on this key. Neither is needed for anything else.")), renderApiKeyField(t("ai_backend.guided_gemini_key_label") || "Your Gemini API key", " "), /* @__PURE__ */ React.createElement("label", { className: "mt-3 flex items-start gap-2.5 rounded-xl border-2 border-violet-200 bg-violet-50/60 p-3 cursor-pointer" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "checkbox",
@@ -3445,7 +3450,7 @@ function AIBackendModalBody(props) {
       "\u{1F680}",
       t("ai_backend.guided_card_canvas_title") || "Use AlloFlow inside Gemini Canvas",
       t("ai_backend.guided_card_canvas_badge") || "No setup",
-      t("ai_backend.guided_card_canvas_body") || "The easiest way to get AI: open AlloFlow inside Google Gemini. Free with a Google account, using your Gemini plan\u2019s daily quota (personal, Education, or paid plans all work). Nothing to install and no key to manage.",
+      t("ai_backend.guided_card_canvas_body") || "Use only public lesson materials. Leave out student names and records. A school sign-in does not confirm district approval for shared Canvas storage or AI requests.",
       t("ai_backend.guided_card_canvas_req") || "Opens gemini.google.com in a new tab \xB7 plan details at google.com/gemini"
     ), guidedCard(
       { "data-help-key": "ai_backend_guided_card_gemini" },
@@ -3457,7 +3462,7 @@ function AIBackendModalBody(props) {
       "\u2728",
       t("ai_backend.guided_card_gemini_title") || "Google Gemini",
       badgeFor("gemini") || (t("ai_backend.guided_card_gemini_badge") || "Recommended"),
-      t("ai_backend.guided_card_gemini_body") || "Best quality and speed. Runs in Google's cloud with a free key \u2014 we'll walk you through getting one (about 2 minutes).",
+      t("ai_backend.guided_card_gemini_body") || "Connect with a Gemini API key. Check the separate API terms and how this device saves keys before you enter one. Keep student records out of prompts.",
       t("ai_backend.guided_card_gemini_req") || "Works anywhere \xB7 needs internet"
     ), guidedCard(
       { "data-help-key": "ai_backend_guided_card_private" },
@@ -3958,6 +3963,7 @@ function AIBackendModalBody(props) {
         onChange: (e) => {
           const current = readAIBackendConfig();
           writeAIBackendConfig({ ...current, imageProvider: e.target.value }, { preserveValidation: true });
+          setConfigRevision((revision) => revision + 1);
         },
         className: "w-full min-h-11 p-2 border-2 border-slate-200 rounded-xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 outline-none text-xs font-bold text-slate-700 bg-white cursor-pointer"
       },
@@ -3972,6 +3978,7 @@ function AIBackendModalBody(props) {
       "input",
       {
         id: "ai-backend-image-apikey",
+        "aria-describedby": isStudentAiSetup ? void 0 : usesGeminiImages ? "ai-backend-key-terms ai-backend-gemini-terms" : "ai-backend-key-terms",
         type: "password",
         autoComplete: "off",
         defaultValue: readAIBackendConfig().imageApiKey || "",

@@ -920,10 +920,16 @@
       $('am-cue-box').textContent = independent ? '' : rev ? prob.partialsBreakdown : prob.cue;
 
       var visWrap = $('am-visual');
+      var wasDisclosureOpen = !!(visWrap && visWrap.querySelector('details.math-model-table-disclosure[open]'));
       visWrap.replaceChildren();
       if (ph === 'box' || (ph === 'check' && !independent) || ph === 'fix') {
         visWrap.hidden = false;
         visWrap.appendChild(buildAreaModelSvg(doc, prob, showP ? 'partials' : 'outline', { revealAnswer: rev }));
+        var amDisc = buildAreaModelTableDisclosure(doc, prob, showP, rev);
+        if (amDisc) {
+          if (wasDisclosureOpen) amDisc.open = true;
+          visWrap.appendChild(amDisc);
+        }
       } else {
         visWrap.hidden = true;
       }
@@ -1319,6 +1325,70 @@
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref('area_model_20', learners); }
 
+  function buildAreaModelTableDisclosure(doc, prob, showPartials, revealAnswer) {
+    var d = doc || (typeof document === 'object' ? document : null);
+    if (!d || typeof d.createElement !== 'function' || !prob) return null;
+    var spec = {
+      kind: 'area-model',
+      caption: 'Area model table for ' + prob.expr,
+      summary: 'Area model for ' + prob.expr + ' decomposed into rows (' + prob.rows.join(' + ') + ') and columns (' + prob.cols.join(' + ') + ')' +
+        (revealAnswer ? (', total product ' + prob.answer + '.') : '.'),
+      rows: prob.rows,
+      cols: prob.cols,
+      showPartials: !!showPartials
+    };
+    var renderer = (typeof window === 'object' && window && window.AlloPacketMathRender)
+      || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+    if (renderer && typeof renderer.createVisualModelDisclosure === 'function') {
+      return renderer.createVisualModelDisclosure(d, spec);
+    }
+    var details = d.createElement('details');
+    details.className = 'math-model-table-disclosure';
+    details.setAttribute('data-model-kind', 'area-model');
+    var sum = d.createElement('summary');
+    sum.textContent = 'Show visual model as text and table';
+    details.appendChild(sum);
+    var body = d.createElement('div');
+    body.className = 'math-model-table-body';
+    var p = d.createElement('p');
+    p.className = 'math-model-text-summary';
+    p.textContent = spec.summary;
+    body.appendChild(p);
+    var table = d.createElement('table');
+    table.className = 'math-model-data-table';
+    var cap = d.createElement('caption');
+    cap.textContent = spec.caption;
+    table.appendChild(cap);
+    var thead = d.createElement('thead');
+    var htr = d.createElement('tr');
+    ['Row \\ Column'].concat(prob.cols.map(String)).forEach(function (h) {
+      var th = d.createElement('th');
+      th.setAttribute('scope', 'col');
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = d.createElement('tbody');
+    prob.rows.forEach(function (rv) {
+      var tr = d.createElement('tr');
+      var rth = d.createElement('th');
+      rth.setAttribute('scope', 'row');
+      rth.textContent = String(rv);
+      tr.appendChild(rth);
+      prob.cols.forEach(function (cv) {
+        var td = d.createElement('td');
+        td.textContent = showPartials ? String(rv * cv) : (rv + ' \u00d7 ' + cv);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    body.appendChild(table);
+    details.appendChild(body);
+    return details;
+  }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1327,6 +1397,7 @@
     analyzeAreaModel: analyzeAreaModel,
     parseAreaModelLines: parseAreaModelLines,
     buildAreaModelSvg: buildAreaModelSvg,
+    buildAreaModelTableDisclosure: buildAreaModelTableDisclosure,
     buildAreaModelFormLines: buildAreaModelFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

@@ -134,7 +134,7 @@
     var frameW = cell * 5;
     var w = pad * 2 + frames * frameW + (frames - 1) * gap;
     var h = pad * 2 + cell * 2;
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Ten-frame visual for ' + a + ' plus ' + b + '">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="Ten-frame visual for ' + a + ' plus ' + b + '">'];
     var idx = 0;
     for (var f = 0; f < frames; f++) {
       var ox = pad + f * (frameW + gap);
@@ -159,7 +159,7 @@
     var maxVal = isSub ? Math.max(10, a <= 20 ? 20 : a) : Math.max(10, a + b <= 20 ? 20 : a + b);
     var w = 220, h = 44, x0 = 12, x1 = w - 12, yLine = 30;
     var cue = 'Start at ' + a + ', jump ' + (isSub ? MINUS : '+') + b;
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Number-line jump strip: ' + escHtml(cue) + '">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="Number-line jump strip: ' + escHtml(cue) + '">'];
     out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="8.5" fill="#000000">' + escHtml(cue) + (isSub ? ' \u2190' : ' \u2192') + '</text>');
     out.push('<line x1="' + x0 + '" y1="' + yLine + '" x2="' + x1 + '" y2="' + yLine + '" stroke="#000000" stroke-width="1.4"/>');
     if (maxVal <= 20) {
@@ -197,7 +197,7 @@
     var step = 11, pad = 10;
     var w = pad * 2 + cCount * step;
     var h = pad * 2 + rCount * step;
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Array dot grid of ' + rows + ' rows by ' + cols + ' columns' + (splitAfterFive ? ' divided after row 5' : '') + '">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="Array dot grid of ' + rows + ' rows by ' + cols + ' columns' + (splitAfterFive ? ' divided after row 5' : '') + '">'];
     out.push('<rect x="' + (pad - 3) + '" y="' + (pad - 3) + '" width="' + (cCount * step + 6) + '" height="' + (rCount * step + 6) + '" fill="#ffffff" stroke="#808080" stroke-width="1" stroke-dasharray="2 2"/>');
     if (splitAfterFive) {
       var divider = pad + 5 * step;
@@ -219,7 +219,7 @@
     var startX = (w - rowW) / 2;
     var h = pad * 2 + boxH + 12;
     var label = 'Share ' + total + ' into ' + groups + ' equal groups';
-    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Equal groups workspace: ' + escHtml(label) + '">'];
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="Equal groups workspace: ' + escHtml(label) + '">'];
     out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="8" fill="#000000">' + escHtml(label) + '</text>');
     for (var g = 0; g < gShow; g++) {
       var bx = startX + g * (boxW + gap);
@@ -230,7 +230,7 @@
   }
   function svgPartWhole(label) {
     var w = 150, h = 38;
-    return '<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Strategy workspace">' +
+    return '<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" focusable="false" aria-label="Strategy workspace">' +
       '<rect x="2" y="2" width="146" height="16" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>' +
       '<rect x="2" y="20" width="72" height="16" fill="#ffffff" stroke="#808080" stroke-width="1"/>' +
       '<rect x="76" y="20" width="72" height="16" fill="#ffffff" stroke="#808080" stroke-width="1"/>' +
@@ -263,6 +263,223 @@
       return svgPartWhole(item.a + ' split by ' + item.b);
     }
     return svgPartWhole('Show your thinking');
+  }
+  function visualModelSpecFor(item) {
+    if (!item || item.hasEquals || item.a === null || item.b === null || !item.op) {
+      return {
+        kind: 'part-whole',
+        caption: 'Strategy workspace model',
+        summary: 'Part-whole strategy box for ' + (item && item.expr ? item.expr : 'this problem') + '.',
+        headers: ['Region', 'Contents'],
+        rows: [
+          ['Whole bar', (item && item.expr) ? item.expr : 'Show your thinking'],
+          ['Part 1', 'Blank workspace'],
+          ['Part 2', 'Blank workspace']
+        ]
+      };
+    }
+    if (item.op === 'add') {
+      if (item.a >= 0 && item.b >= 0 && item.a <= 10 && item.b <= 10 && item.a + item.b <= 20) {
+        var frames = (item.a + item.b) > 10 ? 2 : 1;
+        return {
+          kind: 'ten-frame',
+          caption: 'Ten-frame model for ' + item.expr,
+          summary: (frames === 2 ? 'Two ten-frames' : 'One ten-frame') + ' showing ' + item.a + ' solid dots and ' + item.b + ' open dots.',
+          headers: ['Part', 'Count'],
+          rows: [
+            ['Frames shown', String(frames)],
+            ['First addend (solid dots)', String(item.a)],
+            ['Second addend (open dots)', String(item.b)]
+          ]
+        };
+      }
+      return {
+        kind: 'number-line',
+        caption: 'Number line jump model for ' + item.expr,
+        summary: 'Start at ' + item.a + ' and jump forward +' + item.b + '.',
+        headers: ['Step', 'Value'],
+        rows: [
+          ['Start', String(item.a)],
+          ['Direction', 'Right (add)'],
+          ['Jump distance', '+' + item.b]
+        ]
+      };
+    }
+    if (item.op === 'sub') {
+      return {
+        kind: 'number-line',
+        caption: 'Number line jump model for ' + item.expr,
+        summary: 'Start at ' + item.a + ' and jump left ' + MINUS + item.b + '.',
+        headers: ['Step', 'Value'],
+        rows: [
+          ['Start', String(item.a)],
+          ['Direction', 'Left (subtract)'],
+          ['Jump distance', MINUS + item.b]
+        ]
+      };
+    }
+    if (item.op === 'mul') {
+      if (item.a >= 1 && item.a <= 10 && item.b >= 1 && item.b <= 10) {
+        return {
+          kind: 'area-model',
+          caption: 'Dot array model for ' + item.expr,
+          summary: 'Dot array with ' + item.a + ' equal rows and ' + item.b + ' dots in each row.',
+          headers: ['Dimension', 'Count'],
+          rows: [
+            ['Rows', String(item.a)],
+            ['Columns per row', String(item.b)]
+          ]
+        };
+      }
+      return {
+        kind: 'part-whole',
+        caption: 'Equal-groups model for ' + item.expr,
+        summary: item.a + ' equal groups of ' + item.b + '.',
+        headers: ['Feature', 'Value'],
+        rows: [
+          ['Number of groups', String(item.a)],
+          ['Size of each group', String(item.b)]
+        ]
+      };
+    }
+    if (item.op === 'div') {
+      return {
+        kind: 'groups',
+        caption: 'Equal-groups sharing model for ' + item.expr,
+        summary: 'Share ' + item.a + ' equally into ' + item.b + ' boxes.',
+        headers: ['Feature', 'Value'],
+        rows: [
+          ['Total to share', String(item.a)],
+          ['Equal group boxes', String(item.b)]
+        ]
+      };
+    }
+    return {
+      kind: 'part-whole',
+      caption: 'Strategy workspace model',
+      summary: 'Strategy workspace for ' + item.expr + '.',
+      headers: ['Feature', 'Value'],
+      rows: [['Expression', item.expr]]
+    };
+  }
+  function createVisualModelDisclosure(targetDoc, item, opts) {
+    var d = targetDoc || document;
+    var spec = visualModelSpecFor(item);
+    var renderer = typeof window === 'object' && window.AlloPacketMathRender;
+    if (renderer && typeof renderer.createVisualModelDisclosure === 'function') {
+      return renderer.createVisualModelDisclosure(d, spec, opts);
+    }
+    var o = opts || {};
+    var details = d.createElement('details');
+    details.className = 'math-model-table-disclosure';
+    details.setAttribute('data-model-kind', spec.kind);
+    if (o.open === true) details.open = true;
+    var sum = d.createElement('summary');
+    sum.textContent = o.summaryLabel || 'Show visual model as text and table';
+    details.appendChild(sum);
+    var body = d.createElement('div');
+    body.className = 'math-model-table-body';
+    var p = d.createElement('p');
+    p.className = 'math-model-text-summary';
+    p.textContent = spec.summary;
+    body.appendChild(p);
+    var tbl = d.createElement('table');
+    tbl.className = 'math-model-data-table';
+    var cap = d.createElement('caption');
+    cap.textContent = spec.caption;
+    tbl.appendChild(cap);
+    var thead = d.createElement('thead');
+    var htr = d.createElement('tr');
+    spec.headers.forEach(function (h) {
+      var th = d.createElement('th');
+      th.setAttribute('scope', 'col');
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+    var tbody = d.createElement('tbody');
+    spec.rows.forEach(function (r) {
+      var tr = d.createElement('tr');
+      r.forEach(function (v, idx) {
+        var cell = d.createElement(idx === 0 ? 'th' : 'td');
+        if (idx === 0) cell.setAttribute('scope', 'row');
+        cell.textContent = v;
+        tr.appendChild(cell);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    body.appendChild(tbl);
+    details.appendChild(body);
+    return details;
+  }
+  function visualModelDisclosureHtml(item, opts) {
+    var spec = visualModelSpecFor(item);
+    var renderer = typeof window === 'object' && window.AlloPacketMathRender;
+    if (renderer && typeof renderer.visualModelDisclosureHtml === 'function') {
+      return renderer.visualModelDisclosureHtml(spec, opts);
+    }
+    var label = escHtml((opts && opts.summaryLabel) || 'Show visual model as text and table');
+    var out = ['<details class="math-model-table-disclosure" data-model-kind="' + escHtml(spec.kind) + '"><summary>' + label + '</summary><div class="math-model-table-body">'];
+    out.push('<p class="math-model-text-summary">' + escHtml(spec.summary) + '</p>');
+    out.push('<table class="math-model-data-table"><caption>' + escHtml(spec.caption) + '</caption><thead><tr>');
+    for (var h = 0; h < spec.headers.length; h++) out.push('<th scope="col">' + escHtml(spec.headers[h]) + '</th>');
+    out.push('</tr></thead><tbody>');
+    for (var r = 0; r < spec.rows.length; r++) {
+      out.push('<tr>');
+      for (var c = 0; c < spec.rows[r].length; c++) {
+        out.push(c === 0 ? '<th scope="row">' + escHtml(spec.rows[r][c]) + '</th>' : '<td>' + escHtml(spec.rows[r][c]) + '</td>');
+      }
+      out.push('</tr>');
+    }
+    out.push('</tbody></table></div></details>');
+    return out.join('');
+  }
+  function renderFactMath(container, expr, opts) {
+    if (!container) return null;
+    var renderer = typeof window === 'object' && window.AlloPacketMathRender;
+    if (renderer && typeof renderer.renderMathInto === 'function') {
+      return renderer.renderMathInto(container, expr, opts);
+    }
+    var targetDoc = (opts && opts.doc) || container.ownerDocument || document;
+    var ns = ['http:', '', 'www.w3.org', '1998', 'Math', 'MathML'].join('/');
+    var math = targetDoc.createElementNS(ns, 'math');
+    math.setAttribute('xmlns', ns);
+    math.setAttribute('display', (opts && (opts.display === 'block' || opts.displayMode)) ? 'block' : 'inline');
+    var mtext = targetDoc.createElementNS(ns, 'mtext');
+    mtext.textContent = String(expr == null ? '' : expr);
+    math.appendChild(mtext);
+    container.replaceChildren(math);
+    return math;
+  }
+  function createMathMLElement(targetDoc, expr, opts) {
+    var renderer = typeof window === 'object' && window.AlloPacketMathRender;
+    if (renderer && typeof renderer.createMathMLElement === 'function') {
+      return renderer.createMathMLElement(expr, Object.assign({}, opts || {}, { doc: targetDoc || document }));
+    }
+    var d = targetDoc || document;
+    var ns = ['http:', '', 'www.w3.org', '1998', 'Math', 'MathML'].join('/');
+    var math = d.createElementNS(ns, 'math');
+    math.setAttribute('xmlns', ns);
+    math.setAttribute('display', (opts && (opts.display === 'block' || opts.displayMode)) ? 'block' : 'inline');
+    var mtext = d.createElementNS(ns, 'mtext');
+    mtext.textContent = String(expr == null ? '' : expr);
+    math.appendChild(mtext);
+    return math;
+  }
+  function toSpokenMath(expr) {
+    var renderer = typeof window === 'object' && window.AlloPacketMathRender;
+    if (renderer && typeof renderer.toSpokenMath === 'function') {
+      return renderer.toSpokenMath(expr);
+    }
+    return String(expr == null ? '' : expr)
+      .replace(/\+/g, ' plus ')
+      .replace(/[\u2212-]/g, ' minus ')
+      .replace(/[\u00d7*xX]/g, ' times ')
+      .replace(/[\u00f7/]/g, ' divided by ')
+      .replace(/=/g, ' equals ')
+      .replace(/\s+/g, ' ').trim();
   }
   var SVG_XMLNS = 'http:' + '/' + '/www.w3.org/2000/svg';
   var WS_DENSITY = {
@@ -677,6 +894,13 @@
       '.ws-card-top-vertical .ws-num { align-self: flex-start; font-size: ' + den.metaSize + '; }',
       '.ws-aid { margin: 6px 0 8px; }',
       '.aid-svg { display: block; max-width: 100%; height: auto; }',
+      '.math-model-table-disclosure { margin-top: 6px; border: 1px solid #808080; padding: 4px 6px; background: #ffffff; color: #000000; font-size: 11px; }',
+      '.math-model-table-disclosure summary { cursor: pointer; font-weight: 700; color: #000000; }',
+      '.math-model-table-body { margin-top: 4px; }',
+      '.math-model-text-summary { margin: 0 0 4px; color: #000000; }',
+      '.math-model-data-table { width: 100%; border-collapse: collapse; font-size: 11px; color: #000000; }',
+      '.math-model-data-table caption { text-align: left; font-weight: 700; margin-bottom: 2px; }',
+      '.math-model-data-table th, .math-model-data-table td { border: 1px solid #808080; padding: 2px 4px; text-align: left; }',
       '.ws-work { min-height: ' + den.workMinH + '; border: 1px dashed #808080; padding: 4px 6px; font-size: 11px; color: #000000; }',
       'section.answer-key { break-before: page; page-break-before: always; padding-top: 4px; }',
       '.ak-head { border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 12px; }',
@@ -761,7 +985,7 @@
           var promptHtml = it.hasEquals ? escHtml(it.expr) : (escHtml(it.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
           body.push('<div class="ws-card-top"><span class="ws-num">' + (s + 1) + '.</span><span class="ws-expr">' + promptHtml + '</span></div>');
         }
-        body.push('<div class="ws-aid">' + strategyAidFor(it) + '</div>');
+        body.push('<div class="ws-aid">' + strategyAidFor(it) + visualModelDisclosureHtml(it) + '</div>');
         body.push('<div class="ws-work">Workspace</div>');
         body.push('</article>');
       }
@@ -806,6 +1030,12 @@
     buildMathWorksheetHtml: buildMathWorksheetHtml,
     strategyAidFor: strategyAidFor,
     strategyAidSvgDataUri: strategyAidSvgDataUri,
+    visualModelSpecFor: visualModelSpecFor,
+    createVisualModelDisclosure: createVisualModelDisclosure,
+    visualModelDisclosureHtml: visualModelDisclosureHtml,
+    createMathMLElement: createMathMLElement,
+    renderFactMath: renderFactMath,
+    toSpokenMath: toSpokenMath,
     shuffleFactsForForm: shuffleFactsForForm,
     workedExamplesForMathFacts: workedExamplesForMathFacts
   };
@@ -2685,6 +2915,130 @@
       problem('The Word file could not be made (' + said(error) + ').');
     });
   }
+  function mathStudentFactsFromBuilt(orderedFacts) {
+    return (Array.isArray(orderedFacts) ? orderedFacts : []).map(function (raw) {
+      var norm = normalizeWorksheetFact(raw);
+      if (!norm) return null;
+      return {
+        a: norm.a,
+        b: norm.b,
+        op: norm.op,
+        expr: norm.expr,
+        hasEquals: norm.hasEquals
+      };
+    }).filter(Boolean);
+  }
+  function saveMathTviCopy(format) {
+    var status = $('math-tvi-status');
+    if (status && status.getAttribute('aria-busy') === 'true') return;
+    if (!built) {
+      if (status) status.textContent = 'Build the practice file first.';
+      return;
+    }
+    var snap = built;
+    var large = format === 'large';
+    if (status) {
+      status.setAttribute('aria-busy', 'true');
+      status.textContent = 'Preparing the worksheet\u2026';
+    }
+    var opts, orderedFacts, studentFacts;
+    try {
+      opts = mathWorksheetOpts();
+      orderedFacts = shuffleFactsForForm(worksheetFactsFromBuilt(), opts.form, snap.title);
+      studentFacts = mathStudentFactsFromBuilt(orderedFacts);
+    } catch (error) {
+      if (status) {
+        status.textContent = 'Could not make the worksheet. ' + said(error);
+        status.removeAttribute('aria-busy');
+      }
+      return;
+    }
+    Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
+      var zipMod = mods[0], docxMod = mods[1];
+      var slug = snap.slug || snap.plain.replace(/\.html$/i, '') || 'math-practice';
+      var subtitle = opts.form !== 'A' ? ('Form ' + opts.form) : '';
+      var directions = 'Write the answer to each math fact.';
+      var filename, started;
+      if (format === 'text') {
+        filename = slug + '-braille-prep.txt';
+        var txt = docxMod.exportBraillePrepText({
+          title: snap.title,
+          subtitle: subtitle,
+          directions: directions,
+          facts: studentFacts
+        });
+        started = docxMod.downloadText(txt, filename, window, doc);
+      } else {
+        var density = large ? 'largePrintAPH' : 'braillePrep';
+        filename = slug + (large ? '-large-print.docx' : '-braille-prep.docx');
+        var model = {
+          title: snap.title,
+          subtitle: subtitle,
+          directions: directions,
+          layout: 'horizontal',
+          density: density,
+          pageSize: opts.pageSize,
+          scaffolded: false,
+          facts: studentFacts,
+          answerKeyOn: false,
+          answerKey: false,
+          selfReflection: false
+        };
+        var result = docxMod.buildMathWorksheetDocx(model, {
+          zip: zipMod,
+          density: density,
+          answerKeyOn: false,
+          answerKey: false,
+          selfReflection: false,
+          filename: filename
+        });
+        filename = result.filename;
+        started = docxMod.downloadDocx(result, window, doc);
+      }
+      if (!started) throw new Error('This browser could not start the download. Try another browser.');
+      if (status) status.textContent = 'Download started for ' + filename + '.';
+      announce('Download started for ' + filename + '.');
+    }).catch(function (error) {
+      if (status) status.textContent = 'Could not make the worksheet. ' + said(error);
+    }).then(function () {
+      if (status) status.removeAttribute('aria-busy');
+    });
+  }
+  function mountMathTviExports() {
+    if ($('math-tvi-exports')) return;
+    var fold = $('paper-choices');
+    var host = fold && fold.querySelector('.more-body');
+    if (!host) return;
+    var sec = el('section', 'field');
+    sec.id = 'math-tvi-exports';
+    sec.setAttribute('aria-labelledby', 'math-accessible-copies');
+    var h = el('h3', '', 'Student copies for large print or braille preparation');
+    h.id = 'math-accessible-copies';
+    var hint = el('p', 'hint', 'These files contain the selected math facts only. The answer key and teacher notes stay in the teacher worksheet. Ask a teacher of students with visual impairments to review the linear files before braille transcription.');
+    var row = el('div', 'actions');
+    [
+      ['large', 'APH Large Print \u00b7 20 pt (.docx)'],
+      ['braille', 'Braille-Prep Linear (.docx)'],
+      ['text', 'Braille-Prep Linear (.txt)']
+    ].forEach(function (pair) {
+      var b = el('button', 'btn btn-small', pair[1]);
+      b.type = 'button';
+      b.setAttribute('data-tvi-copy', pair[0]);
+      b.addEventListener('click', function () { saveMathTviCopy(pair[0]); });
+      row.appendChild(b);
+    });
+    var st = el('p', 'actions-note');
+    st.id = 'math-tvi-status';
+    st.setAttribute('role', 'status');
+    st.setAttribute('aria-atomic', 'true');
+    sec.appendChild(h);
+    sec.appendChild(hint);
+    sec.appendChild(row);
+    sec.appendChild(st);
+    var anchor = $('print-note');
+    if (anchor && anchor.parentNode === host) host.insertBefore(sec, anchor);
+    else host.appendChild(sec);
+  }
   function downloadBundle() {
     if (!built || !built.html) return;
     var snap = built;
@@ -3683,6 +4037,7 @@
     if ($('view-di-script')) $('view-di-script').addEventListener('click', openMathRoutineModal);
     if ($('download-routine')) $('download-routine').addEventListener('click', downloadRoutine);
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadDocx);
+    mountMathTviExports();
     if ($('download-bundle')) $('download-bundle').addEventListener('click', downloadBundle);
     if ($('math-preset-save')) $('math-preset-save').addEventListener('click', savePreset);
     if ($('math-preset-select')) $('math-preset-select').addEventListener('change', function () { applyPreset(this.value); });

@@ -457,7 +457,9 @@
         return true;
       }
       if (turn.audioUrl) {
+        const token = playbackToken;
         const played = await playAudioUrl(turn.audioUrl, slow);
+        if (token !== playbackToken) return false;
         if (played) return true;
       }
       if (typeof cfg.speakFallback === 'function') {
@@ -556,10 +558,13 @@
       }
     });
     const playAllBtn = mkBtn(doc, 'Play Alternating Conversation', () => handlePlayConversation(), { className: 'primary' });
-    const stopAllBtn = mkBtn(doc, 'Stop Playback', () => {
+    function stopPlayback() {
       playbackToken += 1;
       isPlayingConversation = false;
       stopActiveAudio();
+    }
+    const stopAllBtn = mkBtn(doc, 'Stop Playback', () => {
+      stopPlayback();
       setStatus('Playback stopped.');
       renderPlaybackList(-1);
     });
@@ -846,6 +851,7 @@
     return {
       cleanup,
       reset,
+      stopPlayback,
       destroy: () => cleanup({ destroy: true }),
       selectTurn(idx) {
         if (Number.isInteger(idx) && idx >= 0 && idx < turns.length) {
@@ -2353,10 +2359,12 @@
 
     const bar = mk(doc, 'aside', null, 'pae-mobile-audio-bar');
     bar.setAttribute('aria-label', 'Active audio controls');
+    bar.setAttribute('lang', 'en');
     bar.hidden = true;
 
     const meta = mk(doc, 'div', null, 'pae-mobile-audio-meta');
     const titleEl = mk(doc, 'span', currentTitle, 'pae-mobile-audio-title');
+    titleEl.setAttribute('dir', 'auto');
     const stateEl = mk(doc, 'span', 'Paused', 'pae-mobile-audio-state');
     stateEl.setAttribute('role', 'status');
     stateEl.setAttribute('aria-live', 'polite');
@@ -2392,7 +2400,9 @@
       }
     }
 
-    function show(title, isPlaying) {
+    function show(title, isPlaying, language = 'en') {
+      // The spoken phrase and the surrounding controls can use different scripts.
+      titleEl.setAttribute('lang', language || 'en');
       active = true;
       if (title) currentTitle = String(title);
       playing = isPlaying !== false;

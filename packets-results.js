@@ -494,8 +494,10 @@
             return (d.isCorrect ? '✓ ' : '') + d.response + ' (' + d.count + ', ' + d.pct + '%)';
           }).join(' · ')
         : 'No responses';
+      var numTh = el('th', 'num', String(it.n));
+      numTh.scope = 'row';
       add(tr,
-        el('td', 'num', String(it.n)),
+        numTh,
         el('td', '', it.prompt),
         el('td', '', it.standard || '—'),
         el('td', 'num', pText),
@@ -1002,6 +1004,7 @@
       activeReadPromise = null;
     }
     finishDrop(drop);
+    setInlineActionStatus('samples', 'Loaded ' + drop.read + ' sample result files.');
   }
 
   // Built-in 15-student synthetic PPS standards mastery cohort (STU-01..STU-15, zero PII)
@@ -2498,6 +2501,24 @@
     });
     return out;
   }
+  function setInlineActionStatus(btnOrId, msg) {
+    var btn = typeof btnOrId === 'string' ? $(btnOrId) : btnOrId;
+    var id = typeof btnOrId === 'string' ? btnOrId : (btn && btn.id ? btn.id : '');
+    var slot = id ? doc.querySelector('[data-inline-status-for="' + id + '"]') : null;
+    if (!slot && btn && btn.nextElementSibling && btn.nextElementSibling.classList && btn.nextElementSibling.classList.contains('inline-action-status')) {
+      slot = btn.nextElementSibling;
+    }
+    if (!slot && btn && btn.parentNode) {
+      slot = el('span', 'inline-action-status', '');
+      slot.setAttribute('role', 'status');
+      slot.setAttribute('aria-live', 'polite');
+      if (id) slot.setAttribute('data-inline-status-for', id);
+      btn.parentNode.insertBefore(slot, btn.nextSibling);
+    }
+    if (slot) slot.textContent = String(msg || '');
+    return slot;
+  }
+
   // A box a table scrolls in, with a cue that shows when the table is wider than the box (2026-11-13).
   // measureCues() says which boxes are wider, once they are on the page.
   function scrollBox(extra) {
@@ -2574,14 +2595,17 @@
     var last = pts[pts.length - 1];
     var delta = last.pct - pts[0].pct;
     var color = delta > 0 ? '#15803d' : (delta < 0 ? '#b91c1c' : '#475569');
+    var sparkSummary = (bucket.label || 'Skill') + ' trend: ' + label + ' (' + pts.length + ' observations, from ' + pts[0].pct + '% to ' + last.pct + '%, change ' + (delta > 0 ? '+' : '') + delta + ' percentage points)';
     var chart = svg('svg', {
       viewBox: '0 0 ' + W + ' ' + H,
       width: String(W),
       height: String(H),
       role: 'img',
-      'aria-label': (bucket.label || 'Skill') + ' trend: ' + label,
+      'aria-label': sparkSummary,
       'data-bucket-sparkline': '1',
     });
+    add(chart, svg('title', {}, (bucket.label || 'Skill') + ' trend sparkline'));
+    add(chart, svg('desc', {}, sparkSummary));
     add(chart, svg('polyline', {
       points: coords.join(' '),
       fill: 'none',
@@ -2618,14 +2642,17 @@
       var textOut = lines.join('\n');
       var finishCopy = function () {
         btn.textContent = 'Copied brief';
+        setInlineActionStatus(btn, 'Copied ' + scope + ' huddle brief.');
         say('Copied ' + scope + ' huddle brief.');
         window.setTimeout(function () { btn.textContent = 'Copy Class Huddle Brief'; }, 2000);
       };
       if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(textOut).then(finishCopy).catch(function () {
+          setInlineActionStatus(btn, 'Could not copy automatically. Use CSV or MTSS Brief download.');
           say('Could not copy automatically. Use the CSV or MTSS Brief download instead.');
         });
       } else {
+        setInlineActionStatus(btn, 'Clipboard unavailable. Use CSV or MTSS Brief download.');
         say('Clipboard unavailable in this browser. Use the CSV or MTSS Brief download instead.');
       }
     });
@@ -3533,16 +3560,22 @@
       huddleFold.setAttribute('data-group-di-huddle-card', '1');
       add(huddleFold, el('summary', '', 'Preview small-group DI stations (' + huddleRep.stations.length + (huddleRep.stations.length === 1 ? ' station' : ' stations') + ')'));
       var hTbl = el('table', 'plain-table');
+      add(hTbl, el('caption', 'sr-only', 'Small-group Direct Instruction stations preview'));
       var hThead = el('thead', '');
       var hHeadRow = el('tr', '');
-      ['Station', 'Students', 'Targets', 'Action'].forEach(function (col) { add(hHeadRow, el('th', '', col)); });
+      ['Station', 'Students', 'Targets', 'Action'].forEach(function (col) {
+        var hTh = el('th', '', col);
+        hTh.scope = 'col';
+        add(hHeadRow, hTh);
+      });
       add(hThead, hHeadRow);
       add(hTbl, hThead);
       var hTbody = el('tbody', '');
       huddleRep.stations.forEach(function (st) {
         var tr = el('tr', '');
         tr.setAttribute('data-huddle-preview-station', st.key || '');
-        var tdTitle = el('td', '');
+        var tdTitle = el('th', '');
+        tdTitle.scope = 'row';
         add(tdTitle, el('strong', '', st.domain + ': '), doc.createTextNode(st.title || ''));
         var tdStudents = el('td', '', (st.students || []).join(', '));
         var tdTargets = el('td', '', (st.items || []).slice(0, 5).join(', ') || st.cue || '');
@@ -3618,7 +3651,9 @@
         add(hTbody, tr);
       });
       add(hTbl, hTbody);
-      add(huddleFold, hTbl);
+      var hScroll = scrollBox();
+      hScroll.setAttribute('aria-label', 'Small-group Direct Instruction stations');
+      add(huddleFold, add(hScroll, hTbl));
       add(host, huddleFold);
     }
   }
@@ -4159,6 +4194,7 @@
     host.appendChild(kpiRow);
 
     var table = el('table', 'data rap-table');
+    add(table, el('caption', 'sr-only', 'Reading Pathway weekly usage and action plan'));
     var thead = el('thead');
     var hRow = el('tr');
     ['Student', 'Step', 'Weekly Usage', 'Word Study · Grammar · Comp', 'Action Plan'].forEach(function (lbl) {
@@ -6617,9 +6653,11 @@
           say('Cleared student search.');
           try { input.focus(); } catch (_) {}
         });
-        var countSpan = el('span', 'group-filter-count', '');
+        var countSpan = el('span', 'group-filter-count inline-action-status', '');
         countSpan.id = 'group-filter-count';
         countSpan.setAttribute('role', 'status');
+        countSpan.setAttribute('aria-live', 'polite');
+        countSpan.setAttribute('data-inline-status-for', 'group-search');
         add(bar, lab, input, clearSearchBtn, countSpan);
         viewGroup.insertBefore(bar, groupTable);
       } else if (existing && $('group-search')) {
@@ -8481,8 +8519,10 @@
             var chartWrap = el('div', 'help-chart-wrap');
             var W = 440, H = 160, padL = 38, padR = 38, padT = 18, padB = 28;
             var plotW = W - padL - padR, plotH = H - padT - padB;
-            var chart = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': sk.name + ' over time: percent right with no help and average help level' });
+            var helpDesc = sk.series.map(function (pt) { return (pt.date || 'session') + ': ' + pt.pctNoHelp + '% right with no help, avg help ' + pt.avgHelpLevel; }).join('; ');
+            var chart = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': sk.name + ' over time: ' + helpDesc });
             add(chart, svg('title', {}, sk.name + ' over time'));
+            add(chart, svg('desc', {}, helpDesc));
             add(chart, svg('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: 'currentColor', 'stroke-opacity': '0.35' }));
             var xFor = function (idx) { return padL + (sk.series.length === 1 ? plotW / 2 : (idx / (sk.series.length - 1)) * plotW); };
             var yPct = function (pct) { return padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH; };
@@ -8541,8 +8581,10 @@
             var cw = el('div', 'help-chart-wrap');
             var W = 440, H = 160, padL = 38, padR = 38, padT = 18, padB = 28;
             var plotW = W - padL - padR, plotH = H - padT - padB;
-            var ch = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': sk.name + ' comprehension over time' });
+            var compDesc = sk.series.map(function (pt) { return (pt.date || 'session') + ': ' + pt.pctNoHelp + '% right with no help, avg help ' + pt.avgHelpLevel; }).join('; ');
+            var ch = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': sk.name + ' comprehension over time: ' + compDesc });
             add(ch, svg('title', {}, sk.name + ' comprehension over time'));
+            add(ch, svg('desc', {}, compDesc));
             add(ch, svg('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT + plotH, stroke: 'currentColor', 'stroke-opacity': '0.35' }));
             var xF = function (idx) { return padL + (sk.series.length === 1 ? plotW / 2 : (idx / (sk.series.length - 1)) * plotW); };
             var yP = function (pct) { return padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH; };
@@ -10071,16 +10113,22 @@
       lFocusFold.setAttribute('data-learner-di-card', '1');
       add(lFocusFold, el('summary', '', 'Preview 1-on-1 DI focus areas (' + learnerHuddle.stations.length + (learnerHuddle.stations.length === 1 ? ' focus' : ' focuses') + ')'));
       var lTbl = el('table', 'plain-table');
+      add(lTbl, el('caption', 'sr-only', '1-on-1 Direct Instruction focus areas preview'));
       var lThead = el('thead', '');
       var lHeadRow = el('tr', '');
-      ['Focus area', 'Targets', 'Teaching cue', 'Action'].forEach(function (col) { add(lHeadRow, el('th', '', col)); });
+      ['Focus area', 'Targets', 'Teaching cue', 'Action'].forEach(function (col) {
+        var lTh = el('th', '', col);
+        lTh.scope = 'col';
+        add(lHeadRow, lTh);
+      });
       add(lThead, lHeadRow);
       add(lTbl, lThead);
       var lTbody = el('tbody', '');
       learnerHuddle.stations.forEach(function (st) {
         var tr = el('tr', '');
         tr.setAttribute('data-learner-preview-station', st.key || '');
-        var tdTitle = el('td', '');
+        var tdTitle = el('th', '');
+        tdTitle.scope = 'row';
         add(tdTitle, el('strong', '', st.domain + ': '), doc.createTextNode(st.title || ''));
         var tdTargets = el('td', '', (st.items || []).slice(0, 6).join(', ') || '\u2014');
         var tdCue = el('td', '', st.cue || '');
@@ -10149,7 +10197,9 @@
         add(lTbody, tr);
       });
       add(lTbl, lTbody);
-      add(lFocusFold, lTbl);
+      var lScroll = scrollBox();
+      lScroll.setAttribute('aria-label', '1-on-1 Direct Instruction focus areas');
+      add(lFocusFold, add(lScroll, lTbl));
       add(body, lFocusFold);
     }
     add(body, buildProgressSummaryNode(learner));
@@ -10377,6 +10427,7 @@
         ? ('Saved ' + name + ': ' + count(rows.length, 'row') + ' across ' + targetLearners.length + ' of ' + model.learners.length + ' filtered students.')
         : ('Saved ' + name + ': ' + count(rows.length, 'row') + ', one for each result.');
       setText('take-said', msg);
+      setInlineActionStatus('save-csv', msg);
     }
   }
   function saveInfiniteCampusCsv() {
@@ -10384,6 +10435,7 @@
     if (activeFilterZeroMatch()) {
       var noneMsg = 'No students match the current filter. Clear or adjust the filter to save.';
       setText('take-said', noneMsg);
+      setInlineActionStatus('save-ic-csv', noneMsg);
       say(noneMsg);
       return;
     }
@@ -10395,6 +10447,7 @@
     if (saveFile(name, csvText, 'text/csv;charset=utf-8')) {
       var msg = 'Saved ' + name + ' (Infinite Campus gradebook CSV for ' + count(targetLearners.length, 'student') + ', pseudonym codes only).';
       setText('take-said', msg);
+      setInlineActionStatus('save-ic-csv', msg);
       say(msg);
     }
   }
@@ -10548,6 +10601,7 @@
         : count(targetLearners.length, 'student');
       var msg = 'Saved ' + name + ': ' + scopeDesc + ' with UDL pathways and supports.';
       setText('take-said', msg);
+      setInlineActionStatus('save-udl-csv', msg);
       say(msg);
       return name;
     }
@@ -10594,6 +10648,7 @@
     show('results-verify', true);
     if ($('include-return-list')) $('include-return-list').checked = false;
     setText('take-said', 'Download requested for ' + name + '. Check the file before clearing this page.');
+    setInlineActionStatus('save-bundle', 'Download requested for ' + name + '.');
     return true;
   }
   async function verifyResultsFile() {
@@ -12837,25 +12892,46 @@
     syncLearnerControls();
     $('print-group').addEventListener('click', function () { printView('group'); });
     $('print-learner').addEventListener('click', function () { printView('learner'); });
-    if ($('copy-summary')) $('copy-summary').addEventListener('click', copyStudentSummary);
+    if ($('copy-summary')) $('copy-summary').addEventListener('click', function () {
+      copyStudentSummary();
+      var ts = $('take-said') ? $('take-said').textContent : '';
+      if (ts) setInlineActionStatus('copy-summary', ts);
+    });
     $('save-csv').addEventListener('click', saveSummary);
     if ($('save-ic-csv')) $('save-ic-csv').addEventListener('click', saveInfiniteCampusCsv);
     if ($('save-udl-csv')) $('save-udl-csv').addEventListener('click', saveUdlCsv);
     function requestResultsDownload() {
       if ($('lock-bundle') && $('lock-bundle').checked) {
         saveLockedBundle().then(function (name) {
-          if (name) { endNudge(); say($('take-said').textContent); }
-        }).catch(function () { setText('take-said', 'Could not lock the file. Keep the page open and retry. No unprotected copy was downloaded.'); });
+          if (name) { endNudge(); setInlineActionStatus('save-bundle', $('take-said').textContent); say($('take-said').textContent); }
+        }).catch(function () {
+          var lockErr = 'Could not lock the file. Keep the page open and retry. No unprotected copy was downloaded.';
+          setText('take-said', lockErr);
+          setInlineActionStatus('save-bundle', lockErr);
+        });
         return;
       }
-      if (saveBundle()) { endNudge(); say($('take-said').textContent); }
+      if (saveBundle()) { endNudge(); setInlineActionStatus('save-bundle', $('take-said').textContent); say($('take-said').textContent); }
     }
     $('save-bundle').addEventListener('click', requestResultsDownload);
     if ($('results-verify-file')) $('results-verify-file').addEventListener('change', verifyResultsFile);
-    if ($('export-mtss')) $('export-mtss').addEventListener('click', exportMtssTriage);
-    if ($('export-docx')) $('export-docx').addEventListener('click', function () { exportProgressDocx(); });
-    if ($('export-student-docx')) $('export-student-docx').addEventListener('click', function () { exportStudentConferenceDocx(); });
-    if ($('export-all-student-docx')) $('export-all-student-docx').addEventListener('click', function () { exportAllStudentConferenceZip(); });
+    if ($('export-mtss')) $('export-mtss').addEventListener('click', function () {
+      exportMtssTriage();
+      var ts = $('take-said') ? $('take-said').textContent : '';
+      if (ts) setInlineActionStatus('export-mtss', ts);
+    });
+    if ($('export-docx')) $('export-docx').addEventListener('click', function () {
+      exportProgressDocx();
+      setInlineActionStatus('export-docx', ($('take-said') && $('take-said').textContent) || 'Preparing Word progress report (.docx)...');
+    });
+    if ($('export-student-docx')) $('export-student-docx').addEventListener('click', function () {
+      exportStudentConferenceDocx();
+      setInlineActionStatus('export-student-docx', ($('take-said') && $('take-said').textContent) || 'Preparing student conference sheet (.docx)...');
+    });
+    if ($('export-all-student-docx')) $('export-all-student-docx').addEventListener('click', function () {
+      exportAllStudentConferenceZip();
+      setInlineActionStatus('export-all-student-docx', ($('take-said') && $('take-said').textContent) || 'Preparing all student conference sheets (.zip)...');
+    });
     if ($('send-csv-drive')) $('send-csv-drive').addEventListener('click', handoffSummaryCsvToDrive);
     if ($('send-docx-drive')) $('send-docx-drive').addEventListener('click', handoffDocxToDrive);
     if ($('language-goals-fold')) $('language-goals-fold').addEventListener('toggle', function () {

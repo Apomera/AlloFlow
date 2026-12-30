@@ -175,7 +175,13 @@ describe('Upgrade #2 — Sticky Mobile Audio Bar Controller', () => {
     cleanups.push(() => bar.destroy());
 
     expect(bar.element.hidden).toBe(true);
+    bar.show('مفتوح', true, 'ar');
+    const title = bar.element.querySelector('.pae-mobile-audio-title');
+    expect(title.dir).toBe('auto');
+    expect(title.lang).toBe('ar');
+    expect(bar.element.lang).toBe('en');
     bar.show('Clinic Roleplay — Turn 1', true);
+    expect(title.lang).toBe('en');
     expect(bar.element.hidden).toBe(false);
     expect(doc.body.classList.contains('pae-audio-bar-active')).toBe(true);
 

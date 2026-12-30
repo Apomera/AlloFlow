@@ -288,6 +288,7 @@
   let cnaTimedExam = null;
   let cdlTimedExam = null;
   let guidedCtrl = null;
+  let waitlist = null;
 
   function todayIso() {
     return new Date().toISOString().slice(0, 10);
@@ -402,6 +403,7 @@
         guidedCtrl.setLanguage(uiLang);
       }
     }
+    if (!opts.quickStart) waitlist?.setLanguage(uiLang);
     updateSaveButtonLabels();
   }
 
@@ -488,6 +490,8 @@
       'ul{padding-left:1.3rem}li{margin:.3rem 0}pre.draft{white-space:pre-wrap;font:inherit;margin:0}.badge{display:inline-block;padding:.2rem .65rem;border-radius:999px;background:#e9f6f2;color:#005f59;font-weight:700;border:1px solid #005f59}' +
       '.cert{border:4px double #005f59;border-radius:1rem;padding:2rem;text-align:center;background:#fbfefd}.cert h1{font-size:1.9rem}.cert .code{font-size:1.45rem;font-weight:700;margin:.9rem 0;color:#162f39}' +
       'table{width:100%;border-collapse:collapse;margin:.6rem 0}th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid #cbdad9;font-size:.95rem}' +
+      '.cert-hours{font-size:1.15rem;margin-top:1rem}.cert-list{text-align:left}.cert-info{margin-top:.85rem}.exam-score{font-size:1.2rem}.pb-rtl{text-align:right}.tvm-sign{margin-top:1rem}' +
+      '.qr-pair{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;margin:1rem 0}.qr-border{padding:.5rem;border:1px solid #cbdad9;border-radius:.6rem;background:#fff}' +
       '@media print{body{margin:0;max-width:none}.no-print{display:none}}';
     const openStyle = '<' + 'style>';
     const closeStyle = '<' + '/style>';
@@ -1449,9 +1453,9 @@
       '<p>This certificate recognizes dedicated self-paced study by learner code:</p>' +
       '<p class="code">' + escHtml(code) + '</p>' +
       '<p><span class="badge">' + escHtml(tier) + '</span></p>' +
-      '<p style="font-size:1.15rem;margin-top:1rem"><strong>' + escHtml(hrs) + ' total study hours</strong> (' + mins + ' minutes logged)</p>' +
+      '<p class="cert-hours"><strong>' + escHtml(hrs) + ' total study hours</strong> (' + mins + ' minutes logged)</p>' +
       '<p class="meta">Issued: ' + escHtml(todayIso()) + '</p>' +
-      '<div class="box" style="text-align:left"><strong>Tracks &amp; Labs Practiced</strong><ul>' + tracksList + '</ul></div>' +
+      '<div class="box cert-list"><strong>Tracks &amp; Labs Practiced</strong><ul>' + tracksList + '</ul></div>' +
       '<p class="meta">Informal study-hour recognition generated offline with zero scripts and zero personal information. Official WIOA/NRS attendance verification is maintained by Portland Adult Education staff.</p>' +
       '</div>';
     downloadZeroScriptHtml('PAE-Milestone-Certificate-' + todayIso() + '.html', 'PAE Learning Lab Milestone Certificate', body);
@@ -1592,9 +1596,9 @@
       '<p>This Practice Mastery Certificate recognizes completion of:</p>' +
       '<p class="code">' + escHtml(mod.certificateTitle || mod.title) + '</p>' +
       '<p><span class="badge">' + escHtml(mod.northstarStandard || mod.northstarArea) + ' · ' + escHtml(String(mod.tvmHours || 1.5)) + ' hrs WIOA TVM</span></p>' +
-      '<p style="margin-top:.85rem">Learner Code: <strong>' + escHtml(code) + '</strong> · Date: <strong>' + escHtml(todayIso()) + '</strong></p>' +
+      '<p class="cert-info">Learner Code: <strong>' + escHtml(code) + '</strong> · Date: <strong>' + escHtml(todayIso()) + '</strong></p>' +
       '<p>Practice Mastery Check: <strong>' + escHtml(scoreLine) + '</strong></p>' +
-      '<div class="box" style="text-align:left"><strong>Verified Practice Skills Checklist</strong><ul>' + checksHtml + '</ul></div>' +
+      '<div class="box cert-list"><strong>Verified Practice Skills Checklist</strong><ul>' + checksHtml + '</ul></div>' +
       '<p class="meta"><strong>Disclaimer:</strong> Practice Mastery Certificate — Official proctored Northstar Digital Literacy Certificates are issued by authorized PAE proctors.</p>' +
       '<p class="meta">Generated 100% offline with zero scripts and zero personal data stored.</p>' +
       '</div>';
@@ -1775,6 +1779,7 @@
     $('milestone-msg').textContent = reached10
       ? 'Congratulations on crossing the 10-hour PAE Learning Lab milestone! Export your WIOA proxy-hour CSV or print your Milestone Certificate.'
       : 'Log ' + (600 - mins) + ' more minutes (' + ((600 - mins) / 60).toFixed(1) + ' hrs) to celebrate your 10-hour Learning Lab milestone.';
+    waitlist?.refreshReceipt();
     const tbody = $('hours-tbody');
     tbody.replaceChildren();
     if (!studyLog.length) {
@@ -1939,7 +1944,7 @@
     }
     refreshVoice();
     view('lesson', 'prompt');
-    if (round.oral && $('auto').checked) speak(item.prompt);
+    if (round.oral && $('auto').checked && !window.AlloPacketUdl?.isScreenReaderQuiet?.() && document.documentElement.dataset.udlSrQuiet !== '1') speak(item.prompt);
   }
   function feedback() {
     if (!round || round.checked) return;
@@ -2037,7 +2042,7 @@
   function refreshVoice() {
     const available = !!localVoice();
     const hasAudioHook = canTryCompanionAudio();
-    $('auto').disabled = !available;
+    $('auto').disabled = !available || document.documentElement.dataset.udlSrQuiet === '1' || document.documentElement.dataset.alloSrQuiet === '1';
     $('auto-label').textContent = available ? t('readEachAloud', 'Read each question aloud') : 'Text mode · No local English voice';
     $('voice-note').textContent = available ? '' : 'No local English voice is available. Read the question on screen or ask a partner to read it.';
     $('hear-question').hidden = $('hear-answer').hidden = $('pace-label').hidden = !available;
@@ -2049,16 +2054,16 @@
   }
 
   function hideAllStopButtons() {
-    for (const id of ['stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop']) {
+    for (const id of ['wl-stop', 'stop-speech', 'esol-stop', 'casas-audio-stop', 'uscis-audio-stop', 'nmrc-audio-stop', 'rp-audio-stop', 'pb-audio-stop', 'prelit-audio-stop']) {
       if ($(id)) $(id).hidden = true;
     }
   }
 
-  function showMobileAudioBar(title, replayFn) {
+  function showMobileAudioBar(title, replayFn, language = 'en') {
     lastMobileAudioReplay = typeof replayFn === 'function' ? replayFn : null;
     if (!mobileAudioBar) return;
     const label = String(title || 'Audio playback').replace(/\s+/g, ' ').trim().slice(0, 64);
-    mobileAudioBar.show(label || 'Audio playback', true);
+    mobileAudioBar.show(label || 'Audio playback', true, language);
     if ($('pae-mobile-audio-bar')) $('pae-mobile-audio-bar').hidden = false;
   }
 
@@ -2187,7 +2192,7 @@
       utterance = next;
       if ($(stopBtnId)) $(stopBtnId).hidden = false;
       if ($(noteId)) $(noteId).textContent = '';
-      showMobileAudioBar(text, () => speakInLang(text, code, rateOverride, stopBtnId, noteId));
+      showMobileAudioBar(text, () => speakInLang(text, code, rateOverride, stopBtnId, noteId), code);
       next.onend = next.onerror = event => {
         if (utterance !== next) return;
         utterance = null;
@@ -2227,7 +2232,7 @@
     companionAudio = audio;
     if ($(stopBtnId)) $(stopBtnId).hidden = false;
     if ($(noteId)) $(noteId).textContent = '';
-    showMobileAudioBar(text || safeId, () => playPhrasebookAudio(safeLang, safeId, text, playRate, stopBtnId, noteId));
+    showMobileAudioBar(text || safeId, () => playPhrasebookAudio(safeLang, safeId, text, playRate, stopBtnId, noteId), safeLang);
     let fellBack = false;
     const fallback = () => {
       if (fellBack || companionAudio !== audio) return;
@@ -2274,7 +2279,7 @@
     companionAudio = audio;
     if ($(stopBtnId)) $(stopBtnId).hidden = false;
     if ($(noteId)) $(noteId).textContent = '';
-    showMobileAudioBar(text || safeId, () => playPrelitGlossAudio(safeLang, safeId, text, playRate, stopBtnId, noteId));
+    showMobileAudioBar(text || safeId, () => playPrelitGlossAudio(safeLang, safeId, text, playRate, stopBtnId, noteId), safeLang);
     let fellBack = false;
     const fallback = () => {
       if (fellBack || companionAudio !== audio) return;
@@ -2325,7 +2330,7 @@
       return speakInLang(text, cleanLang, 1, 'stop-speech', 'voice-note');
     }
     companionAudio = audio;
-    showMobileAudioBar(text || safeUrl, () => playGuidedAudioUrl(safeUrl, text, cleanLang));
+    showMobileAudioBar(text || safeUrl, () => playGuidedAudioUrl(safeUrl, text, cleanLang), cleanLang);
     let fellBack = false;
     const fallback = () => {
       if (fellBack || companionAudio !== audio) return;
@@ -2510,6 +2515,7 @@
       if (diagResults.formA || diagResults.formB) payload.diagResults = diagResults;
       if (Object.keys(tvmOverrides).length) payload.tvmOverrides = tvmOverrides;
       if (viewMode === 'coach') payload.viewMode = 'coach';
+      if (document.documentElement.dataset.udlSrQuiet === '1') payload.srQuiet = true;
       if (prelitAudioFirst) payload.prelitAudioFirst = true;
       const seed = JSON.stringify(payload).replace(/</g, '\\u003c');
       const marker = '<script id="pae-start" type="application/json">{}<\/script>';
@@ -2630,14 +2636,15 @@
     setPaeViewMode('learner', { silent: true });
     home();
     setStudioTab('tab-dashboard', { scrollTop: true });
+    waitlist?.reset(uiLang);
     notify(nextStudent
       ? t('nextStudentCleared', 'Screen cleared for the next student.')
       : 'This session is clear. Previously saved files are unchanged.');
   }
 
   // ==================== EVENT WIRING ====================
-  $('print').onclick = () => { printSheet(); window.print(); };
-  window.addEventListener('beforeprint', printSheet);
+  $('print').onclick = () => { waitlist?.resetPrint(); printSheet(); window.print(); };
+  window.addEventListener('beforeprint', () => { if (!waitlist?.printing()) printSheet(); });
   $('save').onclick = $('save-bottom').onclick = save;
   if ($('pae-next-student-btn')) {
     $('pae-next-student-btn').onclick = () => clearAllSession({ nextStudent: true });
@@ -3001,6 +3008,7 @@
 
   function setPaeViewMode(mode, opts = {}) {
     viewMode = mode === 'coach' ? 'coach' : 'learner';
+    if (viewMode === 'coach') waitlist?.openTools();
     document.documentElement.dataset.paeMode = viewMode;
     if (document.body) document.body.dataset.paeMode = viewMode;
     if ($('pae-mode-learner')) $('pae-mode-learner').setAttribute('aria-pressed', String(viewMode === 'learner'));
@@ -3060,6 +3068,7 @@
 
   function setStudioTab(tabId, opts = {}) {
     if (!STUDIO_TABS.includes(tabId)) return;
+    waitlist?.openTools();
     activeStudioTab = tabId;
     for (const id of STUDIO_TABS) {
       const panel = $(id);
@@ -3429,7 +3438,7 @@
     const body = '<h1>HiSET Coach Readiness Report</h1>' +
       '<p class="meta">Portland Adult Education · Learning Lab · Learner code: <strong>' + escHtml(code) + '</strong> · Date: ' + escHtml(lastHisetExam.date) + '</p>' +
       '<div class="box"><strong>' + escHtml(lastHisetExam.title) + '</strong>' +
-      '<p style="font-size:1.2rem"><strong>Overall Score: ' + lastHisetExam.correct + ' / ' + lastHisetExam.total + ' (' + lastHisetExam.percent + '%)</strong> · Time used: ' + escHtml(lastHisetExam.timeUsed) + '</p>' +
+      '<p class="exam-score"><strong>Overall Score: ' + lastHisetExam.correct + ' / ' + lastHisetExam.total + ' (' + lastHisetExam.percent + '%)</strong> · Time used: ' + escHtml(lastHisetExam.timeUsed) + '</p>' +
       '<p>Scheduling recommendation: <span class="badge">' + (lastHisetExam.percent >= 80 ? 'Ready to Discuss Official HiSET Scheduling' : 'Continue Targeted Subtest Practice') + '</span></p></div>' +
       '<h2>Subtest Breakdown</h2>' +
       '<table><thead><tr><th>HiSET Subtest</th><th>Correct</th><th>Percent</th><th>Readiness Indicator</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
@@ -3906,7 +3915,7 @@
     const isRtl = langMeta.dir === 'rtl';
     const rows = vis.map(ph =>
       '<tr><td lang="en" dir="ltr"><strong>' + escHtml(ph.text.en) + '</strong><br><span class="meta">' + escHtml(ph.phonetic) + '</span></td>' +
-      '<td lang="' + escHtml(pbLang) + '" dir="' + (isRtl ? 'rtl' : 'ltr') + '"' + (isRtl ? ' style="text-align:right"' : '') + '>' + escHtml(ph.text[pbLang] || ph.text.en) + '</td></tr>'
+      '<td lang="' + escHtml(pbLang) + '" dir="' + (isRtl ? 'rtl' : 'ltr') + '"' + (isRtl ? ' class="pb-rtl"' : '') + '>' + escHtml(ph.text[pbLang] || ph.text.en) + '</td></tr>'
     ).join('');
     const body = '<h1>Portland Survival Bilingual Pocket Study Card</h1>' +
       '<p class="meta">Portland Adult Education · Learning Lab · English ↔ ' + escHtml(langMeta.nativeName + ' (' + langMeta.label + ')') + ' · ' + vis.length + ' phrases · ' + escHtml(todayIso()) + '</p>' +
@@ -5854,7 +5863,7 @@
       '<table><thead><tr><th>Verified</th><th>MaineSTARS Code &amp; Unit</th><th>TVM Hours</th><th>Mastery %</th><th>Verification Evidence</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       '<div class="box"><h2>Instructor / Coach Verification Sign-Off</h2>' +
       '<p>Instructor Printed Name: ___________________________________________ &nbsp;&nbsp; Date: ___________________</p>' +
-      '<p style="margin-top:1rem">Instructor Signature: _______________________________________________ &nbsp;&nbsp; MaineSTARS Entry Initials: _________</p></div>' +
+      '<p class="tvm-sign">Instructor Signature: _______________________________________________ &nbsp;&nbsp; MaineSTARS Entry Initials: _________</p></div>' +
       '<p class="meta">Zero-script offline verification packet. No student personal information stored.</p>';
     downloadZeroScriptHtml('PAE-WIOA-TVM-SignOff-' + todayIso() + '.html', 'Maine DOE WIOA TVM Sign-Off Verification Sheet', body);
   }
@@ -6233,6 +6242,7 @@
     const resolved = resolvePlaylistFromCode(m[1]);
     if (!resolved) return false;
     setPaeViewMode('learner', { silent: true });
+    waitlist?.openTools();
     activeAssignedPlaylist = resolved;
     renderAssignedPlaylistBanner();
     if (guidedCtrl && typeof guidedCtrl.selectPath === 'function' &&
@@ -6277,11 +6287,11 @@
     const unitRows = spec.units.map(u =>
       '<tr><td>[ ]</td><td><strong>' + escHtml(u.title) + '</strong><br><span class="meta">' + escHtml(u.maineStarsCode) + ' · ' + escHtml(u.verificationEvidence) + '</span></td><td>' + Number(u.tvmProxyHours).toFixed(1) + ' hrs</td></tr>'
     ).join('');
-    const body = '<div class="cert" style="text-align:left">' +
+    const body = '<div class="cert cert-list">' +
       '<p class="meta">PORTLAND ADULT EDUCATION · LEARNING LAB TAKE-HOME ASSIGNMENT SLIP</p>' +
       '<h1>' + escHtml(spec.title) + '</h1>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;margin:1rem 0">' +
-      '<div style="padding:.5rem;border:1px solid #cbdad9;border-radius:.6rem;background:#fff">' + qrMarkup + '</div>' +
+      '<div class="qr-pair">' +
+      '<div class="qr-border">' + qrMarkup + '</div>' +
       '<div><p><strong>Share Code:</strong> <span class="badge">' + escHtml(spec.shareCode) + '</span></p>' +
       '<p><strong>Offline Link:</strong> <code>pae-study.html' + escHtml(spec.hashRef) + '</code></p>' +
       '<p><strong>Weekly Target:</strong> ' + spec.totalHours.toFixed(1) + ' WIOA TVM proxy hours · Date: ' + escHtml(todayIso()) + '</p>' +
@@ -6940,6 +6950,65 @@
     hideMobileAudioBar();
   }
 
+  // This standalone file never reads saved browser preferences. Keep controls
+  // in memory and honor the host's accessibility events when it supplies them.
+  function initReadingComfort() {
+    const doc = document.documentElement;
+    const quiet = $('pae-sr-quiet');
+    const contrast = $('pae-contrast');
+    const readerQuiet = () => doc.dataset.udlSrQuiet === '1' || doc.dataset.alloSrQuiet === '1';
+    const host = window.AlloPacketUdl;
+    if (!host) window.AlloPacketUdl = { isScreenReaderQuiet: readerQuiet };
+
+    function setQuiet(value) {
+      if (value) doc.dataset.udlSrQuiet = '1';
+      else delete doc.dataset.udlSrQuiet;
+      quiet.setAttribute('aria-pressed', String(readerQuiet()));
+      if (readerQuiet()) {
+        $('auto').checked = false;
+        stopPlayback();
+        for (const sim of [rpVoiceSim, nmrcVoiceSim, n400VoiceSim]) sim?.stopPlayback?.();
+        window.speechSynthesis?.cancel?.();
+      }
+      refreshVoice();
+      window.AlloPacketGuidedReader?.syncSrQuiet?.();
+    }
+    const fromHost = event => {
+      const value = event.detail?.srQuiet ?? event.detail?.prefs?.srQuiet ?? host?.isScreenReaderQuiet?.();
+      if (typeof value === 'boolean') setQuiet(value);
+    };
+    window.addEventListener('alloflow:udl-change', fromHost);
+    window.addEventListener('alloflow-udl-change', fromHost);
+    quiet.onclick = () => setQuiet(!readerQuiet());
+    contrast.onclick = () => {
+      if (doc.dataset.udlHc === '1') delete doc.dataset.udlHc;
+      else doc.dataset.udlHc = '1';
+      contrast.setAttribute('aria-pressed', String(doc.dataset.udlHc === '1'));
+    };
+    setQuiet(readerQuiet() || initial.srQuiet === true || host?.isScreenReaderQuiet?.());
+  }
+
+  function initWaitlist() {
+    const fromUrl = parseLangFromSearch(window.location.search) || parseLangFromHash(window.location.hash);
+    waitlist = window.PaeWaitlist.mount({
+      $, el, button, bank: paeBankData, date: todayIso, save,
+      lang: paeBankData.waitlistLang[fromUrl] ? fromUrl : uiLang,
+      changeLanguage: code => applyUiLang(code, { quickStart: true }),
+      showTools: viewMode === 'coach' || Object.keys(initial).length > 0,
+      getLog: () => studyLog, log: logStudyMinutes, stopPlayback,
+      // Extracted kits keep the companion MP3s beside this file. Only try the
+      // recording on a deliberate tap, then fall back to a local device voice.
+      canHear: item => Boolean(localVoice() || (item.audio?.audioId && canTryCompanionAudio())),
+      hear: item => {
+        if (item.audio?.audioId) {
+          speakOrPlayAudio(item.audio.audioId, item.audio.spokenScript, 0.85, 'wl-stop', 'wl-audio-note');
+        } else {
+          speak(item.audio?.spokenScript || item.prompt + ' ' + item.choices.join('. '), 0.85, 'wl-stop', 'wl-audio-note');
+        }
+      },
+    });
+  }
+
   // Initial render
   initStudioTabs();
   initViewModeSwitch();
@@ -6977,6 +7046,8 @@
   refreshVoice();
   renderBoard();
   applyUiLang(uiLang, { isBoot: true });
+  initReadingComfort();
+  initWaitlist();
   applyPlaylistFromHash();
   window.addEventListener('hashchange', () => {
     applyLangFromLocationChange();

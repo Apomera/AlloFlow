@@ -2290,7 +2290,14 @@
               var aax = (avx + arArc * Math.cos(arad)).toFixed(1);
               var aay = (avy - arArc * Math.sin(arad)).toFixed(1);
               var svgNs = ['http:', '', 'www.w3' + '.org', '2000', 'svg'].join('/');
-              var angSvg = '<svg xmlns="' + svgNs + '" viewBox="0 0 180 110" width="180" height="110">'
+              var angDesc = ad === 180
+                ? 'Base ray points toward 3 o\u2019clock; upper ray points toward 9 o\u2019clock in a flat line opposite the base ray.'
+                : ad === 90
+                  ? 'Base ray points toward 3 o\u2019clock; upper ray points directly upward (12 o\u2019clock) aligned with the dashed 90-degree reference corner.'
+                  : ad < 90
+                    ? 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 1\u20132 o\u2019clock, narrower than the dashed vertical 90-degree reference corner.'
+                    : 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 10\u201311 o\u2019clock, wider than the dashed vertical 90-degree reference corner.';
+              var angSvg = '<svg xmlns="' + svgNs + '" viewBox="0 0 180 110" width="180" height="110" role="img" focusable="false" aria-label="' + escHtml(angDesc) + '">'
                 + '<rect x="1" y="1" width="178" height="108" rx="6" fill="#ffffff" stroke="#808080" stroke-width="1"/>'
                 + '<line x1="' + avx + '" y1="' + avy + '" x2="' + avx + '" y2="20" stroke="#808080" stroke-width="1.5" stroke-dasharray="4 3"/>'
                 + '<rect x="' + avx + '" y="' + (avy - 10) + '" width="10" height="10" fill="none" stroke="#808080" stroke-width="1"/>'
@@ -2299,13 +2306,6 @@
                 + '<path d="M ' + (avx + arArc) + ' ' + avy + ' A ' + arArc + ' ' + arArc + ' 0 0 0 ' + aax + ' ' + aay + '" fill="none" stroke="#000000" stroke-width="1.5"/>'
                 + '<circle cx="' + avx + '" cy="' + avy + '" r="3.5" fill="#000000"/>'
                 + '</svg>';
-              var angDesc = ad === 180
-                ? 'Base ray points toward 3 o\u2019clock; upper ray points toward 9 o\u2019clock in a flat line opposite the base ray.'
-                : ad === 90
-                  ? 'Base ray points toward 3 o\u2019clock; upper ray points directly upward (12 o\u2019clock) aligned with the dashed 90-degree reference corner.'
-                  : ad < 90
-                    ? 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 1\u20132 o\u2019clock, narrower than the dashed vertical 90-degree reference corner.'
-                    : 'Base ray points toward 3 o\u2019clock; upper ray tilts upward toward 10\u201311 o\u2019clock, wider than the dashed vertical 90-degree reference corner.';
               keyEntries.push('Task ' + (idx + 1) + ': ' + (it.answer || stem.classifyAngleDeg(it.angleDeg)) + ' (' + it.angleDeg + ' deg)');
               return {
                 prompt: (it.prompt || '') + ' [' + angDesc + ']',

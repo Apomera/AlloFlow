@@ -59,10 +59,24 @@
     return cap < 1 ? Math.min(base, cap) : base;
   }
 
+  function isSrQuiet() {
+    try {
+      if (root && root.AlloPacketUdl && typeof root.AlloPacketUdl.isScreenReaderQuiet === 'function' && root.AlloPacketUdl.isScreenReaderQuiet()) {
+        return true;
+      }
+      var docEl = root && root.document && root.document.documentElement;
+      if (docEl && docEl.dataset && (docEl.dataset.udlSrQuiet === '1' || docEl.dataset.alloSrQuiet === '1')) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   function speakLocal(text, opts) {
     var s = String(text || '').trim();
     if (!s || !root || !root.speechSynthesis || typeof root.SpeechSynthesisUtterance !== 'function') return false;
     var o = opts || {};
+    if (isSrQuiet() && o.userInitiated !== true) return false;
     var voice = pickLocalVoice(o.lang || 'en');
     if (!voice) return false;
     try {
@@ -86,11 +100,15 @@
   }
   if (root && typeof root.addEventListener === 'function') {
     try { root.addEventListener('pagehide', stopAudio); } catch (_) {}
+    var onDiUdlChange = function () { if (isSrQuiet()) stopAudio(); };
+    try { root.addEventListener('alloflow-udl-change', onDiUdlChange); } catch (_) {}
+    try { root.addEventListener('alloflow:udl-change', onDiUdlChange); } catch (_) {}
   }
 
   function playRecordedUri(uri, opts) {
     if (!uri || typeof uri !== 'string' || uri.indexOf('data:audio/') !== 0 || !root || typeof root.Audio !== 'function') return false;
     var o = opts || {};
+    if (isSrQuiet() && o.userInitiated !== true) return false;
     try {
       stopAudio();
       var el = new root.Audio(uri);
@@ -322,7 +340,9 @@
       + '      return true;\n'
       + '    }catch(_){ return false; }\n'
       + '  }\n'
-      + '  function say(txt, cb, clipKind, clipKey){\n'
+      + '  function isQuiet(){ try { return !!(document.documentElement && document.documentElement.dataset && (document.documentElement.dataset.udlSrQuiet === "1" || document.documentElement.dataset.alloSrQuiet === "1")); } catch(_){ return false; } }\n'
+      + '  function say(txt, cb, clipKind, clipKey, userInitiated){\n'
+      + '    if(isQuiet() && !userInitiated){ if(cb) cb(); return; }\n'
       + '    var bucket = data.audio && clipKind ? data.audio[clipKind] : null;\n'
       + '    if(bucket && clipKey && playUri(bucket[clipKey], cb)) return;\n'
       + '    var v = pickVoice(); if(!v || !txt){ if(cb) cb(); return; }\n'
@@ -338,7 +358,7 @@
       + '      if(i >= tiles.length) return;\n'
       + '      if(btns[i]) btns[i].classList.add("active");\n'
       + '      var cue = data.soundMap[tiles[i]] || tiles[i]; i++;\n'
-      + '      say(cue, function(){ setTimeout(next, 220); });\n'
+      + '      say(cue, function(){ setTimeout(next, 220); }, null, null, true);\n'
       + '    }\n'
       + '    next();\n'
       + '  }\n'
@@ -352,10 +372,10 @@
       + '    var box = $("model-tiles"); box.innerHTML = "";\n'
       + '    s.nextTiles.forEach(function(t, ti){\n'
       + '      var b = document.createElement("button"); b.type = "button"; b.className = "tile" + (s.changedIndices.indexOf(ti)>=0 ? " changed" : "");\n'
-      + '      b.textContent = t; b.onclick = function(){ say(data.soundMap[t] || t); }; box.appendChild(b);\n'
+      + '      b.textContent = t; b.onclick = function(){ say(data.soundMap[t] || t, null, null, null, true); }; box.appendChild(b);\n'
       + '    });\n'
-      + '    $("m-dir").onclick = function(){ say("Watch how one sound changes. " + s.summary, null, "directions", "di_model_intro"); };\n'
-      + '    $("m-word").onclick = function(){ say(s.nextWord, null, "words", s.nextWord.toLowerCase()); };\n'
+      + '    $("m-dir").onclick = function(){ say("Watch how one sound changes. " + s.summary, null, "directions", "di_model_intro", true); };\n'
+      + '    $("m-word").onclick = function(){ say(s.nextWord, null, "words", s.nextWord.toLowerCase(), true); };\n'
       + '    $("m-sounds").onclick = function(){ playTiles(s.nextTiles, box); };\n'
       + '    $("model-card").hidden = false;\n'
       + '  }\n'
@@ -368,7 +388,7 @@
       + '    var tbox = $("p-tiles"); tbox.innerHTML = "";\n'
       + '    s.prevTiles.forEach(function(t){\n'
       + '      var b = document.createElement("button"); b.type = "button"; b.className = "tile"; b.textContent = t;\n'
-      + '      b.onclick = function(){ say(data.soundMap[t] || t); }; tbox.appendChild(b);\n'
+      + '      b.onclick = function(){ say(data.soundMap[t] || t, null, null, null, true); }; tbox.appendChild(b);\n'
       + '    });\n'
       + '    var targetTile = s.nextTiles[s.changedIndices[0] || 0] || s.nextTiles[0];\n'
       + '    var pool = [targetTile];\n'
@@ -386,7 +406,7 @@
       + '          tbox.innerHTML = "";\n'
       + '          s.nextTiles.forEach(function(t, ti){\n'
       + '            var b = document.createElement("button"); b.type = "button"; b.className = "tile" + (s.changedIndices.indexOf(ti)>=0?" changed":"");\n'
-      + '            b.textContent = t; b.onclick = function(){ say(data.soundMap[t] || t); }; tbox.appendChild(b);\n'
+      + '            b.textContent = t; b.onclick = function(){ say(data.soundMap[t] || t, null, null, null, true); }; tbox.appendChild(b);\n'
       + '          });\n'
       + '          $("p-next").hidden = false;\n'
       + '        } else {\n'
@@ -396,8 +416,8 @@
       + '      };\n'
       + '      cbox.appendChild(btn);\n'
       + '    });\n'
-      + '    $("p-dir").onclick = function(){ say("Change " + s.prevWord + " to " + s.nextWord + ". Tap the new sound tile.", null, "directions", "di_chain_swap"); };\n'
-      + '    $("p-word").onclick = function(){ say(s.nextWord, null, "words", s.nextWord.toLowerCase()); };\n'
+      + '    $("p-dir").onclick = function(){ say("Change " + s.prevWord + " to " + s.nextWord + ". Tap the new sound tile.", null, "directions", "di_chain_swap", true); };\n'
+      + '    $("p-word").onclick = function(){ say(s.nextWord, null, "words", s.nextWord.toLowerCase(), true); };\n'
       + '    $("p-sounds").onclick = function(){ playTiles(s.nextTiles, tbox); };\n'
       + '  }\n'
       + '  function showDone(){\n'
@@ -483,7 +503,7 @@
           var w = activeWordText();
           if (!w) return;
           var lw = w.toLowerCase();
-          var opts = { rate: slow ? 0.75 : 1.0 };
+          var opts = { rate: slow ? 0.75 : 1.0, userInitiated: true };
           if (hasLoadedClip('word', lw)) {
             speakOrPlayRecorded('word', lw, w, opts);
             return;
@@ -509,7 +529,7 @@
             var el = tiles[i++];
             el.classList.add('wc-tile-speaking');
             var cue = soundCueForGrapheme(el.textContent);
-            if (!speakLocal(cue, { rate: slow ? 0.75 : 0.95, onend: function () { setTimeout(step, 200); } })) {
+            if (!speakLocal(cue, { rate: slow ? 0.75 : 0.95, userInitiated: true, onend: function () { setTimeout(step, 200); } })) {
               setTimeout(step, 400);
             }
           }
@@ -521,7 +541,7 @@
           var el = e.target;
           if (!el || el === tilesWrap) return;
           var txt = String(el.textContent || '').trim();
-          if (/^[a-z]{1,4}$/i.test(txt)) speakLocal(soundCueForGrapheme(txt), { rate: slow ? 0.75 : 0.95 });
+          if (/^[a-z]{1,4}$/i.test(txt)) speakLocal(soundCueForGrapheme(txt), { rate: slow ? 0.75 : 0.95, userInitiated: true });
         });
       }
     }

@@ -639,6 +639,43 @@
     });
   }
 
+  function buildQuizStudentModel(title, items, opts) {
+    var o = opts || {};
+    var rawList = quizItems(items);
+    var safeTitle = cleanPipeText(title || 'Packets Quick Check', 120) || 'Packets Quick Check';
+    var isFormB = o.shuffleChoices === true || String(o.formLabel || '').toLowerCase() === 'form b';
+    var list = isFormB ? shuffleQuizChoices(rawList, o.seed || (safeTitle + '|form-b')) : rawList;
+    var displayTitle = isFormB && !/\(form\s*b\)/i.test(safeTitle) ? (safeTitle + ' (Form B)') : safeTitle;
+    var slug = safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44) || 'packets-quiz';
+    var qItems = list.map(function (it) {
+      if (it.type === 'mc' && Array.isArray(it.options) && it.options.length) {
+        return {
+          prompt: it.prompt,
+          choices: it.options.slice()
+        };
+      }
+      return {
+        prompt: it.prompt,
+        writeLines: 2
+      };
+    });
+    return {
+      slug: slug + (isFormB ? '-form-b' : ''),
+      model: {
+        title: displayTitle,
+        subtitle: (isFormB ? 'Form B · ' : '') + 'Student Copy',
+        directions: 'Write your code name at the top. Mark the best choice or write your answer on the lines.',
+        homeLanguage: o.homeLang || '',
+        answerKeyOn: false,
+        sections: [{
+          type: 'questions',
+          heading: 'Questions (' + qItems.length + ')',
+          items: qItems
+        }]
+      }
+    };
+  }
+
   function resolveQuizBank(opts) {
     var o = opts || {};
     var bank = o.quizBank || (root && root.AlloPacketQuizBank);
@@ -3137,6 +3174,97 @@
       });
     }
 
+    (function mountQuizTviExports() {
+      if ($('qe-tvi-exports')) return;
+      var step3 = $('qe-step-3');
+      var primaryBar = $('qe-primary-export-bar');
+      if (!step3 || !primaryBar) return;
+      var sec = doc.createElement('section');
+      sec.className = 'field';
+      sec.id = 'qe-tvi-exports';
+      sec.setAttribute('aria-labelledby', 'qe-accessible-copies');
+      var heading = doc.createElement('h4');
+      heading.id = 'qe-accessible-copies';
+      heading.textContent = 'Student copies for large print or braille preparation';
+      var hint = doc.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = 'These files contain the quiz questions only. The answer key and teacher notes stay in the teacher copy. Ask a teacher of students with visual impairments to review the linear files before braille transcription.';
+      var btnRow = doc.createElement('div');
+      btnRow.className = 'actions';
+      var status = doc.createElement('p');
+      status.id = 'qe-tvi-status';
+      status.className = 'actions-note';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-atomic', 'true');
+
+      function saveQuizTviCopy(format) {
+        if (status.getAttribute('aria-busy') === 'true') return;
+        var items = parseFormLines($('qe-items').value);
+        if (!items.length) {
+          status.textContent = readFormLines($('qe-items').value).error || 'Enter at least one question above first.';
+          return;
+        }
+        var api = win.AlloPacketDocx;
+        if (!api || typeof api.buildGeneralHandoutDocx !== 'function') {
+          status.textContent = 'Word and braille-prep tools did not load. Try opening this page again.';
+          return;
+        }
+        status.setAttribute('aria-busy', 'true');
+        status.textContent = 'Preparing the worksheet\u2026';
+        try {
+          var o = getDraftOpts();
+          var builtStudent = buildQuizStudentModel(o.title, items, o);
+          var large = format === 'large';
+          var filename, started;
+          if (format === 'text') {
+            filename = builtStudent.slug + '-braille-prep.txt';
+            started = api.downloadText(api.exportBraillePrepText(builtStudent.model), filename, win, doc);
+          } else {
+            filename = builtStudent.slug + (large ? '-large-print.docx' : '-braille-prep.docx');
+            var res = api.buildGeneralHandoutDocx(builtStudent.model, {
+              density: large ? 'largePrintAPH' : 'braillePrep',
+              hideHeaderFields: !large,
+              answerKeyOn: false,
+              homeLanguage: o.homeLang || '',
+              filename: filename
+            });
+            filename = res.filename;
+            started = api.downloadDocx(res, win, doc);
+          }
+          if (!started) {
+            status.textContent = 'This browser could not start the download. Try another browser.';
+          } else {
+            status.textContent = 'Download started for ' + filename + '.';
+          }
+        } catch (err) {
+          status.textContent = 'Could not make the worksheet. ' + String((err && err.message) || err);
+        } finally {
+          status.removeAttribute('aria-busy');
+        }
+      }
+
+      [
+        ['large', 'APH Large Print \u00b7 20 pt (.docx)'],
+        ['braille', 'Braille-Prep Linear (.docx)'],
+        ['text', 'Braille-Prep Linear (.txt)']
+      ].forEach(function (pair) {
+        var b = doc.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-small';
+        b.setAttribute('data-tvi-copy', pair[0]);
+        b.textContent = pair[1];
+        b.addEventListener('click', function () { saveQuizTviCopy(pair[0]); });
+        btnRow.appendChild(b);
+      });
+
+      sec.appendChild(heading);
+      sec.appendChild(hint);
+      sec.appendChild(btnRow);
+      sec.appendChild(status);
+      if (primaryBar.nextSibling) step3.insertBefore(sec, primaryBar.nextSibling);
+      else step3.appendChild(sec);
+    })();
+
     if ($('qe-save-json')) {
       $('qe-save-json').addEventListener('click', function () {
         var source = $('qe-items').value;
@@ -3361,6 +3489,7 @@
     parseQuizDraftFile: parseQuizDraftFile,
     resolveQrPublicKeyAsync: resolveQrPublicKeyAsync,
     buildQuizDocx: buildQuizDocx,
+    buildQuizStudentModel: buildQuizStudentModel,
     buildQuizClassroomZip: buildQuizClassroomZip,
     parseRosterCodeList: parseRosterCodeList,
     checkRosterCodes: checkRosterCodes,

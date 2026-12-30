@@ -64,7 +64,9 @@ function open({ html = build(), hash = '', storage = null, subtle = false, befor
     if (beforeParse) beforeParse(w);
   } });
   const w = dom.window, d = w.document;
-  const button = (text) => [...d.querySelectorAll('#app button')].filter((b) => !b.closest('[hidden]')).find((b) => b.textContent === text);
+  // Translated captions can be real language-tagged text inside the same button.
+  const baseLabel = (button) => [...button.childNodes].filter((n) => !n.hasAttribute?.('data-bi-ctrl-sub')).map((n) => n.textContent).join('');
+  const button = (text) => [...d.querySelectorAll('#app button')].filter((b) => !b.closest('[hidden]')).find((b) => baseLabel(b) === text);
   const lesson = JSON.parse(/var lesson=(.*);\nvar labels=/.exec(html)[1]);
   const items = lesson.blocks.flatMap((b) => b.items);
   const pick = (i, right = true) => {
@@ -750,6 +752,15 @@ describe('assigned class files', () => {
     expect(get('[data-name-mode], [data-codename-picker], .bi-chips')).toBeNull();
     expect(get('#learner-name').hidden).toBe(true);
     expect(get('button.primary').getAttribute('data-bi-label')).toBe('Comenzar');
+    // Older bundles supply the caption through CSS. A DOM caption must not get a second copy on phones.
+    const mobileStart = /button\[data-class-start\][^{]+(?=::after\{display:inline)/.exec(html);
+    expect(mobileStart).toBeTruthy();
+    const start = get('[data-class-start]');
+    expect(start.matches(mobileStart[0])).toBe(!start.hasAttribute('data-bi-sub'));
+    if (start.hasAttribute('data-bi-sub')) {
+      expect(start.querySelectorAll('[data-bi-ctrl-sub]')).toHaveLength(1);
+      expect(start.querySelector('[lang="es"][dir="ltr"]').textContent).toBe('Comenzar');
+    }
     expect(get('details[data-bilingual-banner=start]').open).toBe(false);
     expect(get('[data-bilingual-family]')).toBeTruthy();
     get('[data-bilingual-lang=""]').click();

@@ -1,0 +1,31 @@
+.typing { padding-block: clamp(1rem, 3vw, 2.5rem); overflow-wrap: anywhere; }
+.typing h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.16; }
+.typing p { margin-block-start: .65rem; }
+.typing-card { margin-block: 1.2rem; padding: clamp(.9rem, 3vw, 1.6rem); border: 1px solid var(--line-strong); border-radius: 1rem; background: var(--surface); }
+.typing-top, .typing-actions, .typing-top label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.typing-top { justify-content: space-between; padding-block-end: .8rem; border-block-end: 1px solid var(--line); }
+.typing-top h2 { color: var(--accent); font-size: 1.15rem; }
+.typing label, .typing-caption { font-weight: 650; }
+.typing input, .typing select { min-height: 2.8rem; min-width: 0; max-width: 100%; border: 2px solid var(--line-strong); border-radius: .45rem; padding: .45rem .6rem; background: var(--surface); }
+#typing-model, #typing-entry { width: 100%; font: 600 clamp(1.2rem, 3vw, 1.7rem)/1.45 var(--mono); }
+#typing-model { display: block; color: var(--ink); background: var(--accent-soft); padding: .65rem; border-inline-start: .3rem solid var(--accent); margin-block: .4rem .8rem; }
+#typing-entry { margin-block-start: .35rem; }
+#typing-entry[aria-invalid="true"] { border-style: dashed; }
+#typing-hint, .typing-note { color: var(--muted); font-size: .95rem; }
+.typing-actions { margin-block-start: .85rem; }
+.typing-actions button { min-height: 2.8rem; max-width: 100%; white-space: normal; }
+#typing-feedback { min-height: 1.5em; color: var(--accent); font-weight: 650; }
+
+:root[data-udl-warm="1"] .typing :is(input, select),
+:root[data-udl-hc="1"] .typing :is(input, select) { color: var(--ink); caret-color: var(--accent); }
+:root[data-udl-hc="1"] #typing-model { border: 2px solid var(--accent); }
+@media (forced-colors: active) {
+  .typing-card, #typing-model { border: 2px solid CanvasText; }
+  #typing-entry[aria-invalid="true"] { outline: 2px dashed CanvasText; outline-offset: 2px; }
+  .typing :focus-visible { outline: 3px solid Highlight; outline-offset: 4px; }
+}
+@media print {
+  .typing-top label, .typing-actions, #typing-feedback, .typing-note, #typing-more, #typing-entry { display: none; }
+  .typing-card { break-inside: avoid; }
+  .typing-card label[for="typing-entry"] { display: block; padding-block-end: .6in; border-bottom: 1pt solid; }
+}

@@ -242,7 +242,7 @@ module.exports = {
         set(hasFixed ? align(value() + ch) : value() + ch);
       } } }, [ch]);
     });
-    var deleteKey = ctx.el('button', { type: 'button', 'aria-label': L.spelling_bee_delete, style: 'min-width:44px;min-height:44px', on: { click: function () {
+    var deleteKey = ctx.el('button', { type: 'button', 'aria-label': L.spelling_bee_delete, style: 'min-width:44px;min-height:44px;padding-inline:2px', on: { click: function () {
       if (ctx.isDone() || !value()) return;
       set(hasFixed ? align(own(value()).slice(0, -1)) : value().slice(0, -1));
     } } }, ['⌫']);

@@ -144,7 +144,9 @@ describe('PAE v4 Pre-Literate / SLIFE 12-Language Audio-By-Ear Bank', () => {
       'desktop/web-app/build',
       'desktop/app-build',
     ].filter((dir) => existsSync(resolve(root, dir)));
-    expect(mirrorRoots.length).toBeGreaterThanOrEqual(2);
+    // Fresh worktrees include public. Both CRA output directories are optional
+    // and must pass the same byte checks whenever a build exists.
+    expect(mirrorRoots).toContain('desktop/web-app/public');
 
     const rootManifestBytes = readFileSync(manifestPath);
     for (const dir of mirrorRoots) {

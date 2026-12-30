@@ -908,8 +908,14 @@
       $('bs-cue-box').textContent = independent ? '' : rev ? (eq.stepsText + '  ' + eq.checkText) : eq.cue;
 
       var visWrap = $('bs-visual');
+      var wasDisclosureOpen = !!(visWrap && visWrap.querySelector('details.math-model-table-disclosure[open]'));
       visWrap.replaceChildren();
       visWrap.appendChild(buildBalanceScaleSvg(doc, eq, showInv ? 'inverse' : 'start', { revealAnswer: rev }));
+      var bsDisc = buildBalanceScaleTableDisclosure(doc, eq, showInv, rev);
+      if (bsDisc) {
+        if (wasDisclosureOpen) bsDisc.open = true;
+        visWrap.appendChild(bsDisc);
+      }
 
       renderBilingualBar(ph);
       $('bs-correction').hidden = ph !== 'fix';
@@ -1304,6 +1310,72 @@
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref('algebra_balance_20', learners); }
 
+  function buildBalanceScaleTableDisclosure(doc, eq, showInverse, revealAnswer) {
+    var d = doc || (typeof document === 'object' ? document : null);
+    if (!d || typeof d.createElement !== 'function' || !eq) return null;
+    var leftAction = showInverse
+      ? (eq.b > 0 ? ('Subtract ' + eq.b) : eq.b < 0 ? ('Add ' + (-eq.b)) : (eq.a > 1 ? ('Divide by ' + eq.a) : 'Isolate x'))
+      : 'Keep equal with right pan';
+    var rightAction = showInverse ? leftAction : 'Keep equal with left pan';
+    var spec = {
+      kind: 'balance-scale',
+      caption: 'Balance scale model for ' + eq.displayEq,
+      summary: 'Level balance scale showing ' + eq.lhs + ' on the left pan and ' + eq.c + ' on the right pan.' +
+        (revealAnswer ? (' Solution: x = ' + eq.x + '.') : ''),
+      leftPan: eq.lhs,
+      rightPan: String(eq.c),
+      leftInverse: leftAction,
+      rightInverse: rightAction
+    };
+    var renderer = (typeof window === 'object' && window && window.AlloPacketMathRender)
+      || (typeof globalThis === 'object' && globalThis && globalThis.AlloPacketMathRender);
+    if (renderer && typeof renderer.createVisualModelDisclosure === 'function') {
+      return renderer.createVisualModelDisclosure(d, spec);
+    }
+    var details = d.createElement('details');
+    details.className = 'math-model-table-disclosure';
+    details.setAttribute('data-model-kind', 'balance-scale');
+    var sum = d.createElement('summary');
+    sum.textContent = 'Show visual model as text and table';
+    details.appendChild(sum);
+    var body = d.createElement('div');
+    body.className = 'math-model-table-body';
+    var p = d.createElement('p');
+    p.className = 'math-model-text-summary';
+    p.textContent = spec.summary;
+    body.appendChild(p);
+    var table = d.createElement('table');
+    table.className = 'math-model-data-table';
+    var cap = d.createElement('caption');
+    cap.textContent = spec.caption;
+    table.appendChild(cap);
+    var thead = d.createElement('thead');
+    var htr = d.createElement('tr');
+    ['Pan', 'Expression', 'Action on pan'].forEach(function (h) {
+      var th = d.createElement('th');
+      th.setAttribute('scope', 'col');
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = d.createElement('tbody');
+    [['Left pan', eq.lhs, leftAction], ['Right pan', String(eq.c), rightAction]].forEach(function (r) {
+      var tr = d.createElement('tr');
+      r.forEach(function (v, idx) {
+        var cell = d.createElement(idx === 0 ? 'th' : 'td');
+        if (idx === 0) cell.setAttribute('scope', 'row');
+        cell.textContent = v;
+        tr.appendChild(cell);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    body.appendChild(table);
+    details.appendChild(body);
+    return details;
+  }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1311,6 +1383,7 @@
     analyzeEquation: analyzeEquation,
     parseEquationLines: parseEquationLines,
     buildBalanceScaleSvg: buildBalanceScaleSvg,
+    buildBalanceScaleTableDisclosure: buildBalanceScaleTableDisclosure,
     buildEquationFormLines: buildEquationFormLines,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
